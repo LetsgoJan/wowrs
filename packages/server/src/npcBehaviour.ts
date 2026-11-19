@@ -17,6 +17,8 @@ export type NpcMode = "home" | "chasing" | "returning";
 /** Internal NPC state (not sent to clients). */
 export interface NpcBrain {
   speed: number;
+  /** The player this NPC has aggro on moves this percentage slower (0: no slow). */
+  aggroSlowPercent: number;
   /** Where the NPC spawned, and returns to. */
   homeX: number;
   homeY: number;
@@ -30,9 +32,28 @@ export interface NpcBrain {
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
 
-export function createNpcBrain(speed: number, x: number, y: number, map: GameMap): NpcBrain {
+export function createNpcBrain(
+  speed: number,
+  x: number,
+  y: number,
+  map: GameMap,
+  aggroSlowPercent = 0,
+): NpcBrain {
   const floor = terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
-  return { speed, homeX: x, homeY: y, floor, mode: "home", targetId: null };
+  return { speed, aggroSlowPercent, homeX: x, homeY: y, floor, mode: "home", targetId: null };
+}
+
+/**
+ * Factor for a player's movement speed: every NPC with aggro on the player and a slow
+ * multiplies it (e.g. two 25% slows: 0.75 x 0.75 = 0.5625).
+ */
+export function playerSpeedFactor(playerId: string, npcs: readonly Ball[]): number {
+  let factor = 1;
+  for (const npc of npcs) {
+    const brain = npc.brain;
+    if (brain?.mode === "chasing" && brain.targetId === playerId) factor *= 1 - brain.aggroSlowPercent / 100;
+  }
+  return factor;
 }
 
 /** NPCs are blocked by blocking terrain and by every terrain other than their own floor. */

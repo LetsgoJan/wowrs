@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, NPC_AGGRO_RANGE, NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
-import { createNpcBrain, moveNpc, npcBlocksTile, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, moveNpc, npcBlocksTile, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
@@ -10,7 +10,15 @@ describe("createNpcBrain", () => {
   it("starts at home, on the terrain of its spawn tile", () => {
     const map = mapFromRows(["dddd", "dddd", "aaaP"]);
     const brain = createNpcBrain(150, tileCenter(1), tileCenter(1), map);
-    expect(brain).toEqual({ speed: 150, homeX: 15, homeY: 15, floor: "darkGrass", mode: "home", targetId: null });
+    expect(brain).toEqual({
+      speed: 150,
+      aggroSlowPercent: 0,
+      homeX: 15,
+      homeY: 15,
+      floor: "darkGrass",
+      mode: "home",
+      targetId: null,
+    });
   });
 });
 
@@ -151,5 +159,38 @@ describe("moveNpc", () => {
     const npc = testNpc("n", 500, 500, MAP);
     moveNpc(npc, npc.brain!, 1000, [], [], MAP);
     expect(npc).toMatchObject({ x: 500, y: 500 });
+  });
+});
+
+describe("playerSpeedFactor", () => {
+  /** An NPC with a slow (25% by default), chasing targetId (or at home when null). */
+  function slower(id: string, targetId: string | null, slowPercent = 25) {
+    const npc = testNpc(id, 500, 500, MAP);
+    npc.brain!.aggroSlowPercent = slowPercent;
+    if (targetId) {
+      npc.brain!.mode = "chasing";
+      npc.brain!.targetId = targetId;
+    }
+    return npc;
+  }
+
+  it("is 1 without NPCs with aggro on the player", () => {
+    expect(playerSpeedFactor("a", [])).toBe(1);
+    expect(playerSpeedFactor("a", [slower("n", null)])).toBe(1);
+    expect(playerSpeedFactor("a", [slower("n", "b")])).toBe(1);
+  });
+
+  it("slows the player an NPC has aggro on", () => {
+    expect(playerSpeedFactor("a", [slower("n", "a")])).toBeCloseTo(0.75);
+  });
+
+  it("multiplies several slows", () => {
+    expect(playerSpeedFactor("a", [slower("n", "a"), slower("m", "a")])).toBeCloseTo(0.5625);
+  });
+
+  it("ignores NPCs without a slow and NPCs that are returning", () => {
+    const returning = slower("r", null);
+    returning.brain!.mode = "returning";
+    expect(playerSpeedFactor("a", [slower("n", "a", 0), returning])).toBe(1);
   });
 });

@@ -69,6 +69,11 @@
   in the center of the tile.
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 
+### NPC specials
+- Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
+  NPCs multiply: with two Ents on you, you move at 0.75 x 0.75 = 56.25% of your speed.
+  The slow ends when the Ent no longer has aggro on you (it returns home or dies).
+
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.
 - Aggro: when a player comes within 100 units of an NPC (center to center), the NPC runs to

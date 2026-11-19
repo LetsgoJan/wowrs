@@ -65,6 +65,11 @@ describe("stats", () => {
     expect([speed("Goblin"), speed("Frog"), speed("Ent")]).toEqual([150, 300, 150]);
   });
 
+  it("only Ents have a special: a 25% slow on the player they have aggro on", () => {
+    const slow = (name: string) => NPC_TYPES.find((t) => t.name === name)!.aggroSlowPercent;
+    expect([slow("Goblin"), slow("Frog"), slow("Ent")]).toEqual([undefined, undefined, 25]);
+  });
+
   it("Frog: 100 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
     const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
     expect(frog.element).toBe("water");

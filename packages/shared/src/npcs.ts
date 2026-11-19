@@ -10,6 +10,11 @@ export interface NpcType {
   stats: Stats;
   /** Movement speed in units per second. */
   speed: number;
+  /**
+   * Special: the player this NPC has aggro on moves this percentage slower.
+   * Several slows multiply (two 25% slows: 0.75 x 0.75 of the speed).
+   */
+  aggroSlowPercent?: number;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }
@@ -58,6 +63,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       elementXp: xpWithLevel("nature", 14),
     },
     speed: DEFAULT_NPC_SPEED,
+    aggroSlowPercent: 25,
     spawnMarker: "entSpawn",
   },
 ];

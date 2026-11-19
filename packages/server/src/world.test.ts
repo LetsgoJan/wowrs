@@ -860,3 +860,36 @@ describe("World: no regeneration while walking", () => {
     expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
   });
 });
+
+describe("World: Ent slow", () => {
+  const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
+
+  it("a player an Ent has aggro on moves 25% slower", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.tick(50); // the Ent gets aggro
+    world.setInput("a", { ...NO_INPUT, left: true });
+    world.tick(1000);
+    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.75);
+  });
+
+  it("two Ents multiply their slows", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.spawnNpcAt(ENT, CENTER, CENTER + 60);
+    world.tick(50);
+    world.setInput("a", { ...NO_INPUT, up: true });
+    world.tick(100);
+    expect(pos(world).y).toBeCloseTo(CENTER - MOVE_SPEED * 0.75 * 0.75 * 0.1);
+  });
+
+  it("the slow ends when the Ent no longer has aggro (here: it died)", () => {
+    const world = worldWithPlayerInCenter();
+    const ent = world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.tick(50);
+    world.damage(ent, 10_000);
+    world.setInput("a", { ...NO_INPUT, left: true });
+    world.tick(1000);
+    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED);
+  });
+});

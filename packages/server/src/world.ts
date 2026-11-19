@@ -23,7 +23,7 @@ import {
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { fight } from "./combat";
 import { movePlayer } from "./movement";
-import { createNpcBrain, moveNpc, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 
 /** A player is walking while holding any movement key, even when it does not move (e.g. against a wall). */
@@ -82,7 +82,7 @@ export class World {
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats);
-    npc.brain = createNpcBrain(type.speed, x, y, this.map);
+    npc.brain = createNpcBrain(type.speed, x, y, this.map, type.aggroSlowPercent);
     this.balls.set(id, npc);
     return id;
   }
@@ -147,7 +147,8 @@ export class World {
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
     // Players cannot move through NPCs or blocking terrain.
-    for (const p of players) movePlayer(p, dtMs, npcs, this.map);
+    // NPCs with a slow (e.g. Ents) slow down the player they have aggro on.
+    for (const p of players) movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs));
     // NPCs chase players in range and return home when they get too far away.
     for (const npc of npcs) {
       if (!npc.brain) continue;

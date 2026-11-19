@@ -14,6 +14,12 @@ describe("movePlayer", () => {
     expect(p).toMatchObject({ x: 500 + MOVE_SPEED, y: 500 });
   });
 
+  it("moves slower with a speed factor", () => {
+    const p = withInput(testPlayer("a", 500, 500), { right: true });
+    movePlayer(p, 1000, [], MAP, 0.75);
+    expect(p.x).toBeCloseTo(500 + MOVE_SPEED * 0.75);
+  });
+
   it("does nothing without input", () => {
     const p = testPlayer("a", 500, 500);
     movePlayer(p, 1000, [], MAP);

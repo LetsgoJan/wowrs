@@ -97,12 +97,15 @@ function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
   return true;
 }
 
-/** Moves a player for `dtMs` according to its input. Players are blocked by NPCs and blocking terrain. */
-export function movePlayer(ball: Ball, dtMs: number, npcs: readonly Ball[], map: GameMap): void {
+/**
+ * Moves a player for `dtMs` according to its input, at MOVE_SPEED times `speedFactor` (slows).
+ * Players are blocked by NPCs and blocking terrain.
+ */
+export function movePlayer(ball: Ball, dtMs: number, npcs: readonly Ball[], map: GameMap, speedFactor = 1): void {
   const dx = (ball.input.right ? 1 : 0) - (ball.input.left ? 1 : 0);
   const dy = (ball.input.down ? 1 : 0) - (ball.input.up ? 1 : 0);
   if (dx === 0 && dy === 0) return;
-  const step = (MOVE_SPEED * dtMs) / 1000 / Math.hypot(dx, dy); // diagonal is as fast as straight
+  const step = (MOVE_SPEED * speedFactor * dtMs) / 1000 / Math.hypot(dx, dy); // diagonal is as fast as straight
   moveBy(ball, dx * step, dy * step, {
     map,
     obstacles: npcs,
