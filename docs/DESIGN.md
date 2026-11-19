@@ -79,6 +79,7 @@
   the NPC runs back to its home in a straight line.
 - While running back it does not ignore players: a player within 100 units is chased again.
 - Running back does not heal; health only comes back through normal regeneration.
+- Unlike players, NPCs do regenerate while moving (chasing or running back).
 - Floor: an NPC can only walk on the terrain of its spawn tile. Every other terrain is a wall
   for it (e.g. a Goblin on dark grass cannot walk on grass).
 
