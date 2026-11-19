@@ -69,7 +69,7 @@ Armour and attack do nothing yet; they are only displayed.
   Damage is continuous, so XP is too (it does not have to be a whole number).
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
-- What a level up does (stats, effects, messages) will be implemented later.
+- What a level up does to stats will be implemented later. A level up shows a popup (see Interface).
 
 ## Health
 - Every ball has health and a max health. You start with full health.
@@ -119,6 +119,11 @@ Armour and attack do nothing yet; they are only displayed.
   (e.g. 37/91 at 120 XP, since level 2 starts at 83 and level 3 at 174). At level 99 the
   bar is full and shows "MAX". The bar stays visible for 3 seconds after the last XP gain,
   then fades out in 0.5 seconds. Room for it is always reserved below the balls.
+- Level up popup: when one of the player's elements levels up, a large text appears a bit
+  above the center of the screen, e.g. "Fire Level 15!", in the color of that element
+  (with a black outline for readability). It slowly rises 60 pixels over 2 seconds, stays
+  fully visible for the first 40% of that time and then fades out. A jump of several levels
+  at once shows one popup with the new level; several popups at once are stacked.
 
 ## Controls
 - Move with W, A, S, D.

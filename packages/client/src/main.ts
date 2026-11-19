@@ -9,6 +9,7 @@ import {
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
+import { LevelUpPopups } from "./levelUpPopups";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 
@@ -24,6 +25,7 @@ let myId: string | null = null;
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
+const levelUps = new LevelUpPopups();
 
 function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
@@ -35,6 +37,7 @@ function showStartScreen(error: string): void {
   snapshots.clear();
   healthBars.clear();
   xpBars.clear();
+  levelUps.clear();
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -85,13 +88,17 @@ function frame() {
     const players = snapshots.sample(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, players);
     const me = players.find((p) => p.id === myId);
-    if (me) xpBars.update(now, me.elementXp);
+    if (me) {
+      xpBars.update(now, me.elementXp);
+      levelUps.update(now, me.elementLevels);
+    }
     render(
       canvas,
       players,
       myId,
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),
+      levelUps.visible(now),
       now,
     );
   }

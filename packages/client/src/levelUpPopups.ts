@@ -1,0 +1,96 @@
+import {
+  ELEMENTS,
+  ELEMENT_COLORS,
+  LEVEL_UP_POPUP_FADE_START,
+  LEVEL_UP_POPUP_MS,
+  LEVEL_UP_POPUP_RISE,
+  type Element,
+  type PerElement,
+} from "@wowrs/shared";
+
+interface Popup {
+  element: Element;
+  level: number;
+  start: number;
+}
+
+export interface VisiblePopup {
+  text: string;
+  color: string;
+  /** 1 = fully visible, 0 = gone. */
+  alpha: number;
+  /** How far the text has risen, in pixels. */
+  rise: number;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Detects level ups of the own player and keeps the popups that show them,
+ * e.g. "Fire Level 15!" in the element's color, rising and fading out.
+ */
+export class LevelUpPopups {
+  private lastLevels: PerElement | null = null;
+  private popups: Popup[] = [];
+
+  update(now: number, levels: PerElement): void {
+    if (this.lastLevels) {
+      for (const element of ELEMENTS) {
+        if (levels[element] > this.lastLevels[element]) {
+          this.popups.push({ element, level: levels[element], start: now });
+        }
+      }
+    }
+    this.lastLevels = { ...levels };
+    this.popups = this.popups.filter((p) => now - p.start < LEVEL_UP_POPUP_MS);
+  }
+
+  visible(now: number): VisiblePopup[] {
+    return this.popups
+      .filter((p) => now - p.start < LEVEL_UP_POPUP_MS)
+      .map((p) => {
+        const t = Math.max(0, (now - p.start) / LEVEL_UP_POPUP_MS); // 0..1
+        const fade = (t - LEVEL_UP_POPUP_FADE_START) / (1 - LEVEL_UP_POPUP_FADE_START);
+        return {
+          text: `${capitalize(p.element)} Level ${p.level}!`,
+          color: ELEMENT_COLORS[p.element],
+          alpha: Math.min(1, Math.max(0, 1 - fade)),
+          rise: t * LEVEL_UP_POPUP_RISE,
+        };
+      });
+  }
+
+  clear(): void {
+    this.lastLevels = null;
+    this.popups = [];
+  }
+}
+
+/** Draws the popups a bit above the center of the screen. Expects screen coordinates. */
+export function drawLevelUpPopups(
+  ctx: CanvasRenderingContext2D,
+  screenWidth: number,
+  screenHeight: number,
+  popups: VisiblePopup[],
+): void {
+  if (popups.length === 0) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 48px system-ui, sans-serif";
+  ctx.lineJoin = "round";
+  popups.forEach((popup, i) => {
+    const x = screenWidth / 2;
+    const y = screenHeight / 2 - 100 + i * 56 - popup.rise;
+    ctx.globalAlpha = popup.alpha;
+    // Black outline keeps light colors (ice, steam) readable on the white world.
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(popup.text, x, y);
+    ctx.fillStyle = popup.color;
+    ctx.fillText(popup.text, x, y);
+  });
+  ctx.restore();
+}

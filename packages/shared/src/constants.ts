@@ -39,3 +39,12 @@ export const XP_BAR_FADE_DELAY_MS = 3000;
 
 /** ...and the fade takes this long. */
 export const XP_BAR_FADE_MS = 500;
+
+/** Level up popup: total duration... */
+export const LEVEL_UP_POPUP_MS = 2000;
+
+/** ...how far it rises in that time (pixels)... */
+export const LEVEL_UP_POPUP_RISE = 60;
+
+/** ...and the fraction of the duration after which it starts fading. */
+export const LEVEL_UP_POPUP_FADE_START = 0.4;
