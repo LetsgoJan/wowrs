@@ -47,4 +47,22 @@ describe("stats", () => {
     expect(goblin.stats).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5 });
     expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
   });
+
+  it("Frog: 40 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
+    const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
+    expect(frog.element).toBe("water");
+    expect(frog.stats).toMatchObject({ maxHealth: 40, regenPercent: 5, armour: 0, attack: 25 });
+    const levels = elementLevels(frog.stats.elementXp);
+    expect(levels).toEqual({ ...perElement(1), water: 8 });
+    expect(totalLevel(levels)).toBe(14);
+  });
+
+  it("Ent: 300 max health, 5% regen, 0 armour, 10 attack, nature at level 14", () => {
+    const ent = NPC_TYPES.find((t) => t.name === "Ent")!;
+    expect(ent.element).toBe("nature");
+    expect(ent.stats).toMatchObject({ maxHealth: 300, regenPercent: 5, armour: 0, attack: 10 });
+    const levels = elementLevels(ent.stats.elementXp);
+    expect(levels).toEqual({ ...perElement(1), nature: 14 });
+    expect(totalLevel(levels)).toBe(20);
+  });
 });

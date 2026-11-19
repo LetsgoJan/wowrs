@@ -1,11 +1,11 @@
-import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type Element, type BallState } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENT_COLORS, WORLD_MAP, worldSize, type Element, type BallState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
+import { drawTerrain } from "./terrain";
 
-const GRID_SPACING = 100;
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 const HEALTHBAR_HEIGHT = 5;
 const HEALTHBAR_GAP = 6;
@@ -40,25 +40,15 @@ export function render(
   ctx.fillRect(0, 0, width, height);
 
   const me = balls.find((p) => p.id === myId);
-  const camX = me ? me.x : WORLD_SIZE / 2;
-  const camY = me ? me.y : WORLD_SIZE / 2;
+  const world = worldSize(WORLD_MAP);
+  const camX = me ? me.x : world.width / 2;
+  const camY = me ? me.y : world.height / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
-  // World + grid, so you can see that you are moving.
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-  ctx.strokeStyle = "#eee";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 0; i <= WORLD_SIZE; i += GRID_SPACING) {
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, WORLD_SIZE);
-    ctx.moveTo(0, i);
-    ctx.lineTo(WORLD_SIZE, i);
-  }
-  ctx.stroke();
+  drawTerrain(ctx, WORLD_MAP, camX, camY, width, height);
   ctx.strokeStyle = "#000";
-  ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0, 0, world.width, world.height);
 
   // Balls: color = element, black border = player, grey = NPC.
   ctx.font = "20px system-ui, sans-serif";

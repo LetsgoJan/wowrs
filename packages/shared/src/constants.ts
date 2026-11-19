@@ -1,8 +1,8 @@
 /** Server tick in milliseconds (20 ticks per second). */
 export const TICK_MS = 50;
 
-/** The world is square: WORLD_SIZE x WORLD_SIZE. */
-export const WORLD_SIZE = 2000;
+/** Size of one map tile (one pixel of the map image) in world units. */
+export const TILE_SIZE = 10;
 
 /** Radius of every ball. */
 export const BALL_RADIUS = 10;

@@ -1,8 +1,5 @@
-import { BALL_RADIUS, MOVE_SPEED, WORLD_SIZE } from "@wowrs/shared";
+import { BALL_RADIUS, MOVE_SPEED, distanceUntilTerrain, worldSize, type GameMap } from "@wowrs/shared";
 import type { Ball } from "./ball";
-
-const MIN_POS = BALL_RADIUS;
-const MAX_POS = WORLD_SIZE - BALL_RADIUS;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -24,21 +21,47 @@ export function distanceUntilContact(ox: number, oy: number, dirX: number, dirY:
   return Math.max(0, -towards - Math.sqrt(discriminant));
 }
 
+/** How far the ball can move along (dirX, dirY) before touching one of the obstacles. */
+function distanceUntilObstacle(ball: Ball, dirX: number, dirY: number, obstacles: readonly Ball[]): number {
+  let distance = Infinity;
+  for (const other of obstacles) {
+    distance = Math.min(distance, distanceUntilContact(ball.x - other.x, ball.y - other.y, dirX, dirY));
+  }
+  return distance;
+}
+
 /**
  * Moves a ball for `dtMs` according to its input, within the world.
- * It cannot move through `obstacles`: it stops exactly where the first one is touched.
+ * - It cannot move through `obstacles` (NPCs): it stops exactly where the first one
+ *   is touched and does not slide around it.
+ * - It cannot move through blocking terrain, but slides along it: the movement is
+ *   done per axis, so the part along a wall still happens.
  */
-export function move(ball: Ball, dtMs: number, obstacles: readonly Ball[]): void {
+export function move(ball: Ball, dtMs: number, obstacles: readonly Ball[], map: GameMap): void {
   const dx = (ball.input.right ? 1 : 0) - (ball.input.left ? 1 : 0);
   const dy = (ball.input.down ? 1 : 0) - (ball.input.up ? 1 : 0);
   if (dx === 0 && dy === 0) return;
   const length = Math.hypot(dx, dy); // diagonal is as fast as straight
   const dirX = dx / length;
   const dirY = dy / length;
-  let step = (MOVE_SPEED * dtMs) / 1000;
-  for (const other of obstacles) {
-    step = Math.min(step, distanceUntilContact(ball.x - other.x, ball.y - other.y, dirX, dirY));
-  }
-  ball.x = clamp(ball.x + dirX * step, MIN_POS, MAX_POS);
-  ball.y = clamp(ball.y + dirY * step, MIN_POS, MAX_POS);
+  const step = Math.min((MOVE_SPEED * dtMs) / 1000, distanceUntilObstacle(ball, dirX, dirY, obstacles));
+  moveAlongAxis(ball, Math.sign(dx), 0, Math.abs(dirX) * step, obstacles, map);
+  moveAlongAxis(ball, 0, Math.sign(dy), Math.abs(dirY) * step, obstacles, map);
+}
+
+/** Moves at most `distance` along one axis, stopping against terrain, obstacles and the world edge. */
+function moveAlongAxis(
+  ball: Ball,
+  dirX: number,
+  dirY: number,
+  distance: number,
+  obstacles: readonly Ball[],
+  map: GameMap,
+): void {
+  if (distance <= 0) return;
+  let d = Math.min(distance, distanceUntilObstacle(ball, dirX, dirY, obstacles));
+  d = distanceUntilTerrain(map, ball.x, ball.y, dirX, dirY, d);
+  const size = worldSize(map);
+  ball.x = clamp(ball.x + dirX * d, BALL_RADIUS, size.width - BALL_RADIUS);
+  ball.y = clamp(ball.y + dirY * d, BALL_RADIUS, size.height - BALL_RADIUS);
 }

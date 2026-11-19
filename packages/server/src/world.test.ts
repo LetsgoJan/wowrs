@@ -5,14 +5,14 @@ import {
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
-  NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
   NPC_TYPES,
   REGEN_DELAY_MS,
-  WORLD_SIZE,
   perElement,
+  tileCenter,
   xpForLevel,
 } from "@wowrs/shared";
-import { World } from "./world";
+import { mapFromRows, openMap } from "./testBalls";
+import { World, type Random } from "./world";
 
 /** Random that returns the given values in turn. */
 function fixedRandom(...values: number[]) {
@@ -20,11 +20,18 @@ function fixedRandom(...values: number[]) {
   return () => values[i++ % values.length];
 }
 
-const CENTER = WORLD_SIZE / 2;
+/** Most tests use an open 200 x 200 tile map (2000 x 2000 units) with the player spawn in the middle. */
+const TEST_MAP = openMap(200);
+const WORLD_SIZE = 2000;
+const CENTER = tileCenter(100);
 
-/** World with one player "a" in the center (where players always spawn). */
+function testWorld(random?: Random, map = TEST_MAP) {
+  return new World(random, map);
+}
+
+/** World with one player "a" on the player spawn in the center. */
 function worldWithPlayerInCenter() {
-  const world = new World(fixedRandom(0));
+  const world = testWorld(fixedRandom(0));
   world.addPlayer("a", "Alice");
   return world;
 }
@@ -40,7 +47,7 @@ function hp(world: World, id = "a") {
 
 describe("World: start", () => {
   it("adds a player with a random element, in the center", () => {
-    const world = new World(fixedRandom(3 / 7));
+    const world = testWorld(fixedRandom(3 / 7));
     expect(world.addPlayer("a", " Alice ")).toEqual({ ok: true, name: "Alice" });
     const [p] = world.snapshot();
     expect(p).toMatchObject({ id: "a", name: "Alice", element: ELEMENTS[3], isNpc: false });
@@ -48,19 +55,19 @@ describe("World: start", () => {
   });
 
   it("gives players a valid element", () => {
-    const world = new World();
+    const world = testWorld();
     for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `player${i}`);
     for (const p of world.snapshot()) expect(ELEMENTS).toContain(p.element);
   });
 
   it("rejects NPC names as player names", () => {
-    const world = new World();
+    const world = testWorld();
     world.spawnNpcs();
     expect(world.addPlayer("a", "goblin")).toEqual({ ok: false, error: "forbidden" });
   });
 
   it("rejects invalid and duplicate names", () => {
-    const world = new World();
+    const world = testWorld();
     expect(world.addPlayer("a", "")).toEqual({ ok: false, error: "empty" });
     expect(world.addPlayer("a", "Alice").ok).toBe(true);
     expect(world.addPlayer("b", "Alice")).toEqual({ ok: false, error: "taken" });
@@ -68,7 +75,7 @@ describe("World: start", () => {
   });
 
   it("frees a name when the player leaves", () => {
-    const world = new World();
+    const world = testWorld();
     world.addPlayer("a", "Alice");
     world.removePlayer("a");
     expect(world.snapshot()).toEqual([]);
@@ -208,7 +215,7 @@ describe("World: health", () => {
   });
 
   it("regeneration depends on max health", () => {
-    const world = new World();
+    const world = testWorld();
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 200 });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
@@ -217,7 +224,7 @@ describe("World: health", () => {
   });
 
   it("regeneration depends on the regen percentage", () => {
-    const world = new World();
+    const world = testWorld();
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, regenPercent: 10 });
     world.damage("a", 50);
     world.tick(REGEN_DELAY_MS);
@@ -257,16 +264,29 @@ describe("World: stats", () => {
     expect(world.snapshot()[0].elementLevels).toEqual(perElement(1));
   });
 
+  const npcOfType = (name: string) => {
+    const world = testWorld();
+    world.spawnNpcAt(NPC_TYPES.find((t) => t.name === name)!, 100, 100);
+    return world.snapshot().find((p) => p.isNpc)!;
+  };
+
   it("gives Goblins their own stats and total level 7", () => {
-    const world = new World();
-    world.spawnNpcs();
-    const goblin = world.snapshot().find((p) => p.isNpc)!;
+    const goblin = npcOfType("Goblin");
     expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 7 });
     expect(goblin.elementLevels.earth).toBe(1);
   });
 
+  it("gives Frogs water level 8 (total level 14) and Ents nature level 14 (total level 20)", () => {
+    const frog = npcOfType("Frog");
+    expect(frog).toMatchObject({ element: "water", maxHealth: 40, attack: 25, armour: 0, totalLevel: 14 });
+    expect(frog.elementLevels.water).toBe(8);
+    const ent = npcOfType("Ent");
+    expect(ent).toMatchObject({ element: "nature", maxHealth: 300, attack: 10, armour: 0, totalLevel: 20 });
+    expect(ent.elementLevels.nature).toBe(14);
+  });
+
   it("shares no stats objects between balls or with the snapshot", () => {
-    const world = new World();
+    const world = testWorld();
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob");
     const [a] = world.snapshot();
@@ -286,38 +306,49 @@ describe("World: stats", () => {
 describe("World: NPCs", () => {
   const npcs = (world: World) => world.snapshot().filter((p) => p.isNpc);
 
-  it("spawns 10 Goblins with 50 health and element earth", () => {
+  /** Two Goblin spawns, a Frog spawn and an Ent spawn on dark grass. */
+  const NPC_MAP = mapFromRows(["dBddd", "dddFd", "BdEdP"]);
+
+  it("spawns one NPC on every spawn tile, in the center of the tile", () => {
+    const world = testWorld(undefined, NPC_MAP);
+    world.spawnNpcs();
+    const spawned = npcs(world).map((n) => ({ name: n.name, x: n.x, y: n.y }));
+    expect(spawned).toHaveLength(4);
+    expect(spawned).toEqual(
+      expect.arrayContaining([
+        { name: "Goblin", x: tileCenter(1), y: tileCenter(0) },
+        { name: "Goblin", x: tileCenter(0), y: tileCenter(2) },
+        { name: "Frog", x: tileCenter(3), y: tileCenter(1) },
+        { name: "Ent", x: tileCenter(2), y: tileCenter(2) },
+      ]),
+    );
+    expect(new Set(npcs(world).map((g) => g.id)).size).toBe(4);
+  });
+
+  it("gives every NPC the health and element of its type", () => {
+    const world = testWorld(undefined, NPC_MAP);
+    world.spawnNpcs();
+    for (const n of npcs(world)) {
+      const type = NPC_TYPES.find((t) => t.name === n.name)!;
+      expect(n).toMatchObject({ isNpc: true, element: type.element, health: type.stats.maxHealth });
+    }
+  });
+
+  it("spawns no NPCs on a map without spawn tiles", () => {
+    const world = testWorld();
+    world.spawnNpcs();
+    expect(npcs(world)).toEqual([]);
+  });
+
+  it("spawns the NPCs of the real map", () => {
     const world = new World();
     world.spawnNpcs();
-    const goblins = npcs(world);
-    expect(goblins).toHaveLength(10);
-    for (const g of goblins) {
-      expect(g).toMatchObject({ name: "Goblin", isNpc: true, health: 50, maxHealth: 50, element: "earth" });
-    }
-    expect(new Set(goblins.map((g) => g.id)).size).toBe(10);
-  });
-
-  it("spawns NPCs inside the world and never within 200 of the center", () => {
-    const world = new World();
-    world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 500 }]);
-    for (const g of npcs(world)) {
-      expect(Math.hypot(g.x - CENTER, g.y - CENTER)).toBeGreaterThan(NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
-      expect(g.x).toBeGreaterThanOrEqual(BALL_RADIUS);
-      expect(g.x).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
-      expect(g.y).toBeGreaterThanOrEqual(BALL_RADIUS);
-      expect(g.y).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
-    }
-  });
-
-  it("retries when the position is too close to the center", () => {
-    // First the exact center (rejected), then the top-left corner.
-    const world = new World(fixedRandom(0.5, 0.5, 0, 0));
-    world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 1 }]);
-    expect(npcs(world)[0]).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS });
+    const count = (name: string) => npcs(world).filter((n) => n.name === name).length;
+    expect([count("Goblin"), count("Frog"), count("Ent")]).toEqual([21, 4, 11]);
   });
 
   it("NPCs do not move on their own", () => {
-    const world = new World();
+    const world = testWorld(undefined, NPC_MAP);
     world.spawnNpcs();
     const before = npcs(world);
     world.tick(1000);
@@ -332,7 +363,7 @@ describe("World: NPCs", () => {
 const EARTH_RANDOM = fixedRandom(2.5 / 7); // ELEMENTS[2] = earth
 
 function worldWithEarthPlayer() {
-  const world = new World(EARTH_RANDOM);
+  const world = testWorld(EARTH_RANDOM);
   world.addPlayer("a", "Alice");
   return world;
 }
@@ -426,7 +457,7 @@ describe("World: combat", () => {
   });
 
   it("an NPC fighting two players splits its attack between them", () => {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob");
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
@@ -466,7 +497,7 @@ describe("World: combat", () => {
   });
 
   it("a player can die in combat", () => {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 5, attack: 0 });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(1000); // Goblin deals 5 damage
@@ -474,7 +505,7 @@ describe("World: combat", () => {
   });
 
   it("nobody regenerates while fighting", () => {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 0 });
     const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, attack: 0 } }, CENTER + TOUCH, CENTER);
     world.damage("a", 50);
@@ -500,7 +531,7 @@ describe("World: experience", () => {
 
   /** Earth player "a" touching a Goblin. */
   function fight() {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     return { world, npc };
@@ -534,7 +565,7 @@ describe("World: experience", () => {
   });
 
   it("splits overkill XP proportionally between attackers", () => {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, attack: 30 });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
@@ -551,7 +582,7 @@ describe("World: experience", () => {
   });
 
   it("levels up when enough XP is gained", () => {
-    const world = new World(EARTH_RANDOM);
+    const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 100 });
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
@@ -574,7 +605,7 @@ describe("World: elemental damage bonus", () => {
   const TOUCH = 2 * BALL_RADIUS;
 
   function fightAs(element: (typeof ELEMENTS)[number]) {
-    const world = new World(fixedRandom(0));
+    const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
     world.setElement("a", element);
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
@@ -607,7 +638,7 @@ describe("World: elemental damage bonus", () => {
   });
 
   it("applies the bonus per target when the attack is split", () => {
-    const world = new World(fixedRandom(0));
+    const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
     world.setElement("a", "water");
     const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);

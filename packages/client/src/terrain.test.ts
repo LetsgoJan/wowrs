@@ -1,0 +1,36 @@
+import { describe, it, expect } from "vitest";
+import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { terrainPixels, visibleTiles } from "./terrain";
+
+// 3 x 2 tiles: water, ground, rock / dark grass, the player spawn, dark grass.
+const map = parseMap(3, 2, "wgrdPd");
+
+describe("terrainPixels", () => {
+  it("gives every tile the color of its terrain, fully opaque", () => {
+    const px = terrainPixels(map);
+    const at = (i: number) => [...px.slice(i * 4, i * 4 + 4)];
+    expect(at(0)).toEqual([0x00, 0x72, 0xff, 255]); // water
+    expect(at(1)).toEqual([0x74, 0x5e, 0x24, 255]); // ground
+    expect(at(2)).toEqual([0, 0, 0, 255]); // rock
+    expect(at(4)).toEqual([0x09, 0x39, 0x16, 255]); // player spawn looks like the dark grass around it
+  });
+});
+
+describe("visibleTiles", () => {
+  const big = parseMap(100, 100, "g".repeat(100 * 100 - 1) + "P");
+
+  it("covers the screen around the camera", () => {
+    expect(visibleTiles(big, 500, 400, 200, 100)).toEqual({ x: 40, y: 35, width: 20, height: 10 });
+  });
+
+  it("rounds outwards to whole tiles", () => {
+    expect(visibleTiles(big, 505, 405, 200, 100)).toEqual({ x: 40, y: 35, width: 21, height: 11 });
+  });
+
+  it("stays inside the map", () => {
+    expect(visibleTiles(big, 0, 0, 200, 100)).toEqual({ x: 0, y: 0, width: 10, height: 5 });
+    const end = 100 * TILE_SIZE;
+    expect(visibleTiles(big, end, end, 200, 100)).toEqual({ x: 90, y: 95, width: 10, height: 5 });
+    expect(visibleTiles(big, -5000, 0, 200, 100).width).toBe(0);
+  });
+});

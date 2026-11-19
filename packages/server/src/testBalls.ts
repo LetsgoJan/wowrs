@@ -1,4 +1,12 @@
-import { DEFAULT_PLAYER_STATS, NO_INPUT, NPC_TYPES, type Element, type MoveInput } from "@wowrs/shared";
+import {
+  DEFAULT_PLAYER_STATS,
+  NO_INPUT,
+  NPC_TYPES,
+  parseMap,
+  type Element,
+  type GameMap,
+  type MoveInput,
+} from "@wowrs/shared";
 import { createBall, type Ball } from "./ball";
 
 /** Test helpers for the per-tick rules (movement, combat, regeneration). */
@@ -16,4 +24,17 @@ export function testGoblin(id: string, x: number, y: number, element: Element = 
 export function withInput(ball: Ball, keys: Partial<MoveInput>): Ball {
   ball.input = { ...NO_INPUT, ...keys };
   return ball;
+}
+
+/** Map from rows of legend codes (see MAP_LEGEND), e.g. "g" = ground, "r" = rock, "P" = player spawn. */
+export function mapFromRows(rows: string[]): GameMap {
+  return parseMap(rows[0].length, rows.length, rows.join(""));
+}
+
+/** Open ground of size x size tiles, with the player spawn on the middle tile. */
+export function openMap(size = 200): GameMap {
+  const middle = Math.floor(size / 2);
+  return mapFromRows(
+    Array.from({ length: size }, (_, y) => (y === middle ? "g".repeat(middle) + "P" + "g".repeat(size - middle - 1) : "g".repeat(size))),
+  );
 }

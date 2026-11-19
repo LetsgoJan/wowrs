@@ -4,8 +4,38 @@
 - Top-down camera, like agar.io.
 - The camera always follows the player.
 - Every character is a ball with a radius of 10.
-- The world is 2000 x 2000. A ball cannot cross the edge: it stops against it.
+- The world is 8000 x 8000. A ball cannot cross the edge: it stops against it.
 - The server runs at 20 ticks per second (50 ms per tick).
+
+## Map
+- The world is built from the image docs/map.png (800 x 800 pixels). Every pixel is one tile
+  of 10 x 10 units. After changing the image, run `npm run generate:map -w @wowrs/shared`.
+- Pixel colors:
+
+  | Color | Meaning | Walkable |
+  |---|---|---|
+  | #0072ff | water | no |
+  | #745e24 | ground | yes |
+  | #484746 | stone | yes |
+  | #000000 | rock | no |
+  | #093916 | dark grass | yes |
+  | #14e70f | light grass | yes |
+  | #21a81e | grass | yes |
+  | #4e4a07 | forest | no |
+  | #d900ff | nature altar | yes |
+  | #564714 | Goblin spawn | yes |
+  | #bff4b3 | Frog spawn | yes |
+  | #acd4a2 | Ent spawn | yes |
+  | #e879d6 | player spawn | yes |
+
+- Terrain is drawn in the colors above. Apart from blocking, terrain has no effect (visual only).
+- Balls cannot move through water, rock or forest. Moving into it, a ball stops against it,
+  but it slides along it: when moving diagonally into a wall, the part of the movement along
+  the wall still happens.
+- Spawns and the nature altar are special tiles. They look like (and are) the most common terrain
+  of the 8 tiles around them.
+- Nature altar: does nothing yet. It is drawn as a pink ball.
+- The map has exactly one player spawn.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |
@@ -22,19 +52,21 @@
 - Border of the ball: black = player, grey = NPC.
 
 ## NPCs
-| NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level | Count at start |
-|---|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | earth; every element level 1 (0 XP) | 7 | 10 |
+| NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level |
+|---|---|---|---|---|---|---|
+| Goblin | 50 | 5% | 0 | 5 | earth; every element level 1 (0 XP) | 7 |
+| Frog | 40 | 5% | 0 | 25 | water; water level 8, every other element level 1 | 14 |
+| Ent | 300 | 5% | 0 | 10 | nature; nature level 14, every other element level 1 | 20 |
 
 - All NPCs have 5% health regen by default.
-- NPCs spawn when the server starts, at random positions, but never within a radius
-  of 200 from the center of the world.
+- When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
+  in the center of the tile.
 - NPCs stand still (for now).
 
 ## Start of the game
 1. The player sees a screen where they enter their name.
 2. After clicking Start they appear in the world.
-3. They start with a random element, always in the center of the world.
+3. They start with a random element, always on the player spawn (see Map), in the center of that tile.
 
 ## Names
 - A name cannot be empty (leading and trailing whitespace does not count).

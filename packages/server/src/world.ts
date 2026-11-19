@@ -2,14 +2,16 @@ import {
   BALL_RADIUS,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
-  NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
   NPC_TYPES,
-  WORLD_SIZE,
+  WORLD_MAP,
   elementLevels,
+  playerSpawnPoint,
+  tileCenter,
   totalLevel,
   validateName,
   type BallState,
   type Element,
+  type GameMap,
   type MoveInput,
   type NameResult,
   type NpcType,
@@ -23,10 +25,6 @@ import { regenerate } from "./regeneration";
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
-const MIN_POS = BALL_RADIUS;
-const MAX_POS = WORLD_SIZE - BALL_RADIUS;
-const CENTER = WORLD_SIZE / 2;
-
 /**
  * All balls in the game. Owns adding, removing and spawning; the rules per
  * tick live in movement.ts, combat.ts and regeneration.ts.
@@ -36,37 +34,32 @@ export class World {
   private deaths: string[] = [];
   private nextNpcId = 1;
   private random: Random;
+  private map: GameMap;
 
-  constructor(random: Random = Math.random) {
+  constructor(random: Random = Math.random, map: GameMap = WORLD_MAP) {
     this.random = random;
+    this.map = map;
   }
 
-  /** Adds a player with a random element, in the center of the world. */
+  /** Adds a player with a random element, on the player spawn of the map. */
   addPlayer(id: string, rawName: string, stats: Stats = DEFAULT_PLAYER_STATS): NameResult {
     const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
     const result = validateName(rawName, playerNames);
     if (!result.ok) return result;
 
     const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
-    this.balls.set(id, createBall(id, result.name, CENTER, CENTER, element, false, stats));
+    const spawn = playerSpawnPoint(this.map);
+    this.balls.set(id, createBall(id, result.name, spawn.x, spawn.y, element, false, stats));
     return result;
   }
 
-  /** Spawns all NPCs from NPC_TYPES at random positions, not close to the center. */
+  /** Spawns one NPC of every type on each of its spawn tiles, in the center of the tile. */
   spawnNpcs(types: readonly NpcType[] = NPC_TYPES): void {
     for (const type of types) {
-      for (let i = 0; i < type.spawnCount; i++) this.spawnNpc(type);
+      for (const m of this.map.markers) {
+        if (m.type === type.spawnMarker) this.spawnNpcAt(type, tileCenter(m.tileX), tileCenter(m.tileY));
+      }
     }
-  }
-
-  private spawnNpc(type: NpcType): void {
-    let x: number;
-    let y: number;
-    do {
-      x = MIN_POS + this.random() * (MAX_POS - MIN_POS);
-      y = MIN_POS + this.random() * (MAX_POS - MIN_POS);
-    } while (Math.hypot(x - CENTER, y - CENTER) <= NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
-    this.spawnNpcAt(type, x, y);
   }
 
   /** Spawns one NPC at the given position and returns its id. */
@@ -118,10 +111,10 @@ export class World {
   /** Advances the world by `dtMs` milliseconds: movement, combat and regeneration. */
   tick(dtMs: number): void {
     const all = [...this.balls.values()];
-    // Only players move, and they cannot move through NPCs.
+    // Only players move. They cannot move through NPCs or blocking terrain.
     const npcs = all.filter((b) => b.isNpc);
     for (const b of all) {
-      if (!b.isNpc) move(b, dtMs, npcs);
+      if (!b.isNpc) move(b, dtMs, npcs, this.map);
     }
     // All damage of this tick is applied at the same time.
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);

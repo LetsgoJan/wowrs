@@ -1,12 +1,19 @@
 import type { Element } from "./elements";
+import { xpForLevel } from "./levels";
+import type { Marker } from "./map";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 export interface NpcType {
   name: string;
   element: Element;
   stats: Stats;
-  /** How many are placed in the world when the server starts. */
-  spawnCount: number;
+  /** One NPC of this type spawns on every tile with this marker when the server starts. */
+  spawnMarker: Marker;
+}
+
+/** Every element at level 1, except `element` at `level`. */
+function xpWithLevel(element: Element, level: number) {
+  return { ...perElement(0), [element]: xpForLevel(level) };
 }
 
 /** All NPC types. Their names are forbidden as player names. */
@@ -21,12 +28,33 @@ export const NPC_TYPES: readonly NpcType[] = [
       attack: 5,
       elementXp: perElement(0), // every element at level 1
     },
-    spawnCount: 10,
+    spawnMarker: "goblinSpawn",
+  },
+  {
+    name: "Frog",
+    element: "water",
+    stats: {
+      maxHealth: 40,
+      regenPercent: DEFAULT_REGEN_PERCENT,
+      armour: 0,
+      attack: 25,
+      elementXp: xpWithLevel("water", 8),
+    },
+    spawnMarker: "frogSpawn",
+  },
+  {
+    name: "Ent",
+    element: "nature",
+    stats: {
+      maxHealth: 300,
+      regenPercent: DEFAULT_REGEN_PERCENT,
+      armour: 0,
+      attack: 10,
+      elementXp: xpWithLevel("nature", 14),
+    },
+    spawnMarker: "entSpawn",
   },
 ];
-
-/** NPCs never spawn within this distance of the center of the world. */
-export const NPC_SPAWN_MIN_DISTANCE_FROM_CENTER = 200;
 
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {

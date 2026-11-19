@@ -16,6 +16,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
 ## Commands
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
+- npm run generate:map -w @wowrs/shared (after changing docs/map.png)
 
 ## Architecture rules
 - The server is in charge: the client only sends input, the server decides the state.
