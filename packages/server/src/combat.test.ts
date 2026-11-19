@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE } from "@wowrs/shared";
+import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS } from "@wowrs/shared";
 import { fight, touching } from "./combat";
 import { testGoblin, testPlayer } from "./testBalls";
 
@@ -20,7 +20,7 @@ describe("fight", () => {
     const damage = fight([a, n], 1000);
     expect(damage.get("a")).toBeCloseTo(5);
     expect(damage.get("n")).toBeCloseTo(10);
-    expect(a.health).toBe(200);
+    expect(a.health).toBe(DEFAULT_PLAYER_STATS.maxHealth);
     expect(n.health).toBe(50);
   });
 

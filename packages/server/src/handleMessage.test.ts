@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { DEFAULT_PLAYER_STATS } from "@wowrs/shared";
 import { World } from "./world";
 import { handleMessage } from "./handleMessage";
 
@@ -54,14 +55,14 @@ describe("handleMessage", () => {
     const world = new World();
     handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
     handleMessage(world, "a", { type: "debugDamage" }, DEV);
-    expect(world.snapshot()[0].health).toBe(180); // 200 - 20
+    expect(world.snapshot()[0].health).toBe(DEFAULT_PLAYER_STATS.maxHealth - 20);
   });
 
   it("ignores debugDamage in production", () => {
     const world = new World();
     handleMessage(world, "a", { type: "join", name: "Alice" }, PROD);
     handleMessage(world, "a", { type: "debugDamage" }, PROD);
-    expect(world.snapshot()[0].health).toBe(200);
+    expect(world.snapshot()[0].health).toBe(DEFAULT_PLAYER_STATS.maxHealth);
   });
 
   it("changes the level of the active element with debugLevel in development", () => {

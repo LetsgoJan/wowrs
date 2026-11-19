@@ -48,7 +48,7 @@ export function createBall(
 }
 
 /**
- * Sets a player's max health (130 + 10 per total level) and attack (9 + level of the active
+ * Sets a player's max health (65 + 5 per total level) and attack (9 + level of the active
  * element). When max health goes up, current health goes up by the same amount; when it
  * goes down, current health is only lowered if it is above the new max.
  * Does nothing for NPCs: their stats are fixed per type.

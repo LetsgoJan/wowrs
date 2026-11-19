@@ -12,9 +12,9 @@ import {
 } from "./index";
 
 describe("stats", () => {
-  it("gives players 200 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
+  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
     expect(DEFAULT_PLAYER_STATS).toEqual({
-      maxHealth: 200,
+      maxHealth: 100,
       regenPercent: 5,
       armour: 0,
       attack: 10,
@@ -23,9 +23,9 @@ describe("stats", () => {
     expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
   });
 
-  it("player max health is 130 + 10 per total level", () => {
-    expect(playerMaxHealth(7)).toBe(200);
-    expect(playerMaxHealth(20)).toBe(330);
+  it("player max health is 65 + 5 per total level", () => {
+    expect(playerMaxHealth(7)).toBe(100);
+    expect(playerMaxHealth(20)).toBe(165);
   });
 
   it("player attack is 9 + the level of the active element", () => {

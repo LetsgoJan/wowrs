@@ -22,9 +22,9 @@ export function perElement(value: number): PerElement {
 export const DEFAULT_REGEN_PERCENT = 5;
 
 /** A player's max health is this plus PLAYER_HEALTH_PER_LEVEL per total level. */
-export const PLAYER_BASE_HEALTH = 130;
+export const PLAYER_BASE_HEALTH = 65;
 
-export const PLAYER_HEALTH_PER_LEVEL = 10;
+export const PLAYER_HEALTH_PER_LEVEL = 5;
 
 /** A player's attack is this plus the level of their active element. */
 export const PLAYER_BASE_ATTACK = 9;
