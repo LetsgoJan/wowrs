@@ -47,7 +47,7 @@
 ## Interface
 - Elementbalk: midden onderin het scherm staan de 7 elementen als ballen met een straal
   van 50, in hun eigen kleur en met hun toetsnummer erin. Ze hebben een witte rand; het
-  actieve element heeft een bredere witte rand.
+  actieve element heeft een bredere witte rand. Om de witte rand zit een dunne zwarte rand.
 
 ## Besturing
 - Bewegen met W, A, S, D.

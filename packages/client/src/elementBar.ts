@@ -5,6 +5,7 @@ const GAP = 12;
 const MARGIN_BOTTOM = 16;
 const BORDER = 3;
 const ACTIVE_BORDER = 9;
+const OUTLINE = 1.5;
 
 export interface ElementSlot {
   element: Element;
@@ -38,8 +39,16 @@ export function drawElementBar(
     ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
     ctx.fillStyle = ELEMENT_COLORS[slot.element];
     ctx.fill();
-    ctx.lineWidth = slot.element === active ? ACTIVE_BORDER : BORDER;
+    const border = slot.element === active ? ACTIVE_BORDER : BORDER;
+    ctx.lineWidth = border;
     ctx.strokeStyle = "#fff";
+    ctx.stroke();
+
+    // Dunne zwarte rand om de witte rand heen.
+    ctx.beginPath();
+    ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS + border / 2 + OUTLINE / 2, 0, Math.PI * 2);
+    ctx.lineWidth = OUTLINE;
+    ctx.strokeStyle = "#000";
     ctx.stroke();
 
     // Wit cijfer met zwarte rand: leesbaar op elke elementkleur.
