@@ -5,6 +5,7 @@ import { World } from "./world";
 import { handleMessage } from "./handleMessage";
 
 const world = new World();
+world.spawnNpcs();
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
 

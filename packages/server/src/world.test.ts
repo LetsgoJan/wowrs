@@ -5,6 +5,7 @@ import {
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
+  NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
   REGEN_DELAY_MS,
   WORLD_SIZE,
 } from "@wowrs/shared";
@@ -16,9 +17,11 @@ function fixedRandom(...values: number[]) {
   return () => values[i++ % values.length];
 }
 
-/** Wereld met één speler "a" exact in het midden. */
+const CENTER = WORLD_SIZE / 2;
+
+/** Wereld met één speler "a" in het midden (waar spelers altijd spawnen). */
 function worldWithPlayerInMiddle() {
-  const world = new World(fixedRandom(0, 0.5, 0.5));
+  const world = new World(fixedRandom(0));
   world.addPlayer("a", "Jan");
   return world;
 }
@@ -29,25 +32,24 @@ function pos(world: World, id = "a") {
 }
 
 describe("World: start", () => {
-  it("voegt een speler toe met willekeurig element en positie", () => {
-    const world = new World(fixedRandom(3 / 7, 0, 0.999999));
+  it("voegt een speler toe met willekeurig element, in het midden", () => {
+    const world = new World(fixedRandom(3 / 7));
     expect(world.addPlayer("a", " Jan ")).toEqual({ ok: true, name: "Jan" });
     const [p] = world.snapshot();
     expect(p).toMatchObject({ id: "a", name: "Jan", element: ELEMENTS[3], isNpc: false });
-    expect(p.x).toBeCloseTo(BALL_RADIUS);
-    expect(p.y).toBeCloseTo(WORLD_SIZE - BALL_RADIUS, 2);
+    expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
   });
 
-  it("plaatst spelers altijd binnen de wereld", () => {
+  it("geeft spelers een geldig element", () => {
     const world = new World();
     for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `speler${i}`);
-    for (const p of world.snapshot()) {
-      expect(p.x).toBeGreaterThanOrEqual(BALL_RADIUS);
-      expect(p.x).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
-      expect(p.y).toBeGreaterThanOrEqual(BALL_RADIUS);
-      expect(p.y).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
-      expect(ELEMENTS).toContain(p.element);
-    }
+    for (const p of world.snapshot()) expect(ELEMENTS).toContain(p.element);
+  });
+
+  it("weigert NPC-namen als spelersnaam", () => {
+    const world = new World();
+    world.spawnNpcs();
+    expect(world.addPlayer("a", "goblin")).toEqual({ ok: false, error: "verboden" });
   });
 
   it("weigert ongeldige en dubbele namen", () => {
@@ -230,5 +232,47 @@ describe("World: health", () => {
     world.damage("a", -20);
     expect(hp(world)).toBe(DEFAULT_MAX_HEALTH);
     expect(world.takeDeaths()).toEqual([]);
+  });
+});
+
+describe("World: NPC's", () => {
+  const npcs = (world: World) => world.snapshot().filter((p) => p.isNpc);
+
+  it("spawnt 10 Goblins met 50 health en element aarde", () => {
+    const world = new World();
+    world.spawnNpcs();
+    const goblins = npcs(world);
+    expect(goblins).toHaveLength(10);
+    for (const g of goblins) {
+      expect(g).toMatchObject({ name: "Goblin", isNpc: true, health: 50, maxHealth: 50, element: "aarde" });
+    }
+    expect(new Set(goblins.map((g) => g.id)).size).toBe(10);
+  });
+
+  it("spawnt NPC's binnen de wereld en nooit binnen 200 van het midden", () => {
+    const world = new World();
+    world.spawnNpcs([{ name: "Goblin", maxHealth: 50, element: "aarde", spawnCount: 500 }]);
+    for (const g of npcs(world)) {
+      expect(Math.hypot(g.x - CENTER, g.y - CENTER)).toBeGreaterThan(NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
+      expect(g.x).toBeGreaterThanOrEqual(BALL_RADIUS);
+      expect(g.x).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
+      expect(g.y).toBeGreaterThanOrEqual(BALL_RADIUS);
+      expect(g.y).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
+    }
+  });
+
+  it("probeert opnieuw als de plek te dicht bij het midden is", () => {
+    // Eerst het exacte midden (afgekeurd), dan de hoek linksboven.
+    const world = new World(fixedRandom(0.5, 0.5, 0, 0));
+    world.spawnNpcs([{ name: "Goblin", maxHealth: 50, element: "aarde", spawnCount: 1 }]);
+    expect(npcs(world)[0]).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS });
+  });
+
+  it("NPC's bewegen niet uit zichzelf", () => {
+    const world = new World();
+    world.spawnNpcs();
+    const before = npcs(world);
+    world.tick(1000);
+    expect(npcs(world)).toEqual(before);
   });
 });

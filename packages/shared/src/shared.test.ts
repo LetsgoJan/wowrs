@@ -42,6 +42,13 @@ describe("namen", () => {
     expect(validateName(" Jan ", ["Jan"])).toEqual({ ok: false, error: "bestaat-al" });
   });
 
+  it("weigert NPC-namen, ook met andere hoofdletters", () => {
+    for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin "]) {
+      expect(validateName(name, [])).toEqual({ ok: false, error: "verboden" });
+    }
+    expect(validateName("Goblin2", []).ok).toBe(true);
+  });
+
   it("is hoofdlettergevoelig bij dubbele namen", () => {
     expect(validateName("jan", ["Jan"]).ok).toBe(true);
   });

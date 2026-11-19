@@ -4,6 +4,8 @@ import {
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
+  NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
+  NPC_TYPES,
   REGEN_DELAY_MS,
   REGEN_FRACTION_PER_SECOND,
   WORLD_SIZE,
@@ -11,6 +13,7 @@ import {
   type Element,
   type MoveInput,
   type NameResult,
+  type NpcType,
   type PlayerState,
 } from "@wowrs/shared";
 
@@ -25,6 +28,7 @@ interface Player extends PlayerState {
 
 const MIN_POS = BALL_RADIUS;
 const MAX_POS = WORLD_SIZE - BALL_RADIUS;
+const CENTER = WORLD_SIZE / 2;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -33,23 +37,25 @@ function clamp(value: number, min: number, max: number): number {
 export class World {
   private players = new Map<string, Player>();
   private deaths: string[] = [];
+  private nextNpcId = 1;
   private random: Random;
 
   constructor(random: Random = Math.random) {
     this.random = random;
   }
 
-  /** Voegt een speler toe met een willekeurig element op een willekeurige plek. */
+  /** Voegt een speler toe met een willekeurig element, in het midden van de wereld. */
   addPlayer(id: string, rawName: string): NameResult {
-    const result = validateName(rawName, [...this.players.values()].map((p) => p.name));
+    const playerNames = [...this.players.values()].filter((p) => !p.isNpc).map((p) => p.name);
+    const result = validateName(rawName, playerNames);
     if (!result.ok) return result;
 
     const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
     this.players.set(id, {
       id,
       name: result.name,
-      x: MIN_POS + this.random() * (MAX_POS - MIN_POS),
-      y: MIN_POS + this.random() * (MAX_POS - MIN_POS),
+      x: CENTER,
+      y: CENTER,
       element,
       isNpc: false,
       health: DEFAULT_MAX_HEALTH,
@@ -58,6 +64,36 @@ export class World {
       msSinceDamage: REGEN_DELAY_MS,
     });
     return result;
+  }
+
+  /** Spawnt alle NPC's uit NPC_TYPES op willekeurige plekken, niet vlak bij het midden. */
+  spawnNpcs(types: readonly NpcType[] = NPC_TYPES): void {
+    for (const type of types) {
+      for (let i = 0; i < type.spawnCount; i++) this.spawnNpc(type);
+    }
+  }
+
+  private spawnNpc(type: NpcType): void {
+    let x: number;
+    let y: number;
+    do {
+      x = MIN_POS + this.random() * (MAX_POS - MIN_POS);
+      y = MIN_POS + this.random() * (MAX_POS - MIN_POS);
+    } while (Math.hypot(x - CENTER, y - CENTER) <= NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
+
+    const id = `npc-${this.nextNpcId++}`;
+    this.players.set(id, {
+      id,
+      name: type.name,
+      x,
+      y,
+      element: type.element,
+      isNpc: true,
+      health: type.maxHealth,
+      maxHealth: type.maxHealth,
+      input: { ...NO_INPUT },
+      msSinceDamage: REGEN_DELAY_MS,
+    });
   }
 
   removePlayer(id: string): void {

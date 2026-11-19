@@ -21,14 +21,25 @@
 ## Speler of NPC
 - Rand van de bal: zwart = speler, grijs = NPC.
 
+## NPC's
+| NPC | Max health | Element | Aantal bij start |
+|---|---|---|---|
+| Goblin | 50 | aarde | 10 |
+
+- NPC's spawnen bij de start van de server op willekeurige plekken, maar nooit binnen
+  een straal van 200 van het midden van de wereld.
+- NPC's staan (voorlopig) stil.
+
 ## Start van het spel
 1. De speler ziet een scherm waarin hij zijn naam invult.
 2. Na klikken op Start verschijnt hij in de wereld.
-3. Hij start met een willekeurig element op een willekeurige positie.
+3. Hij start met een willekeurig element, altijd in het midden van de wereld.
 
 ## Namen
 - Een naam mag niet leeg zijn (spaties aan begin en eind tellen niet mee).
 - Een naam is maximaal 16 tekens.
+- NPC-namen (zie NPC's) zijn verboden als spelersnaam, ook met andere hoofdletters
+  ("goblin" en "GOBLIN" mogen dus ook niet).
 - Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Jan" en "jan" mogen allebei.
 
 ## Health
@@ -56,5 +67,6 @@
 
 ## Open vragen (nog niet beslist, niet zelf invullen)
 - Doen elementen iets anders dan de kleur? Zo ja, wat?
-- Wat doen NPC's? Hoeveel zijn er en hoe bewegen ze?
+- Wat doen NPC's? Bewegen ze, en zo ja hoe?
+- Komen NPC's terug (respawn) als ze doodgaan? Zo ja, waar en na hoe lang?
 - Botsen ballen met elkaar?
