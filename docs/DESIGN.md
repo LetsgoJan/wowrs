@@ -72,8 +72,8 @@ Armour and attack do nothing yet; they are only displayed.
   with NODE_ENV=production.
 
 ## Combat
-- Players cannot move through NPCs. A player moving into an NPC stops against it
-  (sliding along it is possible).
+- Players cannot move through NPCs. A player moving into an NPC stops against it and
+  does not slide around it. Moving away is always possible.
 - A player and an NPC that touch each other are fighting. The fight lasts as long as they
   touch; it ends when the player moves away or one of them dies.
 - While fighting, both lose health continuously at the speed of the opponent's attack:

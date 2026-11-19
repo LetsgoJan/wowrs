@@ -81,7 +81,7 @@ function frame() {
     const now = performance.now();
     const players = snapshots.sample(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, players);
-    render(canvas, players, myId, (id) => healthBars.alpha(id, now));
+    render(canvas, players, myId, (id) => healthBars.alpha(id, now), now);
   }
   requestAnimationFrame(frame);
 }

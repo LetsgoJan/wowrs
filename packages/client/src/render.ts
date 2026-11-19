@@ -1,5 +1,6 @@
 import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type PlayerState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
+import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
 
 const GRID_SPACING = 100;
@@ -10,12 +11,14 @@ const HEALTHBAR_GAP = 6;
 /**
  * Draws the world with the camera centered on the own player.
  * `healthBarAlpha` gives per player how visible the health bar is (0..1).
+ * Balls that are fighting shake (visual only).
  */
 export function render(
   canvas: HTMLCanvasElement,
   players: PlayerState[],
   myId: string | null,
   healthBarAlpha: (id: string) => number,
+  timeMs: number,
 ): void {
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
@@ -55,8 +58,9 @@ export function render(
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
   for (const p of players) {
+    const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
     ctx.beginPath();
-    ctx.arc(p.x, p.y, BALL_RADIUS, 0, Math.PI * 2);
+    ctx.arc(p.x + shake.x, p.y + shake.y, BALL_RADIUS, 0, Math.PI * 2);
     ctx.fillStyle = ELEMENT_COLORS[p.element];
     ctx.fill();
     ctx.lineWidth = 3;

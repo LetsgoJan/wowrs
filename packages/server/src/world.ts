@@ -60,6 +60,22 @@ function createBall(
   };
 }
 
+/**
+ * How far a ball at offset (ox, oy) from another ball can move along the unit
+ * direction (dirX, dirY) before the two touch. Infinity if they never touch on
+ * this path; 0 if they already touch and the move goes (partly) towards the other.
+ */
+function distanceUntilContact(ox: number, oy: number, dirX: number, dirY: number): number {
+  const touch = 2 * BALL_RADIUS;
+  const towards = ox * dirX + oy * dirY; // < 0: moving towards the other ball
+  const gap = ox * ox + oy * oy - touch * touch; // <= 0: touching or overlapping
+  if (towards >= 0) return Infinity;
+  if (gap <= 0) return 0;
+  const discriminant = towards * towards - gap;
+  if (discriminant < 0) return Infinity; // passes by without touching
+  return Math.max(0, -towards - Math.sqrt(discriminant));
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -162,26 +178,16 @@ export class World {
     const dx = (p.input.right ? 1 : 0) - (p.input.left ? 1 : 0);
     const dy = (p.input.down ? 1 : 0) - (p.input.up ? 1 : 0);
     if (dx === 0 && dy === 0) return;
-    const step = (MOVE_SPEED * dtMs) / 1000;
     const length = Math.hypot(dx, dy); // diagonal is as fast as straight
-    p.x = clamp(p.x + (dx / length) * step, MIN_POS, MAX_POS);
-    p.y = clamp(p.y + (dy / length) * step, MIN_POS, MAX_POS);
-    this.pushOutOfNpcs(p, npcs);
-  }
-
-  /** Players cannot overlap NPCs: push the player back until it just touches. */
-  private pushOutOfNpcs(p: Player, npcs: Player[]): void {
-    const minDistance = 2 * BALL_RADIUS;
+    const dirX = dx / length;
+    const dirY = dy / length;
+    // Players cannot move through NPCs: stop exactly where the first NPC is touched.
+    let step = (MOVE_SPEED * dtMs) / 1000;
     for (const npc of npcs) {
-      const dx = p.x - npc.x;
-      const dy = p.y - npc.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance >= minDistance) continue;
-      // Exactly on top of each other (should not happen): push in an arbitrary direction.
-      const [nx, ny] = distance === 0 ? [1, 0] : [dx / distance, dy / distance];
-      p.x = clamp(npc.x + nx * minDistance, MIN_POS, MAX_POS);
-      p.y = clamp(npc.y + ny * minDistance, MIN_POS, MAX_POS);
+      step = Math.min(step, distanceUntilContact(p.x - npc.x, p.y - npc.y, dirX, dirY));
     }
+    p.x = clamp(p.x + dirX * step, MIN_POS, MAX_POS);
+    p.y = clamp(p.y + dirY * step, MIN_POS, MAX_POS);
   }
 
   /**
