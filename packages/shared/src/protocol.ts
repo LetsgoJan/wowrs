@@ -1,0 +1,76 @@
+import { isElement, type Element } from "./elements";
+import type { NameError } from "./names";
+
+/** Toestand van de bewegingstoetsen. */
+export interface MoveInput {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
+export const NO_INPUT: MoveInput = { up: false, down: false, left: false, right: false };
+
+export interface PlayerState {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  element: Element;
+  isNpc: boolean;
+}
+
+// ---- client -> server ----
+export type ClientMessage =
+  | { type: "join"; name: string }
+  | ({ type: "input" } & MoveInput)
+  | { type: "setElement"; element: Element };
+
+// ---- server -> client ----
+export type ServerMessage =
+  | { type: "joined"; id: string }
+  | { type: "joinError"; error: NameError }
+  | { type: "state"; players: PlayerState[] };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function safeJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Parse en valideer een bericht van de client. Ongeldig -> null. */
+export function parseClientMessage(raw: string): ClientMessage | null {
+  const msg = safeJson(raw);
+  if (!isRecord(msg)) return null;
+  switch (msg.type) {
+    case "join":
+      return typeof msg.name === "string" ? { type: "join", name: msg.name } : null;
+    case "input": {
+      const { up, down, left, right } = msg;
+      if ([up, down, left, right].every((v) => typeof v === "boolean")) {
+        return { type: "input", up, down, left, right } as ClientMessage;
+      }
+      return null;
+    }
+    case "setElement":
+      return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
+    default:
+      return null;
+  }
+}
+
+/** Parse een bericht van de server. Ongeldig -> null. */
+export function parseServerMessage(raw: string): ServerMessage | null {
+  const msg = safeJson(raw);
+  if (!isRecord(msg)) return null;
+  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state") {
+    return msg as ServerMessage;
+  }
+  return null;
+}

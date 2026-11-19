@@ -1,7 +1,4 @@
-export const TICK_MS = 600;
-
-export interface PlayerState {
-  id: string;
-  x: number;
-  y: number;
-}
+export * from "./constants";
+export * from "./elements";
+export * from "./names";
+export * from "./protocol";
