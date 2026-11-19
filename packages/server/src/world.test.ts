@@ -841,11 +841,17 @@ describe("World: no regeneration while walking", () => {
     expect(hp(world)).toBeCloseTo(160);
   });
 
-  it("pushing against a wall is not walking", () => {
+  it("holding a movement key counts as walking, also against a wall or with opposite keys", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     world.setInput("a", { ...NO_INPUT, up: true, left: true });
     for (let i = 0; i < 20 * 20; i++) world.tick(50); // reaches the corner of the world after ~7 s
-    expect(hp(world)).toBeGreaterThan(150);
+    expect(hp(world)).toBe(150);
+    world.setInput("a", { ...NO_INPUT, left: true, right: true });
+    world.tick(1000);
+    expect(hp(world)).toBe(150);
+    world.setInput("a", NO_INPUT);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(160);
   });
 });

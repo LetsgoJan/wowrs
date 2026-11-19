@@ -26,6 +26,12 @@ import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 
+/** A player is walking while holding any movement key, even when it does not move (e.g. against a wall). */
+export function isWalking(ball: Ball): boolean {
+  const { up, down, left, right } = ball.input;
+  return up || down || left || right;
+}
+
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
@@ -141,12 +147,7 @@ export class World {
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
     // Players cannot move through NPCs or blocking terrain.
-    const walking = new Set<string>();
-    for (const p of players) {
-      const before = { x: p.x, y: p.y };
-      movePlayer(p, dtMs, npcs, this.map);
-      if (p.x !== before.x || p.y !== before.y) walking.add(p.id);
-    }
+    for (const p of players) movePlayer(p, dtMs, npcs, this.map);
     // NPCs chase players in range and return home when they get too far away.
     for (const npc of npcs) {
       if (!npc.brain) continue;
@@ -157,8 +158,8 @@ export class World {
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
-    // Walking players do not heal (but the regeneration delay keeps counting).
-    for (const b of this.balls.values()) regenerate(b, dtMs, !walking.has(b.id));
+    // Walking players (holding a movement key) do not heal, but the regeneration delay keeps counting.
+    for (const b of this.balls.values()) regenerate(b, dtMs, !isWalking(b));
   }
 
   snapshot(): BallState[] {
