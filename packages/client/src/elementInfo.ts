@@ -74,10 +74,10 @@ const PADDING = 10;
 const WIDTH = 220;
 const LINE_HEIGHT = 22;
 
-/** Draws the panel in the bottom right corner. Expects a context in screen coordinates. */
+/** Draws the panel in the bottom left corner. Expects a context in screen coordinates. */
 export function drawElementInfo(
   ctx: CanvasRenderingContext2D,
-  screenWidth: number,
+  _screenWidth: number,
   screenHeight: number,
   element: Element,
   alpha: number,
@@ -85,7 +85,7 @@ export function drawElementInfo(
   if (alpha <= 0) return;
   const lines = elementInfoLines(element);
   const height = PADDING * 2 + lines.length * LINE_HEIGHT;
-  const left = screenWidth - MARGIN - WIDTH;
+  const left = MARGIN;
   const top = screenHeight - MARGIN - height;
 
   ctx.save();

@@ -141,7 +141,7 @@ Armour and attack do nothing yet; they are only displayed.
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
 - Element info: every time the player switches element (not when joining), a panel appears in
-  the bottom right corner, in the same style as the stats panel. It shows the strengths and
+  the bottom left corner, in the same style as the stats panel. It shows the strengths and
   weaknesses of the new element (see Combat), with element names in their own colors, e.g. for fire:
   ```
   Fire
