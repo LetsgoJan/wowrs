@@ -61,7 +61,7 @@
 | NPC | Max health | Health regen | Armour | Attack | Speed | Element (level) | Total level |
 |---|---|---|---|---|---|---|---|
 | Goblin | 50 | 5% | 0 | 5 | 150 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 100 | 5% | 0 | 25 | 150 | water; water level 8, every other element level 1 | 14 |
+| Frog | 100 | 5% | 0 | 25 | 300 | water; water level 8, every other element level 1 | 14 |
 | Ent | 600 | 5% | 0 | 10 | 150 | nature; nature level 14, every other element level 1 | 20 |
 
 - All NPCs have 5% health regen by default.

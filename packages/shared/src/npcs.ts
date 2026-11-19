@@ -44,7 +44,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       attack: 25,
       elementXp: xpWithLevel("water", 8),
     },
-    speed: DEFAULT_NPC_SPEED,
+    speed: 300,
     spawnMarker: "frogSpawn",
   },
   {
