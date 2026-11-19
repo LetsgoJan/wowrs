@@ -1,29 +1,29 @@
 import { MAX_NAME_LENGTH } from "./constants";
 import { isNpcName } from "./npcs";
 
-export type NameError = "leeg" | "te-lang" | "verboden" | "bestaat-al";
+export type NameError = "empty" | "too-long" | "forbidden" | "taken";
 
 export type NameResult = { ok: true; name: string } | { ok: false; error: NameError };
 
 /**
- * Controleert een naam. Spaties aan begin en eind worden weggehaald.
- * NPC-namen zijn verboden (niet hoofdlettergevoelig).
- * `takenNames` zijn de namen die al in gebruik zijn (hoofdlettergevoelig).
+ * Validates a name. Leading and trailing whitespace is removed.
+ * NPC names are forbidden (case-insensitive).
+ * `takenNames` are the names already in use (case-sensitive).
  */
 export function validateName(raw: string, takenNames: Iterable<string>): NameResult {
   const name = raw.trim();
-  if (name.length === 0) return { ok: false, error: "leeg" };
-  if ([...name].length > MAX_NAME_LENGTH) return { ok: false, error: "te-lang" };
-  if (isNpcName(name)) return { ok: false, error: "verboden" };
+  if (name.length === 0) return { ok: false, error: "empty" };
+  if ([...name].length > MAX_NAME_LENGTH) return { ok: false, error: "too-long" };
+  if (isNpcName(name)) return { ok: false, error: "forbidden" };
   for (const taken of takenNames) {
-    if (taken === name) return { ok: false, error: "bestaat-al" };
+    if (taken === name) return { ok: false, error: "taken" };
   }
   return { ok: true, name };
 }
 
 export const NAME_ERROR_TEXT: Record<NameError, string> = {
-  leeg: "Vul een naam in.",
-  "te-lang": `Een naam mag maximaal ${MAX_NAME_LENGTH} tekens hebben.`,
-  verboden: "Deze naam is niet toegestaan.",
-  "bestaat-al": "Deze naam is al in gebruik.",
+  empty: "Please enter a name.",
+  "too-long": `A name can be at most ${MAX_NAME_LENGTH} characters.`,
+  forbidden: "This name is not allowed.",
+  taken: "This name is already taken.",
 };

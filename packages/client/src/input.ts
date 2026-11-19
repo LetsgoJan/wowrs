@@ -10,13 +10,13 @@ const MOVE_KEYS: Record<string, keyof MoveInput> = {
 export interface InputHandlers {
   onMove(input: MoveInput): void;
   onElement(element: Element): void;
-  /** Testtoets U: schade op jezelf. */
+  /** Debug key U: damage yourself. */
   onDebugDamage(): void;
 }
 
 /**
- * Luistert naar het toetsenbord. Stuurt alleen de toestand van de toetsen door
- * als die verandert; de server rekent de beweging uit.
+ * Listens to the keyboard. Only sends the state of the keys when it changes;
+ * the server computes the movement.
  */
 export function listenToKeyboard(handlers: InputHandlers): void {
   let current: MoveInput = { ...NO_INPUT };
@@ -47,7 +47,7 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     if (move) setKey(move, false);
   });
 
-  // Venster kwijt? Dan worden keyup's gemist: alles loslaten.
+  // Window lost focus? Then keyups are missed: release everything.
   window.addEventListener("blur", () => {
     if (Object.values(current).some(Boolean)) {
       current = { ...NO_INPUT };

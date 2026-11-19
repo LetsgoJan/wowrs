@@ -3,15 +3,15 @@ import { DEFAULT_PLAYER_STATS, type PlayerState } from "@wowrs/shared";
 import { SnapshotBuffer } from "./interpolation";
 
 function player(id: string, x: number, y: number, extra: Partial<PlayerState> = {}): PlayerState {
-  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, element: "vuur", isNpc: false, health: 100, totalLevel: 7, ...extra };
+  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, element: "fire", isNpc: false, health: 100, totalLevel: 7, ...extra };
 }
 
 describe("SnapshotBuffer", () => {
-  it("geeft niets zonder snapshots", () => {
+  it("returns nothing without snapshots", () => {
     expect(new SnapshotBuffer().sample(0)).toEqual([]);
   });
 
-  it("interpoleert de positie tussen twee snapshots", () => {
+  it("interpolates the position between two snapshots", () => {
     const buf = new SnapshotBuffer();
     buf.push(0, [player("a", 0, 100)]);
     buf.push(50, [player("a", 10, 80)]);
@@ -19,21 +19,21 @@ describe("SnapshotBuffer", () => {
     expect(buf.sample(40)[0]).toMatchObject({ x: 8, y: 84 });
   });
 
-  it("gebruikt de oudste snapshot vóór het bereik", () => {
+  it("uses the oldest snapshot before the range", () => {
     const buf = new SnapshotBuffer();
     buf.push(100, [player("a", 0, 0)]);
     buf.push(150, [player("a", 10, 0)]);
     expect(buf.sample(50)[0].x).toBe(0);
   });
 
-  it("blijft op de laatste snapshot staan na het bereik (geen extrapolatie)", () => {
+  it("stays at the latest snapshot after the range (no extrapolation)", () => {
     const buf = new SnapshotBuffer();
     buf.push(0, [player("a", 0, 0)]);
     buf.push(50, [player("a", 10, 0)]);
     expect(buf.sample(500)[0].x).toBe(10);
   });
 
-  it("schuift door naar het juiste paar bij meerdere snapshots", () => {
+  it("advances to the right pair with multiple snapshots", () => {
     const buf = new SnapshotBuffer();
     buf.push(0, [player("a", 0, 0)]);
     buf.push(50, [player("a", 10, 0)]);
@@ -41,30 +41,30 @@ describe("SnapshotBuffer", () => {
     expect(buf.sample(75)[0].x).toBe(20);
   });
 
-  it("zet een nieuwe speler meteen op zijn plek en laat vertrokken spelers weg", () => {
+  it("places a new player directly and drops players that left", () => {
     const buf = new SnapshotBuffer();
-    buf.push(0, [player("a", 0, 0), player("weg", 5, 5)]);
-    buf.push(50, [player("a", 10, 0), player("nieuw", 300, 300)]);
+    buf.push(0, [player("a", 0, 0), player("gone", 5, 5)]);
+    buf.push(50, [player("a", 10, 0), player("new", 300, 300)]);
     const result = buf.sample(25);
-    expect(result.map((p) => p.id)).toEqual(["a", "nieuw"]);
+    expect(result.map((p) => p.id)).toEqual(["a", "new"]);
     expect(result[1]).toMatchObject({ x: 300, y: 300 });
   });
 
-  it("neemt element en naam over uit de nieuwste snapshot", () => {
+  it("takes element and name from the newest snapshot", () => {
     const buf = new SnapshotBuffer();
-    buf.push(0, [player("a", 0, 0, { element: "vuur" })]);
-    buf.push(50, [player("a", 10, 0, { element: "ijs" })]);
-    expect(buf.sample(25)[0].element).toBe("ijs");
+    buf.push(0, [player("a", 0, 0, { element: "fire" })]);
+    buf.push(50, [player("a", 10, 0, { element: "ice" })]);
+    expect(buf.sample(25)[0].element).toBe("ice");
   });
 
-  it("interpoleert health", () => {
+  it("interpolates health", () => {
     const buf = new SnapshotBuffer();
     buf.push(0, [player("a", 0, 0, { health: 50 })]);
     buf.push(50, [player("a", 0, 0, { health: 60 })]);
     expect(buf.sample(25)[0].health).toBe(55);
   });
 
-  it("is leeg na clear", () => {
+  it("is empty after clear", () => {
     const buf = new SnapshotBuffer();
     buf.push(0, [player("a", 0, 0)]);
     buf.clear();

@@ -1,4 +1,5 @@
 # Gamespecificatie
+De tekst is Nederlands; alle namen in het spel en in de code zijn Engels.
 
 ## Wereld en weergave
 - Top-down camera, zoals agar.io.
@@ -10,13 +11,13 @@
 ## Elementen (7 soorten personages)
 | Toets | Element | Kleur |
 |---|---|---|
-| 1 | vuur | rood |
+| 1 | fire | rood |
 | 2 | lava | donkerrood |
-| 3 | aarde | bruin |
-| 4 | natuur | groen |
-| 5 | ijs | lichtblauw |
+| 3 | earth | bruin |
+| 4 | nature | groen |
+| 5 | ice | lichtblauw |
 | 6 | water | blauw |
-| 7 | stoom | grijs |
+| 7 | steam | grijs |
 
 ## Speler of NPC
 - Rand van de bal: zwart = speler, grijs = NPC.
@@ -24,7 +25,7 @@
 ## NPC's
 | NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level | Aantal bij start |
 |---|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | aarde (1), overige elementen 0 | 1 | 10 |
+| Goblin | 50 | 5% | 0 | 5 | earth (1), overige elementen 0 | 1 | 10 |
 
 - Alle NPC's hebben standaard 5% health regen.
 
@@ -42,7 +43,7 @@
 - Een naam is maximaal 16 tekens.
 - NPC-namen (zie NPC's) zijn verboden als spelersnaam, ook met andere hoofdletters
   ("goblin" en "GOBLIN" mogen dus ook niet).
-- Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Jan" en "jan" mogen allebei.
+- Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Alice" en "alice" mogen allebei.
 
 ## Stats
 Iedere bal (speler en NPC) heeft:
@@ -62,7 +63,7 @@ Armour en attack doen voorlopig nog niets; ze worden alleen getoond.
 - Elke bal heeft health en een maximale health. Je start met volle health.
 - De maximale health is standaard 100. Later gaat die afhangen van onder andere level.
 - Health 0: de speler gaat dood, verdwijnt uit de wereld en keert terug naar het startscherm
-  met de melding dat hij dood is. Hij mag meteen opnieuw starten, ook met dezelfde naam.
+  met de melding "You died.". Hij mag meteen opnieuw starten, ook met dezelfde naam.
 - Regeneratie: na 3 seconden zonder schade komt er geleidelijk het health regen-percentage
   (standaard 5%) van de maximale health per seconde bij, tot het maximum. Nieuwe schade start de 3 seconden opnieuw.
 - Healthbar: onder de bal. Staat de health 3 seconden op het maximum, dan vervaagt de balk
@@ -78,7 +79,7 @@ Armour en attack doen voorlopig nog niets; ze worden alleen getoond.
 
 - Statspaneel: linksboven, op een donkere half doorzichtige achtergrond. Van boven naar onder:
   1. Healthbar met de exacte waarde in het zwart erin, bv. "50/100" (current naar boven afgerond).
-  2. Health regen in het groen, in exacte HP per seconde (bv. "+2,5 HP/s").
+  2. Health regen in het groen, in exacte HP per seconde (bv. "+2.5 HP/s").
   3. Armour in het blauw.
   4. Attack in het rood.
   5. Actief element in de kleur van het element, met het element level erachter, bv. "Water (1)".

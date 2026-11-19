@@ -12,7 +12,7 @@ import {
 } from "@wowrs/shared";
 import { World } from "./world";
 
-/** Random die achtereenvolgens de gegeven waarden teruggeeft. */
+/** Random that returns the given values in turn. */
 function fixedRandom(...values: number[]) {
   let i = 0;
   return () => values[i++ % values.length];
@@ -20,10 +20,10 @@ function fixedRandom(...values: number[]) {
 
 const CENTER = WORLD_SIZE / 2;
 
-/** Wereld met één speler "a" in het midden (waar spelers altijd spawnen). */
-function worldWithPlayerInMiddle() {
+/** World with one player "a" in the center (where players always spawn). */
+function worldWithPlayerInCenter() {
   const world = new World(fixedRandom(0));
-  world.addPlayer("a", "Jan");
+  world.addPlayer("a", "Alice");
   return world;
 }
 
@@ -37,83 +37,83 @@ function hp(world: World, id = "a") {
 }
 
 describe("World: start", () => {
-  it("voegt een speler toe met willekeurig element, in het midden", () => {
+  it("adds a player with a random element, in the center", () => {
     const world = new World(fixedRandom(3 / 7));
-    expect(world.addPlayer("a", " Jan ")).toEqual({ ok: true, name: "Jan" });
+    expect(world.addPlayer("a", " Alice ")).toEqual({ ok: true, name: "Alice" });
     const [p] = world.snapshot();
-    expect(p).toMatchObject({ id: "a", name: "Jan", element: ELEMENTS[3], isNpc: false });
+    expect(p).toMatchObject({ id: "a", name: "Alice", element: ELEMENTS[3], isNpc: false });
     expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
   });
 
-  it("geeft spelers een geldig element", () => {
+  it("gives players a valid element", () => {
     const world = new World();
-    for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `speler${i}`);
+    for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `player${i}`);
     for (const p of world.snapshot()) expect(ELEMENTS).toContain(p.element);
   });
 
-  it("weigert NPC-namen als spelersnaam", () => {
+  it("rejects NPC names as player names", () => {
     const world = new World();
     world.spawnNpcs();
-    expect(world.addPlayer("a", "goblin")).toEqual({ ok: false, error: "verboden" });
+    expect(world.addPlayer("a", "goblin")).toEqual({ ok: false, error: "forbidden" });
   });
 
-  it("weigert ongeldige en dubbele namen", () => {
+  it("rejects invalid and duplicate names", () => {
     const world = new World();
-    expect(world.addPlayer("a", "")).toEqual({ ok: false, error: "leeg" });
-    expect(world.addPlayer("a", "Jan").ok).toBe(true);
-    expect(world.addPlayer("b", "Jan")).toEqual({ ok: false, error: "bestaat-al" });
+    expect(world.addPlayer("a", "")).toEqual({ ok: false, error: "empty" });
+    expect(world.addPlayer("a", "Alice").ok).toBe(true);
+    expect(world.addPlayer("b", "Alice")).toEqual({ ok: false, error: "taken" });
     expect(world.hasPlayer("b")).toBe(false);
   });
 
-  it("geeft een naam weer vrij als de speler weggaat", () => {
+  it("frees a name when the player leaves", () => {
     const world = new World();
-    world.addPlayer("a", "Jan");
+    world.addPlayer("a", "Alice");
     world.removePlayer("a");
     expect(world.snapshot()).toEqual([]);
-    expect(world.addPlayer("b", "Jan").ok).toBe(true);
+    expect(world.addPlayer("b", "Alice").ok).toBe(true);
   });
 });
 
-describe("World: bewegen", () => {
+describe("World: movement", () => {
   const perMs = MOVE_SPEED / 1000;
 
-  it("staat stil zonder input", () => {
-    const world = worldWithPlayerInMiddle();
+  it("stands still without input", () => {
+    const world = worldWithPlayerInCenter();
     world.tick(1000);
-    expect(pos(world)).toEqual({ x: 1000, y: 1000 });
+    expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
   });
 
   it.each([
-    ["omhoog (W)", { up: true }, 0, -1],
-    ["omlaag (S)", { down: true }, 0, 1],
-    ["links (A)", { left: true }, -1, 0],
-    ["rechts (D)", { right: true }, 1, 0],
-  ])("beweegt %s", (_label, keys, dx, dy) => {
-    const world = worldWithPlayerInMiddle();
+    ["up (W)", { up: true }, 0, -1],
+    ["down (S)", { down: true }, 0, 1],
+    ["left (A)", { left: true }, -1, 0],
+    ["right (D)", { right: true }, 1, 0],
+  ])("moves %s", (_label, keys, dx, dy) => {
+    const world = worldWithPlayerInCenter();
     world.setInput("a", { ...NO_INPUT, ...keys });
     world.tick(100);
-    expect(pos(world).x).toBeCloseTo(1000 + dx * perMs * 100);
-    expect(pos(world).y).toBeCloseTo(1000 + dy * perMs * 100);
+    expect(pos(world).x).toBeCloseTo(CENTER + dx * perMs * 100);
+    expect(pos(world).y).toBeCloseTo(CENTER + dy * perMs * 100);
   });
 
-  it("beweegt diagonaal even snel als recht", () => {
-    const world = worldWithPlayerInMiddle();
+  it("moves diagonally as fast as straight", () => {
+    const world = worldWithPlayerInCenter();
     world.setInput("a", { ...NO_INPUT, up: true, right: true });
     world.tick(1000);
     const { x, y } = pos(world);
-    expect(Math.hypot(x - 1000, y - 1000)).toBeCloseTo(MOVE_SPEED);
-    expect(x - 1000).toBeCloseTo(1000 - y);
+    expect(Math.hypot(x - CENTER, y - CENTER)).toBeCloseTo(MOVE_SPEED);
+    expect(x - CENTER).toBeCloseTo(CENTER - y);
   });
 
-  it("tegengestelde toetsen heffen elkaar op", () => {
-    const world = worldWithPlayerInMiddle();
+  it("opposite keys cancel each other out", () => {
+    const world = worldWithPlayerInCenter();
     world.setInput("a", { up: true, down: true, left: true, right: true });
     world.tick(1000);
-    expect(pos(world)).toEqual({ x: 1000, y: 1000 });
+    expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
   });
 
-  it("blijft tegen de rand staan", () => {
-    const world = worldWithPlayerInMiddle();
+  it("stops at the edge of the world", () => {
+    const world = worldWithPlayerInCenter();
     world.setInput("a", { ...NO_INPUT, up: true, left: true });
     for (let i = 0; i < 400; i++) world.tick(50);
     expect(pos(world)).toEqual({ x: BALL_RADIUS, y: BALL_RADIUS });
@@ -123,48 +123,51 @@ describe("World: bewegen", () => {
     expect(pos(world)).toEqual({ x: WORLD_SIZE - BALL_RADIUS, y: WORLD_SIZE - BALL_RADIUS });
   });
 
-  it("blijft bewegen met dezelfde input tot die verandert", () => {
-    const world = worldWithPlayerInMiddle();
+  it("keeps moving with the same input until it changes", () => {
+    const world = worldWithPlayerInCenter();
     world.setInput("a", { ...NO_INPUT, right: true });
     world.tick(50);
     world.tick(50);
     world.setInput("a", NO_INPUT);
     world.tick(50);
-    expect(pos(world).x).toBeCloseTo(1000 + perMs * 100);
+    expect(pos(world).x).toBeCloseTo(CENTER + perMs * 100);
   });
 
-  it("negeert input voor een onbekende speler", () => {
-    const world = worldWithPlayerInMiddle();
+  it("ignores input for an unknown player", () => {
+    const world = worldWithPlayerInCenter();
     world.setInput("x", { ...NO_INPUT, right: true });
-    world.setElement("x", "ijs");
+    world.setElement("x", "ice");
     world.tick(50);
     expect(world.snapshot()).toHaveLength(1);
   });
 });
 
-describe("World: element wisselen", () => {
-  it("wisselt het element", () => {
-    const world = worldWithPlayerInMiddle();
-    world.setElement("a", "stoom");
-    expect(world.snapshot()[0].element).toBe("stoom");
+describe("World: switching element", () => {
+  it("switches the element", () => {
+    const world = worldWithPlayerInCenter();
+    world.setElement("a", "steam");
+    expect(world.snapshot()[0].element).toBe("steam");
   });
 });
 
 describe("World: health", () => {
-  it("start met volle health van standaard 100", () => {
-    const world = worldWithPlayerInMiddle();
-    expect(world.snapshot()[0]).toMatchObject({ health: DEFAULT_PLAYER_STATS.maxHealth, maxHealth: DEFAULT_PLAYER_STATS.maxHealth });
+  it("starts with full health of 100 by default", () => {
+    const world = worldWithPlayerInCenter();
+    expect(world.snapshot()[0]).toMatchObject({
+      health: DEFAULT_PLAYER_STATS.maxHealth,
+      maxHealth: DEFAULT_PLAYER_STATS.maxHealth,
+    });
     expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(100);
   });
 
-  it("verliest health door schade", () => {
-    const world = worldWithPlayerInMiddle();
+  it("loses health from damage", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 20);
     expect(hp(world)).toBe(80);
   });
 
-  it("gaat dood bij health 0 en verdwijnt uit de wereld", () => {
-    const world = worldWithPlayerInMiddle();
+  it("dies at 0 health and is removed from the world", () => {
+    const world = worldWithPlayerInCenter();
     for (let i = 0; i < 4; i++) world.damage("a", 20);
     expect(world.takeDeaths()).toEqual([]);
     world.damage("a", 20);
@@ -173,86 +176,55 @@ describe("World: health", () => {
     expect(world.takeDeaths()).toEqual([]);
   });
 
-  it("gaat niet onder 0 bij meer schade dan health", () => {
-    const world = worldWithPlayerInMiddle();
+  it("does not go below 0 when damage exceeds health", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 1000);
     expect(world.takeDeaths()).toEqual(["a"]);
   });
 
-  it("naam is na doodgaan weer vrij", () => {
-    const world = worldWithPlayerInMiddle();
+  it("frees the name after dying", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 100);
-    expect(world.addPlayer("b", "Jan").ok).toBe(true);
+    expect(world.addPlayer("b", "Alice").ok).toBe(true);
   });
 
-  it("regenereert pas na 3 seconden zonder schade", () => {
-    const world = worldWithPlayerInMiddle();
+  it("only regenerates after 3 seconds without damage", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     for (let i = 0; i < REGEN_DELAY_MS / 50; i++) world.tick(50);
     expect(hp(world)).toBe(50);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(55); // 5% van 100 per seconde
+    expect(hp(world)).toBeCloseTo(55); // 5% of 100 per second
   });
 
-  it("regenereert geleidelijk, ook over de grens van de wachttijd heen", () => {
-    const world = worldWithPlayerInMiddle();
+  it("regenerates gradually, also across the end of the delay", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     world.tick(2900);
-    world.tick(200); // 100 ms hiervan na de wachttijd
+    world.tick(200); // 100 ms of this is after the delay
     expect(hp(world)).toBeCloseTo(50.5);
   });
 
-  it("regeneratie hangt af van de maximale health", () => {
+  it("regeneration depends on max health", () => {
     const world = new World();
-    world.addPlayer("a", "Jan", { ...DEFAULT_PLAYER_STATS, maxHealth: 200 });
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 200 });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(110); // 5% van 200
+    expect(hp(world)).toBeCloseTo(110); // 5% of 200
   });
 
-  it("regeneratie hangt af van het regenpercentage", () => {
+  it("regeneration depends on the regen percentage", () => {
     const world = new World();
-    world.addPlayer("a", "Jan", { ...DEFAULT_PLAYER_STATS, regenPercent: 10 });
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, regenPercent: 10 });
     world.damage("a", 50);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(60); // 10% van 100
-  });
-});
-
-describe("World: stats", () => {
-  it("geeft spelers de standaard stats en total level 7", () => {
-    const world = worldWithPlayerInMiddle();
-    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 100, totalLevel: 7 });
+    expect(hp(world)).toBeCloseTo(60); // 10% of 100
   });
 
-  it("geeft Goblins hun eigen stats en total level 1", () => {
-    const world = new World();
-    world.spawnNpcs();
-    const goblin = world.snapshot().find((p) => p.isNpc)!;
-    expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 1 });
-    expect(goblin.elementLevels.aarde).toBe(1);
-  });
-
-  it("deelt geen stats-objecten tussen ballen of met de snapshot", () => {
-    const world = new World();
-    world.addPlayer("a", "Jan");
-    world.addPlayer("b", "Piet");
-    const [a] = world.snapshot();
-    a.elementLevels.vuur = 99;
-    expect(world.snapshot()[0].elementLevels.vuur).toBe(1);
-    expect(DEFAULT_PLAYER_STATS.elementLevels.vuur).toBe(1);
-  });
-
-  it("stuurt geen interne velden mee in de snapshot", () => {
-    const world = worldWithPlayerInMiddle();
-    expect(world.snapshot()[0]).not.toHaveProperty("input");
-    expect(world.snapshot()[0]).not.toHaveProperty("msSinceDamage");
-  });
-
-  it("nieuwe schade start de wachttijd opnieuw", () => {
-    const world = worldWithPlayerInMiddle();
+  it("new damage restarts the delay", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 20);
     world.tick(2500);
     world.damage("a", 20);
@@ -260,15 +232,15 @@ describe("World: stats", () => {
     expect(hp(world)).toBe(60);
   });
 
-  it("regenereert niet boven het maximum", () => {
-    const world = worldWithPlayerInMiddle();
+  it("does not regenerate above max health", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("a", 10);
     world.tick(REGEN_DELAY_MS + 60_000);
     expect(hp(world)).toBe(DEFAULT_PLAYER_STATS.maxHealth);
   });
 
-  it("negeert schade aan een onbekende speler en negatieve schade", () => {
-    const world = worldWithPlayerInMiddle();
+  it("ignores damage to an unknown player and negative damage", () => {
+    const world = worldWithPlayerInCenter();
     world.damage("x", 20);
     world.damage("a", -20);
     expect(hp(world)).toBe(DEFAULT_PLAYER_STATS.maxHealth);
@@ -276,21 +248,52 @@ describe("World: stats", () => {
   });
 });
 
-describe("World: NPC's", () => {
+describe("World: stats", () => {
+  it("gives players the default stats and total level 7", () => {
+    const world = worldWithPlayerInCenter();
+    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 100, totalLevel: 7 });
+  });
+
+  it("gives Goblins their own stats and total level 1", () => {
+    const world = new World();
+    world.spawnNpcs();
+    const goblin = world.snapshot().find((p) => p.isNpc)!;
+    expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 1 });
+    expect(goblin.elementLevels.earth).toBe(1);
+  });
+
+  it("shares no stats objects between balls or with the snapshot", () => {
+    const world = new World();
+    world.addPlayer("a", "Alice");
+    world.addPlayer("b", "Bob");
+    const [a] = world.snapshot();
+    a.elementLevels.fire = 99;
+    expect(world.snapshot()[0].elementLevels.fire).toBe(1);
+    expect(DEFAULT_PLAYER_STATS.elementLevels.fire).toBe(1);
+  });
+
+  it("does not include internal fields in the snapshot", () => {
+    const world = worldWithPlayerInCenter();
+    expect(world.snapshot()[0]).not.toHaveProperty("input");
+    expect(world.snapshot()[0]).not.toHaveProperty("msSinceDamage");
+  });
+});
+
+describe("World: NPCs", () => {
   const npcs = (world: World) => world.snapshot().filter((p) => p.isNpc);
 
-  it("spawnt 10 Goblins met 50 health en element aarde", () => {
+  it("spawns 10 Goblins with 50 health and element earth", () => {
     const world = new World();
     world.spawnNpcs();
     const goblins = npcs(world);
     expect(goblins).toHaveLength(10);
     for (const g of goblins) {
-      expect(g).toMatchObject({ name: "Goblin", isNpc: true, health: 50, maxHealth: 50, element: "aarde" });
+      expect(g).toMatchObject({ name: "Goblin", isNpc: true, health: 50, maxHealth: 50, element: "earth" });
     }
     expect(new Set(goblins.map((g) => g.id)).size).toBe(10);
   });
 
-  it("spawnt NPC's binnen de wereld en nooit binnen 200 van het midden", () => {
+  it("spawns NPCs inside the world and never within 200 of the center", () => {
     const world = new World();
     world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 500 }]);
     for (const g of npcs(world)) {
@@ -302,14 +305,14 @@ describe("World: NPC's", () => {
     }
   });
 
-  it("probeert opnieuw als de plek te dicht bij het midden is", () => {
-    // Eerst het exacte midden (afgekeurd), dan de hoek linksboven.
+  it("retries when the position is too close to the center", () => {
+    // First the exact center (rejected), then the top-left corner.
     const world = new World(fixedRandom(0.5, 0.5, 0, 0));
     world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 1 }]);
     expect(npcs(world)[0]).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS });
   });
 
-  it("NPC's bewegen niet uit zichzelf", () => {
+  it("NPCs do not move on their own", () => {
     const world = new World();
     world.spawnNpcs();
     const before = npcs(world);

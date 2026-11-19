@@ -20,13 +20,13 @@ import {
   type Stats,
 } from "@wowrs/shared";
 
-/** Geeft een getal in [0, 1). Injecteerbaar zodat tests voorspelbaar zijn. */
+/** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
-/** Interne toestand van een bal; total level wordt bij de snapshot berekend. */
+/** Internal state of a ball; total level is computed in the snapshot. */
 interface Player extends Omit<PlayerState, "totalLevel"> {
   input: MoveInput;
-  /** Tijd sinds de laatste schade (ms). */
+  /** Time since the last damage (ms). */
   msSinceDamage: number;
 }
 
@@ -34,7 +34,7 @@ const MIN_POS = BALL_RADIUS;
 const MAX_POS = WORLD_SIZE - BALL_RADIUS;
 const CENTER = WORLD_SIZE / 2;
 
-/** Nieuwe bal met volle health en een eigen kopie van de stats. */
+/** New ball with full health and its own copy of the stats. */
 function createBall(
   id: string,
   name: string,
@@ -72,7 +72,7 @@ export class World {
     this.random = random;
   }
 
-  /** Voegt een speler toe met een willekeurig element, in het midden van de wereld. */
+  /** Adds a player with a random element, in the center of the world. */
   addPlayer(id: string, rawName: string, stats: Stats = DEFAULT_PLAYER_STATS): NameResult {
     const playerNames = [...this.players.values()].filter((p) => !p.isNpc).map((p) => p.name);
     const result = validateName(rawName, playerNames);
@@ -83,7 +83,7 @@ export class World {
     return result;
   }
 
-  /** Spawnt alle NPC's uit NPC_TYPES op willekeurige plekken, niet vlak bij het midden. */
+  /** Spawns all NPCs from NPC_TYPES at random positions, not close to the center. */
   spawnNpcs(types: readonly NpcType[] = NPC_TYPES): void {
     for (const type of types) {
       for (let i = 0; i < type.spawnCount; i++) this.spawnNpc(type);
@@ -122,7 +122,7 @@ export class World {
     if (player) player.element = element;
   }
 
-  /** Doet schade. Bij health 0 gaat de speler dood en verdwijnt hij uit de wereld. */
+  /** Deals damage. At 0 health the ball dies and is removed from the world. */
   damage(id: string, amount: number): void {
     const player = this.players.get(id);
     if (!player || amount <= 0) return;
@@ -134,14 +134,14 @@ export class World {
     }
   }
 
-  /** Geeft de ids van spelers die sinds de vorige aanroep zijn doodgegaan. */
+  /** Returns the ids of balls that died since the previous call. */
   takeDeaths(): string[] {
     const deaths = this.deaths;
     this.deaths = [];
     return deaths;
   }
 
-  /** Zet de wereld `dtMs` milliseconden vooruit: beweging en regeneratie. */
+  /** Advances the world by `dtMs` milliseconds: movement and regeneration. */
   tick(dtMs: number): void {
     for (const p of this.players.values()) {
       this.move(p, dtMs);
@@ -154,7 +154,7 @@ export class World {
     const dy = (p.input.down ? 1 : 0) - (p.input.up ? 1 : 0);
     if (dx === 0 && dy === 0) return;
     const step = (MOVE_SPEED * dtMs) / 1000;
-    const length = Math.hypot(dx, dy); // diagonaal even snel als recht
+    const length = Math.hypot(dx, dy); // diagonal is as fast as straight
     p.x = clamp(p.x + (dx / length) * step, MIN_POS, MAX_POS);
     p.y = clamp(p.y + (dy / length) * step, MIN_POS, MAX_POS);
   }
@@ -162,7 +162,7 @@ export class World {
   private regenerate(p: Player, dtMs: number): void {
     const before = p.msSinceDamage;
     p.msSinceDamage += dtMs;
-    // Alleen het deel van deze tick ná de wachttijd telt mee.
+    // Only the part of this tick after the delay counts.
     const regenMs = Math.min(dtMs, p.msSinceDamage - Math.max(before, REGEN_DELAY_MS));
     if (regenMs <= 0 || p.health >= p.maxHealth) return;
     const amount = (regenPerSecond(p) * regenMs) / 1000;

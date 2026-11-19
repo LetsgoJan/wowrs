@@ -1,8 +1,8 @@
 import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type PlayerState } from "@wowrs/shared";
 
 /**
- * Houdt per speler bij sinds wanneer de health op het maximum staat, en
- * berekent daaruit hoe zichtbaar de healthbar is (1 = zichtbaar, 0 = weg).
+ * Tracks per player since when their health has been at max, and derives
+ * how visible the health bar is (1 = visible, 0 = gone).
  */
 export class HealthBarFader {
   private fullSince = new Map<string, number>();

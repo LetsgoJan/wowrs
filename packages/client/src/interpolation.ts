@@ -1,9 +1,9 @@
 import { TICK_MS, type PlayerState } from "@wowrs/shared";
 
 /**
- * Hoeveel ms de weergave achterloopt op de laatst ontvangen state.
- * Twee ticks: zo is er bijna altijd een snapshot vóór én na het weergavemoment,
- * ook als een update wat later binnenkomt.
+ * How many ms rendering lags behind the latest received state.
+ * Two ticks: that way there is almost always a snapshot before and after the
+ * render time, even when an update arrives a bit late.
  */
 export const INTERPOLATION_DELAY_MS = 2 * TICK_MS;
 
@@ -19,15 +19,15 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * Bewaart ontvangen states en geeft voor een willekeurig moment de
- * geïnterpoleerde posities terug. Alleen weergave; de server blijft de baas.
+ * Stores received states and returns the interpolated positions for any
+ * moment. Rendering only; the server stays authoritative.
  */
 export class SnapshotBuffer {
   private snapshots: Snapshot[] = [];
 
   push(time: number, players: PlayerState[]): void {
     this.snapshots.push({ time, players });
-    // Zonder tekenen (bv. verborgen tabblad) wordt er niets opgeruimd: begrens.
+    // Without rendering (e.g. hidden tab) nothing gets cleaned up: cap it.
     if (this.snapshots.length > MAX_SNAPSHOTS) this.snapshots.shift();
   }
 
@@ -35,12 +35,12 @@ export class SnapshotBuffer {
     this.snapshots = [];
   }
 
-  /** Spelers zoals ze op `time` stonden. Buiten het bereik: dichtstbijzijnde snapshot. */
+  /** Players as they were at `time`. Outside the range: nearest snapshot. */
   sample(time: number): PlayerState[] {
     const snaps = this.snapshots;
     if (snaps.length === 0) return [];
 
-    // Gooi snapshots weg die we nooit meer nodig hebben (behoud er één vóór `time`).
+    // Drop snapshots we will never need again (keep one before `time`).
     while (snaps.length >= 2 && snaps[1].time <= time) snaps.shift();
 
     const from = snaps[0];
@@ -50,11 +50,11 @@ export class SnapshotBuffer {
     const t = Math.min(1, (time - from.time) / (to.time - from.time));
     const previous = new Map(from.players.map((p) => [p.id, p]));
 
-    // Spelers, namen en elementen komen uit de nieuwste snapshot;
-    // positie en health worden geïnterpoleerd.
+    // Players, names and elements come from the newest snapshot;
+    // position and health are interpolated.
     return to.players.map((p) => {
       const old = previous.get(p.id);
-      if (!old) return p; // net binnengekomen: meteen op de nieuwe plek
+      if (!old) return p; // just arrived: place it directly
       return {
         ...p,
         x: lerp(old.x, p.x, t),

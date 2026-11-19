@@ -9,10 +9,10 @@ const FONT = "bold 16px system-ui, sans-serif";
 
 const COLORS = {
   background: "rgba(0, 0, 0, 0.6)",
-  regen: "#66bb6a", // groen
-  armour: "#42a5f5", // blauw
-  attack: "#ef5350", // rood
-  level: "#ffffff", // wit
+  regen: "#66bb6a", // green
+  armour: "#42a5f5", // blue
+  attack: "#ef5350", // red
+  level: "#ffffff", // white
 };
 
 export interface StatLine {
@@ -21,19 +21,19 @@ export interface StatLine {
 }
 
 function formatNumber(value: number): string {
-  return value.toLocaleString("nl-NL", { maximumFractionDigits: 2 });
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Tekst in de healthbar, bv. "50/100". Naar boven afgerond: levend is nooit "0". */
+/** Text inside the health bar, e.g. "50/100". Rounded up: alive is never "0". */
 export function healthText(p: PlayerState): string {
   return `${Math.ceil(p.health)}/${p.maxHealth}`;
 }
 
-/** De regels onder de healthbar, van boven naar beneden. */
+/** The lines below the health bar, top to bottom. */
 export function statLines(p: PlayerState): StatLine[] {
   return [
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
@@ -44,7 +44,7 @@ export function statLines(p: PlayerState): StatLine[] {
   ];
 }
 
-/** Tekent het statspaneel linksboven. Verwacht een context in schermcoördinaten. */
+/** Draws the stats panel top left. Expects a context in screen coordinates. */
 export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: PlayerState): void {
   const lines = statLines(p);
   const height = PADDING * 2 + BAR_HEIGHT + lines.length * LINE_HEIGHT;
@@ -55,7 +55,7 @@ export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: PlayerState): v
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(MARGIN, MARGIN, WIDTH, height);
 
-  // Healthbar met exacte waarde erin.
+  // Health bar with the exact value inside.
   const barY = MARGIN + PADDING;
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
   ctx.fillStyle = "#d32f2f";

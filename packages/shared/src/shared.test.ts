@@ -13,114 +13,114 @@ import {
   totalLevel,
 } from "./index";
 
-describe("elementen", () => {
-  it("heeft 7 elementen, elk met een kleur", () => {
+describe("elements", () => {
+  it("has 7 elements, each with a color", () => {
     expect(ELEMENTS).toHaveLength(7);
     for (const e of ELEMENTS) expect(ELEMENT_COLORS[e]).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
-  it("koppelt toetsen 1 t/m 7 aan de elementen", () => {
-    expect(elementForKey("1")).toBe("vuur");
-    expect(elementForKey("7")).toBe("stoom");
+  it("maps keys 1 to 7 to the elements", () => {
+    expect(elementForKey("1")).toBe("fire");
+    expect(elementForKey("7")).toBe("steam");
     expect(elementForKey("0")).toBeNull();
     expect(elementForKey("8")).toBeNull();
     expect(elementForKey("w")).toBeNull();
   });
 });
 
-describe("namen", () => {
-  it("accepteert een geldige naam en trimt spaties", () => {
-    expect(validateName("  Jan  ", [])).toEqual({ ok: true, name: "Jan" });
+describe("names", () => {
+  it("accepts a valid name and trims whitespace", () => {
+    expect(validateName("  Alice  ", [])).toEqual({ ok: true, name: "Alice" });
   });
 
-  it("weigert een lege naam", () => {
-    expect(validateName("   ", [])).toEqual({ ok: false, error: "leeg" });
+  it("rejects an empty name", () => {
+    expect(validateName("   ", [])).toEqual({ ok: false, error: "empty" });
   });
 
-  it("weigert een te lange naam", () => {
+  it("rejects a name that is too long", () => {
     expect(validateName("a".repeat(MAX_NAME_LENGTH), []).ok).toBe(true);
-    expect(validateName("a".repeat(MAX_NAME_LENGTH + 1), [])).toEqual({ ok: false, error: "te-lang" });
+    expect(validateName("a".repeat(MAX_NAME_LENGTH + 1), [])).toEqual({ ok: false, error: "too-long" });
   });
 
-  it("weigert een dubbele naam", () => {
-    expect(validateName("Jan", ["Piet", "Jan"])).toEqual({ ok: false, error: "bestaat-al" });
-    expect(validateName(" Jan ", ["Jan"])).toEqual({ ok: false, error: "bestaat-al" });
+  it("rejects a duplicate name", () => {
+    expect(validateName("Alice", ["Bob", "Alice"])).toEqual({ ok: false, error: "taken" });
+    expect(validateName(" Alice ", ["Alice"])).toEqual({ ok: false, error: "taken" });
   });
 
-  it("weigert NPC-namen, ook met andere hoofdletters", () => {
+  it("rejects NPC names, in any capitalization", () => {
     for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin "]) {
-      expect(validateName(name, [])).toEqual({ ok: false, error: "verboden" });
+      expect(validateName(name, [])).toEqual({ ok: false, error: "forbidden" });
     }
     expect(validateName("Goblin2", []).ok).toBe(true);
   });
 
-  it("is hoofdlettergevoelig bij dubbele namen", () => {
-    expect(validateName("jan", ["Jan"]).ok).toBe(true);
+  it("is case-sensitive for duplicate names", () => {
+    expect(validateName("alice", ["Alice"]).ok).toBe(true);
   });
 });
 
 describe("parseClientMessage", () => {
-  it("parset geldige berichten", () => {
-    expect(parseClientMessage('{"type":"join","name":"Jan"}')).toEqual({ type: "join", name: "Jan" });
+  it("parses valid messages", () => {
+    expect(parseClientMessage('{"type":"join","name":"Alice"}')).toEqual({ type: "join", name: "Alice" });
     expect(
       parseClientMessage('{"type":"input","up":true,"down":false,"left":false,"right":true}'),
     ).toEqual({ type: "input", up: true, down: false, left: false, right: true });
-    expect(parseClientMessage('{"type":"setElement","element":"ijs"}')).toEqual({
+    expect(parseClientMessage('{"type":"setElement","element":"ice"}')).toEqual({
       type: "setElement",
-      element: "ijs",
+      element: "ice",
     });
   });
 
-  it("parset debugDamage", () => {
+  it("parses debugDamage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });
 
-  it("weigert ongeldige berichten", () => {
-    expect(parseClientMessage("geen json")).toBeNull();
+  it("rejects invalid messages", () => {
+    expect(parseClientMessage("not json")).toBeNull();
     expect(parseClientMessage("null")).toBeNull();
-    expect(parseClientMessage('{"type":"onbekend"}')).toBeNull();
+    expect(parseClientMessage('{"type":"unknown"}')).toBeNull();
     expect(parseClientMessage('{"type":"join","name":5}')).toBeNull();
     expect(parseClientMessage('{"type":"input","up":true}')).toBeNull();
-    expect(parseClientMessage('{"type":"setElement","element":"lucht"}')).toBeNull();
+    expect(parseClientMessage('{"type":"setElement","element":"air"}')).toBeNull();
   });
 
-  it("neemt geen extra velden over", () => {
-    expect(parseClientMessage('{"type":"join","name":"Jan","x":5}')).toEqual({ type: "join", name: "Jan" });
+  it("does not copy extra fields", () => {
+    expect(parseClientMessage('{"type":"join","name":"Alice","x":5}')).toEqual({ type: "join", name: "Alice" });
   });
 });
 
 describe("stats", () => {
-  it("geeft spelers standaard 100 max health, 5% regen, 0 armour, 10 attack en elk element level 1", () => {
+  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and every element at level 1 by default", () => {
     expect(DEFAULT_PLAYER_STATS).toEqual({
       maxHealth: 100,
       regenPercent: 5,
       armour: 0,
       attack: 10,
-      elementLevels: { vuur: 1, lava: 1, aarde: 1, natuur: 1, ijs: 1, water: 1, stoom: 1 },
+      elementLevels: { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, steam: 1 },
     });
   });
 
-  it("total level is de som van alle element levels", () => {
+  it("total level is the sum of all element levels", () => {
     expect(totalLevel(DEFAULT_PLAYER_STATS.elementLevels)).toBe(7);
-    expect(totalLevel({ vuur: 3, lava: 0, aarde: 2, natuur: 0, ijs: 0, water: 5, stoom: 1 })).toBe(11);
+    expect(totalLevel({ fire: 3, lava: 0, earth: 2, nature: 0, ice: 0, water: 5, steam: 1 })).toBe(11);
   });
 
-  it("berekent health regen in HP per seconde", () => {
+  it("computes health regen in HP per second", () => {
     expect(regenPerSecond({ maxHealth: 100, regenPercent: 5 })).toBe(5);
     expect(regenPerSecond({ maxHealth: 50, regenPercent: 5 })).toBe(2.5);
   });
 
-  it("kopieert stats zonder gedeelde objecten", () => {
+  it("copies stats without shared objects", () => {
     const copy = cloneStats(DEFAULT_PLAYER_STATS);
-    copy.elementLevels.vuur = 99;
-    expect(DEFAULT_PLAYER_STATS.elementLevels.vuur).toBe(1);
+    copy.elementLevels.fire = 99;
+    expect(DEFAULT_PLAYER_STATS.elementLevels.fire).toBe(1);
   });
 
-  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, alleen aarde level 1", () => {
+  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, only earth at level 1", () => {
     const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
-    expect(goblin.element).toBe("aarde");
+    expect(goblin.element).toBe("earth");
     expect(goblin.stats).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5 });
-    expect(goblin.stats.elementLevels.aarde).toBe(1);
+    expect(goblin.stats.elementLevels.earth).toBe(1);
     expect(totalLevel(goblin.stats.elementLevels)).toBe(1);
   });
 });

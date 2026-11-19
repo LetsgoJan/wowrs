@@ -1,29 +1,29 @@
-/** Server-tick in milliseconden (20 ticks per seconde). */
+/** Server tick in milliseconds (20 ticks per second). */
 export const TICK_MS = 50;
 
-/** De wereld is vierkant: WORLD_SIZE x WORLD_SIZE. */
+/** The world is square: WORLD_SIZE x WORLD_SIZE. */
 export const WORLD_SIZE = 2000;
 
-/** Straal van elke bal. */
+/** Radius of every ball. */
 export const BALL_RADIUS = 10;
 
-/** Beweegsnelheid in eenheden per seconde (ook diagonaal). */
+/** Movement speed in units per second (diagonal too). */
 export const MOVE_SPEED = 200;
 
-/** Maximale lengte van een naam. */
+/** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;
 
-/** Poort van de gameserver. */
+/** Port of the game server. */
 export const SERVER_PORT = 2567;
 
-/** Zonder schade gedurende deze tijd begint de regeneratie. */
+/** Regeneration starts after this long without taking damage. */
 export const REGEN_DELAY_MS = 3000;
 
-/** Schade die de testtoets (U) op jezelf doet. */
+/** Damage the debug key (U) deals to yourself. */
 export const DEBUG_DAMAGE = 20;
 
-/** Healthbar: na zo lang op maximum begint hij te vervagen... */
+/** Health bar: after being at max health this long it starts to fade... */
 export const HEALTHBAR_FADE_DELAY_MS = 3000;
 
-/** ...en zo lang duurt het vervagen. */
+/** ...and the fade takes this long. */
 export const HEALTHBAR_FADE_MS = 500;

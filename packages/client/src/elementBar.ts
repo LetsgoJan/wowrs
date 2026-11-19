@@ -14,7 +14,7 @@ export interface ElementSlot {
   y: number;
 }
 
-/** Posities van de 7 elementballen, gecentreerd onderaan het scherm. */
+/** Positions of the 7 element balls, centered at the bottom of the screen. */
 export function elementBarLayout(screenWidth: number, screenHeight: number): ElementSlot[] {
   const step = ELEMENT_BAR_RADIUS * 2 + GAP;
   const totalWidth = ELEMENTS.length * step - GAP;
@@ -23,7 +23,7 @@ export function elementBarLayout(screenWidth: number, screenHeight: number): Ele
   return ELEMENTS.map((element, i) => ({ element, key: i + 1, x: left + i * step, y }));
 }
 
-/** Tekent de elementbalk. Verwacht een context in schermcoördinaten. */
+/** Draws the element bar. Expects a context in screen coordinates. */
 export function drawElementBar(
   ctx: CanvasRenderingContext2D,
   screenWidth: number,
@@ -44,14 +44,14 @@ export function drawElementBar(
     ctx.strokeStyle = "#fff";
     ctx.stroke();
 
-    // Dunne zwarte rand om de witte rand heen.
+    // Thin black outline around the white border.
     ctx.beginPath();
     ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS + border / 2 + OUTLINE / 2, 0, Math.PI * 2);
     ctx.lineWidth = OUTLINE;
     ctx.strokeStyle = "#000";
     ctx.stroke();
 
-    // Wit cijfer met zwarte rand: leesbaar op elke elementkleur.
+    // White digit with black outline: readable on every element color.
     ctx.lineWidth = 4;
     ctx.strokeStyle = "#000";
     ctx.strokeText(String(slot.key), slot.x, slot.y);

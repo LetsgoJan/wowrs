@@ -24,7 +24,7 @@ wss.on("connection", (socket) => {
     if (!msg) return;
     const reply = handleMessage(world, id, msg, options);
     if (reply) send(socket, reply);
-    if (reply?.type === "joined") console.log(`speler binnen (${sockets.size} verbindingen)`);
+    if (reply?.type === "joined") console.log(`player joined (${sockets.size} connections)`);
   });
 
   socket.on("close", () => {
@@ -50,4 +50,4 @@ setInterval(() => {
   }
 }, TICK_MS);
 
-console.log(`server draait op ws://localhost:${SERVER_PORT}${options.debug ? " (testfuncties aan)" : ""}`);
+console.log(`server running on ws://localhost:${SERVER_PORT}${options.debug ? " (debug features enabled)" : ""}`);

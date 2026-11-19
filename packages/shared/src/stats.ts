@@ -2,17 +2,17 @@ import { ELEMENTS, type Element } from "./elements";
 
 export type ElementLevels = Record<Element, number>;
 
-/** De stats van een bal (speler of NPC). Current health en actief element staan in de state. */
+/** The stats of a ball (player or NPC). Current health and active element live in the state. */
 export interface Stats {
   maxHealth: number;
-  /** Regeneratie per seconde, in procent van de maximale health. */
+  /** Regeneration per second, as a percentage of max health. */
   regenPercent: number;
   armour: number;
   attack: number;
   elementLevels: ElementLevels;
 }
 
-/** Element levels met voor elk element dezelfde waarde. */
+/** Element levels with the same value for every element. */
 export function uniformElementLevels(level: number): ElementLevels {
   return Object.fromEntries(ELEMENTS.map((e) => [e, level])) as ElementLevels;
 }
@@ -27,17 +27,17 @@ export const DEFAULT_PLAYER_STATS: Stats = {
   elementLevels: uniformElementLevels(1),
 };
 
-/** Total level = som van alle element levels. */
+/** Total level = sum of all element levels. */
 export function totalLevel(levels: ElementLevels): number {
   return ELEMENTS.reduce((sum, e) => sum + levels[e], 0);
 }
 
-/** Health die er per seconde bijkomt tijdens regeneratie. */
+/** Health gained per second while regenerating. */
 export function regenPerSecond(stats: Pick<Stats, "maxHealth" | "regenPercent">): number {
   return (stats.maxHealth * stats.regenPercent) / 100;
 }
 
-/** Diepe kopie, zodat ballen nooit dezelfde stats-objecten delen. */
+/** Deep copy, so balls never share stats objects. */
 export function cloneStats(stats: Stats): Stats {
   return { ...stats, elementLevels: { ...stats.elementLevels } };
 }

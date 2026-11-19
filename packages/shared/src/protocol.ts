@@ -2,7 +2,7 @@ import { isElement, type Element } from "./elements";
 import type { NameError } from "./names";
 import type { Stats } from "./stats";
 
-/** Toestand van de bewegingstoetsen. */
+/** State of the movement keys. */
 export interface MoveInput {
   up: boolean;
   down: boolean;
@@ -12,18 +12,18 @@ export interface MoveInput {
 
 export const NO_INPUT: MoveInput = { up: false, down: false, left: false, right: false };
 
-/** Wat de client van elke bal te zien krijgt. */
+/** What the client sees of each ball. */
 export interface PlayerState extends Stats {
   id: string;
   name: string;
   x: number;
   y: number;
-  /** Actief element. */
+  /** Active element. */
   element: Element;
   isNpc: boolean;
   /** Current health. */
   health: number;
-  /** Som van alle element levels (berekend door de server). */
+  /** Sum of all element levels (computed by the server). */
   totalLevel: number;
 }
 
@@ -53,7 +53,7 @@ function safeJson(raw: string): unknown {
   }
 }
 
-/** Parse en valideer een bericht van de client. Ongeldig -> null. */
+/** Parse and validate a message from the client. Invalid -> null. */
 export function parseClientMessage(raw: string): ClientMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
@@ -76,7 +76,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   }
 }
 
-/** Parse een bericht van de server. Ongeldig -> null. */
+/** Parse a message from the server. Invalid -> null. */
 export function parseServerMessage(raw: string): ServerMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;

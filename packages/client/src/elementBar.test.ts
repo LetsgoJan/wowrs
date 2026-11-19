@@ -5,17 +5,17 @@ import { ELEMENT_BAR_RADIUS, elementBarLayout } from "./elementBar";
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);
 
-  it("heeft de 7 elementen in volgorde met toets 1 t/m 7", () => {
+  it("has the 7 elements in order with keys 1 to 7", () => {
     expect(slots.map((s) => s.element)).toEqual([...ELEMENTS]);
     expect(slots.map((s) => s.key)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("staat horizontaal gecentreerd", () => {
+  it("is horizontally centered", () => {
     const middle = (slots[0].x + slots[6].x) / 2;
     expect(middle).toBeCloseTo(800);
   });
 
-  it("staat onderaan, binnen het scherm, zonder overlap", () => {
+  it("is at the bottom, inside the screen, without overlap", () => {
     for (const s of slots) {
       expect(s.y).toBe(slots[0].y);
       expect(s.y + ELEMENT_BAR_RADIUS).toBeLessThan(900);

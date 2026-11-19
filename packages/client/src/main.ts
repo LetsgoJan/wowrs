@@ -40,7 +40,7 @@ function showStartScreen(error: string): void {
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (socket) return; // al bezig
+  if (socket) return; // already connecting
   errorText.textContent = "";
 
   const ws = new WebSocket(`ws://${location.hostname}:${SERVER_PORT}`);
@@ -59,14 +59,14 @@ form.addEventListener("submit", (e) => {
       ws.close();
       showStartScreen(NAME_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
-      showStartScreen("Je bent doodgegaan.");
+      showStartScreen("You died.");
       ws.close();
     } else if (msg.type === "state") {
       snapshots.push(performance.now(), msg.players);
     }
   });
   ws.addEventListener("close", () => {
-    if (socket === ws) showStartScreen(myId ? "Verbinding met de server verbroken." : "Kan de server niet bereiken.");
+    if (socket === ws) showStartScreen(myId ? "Lost connection to the server." : "Cannot reach the server.");
   });
 });
 

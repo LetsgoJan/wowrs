@@ -6,7 +6,7 @@ function player(extra: Partial<PlayerState> = {}): PlayerState {
   return {
     ...DEFAULT_PLAYER_STATS,
     id: "a",
-    name: "Jan",
+    name: "Alice",
     x: 0,
     y: 0,
     element: "water",
@@ -18,16 +18,16 @@ function player(extra: Partial<PlayerState> = {}): PlayerState {
 }
 
 describe("statsPanel", () => {
-  it("toont health als current/max", () => {
+  it("shows health as current/max", () => {
     expect(healthText(player({ health: 50 }))).toBe("50/100");
   });
 
-  it("rondt health naar boven af, zodat een levende speler nooit 0 toont", () => {
+  it("rounds health up, so a living player never shows 0", () => {
     expect(healthText(player({ health: 0.3 }))).toBe("1/100");
     expect(healthText(player({ health: 62.4 }))).toBe("63/100");
   });
 
-  it("toont de regels in de juiste volgorde en kleuren", () => {
+  it("shows the lines in the right order and colors", () => {
     const lines = statLines(player({ elementLevels: { ...DEFAULT_PLAYER_STATS.elementLevels, water: 4 } }));
     expect(lines.map((l) => l.text)).toEqual([
       "+5 HP/s",
@@ -41,8 +41,8 @@ describe("statsPanel", () => {
     expect(lines[4].color).toBe("#ffffff");
   });
 
-  it("toont regen in exacte HP/s, afhankelijk van max health", () => {
-    expect(statLines(player({ maxHealth: 50 }))[0].text).toBe("+2,5 HP/s");
-    expect(statLines(player({ maxHealth: 123, regenPercent: 5 }))[0].text).toBe("+6,15 HP/s");
+  it("shows regen in exact HP/s, depending on max health", () => {
+    expect(statLines(player({ maxHealth: 50 }))[0].text).toBe("+2.5 HP/s");
+    expect(statLines(player({ maxHealth: 123, regenPercent: 5 }))[0].text).toBe("+6.15 HP/s");
   });
 });

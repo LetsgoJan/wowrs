@@ -6,41 +6,41 @@ const DEV = { debug: true };
 const PROD = { debug: false };
 
 describe("handleMessage", () => {
-  it("laat een speler joinen", () => {
+  it("lets a player join", () => {
     const world = new World();
-    expect(handleMessage(world, "a", { type: "join", name: "Jan" }, DEV)).toEqual({ type: "joined", id: "a" });
+    expect(handleMessage(world, "a", { type: "join", name: "Alice" }, DEV)).toEqual({ type: "joined", id: "a" });
     expect(world.hasPlayer("a")).toBe(true);
   });
 
-  it("meldt een fout bij een dubbele naam", () => {
+  it("reports an error for a duplicate name", () => {
     const world = new World();
-    handleMessage(world, "a", { type: "join", name: "Jan" }, DEV);
-    expect(handleMessage(world, "b", { type: "join", name: "Jan" }, DEV)).toEqual({
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
+    expect(handleMessage(world, "b", { type: "join", name: "Alice" }, DEV)).toEqual({
       type: "joinError",
-      error: "bestaat-al",
+      error: "taken",
     });
     expect(world.hasPlayer("b")).toBe(false);
   });
 
-  it("negeert een tweede join van dezelfde verbinding", () => {
+  it("ignores a second join from the same connection", () => {
     const world = new World();
-    handleMessage(world, "a", { type: "join", name: "Jan" }, DEV);
-    expect(handleMessage(world, "a", { type: "join", name: "Piet" }, DEV)).toBeNull();
-    expect(world.snapshot().map((p) => p.name)).toEqual(["Jan"]);
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
+    expect(handleMessage(world, "a", { type: "join", name: "Bob" }, DEV)).toBeNull();
+    expect(world.snapshot().map((p) => p.name)).toEqual(["Alice"]);
   });
 
-  it("negeert input en element van een verbinding die nog niet gejoind is", () => {
+  it("ignores input and element changes from a connection that has not joined", () => {
     const world = new World();
     expect(
       handleMessage(world, "a", { type: "input", up: true, down: false, left: false, right: false }, DEV),
     ).toBeNull();
-    expect(handleMessage(world, "a", { type: "setElement", element: "ijs" }, DEV)).toBeNull();
+    expect(handleMessage(world, "a", { type: "setElement", element: "ice" }, DEV)).toBeNull();
     expect(world.snapshot()).toEqual([]);
   });
 
-  it("verwerkt input en element wisselen", () => {
+  it("handles input and element changes", () => {
     const world = new World();
-    handleMessage(world, "a", { type: "join", name: "Jan" }, DEV);
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
     const before = world.snapshot()[0];
     handleMessage(world, "a", { type: "setElement", element: "water" }, DEV);
     handleMessage(world, "a", { type: "input", up: false, down: false, left: false, right: true }, DEV);
@@ -50,16 +50,16 @@ describe("handleMessage", () => {
     expect(after.x).not.toBe(before.x);
   });
 
-  it("doet 20 schade op jezelf met debugDamage in ontwikkelmodus", () => {
+  it("deals 20 damage to yourself with debugDamage in development", () => {
     const world = new World();
-    handleMessage(world, "a", { type: "join", name: "Jan" }, DEV);
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
     handleMessage(world, "a", { type: "debugDamage" }, DEV);
     expect(world.snapshot()[0].health).toBe(80);
   });
 
-  it("negeert debugDamage in productie", () => {
+  it("ignores debugDamage in production", () => {
     const world = new World();
-    handleMessage(world, "a", { type: "join", name: "Jan" }, PROD);
+    handleMessage(world, "a", { type: "join", name: "Alice" }, PROD);
     handleMessage(world, "a", { type: "debugDamage" }, PROD);
     expect(world.snapshot()[0].health).toBe(100);
   });

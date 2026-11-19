@@ -8,17 +8,17 @@ import {
 import { HealthBarFader } from "./healthBar";
 
 function player(health: number, maxHealth = 100): PlayerState {
-  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "vuur", isNpc: false, health, maxHealth, totalLevel: 7 };
+  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "fire", isNpc: false, health, maxHealth, totalLevel: 7 };
 }
 
 describe("HealthBarFader", () => {
-  it("is zichtbaar zolang de health niet vol is", () => {
+  it("is visible while health is not full", () => {
     const f = new HealthBarFader();
     f.update(0, [player(50)]);
     expect(f.alpha("a", 100_000)).toBe(1);
   });
 
-  it("blijft 3 seconden zichtbaar op vol, vervaagt dan en verdwijnt", () => {
+  it("stays visible for 3 seconds at full, then fades and disappears", () => {
     const f = new HealthBarFader();
     f.update(0, [player(100)]);
     expect(f.alpha("a", HEALTHBAR_FADE_DELAY_MS)).toBe(1);
@@ -27,7 +27,7 @@ describe("HealthBarFader", () => {
     expect(f.alpha("a", 100_000)).toBe(0);
   });
 
-  it("telt vanaf het moment dat de health vol werd", () => {
+  it("counts from the moment health became full", () => {
     const f = new HealthBarFader();
     f.update(0, [player(90)]);
     f.update(1000, [player(100)]);
@@ -36,18 +36,18 @@ describe("HealthBarFader", () => {
     expect(f.alpha("a", 1000 + HEALTHBAR_FADE_DELAY_MS + HEALTHBAR_FADE_MS)).toBe(0);
   });
 
-  it("is meteen weer zichtbaar bij schade", () => {
+  it("is visible again immediately on damage", () => {
     const f = new HealthBarFader();
     f.update(0, [player(100)]);
     f.update(10_000, [player(80)]);
     expect(f.alpha("a", 10_000)).toBe(1);
   });
 
-  it("vergeet spelers die weg zijn", () => {
+  it("forgets players that are gone", () => {
     const f = new HealthBarFader();
     f.update(0, [player(100)]);
     f.update(10_000, []);
-    f.update(10_000, [player(100)]); // terug: de 3 seconden beginnen opnieuw
+    f.update(10_000, [player(100)]); // back: the 3 seconds start over
     expect(f.alpha("a", 12_000)).toBe(1);
   });
 });

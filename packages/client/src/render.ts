@@ -8,8 +8,8 @@ const HEALTHBAR_HEIGHT = 5;
 const HEALTHBAR_GAP = 6;
 
 /**
- * Tekent de wereld met de camera gecentreerd op de eigen speler.
- * `healthBarAlpha` geeft per speler hoe zichtbaar de healthbar is (0..1).
+ * Draws the world with the camera centered on the own player.
+ * `healthBarAlpha` gives per player how visible the health bar is (0..1).
  */
 export function render(
   canvas: HTMLCanvasElement,
@@ -27,7 +27,7 @@ export function render(
 
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#ddd"; // buiten de wereld
+  ctx.fillStyle = "#ddd"; // outside the world
   ctx.fillRect(0, 0, width, height);
 
   const me = players.find((p) => p.id === myId);
@@ -35,7 +35,7 @@ export function render(
   const camY = me ? me.y : WORLD_SIZE / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
-  // Wereld + raster, zodat je ziet dat je beweegt.
+  // World + grid, so you can see that you are moving.
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
   ctx.strokeStyle = "#eee";
@@ -51,7 +51,7 @@ export function render(
   ctx.strokeStyle = "#000";
   ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-  // Ballen: kleur = element, rand zwart = speler, grijs = NPC.
+  // Balls: color = element, black border = player, grey = NPC.
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
   for (const p of players) {
@@ -69,13 +69,13 @@ export function render(
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
 
-  // Interface in schermcoördinaten, over de wereld heen.
+  // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawElementBar(ctx, width, height, me ? me.element : null);
   if (me) drawStatsPanel(ctx, me);
 }
 
-/** Healthbar onder de bal: rood = kwijt, groen = over. */
+/** Health bar below the ball: red = lost, green = remaining. */
 function drawHealthBar(ctx: CanvasRenderingContext2D, p: PlayerState, alpha: number): void {
   if (alpha <= 0) return;
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));

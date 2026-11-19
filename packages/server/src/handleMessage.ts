@@ -2,13 +2,13 @@ import { DEBUG_DAMAGE, type ClientMessage, type ServerMessage } from "@wowrs/sha
 import type { World } from "./world";
 
 export interface HandleOptions {
-  /** Testfuncties toestaan (zoals schade op jezelf). Uit in productie. */
+  /** Allow debug features (such as damaging yourself). Off in production. */
   debug: boolean;
 }
 
 /**
- * Verwerkt één bericht van verbinding `id`. Geeft een direct antwoord terug
- * voor die verbinding, of null als er niets terug hoeft.
+ * Handles one message from connection `id`. Returns a direct reply for that
+ * connection, or null if nothing needs to be sent back.
  */
 export function handleMessage(
   world: World,
@@ -17,12 +17,12 @@ export function handleMessage(
   options: HandleOptions,
 ): ServerMessage | null {
   if (msg.type === "join") {
-    if (world.hasPlayer(id)) return null; // al in de wereld
+    if (world.hasPlayer(id)) return null; // already in the world
     const result = world.addPlayer(id, msg.name);
     return result.ok ? { type: "joined", id } : { type: "joinError", error: result.error };
   }
 
-  // De rest telt alleen voor spelers die in de wereld zijn.
+  // Everything else only counts for players that are in the world.
   if (!world.hasPlayer(id)) return null;
 
   switch (msg.type) {

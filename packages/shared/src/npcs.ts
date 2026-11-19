@@ -5,30 +5,30 @@ export interface NpcType {
   name: string;
   element: Element;
   stats: Stats;
-  /** Hoeveel er bij de start van de server in de wereld komen. */
+  /** How many are placed in the world when the server starts. */
   spawnCount: number;
 }
 
-/** Alle NPC-soorten. Hun namen zijn verboden als spelersnaam. */
+/** All NPC types. Their names are forbidden as player names. */
 export const NPC_TYPES: readonly NpcType[] = [
   {
     name: "Goblin",
-    element: "aarde",
+    element: "earth",
     stats: {
       maxHealth: 50,
       regenPercent: DEFAULT_REGEN_PERCENT,
       armour: 0,
       attack: 5,
-      elementLevels: { ...uniformElementLevels(0), aarde: 1 },
+      elementLevels: { ...uniformElementLevels(0), earth: 1 },
     },
     spawnCount: 10,
   },
 ];
 
-/** NPC's spawnen nooit binnen deze afstand van het midden van de wereld. */
+/** NPCs never spawn within this distance of the center of the world. */
 export const NPC_SPAWN_MIN_DISTANCE_FROM_CENTER = 200;
 
-/** Is dit een NPC-naam? Niet hoofdlettergevoelig. */
+/** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();
   return NPC_TYPES.some((t) => t.name.toLowerCase() === lower);
