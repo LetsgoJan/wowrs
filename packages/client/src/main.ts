@@ -11,6 +11,7 @@ import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
 import { InspectMode } from "./inspect";
+import { ElementInfoPopup } from "./elementInfo";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 
@@ -27,6 +28,7 @@ const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
+const elementInfo = new ElementInfoPopup();
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars and level up popups and keeps new ones away for a while.
@@ -34,6 +36,7 @@ const inspect = new InspectMode();
 inspect.onExit(() => {
   xpBars.dismiss();
   levelUps.dismiss();
+  elementInfo.dismiss();
 });
 
 function send(msg: ClientMessage): void {
@@ -47,6 +50,7 @@ function showStartScreen(error: string): void {
   healthBars.clear();
   xpBars.clear();
   levelUps.clear();
+  elementInfo.clear();
   inspect.reset();
   canvas.hidden = true;
   form.hidden = false;
@@ -104,6 +108,7 @@ function frame() {
       const showPopups = !inspect.isQuiet(now);
       xpBars.update(now, me.elementXp, showPopups);
       levelUps.update(now, me.elementLevels, showPopups);
+      elementInfo.update(now, me.element, showPopups);
     }
     render(
       canvas,
@@ -112,6 +117,7 @@ function frame() {
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),
       levelUps.visible(now),
+      elementInfo.alpha(now),
       inspect.active,
       now,
     );

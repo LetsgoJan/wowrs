@@ -140,6 +140,12 @@ Armour and attack do nothing yet; they are only displayed.
   (with a black outline for readability). It slowly rises 60 pixels over 2 seconds, stays
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
+- Element info: every time the player switches element (not when joining), a panel appears in
+  the bottom right corner, in the same style as the stats panel. It shows the strengths and
+  weaknesses of the new element (see Combat), with element names in their own colors, e.g. for fire:
+   /  /  /  /  /
+   / . "Weak against" lists the elements that get a bonus against yours.
+  It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer.
 
 ## Controls
 - Move with W, A, S, D.
@@ -148,11 +154,11 @@ Armour and attack do nothing yet; they are only displayed.
 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.
-- While I is held: the stats panel is expanded, and the level and XP bar of every element are
-  shown below the element balls. Nothing fades while I is held.
-- When I is released: the stats panel collapses, and all XP bars and level up popups disappear
-  immediately (no fade). For the next 5 seconds no new XP bars or level up popups appear, and XP
-  or level ups from that period are not shown afterwards either. Pressing I again shows
+- While I is held: the stats panel is expanded, the level and XP bar of every element are
+  shown below the element balls, and the element info panel is shown. Nothing fades while I is held.
+- When I is released: the stats panel collapses, and all XP bars, level up popups and the element info
+  panel disappear immediately (no fade). For the next 5 seconds none of these appear, and XP, level
+  ups or element switches from that period are not shown afterwards either. Pressing I again shows
   everything again.
 - Health bars are not affected by inspect mode.
 

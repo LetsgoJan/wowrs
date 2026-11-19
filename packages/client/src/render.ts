@@ -1,5 +1,6 @@
 import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type Element, type PlayerState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
+import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
@@ -21,6 +22,7 @@ export function render(
   healthBarAlpha: (id: string) => number,
   xpBarAlpha: (element: Element) => number,
   levelUpPopups: VisiblePopup[],
+  elementInfoAlpha: number,
   inspecting: boolean,
   timeMs: number,
 ): void {
@@ -83,6 +85,7 @@ export function render(
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
   drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha);
   if (me) drawStatsPanel(ctx, me, inspecting);
+  if (me) drawElementInfo(ctx, width, height, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
 }
 

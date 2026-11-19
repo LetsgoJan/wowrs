@@ -4,6 +4,7 @@ import {
   ELEMENT_COLORS,
   elementForKey,
   elementDamageMultiplier,
+  elementMatchups,
   validateName,
   parseClientMessage,
   MAX_NAME_LENGTH,
@@ -211,5 +212,28 @@ describe("elemental damage bonus", () => {
 
   it("gives no bonus against the same element", () => {
     for (const e of ELEMENTS) expect(elementDamageMultiplier(e, e)).toBe(1);
+  });
+});
+
+describe("elementMatchups", () => {
+  it("lists strengths and weaknesses of fire", () => {
+    expect(elementMatchups("fire")).toEqual({
+      strongAgainst: { plus50: ["water"], plus25: ["earth", "steam"] },
+      weakAgainst: { plus50: ["ice"], plus25: ["lava", "nature"] },
+    });
+  });
+
+  it("matches the damage multipliers for every element", () => {
+    for (const element of ELEMENTS) {
+      const m = elementMatchups(element);
+      for (const other of ELEMENTS) {
+        const dealt = elementDamageMultiplier(element, other);
+        expect(m.strongAgainst.plus50.includes(other)).toBe(dealt === 1.5);
+        expect(m.strongAgainst.plus25.includes(other)).toBe(dealt === 1.25);
+        const taken = elementDamageMultiplier(other, element);
+        expect(m.weakAgainst.plus50.includes(other)).toBe(taken === 1.5);
+        expect(m.weakAgainst.plus25.includes(other)).toBe(taken === 1.25);
+      }
+    }
   });
 });

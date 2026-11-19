@@ -45,3 +45,22 @@ export function elementDamageMultiplier(attacker: Element, defender: Element): n
   if (advantage.good.includes(defender)) return GOOD_DAMAGE_MULTIPLIER;
   return 1;
 }
+
+export interface ElementMatchups {
+  /** Elements this element deals +50% / +25% damage against. */
+  strongAgainst: { plus50: Element[]; plus25: Element[] };
+  /** Elements that deal +50% / +25% damage against this element. */
+  weakAgainst: { plus50: Element[]; plus25: Element[] };
+}
+
+/** Strengths and weaknesses of an element, derived from ELEMENT_ADVANTAGES. */
+export function elementMatchups(element: Element): ElementMatchups {
+  const own = ELEMENT_ADVANTAGES[element];
+  return {
+    strongAgainst: { plus50: [own.strong], plus25: [...own.good] },
+    weakAgainst: {
+      plus50: ELEMENTS.filter((e) => ELEMENT_ADVANTAGES[e].strong === element),
+      plus25: ELEMENTS.filter((e) => ELEMENT_ADVANTAGES[e].good.includes(element)),
+    },
+  };
+}

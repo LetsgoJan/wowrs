@@ -49,5 +49,11 @@ export const LEVEL_UP_POPUP_RISE = 60;
 /** ...and the fraction of the duration after which it starts fading. */
 export const LEVEL_UP_POPUP_FADE_START = 0.4;
 
+/** Element info panel: visible this long after switching element, then it fades... */
+export const ELEMENT_INFO_SHOW_MS = 3000;
+
+/** ...and the fade takes this long. */
+export const ELEMENT_INFO_FADE_MS = 500;
+
 /** After leaving inspect mode, no XP bars or level up popups appear for this long. */
 export const INSPECT_QUIET_MS = 5000;
