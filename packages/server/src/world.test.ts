@@ -468,14 +468,14 @@ describe("World: combat", () => {
     expect(hp(world, "b")).toBeCloseTo(197.5);
   });
 
-  it("the fight ends when the player moves away", () => {
+  it("the fight ends when the player gets away (players are faster than Goblins)", () => {
     const { world, npc } = playerAndGoblin(0);
     world.tick(1000);
     world.setInput("a", { ...NO_INPUT, left: true });
     world.tick(50);
+    expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
     const healthAfter = ball(world, npc)!.health;
-    world.setInput("a", NO_INPUT);
-    world.tick(1000);
+    for (let i = 0; i < 20; i++) world.tick(50); // the Goblin follows, but cannot catch up
     expect(ball(world, npc)!.health).toBeCloseTo(healthAfter);
     expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
   });
@@ -741,5 +741,71 @@ describe("World: debug level change", () => {
     world.changeLevel("x", 1);
     world.changeLevel(npc, 1);
     expect(world.snapshot().find((p) => p.id === npc)!.elementXp).toEqual(perElement(0));
+  });
+});
+
+describe("World: NPC behaviour", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const TOUCH = 2 * BALL_RADIUS;
+  const npcPos = (world: World, id: string) => {
+    const n = world.snapshot().find((p) => p.id === id)!;
+    return { x: n.x, y: n.y };
+  };
+
+  it("an NPC stays home while no player is within 100 units", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + 101, CENTER);
+    world.tick(1000);
+    expect(npcPos(world, npc)).toEqual({ x: CENTER + 101, y: CENTER });
+  });
+
+  it("an NPC runs to a player within 100 units and starts fighting", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + 100, CENTER);
+    world.tick(100); // 15 units at 150 per second
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 85);
+    world.tick(1000);
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + TOUCH);
+    world.tick(50);
+    expect(world.snapshot().every((p) => p.inCombat)).toBe(true);
+  });
+
+  it("an NPC returns home when the player gets more than 300 units away", () => {
+    const world = worldWithEarthPlayer();
+    const home = { x: CENTER + 60, y: CENTER };
+    const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
+    world.setInput("a", { ...NO_INPUT, left: true });
+    // The player (200/s) outruns the Goblin (150/s): the gap grows 50 per second.
+    for (let i = 0; i < 20 * 8; i++) world.tick(50);
+    world.setInput("a", NO_INPUT);
+    for (let i = 0; i < 20 * 10; i++) world.tick(50);
+    expect(npcPos(world, npc)).toEqual(home);
+  });
+
+  it("NPCs block each other", () => {
+    const world = worldWithEarthPlayer();
+    const a = world.spawnNpcAt(GOBLIN, CENTER + 60, CENTER);
+    const b = world.spawnNpcAt(GOBLIN, CENTER + 90, CENTER);
+    for (let i = 0; i < 40; i++) world.tick(50);
+    const pa = npcPos(world, a);
+    const pb = npcPos(world, b);
+    expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
+  });
+
+  it("NPC types can have their own speed", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt({ ...GOBLIN, speed: 50 }, CENTER + 100, CENTER);
+    world.tick(1000);
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 50);
+  });
+
+  it("a dead player is no longer chased", () => {
+    const world = worldWithEarthPlayer();
+    const home = { x: CENTER + 60, y: CENTER };
+    const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
+    world.tick(1000);
+    world.damage("a", 1000);
+    world.tick(2000);
+    expect(npcPos(world, npc)).toEqual(home);
   });
 });

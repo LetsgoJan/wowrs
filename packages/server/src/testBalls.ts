@@ -8,6 +8,7 @@ import {
   type MoveInput,
 } from "@wowrs/shared";
 import { createBall, type Ball } from "./ball";
+import { createNpcBrain } from "./npcBehaviour";
 
 /** Test helpers for the per-tick rules (movement, combat, regeneration). */
 
@@ -37,4 +38,11 @@ export function openMap(size = 200): GameMap {
   return mapFromRows(
     Array.from({ length: size }, (_, y) => (y === middle ? "g".repeat(middle) + "P" + "g".repeat(size - middle - 1) : "g".repeat(size))),
   );
+}
+
+/** A Goblin with an NPC brain: home is where it is created. */
+export function testNpc(id: string, x: number, y: number, map: GameMap, speed = GOBLIN.speed): Ball {
+  const npc = testGoblin(id, x, y);
+  npc.brain = createNpcBrain(speed, x, y, map);
+  return npc;
 }

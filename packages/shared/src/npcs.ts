@@ -1,3 +1,4 @@
+import { DEFAULT_NPC_SPEED } from "./constants";
 import type { Element } from "./elements";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
@@ -7,6 +8,8 @@ export interface NpcType {
   name: string;
   element: Element;
   stats: Stats;
+  /** Movement speed in units per second. */
+  speed: number;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }
@@ -28,6 +31,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       attack: 5,
       elementXp: perElement(0), // every element at level 1
     },
+    speed: DEFAULT_NPC_SPEED,
     spawnMarker: "goblinSpawn",
   },
   {
@@ -40,6 +44,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       attack: 25,
       elementXp: xpWithLevel("water", 8),
     },
+    speed: DEFAULT_NPC_SPEED,
     spawnMarker: "frogSpawn",
   },
   {
@@ -52,6 +57,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       attack: 10,
       elementXp: xpWithLevel("nature", 14),
     },
+    speed: DEFAULT_NPC_SPEED,
     spawnMarker: "entSpawn",
   },
 ];

@@ -1,0 +1,118 @@
+import {
+  BALL_RADIUS,
+  BLOCKING_TERRAINS,
+  NPC_AGGRO_RANGE,
+  NPC_LEASH_RANGE,
+  TILE_SIZE,
+  terrainAt,
+  type GameMap,
+  type Terrain,
+} from "@wowrs/shared";
+import type { Ball } from "./ball";
+import { moveBy, type TileBlocker } from "./movement";
+
+/** What an NPC is doing. */
+export type NpcMode = "home" | "chasing" | "returning";
+
+/** Internal NPC state (not sent to clients). */
+export interface NpcBrain {
+  speed: number;
+  /** Where the NPC spawned, and returns to. */
+  homeX: number;
+  homeY: number;
+  /** Terrain of the spawn tile. Every other terrain is a wall for this NPC. */
+  floor: Terrain | null;
+  mode: NpcMode;
+  /** The player being chased. */
+  targetId: string | null;
+}
+
+/** Closer than this to home counts as home. */
+const HOME_EPSILON = 0.01;
+
+export function createNpcBrain(speed: number, x: number, y: number, map: GameMap): NpcBrain {
+  const floor = terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
+  return { speed, homeX: x, homeY: y, floor, mode: "home", targetId: null };
+}
+
+/** NPCs are blocked by blocking terrain and by every terrain other than their own floor. */
+export function npcBlocksTile(map: GameMap, floor: Terrain | null): TileBlocker {
+  return (tileX, tileY) => {
+    const t = terrainAt(map, tileX, tileY);
+    return t !== null && (BLOCKING_TERRAINS.has(t) || t !== floor);
+  };
+}
+
+function distance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/**
+ * Chooses what the NPC does this tick:
+ * - Chasing, and the target is gone or further than NPC_LEASH_RANGE: return home.
+ * - Not chasing (at home or returning): chase the nearest player within NPC_AGGRO_RANGE.
+ */
+export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): void {
+  if (brain.mode === "chasing") {
+    const target = players.find((p) => p.id === brain.targetId);
+    if (target && distance(npc, target) <= NPC_LEASH_RANGE) return;
+    brain.mode = "returning";
+    brain.targetId = null;
+  }
+  let nearest: Ball | null = null;
+  for (const p of players) {
+    const d = distance(npc, p);
+    if (d <= NPC_AGGRO_RANGE && (!nearest || d < distance(npc, nearest))) nearest = p;
+  }
+  if (nearest) {
+    brain.mode = "chasing";
+    brain.targetId = nearest.id;
+  }
+}
+
+/**
+ * Moves the NPC for `dtMs` in a straight line: towards its target until it touches it,
+ * or back home. It is blocked by `obstacles` (all other balls) and by terrain it cannot
+ * walk on, and slides along them like every ball.
+ */
+export function moveNpc(
+  npc: Ball,
+  brain: NpcBrain,
+  dtMs: number,
+  players: readonly Ball[],
+  obstacles: readonly Ball[],
+  map: GameMap,
+): void {
+  let toX: number;
+  let toY: number;
+  let stopAt: number; // stop this far from the destination
+  if (brain.mode === "chasing") {
+    const target = players.find((p) => p.id === brain.targetId);
+    if (!target) return;
+    toX = target.x;
+    toY = target.y;
+    stopAt = 2 * BALL_RADIUS; // touching
+  } else if (brain.mode === "returning") {
+    toX = brain.homeX;
+    toY = brain.homeY;
+    stopAt = 0;
+  } else {
+    return;
+  }
+
+  const dist = Math.hypot(toX - npc.x, toY - npc.y);
+  const step = Math.min((brain.speed * dtMs) / 1000, Math.max(0, dist - stopAt));
+  if (step > 0) {
+    moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {
+      map,
+      obstacles,
+      blocksTile: npcBlocksTile(map, brain.floor),
+    });
+  }
+
+  if (brain.mode === "returning" && Math.hypot(brain.homeX - npc.x, brain.homeY - npc.y) < HOME_EPSILON) {
+    npc.x = brain.homeX;
+    npc.y = brain.homeY;
+    brain.mode = "home";
+  }
+}

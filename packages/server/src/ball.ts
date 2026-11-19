@@ -1,3 +1,4 @@
+import type { NpcBrain } from "./npcBehaviour";
 import {
   REGEN_DELAY_MS,
   NO_INPUT,
@@ -17,6 +18,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
+  /** Only for NPCs: what they are doing and where they belong. */
+  brain?: NpcBrain;
 }
 
 /** New ball with full health and its own copy of the stats. */

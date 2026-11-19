@@ -40,6 +40,8 @@
   hitting something at an angle slides along it (along a wall, around another ball, into a corner).
   Moving away is always possible.
 - Players are blocked by blocking terrain and by NPCs. Players pass through each other.
+- NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
+  behaviour), by players and by other NPCs.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |
@@ -56,16 +58,29 @@
 - Border of the ball: black = player, grey = NPC.
 
 ## NPCs
-| NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level |
-|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 100 | 5% | 0 | 25 | water; water level 8, every other element level 1 | 14 |
-| Ent | 600 | 5% | 0 | 10 | nature; nature level 14, every other element level 1 | 20 |
+| NPC | Max health | Health regen | Armour | Attack | Speed | Element (level) | Total level |
+|---|---|---|---|---|---|---|---|
+| Goblin | 50 | 5% | 0 | 5 | 150 | earth; every element level 1 (0 XP) | 7 |
+| Frog | 100 | 5% | 0 | 25 | 150 | water; water level 8, every other element level 1 | 14 |
+| Ent | 600 | 5% | 0 | 10 | 150 | nature; nature level 14, every other element level 1 | 20 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
-- NPCs stand still (for now).
+- Speed is in units per second. The default is 150, but it can differ per NPC type.
+
+### NPC behaviour
+- Home: the spawn position. An NPC at home stands still.
+- Aggro: when a player comes within 100 units of an NPC (center to center), the NPC runs to
+  that player in a straight line. With several players in range, it chases the nearest one,
+  and keeps chasing that player even when another one comes closer.
+- It stops when it touches the player; then they fight (see Combat).
+- Leash: when the chased player is more than 300 units away from the NPC (or died or left),
+  the NPC runs back to its home in a straight line.
+- While running back it does not ignore players: a player within 100 units is chased again.
+- Running back does not heal; health only comes back through normal regeneration.
+- Floor: an NPC can only walk on the terrain of its spawn tile. Every other terrain is a wall
+  for it (e.g. a Goblin on dark grass cannot walk on grass).
 
 ## Start of the game
 1. The player sees a screen where they enter their name.
@@ -218,7 +233,6 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Health bars are not affected by inspect mode.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- What do NPCs do? Do they move, and if so, how?
 - Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)

@@ -60,6 +60,10 @@ describe("stats", () => {
     expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
   });
 
+  it("every NPC type runs at the default speed of 150", () => {
+    for (const t of NPC_TYPES) expect(t.speed).toBe(150);
+  });
+
   it("Frog: 100 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
     const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
     expect(frog.element).toBe("water");

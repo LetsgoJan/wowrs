@@ -23,6 +23,7 @@ import {
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { fight } from "./combat";
 import { movePlayer } from "./movement";
+import { createNpcBrain, moveNpc, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
@@ -74,7 +75,9 @@ export class World {
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
-    this.balls.set(id, createBall(id, type.name, x, y, type.element, true, type.stats));
+    const npc = createBall(id, type.name, x, y, type.element, true, type.stats);
+    npc.brain = createNpcBrain(type.speed, x, y, this.map);
+    this.balls.set(id, npc);
     return id;
   }
 
@@ -135,10 +138,15 @@ export class World {
   /** Advances the world by `dtMs` milliseconds: movement, combat and regeneration. */
   tick(dtMs: number): void {
     const all = [...this.balls.values()];
-    // Only players move. They cannot move through NPCs or blocking terrain.
     const npcs = all.filter((b) => b.isNpc);
-    for (const b of all) {
-      if (!b.isNpc) movePlayer(b, dtMs, npcs, this.map);
+    const players = all.filter((b) => !b.isNpc);
+    // Players cannot move through NPCs or blocking terrain.
+    for (const p of players) movePlayer(p, dtMs, npcs, this.map);
+    // NPCs chase players in range and return home when they get too far away.
+    for (const npc of npcs) {
+      if (!npc.brain) continue;
+      updateNpcTarget(npc, npc.brain, players);
+      moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     }
     // All damage of this tick is applied at the same time.
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);
@@ -148,7 +156,7 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => {
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, ...ball }) => {
       const levels = elementLevels(ball.elementXp);
       return { ...ball, elementXp: { ...ball.elementXp }, elementLevels: levels, totalLevel: totalLevel(levels) };
     });

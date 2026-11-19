@@ -1,0 +1,155 @@
+import { describe, it, expect } from "vitest";
+import { BALL_RADIUS, NPC_AGGRO_RANGE, NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
+import { createNpcBrain, moveNpc, npcBlocksTile, updateNpcTarget } from "./npcBehaviour";
+import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
+
+const TOUCH = 2 * BALL_RADIUS;
+const MAP = openMap(200); // open ground, 2000 x 2000 units
+
+describe("createNpcBrain", () => {
+  it("starts at home, on the terrain of its spawn tile", () => {
+    const map = mapFromRows(["dddd", "dddd", "aaaP"]);
+    const brain = createNpcBrain(150, tileCenter(1), tileCenter(1), map);
+    expect(brain).toEqual({ speed: 150, homeX: 15, homeY: 15, floor: "darkGrass", mode: "home", targetId: null });
+  });
+});
+
+describe("npcBlocksTile", () => {
+  const map = mapFromRows(["dawrfsglP"]);
+  const blocks = npcBlocksTile(map, "darkGrass");
+
+  it("only lets an NPC walk on its own floor", () => {
+    expect([...Array(9).keys()].map((x) => blocks(x, 0))).toEqual([
+      false, true, true, true, true, true, true, true, true,
+    ]);
+  });
+
+  it("does not block outside the map (the world edge does)", () => {
+    expect(blocks(-1, 0)).toBe(false);
+  });
+});
+
+describe("updateNpcTarget", () => {
+  function npcAt(x = 500, y = 500) {
+    const npc = testNpc("n", x, y, MAP);
+    return { npc, brain: npc.brain! };
+  }
+
+  it("chases a player within the aggro range (center to center)", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_AGGRO_RANGE, 500)]);
+    expect(brain).toMatchObject({ mode: "chasing", targetId: "a" });
+  });
+
+  it("ignores players outside the aggro range", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_AGGRO_RANGE + 1, 500)]);
+    expect(brain).toMatchObject({ mode: "home", targetId: null });
+  });
+
+  it("chases the nearest player", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("far", 580, 500), testPlayer("near", 500, 450)]);
+    expect(brain.targetId).toBe("near");
+  });
+
+  it("keeps its target, even when another player comes closer", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("a", 580, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 580, 500), testPlayer("b", 510, 500)]);
+    expect(brain.targetId).toBe("a");
+  });
+
+  it("keeps chasing up to the leash range, and returns home beyond it", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("a", 550, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_LEASH_RANGE, 500)]);
+    expect(brain.mode).toBe("chasing");
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_LEASH_RANGE + 1, 500)]);
+    expect(brain).toMatchObject({ mode: "returning", targetId: null });
+  });
+
+  it("returns home when its target is gone (died or left)", () => {
+    const { npc, brain } = npcAt();
+    updateNpcTarget(npc, brain, [testPlayer("a", 550, 500)]);
+    updateNpcTarget(npc, brain, []);
+    expect(brain).toMatchObject({ mode: "returning", targetId: null });
+  });
+
+  it("does not ignore players while returning", () => {
+    const { npc, brain } = npcAt();
+    brain.mode = "returning";
+    updateNpcTarget(npc, brain, [testPlayer("b", 550, 500)]);
+    expect(brain).toMatchObject({ mode: "chasing", targetId: "b" });
+  });
+});
+
+describe("moveNpc", () => {
+  function chasing(npcX: number, npcY: number, player: ReturnType<typeof testPlayer>, map = MAP, speed?: number) {
+    const npc = testNpc("n", npcX, npcY, map, speed);
+    updateNpcTarget(npc, npc.brain!, [player]);
+    return npc;
+  }
+
+  it("runs in a straight line towards its target at its speed", () => {
+    const player = testPlayer("a", 560, 580);
+    const npc = chasing(500, 500, player);
+    moveNpc(npc, npc.brain!, 100, [player], [player], MAP); // 15 units
+    expect(npc.x).toBeCloseTo(500 + 15 * 0.6);
+    expect(npc.y).toBeCloseTo(500 + 15 * 0.8);
+  });
+
+  it("uses its own speed", () => {
+    const player = testPlayer("a", 590, 500);
+    const npc = chasing(500, 500, player, MAP, 50);
+    moveNpc(npc, npc.brain!, 1000, [player], [player], MAP);
+    expect(npc.x).toBeCloseTo(550);
+  });
+
+  it("stops when it touches its target", () => {
+    const player = testPlayer("a", 590, 500);
+    const npc = chasing(500, 500, player);
+    moveNpc(npc, npc.brain!, 1000, [player], [player], MAP);
+    expect(npc.x).toBeCloseTo(590 - TOUCH);
+    expect(player.x).toBe(590); // players are not pushed
+  });
+
+  it("is blocked by other NPCs and slides along them", () => {
+    const player = testPlayer("a", 590, 500);
+    const npc = chasing(500, 500, player);
+    const other = testNpc("o", 530, 505, MAP);
+    for (let i = 0; i < 20; i++) moveNpc(npc, npc.brain!, 50, [player], [player, other], MAP);
+    expect(Math.hypot(npc.x - other.x, npc.y - other.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
+    expect(npc.x).toBeGreaterThan(other.x); // got around it
+  });
+
+  it("cannot leave its floor: other terrain is a wall", () => {
+    // Dark grass in columns 0..9, grass from column 10 (x = 100).
+    const rows = Array.from({ length: 20 }, (_, y) => "d".repeat(10) + "a".repeat(9) + (y === 19 ? "P" : "a"));
+    const map = mapFromRows(rows);
+    const player = testPlayer("a", 150, 100);
+    const npc = chasing(60, 100, player, map);
+    for (let i = 0; i < 40; i++) moveNpc(npc, npc.brain!, 50, [player], [player], map);
+    expect(npc.x).toBeCloseTo(10 * TILE_SIZE - BALL_RADIUS);
+  });
+
+  it("returns home in a straight line and is then at home", () => {
+    const npc = testNpc("n", 500, 500, MAP);
+    npc.x = 560;
+    npc.y = 580;
+    npc.brain!.mode = "returning";
+    moveNpc(npc, npc.brain!, 100, [], [], MAP); // 15 of 100 units
+    expect(npc.x).toBeCloseTo(560 - 15 * 0.6);
+    expect(npc.y).toBeCloseTo(580 - 15 * 0.8);
+    expect(npc.brain!.mode).toBe("returning");
+    moveNpc(npc, npc.brain!, 1000, [], [], MAP);
+    expect(npc).toMatchObject({ x: 500, y: 500 });
+    expect(npc.brain!.mode).toBe("home");
+  });
+
+  it("does not move at home", () => {
+    const npc = testNpc("n", 500, 500, MAP);
+    moveNpc(npc, npc.brain!, 1000, [], [], MAP);
+    expect(npc).toMatchObject({ x: 500, y: 500 });
+  });
+});
