@@ -1,28 +1,33 @@
-# WoWRS (werktitel)
-Multiplayer browsergame met een top-down camera, zoals agar.io. Elk personage is een gekleurd balletje.
-Focus is 100% functionaliteit, niet visuals. Gebruik simpele vormen en kleuren, geen assets.
+# WoWRS (working title)
+Multiplayer browser game with a top-down camera, like agar.io. Every character is a colored ball.
+Focus is 100% functionality, not visuals. Use simple shapes and colors, no assets.
+
+## Language
+- Everything is in English: code, comments, tests, in-game text and names, documentation
+  (including this file and docs/DESIGN.md) and commit messages.
+- The only exception: chat communication with me is in Dutch.
 
 ## Stack
-TypeScript overal. Monorepo met npm workspaces.
-- packages/shared: types, constanten en spelregels (geen DOM, geen Node-specifieke code)
-- packages/server: Node + ws, server-autoritatieve spellogica
-- packages/client: Vite + rendering en input
+TypeScript everywhere. Monorepo with npm workspaces.
+- packages/shared: types, constants and game rules (no DOM, no Node-specific code)
+- packages/server: Node + ws, server-authoritative game logic
+- packages/client: Vite + rendering and input
 
-## Commando's
+## Commands
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
 
-## Architectuurregels
-- De server is de baas: de client stuurt alleen input, de server bepaalt de toestand.
-- Spelregels en constanten staan in shared of server, nooit in de client.
-- Nieuwe spellogica krijgt altijd tests (vitest). Houd logica los van rendering, zodat ze headless testbaar is.
+## Architecture rules
+- The server is in charge: the client only sends input, the server decides the state.
+- Game rules and constants live in shared or server, never in the client.
+- New game logic always gets tests (vitest). Keep logic separate from rendering so it can be tested headless.
 
-## Gamespecificatie
-De volledige spelregels staan in docs/DESIGN.md. Lees dat voordat je aan gameplay werkt.
-Verzin geen regels die daar niet staan. Staat iets als open vraag vermeld, vraag het dan aan mij.
-Pas docs/DESIGN.md aan als een regel verandert.
+## Game specification
+The full game rules are in docs/DESIGN.md. Read it before working on gameplay.
+Do not invent rules that are not in it. If something is listed as an open question, ask me.
+Update docs/DESIGN.md when a rule changes.
 
-## Werkwijze
-- Maak bij grotere taken eerst een kort plan en wacht op mijn akkoord.
-- Werk in kleine stappen. Typecheck en tests moeten slagen voordat je klaar bent.
-- Commit na elke werkende stap met een duidelijke boodschap.
+## Way of working
+- For larger tasks, first make a short plan and wait for my approval.
+- Work in small steps. Typecheck and tests must pass before you are done.
+- Commit after every working step with a clear message.
