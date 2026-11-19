@@ -15,6 +15,6 @@
   },
   "dependencies": {
     "@wowrs/shared": "*",
-    "phaser": "^4.2.1"
+    "phaser": "^3.90.0"
   }
 }
