@@ -84,7 +84,7 @@ Armour and attack do nothing yet; they are only displayed.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
 - A dead NPC is removed from the world. There are no respawns for now.
 - Players pass through each other and do not fight each other (for now).
-- Fighting balls shake. The shaking is visual only and does not change their actual position.
+- Fighting balls shake by at most 1 unit. The shaking is visual only and does not change their actual position.
 
 ## Interface
 - Element bar: at the bottom center of the screen, the 7 elements are shown as balls with

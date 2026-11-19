@@ -1,5 +1,5 @@
 /** Maximum visual offset of a shaking ball, in world units. */
-export const SHAKE_AMPLITUDE = 2.5;
+export const SHAKE_AMPLITUDE = 1;
 
 /** Stable per-id phase, so balls fighting each other do not shake in sync. */
 function phaseFor(id: string): number {
