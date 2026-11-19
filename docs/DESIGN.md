@@ -143,8 +143,16 @@ Armour and attack do nothing yet; they are only displayed.
 - Element info: every time the player switches element (not when joining), a panel appears in
   the bottom right corner, in the same style as the stats panel. It shows the strengths and
   weaknesses of the new element (see Combat), with element names in their own colors, e.g. for fire:
-   /  /  /  /  /
-   / . "Weak against" lists the elements that get a bonus against yours.
+  ```
+  Fire
+  Strong against:
+  +50%  Water
+  +25%  Earth, Steam
+  Weak against:
+  +50%  Ice
+  +25%  Lava, Nature
+  ```
+  "Weak against" lists the elements that get a bonus against yours.
   It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer.
 
 ## Controls
