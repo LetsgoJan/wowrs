@@ -10,6 +10,7 @@ import {
   REGEN_DELAY_MS,
   WORLD_SIZE,
   cloneStats,
+  elementLevels,
   regenPerSecond,
   totalLevel,
   validateName,
@@ -24,8 +25,8 @@ import {
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
-/** Internal state of a ball; total level is computed in the snapshot. */
-interface Player extends Omit<PlayerState, "totalLevel"> {
+/** Internal state of a ball; element levels and total level are computed in the snapshot. */
+interface Player extends Omit<PlayerState, "elementLevels" | "totalLevel"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
@@ -212,15 +213,27 @@ export class World {
       }
     }
 
+    const hits: { attacker: Player; target: Player; amount: number }[] = [];
     const damageTaken = new Map<string, number>();
     for (const p of this.players.values()) {
       const list = opponents.get(p.id) ?? [];
       p.inCombat = list.length > 0;
       const perOpponent = (p.attack / list.length) * (dtMs / 1000);
       for (const target of list) {
+        hits.push({ attacker: p, target, amount: perOpponent });
         damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + perOpponent);
       }
     }
+
+    // XP: 1 per point of damage actually dealt, to the attacker's active element.
+    // If more damage comes in than the target has health left, every attacker gets
+    // a proportional share of the health that was really taken.
+    for (const { attacker, target, amount } of hits) {
+      const incoming = damageTaken.get(target.id)!;
+      const dealt = amount * Math.min(1, target.health / incoming);
+      attacker.elementXp[attacker.element] += dealt;
+    }
+
     for (const [id, amount] of damageTaken) this.damage(id, amount);
   }
 
@@ -237,8 +250,9 @@ export class World {
   snapshot(): PlayerState[] {
     return [...this.players.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => ({
       ...ball,
-      elementLevels: { ...ball.elementLevels },
-      totalLevel: totalLevel(ball.elementLevels),
+      elementXp: { ...ball.elementXp },
+      elementLevels: elementLevels(ball.elementXp),
+      totalLevel: totalLevel(elementLevels(ball.elementXp)),
     }));
   }
 }

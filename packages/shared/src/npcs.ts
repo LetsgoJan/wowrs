@@ -1,5 +1,5 @@
 import type { Element } from "./elements";
-import { DEFAULT_REGEN_PERCENT, uniformElementLevels, type Stats } from "./stats";
+import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 export interface NpcType {
   name: string;
@@ -19,7 +19,7 @@ export const NPC_TYPES: readonly NpcType[] = [
       regenPercent: DEFAULT_REGEN_PERCENT,
       armour: 0,
       attack: 5,
-      elementLevels: { ...uniformElementLevels(0), earth: 1 },
+      elementXp: perElement(0), // every element at level 1
     },
     spawnCount: 10,
   },

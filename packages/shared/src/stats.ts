@@ -1,6 +1,7 @@
 import { ELEMENTS, type Element } from "./elements";
+import { levelForXp } from "./levels";
 
-export type ElementLevels = Record<Element, number>;
+export type PerElement = Record<Element, number>;
 
 /** The stats of a ball (player or NPC). Current health and active element live in the state. */
 export interface Stats {
@@ -9,12 +10,13 @@ export interface Stats {
   regenPercent: number;
   armour: number;
   attack: number;
-  elementLevels: ElementLevels;
+  /** Current XP per element. Element levels are derived from this. */
+  elementXp: PerElement;
 }
 
-/** Element levels with the same value for every element. */
-export function uniformElementLevels(level: number): ElementLevels {
-  return Object.fromEntries(ELEMENTS.map((e) => [e, level])) as ElementLevels;
+/** A value per element, the same for every element. */
+export function perElement(value: number): PerElement {
+  return Object.fromEntries(ELEMENTS.map((e) => [e, value])) as PerElement;
 }
 
 export const DEFAULT_REGEN_PERCENT = 5;
@@ -24,11 +26,16 @@ export const DEFAULT_PLAYER_STATS: Stats = {
   regenPercent: DEFAULT_REGEN_PERCENT,
   armour: 0,
   attack: 10,
-  elementLevels: uniformElementLevels(1),
+  elementXp: perElement(0), // every element at level 1
 };
 
+/** Element level per element, derived from the XP. */
+export function elementLevels(elementXp: PerElement): PerElement {
+  return Object.fromEntries(ELEMENTS.map((e) => [e, levelForXp(elementXp[e])])) as PerElement;
+}
+
 /** Total level = sum of all element levels. */
-export function totalLevel(levels: ElementLevels): number {
+export function totalLevel(levels: PerElement): number {
   return ELEMENTS.reduce((sum, e) => sum + levels[e], 0);
 }
 
@@ -39,5 +46,5 @@ export function regenPerSecond(stats: Pick<Stats, "maxHealth" | "regenPercent">)
 
 /** Deep copy, so balls never share stats objects. */
 export function cloneStats(stats: Stats): Stats {
-  return { ...stats, elementLevels: { ...stats.elementLevels } };
+  return { ...stats, elementXp: { ...stats.elementXp } };
 }

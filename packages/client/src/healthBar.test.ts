@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   DEFAULT_PLAYER_STATS,
+  perElement,
   HEALTHBAR_FADE_DELAY_MS,
   HEALTHBAR_FADE_MS,
   type PlayerState,
@@ -8,7 +9,7 @@ import {
 import { HealthBarFader } from "./healthBar";
 
 function player(health: number, maxHealth = 100): PlayerState {
-  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "fire", isNpc: false, health, maxHealth, totalLevel: 7, inCombat: false };
+  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "fire", isNpc: false, health, maxHealth, elementLevels: perElement(1), totalLevel: 7, inCombat: false };
 }
 
 describe("HealthBarFader", () => {

@@ -9,6 +9,8 @@ import {
   NPC_TYPES,
   REGEN_DELAY_MS,
   WORLD_SIZE,
+  perElement,
+  xpForLevel,
 } from "@wowrs/shared";
 import { World } from "./world";
 
@@ -249,16 +251,17 @@ describe("World: health", () => {
 });
 
 describe("World: stats", () => {
-  it("gives players the default stats and total level 7", () => {
+  it("gives players the default stats, every element at level 1 and total level 7", () => {
     const world = worldWithPlayerInCenter();
     expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 100, totalLevel: 7 });
+    expect(world.snapshot()[0].elementLevels).toEqual(perElement(1));
   });
 
-  it("gives Goblins their own stats and total level 1", () => {
+  it("gives Goblins their own stats and total level 7", () => {
     const world = new World();
     world.spawnNpcs();
     const goblin = world.snapshot().find((p) => p.isNpc)!;
-    expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 1 });
+    expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 7 });
     expect(goblin.elementLevels.earth).toBe(1);
   });
 
@@ -267,9 +270,10 @@ describe("World: stats", () => {
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob");
     const [a] = world.snapshot();
-    a.elementLevels.fire = 99;
-    expect(world.snapshot()[0].elementLevels.fire).toBe(1);
-    expect(DEFAULT_PLAYER_STATS.elementLevels.fire).toBe(1);
+    a.elementXp.fire = 5000;
+    expect(world.snapshot()[0].elementXp.fire).toBe(0);
+    expect(world.snapshot()[1].elementXp.fire).toBe(0);
+    expect(DEFAULT_PLAYER_STATS.elementXp.fire).toBe(0);
   });
 
   it("does not include internal fields in the snapshot", () => {
@@ -471,5 +475,83 @@ describe("World: combat", () => {
     fighting.world.damage("a", 50);
     for (let i = 0; i < 100; i++) fighting.world.tick(50);
     expect(hp(fighting.world)).toBeCloseTo(50 - 5 * 5); // only combat damage, no regen
+  });
+});
+
+describe("World: experience", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const TOUCH = 2 * BALL_RADIUS;
+
+  function ball(world: World, id: string) {
+    return world.snapshot().find((p) => p.id === id)!;
+  }
+
+  /** Player "a" (element index 0 = fire) touching a Goblin. */
+  function fight() {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice");
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    return { world, npc };
+  }
+
+  it("gives 1 XP per point of damage dealt to the active element", () => {
+    const { world } = fight();
+    world.tick(1000); // 10 damage
+    const a = ball(world, "a");
+    expect(a.element).toBe("fire");
+    expect(a.elementXp.fire).toBeCloseTo(10);
+    expect(a.elementXp.water).toBe(0);
+  });
+
+  it("gives XP to whichever element is active at the time", () => {
+    const { world } = fight();
+    world.tick(1000);
+    world.setElement("a", "water");
+    world.tick(1000);
+    const a = ball(world, "a");
+    expect(a.elementXp.fire).toBeCloseTo(10);
+    expect(a.elementXp.water).toBeCloseTo(10);
+  });
+
+  it("only counts damage actually dealt, not overkill", () => {
+    const { world, npc } = fight();
+    for (let i = 0; i < 98; i++) world.tick(50); // 4.9 s: Goblin at 1 health
+    world.tick(1000); // 10 damage would be dealt, only 1 health left
+    expect(world.takeDeaths()).toEqual([npc]);
+    expect(ball(world, "a").elementXp.fire).toBeCloseTo(50); // Goblin had 50 health
+  });
+
+  it("splits overkill XP proportionally between attackers", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice");
+    world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, attack: 30 });
+    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    world.tick(5000); // 200 damage incoming, Goblin has 50
+    expect(ball(world, "a").elementXp.fire).toBeCloseTo(12.5);
+    expect(ball(world, "b").elementXp.fire).toBeCloseTo(37.5);
+  });
+
+  it("NPCs gain XP for the damage they deal too", () => {
+    const { world, npc } = fight();
+    world.tick(1000); // Goblin deals 5
+    expect(ball(world, npc).elementXp.earth).toBeCloseTo(5);
+  });
+
+  it("levels up when enough XP is gained", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 100 });
+    const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
+    world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
+    world.tick(1000); // 100 XP
+    const a = ball(world, "a");
+    expect(a.elementXp.fire).toBeGreaterThanOrEqual(xpForLevel(2));
+    expect(a.elementLevels.fire).toBe(2);
+    expect(a.totalLevel).toBe(8);
+  });
+
+  it("gives no XP without combat", () => {
+    const world = worldWithPlayerInCenter();
+    world.tick(5000);
+    expect(ball(world, "a").elementXp).toEqual(perElement(0));
   });
 });

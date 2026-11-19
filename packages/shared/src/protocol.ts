@@ -1,6 +1,6 @@
 import { isElement, type Element } from "./elements";
 import type { NameError } from "./names";
-import type { Stats } from "./stats";
+import type { PerElement, Stats } from "./stats";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -23,6 +23,8 @@ export interface PlayerState extends Stats {
   isNpc: boolean;
   /** Current health. */
   health: number;
+  /** Level per element, derived from elementXp (computed by the server). */
+  elementLevels: PerElement;
   /** Sum of all element levels (computed by the server). */
   totalLevel: number;
   /** Is this ball fighting right now? */

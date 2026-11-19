@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, ELEMENT_COLORS, type PlayerState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, ELEMENT_COLORS, perElement, type PlayerState } from "@wowrs/shared";
 import { healthText, statLines } from "./statsPanel";
 
 function player(extra: Partial<PlayerState> = {}): PlayerState {
@@ -12,6 +12,7 @@ function player(extra: Partial<PlayerState> = {}): PlayerState {
     element: "water",
     isNpc: false,
     health: 100,
+    elementLevels: perElement(1),
     totalLevel: 7,
     inCombat: false,
     ...extra,
@@ -29,7 +30,7 @@ describe("statsPanel", () => {
   });
 
   it("shows the lines in the right order and colors", () => {
-    const lines = statLines(player({ elementLevels: { ...DEFAULT_PLAYER_STATS.elementLevels, water: 4 } }));
+    const lines = statLines(player({ elementLevels: { ...perElement(1), water: 4 } }));
     expect(lines.map((l) => l.text)).toEqual([
       "+5 HP/s",
       "Armour: 0",

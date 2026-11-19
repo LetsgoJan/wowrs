@@ -9,6 +9,11 @@ import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
   cloneStats,
+  elementLevels,
+  levelForXp,
+  xpForLevel,
+  MAX_LEVEL,
+  perElement,
   regenPerSecond,
   totalLevel,
 } from "./index";
@@ -90,18 +95,23 @@ describe("parseClientMessage", () => {
 });
 
 describe("stats", () => {
-  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and every element at level 1 by default", () => {
+  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
     expect(DEFAULT_PLAYER_STATS).toEqual({
       maxHealth: 100,
       regenPercent: 5,
       armour: 0,
       attack: 10,
-      elementLevels: { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, steam: 1 },
+      elementXp: { fire: 0, lava: 0, earth: 0, nature: 0, ice: 0, water: 0, steam: 0 },
     });
+    expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
+  });
+
+  it("derives element levels from element XP", () => {
+    expect(elementLevels({ ...perElement(0), fire: 83, water: 1154 })).toMatchObject({ fire: 2, water: 10, ice: 1 });
   });
 
   it("total level is the sum of all element levels", () => {
-    expect(totalLevel(DEFAULT_PLAYER_STATS.elementLevels)).toBe(7);
+    expect(totalLevel(elementLevels(DEFAULT_PLAYER_STATS.elementXp))).toBe(7);
     expect(totalLevel({ fire: 3, lava: 0, earth: 2, nature: 0, ice: 0, water: 5, steam: 1 })).toBe(11);
   });
 
@@ -112,15 +122,55 @@ describe("stats", () => {
 
   it("copies stats without shared objects", () => {
     const copy = cloneStats(DEFAULT_PLAYER_STATS);
-    copy.elementLevels.fire = 99;
-    expect(DEFAULT_PLAYER_STATS.elementLevels.fire).toBe(1);
+    copy.elementXp.fire = 99;
+    expect(DEFAULT_PLAYER_STATS.elementXp.fire).toBe(0);
   });
 
-  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, only earth at level 1", () => {
+  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, every element at level 1", () => {
     const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
     expect(goblin.element).toBe("earth");
     expect(goblin.stats).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5 });
-    expect(goblin.stats.elementLevels.earth).toBe(1);
-    expect(totalLevel(goblin.stats.elementLevels)).toBe(1);
+    expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
+  });
+});
+
+describe("levels (RuneScape XP formula)", () => {
+  it.each([
+    [1, 0],
+    [2, 83],
+    [3, 174],
+    [10, 1154],
+    [50, 101333],
+    [92, 6517253],
+    [99, 13034431],
+  ])("level %i needs %i XP", (level, xp) => {
+    expect(xpForLevel(level)).toBe(xp);
+  });
+
+  it("rejects levels outside 1..99", () => {
+    expect(() => xpForLevel(0)).toThrow(RangeError);
+    expect(() => xpForLevel(100)).toThrow(RangeError);
+    expect(() => xpForLevel(1.5)).toThrow(RangeError);
+  });
+
+  it("gives the level for an amount of XP", () => {
+    expect(levelForXp(0)).toBe(1);
+    expect(levelForXp(82.99)).toBe(1);
+    expect(levelForXp(83)).toBe(2);
+    expect(levelForXp(1153)).toBe(9);
+    expect(levelForXp(1154)).toBe(10);
+  });
+
+  it("is capped at level 99, XP above that does not raise the level", () => {
+    expect(MAX_LEVEL).toBe(99);
+    expect(levelForXp(13034431)).toBe(99);
+    expect(levelForXp(200_000_000)).toBe(99);
+  });
+
+  it("levelForXp and xpForLevel agree for every level", () => {
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      expect(levelForXp(xpForLevel(level))).toBe(level);
+      if (level > 1) expect(levelForXp(xpForLevel(level) - 1)).toBe(level - 1);
+    }
   });
 });

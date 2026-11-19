@@ -24,7 +24,7 @@
 ## NPCs
 | NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level | Count at start |
 |---|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | earth (1), other elements 0 | 1 | 10 |
+| Goblin | 50 | 5% | 0 | 5 | earth; every element level 1 (0 XP) | 7 | 10 |
 
 - All NPCs have 5% health regen by default.
 - NPCs spawn when the server starts, at random positions, but never within a radius
@@ -50,12 +50,26 @@ Every ball (player and NPC) has:
 - **Armour**
 - **Attack**
 - **Active element**
-- **Element level** for each of the 7 elements
+- **Element XP** for each of the 7 elements
+- **Element level** for each of the 7 elements, derived from its XP (see Experience and levels)
 - **Total level**: the sum of all element levels
 
 Default values for players: max health 100, health regen 5%, armour 0, attack 10,
-every element at level 1 (so total level 7). NPC values are listed under NPCs.
+0 XP in every element, so every element at level 1 (total level 7). NPC values are listed under NPCs.
 Armour and attack do nothing yet; they are only displayed.
+
+## Experience and levels
+- Every element has its own XP. The element level follows from the XP with the RuneScape formula:
+  total XP needed for level L = floor( 1/4 * sum over n = 1 .. L-1 of floor( n + 300 * 2^(n/7) ) ).
+  Examples: level 2 = 83 XP, level 10 = 1,154 XP, level 99 = 13,034,431 XP.
+- Level 1 is the lowest level (0 XP); level 99 is the highest. XP keeps counting above
+  level 99, but the level stays 99.
+- XP is earned in combat: 1 XP per point of damage dealt, to the attacker's active element only.
+  Damage is continuous, so XP is too (it does not have to be a whole number).
+- Only damage actually dealt counts. When more damage comes in than the target has health left,
+  the attackers share the remaining health proportionally to their damage.
+- NPCs earn XP for the damage they deal as well.
+- What a level up does (stats, effects, messages) and how XP is displayed will be implemented later.
 
 ## Health
 - Every ball has health and a max health. You start with full health.
