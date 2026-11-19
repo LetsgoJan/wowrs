@@ -13,8 +13,11 @@ export const MOVE_SPEED = 200;
 /** Default NPC movement speed in units per second (it can differ per NPC type). */
 export const DEFAULT_NPC_SPEED = 150;
 
-/** An NPC at home or returning starts chasing a player within this distance (center to center). */
-export const NPC_AGGRO_RANGE = 100;
+/**
+ * Default aggro range: an NPC at home or returning starts chasing a player within this
+ * distance (center to center). It can differ per NPC type.
+ */
+export const DEFAULT_NPC_AGGRO_RANGE = 100;
 
 /** A chasing NPC gives up and returns home when its target is further away than this. */
 export const NPC_LEASH_RANGE = 300;

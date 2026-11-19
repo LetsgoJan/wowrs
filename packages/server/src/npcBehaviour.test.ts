@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, NPC_AGGRO_RANGE, NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
+import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
 import { createNpcBrain, moveNpc, npcBlocksTile, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
 
@@ -9,9 +9,10 @@ const MAP = openMap(200); // open ground, 2000 x 2000 units
 describe("createNpcBrain", () => {
   it("starts at home, on the terrain of its spawn tile", () => {
     const map = mapFromRows(["dddd", "dddd", "aaaP"]);
-    const brain = createNpcBrain(150, tileCenter(1), tileCenter(1), map);
+    const brain = createNpcBrain({ speed: 150, aggroRange: 100 }, tileCenter(1), tileCenter(1), map);
     expect(brain).toEqual({
       speed: 150,
+      aggroRange: 100,
       aggroSlowPercent: 0,
       homeX: 15,
       homeY: 15,
@@ -45,14 +46,25 @@ describe("updateNpcTarget", () => {
 
   it("chases a player within the aggro range (center to center)", () => {
     const { npc, brain } = npcAt();
-    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_AGGRO_RANGE, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + DEFAULT_NPC_AGGRO_RANGE, 500)]);
     expect(brain).toMatchObject({ mode: "chasing", targetId: "a" });
   });
 
   it("ignores players outside the aggro range", () => {
     const { npc, brain } = npcAt();
-    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_AGGRO_RANGE + 1, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + DEFAULT_NPC_AGGRO_RANGE + 1, 500)]);
     expect(brain).toMatchObject({ mode: "home", targetId: null });
+  });
+
+  it("uses the aggro range of its own type", () => {
+    const npc = testNpc("n", 500, 500, MAP);
+    npc.brain!.aggroRange = 200;
+    updateNpcTarget(npc, npc.brain!, [testPlayer("a", 700, 500)]);
+    expect(npc.brain!.mode).toBe("chasing");
+    const near = testNpc("m", 500, 500, MAP);
+    near.brain!.aggroRange = 200;
+    updateNpcTarget(near, near.brain!, [testPlayer("a", 701, 500)]);
+    expect(near.brain!.mode).toBe("home");
   });
 
   it("chases the nearest player", () => {

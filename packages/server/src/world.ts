@@ -82,7 +82,7 @@ export class World {
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats);
-    npc.brain = createNpcBrain(type.speed, x, y, this.map, type.aggroSlowPercent);
+    npc.brain = createNpcBrain(type, x, y, this.map);
     this.balls.set(id, npc);
     return id;
   }

@@ -864,6 +864,16 @@ describe("World: no regeneration while walking", () => {
 describe("World: Ent slow", () => {
   const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
 
+  it("Ents get aggro from 200 units, Goblins only from 100", () => {
+    const world = worldWithPlayerInCenter();
+    const ent = world.spawnNpcAt(ENT, CENTER + 200, CENTER);
+    const goblin = world.spawnNpcAt(NPC_TYPES[0], CENTER - 150, CENTER);
+    world.tick(100);
+    const x = (id: string) => world.snapshot().find((p) => p.id === id)!.x;
+    expect(x(ent)).toBeLessThan(CENTER + 200); // running to the player
+    expect(x(goblin)).toBe(CENTER - 150); // still at home
+  });
+
   it("a player an Ent has aggro on moves 25% slower", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);

@@ -43,6 +43,6 @@ export function openMap(size = 200): GameMap {
 /** A Goblin with an NPC brain: home is where it is created. */
 export function testNpc(id: string, x: number, y: number, map: GameMap, speed = GOBLIN.speed): Ball {
   const npc = testGoblin(id, x, y);
-  npc.brain = createNpcBrain(speed, x, y, map);
+  npc.brain = createNpcBrain({ ...GOBLIN, speed }, x, y, map);
   return npc;
 }

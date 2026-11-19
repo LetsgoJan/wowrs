@@ -1,11 +1,11 @@
 import {
   BALL_RADIUS,
   BLOCKING_TERRAINS,
-  NPC_AGGRO_RANGE,
   NPC_LEASH_RANGE,
   TILE_SIZE,
   terrainAt,
   type GameMap,
+  type NpcType,
   type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
@@ -17,6 +17,8 @@ export type NpcMode = "home" | "chasing" | "returning";
 /** Internal NPC state (not sent to clients). */
 export interface NpcBrain {
   speed: number;
+  /** Distance within which it starts chasing a player. */
+  aggroRange: number;
   /** The player this NPC has aggro on moves this percentage slower (0: no slow). */
   aggroSlowPercent: number;
   /** Where the NPC spawned, and returns to. */
@@ -32,15 +34,24 @@ export interface NpcBrain {
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
 
+/** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  speed: number,
+  type: Pick<NpcType, "speed" | "aggroRange" | "aggroSlowPercent">,
   x: number,
   y: number,
   map: GameMap,
-  aggroSlowPercent = 0,
 ): NpcBrain {
   const floor = terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
-  return { speed, aggroSlowPercent, homeX: x, homeY: y, floor, mode: "home", targetId: null };
+  return {
+    speed: type.speed,
+    aggroRange: type.aggroRange,
+    aggroSlowPercent: type.aggroSlowPercent ?? 0,
+    homeX: x,
+    homeY: y,
+    floor,
+    mode: "home",
+    targetId: null,
+  };
 }
 
 /**
@@ -71,7 +82,7 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
 /**
  * Chooses what the NPC does this tick:
  * - Chasing, and the target is gone or further than NPC_LEASH_RANGE: return home.
- * - Not chasing (at home or returning): chase the nearest player within NPC_AGGRO_RANGE.
+ * - Not chasing (at home or returning): chase the nearest player within its aggro range.
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): void {
   if (brain.mode === "chasing") {
@@ -83,7 +94,7 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
   let nearest: Ball | null = null;
   for (const p of players) {
     const d = distance(npc, p);
-    if (d <= NPC_AGGRO_RANGE && (!nearest || d < distance(npc, nearest))) nearest = p;
+    if (d <= brain.aggroRange && (!nearest || d < distance(npc, nearest))) nearest = p;
   }
   if (nearest) {
     brain.mode = "chasing";
