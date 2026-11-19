@@ -3,7 +3,7 @@ import type { PlayerState } from "@wowrs/shared";
 import { SnapshotBuffer } from "./interpolation";
 
 function player(id: string, x: number, y: number, extra: Partial<PlayerState> = {}): PlayerState {
-  return { id, name: id, x, y, element: "vuur", isNpc: false, ...extra };
+  return { id, name: id, x, y, element: "vuur", isNpc: false, health: 100, maxHealth: 100, ...extra };
 }
 
 describe("SnapshotBuffer", () => {
@@ -55,6 +55,13 @@ describe("SnapshotBuffer", () => {
     buf.push(0, [player("a", 0, 0, { element: "vuur" })]);
     buf.push(50, [player("a", 10, 0, { element: "ijs" })]);
     expect(buf.sample(25)[0].element).toBe("ijs");
+  });
+
+  it("interpoleert health", () => {
+    const buf = new SnapshotBuffer();
+    buf.push(0, [player("a", 0, 0, { health: 50 })]);
+    buf.push(50, [player("a", 0, 0, { health: 60 })]);
+    expect(buf.sample(25)[0].health).toBe(55);
   });
 
   it("is leeg na clear", () => {

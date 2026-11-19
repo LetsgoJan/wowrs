@@ -7,6 +7,7 @@ import {
   type ClientMessage,
 } from "@wowrs/shared";
 import { listenToKeyboard } from "./input";
+import { HealthBarFader } from "./healthBar";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 
@@ -20,6 +21,7 @@ nameInput.maxLength = MAX_NAME_LENGTH;
 let socket: WebSocket | null = null;
 let myId: string | null = null;
 const snapshots = new SnapshotBuffer();
+const healthBars = new HealthBarFader();
 
 function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
@@ -29,6 +31,7 @@ function showStartScreen(error: string): void {
   socket = null;
   myId = null;
   snapshots.clear();
+  healthBars.clear();
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -55,6 +58,9 @@ form.addEventListener("submit", (e) => {
     } else if (msg.type === "joinError") {
       ws.close();
       showStartScreen(NAME_ERROR_TEXT[msg.error]);
+    } else if (msg.type === "died") {
+      showStartScreen("Je bent doodgegaan.");
+      ws.close();
     } else if (msg.type === "state") {
       snapshots.push(performance.now(), msg.players);
     }
@@ -67,10 +73,16 @@ form.addEventListener("submit", (e) => {
 listenToKeyboard({
   onMove: (input) => send({ type: "input", ...input }),
   onElement: (element) => send({ type: "setElement", element }),
+  onDebugDamage: () => send({ type: "debugDamage" }),
 });
 
 function frame() {
-  if (myId) render(canvas, snapshots.sample(performance.now() - INTERPOLATION_DELAY_MS), myId);
+  if (myId) {
+    const now = performance.now();
+    const players = snapshots.sample(now - INTERPOLATION_DELAY_MS);
+    healthBars.update(now, players);
+    render(canvas, players, myId, (id) => healthBars.alpha(id, now));
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

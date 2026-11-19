@@ -1,9 +1,20 @@
 import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type PlayerState } from "@wowrs/shared";
 
 const GRID_SPACING = 100;
+const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
+const HEALTHBAR_HEIGHT = 5;
+const HEALTHBAR_GAP = 6;
 
-/** Tekent de wereld met de camera gecentreerd op de eigen speler. */
-export function render(canvas: HTMLCanvasElement, players: PlayerState[], myId: string | null): void {
+/**
+ * Tekent de wereld met de camera gecentreerd op de eigen speler.
+ * `healthBarAlpha` geeft per speler hoe zichtbaar de healthbar is (0..1).
+ */
+export function render(
+  canvas: HTMLCanvasElement,
+  players: PlayerState[],
+  myId: string | null,
+  healthBarAlpha: (id: string) => number,
+): void {
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -52,5 +63,25 @@ export function render(canvas: HTMLCanvasElement, players: PlayerState[], myId: 
 
     ctx.fillStyle = "#000";
     ctx.fillText(p.name, p.x, p.y - BALL_RADIUS - 8);
+
+    drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
+}
+
+/** Healthbar onder de bal: rood = kwijt, groen = over. */
+function drawHealthBar(ctx: CanvasRenderingContext2D, p: PlayerState, alpha: number): void {
+  if (alpha <= 0) return;
+  const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
+  const x = p.x - HEALTHBAR_WIDTH / 2;
+  const y = p.y + BALL_RADIUS + HEALTHBAR_GAP;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#d32f2f";
+  ctx.fillRect(x, y, HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT);
+  ctx.fillStyle = "#43a047";
+  ctx.fillRect(x, y, HEALTHBAR_WIDTH * fraction, HEALTHBAR_HEIGHT);
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT);
+  ctx.restore();
 }

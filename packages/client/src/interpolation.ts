@@ -51,11 +51,16 @@ export class SnapshotBuffer {
     const previous = new Map(from.players.map((p) => [p.id, p]));
 
     // Spelers, namen en elementen komen uit de nieuwste snapshot;
-    // alleen de positie wordt geïnterpoleerd.
+    // positie en health worden geïnterpoleerd.
     return to.players.map((p) => {
       const old = previous.get(p.id);
       if (!old) return p; // net binnengekomen: meteen op de nieuwe plek
-      return { ...p, x: lerp(old.x, p.x, t), y: lerp(old.y, p.y, t) };
+      return {
+        ...p,
+        x: lerp(old.x, p.x, t),
+        y: lerp(old.y, p.y, t),
+        health: lerp(old.health, p.health, t),
+      };
     });
   }
 }

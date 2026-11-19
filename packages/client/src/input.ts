@@ -10,6 +10,8 @@ const MOVE_KEYS: Record<string, keyof MoveInput> = {
 export interface InputHandlers {
   onMove(input: MoveInput): void;
   onElement(element: Element): void;
+  /** Testtoets U: schade op jezelf. */
+  onDebugDamage(): void;
 }
 
 /**
@@ -29,6 +31,10 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     const move = MOVE_KEYS[e.code];
     if (move) {
       setKey(move, true);
+      return;
+    }
+    if (e.code === "KeyU") {
+      if (!e.repeat) handlers.onDebugDamage();
       return;
     }
     const digit = e.code.startsWith("Digit") ? e.code.slice(5) : e.code.startsWith("Numpad") ? e.code.slice(6) : "";
