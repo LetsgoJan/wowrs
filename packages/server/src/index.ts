@@ -1,11 +1,46 @@
-import { WebSocketServer } from "ws";
-import { TICK_MS } from "@wowrs/shared";
+import { randomUUID } from "node:crypto";
+import { WebSocketServer, WebSocket } from "ws";
+import { SERVER_PORT, TICK_MS, parseClientMessage, type ServerMessage } from "@wowrs/shared";
+import { World } from "./world";
+import { handleMessage } from "./handleMessage";
 
-const wss = new WebSocketServer({ port: 2567 });
+const world = new World();
+const sockets = new Map<string, WebSocket>();
+
+function send(socket: WebSocket, msg: ServerMessage): void {
+  if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
+}
+
+const wss = new WebSocketServer({ port: SERVER_PORT });
 
 wss.on("connection", (socket) => {
-  console.log("speler verbonden");
-  socket.send(JSON.stringify({ type: "welcome", tickMs: TICK_MS }));
+  const id = randomUUID();
+  sockets.set(id, socket);
+
+  socket.on("message", (data) => {
+    const msg = parseClientMessage(data.toString());
+    if (!msg) return;
+    const reply = handleMessage(world, id, msg);
+    if (reply) send(socket, reply);
+    if (reply?.type === "joined") console.log(`speler binnen (${sockets.size} verbindingen)`);
+  });
+
+  socket.on("close", () => {
+    sockets.delete(id);
+    world.removePlayer(id);
+  });
 });
 
-console.log("server draait op ws://localhost:2567");
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  world.tick(now - last);
+  last = now;
+
+  const state = JSON.stringify({ type: "state", players: world.snapshot() } satisfies ServerMessage);
+  for (const [id, socket] of sockets) {
+    if (world.hasPlayer(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
+  }
+}, TICK_MS);
+
+console.log(`server draait op ws://localhost:${SERVER_PORT}`);
