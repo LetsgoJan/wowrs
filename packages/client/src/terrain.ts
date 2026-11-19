@@ -1,4 +1,5 @@
-import { CHUNK_SIZE, chunkPixels, flatColorer, hexToRgb, visibleChunks } from "./terrainChunks";
+import { grassColorer } from "./grassTexture";
+import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks } from "./terrainChunks";
 import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
 /** Color of the nature altar (it does nothing yet; it is drawn as a pink ball). */
@@ -53,7 +54,7 @@ const NEW_CHUNKS_PER_FRAME = 2;
 /** At most this many rendered chunks are kept; the least recently drawn ones are dropped. */
 const MAX_CACHED_CHUNKS = 24;
 
-const chunkColorer = flatColorer(TERRAIN_DRAW_COLORS);
+const chunkColorer = grassColorer(TERRAIN_DRAW_COLORS);
 let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
 
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {

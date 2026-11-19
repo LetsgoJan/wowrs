@@ -1,0 +1,101 @@
+import { describe, it, expect } from "vitest";
+import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { GRASS_STYLES, grassBlades, grassColorer, hash2, isGrass } from "./grassTexture";
+import { hexToRgb } from "./terrainChunks";
+import { TERRAIN_DRAW_COLORS } from "./terrain";
+
+describe("hash2", () => {
+  it("is deterministic and in [0, 1)", () => {
+    expect(hash2(3, 7, 1)).toBe(hash2(3, 7, 1));
+    for (let i = 0; i < 1000; i++) {
+      const h = hash2(i, i * 3, i % 5);
+      expect(h).toBeGreaterThanOrEqual(0);
+      expect(h).toBeLessThan(1);
+    }
+  });
+
+  it("differs per position and seed", () => {
+    const values = new Set<number>();
+    for (let x = 0; x < 20; x++) for (let y = 0; y < 20; y++) values.add(hash2(x, y, 0));
+    expect(values.size).toBeGreaterThan(390);
+    expect(hash2(1, 1, 0)).not.toBe(hash2(1, 1, 1));
+  });
+
+  it("is spread over the whole range", () => {
+    let sum = 0;
+    for (let i = 0; i < 10_000; i++) sum += hash2(i, 0, 0);
+    expect(sum / 10_000).toBeCloseTo(0.5, 1);
+  });
+});
+
+describe("isGrass", () => {
+  it("is true for the three grass types only", () => {
+    expect(["darkGrass", "grass", "lightGrass", "ground", "water", null].map((t) => isGrass(t as never))).toEqual([
+      true, true, true, false, false, false,
+    ]);
+  });
+});
+
+describe("grassBlades", () => {
+  it("stays inside the tile", () => {
+    for (let t = 0; t < 200; t++) {
+      for (const p of grassBlades(t, t * 7, 3)) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThan(TILE_SIZE);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeLessThan(TILE_SIZE);
+      }
+    }
+  });
+
+  it("gives every blade 2 to 4 pixels", () => {
+    for (let t = 0; t < 50; t++) {
+      const n = grassBlades(t, 0, 1).length;
+      expect(n).toBeGreaterThanOrEqual(2);
+      expect(n).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("is the same every time, and differs per tile", () => {
+    expect(grassBlades(4, 9, 3)).toEqual(grassBlades(4, 9, 3));
+    expect(grassBlades(4, 9, 3)).not.toEqual(grassBlades(5, 9, 3));
+  });
+});
+
+describe("grassColorer", () => {
+  const map = parseMap(4, 1, "dalP"); // dark grass, grass, light grass, player spawn
+  const colorer = grassColorer(TERRAIN_DRAW_COLORS);
+
+  it("draws non-grass terrain flat", () => {
+    const rocky = parseMap(2, 1, "rP");
+    expect(colorer(rocky, 3, 3, 0, 0)).toEqual(hexToRgb(TERRAIN_DRAW_COLORS.rock));
+  });
+
+  it("varies grass only a little around its base color", () => {
+    for (const [tileX, terrain] of [[0, "darkGrass"], [1, "grass"], [2, "lightGrass"]] as const) {
+      const base = hexToRgb(TERRAIN_DRAW_COLORS[terrain]);
+      const { light, dark, noise } = GRASS_STYLES[terrain];
+      const allowed = [hexToRgb(light), hexToRgb(dark)];
+      let varied = false;
+      for (let y = 0; y < TILE_SIZE; y++) {
+        for (let x = tileX * TILE_SIZE; x < (tileX + 1) * TILE_SIZE; x++) {
+          const c = colorer(map, x, y, tileX, 0);
+          if (allowed.some((a) => a.every((v, i) => v === c[i]))) continue; // a blade
+          for (let i = 0; i < 3; i++) {
+            expect(Math.abs(c[i] - base[i])).toBeLessThanOrEqual(base[i] * noise * 1.5 + 1e-9);
+          }
+          if (c.some((v, i) => v !== base[i])) varied = true;
+        }
+      }
+      expect(varied).toBe(true);
+    }
+  });
+
+  it("draws the blades in the light and dark shades", () => {
+    const blades = grassBlades(1, 0, GRASS_STYLES.grass.blades);
+    for (const p of blades) {
+      const expected = hexToRgb(p.shade === "light" ? GRASS_STYLES.grass.light : GRASS_STYLES.grass.dark);
+      expect(colorer(map, TILE_SIZE + p.x, p.y, 1, 0)).toEqual(expected);
+    }
+  });
+});
