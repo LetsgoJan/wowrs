@@ -19,6 +19,13 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });
 
+  it("parses debugLevel with a change of 1 or -1 only", () => {
+    expect(parseClientMessage('{"type":"debugLevel","change":1}')).toEqual({ type: "debugLevel", change: 1 });
+    expect(parseClientMessage('{"type":"debugLevel","change":-1}')).toEqual({ type: "debugLevel", change: -1 });
+    expect(parseClientMessage('{"type":"debugLevel","change":5}')).toBeNull();
+    expect(parseClientMessage('{"type":"debugLevel"}')).toBeNull();
+  });
+
   it("rejects invalid messages", () => {
     expect(parseClientMessage("not json")).toBeNull();
     expect(parseClientMessage("null")).toBeNull();

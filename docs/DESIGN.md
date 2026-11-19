@@ -108,6 +108,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   the attackers share the remaining health proportionally to their damage.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
   goes up by the same amount (e.g. 50/70 becomes 60/80). A level up shows a popup (see Interface).
+- Levels only go down with the debug key (see below). When max health goes down, current health
+  is only lowered if it is above the new max (e.g. 80/80 becomes 70/70, 40/80 becomes 40/70).
+- Debug feature: + (or =, the same key without Shift) raises the level of the active element by 1,
+  - lowers it by 1. The XP of that element is set to the start of the new level. It stays within
+  level 1 to 99. Holding the key repeats it. This does not work when the server runs with
+  NODE_ENV=production.
 
 ## Health
 - Every ball has health and a max health. You start with full health.

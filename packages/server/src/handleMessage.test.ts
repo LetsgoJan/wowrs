@@ -63,4 +63,22 @@ describe("handleMessage", () => {
     handleMessage(world, "a", { type: "debugDamage" }, PROD);
     expect(world.snapshot()[0].health).toBe(70);
   });
+
+  it("changes the level of the active element with debugLevel in development", () => {
+    const world = new World();
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
+    handleMessage(world, "a", { type: "debugLevel", change: 1 }, DEV);
+    handleMessage(world, "a", { type: "debugLevel", change: 1 }, DEV);
+    const p = world.snapshot()[0];
+    expect(p.elementLevels[p.element]).toBe(3);
+    handleMessage(world, "a", { type: "debugLevel", change: -1 }, DEV);
+    expect(world.snapshot()[0].elementLevels[p.element]).toBe(2);
+  });
+
+  it("ignores debugLevel in production", () => {
+    const world = new World();
+    handleMessage(world, "a", { type: "join", name: "Alice" }, PROD);
+    handleMessage(world, "a", { type: "debugLevel", change: 1 }, PROD);
+    expect(world.snapshot()[0].totalLevel).toBe(7);
+  });
 });

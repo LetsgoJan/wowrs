@@ -15,9 +15,18 @@ export interface InputHandlers {
   onElement(element: Element): void;
   /** Debug key U: damage yourself. */
   onDebugDamage(): void;
+  /** Debug keys + and -: one level up or down for the active element. */
+  onDebugLevel(change: 1 | -1): void;
   /** Inspect key pressed / released. */
   onInspectStart(): void;
   onInspectEnd(): void;
+}
+
+/** Debug level key: + (or = , the same key without Shift) is one level up, - is one level down. */
+export function debugLevelChange(key: string): 1 | -1 | null {
+  if (key === "+" || key === "=") return 1;
+  if (key === "-") return -1;
+  return null;
 }
 
 /**
@@ -51,6 +60,11 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     }
     if (e.code === "KeyU") {
       if (!e.repeat) handlers.onDebugDamage();
+      return;
+    }
+    const levelChange = debugLevelChange(e.key);
+    if (levelChange) {
+      handlers.onDebugLevel(levelChange);
       return;
     }
     if (element && !e.repeat) handlers.onElement(element);

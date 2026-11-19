@@ -3,12 +3,15 @@ import {
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
+  MAX_LEVEL,
   WORLD_MAP,
   elementLevels,
+  levelForXp,
   playerSpawnPoint,
   tileCenter,
   totalLevel,
   validateName,
+  xpForLevel,
   type BallState,
   type Element,
   type GameMap,
@@ -95,6 +98,19 @@ export class World {
     if (!ball) return;
     ball.element = element;
     updatePlayerStats(ball); // attack follows the active element
+  }
+
+  /**
+   * Debug: moves the active element of a player one level up or down, by setting its XP
+   * to the start of that level. Stays within level 1 to MAX_LEVEL.
+   */
+  changeLevel(id: string, change: 1 | -1): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    const level = levelForXp(ball.elementXp[ball.element]) + change;
+    if (level < 1 || level > MAX_LEVEL) return;
+    ball.elementXp[ball.element] = xpForLevel(level);
+    updatePlayerStats(ball);
   }
 
   /** Deals damage. At 0 health the ball dies and is removed from the world. */

@@ -46,14 +46,16 @@ export function createBall(
 
 /**
  * Sets a player's max health (total level x 10) and attack (9 + level of the active
- * element). When max health changes, current health changes by the same amount.
+ * element). When max health goes up, current health goes up by the same amount; when it
+ * goes down, current health is only lowered if it is above the new max.
  * Does nothing for NPCs: their stats are fixed per type.
  */
 export function updatePlayerStats(ball: Ball): void {
   if (ball.isNpc) return;
   const levels = elementLevels(ball.elementXp);
   const maxHealth = playerMaxHealth(totalLevel(levels));
-  ball.health += maxHealth - ball.maxHealth;
+  if (maxHealth > ball.maxHealth) ball.health += maxHealth - ball.maxHealth;
+  else ball.health = Math.min(ball.health, maxHealth);
   ball.maxHealth = maxHealth;
   ball.attack = playerAttack(levels[ball.element]);
 }

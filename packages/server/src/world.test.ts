@@ -691,3 +691,54 @@ describe("World: elemental damage bonus", () => {
     expect(health(fireGoblin)).toBeCloseTo(50 - 5); // water vs fire: no bonus
   });
 });
+
+describe("World: debug level change", () => {
+  function ball(world: World) {
+    return world.snapshot().find((p) => p.id === "a")!;
+  }
+
+  it("+1 sets the active element to the start of the next level", () => {
+    const world = worldWithEarthPlayer();
+    world.changeLevel("a", 1);
+    expect(ball(world).elementXp.earth).toBe(xpForLevel(2));
+    expect(ball(world)).toMatchObject({ totalLevel: 8, maxHealth: 80, health: 80, attack: 11 });
+    expect(ball(world).elementXp.fire).toBe(0);
+  });
+
+  it("-1 sets the active element to the start of the previous level", () => {
+    const world = worldWithEarthPlayer();
+    for (let i = 0; i < 5; i++) world.changeLevel("a", 1); // earth level 6
+    world.changeLevel("a", -1);
+    expect(ball(world).elementXp.earth).toBe(xpForLevel(5));
+    expect(ball(world)).toMatchObject({ totalLevel: 11, maxHealth: 110, attack: 14 });
+  });
+
+  it("stays within level 1 and 99", () => {
+    const world = worldWithEarthPlayer();
+    world.changeLevel("a", -1);
+    expect(ball(world).elementXp.earth).toBe(0);
+    for (let i = 0; i < 120; i++) world.changeLevel("a", 1);
+    expect(ball(world).elementLevels.earth).toBe(99);
+    expect(ball(world).elementXp.earth).toBe(xpForLevel(99));
+  });
+
+  it("a level down only lowers current health if it is above the new max", () => {
+    const world = worldWithEarthPlayer();
+    world.changeLevel("a", 1); // 80/80
+    world.changeLevel("a", -1);
+    expect(ball(world)).toMatchObject({ health: 70, maxHealth: 70 });
+
+    world.changeLevel("a", 1); // 80/80
+    world.damage("a", 40); // 40/80
+    world.changeLevel("a", -1);
+    expect(ball(world)).toMatchObject({ health: 40, maxHealth: 70 });
+  });
+
+  it("ignores unknown ids and NPCs", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(NPC_TYPES[0], 100, 100);
+    world.changeLevel("x", 1);
+    world.changeLevel(npc, 1);
+    expect(world.snapshot().find((p) => p.id === npc)!.elementXp).toEqual(perElement(0));
+  });
+});

@@ -35,6 +35,9 @@ export function handleMessage(
     case "debugDamage":
       if (options.debug) world.damage(id, DEBUG_DAMAGE);
       break;
+    case "debugLevel":
+      if (options.debug) world.changeLevel(id, msg.change);
+      break;
   }
   return null;
 }

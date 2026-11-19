@@ -94,6 +94,7 @@ listenToKeyboard({
   onMove: (input) => send({ type: "input", ...input }),
   onElement: (element) => send({ type: "setElement", element }),
   onDebugDamage: () => send({ type: "debugDamage" }),
+  onDebugLevel: (change) => send({ type: "debugLevel", change }),
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
 });
