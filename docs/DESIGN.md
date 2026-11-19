@@ -142,6 +142,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds.
+- A player who is walking (actually moving this tick; pushing against a wall does not count)
+  does not regenerate. Walking does not restart the 3 seconds: when the player stops after the
+  3 seconds have passed, regeneration starts right away.
 - Health bar: below the ball. When health has been at max for 3 seconds, the bar fades
   out in 0.5 seconds and is then invisible. As soon as health drops below max, it is
   visible again immediately.

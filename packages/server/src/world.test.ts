@@ -809,3 +809,43 @@ describe("World: NPC behaviour", () => {
     expect(npcPos(world, npc)).toEqual(home);
   });
 });
+
+describe("World: no regeneration while walking", () => {
+  it("a walking player does not regenerate", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", 50); // 150/200
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 80; i++) world.tick(50); // 4 s (800 units, not yet at the edge)
+    expect(hp(world)).toBe(150);
+  });
+
+  it("walking does not restart the delay: standing still heals right away", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", 50);
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 80; i++) world.tick(50); // 4 s, past the 3 s delay
+    world.setInput("a", NO_INPUT);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(160); // 5% of 200
+  });
+
+  it("standing still still waits for the rest of the delay", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", 50);
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 40; i++) world.tick(50); // 2 s walking
+    world.setInput("a", NO_INPUT);
+    world.tick(1000); // 3 s since damage: nothing yet
+    expect(hp(world)).toBe(150);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(160);
+  });
+
+  it("pushing against a wall is not walking", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", 50);
+    world.setInput("a", { ...NO_INPUT, up: true, left: true });
+    for (let i = 0; i < 20 * 20; i++) world.tick(50); // reaches the corner of the world after ~7 s
+    expect(hp(world)).toBeGreaterThan(150);
+  });
+});

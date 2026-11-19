@@ -141,7 +141,12 @@ export class World {
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
     // Players cannot move through NPCs or blocking terrain.
-    for (const p of players) movePlayer(p, dtMs, npcs, this.map);
+    const walking = new Set<string>();
+    for (const p of players) {
+      const before = { x: p.x, y: p.y };
+      movePlayer(p, dtMs, npcs, this.map);
+      if (p.x !== before.x || p.y !== before.y) walking.add(p.id);
+    }
     // NPCs chase players in range and return home when they get too far away.
     for (const npc of npcs) {
       if (!npc.brain) continue;
@@ -152,7 +157,8 @@ export class World {
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
-    for (const b of this.balls.values()) regenerate(b, dtMs);
+    // Walking players do not heal (but the regeneration delay keeps counting).
+    for (const b of this.balls.values()) regenerate(b, dtMs, !walking.has(b.id));
   }
 
   snapshot(): BallState[] {
