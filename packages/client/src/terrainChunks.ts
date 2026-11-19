@@ -40,36 +40,43 @@ export function visibleChunks(
 }
 
 /**
- * Colors one world pixel. `x`, `y` are world coordinates (whole units) inside tile (tileX, tileY).
- * Returns the RGB color for that pixel.
+ * Paints one tile (TILE_SIZE x TILE_SIZE pixels) into the RGB channels of a chunk's pixels.
+ * (px0, py0) is the top-left pixel of the tile inside the chunk, `chunk` the chunk being filled.
+ * Painting a whole tile per call is much faster than a call per pixel.
  */
-export type PixelColorer = (map: GameMap, x: number, y: number, tileX: number, tileY: number) => Rgb;
+export type TilePainter = (map: GameMap, tileX: number, tileY: number, chunk: ChunkPixels, px0: number, py0: number) => void;
+
+/** Writes an RGB color to pixel (px, py) of a chunk. */
+export function setPixel(chunk: ChunkPixels, px: number, py: number, r: number, g: number, b: number): void {
+  const i = (py * chunk.width + px) * 4;
+  chunk.pixels[i] = r;
+  chunk.pixels[i + 1] = g;
+  chunk.pixels[i + 2] = b;
+}
 
 /** RGBA pixels of one chunk (smaller at the right and bottom edge of the map). */
-export function chunkPixels(map: GameMap, cx: number, cy: number, colorPixel: PixelColorer): ChunkPixels {
+export function chunkPixels(map: GameMap, cx: number, cy: number, paintTile: TilePainter): ChunkPixels {
   const tileX0 = cx * CHUNK_TILES;
   const tileY0 = cy * CHUNK_TILES;
-  const width = Math.max(0, Math.min(CHUNK_TILES, map.width - tileX0)) * TILE_SIZE;
-  const height = Math.max(0, Math.min(CHUNK_TILES, map.height - tileY0)) * TILE_SIZE;
-  const pixels = new Uint8ClampedArray(new ArrayBuffer(width * height * 4));
-  for (let py = 0; py < height; py++) {
-    const y = tileY0 * TILE_SIZE + py;
-    const tileY = Math.floor(y / TILE_SIZE);
-    for (let px = 0; px < width; px++) {
-      const x = tileX0 * TILE_SIZE + px;
-      const [r, g, b] = colorPixel(map, x, y, Math.floor(x / TILE_SIZE), tileY);
-      const i = (py * width + px) * 4;
-      pixels[i] = r;
-      pixels[i + 1] = g;
-      pixels[i + 2] = b;
-      pixels[i + 3] = 255;
-    }
+  const tilesX = Math.max(0, Math.min(CHUNK_TILES, map.width - tileX0));
+  const tilesY = Math.max(0, Math.min(CHUNK_TILES, map.height - tileY0));
+  const width = tilesX * TILE_SIZE;
+  const height = tilesY * TILE_SIZE;
+  const chunk: ChunkPixels = { width, height, pixels: new Uint8ClampedArray(new ArrayBuffer(width * height * 4)) };
+  for (let ty = 0; ty < tilesY; ty++) {
+    for (let tx = 0; tx < tilesX; tx++) paintTile(map, tileX0 + tx, tileY0 + ty, chunk, tx * TILE_SIZE, ty * TILE_SIZE);
   }
-  return { width, height, pixels };
+  for (let i = 3; i < chunk.pixels.length; i += 4) chunk.pixels[i] = 255; // fully opaque
+  return chunk;
 }
 
 /** Flat colors: every pixel of a tile in the color of its terrain. */
-export function flatColorer(colors: Record<string, string>): PixelColorer {
+export function flatPainter(colors: Record<string, string>): TilePainter {
   const rgb = Object.fromEntries(Object.entries(colors).map(([t, c]) => [t, hexToRgb(c)]));
-  return (map, _x, _y, tileX, tileY) => rgb[terrainAt(map, tileX, tileY) ?? "ground"];
+  return (map, tileX, tileY, chunk, px0, py0) => {
+    const [r, g, b] = rgb[terrainAt(map, tileX, tileY) ?? "ground"];
+    for (let py = py0; py < py0 + TILE_SIZE; py++) {
+      for (let px = px0; px < px0 + TILE_SIZE; px++) setPixel(chunk, px, py, r, g, b);
+    }
+  };
 }

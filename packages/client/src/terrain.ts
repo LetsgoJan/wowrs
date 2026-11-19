@@ -1,4 +1,4 @@
-import { grassColorer } from "./grassTexture";
+import { drawGrassTufts, grassPainter } from "./grassTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks } from "./terrainChunks";
 import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
@@ -50,15 +50,17 @@ function terrainCanvas(map: GameMap): HTMLCanvasElement {
 }
 
 /** At most this many new chunks are rendered per frame, so moving into new terrain does not stutter. */
-const NEW_CHUNKS_PER_FRAME = 2;
+const NEW_CHUNKS_PER_FRAME = 1;
 /** At most this many rendered chunks are kept; the least recently drawn ones are dropped. */
 const MAX_CACHED_CHUNKS = 24;
 
-const chunkColorer = grassColorer(TERRAIN_DRAW_COLORS);
+const chunkPainter = grassPainter(TERRAIN_DRAW_COLORS);
 let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
 
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
-  const { width, height, pixels } = chunkPixels(map, cx, cy, chunkColorer);
+  const chunk = chunkPixels(map, cx, cy, chunkPainter);
+  drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  const { width, height, pixels } = chunk;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

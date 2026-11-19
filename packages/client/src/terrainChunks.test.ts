@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
-import { CHUNK_SIZE, CHUNK_TILES, chunkPixels, flatColorer, hexToRgb, visibleChunks } from "./terrainChunks";
+import { CHUNK_SIZE, CHUNK_TILES, chunkPixels, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
 
 /** 100 x 100 tiles of ground with the player spawn in a corner: 2 x 2 chunks, the last ones partial. */
 const map = parseMap(100, 100, "g".repeat(100 * 100 - 1) + "P");
@@ -24,28 +24,36 @@ describe("visibleChunks", () => {
 });
 
 describe("chunkPixels", () => {
-  const colorer = flatColorer({ ground: "#102030", water: "#0000ff" });
+  const painter = flatPainter({ ground: "#102030", water: "#0000ff" });
 
   it("covers a whole chunk, or the rest of the map at the edge", () => {
-    expect(chunkPixels(map, 0, 0, colorer)).toMatchObject({ width: CHUNK_SIZE, height: CHUNK_SIZE });
-    const edge = chunkPixels(map, 1, 1, colorer);
+    expect(chunkPixels(map, 0, 0, painter)).toMatchObject({ width: CHUNK_SIZE, height: CHUNK_SIZE });
+    const edge = chunkPixels(map, 1, 1, painter);
     expect(edge).toMatchObject({ width: (100 - CHUNK_TILES) * TILE_SIZE, height: (100 - CHUNK_TILES) * TILE_SIZE });
     expect(edge.pixels.length).toBe(edge.width * edge.height * 4);
   });
 
-  it("colors every pixel with the colorer, fully opaque", () => {
-    const { pixels } = chunkPixels(map, 0, 0, colorer);
+  it("paints every pixel with the painter, fully opaque", () => {
+    const { pixels } = chunkPixels(map, 0, 0, painter);
     expect([...pixels.slice(0, 4)]).toEqual([0x10, 0x20, 0x30, 255]);
   });
 
-  it("passes world coordinates and the tile to the colorer", () => {
+  it("calls the painter once per tile, with the tile and its pixel position in the chunk", () => {
     const seen: number[][] = [];
-    chunkPixels(parseMap(2, 1, "gP"), 0, 0, (_m, x, y, tx, ty) => {
-      if (y === 3) seen.push([x, tx, ty]);
-      return [0, 0, 0];
-    });
-    expect(seen[0]).toEqual([0, 0, 0]);
-    expect(seen[TILE_SIZE]).toEqual([TILE_SIZE, 1, 0]);
+    chunkPixels(parseMap(2, 2, "gggP"), 0, 0, (_m, tx, ty, _chunk, px0, py0) => seen.push([tx, ty, px0, py0]));
+    expect(seen).toEqual([
+      [0, 0, 0, 0],
+      [1, 0, TILE_SIZE, 0],
+      [0, 1, 0, TILE_SIZE],
+      [1, 1, TILE_SIZE, TILE_SIZE],
+    ]);
+  });
+
+  it("paints the last chunk of the map at the right tiles", () => {
+    const seen: number[][] = [];
+    chunkPixels(map, 1, 1, (_m, tx, ty, _chunk, px0, py0) => seen.push([tx, ty, px0, py0]));
+    expect(seen[0]).toEqual([CHUNK_TILES, CHUNK_TILES, 0, 0]);
+    expect(seen).toHaveLength((100 - CHUNK_TILES) ** 2);
   });
 });
 
