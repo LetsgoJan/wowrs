@@ -16,8 +16,9 @@ export class XpBarFader {
   private lastXp: PerElement | null = null;
   private lastGain = new Map<Element, number>();
 
-  update(now: number, xp: PerElement): void {
-    if (this.lastXp) {
+  /** `recordGains` false: track XP but do not show bars for these gains (quiet period). */
+  update(now: number, xp: PerElement, recordGains = true): void {
+    if (this.lastXp && recordGains) {
       for (const e of ELEMENTS) {
         if (xp[e] > this.lastXp[e]) this.lastGain.set(e, now);
       }
@@ -31,6 +32,11 @@ export class XpBarFader {
     const fading = now - since - XP_BAR_FADE_DELAY_MS;
     if (fading <= 0) return 1;
     return Math.max(0, 1 - fading / XP_BAR_FADE_MS);
+  }
+
+  /** Hides all bars immediately. */
+  dismiss(): void {
+    this.lastGain.clear();
   }
 
   clear(): void {

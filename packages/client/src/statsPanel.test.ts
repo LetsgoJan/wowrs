@@ -29,8 +29,12 @@ describe("statsPanel", () => {
     expect(healthText(player({ health: 62.4 }))).toBe("63/100");
   });
 
-  it("shows the lines in the right order and colors", () => {
-    const lines = statLines(player({ elementLevels: { ...perElement(1), water: 4 } }));
+  it("compact: shows only armour and attack below the health bar", () => {
+    expect(statLines(player(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
+  });
+
+  it("expanded (inspect mode): shows all lines in the right order and colors", () => {
+    const lines = statLines(player({ elementLevels: { ...perElement(1), water: 4 } }), true);
     expect(lines.map((l) => l.text)).toEqual([
       "+5 HP/s",
       "Armour: 0",
@@ -44,7 +48,7 @@ describe("statsPanel", () => {
   });
 
   it("shows regen in exact HP/s, depending on max health", () => {
-    expect(statLines(player({ maxHealth: 50 }))[0].text).toBe("+2.5 HP/s");
-    expect(statLines(player({ maxHealth: 123, regenPercent: 5 }))[0].text).toBe("+6.15 HP/s");
+    expect(statLines(player({ maxHealth: 50 }), true)[0].text).toBe("+2.5 HP/s");
+    expect(statLines(player({ maxHealth: 123, regenPercent: 5 }), true)[0].text).toBe("+6.15 HP/s");
   });
 });

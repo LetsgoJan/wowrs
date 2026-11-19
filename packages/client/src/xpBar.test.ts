@@ -42,6 +42,26 @@ describe("XpBarFader", () => {
     f.clear();
     expect(f.alpha("fire", 10)).toBe(0);
   });
+
+  it("dismiss hides all bars immediately", () => {
+    const f = new XpBarFader();
+    f.update(0, perElement(0));
+    f.update(10, { ...perElement(0), fire: 1, ice: 1 });
+    f.dismiss();
+    expect(f.alpha("fire", 10)).toBe(0);
+    expect(f.alpha("ice", 10)).toBe(0);
+  });
+
+  it("ignores gains during the quiet period, also afterwards", () => {
+    const f = new XpBarFader();
+    f.update(0, perElement(0));
+    f.update(10, { ...perElement(0), fire: 1 }, false);
+    expect(f.alpha("fire", 10)).toBe(0);
+    f.update(20, { ...perElement(0), fire: 1 }); // quiet over, no new XP
+    expect(f.alpha("fire", 20)).toBe(0);
+    f.update(30, { ...perElement(0), fire: 2 }); // new XP after the quiet period
+    expect(f.alpha("fire", 30)).toBe(1);
+  });
 });
 
 describe("xpBarText", () => {

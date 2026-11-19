@@ -59,4 +59,21 @@ describe("LevelUpPopups", () => {
     p.clear();
     expect(p.visible(LEVEL_UP_POPUP_MS + 2)).toEqual([]);
   });
+
+  it("dismiss removes all popups immediately", () => {
+    const p = new LevelUpPopups();
+    p.update(0, perElement(1));
+    p.update(10, { ...perElement(1), fire: 2 });
+    p.dismiss();
+    expect(p.visible(10)).toEqual([]);
+  });
+
+  it("shows no popup for a level up during the quiet period, also afterwards", () => {
+    const p = new LevelUpPopups();
+    p.update(0, perElement(1));
+    p.update(10, { ...perElement(1), fire: 2 }, false);
+    expect(p.visible(10)).toEqual([]);
+    p.update(20, { ...perElement(1), fire: 2 });
+    expect(p.visible(20)).toEqual([]);
+  });
 });

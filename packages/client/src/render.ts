@@ -21,6 +21,7 @@ export function render(
   healthBarAlpha: (id: string) => number,
   xpBarAlpha: (element: Element) => number,
   levelUpPopups: VisiblePopup[],
+  inspecting: boolean,
   timeMs: number,
 ): void {
   const dpr = window.devicePixelRatio || 1;
@@ -78,8 +79,10 @@ export function render(
 
   // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, xpBarAlpha);
-  if (me) drawStatsPanel(ctx, me);
+  // Inspect mode shows every level and XP bar, without fading.
+  const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
+  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha);
+  if (me) drawStatsPanel(ctx, me, inspecting);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
 }
 

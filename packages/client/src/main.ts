@@ -10,6 +10,7 @@ import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
+import { InspectMode } from "./inspect";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 
@@ -27,6 +28,14 @@ const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 
+// Inspect mode (hold Ctrl): shows all levels and stats. Leaving it dismisses
+// XP bars and level up popups and keeps new ones away for a while.
+const inspect = new InspectMode();
+inspect.onExit(() => {
+  xpBars.dismiss();
+  levelUps.dismiss();
+});
+
 function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
 }
@@ -38,6 +47,7 @@ function showStartScreen(error: string): void {
   healthBars.clear();
   xpBars.clear();
   levelUps.clear();
+  inspect.reset();
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -80,6 +90,8 @@ listenToKeyboard({
   onMove: (input) => send({ type: "input", ...input }),
   onElement: (element) => send({ type: "setElement", element }),
   onDebugDamage: () => send({ type: "debugDamage" }),
+  onInspectStart: () => inspect.press(performance.now()),
+  onInspectEnd: () => inspect.release(performance.now()),
 });
 
 function frame() {
@@ -89,8 +101,9 @@ function frame() {
     healthBars.update(now, players);
     const me = players.find((p) => p.id === myId);
     if (me) {
-      xpBars.update(now, me.elementXp);
-      levelUps.update(now, me.elementLevels);
+      const showPopups = !inspect.isQuiet(now);
+      xpBars.update(now, me.elementXp, showPopups);
+      levelUps.update(now, me.elementLevels, showPopups);
     }
     render(
       canvas,
@@ -99,6 +112,7 @@ function frame() {
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),
       levelUps.visible(now),
+      inspect.active,
       now,
     );
   }

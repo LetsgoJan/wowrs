@@ -33,20 +33,26 @@ export function healthText(p: PlayerState): string {
   return `${Math.ceil(p.health)}/${p.maxHealth}`;
 }
 
-/** The lines below the health bar, top to bottom. */
-export function statLines(p: PlayerState): StatLine[] {
+/**
+ * The lines below the health bar, top to bottom.
+ * Compact: armour and attack only. Expanded (inspect mode): all stats.
+ */
+export function statLines(p: PlayerState, expanded: boolean): StatLine[] {
+  const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
+  const attack = { text: `Attack: ${p.attack}`, color: COLORS.attack };
+  if (!expanded) return [armour, attack];
   return [
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
-    { text: `Armour: ${p.armour}`, color: COLORS.armour },
-    { text: `Attack: ${p.attack}`, color: COLORS.attack },
+    armour,
+    attack,
     { text: `${capitalize(p.element)} (${p.elementLevels[p.element]})`, color: ELEMENT_COLORS[p.element] },
     { text: `Total level: ${p.totalLevel}`, color: COLORS.level },
   ];
 }
 
 /** Draws the stats panel top left. Expects a context in screen coordinates. */
-export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: PlayerState): void {
-  const lines = statLines(p);
+export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: PlayerState, expanded: boolean): void {
+  const lines = statLines(p, expanded);
   const height = PADDING * 2 + BAR_HEIGHT + lines.length * LINE_HEIGHT;
   const x = MARGIN + PADDING;
   const barWidth = WIDTH - PADDING * 2;

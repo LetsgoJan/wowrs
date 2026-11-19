@@ -35,8 +35,9 @@ export class LevelUpPopups {
   private lastLevels: PerElement | null = null;
   private popups: Popup[] = [];
 
-  update(now: number, levels: PerElement): void {
-    if (this.lastLevels) {
+  /** `showNew` false: track levels but show no popups for these level ups (quiet period). */
+  update(now: number, levels: PerElement, showNew = true): void {
+    if (this.lastLevels && showNew) {
       for (const element of ELEMENTS) {
         if (levels[element] > this.lastLevels[element]) {
           this.popups.push({ element, level: levels[element], start: now });
@@ -60,6 +61,11 @@ export class LevelUpPopups {
           rise: t * LEVEL_UP_POPUP_RISE,
         };
       });
+  }
+
+  /** Removes all popups immediately. */
+  dismiss(): void {
+    this.popups = [];
   }
 
   clear(): void {

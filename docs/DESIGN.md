@@ -105,7 +105,8 @@ Armour and attack do nothing yet; they are only displayed.
   a radius of 50, in their own color with their key number inside. They have a white
   border; the active element has a wider white border. A thin black outline surrounds
   the white border.
-- Stats panel: top left, on a dark semi-transparent background. From top to bottom:
+- Stats panel: top left, on a dark semi-transparent background. Normally it is compact and shows
+  only lines 1, 3 and 4. In inspect mode it expands to all lines. From top to bottom:
   1. Health bar with the exact value inside in black, e.g. "50/100" (current rounded up).
   2. Health regen in green, in exact HP per second (e.g. "+2.5 HP/s").
   3. Armour in blue.
@@ -129,6 +130,18 @@ Armour and attack do nothing yet; they are only displayed.
 - Move with W, A, S, D.
 - Movement speed is fixed: 200 units per second. Diagonal is as fast as straight.
 - Switch element with keys 1 to 7.
+
+## Inspect mode
+Hold Ctrl to inspect. Inspect mode is meant to be extended with more features later.
+- While Ctrl is held: the stats panel is expanded, and the level and XP bar of every element are
+  shown below the element balls. Nothing fades while Ctrl is held.
+- When Ctrl is released: the stats panel collapses, and all XP bars and level up popups disappear
+  immediately (no fade). For the next 5 seconds no new XP bars or level up popups appear, and XP
+  or level ups from that period are not shown afterwards either. Pressing Ctrl again shows
+  everything again.
+- Health bars are not affected by inspect mode.
+- Note: browsers do not let the game block some Ctrl shortcuts, e.g. Ctrl+W closes the tab and
+  Ctrl+1..7 switch tabs.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - Do elements do anything besides their color? If so, what?
