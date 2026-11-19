@@ -10,6 +10,7 @@ import {
   REGEN_DELAY_MS,
   WORLD_SIZE,
   cloneStats,
+  elementDamageMultiplier,
   elementLevels,
   regenPerSecond,
   totalLevel,
@@ -194,6 +195,7 @@ export class World {
   /**
    * Every player and NPC that touch are fighting. Both take damage at the speed of
    * the other's attack; someone with several opponents splits their attack equally.
+   * The attacker's element can add a damage bonus against the target's element.
    * All damage of this tick is applied at the same time.
    */
   private fight(dtMs: number, npcs: Player[]): void {
@@ -220,8 +222,9 @@ export class World {
       p.inCombat = list.length > 0;
       const perOpponent = (p.attack / list.length) * (dtMs / 1000);
       for (const target of list) {
-        hits.push({ attacker: p, target, amount: perOpponent });
-        damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + perOpponent);
+        const amount = perOpponent * elementDamageMultiplier(p.element, target.element);
+        hits.push({ attacker: p, target, amount });
+        damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       }
     }
 

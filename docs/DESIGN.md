@@ -94,6 +94,21 @@ Armour and attack do nothing yet; they are only displayed.
   10 attack = 10 damage per second.
 - Someone fighting several opponents splits their attack equally among them
   (e.g. 10 attack against 2 Goblins = 5 damage per second to each).
+- Elemental damage bonus: the attacker's active element against the target's active element
+  increases the damage by 50%, 25% or 0%. This applies to players and NPCs alike, and per target
+  when the attack is split. XP follows the damage actually dealt, so a bonus also gives more XP.
+
+  | Element | +50% damage against | +25% damage against |
+  |---|---|---|
+  | fire | water | earth, steam |
+  | water | earth | steam, lava |
+  | earth | steam | lava, nature |
+  | steam | lava | nature, ice |
+  | lava | nature | ice, fire |
+  | nature | ice | fire, water |
+  | ice | fire | water, earth |
+
+  Against every other element (including its own) the bonus is 0%.
 - Armour does nothing yet.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
 - A dead NPC is removed from the world. There are no respawns for now.
@@ -142,7 +157,6 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Health bars are not affected by inspect mode.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- Do elements do anything besides their color? If so, what?
 - What do NPCs do? Do they move, and if so, how?
 - Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
 - Do players collide with or fight each other?

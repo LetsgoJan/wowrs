@@ -3,6 +3,7 @@ import {
   ELEMENTS,
   ELEMENT_COLORS,
   elementForKey,
+  elementDamageMultiplier,
   validateName,
   parseClientMessage,
   MAX_NAME_LENGTH,
@@ -189,5 +190,26 @@ describe("levelProgress", () => {
   it("is full at level 99", () => {
     expect(levelProgress(13_034_431)).toMatchObject({ level: 99, needed: 0, fraction: 1 });
     expect(levelProgress(20_000_000)).toMatchObject({ level: 99, fraction: 1 });
+  });
+});
+
+describe("elemental damage bonus", () => {
+  it.each([
+    ["fire", "water", "earth", "steam"],
+    ["water", "earth", "steam", "lava"],
+    ["earth", "steam", "lava", "nature"],
+    ["steam", "lava", "nature", "ice"],
+    ["lava", "nature", "ice", "fire"],
+    ["nature", "ice", "fire", "water"],
+    ["ice", "fire", "water", "earth"],
+  ] as const)("%s: +50%% vs %s, +25%% vs %s and %s, +0%% vs the rest", (attacker, strong, good1, good2) => {
+    for (const defender of ELEMENTS) {
+      const expected = defender === strong ? 1.5 : defender === good1 || defender === good2 ? 1.25 : 1;
+      expect(elementDamageMultiplier(attacker, defender)).toBe(expected);
+    }
+  });
+
+  it("gives no bonus against the same element", () => {
+    for (const e of ELEMENTS) expect(elementDamageMultiplier(e, e)).toBe(1);
   });
 });

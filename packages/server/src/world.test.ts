@@ -325,6 +325,18 @@ describe("World: NPCs", () => {
   });
 });
 
+/**
+ * Combat and XP tests use an earth player against earth Goblins: the only pairing
+ * without an elemental damage bonus in either direction.
+ */
+const EARTH_RANDOM = fixedRandom(2.5 / 7); // ELEMENTS[2] = earth
+
+function worldWithEarthPlayer() {
+  const world = new World(EARTH_RANDOM);
+  world.addPlayer("a", "Alice");
+  return world;
+}
+
 describe("World: combat", () => {
   const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
   const TOUCH = 2 * BALL_RADIUS;
@@ -335,7 +347,7 @@ describe("World: combat", () => {
 
   /** Player "a" in the center with a Goblin `gap` units to the right of touching distance. */
   function playerAndGoblin(gap: number) {
-    const world = worldWithPlayerInCenter();
+    const world = worldWithEarthPlayer();
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH + gap, CENTER);
     return { world, npc };
   }
@@ -357,7 +369,7 @@ describe("World: combat", () => {
   });
 
   it("stops on contact and does not slide around an off-center NPC", () => {
-    const world = worldWithPlayerInCenter();
+    const world = worldWithEarthPlayer();
     const npc = world.spawnNpcAt(GOBLIN, CENTER - 70, CENTER + 3);
     world.setInput("a", { ...NO_INPUT, left: true });
     for (let i = 0; i < 40; i++) world.tick(50);
@@ -404,7 +416,7 @@ describe("World: combat", () => {
   });
 
   it("splits attack equally among several opponents", () => {
-    const world = worldWithPlayerInCenter();
+    const world = worldWithEarthPlayer();
     const right = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     const left = world.spawnNpcAt(GOBLIN, CENTER - TOUCH, CENTER);
     world.tick(1000);
@@ -414,7 +426,7 @@ describe("World: combat", () => {
   });
 
   it("an NPC fighting two players splits its attack between them", () => {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob");
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
@@ -454,7 +466,7 @@ describe("World: combat", () => {
   });
 
   it("a player can die in combat", () => {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 5, attack: 0 });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(1000); // Goblin deals 5 damage
@@ -462,7 +474,7 @@ describe("World: combat", () => {
   });
 
   it("nobody regenerates while fighting", () => {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 0 });
     const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, attack: 0 } }, CENTER + TOUCH, CENTER);
     world.damage("a", 50);
@@ -488,7 +500,7 @@ describe("World: experience", () => {
 
   /** Player "a" (element index 0 = fire) touching a Goblin. */
   function fight() {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     return { world, npc };
@@ -498,19 +510,19 @@ describe("World: experience", () => {
     const { world } = fight();
     world.tick(1000); // 10 damage
     const a = ball(world, "a");
-    expect(a.element).toBe("fire");
-    expect(a.elementXp.fire).toBeCloseTo(10);
+    expect(a.element).toBe("earth");
+    expect(a.elementXp.earth).toBeCloseTo(10);
     expect(a.elementXp.water).toBe(0);
   });
 
   it("gives XP to whichever element is active at the time", () => {
     const { world } = fight();
     world.tick(1000);
-    world.setElement("a", "water");
+    world.setElement("a", "steam"); // steam has no bonus against earth either
     world.tick(1000);
     const a = ball(world, "a");
-    expect(a.elementXp.fire).toBeCloseTo(10);
-    expect(a.elementXp.water).toBeCloseTo(10);
+    expect(a.elementXp.earth).toBeCloseTo(10);
+    expect(a.elementXp.steam).toBeCloseTo(10);
   });
 
   it("only counts damage actually dealt, not overkill", () => {
@@ -518,17 +530,17 @@ describe("World: experience", () => {
     for (let i = 0; i < 98; i++) world.tick(50); // 4.9 s: Goblin at 1 health
     world.tick(1000); // 10 damage would be dealt, only 1 health left
     expect(world.takeDeaths()).toEqual([npc]);
-    expect(ball(world, "a").elementXp.fire).toBeCloseTo(50); // Goblin had 50 health
+    expect(ball(world, "a").elementXp.earth).toBeCloseTo(50); // Goblin had 50 health
   });
 
   it("splits overkill XP proportionally between attackers", () => {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, attack: 30 });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(5000); // 200 damage incoming, Goblin has 50
-    expect(ball(world, "a").elementXp.fire).toBeCloseTo(12.5);
-    expect(ball(world, "b").elementXp.fire).toBeCloseTo(37.5);
+    expect(ball(world, "a").elementXp.earth).toBeCloseTo(12.5);
+    expect(ball(world, "b").elementXp.earth).toBeCloseTo(37.5);
   });
 
   it("NPCs do not gain XP", () => {
@@ -539,20 +551,70 @@ describe("World: experience", () => {
   });
 
   it("levels up when enough XP is gained", () => {
-    const world = new World(fixedRandom(0));
+    const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 100 });
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
     world.tick(1000); // 100 XP
     const a = ball(world, "a");
-    expect(a.elementXp.fire).toBeGreaterThanOrEqual(xpForLevel(2));
-    expect(a.elementLevels.fire).toBe(2);
+    expect(a.elementXp.earth).toBeGreaterThanOrEqual(xpForLevel(2));
+    expect(a.elementLevels.earth).toBe(2);
     expect(a.totalLevel).toBe(8);
   });
 
   it("gives no XP without combat", () => {
-    const world = worldWithPlayerInCenter();
+    const world = worldWithEarthPlayer();
     world.tick(5000);
     expect(ball(world, "a").elementXp).toEqual(perElement(0));
+  });
+});
+
+describe("World: elemental damage bonus", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!; // element earth, attack 5
+  const TOUCH = 2 * BALL_RADIUS;
+
+  function fightAs(element: (typeof ELEMENTS)[number]) {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice");
+    world.setElement("a", element);
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    world.tick(1000);
+    const states = world.snapshot();
+    return {
+      player: states.find((p) => p.id === "a")!,
+      goblin: states.find((p) => p.id === npc)!,
+    };
+  }
+
+  it("+50% damage: water vs earth", () => {
+    const { goblin, player } = fightAs("water");
+    expect(goblin.health).toBeCloseTo(50 - 15);
+    expect(player.elementXp.water).toBeCloseTo(15); // XP follows the damage actually dealt
+  });
+
+  it("+25% damage: fire vs earth", () => {
+    expect(fightAs("fire").goblin.health).toBeCloseTo(50 - 12.5);
+  });
+
+  it("no bonus: steam vs earth", () => {
+    expect(fightAs("steam").goblin.health).toBeCloseTo(50 - 10);
+  });
+
+  it("applies to NPCs too: earth vs steam is +50%, earth vs lava is +25%", () => {
+    expect(fightAs("steam").player.health).toBeCloseTo(100 - 7.5);
+    expect(fightAs("lava").player.health).toBeCloseTo(100 - 6.25);
+    expect(fightAs("fire").player.health).toBeCloseTo(100 - 5);
+  });
+
+  it("applies the bonus per target when the attack is split", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice");
+    world.setElement("a", "water");
+    const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    const fireGoblin = world.spawnNpcAt({ ...GOBLIN, element: "fire" }, CENTER - TOUCH, CENTER);
+    world.tick(1000);
+    const health = (id: string) => world.snapshot().find((p) => p.id === id)!.health;
+    expect(health(earthGoblin)).toBeCloseTo(50 - 5 * 1.5); // water vs earth: +50%
+    expect(health(fireGoblin)).toBeCloseTo(50 - 5); // water vs fire: no bonus
   });
 });
