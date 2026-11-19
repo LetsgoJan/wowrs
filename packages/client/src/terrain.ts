@@ -1,12 +1,8 @@
+import { CHUNK_SIZE, chunkPixels, flatColorer, hexToRgb, visibleChunks } from "./terrainChunks";
 import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
 /** Color of the nature altar (it does nothing yet; it is drawn as a pink ball). */
 export const NATURE_ALTAR_COLOR = "#ff69b4";
-
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
@@ -52,6 +48,23 @@ function terrainCanvas(map: GameMap): HTMLCanvasElement {
   return cache.canvas;
 }
 
+/** At most this many new chunks are rendered per frame, so moving into new terrain does not stutter. */
+const NEW_CHUNKS_PER_FRAME = 2;
+/** At most this many rendered chunks are kept; the least recently drawn ones are dropped. */
+const MAX_CACHED_CHUNKS = 24;
+
+const chunkColorer = flatColorer(TERRAIN_DRAW_COLORS);
+let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
+
+function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
+  const { width, height, pixels } = chunkPixels(map, cx, cy, chunkColorer);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext("2d")!.putImageData(new ImageData(pixels, width, height), 0, 0);
+  return canvas;
+}
+
 /** Draws the visible terrain and the nature altar, in world coordinates. */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
@@ -61,6 +74,7 @@ export function drawTerrain(
   width: number,
   height: number,
 ): void {
+  // Low-detail map first, for chunks that are not rendered yet.
   const v = visibleTiles(map, camX, camY, width, height);
   if (v.width > 0 && v.height > 0) {
     ctx.imageSmoothingEnabled = false;
@@ -70,6 +84,23 @@ export function drawTerrain(
       v.x * TILE_SIZE, v.y * TILE_SIZE, v.width * TILE_SIZE, v.height * TILE_SIZE,
     );
   }
+
+  if (chunkCache?.map !== map) chunkCache = { map, chunks: new Map() };
+  const chunks = chunkCache.chunks;
+  let rendered = 0;
+  for (const { cx, cy } of visibleChunks(map, camX, camY, width, height)) {
+    const key = `${cx},${cy}`;
+    let chunk = chunks.get(key);
+    if (!chunk) {
+      if (rendered >= NEW_CHUNKS_PER_FRAME) continue;
+      chunk = renderChunk(map, cx, cy);
+      rendered++;
+    }
+    chunks.delete(key); // re-insert: most recently drawn last
+    chunks.set(key, chunk);
+    ctx.drawImage(chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  }
+  while (chunks.size > MAX_CACHED_CHUNKS) chunks.delete(chunks.keys().next().value!);
 
   for (const m of map.markers) {
     if (m.type !== "natureAltar") continue;
