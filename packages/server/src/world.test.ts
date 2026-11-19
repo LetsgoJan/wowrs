@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, ELEMENTS, MOVE_SPEED, NO_INPUT, WORLD_SIZE } from "@wowrs/shared";
+import {
+  BALL_RADIUS,
+  DEFAULT_MAX_HEALTH,
+  ELEMENTS,
+  MOVE_SPEED,
+  NO_INPUT,
+  REGEN_DELAY_MS,
+  WORLD_SIZE,
+} from "@wowrs/shared";
 import { World } from "./world";
 
 /** Random die achtereenvolgens de gegeven waarden teruggeeft. */
@@ -132,5 +140,95 @@ describe("World: element wisselen", () => {
     const world = worldWithPlayerInMiddle();
     world.setElement("a", "stoom");
     expect(world.snapshot()[0].element).toBe("stoom");
+  });
+});
+
+describe("World: health", () => {
+  function hp(world: World, id = "a") {
+    return world.snapshot().find((p) => p.id === id)!.health;
+  }
+
+  it("start met volle health van standaard 100", () => {
+    const world = worldWithPlayerInMiddle();
+    expect(world.snapshot()[0]).toMatchObject({ health: DEFAULT_MAX_HEALTH, maxHealth: DEFAULT_MAX_HEALTH });
+    expect(DEFAULT_MAX_HEALTH).toBe(100);
+  });
+
+  it("verliest health door schade", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 20);
+    expect(hp(world)).toBe(80);
+  });
+
+  it("gaat dood bij health 0 en verdwijnt uit de wereld", () => {
+    const world = worldWithPlayerInMiddle();
+    for (let i = 0; i < 4; i++) world.damage("a", 20);
+    expect(world.takeDeaths()).toEqual([]);
+    world.damage("a", 20);
+    expect(world.hasPlayer("a")).toBe(false);
+    expect(world.takeDeaths()).toEqual(["a"]);
+    expect(world.takeDeaths()).toEqual([]);
+  });
+
+  it("gaat niet onder 0 bij meer schade dan health", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 1000);
+    expect(world.takeDeaths()).toEqual(["a"]);
+  });
+
+  it("naam is na doodgaan weer vrij", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 100);
+    expect(world.addPlayer("b", "Jan").ok).toBe(true);
+  });
+
+  it("regenereert pas na 3 seconden zonder schade", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 50);
+    for (let i = 0; i < REGEN_DELAY_MS / 50; i++) world.tick(50);
+    expect(hp(world)).toBe(50);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(55); // 5% van 100 per seconde
+  });
+
+  it("regenereert geleidelijk, ook over de grens van de wachttijd heen", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 50);
+    world.tick(2900);
+    world.tick(200); // 100 ms hiervan na de wachttijd
+    expect(hp(world)).toBeCloseTo(50.5);
+  });
+
+  it("regeneratie hangt af van de maximale health", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setMaxHealthForTest("a", 200);
+    world.damage("a", 100);
+    world.tick(REGEN_DELAY_MS);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(110); // 5% van 200
+  });
+
+  it("nieuwe schade start de wachttijd opnieuw", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 20);
+    world.tick(2500);
+    world.damage("a", 20);
+    world.tick(2500);
+    expect(hp(world)).toBe(60);
+  });
+
+  it("regenereert niet boven het maximum", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("a", 10);
+    world.tick(REGEN_DELAY_MS + 60_000);
+    expect(hp(world)).toBe(DEFAULT_MAX_HEALTH);
+  });
+
+  it("negeert schade aan een onbekende speler en negatieve schade", () => {
+    const world = worldWithPlayerInMiddle();
+    world.damage("x", 20);
+    world.damage("a", -20);
+    expect(hp(world)).toBe(DEFAULT_MAX_HEALTH);
+    expect(world.takeDeaths()).toEqual([]);
   });
 });

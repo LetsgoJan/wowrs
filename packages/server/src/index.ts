@@ -5,6 +5,7 @@ import { World } from "./world";
 import { handleMessage } from "./handleMessage";
 
 const world = new World();
+const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
 
 function send(socket: WebSocket, msg: ServerMessage): void {
@@ -20,7 +21,7 @@ wss.on("connection", (socket) => {
   socket.on("message", (data) => {
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
-    const reply = handleMessage(world, id, msg);
+    const reply = handleMessage(world, id, msg, options);
     if (reply) send(socket, reply);
     if (reply?.type === "joined") console.log(`speler binnen (${sockets.size} verbindingen)`);
   });
@@ -37,10 +38,15 @@ setInterval(() => {
   world.tick(now - last);
   last = now;
 
+  for (const id of world.takeDeaths()) {
+    const socket = sockets.get(id);
+    if (socket) send(socket, { type: "died" });
+  }
+
   const state = JSON.stringify({ type: "state", players: world.snapshot() } satisfies ServerMessage);
   for (const [id, socket] of sockets) {
     if (world.hasPlayer(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
   }
 }, TICK_MS);
 
-console.log(`server draait op ws://localhost:${SERVER_PORT}`);
+console.log(`server draait op ws://localhost:${SERVER_PORT}${options.debug ? " (testfuncties aan)" : ""}`);

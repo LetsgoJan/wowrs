@@ -59,6 +59,10 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("parset debugDamage", () => {
+    expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
+  });
+
   it("weigert ongeldige berichten", () => {
     expect(parseClientMessage("geen json")).toBeNull();
     expect(parseClientMessage("null")).toBeNull();

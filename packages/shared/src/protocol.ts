@@ -18,19 +18,23 @@ export interface PlayerState {
   y: number;
   element: Element;
   isNpc: boolean;
+  health: number;
+  maxHealth: number;
 }
 
 // ---- client -> server ----
 export type ClientMessage =
   | { type: "join"; name: string }
   | ({ type: "input" } & MoveInput)
-  | { type: "setElement"; element: Element };
+  | { type: "setElement"; element: Element }
+  | { type: "debugDamage" };
 
 // ---- server -> client ----
 export type ServerMessage =
   | { type: "joined"; id: string }
   | { type: "joinError"; error: NameError }
-  | { type: "state"; players: PlayerState[] };
+  | { type: "state"; players: PlayerState[] }
+  | { type: "died" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,6 +64,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     case "setElement":
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
+    case "debugDamage":
+      return { type: "debugDamage" };
     default:
       return null;
   }
@@ -69,7 +75,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
 export function parseServerMessage(raw: string): ServerMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
-  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state") {
+  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died") {
     return msg as ServerMessage;
   }
   return null;
