@@ -12,7 +12,7 @@ describe("terrainPixels", () => {
     expect(at(0)).toEqual([0x00, 0x72, 0xff, 255]); // water
     expect(at(1)).toEqual([0x74, 0x5e, 0x24, 255]); // ground
     expect(at(2)).toEqual([0, 0, 0, 255]); // rock
-    expect(at(4)).toEqual([0x09, 0x39, 0x16, 255]); // player spawn looks like the dark grass around it
+    expect(at(4)).toEqual([0x2e, 0x5a, 0x2b, 255]); // player spawn looks like the dark grass around it
   });
 });
 

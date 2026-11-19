@@ -1,4 +1,4 @@
-import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap } from "@wowrs/shared";
+import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
 /** Color of the nature altar (it does nothing yet; it is drawn as a pink ball). */
 export const NATURE_ALTAR_COLOR = "#ff69b4";
@@ -8,10 +8,21 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** RGBA pixels of the map, one pixel per tile, in the terrain colors. */
+/**
+ * Colors to draw the terrain with. The legend colors of the map image are used, except for
+ * the grass, which gets calmer greens.
+ */
+export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
+  ...TERRAIN_COLORS,
+  darkGrass: "#2e5a2b",
+  grass: "#4c8b3a",
+  lightGrass: "#8cc152",
+};
+
+/** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
 export function terrainPixels(map: GameMap): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(new ArrayBuffer(map.width * map.height * 4));
-  const rgb = Object.fromEntries(Object.entries(TERRAIN_COLORS).map(([t, c]) => [t, hexToRgb(c)]));
+  const rgb = Object.fromEntries(Object.entries(TERRAIN_DRAW_COLORS).map(([t, c]) => [t, hexToRgb(c)]));
   map.terrain.forEach((t, i) => {
     pixels.set(rgb[t], i * 4);
     pixels[i * 4 + 3] = 255;
