@@ -1,0 +1,50 @@
+import { describe, it, expect } from "vitest";
+import {
+  DEFAULT_PLAYER_STATS,
+  NPC_TYPES,
+  cloneStats,
+  elementLevels,
+  perElement,
+  regenPerSecond,
+  totalLevel,
+} from "./index";
+
+describe("stats", () => {
+  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
+    expect(DEFAULT_PLAYER_STATS).toEqual({
+      maxHealth: 100,
+      regenPercent: 5,
+      armour: 0,
+      attack: 10,
+      elementXp: { fire: 0, lava: 0, earth: 0, nature: 0, ice: 0, water: 0, steam: 0 },
+    });
+    expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
+  });
+
+  it("derives element levels from element XP", () => {
+    expect(elementLevels({ ...perElement(0), fire: 83, water: 1154 })).toMatchObject({ fire: 2, water: 10, ice: 1 });
+  });
+
+  it("total level is the sum of all element levels", () => {
+    expect(totalLevel(elementLevels(DEFAULT_PLAYER_STATS.elementXp))).toBe(7);
+    expect(totalLevel({ fire: 3, lava: 0, earth: 2, nature: 0, ice: 0, water: 5, steam: 1 })).toBe(11);
+  });
+
+  it("computes health regen in HP per second", () => {
+    expect(regenPerSecond({ maxHealth: 100, regenPercent: 5 })).toBe(5);
+    expect(regenPerSecond({ maxHealth: 50, regenPercent: 5 })).toBe(2.5);
+  });
+
+  it("copies stats without shared objects", () => {
+    const copy = cloneStats(DEFAULT_PLAYER_STATS);
+    copy.elementXp.fire = 99;
+    expect(DEFAULT_PLAYER_STATS.elementXp.fire).toBe(0);
+  });
+
+  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, every element at level 1", () => {
+    const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
+    expect(goblin.element).toBe("earth");
+    expect(goblin.stats).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5 });
+    expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
+  });
+});

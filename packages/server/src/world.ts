@@ -129,11 +129,9 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => ({
-      ...ball,
-      elementXp: { ...ball.elementXp },
-      elementLevels: elementLevels(ball.elementXp),
-      totalLevel: totalLevel(elementLevels(ball.elementXp)),
-    }));
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => {
+      const levels = elementLevels(ball.elementXp);
+      return { ...ball, elementXp: { ...ball.elementXp }, elementLevels: levels, totalLevel: totalLevel(levels) };
+    });
   }
 }
