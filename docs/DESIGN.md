@@ -58,17 +58,18 @@
 - Border of the ball: black = player, grey = NPC.
 
 ## NPCs
-| NPC | Max health | Health regen | Armour | Attack | Speed | Aggro range | Element (level) | Total level |
-|---|---|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | 150 | 100 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 100 | 5% | 0 | 25 | 300 | 100 | water; water level 8, every other element level 1 | 14 |
-| Ent | 600 | 5% | 0 | 10 | 150 | 200 | nature; nature level 14, every other element level 1 | 20 |
+| NPC | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+|---|---|---|---|---|---|---|---|---|---|
+| Goblin | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
+| Frog | 100 | 5% | 0 | 25 | 300 | 100 | 300 | water; water level 8, every other element level 1 | 14 |
+| Ent | 600 | 5% | 0 | 10 | 150 | 200 | 300 | nature; nature level 14, every other element level 1 | 20 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
-- Aggro range is in units (center to center). The default is 100, but it can differ per NPC type.
+- Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
+  but they can differ per NPC type.
 
 ### NPC specials
 - Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
@@ -81,7 +82,7 @@
   that player in a straight line. With several players in range, it chases the nearest one,
   and keeps chasing that player even when another one comes closer.
 - It stops when it touches the player; then they fight (see Combat).
-- Leash: when the chased player is more than 300 units away from the NPC (or died or left),
+- Leash: when the chased player is further away from the NPC than its leash range (or died or left),
   the NPC runs back to its home in a straight line.
 - While running back it does not ignore players: a player within its aggro range is chased again.
 - Running back does not heal; health only comes back through normal regeneration.

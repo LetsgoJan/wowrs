@@ -19,8 +19,11 @@ export const DEFAULT_NPC_SPEED = 150;
  */
 export const DEFAULT_NPC_AGGRO_RANGE = 100;
 
-/** A chasing NPC gives up and returns home when its target is further away than this. */
-export const NPC_LEASH_RANGE = 300;
+/**
+ * Default leash range: a chasing NPC gives up and returns home when its target is further
+ * away than this. It can differ per NPC type.
+ */
+export const DEFAULT_NPC_LEASH_RANGE = 300;
 
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
+import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
 import { createNpcBrain, moveNpc, npcBlocksTile, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
 
@@ -9,10 +9,11 @@ const MAP = openMap(200); // open ground, 2000 x 2000 units
 describe("createNpcBrain", () => {
   it("starts at home, on the terrain of its spawn tile", () => {
     const map = mapFromRows(["dddd", "dddd", "aaaP"]);
-    const brain = createNpcBrain({ speed: 150, aggroRange: 100 }, tileCenter(1), tileCenter(1), map);
+    const brain = createNpcBrain({ speed: 150, aggroRange: 100, leashRange: 300 }, tileCenter(1), tileCenter(1), map);
     expect(brain).toEqual({
       speed: 150,
       aggroRange: 100,
+      leashRange: 300,
       aggroSlowPercent: 0,
       homeX: 15,
       homeY: 15,
@@ -83,10 +84,20 @@ describe("updateNpcTarget", () => {
   it("keeps chasing up to the leash range, and returns home beyond it", () => {
     const { npc, brain } = npcAt();
     updateNpcTarget(npc, brain, [testPlayer("a", 550, 500)]);
-    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_LEASH_RANGE, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + DEFAULT_NPC_LEASH_RANGE, 500)]);
     expect(brain.mode).toBe("chasing");
-    updateNpcTarget(npc, brain, [testPlayer("a", 500 + NPC_LEASH_RANGE + 1, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 500 + DEFAULT_NPC_LEASH_RANGE + 1, 500)]);
     expect(brain).toMatchObject({ mode: "returning", targetId: null });
+  });
+
+  it("uses the leash range of its own type", () => {
+    const { npc, brain } = npcAt();
+    brain.leashRange = 150;
+    updateNpcTarget(npc, brain, [testPlayer("a", 550, 500)]);
+    updateNpcTarget(npc, brain, [testPlayer("a", 650, 500)]);
+    expect(brain.mode).toBe("chasing");
+    updateNpcTarget(npc, brain, [testPlayer("a", 651, 500)]);
+    expect(brain.mode).toBe("returning");
   });
 
   it("returns home when its target is gone (died or left)", () => {

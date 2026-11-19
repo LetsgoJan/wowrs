@@ -70,6 +70,10 @@ describe("stats", () => {
     expect([range("Goblin"), range("Frog"), range("Ent")]).toEqual([100, 100, 200]);
   });
 
+  it("every NPC type has the default leash range of 300", () => {
+    for (const t of NPC_TYPES) expect(t.leashRange).toBe(300);
+  });
+
   it("only Ents have a special: a 25% slow on the player they have aggro on", () => {
     const slow = (name: string) => NPC_TYPES.find((t) => t.name === name)!.aggroSlowPercent;
     expect([slow("Goblin"), slow("Frog"), slow("Ent")]).toEqual([undefined, undefined, 25]);

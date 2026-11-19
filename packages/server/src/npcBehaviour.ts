@@ -1,7 +1,6 @@
 import {
   BALL_RADIUS,
   BLOCKING_TERRAINS,
-  NPC_LEASH_RANGE,
   TILE_SIZE,
   terrainAt,
   type GameMap,
@@ -19,6 +18,8 @@ export interface NpcBrain {
   speed: number;
   /** Distance within which it starts chasing a player. */
   aggroRange: number;
+  /** It returns home when its target is further away than this. */
+  leashRange: number;
   /** The player this NPC has aggro on moves this percentage slower (0: no slow). */
   aggroSlowPercent: number;
   /** Where the NPC spawned, and returns to. */
@@ -36,7 +37,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "aggroSlowPercent">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent">,
   x: number,
   y: number,
   map: GameMap,
@@ -45,6 +46,7 @@ export function createNpcBrain(
   return {
     speed: type.speed,
     aggroRange: type.aggroRange,
+    leashRange: type.leashRange,
     aggroSlowPercent: type.aggroSlowPercent ?? 0,
     homeX: x,
     homeY: y,
@@ -81,13 +83,13 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
 
 /**
  * Chooses what the NPC does this tick:
- * - Chasing, and the target is gone or further than NPC_LEASH_RANGE: return home.
+ * - Chasing, and the target is gone or further than its leash range: return home.
  * - Not chasing (at home or returning): chase the nearest player within its aggro range.
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): void {
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId);
-    if (target && distance(npc, target) <= NPC_LEASH_RANGE) return;
+    if (target && distance(npc, target) <= brain.leashRange) return;
     brain.mode = "returning";
     brain.targetId = null;
   }

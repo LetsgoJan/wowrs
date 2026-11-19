@@ -1,4 +1,4 @@
-import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_SPEED } from "./constants";
+import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, DEFAULT_NPC_SPEED } from "./constants";
 import type { Element } from "./elements";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
@@ -12,6 +12,8 @@ export interface NpcType {
   speed: number;
   /** Distance (center to center) within which this NPC starts chasing a player. */
   aggroRange: number;
+  /** A chasing NPC returns home when its target is further away than this. */
+  leashRange: number;
   /**
    * Special: the player this NPC has aggro on moves this percentage slower.
    * Several slows multiply (two 25% slows: 0.75 x 0.75 of the speed).
@@ -40,6 +42,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     },
     speed: DEFAULT_NPC_SPEED,
     aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
     spawnMarker: "goblinSpawn",
   },
   {
@@ -54,6 +57,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     },
     speed: 300,
     aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
     spawnMarker: "frogSpawn",
   },
   {
@@ -68,6 +72,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     },
     speed: DEFAULT_NPC_SPEED,
     aggroRange: 200,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
     aggroSlowPercent: 25,
     spawnMarker: "entSpawn",
   },
