@@ -44,6 +44,11 @@
 - Testfunctie: met U doe je 20 schade op jezelf. Dit werkt niet als de server draait
   met NODE_ENV=production.
 
+## Interface
+- Elementbalk: midden onderin het scherm staan de 7 elementen als ballen met een straal
+  van 50, in hun eigen kleur en met hun toetsnummer erin. Ze hebben een witte rand; het
+  actieve element heeft een bredere witte rand.
+
 ## Besturing
 - Bewegen met W, A, S, D.
 - Beweegsnelheid is vast: 200 eenheden per seconde. Diagonaal is even snel als recht.
