@@ -1,9 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type PlayerState } from "@wowrs/shared";
+import {
+  DEFAULT_PLAYER_STATS,
+  HEALTHBAR_FADE_DELAY_MS,
+  HEALTHBAR_FADE_MS,
+  type PlayerState,
+} from "@wowrs/shared";
 import { HealthBarFader } from "./healthBar";
 
 function player(health: number, maxHealth = 100): PlayerState {
-  return { id: "a", name: "a", x: 0, y: 0, element: "vuur", isNpc: false, health, maxHealth };
+  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "vuur", isNpc: false, health, maxHealth, totalLevel: 7 };
 }
 
 describe("HealthBarFader", () => {

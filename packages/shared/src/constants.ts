@@ -16,14 +16,8 @@ export const MAX_NAME_LENGTH = 16;
 /** Poort van de gameserver. */
 export const SERVER_PORT = 2567;
 
-/** Standaard maximale health (later afhankelijk van o.a. level). */
-export const DEFAULT_MAX_HEALTH = 100;
-
 /** Zonder schade gedurende deze tijd begint de regeneratie. */
 export const REGEN_DELAY_MS = 3000;
-
-/** Regeneratie per seconde, als fractie van de maximale health. */
-export const REGEN_FRACTION_PER_SECOND = 0.05;
 
 /** Schade die de testtoets (U) op jezelf doet. */
 export const DEBUG_DAMAGE = 20;

@@ -1,26 +1,30 @@
 import {
   BALL_RADIUS,
-  DEFAULT_MAX_HEALTH,
+  DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
   NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
   NPC_TYPES,
   REGEN_DELAY_MS,
-  REGEN_FRACTION_PER_SECOND,
   WORLD_SIZE,
+  cloneStats,
+  regenPerSecond,
+  totalLevel,
   validateName,
   type Element,
   type MoveInput,
   type NameResult,
   type NpcType,
   type PlayerState,
+  type Stats,
 } from "@wowrs/shared";
 
 /** Geeft een getal in [0, 1). Injecteerbaar zodat tests voorspelbaar zijn. */
 export type Random = () => number;
 
-interface Player extends PlayerState {
+/** Interne toestand van een bal; total level wordt bij de snapshot berekend. */
+interface Player extends Omit<PlayerState, "totalLevel"> {
   input: MoveInput;
   /** Tijd sinds de laatste schade (ms). */
   msSinceDamage: number;
@@ -29,6 +33,30 @@ interface Player extends PlayerState {
 const MIN_POS = BALL_RADIUS;
 const MAX_POS = WORLD_SIZE - BALL_RADIUS;
 const CENTER = WORLD_SIZE / 2;
+
+/** Nieuwe bal met volle health en een eigen kopie van de stats. */
+function createBall(
+  id: string,
+  name: string,
+  x: number,
+  y: number,
+  element: Element,
+  isNpc: boolean,
+  stats: Stats,
+): Player {
+  return {
+    id,
+    name,
+    x,
+    y,
+    element,
+    isNpc,
+    ...cloneStats(stats),
+    health: stats.maxHealth,
+    input: { ...NO_INPUT },
+    msSinceDamage: REGEN_DELAY_MS,
+  };
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -45,24 +73,13 @@ export class World {
   }
 
   /** Voegt een speler toe met een willekeurig element, in het midden van de wereld. */
-  addPlayer(id: string, rawName: string): NameResult {
+  addPlayer(id: string, rawName: string, stats: Stats = DEFAULT_PLAYER_STATS): NameResult {
     const playerNames = [...this.players.values()].filter((p) => !p.isNpc).map((p) => p.name);
     const result = validateName(rawName, playerNames);
     if (!result.ok) return result;
 
     const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
-    this.players.set(id, {
-      id,
-      name: result.name,
-      x: CENTER,
-      y: CENTER,
-      element,
-      isNpc: false,
-      health: DEFAULT_MAX_HEALTH,
-      maxHealth: DEFAULT_MAX_HEALTH,
-      input: { ...NO_INPUT },
-      msSinceDamage: REGEN_DELAY_MS,
-    });
+    this.players.set(id, createBall(id, result.name, CENTER, CENTER, element, false, stats));
     return result;
   }
 
@@ -82,18 +99,7 @@ export class World {
     } while (Math.hypot(x - CENTER, y - CENTER) <= NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
 
     const id = `npc-${this.nextNpcId++}`;
-    this.players.set(id, {
-      id,
-      name: type.name,
-      x,
-      y,
-      element: type.element,
-      isNpc: true,
-      health: type.maxHealth,
-      maxHealth: type.maxHealth,
-      input: { ...NO_INPUT },
-      msSinceDamage: REGEN_DELAY_MS,
-    });
+    this.players.set(id, createBall(id, type.name, x, y, type.element, true, type.stats));
   }
 
   removePlayer(id: string): void {
@@ -159,26 +165,15 @@ export class World {
     // Alleen het deel van deze tick ná de wachttijd telt mee.
     const regenMs = Math.min(dtMs, p.msSinceDamage - Math.max(before, REGEN_DELAY_MS));
     if (regenMs <= 0 || p.health >= p.maxHealth) return;
-    const amount = (p.maxHealth * REGEN_FRACTION_PER_SECOND * regenMs) / 1000;
+    const amount = (regenPerSecond(p) * regenMs) / 1000;
     p.health = Math.min(p.maxHealth, p.health + amount);
   }
 
   snapshot(): PlayerState[] {
-    return [...this.players.values()].map(({ id, name, x, y, element, isNpc, health, maxHealth }) => ({
-      id,
-      name,
-      x,
-      y,
-      element,
-      isNpc,
-      health,
-      maxHealth,
+    return [...this.players.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => ({
+      ...ball,
+      elementLevels: { ...ball.elementLevels },
+      totalLevel: totalLevel(ball.elementLevels),
     }));
-  }
-
-  /** Alleen voor tests: zet de maximale health van een speler. */
-  setMaxHealthForTest(id: string, maxHealth: number): void {
-    const player = this.players.get(id);
-    if (player) player.maxHealth = player.health = maxHealth;
   }
 }

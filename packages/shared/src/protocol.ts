@@ -1,5 +1,6 @@
 import { isElement, type Element } from "./elements";
 import type { NameError } from "./names";
+import type { Stats } from "./stats";
 
 /** Toestand van de bewegingstoetsen. */
 export interface MoveInput {
@@ -11,15 +12,19 @@ export interface MoveInput {
 
 export const NO_INPUT: MoveInput = { up: false, down: false, left: false, right: false };
 
-export interface PlayerState {
+/** Wat de client van elke bal te zien krijgt. */
+export interface PlayerState extends Stats {
   id: string;
   name: string;
   x: number;
   y: number;
+  /** Actief element. */
   element: Element;
   isNpc: boolean;
+  /** Current health. */
   health: number;
-  maxHealth: number;
+  /** Som van alle element levels (berekend door de server). */
+  totalLevel: number;
 }
 
 // ---- client -> server ----

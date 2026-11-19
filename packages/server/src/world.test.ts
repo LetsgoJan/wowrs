@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   BALL_RADIUS,
-  DEFAULT_MAX_HEALTH,
+  DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
   NPC_SPAWN_MIN_DISTANCE_FROM_CENTER,
+  NPC_TYPES,
   REGEN_DELAY_MS,
   WORLD_SIZE,
 } from "@wowrs/shared";
@@ -29,6 +30,10 @@ function worldWithPlayerInMiddle() {
 function pos(world: World, id = "a") {
   const p = world.snapshot().find((p) => p.id === id)!;
   return { x: p.x, y: p.y };
+}
+
+function hp(world: World, id = "a") {
+  return world.snapshot().find((p) => p.id === id)!.health;
 }
 
 describe("World: start", () => {
@@ -146,14 +151,10 @@ describe("World: element wisselen", () => {
 });
 
 describe("World: health", () => {
-  function hp(world: World, id = "a") {
-    return world.snapshot().find((p) => p.id === id)!.health;
-  }
-
   it("start met volle health van standaard 100", () => {
     const world = worldWithPlayerInMiddle();
-    expect(world.snapshot()[0]).toMatchObject({ health: DEFAULT_MAX_HEALTH, maxHealth: DEFAULT_MAX_HEALTH });
-    expect(DEFAULT_MAX_HEALTH).toBe(100);
+    expect(world.snapshot()[0]).toMatchObject({ health: DEFAULT_PLAYER_STATS.maxHealth, maxHealth: DEFAULT_PLAYER_STATS.maxHealth });
+    expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(100);
   });
 
   it("verliest health door schade", () => {
@@ -202,12 +203,52 @@ describe("World: health", () => {
   });
 
   it("regeneratie hangt af van de maximale health", () => {
-    const world = worldWithPlayerInMiddle();
-    world.setMaxHealthForTest("a", 200);
+    const world = new World();
+    world.addPlayer("a", "Jan", { ...DEFAULT_PLAYER_STATS, maxHealth: 200 });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
     expect(hp(world)).toBeCloseTo(110); // 5% van 200
+  });
+
+  it("regeneratie hangt af van het regenpercentage", () => {
+    const world = new World();
+    world.addPlayer("a", "Jan", { ...DEFAULT_PLAYER_STATS, regenPercent: 10 });
+    world.damage("a", 50);
+    world.tick(REGEN_DELAY_MS);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(60); // 10% van 100
+  });
+});
+
+describe("World: stats", () => {
+  it("geeft spelers de standaard stats en total level 7", () => {
+    const world = worldWithPlayerInMiddle();
+    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 100, totalLevel: 7 });
+  });
+
+  it("geeft Goblins hun eigen stats en total level 1", () => {
+    const world = new World();
+    world.spawnNpcs();
+    const goblin = world.snapshot().find((p) => p.isNpc)!;
+    expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 1 });
+    expect(goblin.elementLevels.aarde).toBe(1);
+  });
+
+  it("deelt geen stats-objecten tussen ballen of met de snapshot", () => {
+    const world = new World();
+    world.addPlayer("a", "Jan");
+    world.addPlayer("b", "Piet");
+    const [a] = world.snapshot();
+    a.elementLevels.vuur = 99;
+    expect(world.snapshot()[0].elementLevels.vuur).toBe(1);
+    expect(DEFAULT_PLAYER_STATS.elementLevels.vuur).toBe(1);
+  });
+
+  it("stuurt geen interne velden mee in de snapshot", () => {
+    const world = worldWithPlayerInMiddle();
+    expect(world.snapshot()[0]).not.toHaveProperty("input");
+    expect(world.snapshot()[0]).not.toHaveProperty("msSinceDamage");
   });
 
   it("nieuwe schade start de wachttijd opnieuw", () => {
@@ -223,14 +264,14 @@ describe("World: health", () => {
     const world = worldWithPlayerInMiddle();
     world.damage("a", 10);
     world.tick(REGEN_DELAY_MS + 60_000);
-    expect(hp(world)).toBe(DEFAULT_MAX_HEALTH);
+    expect(hp(world)).toBe(DEFAULT_PLAYER_STATS.maxHealth);
   });
 
   it("negeert schade aan een onbekende speler en negatieve schade", () => {
     const world = worldWithPlayerInMiddle();
     world.damage("x", 20);
     world.damage("a", -20);
-    expect(hp(world)).toBe(DEFAULT_MAX_HEALTH);
+    expect(hp(world)).toBe(DEFAULT_PLAYER_STATS.maxHealth);
     expect(world.takeDeaths()).toEqual([]);
   });
 });
@@ -251,7 +292,7 @@ describe("World: NPC's", () => {
 
   it("spawnt NPC's binnen de wereld en nooit binnen 200 van het midden", () => {
     const world = new World();
-    world.spawnNpcs([{ name: "Goblin", maxHealth: 50, element: "aarde", spawnCount: 500 }]);
+    world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 500 }]);
     for (const g of npcs(world)) {
       expect(Math.hypot(g.x - CENTER, g.y - CENTER)).toBeGreaterThan(NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
       expect(g.x).toBeGreaterThanOrEqual(BALL_RADIUS);
@@ -264,7 +305,7 @@ describe("World: NPC's", () => {
   it("probeert opnieuw als de plek te dicht bij het midden is", () => {
     // Eerst het exacte midden (afgekeurd), dan de hoek linksboven.
     const world = new World(fixedRandom(0.5, 0.5, 0, 0));
-    world.spawnNpcs([{ name: "Goblin", maxHealth: 50, element: "aarde", spawnCount: 1 }]);
+    world.spawnNpcs([{ ...NPC_TYPES[0], spawnCount: 1 }]);
     expect(npcs(world)[0]).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS });
   });
 

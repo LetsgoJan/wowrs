@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import type { PlayerState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, type PlayerState } from "@wowrs/shared";
 import { SnapshotBuffer } from "./interpolation";
 
 function player(id: string, x: number, y: number, extra: Partial<PlayerState> = {}): PlayerState {
-  return { id, name: id, x, y, element: "vuur", isNpc: false, health: 100, maxHealth: 100, ...extra };
+  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, element: "vuur", isNpc: false, health: 100, totalLevel: 7, ...extra };
 }
 
 describe("SnapshotBuffer", () => {
