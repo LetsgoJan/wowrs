@@ -3,7 +3,7 @@
 ## Wereld en weergave
 - Top-down camera, zoals agar.io.
 - De camera volgt altijd de speler.
-- Elk personage is een bal met een straal van 5.
+- Elk personage is een bal met een straal van 10.
 - De wereld is 2000 x 2000. Een bal kan niet over de rand: hij blijft ertegen staan.
 - De server rekent met 20 ticks per seconde (50 ms per tick).
 
@@ -29,7 +29,7 @@
 ## Namen
 - Een naam mag niet leeg zijn (spaties aan begin en eind tellen niet mee).
 - Een naam is maximaal 16 tekens.
-- Dubbele namen zijn niet toegestaan.
+- Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Jan" en "jan" mogen allebei.
 
 ## Besturing
 - Bewegen met W, A, S, D.
@@ -40,4 +40,3 @@
 - Doen elementen iets anders dan de kleur? Zo ja, wat?
 - Wat doen NPC's? Hoeveel zijn er en hoe bewegen ze?
 - Botsen ballen met elkaar?
-- Is de controle op dubbele namen hoofdlettergevoelig? (Nu wel: "Jan" en "jan" mogen allebei.)

@@ -5,7 +5,7 @@ export const TICK_MS = 50;
 export const WORLD_SIZE = 2000;
 
 /** Straal van elke bal. */
-export const BALL_RADIUS = 5;
+export const BALL_RADIUS = 10;
 
 /** Beweegsnelheid in eenheden per seconde (ook diagonaal). */
 export const MOVE_SPEED = 200;
