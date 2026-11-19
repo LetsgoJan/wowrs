@@ -13,16 +13,16 @@ export interface GrassStyle {
   /** Lighter and darker shades used for the blades. */
   light: string;
   dark: string;
-  /** Blades per tile. */
-  blades: number;
+  /** Chance (0..1) that a tile has a tuft of blades. */
+  tuftChance: number;
   /** Maximum brightness variation per pixel (0.05 = +-5%). */
   noise: number;
 }
 
 export const GRASS_STYLES: Record<GrassTerrain, GrassStyle> = {
-  darkGrass: { light: "#3d7337", dark: "#22461f", blades: 3, noise: 0.05 },
-  grass: { light: "#61a34b", dark: "#3b712d", blades: 3, noise: 0.05 },
-  lightGrass: { light: "#a3d16b", dark: "#79ab44", blades: 2, noise: 0.04 },
+  darkGrass: { light: "#3d7337", dark: "#22461f", tuftChance: 0.25, noise: 0.05 },
+  grass: { light: "#61a34b", dark: "#3b712d", tuftChance: 0.25, noise: 0.05 },
+  lightGrass: { light: "#a3d16b", dark: "#79ab44", tuftChance: 0.2, noise: 0.04 },
 };
 
 export function isGrass(terrain: Terrain | null): terrain is GrassTerrain {
@@ -45,24 +45,28 @@ export interface BladePixel {
 }
 
 /**
- * The pixels of the blades in a tile. A blade grows up from a base point,
- * is 2 to 4 pixels long, and its tip can lean one pixel to the side.
+ * The pixels of the grass tuft in a tile, if it has one (chance `tuftChance`).
+ * A tuft has a main blade of 5 to 7 pixels whose top leans one pixel to one side,
+ * and a side blade of 3 or 4 pixels that grows outwards on the other side.
  */
-export function grassBlades(tileX: number, tileY: number, count: number): BladePixel[] {
+export function grassBlades(tileX: number, tileY: number, tuftChance: number): BladePixel[] {
+  const r = (n: number) => hash2(tileX, tileY, n);
+  if (r(0) >= tuftChance) return [];
   const pixels: BladePixel[] = [];
-  for (let k = 0; k < count; k++) {
-    const r = (n: number) => hash2(tileX, tileY, k * 8 + n);
-    const baseX = 1 + Math.floor(r(1) * (TILE_SIZE - 2));
-    const baseY = 4 + Math.floor(r(2) * (TILE_SIZE - 4));
-    const length = 2 + Math.floor(r(3) * 3);
-    const lean = Math.floor(r(4) * 3) - 1;
-    const shade = r(5) < 2 / 3 ? "light" : "dark";
-    for (let i = 0; i < length; i++) {
-      const x = baseX + (i === length - 1 ? lean : 0);
-      const y = baseY - i;
-      if (x >= 0 && x < TILE_SIZE && y >= 0 && y < TILE_SIZE) pixels.push({ x, y, shade });
-    }
-  }
+  const add = (x: number, y: number, shade: BladePixel["shade"]) => {
+    if (x >= 0 && x < TILE_SIZE && y >= 0 && y < TILE_SIZE) pixels.push({ x, y, shade });
+  };
+  const baseX = 2 + Math.floor(r(1) * (TILE_SIZE - 4)); // 2 .. 7
+  const baseY = TILE_SIZE - 2 + Math.floor(r(2) * 2); // 8 .. 9
+  const lean = r(3) < 0.5 ? -1 : 1;
+  const mainShade = r(4) < 2 / 3 ? "light" : "dark";
+  const sideShade = mainShade === "light" ? "dark" : "light";
+
+  const mainLength = 5 + Math.floor(r(5) * 3);
+  for (let i = 0; i < mainLength; i++) add(baseX + (i >= mainLength - 2 ? lean : 0), baseY - i, mainShade);
+
+  const sideLength = 3 + Math.floor(r(6) * 2);
+  for (let i = 0; i < sideLength; i++) add(baseX - lean * (1 + Math.floor(i / 2)), baseY - i, sideShade);
   return pixels;
 }
 
@@ -91,7 +95,7 @@ export function grassColorer(colors: Record<Terrain, string>): PixelColorer {
     const key = `${tileX},${tileY}`;
     if (key !== bladeTile) {
       bladeTile = key;
-      bladeShades = new Map(grassBlades(tileX, tileY, style.blades).map((p) => [p.y * TILE_SIZE + p.x, p.shade]));
+      bladeShades = new Map(grassBlades(tileX, tileY, style.tuftChance).map((p) => [p.y * TILE_SIZE + p.x, p.shade]));
     }
     const localX = x - tileX * TILE_SIZE;
     const localY = y - tileY * TILE_SIZE;
