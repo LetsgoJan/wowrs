@@ -54,14 +54,14 @@ describe("handleMessage", () => {
     const world = new World();
     handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
     handleMessage(world, "a", { type: "debugDamage" }, DEV);
-    expect(world.snapshot()[0].health).toBe(50); // 70 - 20
+    expect(world.snapshot()[0].health).toBe(180); // 200 - 20
   });
 
   it("ignores debugDamage in production", () => {
     const world = new World();
     handleMessage(world, "a", { type: "join", name: "Alice" }, PROD);
     handleMessage(world, "a", { type: "debugDamage" }, PROD);
-    expect(world.snapshot()[0].health).toBe(70);
+    expect(world.snapshot()[0].health).toBe(200);
   });
 
   it("changes the level of the active element with debugLevel in development", () => {

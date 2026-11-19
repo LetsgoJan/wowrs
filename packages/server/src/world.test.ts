@@ -160,24 +160,24 @@ describe("World: switching element", () => {
 });
 
 describe("World: health", () => {
-  it("starts with full health of 70 (total level 7 x 10) by default", () => {
+  it("starts with full health of 200 (130 + 10 x total level 7) by default", () => {
     const world = worldWithPlayerInCenter();
     expect(world.snapshot()[0]).toMatchObject({
       health: DEFAULT_PLAYER_STATS.maxHealth,
       maxHealth: DEFAULT_PLAYER_STATS.maxHealth,
     });
-    expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(70);
+    expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(200);
   });
 
   it("loses health from damage", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 20);
-    expect(hp(world)).toBe(50);
+    expect(hp(world)).toBe(180);
   });
 
   it("dies at 0 health and is removed from the world", () => {
     const world = worldWithPlayerInCenter();
-    for (let i = 0; i < 3; i++) world.damage("a", 20); // 10 health left
+    world.damage("a", 190); // 10 health left
     expect(world.takeDeaths()).toEqual([]);
     world.damage("a", 20);
     expect(world.hasBall("a")).toBe(false);
@@ -193,7 +193,7 @@ describe("World: health", () => {
 
   it("frees the name after dying", () => {
     const world = worldWithPlayerInCenter();
-    world.damage("a", 100);
+    world.damage("a", 200);
     expect(world.addPlayer("b", "Alice").ok).toBe(true);
   });
 
@@ -201,9 +201,9 @@ describe("World: health", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     for (let i = 0; i < REGEN_DELAY_MS / 50; i++) world.tick(50);
-    expect(hp(world)).toBe(20);
+    expect(hp(world)).toBe(150);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(23.5); // 5% of 70 per second
+    expect(hp(world)).toBeCloseTo(160); // 5% of 200 per second
   });
 
   it("regenerates gradually, also across the end of the delay", () => {
@@ -211,17 +211,17 @@ describe("World: health", () => {
     world.damage("a", 50);
     world.tick(2900);
     world.tick(200); // 100 ms of this is after the delay
-    expect(hp(world)).toBeCloseTo(20.35); // 0.1 s x 3.5 HP/s
+    expect(hp(world)).toBeCloseTo(151); // 0.1 s x 10 HP/s
   });
 
   it("regeneration depends on max health", () => {
     const world = testWorld();
-    // Fire level 14 + 6 other elements at level 1 = total level 20, so 200 max health.
+    // Fire level 14 + 6 other elements at level 1 = total level 20, so 130 + 200 = 330 max health.
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), fire: xpForLevel(14) } });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(110); // 5% of 200
+    expect(hp(world)).toBeCloseTo(246.5); // 330 - 100 + 5% of 330
   });
 
   it("regeneration depends on the regen percentage", () => {
@@ -230,7 +230,7 @@ describe("World: health", () => {
     world.damage("a", 50);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(27); // 10% of 70
+    expect(hp(world)).toBeCloseTo(170); // 10% of 200
   });
 
   it("new damage restarts the delay", () => {
@@ -239,7 +239,7 @@ describe("World: health", () => {
     world.tick(2500);
     world.damage("a", 20);
     world.tick(2500);
-    expect(hp(world)).toBe(30);
+    expect(hp(world)).toBe(160);
   });
 
   it("does not regenerate above max health", () => {
@@ -261,7 +261,7 @@ describe("World: health", () => {
 describe("World: stats", () => {
   it("gives players the default stats, every element at level 1 and total level 7", () => {
     const world = worldWithPlayerInCenter();
-    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 70, totalLevel: 7 });
+    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 200, totalLevel: 7 });
     expect(world.snapshot()[0].elementLevels).toEqual(perElement(1));
   });
 
@@ -279,10 +279,10 @@ describe("World: stats", () => {
 
   it("gives Frogs water level 8 (total level 14) and Ents nature level 14 (total level 20)", () => {
     const frog = npcOfType("Frog");
-    expect(frog).toMatchObject({ element: "water", maxHealth: 40, attack: 25, armour: 0, totalLevel: 14 });
+    expect(frog).toMatchObject({ element: "water", maxHealth: 100, attack: 25, armour: 0, totalLevel: 14 });
     expect(frog.elementLevels.water).toBe(8);
     const ent = npcOfType("Ent");
-    expect(ent).toMatchObject({ element: "nature", maxHealth: 300, attack: 10, armour: 0, totalLevel: 20 });
+    expect(ent).toMatchObject({ element: "nature", maxHealth: 600, attack: 10, armour: 0, totalLevel: 20 });
     expect(ent.elementLevels.nature).toBe(14);
   });
 
@@ -436,14 +436,14 @@ describe("World: combat", () => {
   it("both lose health at the speed of the other's attack (10 attack = 10 dps)", () => {
     const { world, npc } = playerAndGoblin(0);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(70 - GOBLIN.stats.attack); // Goblin attack 5
+    expect(hp(world)).toBeCloseTo(200 - GOBLIN.stats.attack); // Goblin attack 5
     expect(ball(world, npc)!.health).toBeCloseTo(50 - DEFAULT_PLAYER_STATS.attack); // player attack 10
   });
 
   it("damage is gradual over ticks", () => {
     const { world, npc } = playerAndGoblin(0);
     for (let i = 0; i < 10; i++) world.tick(50);
-    expect(hp(world)).toBeCloseTo(67.5);
+    expect(hp(world)).toBeCloseTo(197.5);
     expect(ball(world, npc)!.health).toBeCloseTo(45);
   });
 
@@ -454,7 +454,7 @@ describe("World: combat", () => {
     world.tick(1000);
     expect(ball(world, right)!.health).toBeCloseTo(45); // 10 attack / 2 = 5 each
     expect(ball(world, left)!.health).toBeCloseTo(45);
-    expect(hp(world)).toBeCloseTo(60); // 5 from each Goblin
+    expect(hp(world)).toBeCloseTo(190); // 5 from each Goblin
   });
 
   it("an NPC fighting two players splits its attack between them", () => {
@@ -463,8 +463,8 @@ describe("World: combat", () => {
     world.addPlayer("b", "Bob");
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
     world.tick(1000);
-    expect(hp(world, "a")).toBeCloseTo(67.5);
-    expect(hp(world, "b")).toBeCloseTo(67.5);
+    expect(hp(world, "a")).toBeCloseTo(197.5);
+    expect(hp(world, "b")).toBeCloseTo(197.5);
   });
 
   it("the fight ends when the player moves away", () => {
@@ -513,12 +513,12 @@ describe("World: combat", () => {
     world.damage("a", 30);
     for (let i = 0; i < 100; i++) world.tick(50); // 5 s, past the regen delay
     // A Goblin with 0 attack deals no damage, so regen is not blocked: this checks the baseline.
-    expect(hp(world)).toBeGreaterThan(40);
+    expect(hp(world)).toBeGreaterThan(170);
 
     const fighting = playerAndGoblin(0);
     fighting.world.damage("a", 30);
     for (let i = 0; i < 100; i++) fighting.world.tick(50);
-    expect(hp(fighting.world)).toBeCloseTo(40 - 5 * 5); // only combat damage, no regen
+    expect(hp(fighting.world)).toBeCloseTo(170 - 5 * 5); // only combat damage, no regen
   });
 });
 
@@ -579,7 +579,7 @@ describe("World: experience", () => {
   it("NPCs do not gain XP", () => {
     const { world, npc } = fight();
     world.tick(1000); // Goblin deals 5
-    expect(hp(world)).toBeCloseTo(65);
+    expect(hp(world)).toBeCloseTo(195);
     expect(ball(world, npc).elementXp).toEqual(perElement(0));
   });
 
@@ -605,11 +605,11 @@ describe("World: experience", () => {
     return world;
   }
 
-  it("a level up raises max health (total level x 10) and current health by the same amount", () => {
+  it("a level up raises max health (10 per total level) and current health by the same amount", () => {
     const world = levelingFight();
-    expect(ball(world, "a")).toMatchObject({ health: 40, maxHealth: 70 });
+    expect(ball(world, "a")).toMatchObject({ health: 170, maxHealth: 200 });
     for (let i = 0; i < 9; i++) world.tick(1000); // earth level 2, total level 8
-    expect(ball(world, "a")).toMatchObject({ health: 50, maxHealth: 80 });
+    expect(ball(world, "a")).toMatchObject({ health: 180, maxHealth: 210 });
   });
 
   it("a level up of the active element raises attack (9 + its level)", () => {
@@ -629,10 +629,10 @@ describe("World: experience", () => {
     expect(ball(world, "a").attack).toBe(10);
   });
 
-  it("starts players with full health at total level x 10", () => {
+  it("starts players with full health at 130 + 10 per total level", () => {
     const world = testWorld();
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
-    expect(ball(world, "a")).toMatchObject({ health: 200, maxHealth: 200 });
+    expect(ball(world, "a")).toMatchObject({ health: 330, maxHealth: 330 });
   });
 
   it("gives no XP without combat", () => {
@@ -674,9 +674,9 @@ describe("World: elemental damage bonus", () => {
   });
 
   it("applies to NPCs too: earth vs steam is +50%, earth vs lava is +25%", () => {
-    expect(fightAs("steam").player.health).toBeCloseTo(70 - 7.5);
-    expect(fightAs("lava").player.health).toBeCloseTo(70 - 6.25);
-    expect(fightAs("fire").player.health).toBeCloseTo(70 - 5);
+    expect(fightAs("steam").player.health).toBeCloseTo(200 - 7.5);
+    expect(fightAs("lava").player.health).toBeCloseTo(200 - 6.25);
+    expect(fightAs("fire").player.health).toBeCloseTo(200 - 5);
   });
 
   it("applies the bonus per target when the attack is split", () => {
@@ -701,7 +701,7 @@ describe("World: debug level change", () => {
     const world = worldWithEarthPlayer();
     world.changeLevel("a", 1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(2));
-    expect(ball(world)).toMatchObject({ totalLevel: 8, maxHealth: 80, health: 80, attack: 11 });
+    expect(ball(world)).toMatchObject({ totalLevel: 8, maxHealth: 210, health: 210, attack: 11 });
     expect(ball(world).elementXp.fire).toBe(0);
   });
 
@@ -710,7 +710,7 @@ describe("World: debug level change", () => {
     for (let i = 0; i < 5; i++) world.changeLevel("a", 1); // earth level 6
     world.changeLevel("a", -1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(5));
-    expect(ball(world)).toMatchObject({ totalLevel: 11, maxHealth: 110, attack: 14 });
+    expect(ball(world)).toMatchObject({ totalLevel: 11, maxHealth: 240, attack: 14 });
   });
 
   it("stays within level 1 and 99", () => {
@@ -724,14 +724,14 @@ describe("World: debug level change", () => {
 
   it("a level down only lowers current health if it is above the new max", () => {
     const world = worldWithEarthPlayer();
-    world.changeLevel("a", 1); // 80/80
+    world.changeLevel("a", 1); // 210/210
     world.changeLevel("a", -1);
-    expect(ball(world)).toMatchObject({ health: 70, maxHealth: 70 });
+    expect(ball(world)).toMatchObject({ health: 200, maxHealth: 200 });
 
-    world.changeLevel("a", 1); // 80/80
-    world.damage("a", 40); // 40/80
+    world.changeLevel("a", 1); // 210/210
+    world.damage("a", 40); // 170/210
     world.changeLevel("a", -1);
-    expect(ball(world)).toMatchObject({ health: 40, maxHealth: 70 });
+    expect(ball(world)).toMatchObject({ health: 170, maxHealth: 200 });
   });
 
   it("ignores unknown ids and NPCs", () => {

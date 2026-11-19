@@ -55,8 +55,8 @@
 | NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level |
 |---|---|---|---|---|---|---|
 | Goblin | 50 | 5% | 0 | 5 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 40 | 5% | 0 | 25 | water; water level 8, every other element level 1 | 14 |
-| Ent | 300 | 5% | 0 | 10 | nature; nature level 14, every other element level 1 | 20 |
+| Frog | 100 | 5% | 0 | 25 | water; water level 8, every other element level 1 | 14 |
+| Ent | 600 | 5% | 0 | 10 | nature; nature level 14, every other element level 1 | 20 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -87,11 +87,11 @@ Every ball (player and NPC) has:
 - **Total level**: the sum of all element levels
 
 Player stats:
-- **Max health** = total level x 10.
+- **Max health** = 130 + 10 x total level.
 - **Attack** = 9 + the level of the active element. It changes right away when switching element.
 - Health regen 5%, armour 0.
 - A new player has 0 XP in every element, so every element at level 1: total level 7,
-  max health 70 and attack 10. They start with full health.
+  max health 200 and attack 10. They start with full health.
 
 NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it is only displayed.
 
@@ -107,9 +107,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
-  goes up by the same amount (e.g. 50/70 becomes 60/80). A level up shows a popup (see Interface).
+  goes up by the same amount (e.g. 150/200 becomes 160/210). A level up shows a popup (see Interface).
 - Levels only go down with the debug key (see below). When max health goes down, current health
-  is only lowered if it is above the new max (e.g. 80/80 becomes 70/70, 40/80 becomes 40/70).
+  is only lowered if it is above the new max (e.g. 210/210 becomes 200/200, 170/210 becomes 170/200).
 - Debug feature: + (or =, the same key without Shift) raises the level of the active element by 1,
   - lowers it by 1. The XP of that element is set to the start of the new level. It stays within
   level 1 to 99. Holding the key repeats it. This does not work when the server runs with

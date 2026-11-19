@@ -12,9 +12,9 @@ import {
 } from "./index";
 
 describe("stats", () => {
-  it("gives players 70 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
+  it("gives players 200 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
     expect(DEFAULT_PLAYER_STATS).toEqual({
-      maxHealth: 70,
+      maxHealth: 200,
       regenPercent: 5,
       armour: 0,
       attack: 10,
@@ -23,9 +23,9 @@ describe("stats", () => {
     expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
   });
 
-  it("player max health is total level x 10", () => {
-    expect(playerMaxHealth(7)).toBe(70);
-    expect(playerMaxHealth(20)).toBe(200);
+  it("player max health is 130 + 10 per total level", () => {
+    expect(playerMaxHealth(7)).toBe(200);
+    expect(playerMaxHealth(20)).toBe(330);
   });
 
   it("player attack is 9 + the level of the active element", () => {
@@ -60,19 +60,19 @@ describe("stats", () => {
     expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
   });
 
-  it("Frog: 40 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
+  it("Frog: 100 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
     const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
     expect(frog.element).toBe("water");
-    expect(frog.stats).toMatchObject({ maxHealth: 40, regenPercent: 5, armour: 0, attack: 25 });
+    expect(frog.stats).toMatchObject({ maxHealth: 100, regenPercent: 5, armour: 0, attack: 25 });
     const levels = elementLevels(frog.stats.elementXp);
     expect(levels).toEqual({ ...perElement(1), water: 8 });
     expect(totalLevel(levels)).toBe(14);
   });
 
-  it("Ent: 300 max health, 5% regen, 0 armour, 10 attack, nature at level 14", () => {
+  it("Ent: 600 max health, 5% regen, 0 armour, 10 attack, nature at level 14", () => {
     const ent = NPC_TYPES.find((t) => t.name === "Ent")!;
     expect(ent.element).toBe("nature");
-    expect(ent.stats).toMatchObject({ maxHealth: 300, regenPercent: 5, armour: 0, attack: 10 });
+    expect(ent.stats).toMatchObject({ maxHealth: 600, regenPercent: 5, armour: 0, attack: 10 });
     const levels = elementLevels(ent.stats.elementXp);
     expect(levels).toEqual({ ...perElement(1), nature: 14 });
     expect(totalLevel(levels)).toBe(20);

@@ -34,7 +34,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     name: "Frog",
     element: "water",
     stats: {
-      maxHealth: 40,
+      maxHealth: 100,
       regenPercent: DEFAULT_REGEN_PERCENT,
       armour: 0,
       attack: 25,
@@ -46,7 +46,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     name: "Ent",
     element: "nature",
     stats: {
-      maxHealth: 300,
+      maxHealth: 600,
       regenPercent: DEFAULT_REGEN_PERCENT,
       armour: 0,
       attack: 10,
