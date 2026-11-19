@@ -44,9 +44,9 @@ setInterval(() => {
     if (socket) send(socket, { type: "died" });
   }
 
-  const state = JSON.stringify({ type: "state", players: world.snapshot() } satisfies ServerMessage);
+  const state = JSON.stringify({ type: "state", balls: world.snapshot() } satisfies ServerMessage);
   for (const [id, socket] of sockets) {
-    if (world.hasPlayer(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
+    if (world.hasBall(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
   }
 }, TICK_MS);
 

@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, regenPerSecond, type PlayerState } from "@wowrs/shared";
+import { ELEMENT_COLORS, regenPerSecond, type BallState } from "@wowrs/shared";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -29,7 +29,7 @@ function capitalize(text: string): string {
 }
 
 /** Text inside the health bar, e.g. "50/100". Rounded up: alive is never "0". */
-export function healthText(p: PlayerState): string {
+export function healthText(p: BallState): string {
   return `${Math.ceil(p.health)}/${p.maxHealth}`;
 }
 
@@ -37,7 +37,7 @@ export function healthText(p: PlayerState): string {
  * The lines below the health bar, top to bottom.
  * Compact: armour and attack only. Expanded (inspect mode): all stats.
  */
-export function statLines(p: PlayerState, expanded: boolean): StatLine[] {
+export function statLines(p: BallState, expanded: boolean): StatLine[] {
   const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
   const attack = { text: `Attack: ${p.attack}`, color: COLORS.attack };
   if (!expanded) return [armour, attack];
@@ -51,7 +51,7 @@ export function statLines(p: PlayerState, expanded: boolean): StatLine[] {
 }
 
 /** Draws the stats panel top left. Expects a context in screen coordinates. */
-export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: PlayerState, expanded: boolean): void {
+export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: BallState, expanded: boolean): void {
   const lines = statLines(p, expanded);
   const height = PADDING * 2 + BAR_HEIGHT + lines.length * LINE_HEIGHT;
   const x = MARGIN + PADDING;

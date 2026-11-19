@@ -1,4 +1,4 @@
-import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type Element, type PlayerState } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type Element, type BallState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
@@ -12,12 +12,12 @@ const HEALTHBAR_GAP = 6;
 
 /**
  * Draws the world with the camera centered on the own player.
- * `healthBarAlpha` gives per player how visible the health bar is (0..1).
+ * `healthBarAlpha` gives per ball how visible the health bar is (0..1).
  * Balls that are fighting shake (visual only).
  */
 export function render(
   canvas: HTMLCanvasElement,
-  players: PlayerState[],
+  balls: BallState[],
   myId: string | null,
   healthBarAlpha: (id: string) => number,
   xpBarAlpha: (element: Element) => number,
@@ -39,7 +39,7 @@ export function render(
   ctx.fillStyle = "#ddd"; // outside the world
   ctx.fillRect(0, 0, width, height);
 
-  const me = players.find((p) => p.id === myId);
+  const me = balls.find((p) => p.id === myId);
   const camX = me ? me.x : WORLD_SIZE / 2;
   const camY = me ? me.y : WORLD_SIZE / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
@@ -63,7 +63,7 @@ export function render(
   // Balls: color = element, black border = player, grey = NPC.
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
-  for (const p of players) {
+  for (const p of balls) {
     const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
     ctx.beginPath();
     ctx.arc(p.x + shake.x, p.y + shake.y, BALL_RADIUS, 0, Math.PI * 2);
@@ -90,7 +90,7 @@ export function render(
 }
 
 /** Health bar below the ball: red = lost, green = remaining. */
-function drawHealthBar(ctx: CanvasRenderingContext2D, p: PlayerState, alpha: number): void {
+function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: number): void {
   if (alpha <= 0) return;
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
   const x = p.x - HEALTHBAR_WIDTH / 2;

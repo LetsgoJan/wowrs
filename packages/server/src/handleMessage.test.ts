@@ -9,7 +9,7 @@ describe("handleMessage", () => {
   it("lets a player join", () => {
     const world = new World();
     expect(handleMessage(world, "a", { type: "join", name: "Alice" }, DEV)).toEqual({ type: "joined", id: "a" });
-    expect(world.hasPlayer("a")).toBe(true);
+    expect(world.hasBall("a")).toBe(true);
   });
 
   it("reports an error for a duplicate name", () => {
@@ -19,7 +19,7 @@ describe("handleMessage", () => {
       type: "joinError",
       error: "taken",
     });
-    expect(world.hasPlayer("b")).toBe(false);
+    expect(world.hasBall("b")).toBe(false);
   });
 
   it("ignores a second join from the same connection", () => {

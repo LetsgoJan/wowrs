@@ -13,7 +13,7 @@ export interface MoveInput {
 export const NO_INPUT: MoveInput = { up: false, down: false, left: false, right: false };
 
 /** What the client sees of each ball. */
-export interface PlayerState extends Stats {
+export interface BallState extends Stats {
   id: string;
   name: string;
   x: number;
@@ -42,7 +42,7 @@ export type ClientMessage =
 export type ServerMessage =
   | { type: "joined"; id: string }
   | { type: "joinError"; error: NameError }
-  | { type: "state"; players: PlayerState[] }
+  | { type: "state"; balls: BallState[] }
   | { type: "died" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

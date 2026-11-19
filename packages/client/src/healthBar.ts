@@ -1,15 +1,15 @@
-import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type PlayerState } from "@wowrs/shared";
+import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@wowrs/shared";
 
 /**
- * Tracks per player since when their health has been at max, and derives
+ * Tracks per ball since when its health has been at max, and derives
  * how visible the health bar is (1 = visible, 0 = gone).
  */
 export class HealthBarFader {
   private fullSince = new Map<string, number>();
 
-  update(now: number, players: PlayerState[]): void {
+  update(now: number, balls: BallState[]): void {
     const present = new Set<string>();
-    for (const p of players) {
+    for (const p of balls) {
       present.add(p.id);
       if (p.health >= p.maxHealth) {
         if (!this.fullSince.has(p.id)) this.fullSince.set(p.id, now);

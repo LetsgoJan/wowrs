@@ -1,4 +1,4 @@
-import { TICK_MS, type PlayerState } from "@wowrs/shared";
+import { TICK_MS, type BallState } from "@wowrs/shared";
 
 /**
  * How many ms rendering lags behind the latest received state.
@@ -11,7 +11,7 @@ const MAX_SNAPSHOTS = 20;
 
 interface Snapshot {
   time: number;
-  players: PlayerState[];
+  balls: BallState[];
 }
 
 function lerp(a: number, b: number, t: number): number {
@@ -25,8 +25,8 @@ function lerp(a: number, b: number, t: number): number {
 export class SnapshotBuffer {
   private snapshots: Snapshot[] = [];
 
-  push(time: number, players: PlayerState[]): void {
-    this.snapshots.push({ time, players });
+  push(time: number, balls: BallState[]): void {
+    this.snapshots.push({ time, balls });
     // Without rendering (e.g. hidden tab) nothing gets cleaned up: cap it.
     if (this.snapshots.length > MAX_SNAPSHOTS) this.snapshots.shift();
   }
@@ -36,7 +36,7 @@ export class SnapshotBuffer {
   }
 
   /** Players as they were at `time`. Outside the range: nearest snapshot. */
-  sample(time: number): PlayerState[] {
+  sample(time: number): BallState[] {
     const snaps = this.snapshots;
     if (snaps.length === 0) return [];
 
@@ -45,14 +45,14 @@ export class SnapshotBuffer {
 
     const from = snaps[0];
     const to = snaps[1];
-    if (!to || time <= from.time) return from.players;
+    if (!to || time <= from.time) return from.balls;
 
     const t = Math.min(1, (time - from.time) / (to.time - from.time));
-    const previous = new Map(from.players.map((p) => [p.id, p]));
+    const previous = new Map(from.balls.map((p) => [p.id, p]));
 
-    // Players, names and elements come from the newest snapshot;
+    // Balls, names and elements come from the newest snapshot;
     // position and health are interpolated.
-    return to.players.map((p) => {
+    return to.balls.map((p) => {
       const old = previous.get(p.id);
       if (!old) return p; // just arrived: place it directly
       return {

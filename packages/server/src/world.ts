@@ -19,7 +19,7 @@ import {
   type MoveInput,
   type NameResult,
   type NpcType,
-  type PlayerState,
+  type BallState,
   type Stats,
 } from "@wowrs/shared";
 
@@ -27,7 +27,7 @@ import {
 export type Random = () => number;
 
 /** Internal state of a ball; element levels and total level are computed in the snapshot. */
-interface Player extends Omit<PlayerState, "elementLevels" | "totalLevel"> {
+interface Ball extends Omit<BallState, "elementLevels" | "totalLevel"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
@@ -46,7 +46,7 @@ function createBall(
   element: Element,
   isNpc: boolean,
   stats: Stats,
-): Player {
+): Ball {
   return {
     id,
     name,
@@ -83,7 +83,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 export class World {
-  private players = new Map<string, Player>();
+  private balls = new Map<string, Ball>();
   private deaths: string[] = [];
   private nextNpcId = 1;
   private random: Random;
@@ -94,12 +94,12 @@ export class World {
 
   /** Adds a player with a random element, in the center of the world. */
   addPlayer(id: string, rawName: string, stats: Stats = DEFAULT_PLAYER_STATS): NameResult {
-    const playerNames = [...this.players.values()].filter((p) => !p.isNpc).map((p) => p.name);
+    const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
     const result = validateName(rawName, playerNames);
     if (!result.ok) return result;
 
     const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
-    this.players.set(id, createBall(id, result.name, CENTER, CENTER, element, false, stats));
+    this.balls.set(id, createBall(id, result.name, CENTER, CENTER, element, false, stats));
     return result;
   }
 
@@ -123,38 +123,38 @@ export class World {
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
-    this.players.set(id, createBall(id, type.name, x, y, type.element, true, type.stats));
+    this.balls.set(id, createBall(id, type.name, x, y, type.element, true, type.stats));
     return id;
   }
 
   removePlayer(id: string): void {
-    this.players.delete(id);
+    this.balls.delete(id);
   }
 
-  hasPlayer(id: string): boolean {
-    return this.players.has(id);
+  hasBall(id: string): boolean {
+    return this.balls.has(id);
   }
 
   setInput(id: string, input: MoveInput): void {
-    const player = this.players.get(id);
+    const player = this.balls.get(id);
     if (!player) return;
     const { up, down, left, right } = input;
     player.input = { up, down, left, right };
   }
 
   setElement(id: string, element: Element): void {
-    const player = this.players.get(id);
+    const player = this.balls.get(id);
     if (player) player.element = element;
   }
 
   /** Deals damage. At 0 health the ball dies and is removed from the world. */
   damage(id: string, amount: number): void {
-    const player = this.players.get(id);
+    const player = this.balls.get(id);
     if (!player || amount <= 0) return;
     player.health = Math.max(0, player.health - amount);
     player.msSinceDamage = 0;
     if (player.health === 0) {
-      this.players.delete(id);
+      this.balls.delete(id);
       this.deaths.push(id);
     }
   }
@@ -168,15 +168,15 @@ export class World {
 
   /** Advances the world by `dtMs` milliseconds: movement, combat and regeneration. */
   tick(dtMs: number): void {
-    const npcs = [...this.players.values()].filter((p) => p.isNpc);
-    for (const p of this.players.values()) {
+    const npcs = [...this.balls.values()].filter((p) => p.isNpc);
+    for (const p of this.balls.values()) {
       if (!p.isNpc) this.move(p, dtMs, npcs);
     }
     this.fight(dtMs, npcs);
-    for (const p of this.players.values()) this.regenerate(p, dtMs);
+    for (const p of this.balls.values()) this.regenerate(p, dtMs);
   }
 
-  private move(p: Player, dtMs: number, npcs: Player[]): void {
+  private move(p: Ball, dtMs: number, npcs: Ball[]): void {
     const dx = (p.input.right ? 1 : 0) - (p.input.left ? 1 : 0);
     const dy = (p.input.down ? 1 : 0) - (p.input.up ? 1 : 0);
     if (dx === 0 && dy === 0) return;
@@ -198,14 +198,14 @@ export class World {
    * The attacker's element can add a damage bonus against the target's element.
    * All damage of this tick is applied at the same time.
    */
-  private fight(dtMs: number, npcs: Player[]): void {
-    const opponents = new Map<string, Player[]>();
-    const addOpponent = (a: Player, b: Player) => {
+  private fight(dtMs: number, npcs: Ball[]): void {
+    const opponents = new Map<string, Ball[]>();
+    const addOpponent = (a: Ball, b: Ball) => {
       const list = opponents.get(a.id);
       if (list) list.push(b);
       else opponents.set(a.id, [b]);
     };
-    for (const p of this.players.values()) {
+    for (const p of this.balls.values()) {
       if (p.isNpc) continue;
       for (const npc of npcs) {
         if (Math.hypot(p.x - npc.x, p.y - npc.y) <= 2 * BALL_RADIUS + COMBAT_CONTACT_TOLERANCE) {
@@ -215,9 +215,9 @@ export class World {
       }
     }
 
-    const hits: { attacker: Player; target: Player; amount: number }[] = [];
+    const hits: { attacker: Ball; target: Ball; amount: number }[] = [];
     const damageTaken = new Map<string, number>();
-    for (const p of this.players.values()) {
+    for (const p of this.balls.values()) {
       const list = opponents.get(p.id) ?? [];
       p.inCombat = list.length > 0;
       const perOpponent = (p.attack / list.length) * (dtMs / 1000);
@@ -241,7 +241,7 @@ export class World {
     for (const [id, amount] of damageTaken) this.damage(id, amount);
   }
 
-  private regenerate(p: Player, dtMs: number): void {
+  private regenerate(p: Ball, dtMs: number): void {
     const before = p.msSinceDamage;
     p.msSinceDamage += dtMs;
     // Only the part of this tick after the delay counts.
@@ -251,8 +251,8 @@ export class World {
     p.health = Math.min(p.maxHealth, p.health + amount);
   }
 
-  snapshot(): PlayerState[] {
-    return [...this.players.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => ({
+  snapshot(): BallState[] {
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, ...ball }) => ({
       ...ball,
       elementXp: { ...ball.elementXp },
       elementLevels: elementLevels(ball.elementXp),

@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, ELEMENT_COLORS, perElement, type PlayerState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, ELEMENT_COLORS, perElement, type BallState } from "@wowrs/shared";
 import { healthText, statLines } from "./statsPanel";
 
-function player(extra: Partial<PlayerState> = {}): PlayerState {
+function ball(extra: Partial<BallState> = {}): BallState {
   return {
     ...DEFAULT_PLAYER_STATS,
     id: "a",
@@ -21,20 +21,20 @@ function player(extra: Partial<PlayerState> = {}): PlayerState {
 
 describe("statsPanel", () => {
   it("shows health as current/max", () => {
-    expect(healthText(player({ health: 50 }))).toBe("50/100");
+    expect(healthText(ball({ health: 50 }))).toBe("50/100");
   });
 
   it("rounds health up, so a living player never shows 0", () => {
-    expect(healthText(player({ health: 0.3 }))).toBe("1/100");
-    expect(healthText(player({ health: 62.4 }))).toBe("63/100");
+    expect(healthText(ball({ health: 0.3 }))).toBe("1/100");
+    expect(healthText(ball({ health: 62.4 }))).toBe("63/100");
   });
 
   it("compact: shows only armour and attack below the health bar", () => {
-    expect(statLines(player(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
+    expect(statLines(ball(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
   });
 
   it("expanded (inspect mode): shows all lines in the right order and colors", () => {
-    const lines = statLines(player({ elementLevels: { ...perElement(1), water: 4 } }), true);
+    const lines = statLines(ball({ elementLevels: { ...perElement(1), water: 4 } }), true);
     expect(lines.map((l) => l.text)).toEqual([
       "+5 HP/s",
       "Armour: 0",
@@ -48,7 +48,7 @@ describe("statsPanel", () => {
   });
 
   it("shows regen in exact HP/s, depending on max health", () => {
-    expect(statLines(player({ maxHealth: 50 }), true)[0].text).toBe("+2.5 HP/s");
-    expect(statLines(player({ maxHealth: 123, regenPercent: 5 }), true)[0].text).toBe("+6.15 HP/s");
+    expect(statLines(ball({ maxHealth: 50 }), true)[0].text).toBe("+2.5 HP/s");
+    expect(statLines(ball({ maxHealth: 123, regenPercent: 5 }), true)[0].text).toBe("+6.15 HP/s");
   });
 });

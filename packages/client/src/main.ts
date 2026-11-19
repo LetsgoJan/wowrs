@@ -82,7 +82,7 @@ form.addEventListener("submit", (e) => {
       showStartScreen("You died.");
       ws.close();
     } else if (msg.type === "state") {
-      snapshots.push(performance.now(), msg.players);
+      snapshots.push(performance.now(), msg.balls);
     }
   });
   ws.addEventListener("close", () => {
@@ -101,9 +101,9 @@ listenToKeyboard({
 function frame() {
   if (myId) {
     const now = performance.now();
-    const players = snapshots.sample(now - INTERPOLATION_DELAY_MS);
-    healthBars.update(now, players);
-    const me = players.find((p) => p.id === myId);
+    const balls = snapshots.sample(now - INTERPOLATION_DELAY_MS);
+    healthBars.update(now, balls);
+    const me = balls.find((p) => p.id === myId);
     if (me) {
       const showPopups = !inspect.isQuiet(now);
       xpBars.update(now, me.elementXp, showPopups);
@@ -112,7 +112,7 @@ function frame() {
     }
     render(
       canvas,
-      players,
+      balls,
       myId,
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),

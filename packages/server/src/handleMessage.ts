@@ -17,13 +17,13 @@ export function handleMessage(
   options: HandleOptions,
 ): ServerMessage | null {
   if (msg.type === "join") {
-    if (world.hasPlayer(id)) return null; // already in the world
+    if (world.hasBall(id)) return null; // already in the world
     const result = world.addPlayer(id, msg.name);
     return result.ok ? { type: "joined", id } : { type: "joinError", error: result.error };
   }
 
   // Everything else only counts for players that are in the world.
-  if (!world.hasPlayer(id)) return null;
+  if (!world.hasBall(id)) return null;
 
   switch (msg.type) {
     case "input":

@@ -64,7 +64,7 @@ describe("World: start", () => {
     expect(world.addPlayer("a", "")).toEqual({ ok: false, error: "empty" });
     expect(world.addPlayer("a", "Alice").ok).toBe(true);
     expect(world.addPlayer("b", "Alice")).toEqual({ ok: false, error: "taken" });
-    expect(world.hasPlayer("b")).toBe(false);
+    expect(world.hasBall("b")).toBe(false);
   });
 
   it("frees a name when the player leaves", () => {
@@ -173,7 +173,7 @@ describe("World: health", () => {
     for (let i = 0; i < 4; i++) world.damage("a", 20);
     expect(world.takeDeaths()).toEqual([]);
     world.damage("a", 20);
-    expect(world.hasPlayer("a")).toBe(false);
+    expect(world.hasBall("a")).toBe(false);
     expect(world.takeDeaths()).toEqual(["a"]);
     expect(world.takeDeaths()).toEqual([]);
   });
@@ -459,7 +459,7 @@ describe("World: combat", () => {
   it("an NPC dies and is removed; the player is no longer in combat", () => {
     const { world, npc } = playerAndGoblin(0);
     for (let i = 0; i < 5 * 20; i++) world.tick(50); // 50 health / 10 dps = 5 s
-    expect(world.hasPlayer(npc)).toBe(false);
+    expect(world.hasBall(npc)).toBe(false);
     expect(world.takeDeaths()).toEqual([npc]);
     world.tick(50);
     expect(ball(world, "a")!.inCombat).toBe(false);
