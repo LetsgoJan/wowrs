@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
 import { hexToRgb, type PixelColorer, type Rgb } from "./terrainChunks";
 
 /**
@@ -93,12 +93,45 @@ export function grassColorer(colors: Record<Terrain, string>): PixelColorer {
       bladeTile = key;
       bladeShades = new Map(grassBlades(tileX, tileY, style.blades).map((p) => [p.y * TILE_SIZE + p.x, p.shade]));
     }
-    const shade = bladeShades.get((y - tileY * TILE_SIZE) * TILE_SIZE + (x - tileX * TILE_SIZE));
-    if (shade) return shades[terrain][shade];
-
-    // Fine noise per pixel plus a softer variation in blocks of 4 x 4 pixels.
-    const fine = (hash2(x, y, 1) - 0.5) * 2 * style.noise;
-    const coarse = (hash2(Math.floor(x / 4), Math.floor(y / 4), 2) - 0.5) * style.noise;
-    return scale(base[terrain], 1 + fine + coarse);
+    const localX = x - tileX * TILE_SIZE;
+    const localY = y - tileY * TILE_SIZE;
+    const shade = bladeShades.get(localY * TILE_SIZE + localX);
+    let color: Rgb;
+    if (shade) {
+      color = shades[terrain][shade];
+    } else {
+      // Fine noise per pixel plus a softer variation in blocks of 4 x 4 pixels.
+      const fine = (hash2(x, y, 1) - 0.5) * 2 * style.noise;
+      const coarse = (hash2(Math.floor(x / 4), Math.floor(y / 4), 2) - 0.5) * style.noise;
+      color = scale(base[terrain], 1 + fine + coarse);
+    }
+    return onGrassBorder(map, terrain, tileX, tileY, localX, localY) ? scale(color, GRASS_BORDER_SHADE) : color;
   };
+}
+
+/** Pixels along a border between two grass types are darkened by this factor. */
+export const GRASS_BORDER_SHADE = 0.8;
+
+/**
+ * Is this pixel (at localX, localY inside its tile) on the edge of the tile where it touches
+ * a different grass type? NPCs cannot cross those borders, so they are drawn as a thin line.
+ */
+export function onGrassBorder(
+  map: GameMap,
+  terrain: GrassTerrain,
+  tileX: number,
+  tileY: number,
+  localX: number,
+  localY: number,
+): boolean {
+  const differs = (dx: number, dy: number) => {
+    const other = terrainAt(map, tileX + dx, tileY + dy);
+    return isGrass(other) && other !== terrain;
+  };
+  return (
+    (localX === 0 && differs(-1, 0)) ||
+    (localX === TILE_SIZE - 1 && differs(1, 0)) ||
+    (localY === 0 && differs(0, -1)) ||
+    (localY === TILE_SIZE - 1 && differs(0, 1))
+  );
 }

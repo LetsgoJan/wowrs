@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
-import { GRASS_STYLES, grassBlades, grassColorer, hash2, isGrass } from "./grassTexture";
+import { GRASS_BORDER_SHADE, GRASS_STYLES, grassBlades, grassColorer, hash2, isGrass, onGrassBorder } from "./grassTexture";
 import { hexToRgb } from "./terrainChunks";
 import { TERRAIN_DRAW_COLORS } from "./terrain";
 
@@ -81,6 +81,7 @@ describe("grassColorer", () => {
         for (let x = tileX * TILE_SIZE; x < (tileX + 1) * TILE_SIZE; x++) {
           const c = colorer(map, x, y, tileX, 0);
           if (allowed.some((a) => a.every((v, i) => v === c[i]))) continue; // a blade
+          if (onGrassBorder(map, terrain, tileX, 0, x - tileX * TILE_SIZE, y)) continue; // tested separately
           for (let i = 0; i < 3; i++) {
             expect(Math.abs(c[i] - base[i])).toBeLessThanOrEqual(base[i] * noise * 1.5 + 1e-9);
           }
@@ -91,11 +92,45 @@ describe("grassColorer", () => {
     }
   });
 
+  it("darkens the pixels on both sides of a border between grass types", () => {
+    // Tile 0 (dark grass) touches tile 1 (grass): x = 9 and x = 10 are on the border.
+    for (const [x, tileX] of [[TILE_SIZE - 1, 0], [TILE_SIZE, 1]]) {
+      const terrain = tileX === 0 ? "darkGrass" : "grass";
+      for (let y = 0; y < TILE_SIZE; y++) {
+        expect(onGrassBorder(map, terrain, tileX, 0, x - tileX * TILE_SIZE, y)).toBe(true);
+      }
+    }
+    // Next to the border: not on it.
+    expect(onGrassBorder(map, "darkGrass", 0, 0, TILE_SIZE - 2, 5)).toBe(false);
+  });
+
+  it("draws no border against non-grass terrain or the edge of the map", () => {
+    const m = parseMap(3, 1, "dwP"); // dark grass next to water
+    expect(onGrassBorder(m, "darkGrass", 0, 0, TILE_SIZE - 1, 5)).toBe(false);
+    expect(onGrassBorder(m, "darkGrass", 0, 0, 0, 5)).toBe(false);
+    // Same grass type on both sides: no border.
+    const same = parseMap(3, 1, "ddP");
+    expect(onGrassBorder(same, "darkGrass", 0, 0, TILE_SIZE - 1, 5)).toBe(false);
+  });
+
+  it("darkens border pixels by GRASS_BORDER_SHADE", () => {
+    // Compare a border pixel of grass next to dark grass with the same pixel next to grass.
+    const border = parseMap(3, 1, "adP");
+    const inside = parseMap(3, 1, "aaP");
+    const x = TILE_SIZE - 1;
+    for (let y = 0; y < TILE_SIZE; y++) {
+      const a = grassColorer(TERRAIN_DRAW_COLORS)(border, x, y, 0, 0);
+      const b = grassColorer(TERRAIN_DRAW_COLORS)(inside, x, y, 0, 0);
+      a.forEach((v, i) => expect(v).toBeCloseTo(b[i] * GRASS_BORDER_SHADE));
+    }
+  });
+
   it("draws the blades in the light and dark shades", () => {
+    const meadow = parseMap(3, 1, "aaP"); // no borders, so no darkened edges
     const blades = grassBlades(1, 0, GRASS_STYLES.grass.blades);
     for (const p of blades) {
       const expected = hexToRgb(p.shade === "light" ? GRASS_STYLES.grass.light : GRASS_STYLES.grass.dark);
-      expect(colorer(map, TILE_SIZE + p.x, p.y, 1, 0)).toEqual(expected);
+      expect(colorer(meadow, TILE_SIZE + p.x, p.y, 1, 0)).toEqual(expected);
     }
   });
 });

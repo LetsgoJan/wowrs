@@ -28,7 +28,10 @@
   | #acd4a2 | Ent spawn | yes |
   | #e879d6 | player spawn | yes |
 
-- Terrain is drawn in the colors above. Apart from blocking, terrain has no effect (visual only).
+- Terrain is drawn in the colors above, except the grass: it is drawn in calmer greens
+  (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
+  variations and grass blades. Where two grass types meet, a thin dark line marks the border
+  (NPCs cannot cross it). Apart from blocking, terrain has no effect (visual only).
 - Balls cannot move through water, rock or forest (see Collisions).
 - Spawns and the nature altar are special tiles. They look like (and are) the most common terrain
   of the 8 tiles around them.
