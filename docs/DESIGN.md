@@ -64,12 +64,12 @@ Armour and attack do nothing yet; they are only displayed.
   Examples: level 2 = 83 XP, level 10 = 1,154 XP, level 99 = 13,034,431 XP.
 - Level 1 is the lowest level (0 XP); level 99 is the highest. XP keeps counting above
   level 99, but the level stays 99.
-- XP is earned in combat: 1 XP per point of damage dealt, to the attacker's active element only.
+- XP is earned in combat by players only (NPCs never gain XP): 1 XP per point of damage dealt,
+  to the player's active element only.
   Damage is continuous, so XP is too (it does not have to be a whole number).
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
-- NPCs earn XP for the damage they deal as well.
-- What a level up does (stats, effects, messages) and how XP is displayed will be implemented later.
+- What a level up does (stats, effects, messages) will be implemented later.
 
 ## Health
 - Every ball has health and a max health. You start with full health.
@@ -112,6 +112,13 @@ Armour and attack do nothing yet; they are only displayed.
   4. Attack in red.
   5. Active element in the element's color, followed by its element level, e.g. "Water (1)".
   6. Total level in white.
+- XP bar: when the player gains XP in an element, a purple progress bar appears below that
+  element's ball in the element bar, with the current level of that element above it
+  (e.g. "Level 5"). The bar shows progress within the current level, not total XP: the
+  black text inside is XP earned since the start of this level / XP this level takes
+  (e.g. 37/91 at 120 XP, since level 2 starts at 83 and level 3 at 174). At level 99 the
+  bar is full and shows "MAX". The bar stays visible for 3 seconds after the last XP gain,
+  then fades out in 0.5 seconds. Room for it is always reserved below the balls.
 
 ## Controls
 - Move with W, A, S, D.

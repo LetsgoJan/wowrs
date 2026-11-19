@@ -33,3 +33,9 @@ export const HEALTHBAR_FADE_DELAY_MS = 3000;
 
 /** ...and the fade takes this long. */
 export const HEALTHBAR_FADE_MS = 500;
+
+/** XP bar: visible this long after the last XP gain, then it fades... */
+export const XP_BAR_FADE_DELAY_MS = 3000;
+
+/** ...and the fade takes this long. */
+export const XP_BAR_FADE_MS = 500;

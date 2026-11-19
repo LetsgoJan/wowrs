@@ -225,10 +225,11 @@ export class World {
       }
     }
 
-    // XP: 1 per point of damage actually dealt, to the attacker's active element.
+    // XP (players only): 1 per point of damage actually dealt, to the active element.
     // If more damage comes in than the target has health left, every attacker gets
     // a proportional share of the health that was really taken.
     for (const { attacker, target, amount } of hits) {
+      if (attacker.isNpc) continue;
       const incoming = damageTaken.get(target.id)!;
       const dealt = amount * Math.min(1, target.health / incoming);
       attacker.elementXp[attacker.element] += dealt;

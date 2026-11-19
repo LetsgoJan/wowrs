@@ -531,10 +531,11 @@ describe("World: experience", () => {
     expect(ball(world, "b").elementXp.fire).toBeCloseTo(37.5);
   });
 
-  it("NPCs gain XP for the damage they deal too", () => {
+  it("NPCs do not gain XP", () => {
     const { world, npc } = fight();
     world.tick(1000); // Goblin deals 5
-    expect(ball(world, npc).elementXp.earth).toBeCloseTo(5);
+    expect(hp(world)).toBeCloseTo(95);
+    expect(ball(world, npc).elementXp).toEqual(perElement(0));
   });
 
   it("levels up when enough XP is gained", () => {

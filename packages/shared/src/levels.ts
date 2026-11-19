@@ -29,3 +29,22 @@ export function levelForXp(xp: number): number {
   while (level < MAX_LEVEL && xp >= XP_TABLE[level + 1]) level++;
   return level;
 }
+
+export interface LevelProgress {
+  level: number;
+  /** XP earned within the current level. */
+  current: number;
+  /** XP the current level takes to complete (0 at MAX_LEVEL). */
+  needed: number;
+  /** current / needed, from 0 to 1 (1 at MAX_LEVEL). */
+  fraction: number;
+}
+
+/** Progress towards the next level, relative to the start of the current level. */
+export function levelProgress(xp: number): LevelProgress {
+  const level = levelForXp(xp);
+  if (level === MAX_LEVEL) return { level, current: xp - XP_TABLE[level], needed: 0, fraction: 1 };
+  const current = xp - XP_TABLE[level];
+  const needed = XP_TABLE[level + 1] - XP_TABLE[level];
+  return { level, current, needed, fraction: current / needed };
+}

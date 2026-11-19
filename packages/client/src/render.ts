@@ -1,4 +1,4 @@
-import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type PlayerState } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type Element, type PlayerState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
@@ -18,6 +18,7 @@ export function render(
   players: PlayerState[],
   myId: string | null,
   healthBarAlpha: (id: string) => number,
+  xpBarAlpha: (element: Element) => number,
   timeMs: number,
 ): void {
   const dpr = window.devicePixelRatio || 1;
@@ -75,7 +76,7 @@ export function render(
 
   // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawElementBar(ctx, width, height, me ? me.element : null);
+  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, xpBarAlpha);
   if (me) drawStatsPanel(ctx, me);
 }
 

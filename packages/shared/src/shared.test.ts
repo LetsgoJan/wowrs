@@ -11,6 +11,7 @@ import {
   cloneStats,
   elementLevels,
   levelForXp,
+  levelProgress,
   xpForLevel,
   MAX_LEVEL,
   perElement,
@@ -172,5 +173,21 @@ describe("levels (RuneScape XP formula)", () => {
       expect(levelForXp(xpForLevel(level))).toBe(level);
       if (level > 1) expect(levelForXp(xpForLevel(level) - 1)).toBe(level - 1);
     }
+  });
+});
+
+describe("levelProgress", () => {
+  it("measures progress from the start of the current level", () => {
+    // 120 XP: level 2 starts at 83, level 3 at 174
+    expect(levelProgress(120)).toEqual({ level: 2, current: 37, needed: 91, fraction: 37 / 91 });
+  });
+
+  it("starts at 0 at level 1", () => {
+    expect(levelProgress(0)).toEqual({ level: 1, current: 0, needed: 83, fraction: 0 });
+  });
+
+  it("is full at level 99", () => {
+    expect(levelProgress(13_034_431)).toMatchObject({ level: 99, needed: 0, fraction: 1 });
+    expect(levelProgress(20_000_000)).toMatchObject({ level: 99, fraction: 1 });
   });
 });

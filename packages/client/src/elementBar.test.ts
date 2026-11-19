@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, elementBarLayout } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, XP_BAR_HEIGHT, elementBarLayout } from "./elementBar";
 
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);
@@ -23,6 +23,14 @@ describe("elementBarLayout", () => {
     }
     for (let i = 1; i < slots.length; i++) {
       expect(slots[i].x - slots[i - 1].x).toBeGreaterThan(2 * ELEMENT_BAR_RADIUS);
+    }
+  });
+
+  it("has room for the level and XP bar below each ball, inside the screen", () => {
+    for (const s of slots) {
+      expect(s.levelY).toBeGreaterThan(s.y + ELEMENT_BAR_RADIUS);
+      expect(s.xpBarY).toBeGreaterThan(s.levelY);
+      expect(s.xpBarY + XP_BAR_HEIGHT).toBeLessThan(900);
     }
   });
 });
