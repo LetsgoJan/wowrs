@@ -5,9 +5,9 @@ import {
   SERVER_PORT,
   parseServerMessage,
   type ClientMessage,
-  type PlayerState,
 } from "@wowrs/shared";
 import { listenToKeyboard } from "./input";
+import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 
 const form = document.querySelector<HTMLFormElement>("#start")!;
@@ -19,7 +19,7 @@ nameInput.maxLength = MAX_NAME_LENGTH;
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
-let players: PlayerState[] = [];
+const snapshots = new SnapshotBuffer();
 
 function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
@@ -28,7 +28,7 @@ function send(msg: ClientMessage): void {
 function showStartScreen(error: string): void {
   socket = null;
   myId = null;
-  players = [];
+  snapshots.clear();
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -56,7 +56,7 @@ form.addEventListener("submit", (e) => {
       ws.close();
       showStartScreen(NAME_ERROR_TEXT[msg.error]);
     } else if (msg.type === "state") {
-      players = msg.players;
+      snapshots.push(performance.now(), msg.players);
     }
   });
   ws.addEventListener("close", () => {
@@ -70,7 +70,7 @@ listenToKeyboard({
 });
 
 function frame() {
-  if (myId) render(canvas, players, myId);
+  if (myId) render(canvas, snapshots.sample(performance.now() - INTERPOLATION_DELAY_MS), myId);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
