@@ -28,7 +28,7 @@ const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 
-// Inspect mode (hold Ctrl): shows all levels and stats. Leaving it dismisses
+// Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars and level up popups and keeps new ones away for a while.
 const inspect = new InspectMode();
 inspect.onExit(() => {

@@ -132,16 +132,14 @@ Armour and attack do nothing yet; they are only displayed.
 - Switch element with keys 1 to 7.
 
 ## Inspect mode
-Hold Ctrl to inspect. Inspect mode is meant to be extended with more features later.
-- While Ctrl is held: the stats panel is expanded, and the level and XP bar of every element are
-  shown below the element balls. Nothing fades while Ctrl is held.
-- When Ctrl is released: the stats panel collapses, and all XP bars and level up popups disappear
+Hold I to inspect. Inspect mode is meant to be extended with more features later.
+- While I is held: the stats panel is expanded, and the level and XP bar of every element are
+  shown below the element balls. Nothing fades while I is held.
+- When I is released: the stats panel collapses, and all XP bars and level up popups disappear
   immediately (no fade). For the next 5 seconds no new XP bars or level up popups appear, and XP
-  or level ups from that period are not shown afterwards either. Pressing Ctrl again shows
+  or level ups from that period are not shown afterwards either. Pressing I again shows
   everything again.
 - Health bars are not affected by inspect mode.
-- Note: browsers do not let the game block some Ctrl shortcuts, e.g. Ctrl+W closes the tab and
-  Ctrl+1..7 switch tabs.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - Do elements do anything besides their color? If so, what?

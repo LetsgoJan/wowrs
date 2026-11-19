@@ -7,11 +7,8 @@ const MOVE_KEYS: Record<string, keyof MoveInput> = {
   KeyD: "right",
 };
 
-/**
- * Key(s) that hold inspect mode. Note: browsers do not let a page block some
- * Ctrl shortcuts (Ctrl+W closes the tab, Ctrl+1..7 switch tabs).
- */
-const INSPECT_KEYS = new Set(["ControlLeft", "ControlRight"]);
+/** Key(s) that hold inspect mode. */
+const INSPECT_KEYS = new Set(["KeyI"]);
 
 export interface InputHandlers {
   onMove(input: MoveInput): void;
@@ -45,12 +42,9 @@ export function listenToKeyboard(handlers: InputHandlers): void {
       }
       return;
     }
-    // Block browser shortcuts (e.g. Ctrl+D, Ctrl+S) for game keys where the browser allows it.
     const move = MOVE_KEYS[e.code];
     const digit = e.code.startsWith("Digit") ? e.code.slice(5) : e.code.startsWith("Numpad") ? e.code.slice(6) : "";
     const element = elementForKey(digit);
-    if (e.ctrlKey && (move || element || e.code === "KeyU")) e.preventDefault();
-
     if (move) {
       setKey(move, true);
       return;
