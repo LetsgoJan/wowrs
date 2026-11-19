@@ -22,9 +22,11 @@
 - Rand van de bal: zwart = speler, grijs = NPC.
 
 ## NPC's
-| NPC | Max health | Element | Aantal bij start |
-|---|---|---|---|
-| Goblin | 50 | aarde | 10 |
+| NPC | Max health | Health regen | Armour | Attack | Element (level) | Total level | Aantal bij start |
+|---|---|---|---|---|---|---|---|
+| Goblin | 50 | 5% | 0 | 5 | aarde (1), overige elementen 0 | 1 | 10 |
+
+- Alle NPC's hebben standaard 5% health regen.
 
 - NPC's spawnen bij de start van de server op willekeurige plekken, maar nooit binnen
   een straal van 200 van het midden van de wereld.
@@ -42,13 +44,27 @@
   ("goblin" en "GOBLIN" mogen dus ook niet).
 - Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Jan" en "jan" mogen allebei.
 
+## Stats
+Iedere bal (speler en NPC) heeft:
+- **Max health** en **current health**
+- **Health regen**: percentage van de max health dat er per seconde bijkomt (zie Health)
+- **Armour**
+- **Attack**
+- **Actief element**
+- **Element level** voor elk van de 7 elementen
+- **Total level**: de som van alle element levels
+
+Standaardwaarden voor spelers: max health 100, health regen 5%, armour 0, attack 10,
+elk element level 1 (dus total level 7). NPC-waarden staan bij NPC's.
+Armour en attack doen voorlopig nog niets; ze worden alleen getoond.
+
 ## Health
 - Elke bal heeft health en een maximale health. Je start met volle health.
 - De maximale health is standaard 100. Later gaat die afhangen van onder andere level.
 - Health 0: de speler gaat dood, verdwijnt uit de wereld en keert terug naar het startscherm
   met de melding dat hij dood is. Hij mag meteen opnieuw starten, ook met dezelfde naam.
-- Regeneratie: na 3 seconden zonder schade komt er geleidelijk 5% van de maximale health
-  per seconde bij, tot het maximum. Nieuwe schade start de 3 seconden opnieuw.
+- Regeneratie: na 3 seconden zonder schade komt er geleidelijk het health regen-percentage
+  (standaard 5%) van de maximale health per seconde bij, tot het maximum. Nieuwe schade start de 3 seconden opnieuw.
 - Healthbar: onder de bal. Staat de health 3 seconden op het maximum, dan vervaagt de balk
   in 0,5 seconde en is daarna onzichtbaar. Zodra de health onder het maximum komt, is hij
   meteen weer zichtbaar.
@@ -59,6 +75,14 @@
 - Elementbalk: midden onderin het scherm staan de 7 elementen als ballen met een straal
   van 50, in hun eigen kleur en met hun toetsnummer erin. Ze hebben een witte rand; het
   actieve element heeft een bredere witte rand. Om de witte rand zit een dunne zwarte rand.
+
+- Statspaneel: linksboven, op een donkere half doorzichtige achtergrond. Van boven naar onder:
+  1. Healthbar met de exacte waarde in het zwart erin, bv. "50/100" (current naar boven afgerond).
+  2. Health regen in het groen, in exacte HP per seconde (bv. "+2,5 HP/s").
+  3. Armour in het blauw.
+  4. Attack in het rood.
+  5. Actief element in de kleur van het element, met het element level erachter, bv. "Water (1)".
+  6. Total level in het wit.
 
 ## Besturing
 - Bewegen met W, A, S, D.

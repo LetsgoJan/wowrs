@@ -1,5 +1,6 @@
 import { BALL_RADIUS, ELEMENT_COLORS, WORLD_SIZE, type PlayerState } from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
+import { drawStatsPanel } from "./statsPanel";
 
 const GRID_SPACING = 100;
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
@@ -71,6 +72,7 @@ export function render(
   // Interface in schermcoördinaten, over de wereld heen.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawElementBar(ctx, width, height, me ? me.element : null);
+  if (me) drawStatsPanel(ctx, me);
 }
 
 /** Healthbar onder de bal: rood = kwijt, groen = over. */
