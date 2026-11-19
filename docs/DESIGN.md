@@ -31,6 +31,19 @@
 - Een naam is maximaal 16 tekens.
 - Dubbele namen zijn niet toegestaan. De controle is hoofdlettergevoelig: "Jan" en "jan" mogen allebei.
 
+## Health
+- Elke bal heeft health en een maximale health. Je start met volle health.
+- De maximale health is standaard 100. Later gaat die afhangen van onder andere level.
+- Health 0: de speler gaat dood, verdwijnt uit de wereld en keert terug naar het startscherm
+  met de melding dat hij dood is. Hij mag meteen opnieuw starten, ook met dezelfde naam.
+- Regeneratie: na 3 seconden zonder schade komt er geleidelijk 5% van de maximale health
+  per seconde bij, tot het maximum. Nieuwe schade start de 3 seconden opnieuw.
+- Healthbar: onder de bal. Staat de health 3 seconden op het maximum, dan vervaagt de balk
+  in 0,5 seconde en is daarna onzichtbaar. Zodra de health onder het maximum komt, is hij
+  meteen weer zichtbaar.
+- Testfunctie: met U doe je 20 schade op jezelf. Dit werkt niet als de server draait
+  met NODE_ENV=production.
+
 ## Besturing
 - Bewegen met W, A, S, D.
 - Beweegsnelheid is vast: 200 eenheden per seconde. Diagonaal is even snel als recht.
