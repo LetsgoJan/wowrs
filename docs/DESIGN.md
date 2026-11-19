@@ -189,6 +189,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Fighting balls shake by at most 1 unit. The shaking is visual only and does not change their actual position.
 
 ## Interface
+- Name label: above every ball (player and NPC), its name followed by the level of its active
+  element in parentheses, e.g. "Goblin (1)" or "Alice (12)".
 - Element bar: at the bottom center of the screen, the 7 elements are shown as balls with
   a radius of 50, in their own color with their key number inside. They have a white
   border; the active element has a wider white border. A thin black outline surrounds

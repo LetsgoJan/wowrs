@@ -5,6 +5,7 @@ import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
+import { nameLabel } from "./nameLabel";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 const HEALTHBAR_HEIGHT = 5;
@@ -64,7 +65,7 @@ export function render(
     ctx.stroke();
 
     ctx.fillStyle = "#000";
-    ctx.fillText(p.name, p.x, p.y - BALL_RADIUS - 8);
+    ctx.fillText(nameLabel(p), p.x, p.y - BALL_RADIUS - 8);
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
