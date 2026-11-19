@@ -1,0 +1,136 @@
+import { describe, it, expect } from "vitest";
+import { BALL_RADIUS, ELEMENTS, MOVE_SPEED, NO_INPUT, WORLD_SIZE } from "@wowrs/shared";
+import { World } from "./world";
+
+/** Random die achtereenvolgens de gegeven waarden teruggeeft. */
+function fixedRandom(...values: number[]) {
+  let i = 0;
+  return () => values[i++ % values.length];
+}
+
+/** Wereld met één speler "a" exact in het midden. */
+function worldWithPlayerInMiddle() {
+  const world = new World(fixedRandom(0, 0.5, 0.5));
+  world.addPlayer("a", "Jan");
+  return world;
+}
+
+function pos(world: World, id = "a") {
+  const p = world.snapshot().find((p) => p.id === id)!;
+  return { x: p.x, y: p.y };
+}
+
+describe("World: start", () => {
+  it("voegt een speler toe met willekeurig element en positie", () => {
+    const world = new World(fixedRandom(3 / 7, 0, 0.999999));
+    expect(world.addPlayer("a", " Jan ")).toEqual({ ok: true, name: "Jan" });
+    const [p] = world.snapshot();
+    expect(p).toMatchObject({ id: "a", name: "Jan", element: ELEMENTS[3], isNpc: false });
+    expect(p.x).toBeCloseTo(BALL_RADIUS);
+    expect(p.y).toBeCloseTo(WORLD_SIZE - BALL_RADIUS, 2);
+  });
+
+  it("plaatst spelers altijd binnen de wereld", () => {
+    const world = new World();
+    for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `speler${i}`);
+    for (const p of world.snapshot()) {
+      expect(p.x).toBeGreaterThanOrEqual(BALL_RADIUS);
+      expect(p.x).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
+      expect(p.y).toBeGreaterThanOrEqual(BALL_RADIUS);
+      expect(p.y).toBeLessThanOrEqual(WORLD_SIZE - BALL_RADIUS);
+      expect(ELEMENTS).toContain(p.element);
+    }
+  });
+
+  it("weigert ongeldige en dubbele namen", () => {
+    const world = new World();
+    expect(world.addPlayer("a", "")).toEqual({ ok: false, error: "leeg" });
+    expect(world.addPlayer("a", "Jan").ok).toBe(true);
+    expect(world.addPlayer("b", "Jan")).toEqual({ ok: false, error: "bestaat-al" });
+    expect(world.hasPlayer("b")).toBe(false);
+  });
+
+  it("geeft een naam weer vrij als de speler weggaat", () => {
+    const world = new World();
+    world.addPlayer("a", "Jan");
+    world.removePlayer("a");
+    expect(world.snapshot()).toEqual([]);
+    expect(world.addPlayer("b", "Jan").ok).toBe(true);
+  });
+});
+
+describe("World: bewegen", () => {
+  const perMs = MOVE_SPEED / 1000;
+
+  it("staat stil zonder input", () => {
+    const world = worldWithPlayerInMiddle();
+    world.tick(1000);
+    expect(pos(world)).toEqual({ x: 1000, y: 1000 });
+  });
+
+  it.each([
+    ["omhoog (W)", { up: true }, 0, -1],
+    ["omlaag (S)", { down: true }, 0, 1],
+    ["links (A)", { left: true }, -1, 0],
+    ["rechts (D)", { right: true }, 1, 0],
+  ])("beweegt %s", (_label, keys, dx, dy) => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("a", { ...NO_INPUT, ...keys });
+    world.tick(100);
+    expect(pos(world).x).toBeCloseTo(1000 + dx * perMs * 100);
+    expect(pos(world).y).toBeCloseTo(1000 + dy * perMs * 100);
+  });
+
+  it("beweegt diagonaal even snel als recht", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("a", { ...NO_INPUT, up: true, right: true });
+    world.tick(1000);
+    const { x, y } = pos(world);
+    expect(Math.hypot(x - 1000, y - 1000)).toBeCloseTo(MOVE_SPEED);
+    expect(x - 1000).toBeCloseTo(1000 - y);
+  });
+
+  it("tegengestelde toetsen heffen elkaar op", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("a", { up: true, down: true, left: true, right: true });
+    world.tick(1000);
+    expect(pos(world)).toEqual({ x: 1000, y: 1000 });
+  });
+
+  it("blijft tegen de rand staan", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("a", { ...NO_INPUT, up: true, left: true });
+    for (let i = 0; i < 400; i++) world.tick(50);
+    expect(pos(world)).toEqual({ x: BALL_RADIUS, y: BALL_RADIUS });
+
+    world.setInput("a", { ...NO_INPUT, down: true, right: true });
+    for (let i = 0; i < 400; i++) world.tick(50);
+    expect(pos(world)).toEqual({ x: WORLD_SIZE - BALL_RADIUS, y: WORLD_SIZE - BALL_RADIUS });
+  });
+
+  it("blijft bewegen met dezelfde input tot die verandert", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("a", { ...NO_INPUT, right: true });
+    world.tick(50);
+    world.tick(50);
+    world.setInput("a", NO_INPUT);
+    world.tick(50);
+    expect(pos(world).x).toBeCloseTo(1000 + perMs * 100);
+  });
+
+  it("negeert input voor een onbekende speler", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setInput("x", { ...NO_INPUT, right: true });
+    world.setElement("x", "ijs");
+    world.tick(50);
+    expect(world.snapshot()).toHaveLength(1);
+  });
+});
+
+describe("World: element wisselen", () => {
+  it("wisselt het element", () => {
+    const world = worldWithPlayerInMiddle();
+    world.setElement("a", "stoom");
+    expect(world.snapshot()[0].element).toBe("stoom");
+  });
+});
