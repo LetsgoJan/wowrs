@@ -25,6 +25,8 @@ export interface PlayerState extends Stats {
   health: number;
   /** Sum of all element levels (computed by the server). */
   totalLevel: number;
+  /** Is this ball fighting right now? */
+  inCombat: boolean;
 }
 
 // ---- client -> server ----

@@ -13,6 +13,7 @@ function player(extra: Partial<PlayerState> = {}): PlayerState {
     isNpc: false,
     health: 100,
     totalLevel: 7,
+    inCombat: false,
     ...extra,
   };
 }

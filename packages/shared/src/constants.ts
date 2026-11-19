@@ -19,6 +19,12 @@ export const SERVER_PORT = 2567;
 /** Regeneration starts after this long without taking damage. */
 export const REGEN_DELAY_MS = 3000;
 
+/**
+ * Two balls count as touching (and fight) when their distance is at most
+ * 2 * BALL_RADIUS plus this tolerance, so a player standing against an NPC keeps fighting.
+ */
+export const COMBAT_CONTACT_TOLERANCE = 0.5;
+
 /** Damage the debug key (U) deals to yourself. */
 export const DEBUG_DAMAGE = 20;
 

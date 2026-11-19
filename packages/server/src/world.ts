@@ -1,5 +1,6 @@
 import {
   BALL_RADIUS,
+  COMBAT_CONTACT_TOLERANCE,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
@@ -53,6 +54,7 @@ function createBall(
     isNpc,
     ...cloneStats(stats),
     health: stats.maxHealth,
+    inCombat: false,
     input: { ...NO_INPUT },
     msSinceDamage: REGEN_DELAY_MS,
   };
@@ -97,9 +99,14 @@ export class World {
       x = MIN_POS + this.random() * (MAX_POS - MIN_POS);
       y = MIN_POS + this.random() * (MAX_POS - MIN_POS);
     } while (Math.hypot(x - CENTER, y - CENTER) <= NPC_SPAWN_MIN_DISTANCE_FROM_CENTER);
+    this.spawnNpcAt(type, x, y);
+  }
 
+  /** Spawns one NPC at the given position and returns its id. */
+  spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
     this.players.set(id, createBall(id, type.name, x, y, type.element, true, type.stats));
+    return id;
   }
 
   removePlayer(id: string): void {
@@ -141,15 +148,17 @@ export class World {
     return deaths;
   }
 
-  /** Advances the world by `dtMs` milliseconds: movement and regeneration. */
+  /** Advances the world by `dtMs` milliseconds: movement, combat and regeneration. */
   tick(dtMs: number): void {
+    const npcs = [...this.players.values()].filter((p) => p.isNpc);
     for (const p of this.players.values()) {
-      this.move(p, dtMs);
-      this.regenerate(p, dtMs);
+      if (!p.isNpc) this.move(p, dtMs, npcs);
     }
+    this.fight(dtMs, npcs);
+    for (const p of this.players.values()) this.regenerate(p, dtMs);
   }
 
-  private move(p: Player, dtMs: number): void {
+  private move(p: Player, dtMs: number, npcs: Player[]): void {
     const dx = (p.input.right ? 1 : 0) - (p.input.left ? 1 : 0);
     const dy = (p.input.down ? 1 : 0) - (p.input.up ? 1 : 0);
     if (dx === 0 && dy === 0) return;
@@ -157,6 +166,56 @@ export class World {
     const length = Math.hypot(dx, dy); // diagonal is as fast as straight
     p.x = clamp(p.x + (dx / length) * step, MIN_POS, MAX_POS);
     p.y = clamp(p.y + (dy / length) * step, MIN_POS, MAX_POS);
+    this.pushOutOfNpcs(p, npcs);
+  }
+
+  /** Players cannot overlap NPCs: push the player back until it just touches. */
+  private pushOutOfNpcs(p: Player, npcs: Player[]): void {
+    const minDistance = 2 * BALL_RADIUS;
+    for (const npc of npcs) {
+      const dx = p.x - npc.x;
+      const dy = p.y - npc.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= minDistance) continue;
+      // Exactly on top of each other (should not happen): push in an arbitrary direction.
+      const [nx, ny] = distance === 0 ? [1, 0] : [dx / distance, dy / distance];
+      p.x = clamp(npc.x + nx * minDistance, MIN_POS, MAX_POS);
+      p.y = clamp(npc.y + ny * minDistance, MIN_POS, MAX_POS);
+    }
+  }
+
+  /**
+   * Every player and NPC that touch are fighting. Both take damage at the speed of
+   * the other's attack; someone with several opponents splits their attack equally.
+   * All damage of this tick is applied at the same time.
+   */
+  private fight(dtMs: number, npcs: Player[]): void {
+    const opponents = new Map<string, Player[]>();
+    const addOpponent = (a: Player, b: Player) => {
+      const list = opponents.get(a.id);
+      if (list) list.push(b);
+      else opponents.set(a.id, [b]);
+    };
+    for (const p of this.players.values()) {
+      if (p.isNpc) continue;
+      for (const npc of npcs) {
+        if (Math.hypot(p.x - npc.x, p.y - npc.y) <= 2 * BALL_RADIUS + COMBAT_CONTACT_TOLERANCE) {
+          addOpponent(p, npc);
+          addOpponent(npc, p);
+        }
+      }
+    }
+
+    const damageTaken = new Map<string, number>();
+    for (const p of this.players.values()) {
+      const list = opponents.get(p.id) ?? [];
+      p.inCombat = list.length > 0;
+      const perOpponent = (p.attack / list.length) * (dtMs / 1000);
+      for (const target of list) {
+        damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + perOpponent);
+      }
+    }
+    for (const [id, amount] of damageTaken) this.damage(id, amount);
   }
 
   private regenerate(p: Player, dtMs: number): void {

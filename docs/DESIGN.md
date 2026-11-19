@@ -71,6 +71,21 @@ Armour and attack do nothing yet; they are only displayed.
 - Debug feature: U deals 20 damage to yourself. This does not work when the server runs
   with NODE_ENV=production.
 
+## Combat
+- Players cannot move through NPCs. A player moving into an NPC stops against it
+  (sliding along it is possible).
+- A player and an NPC that touch each other are fighting. The fight lasts as long as they
+  touch; it ends when the player moves away or one of them dies.
+- While fighting, both lose health continuously at the speed of the opponent's attack:
+  10 attack = 10 damage per second.
+- Someone fighting several opponents splits their attack equally among them
+  (e.g. 10 attack against 2 Goblins = 5 damage per second to each).
+- Armour does nothing yet.
+- Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
+- A dead NPC is removed from the world. There are no respawns for now.
+- Players pass through each other and do not fight each other (for now).
+- Fighting balls shake. The shaking is visual only and does not change their actual position.
+
 ## Interface
 - Element bar: at the bottom center of the screen, the 7 elements are shown as balls with
   a radius of 50, in their own color with their key number inside. They have a white
@@ -92,5 +107,6 @@ Armour and attack do nothing yet; they are only displayed.
 ## Open questions (not decided yet, do not fill in yourself)
 - Do elements do anything besides their color? If so, what?
 - What do NPCs do? Do they move, and if so, how?
-- Do NPCs come back (respawn) when they die? If so, where and after how long?
-- Do balls collide with each other?
+- Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
+- Do players collide with or fight each other?
+- XP and level system: what do players get for defeating an NPC? (Will be implemented later.)

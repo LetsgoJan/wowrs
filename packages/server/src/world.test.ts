@@ -320,3 +320,138 @@ describe("World: NPCs", () => {
     expect(npcs(world)).toEqual(before);
   });
 });
+
+describe("World: combat", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const TOUCH = 2 * BALL_RADIUS;
+
+  function ball(world: World, id: string) {
+    return world.snapshot().find((p) => p.id === id);
+  }
+
+  /** Player "a" in the center with a Goblin `gap` units to the right of touching distance. */
+  function playerAndGoblin(gap: number) {
+    const world = worldWithPlayerInCenter();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH + gap, CENTER);
+    return { world, npc };
+  }
+
+  it("a player cannot move through an NPC and stops against it", () => {
+    const { world, npc } = playerAndGoblin(30);
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 20; i++) world.tick(50);
+    const goblin = ball(world, npc)!;
+    expect(pos(world).x).toBeCloseTo(goblin.x - TOUCH);
+    expect(pos(world).y).toBeCloseTo(CENTER);
+  });
+
+  it("NPCs are not pushed by players", () => {
+    const { world, npc } = playerAndGoblin(0);
+    world.setInput("a", { ...NO_INPUT, right: true });
+    world.tick(500);
+    expect(ball(world, npc)).toMatchObject({ x: CENTER + TOUCH, y: CENTER });
+  });
+
+  it("a player can slide along an NPC", () => {
+    const { world } = playerAndGoblin(0);
+    world.setInput("a", { ...NO_INPUT, right: true, down: true });
+    for (let i = 0; i < 20; i++) world.tick(50);
+    expect(pos(world).y).toBeGreaterThan(CENTER + TOUCH);
+  });
+
+  it("touching balls are in combat, others are not", () => {
+    const { world, npc } = playerAndGoblin(0);
+    world.spawnNpcAt(GOBLIN, 100, 100);
+    world.tick(50);
+    const states = world.snapshot();
+    expect(states.filter((p) => p.inCombat).map((p) => p.id).sort()).toEqual(["a", npc].sort());
+  });
+
+  it("both lose health at the speed of the other's attack (10 attack = 10 dps)", () => {
+    const { world, npc } = playerAndGoblin(0);
+    world.tick(1000);
+    expect(hp(world)).toBeCloseTo(100 - GOBLIN.stats.attack); // Goblin attack 5
+    expect(ball(world, npc)!.health).toBeCloseTo(50 - DEFAULT_PLAYER_STATS.attack); // player attack 10
+  });
+
+  it("damage is gradual over ticks", () => {
+    const { world, npc } = playerAndGoblin(0);
+    for (let i = 0; i < 10; i++) world.tick(50);
+    expect(hp(world)).toBeCloseTo(97.5);
+    expect(ball(world, npc)!.health).toBeCloseTo(45);
+  });
+
+  it("splits attack equally among several opponents", () => {
+    const world = worldWithPlayerInCenter();
+    const right = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    const left = world.spawnNpcAt(GOBLIN, CENTER - TOUCH, CENTER);
+    world.tick(1000);
+    expect(ball(world, right)!.health).toBeCloseTo(45); // 10 attack / 2 = 5 each
+    expect(ball(world, left)!.health).toBeCloseTo(45);
+    expect(hp(world)).toBeCloseTo(90); // 5 from each Goblin
+  });
+
+  it("an NPC fighting two players splits its attack between them", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice");
+    world.addPlayer("b", "Bob");
+    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
+    world.tick(1000);
+    expect(hp(world, "a")).toBeCloseTo(97.5);
+    expect(hp(world, "b")).toBeCloseTo(97.5);
+  });
+
+  it("the fight ends when the player moves away", () => {
+    const { world, npc } = playerAndGoblin(0);
+    world.tick(1000);
+    world.setInput("a", { ...NO_INPUT, left: true });
+    world.tick(50);
+    const healthAfter = ball(world, npc)!.health;
+    world.setInput("a", NO_INPUT);
+    world.tick(1000);
+    expect(ball(world, npc)!.health).toBeCloseTo(healthAfter);
+    expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
+  });
+
+  it("the fight continues while standing still against the NPC", () => {
+    const { world, npc } = playerAndGoblin(30);
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 10; i++) world.tick(50);
+    world.setInput("a", NO_INPUT);
+    for (let i = 0; i < 20; i++) world.tick(50);
+    expect(ball(world, npc)!.inCombat).toBe(true);
+  });
+
+  it("an NPC dies and is removed; the player is no longer in combat", () => {
+    const { world, npc } = playerAndGoblin(0);
+    for (let i = 0; i < 5 * 20; i++) world.tick(50); // 50 health / 10 dps = 5 s
+    expect(world.hasPlayer(npc)).toBe(false);
+    expect(world.takeDeaths()).toEqual([npc]);
+    world.tick(50);
+    expect(ball(world, "a")!.inCombat).toBe(false);
+  });
+
+  it("a player can die in combat", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 5, attack: 0 });
+    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    world.tick(1000); // Goblin deals 5 damage
+    expect(world.takeDeaths()).toEqual(["a"]);
+  });
+
+  it("nobody regenerates while fighting", () => {
+    const world = new World(fixedRandom(0));
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 0 });
+    const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, attack: 0 } }, CENTER + TOUCH, CENTER);
+    world.damage("a", 50);
+    world.damage(npc, 20);
+    for (let i = 0; i < 100; i++) world.tick(50); // 5 s, past the regen delay
+    // 0 attack deals no damage, so regen is not blocked: this checks the baseline.
+    expect(hp(world)).toBeGreaterThan(50);
+
+    const fighting = playerAndGoblin(0);
+    fighting.world.damage("a", 50);
+    for (let i = 0; i < 100; i++) fighting.world.tick(50);
+    expect(hp(fighting.world)).toBeCloseTo(50 - 5 * 5); // only combat damage, no regen
+  });
+});
