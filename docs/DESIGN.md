@@ -231,9 +231,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - While I is held: the stats panel is expanded, the level and XP bar of every element are
   shown below the element balls, and the element info panel is shown. Nothing fades while I is held.
 - When I is released: the stats panel collapses, and all XP bars, level up popups and the element info
-  panel disappear immediately (no fade). For the next 5 seconds none of these appear, and XP, level
-  ups or element switches from that period are not shown afterwards either. Pressing I again shows
-  everything again.
+  panel disappear immediately (no fade). New XP, level ups and element switches after that are
+  shown again as usual. Pressing I again shows everything again.
 - Health bars are not affected by inspect mode.
 
 ## Open questions (not decided yet, do not fill in yourself)

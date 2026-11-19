@@ -16,9 +16,8 @@ export class XpBarFader {
   private lastXp: PerElement | null = null;
   private lastGain = new Map<Element, number>();
 
-  /** `recordGains` false: track XP but do not show bars for these gains (quiet period). */
-  update(now: number, xp: PerElement, recordGains = true): void {
-    if (this.lastXp && recordGains) {
+  update(now: number, xp: PerElement): void {
+    if (this.lastXp) {
       for (const e of ELEMENTS) {
         if (xp[e] > this.lastXp[e]) this.lastGain.set(e, now);
       }

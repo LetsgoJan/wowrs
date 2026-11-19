@@ -63,6 +63,3 @@ export const ELEMENT_INFO_SHOW_MS = 3000;
 
 /** ...and the fade takes this long. */
 export const ELEMENT_INFO_FADE_MS = 500;
-
-/** After leaving inspect mode, no XP bars or level up popups appear for this long. */
-export const INSPECT_QUIET_MS = 5000;

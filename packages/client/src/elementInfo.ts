@@ -14,9 +14,8 @@ export class ElementInfoPopup {
   private lastElement: Element | null = null;
   private shownAt: number | null = null;
 
-  /** `showNew` false: track the element but do not show the panel (quiet period). */
-  update(now: number, element: Element, showNew = true): void {
-    if (this.lastElement !== null && element !== this.lastElement && showNew) this.shownAt = now;
+  update(now: number, element: Element): void {
+    if (this.lastElement !== null && element !== this.lastElement) this.shownAt = now;
     this.lastElement = element;
   }
 

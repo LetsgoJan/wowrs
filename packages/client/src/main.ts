@@ -31,7 +31,7 @@ const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
-// XP bars and level up popups and keeps new ones away for a while.
+// XP bars, level up popups and the element info panel.
 const inspect = new InspectMode();
 inspect.onExit(() => {
   xpBars.dismiss();
@@ -106,10 +106,9 @@ function frame() {
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId);
     if (me) {
-      const showPopups = !inspect.isQuiet(now);
-      xpBars.update(now, me.elementXp, showPopups);
-      levelUps.update(now, me.elementLevels, showPopups);
-      elementInfo.update(now, me.element, showPopups);
+      xpBars.update(now, me.elementXp);
+      levelUps.update(now, me.elementLevels);
+      elementInfo.update(now, me.element);
     }
     render(
       canvas,

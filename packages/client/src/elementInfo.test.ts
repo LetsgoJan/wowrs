@@ -34,14 +34,14 @@ describe("ElementInfoPopup", () => {
     expect(p.alpha(2000 + ELEMENT_INFO_SHOW_MS)).toBe(1);
   });
 
-  it("dismiss hides it immediately; quiet switches are not shown", () => {
+  it("dismiss hides it immediately; a new switch shows it again", () => {
     const p = new ElementInfoPopup();
     p.update(0, "fire");
     p.update(100, "water");
     p.dismiss();
     expect(p.alpha(100)).toBe(0);
-    p.update(200, "ice", false);
-    expect(p.alpha(200)).toBe(0);
+    p.update(200, "ice");
+    expect(p.alpha(200)).toBe(1);
   });
 });
 
