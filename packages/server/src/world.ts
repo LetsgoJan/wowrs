@@ -22,7 +22,7 @@ import {
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { fight } from "./combat";
-import { move } from "./movement";
+import { movePlayer } from "./movement";
 import { regenerate } from "./regeneration";
 
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
@@ -138,7 +138,7 @@ export class World {
     // Only players move. They cannot move through NPCs or blocking terrain.
     const npcs = all.filter((b) => b.isNpc);
     for (const b of all) {
-      if (!b.isNpc) move(b, dtMs, npcs, this.map);
+      if (!b.isNpc) movePlayer(b, dtMs, npcs, this.map);
     }
     // All damage of this tick is applied at the same time.
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);

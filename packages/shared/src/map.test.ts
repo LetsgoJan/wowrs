@@ -1,12 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
-  BALL_RADIUS,
   MAP_LEGEND,
   NPC_TYPES,
   TILE_SIZE,
   WORLD_MAP,
   decodeRle,
-  distanceUntilTerrain,
   encodeRle,
   isBlocked,
   parseMap,
@@ -116,55 +114,6 @@ describe("map geometry", () => {
     expect(worldSize(map)).toEqual({ width: 3 * TILE_SIZE, height: 2 * TILE_SIZE });
     expect(playerSpawnPoint(map)).toEqual({ x: tileCenter(2), y: tileCenter(1) });
     expect(tileCenter(2)).toBe(2.5 * TILE_SIZE);
-  });
-});
-
-describe("distanceUntilTerrain", () => {
-  // A rock wall in column 10, open ground elsewhere.
-  const rows = Array.from({ length: 20 }, (_, y) => "g".repeat(10) + "r" + "g".repeat(9) + (y === 19 ? "P" : "g"));
-  const map = mapFromRows(rows);
-  const wall = 10 * TILE_SIZE; // left edge of the wall
-
-  it("is the gap when moving straight at a wall", () => {
-    expect(distanceUntilTerrain(map, 50, 100, 1, 0, 1000)).toBeCloseTo(wall - BALL_RADIUS - 50);
-  });
-
-  it("is limited to the max distance", () => {
-    expect(distanceUntilTerrain(map, 50, 100, 1, 0, 5)).toBe(5);
-  });
-
-  it("is the max distance when moving away or along the wall", () => {
-    const x = wall - BALL_RADIUS;
-    expect(distanceUntilTerrain(map, x, 100, -1, 0, 20)).toBe(20);
-    expect(distanceUntilTerrain(map, x, 100, 0, 1, 20)).toBe(20);
-    expect(distanceUntilTerrain(map, x, 100, 0, -1, 20)).toBe(20);
-  });
-
-  it("is 0 when touching the wall and moving into it", () => {
-    expect(distanceUntilTerrain(map, wall - BALL_RADIUS, 100, 1, 0, 20)).toBe(0);
-  });
-
-  it("works from the other side", () => {
-    const right = wall + TILE_SIZE;
-    expect(distanceUntilTerrain(map, right + 30, 100, -1, 0, 1000)).toBeCloseTo(30 - BALL_RADIUS);
-  });
-
-  it("uses the round shape of the ball against a tile corner", () => {
-    // A single rock tile at (5, 5); the ball passes 6 units next to its row band.
-    const single = mapFromRows(
-      Array.from({ length: 10 }, (_, y) => (y === 5 ? "gggggrgggg" : y === 9 ? "gggggggggP" : "gggggggggg")),
-    );
-    const offset = 6;
-    const y = 6 * TILE_SIZE + offset; // below the rock's row
-    const reach = Math.sqrt(BALL_RADIUS ** 2 - offset ** 2);
-    expect(distanceUntilTerrain(single, 10, y, 1, 0, 1000)).toBeCloseTo(5 * TILE_SIZE - reach - 10);
-    // Further than a radius away: no contact.
-    expect(distanceUntilTerrain(single, 10, 6 * TILE_SIZE + BALL_RADIUS, 1, 0, 1000)).toBe(1000);
-  });
-
-  it("works vertically", () => {
-    const floor = mapFromRows(["gggg", "gggg", "gggg", "gggg", "gggg", "rrrP"]);
-    expect(distanceUntilTerrain(floor, 15, 15, 0, 1, 1000)).toBeCloseTo(50 - BALL_RADIUS - 15);
   });
 });
 

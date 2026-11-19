@@ -29,13 +29,17 @@
   | #e879d6 | player spawn | yes |
 
 - Terrain is drawn in the colors above. Apart from blocking, terrain has no effect (visual only).
-- Balls cannot move through water, rock or forest. Moving into it, a ball stops against it,
-  but it slides along it: when moving diagonally into a wall, the part of the movement along
-  the wall still happens.
+- Balls cannot move through water, rock or forest (see Collisions).
 - Spawns and the nature altar are special tiles. They look like (and are) the most common terrain
   of the 8 tiles around them.
 - Nature altar: does nothing yet. It is drawn as a pink ball.
 - The map has exactly one player spawn.
+
+## Collisions
+- Every collision slides: a ball moving straight into something stops against it; a ball
+  hitting something at an angle slides along it (along a wall, around another ball, into a corner).
+  Moving away is always possible.
+- Players are blocked by blocking terrain and by NPCs. Players pass through each other.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |
@@ -130,8 +134,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   with NODE_ENV=production.
 
 ## Combat
-- Players cannot move through NPCs. A player moving into an NPC stops against it and
-  does not slide around it. Moving away is always possible.
+- Players cannot move through NPCs (see Collisions).
 - A player and an NPC that touch each other are fighting. The fight lasts as long as they
   touch; it ends when the player moves away or one of them dies.
 - While fighting, both lose health continuously at the speed of the opponent's attack:

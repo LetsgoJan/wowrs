@@ -1,4 +1,4 @@
-import { BALL_RADIUS, TILE_SIZE } from "./constants";
+import { TILE_SIZE } from "./constants";
 
 /**
  * The world map is a grid of tiles. It is drawn as an image (docs/map.png, one pixel
@@ -156,45 +156,4 @@ export function worldSize(map: GameMap): { width: number; height: number } {
 export function playerSpawnPoint(map: GameMap): { x: number; y: number } {
   const spawn = map.markers.find((m) => m.type === "playerSpawn")!;
   return { x: tileCenter(spawn.tileX), y: tileCenter(spawn.tileY) };
-}
-
-/**
- * How far a ball at (x, y) can move along an axis before it touches a blocking tile,
- * at most `maxDistance`. Exactly one of dirX, dirY is 1 or -1, the other is 0.
- * Tiles the ball already overlaps behind its center are ignored, so it can always move away.
- */
-export function distanceUntilTerrain(
-  map: GameMap,
-  x: number,
-  y: number,
-  dirX: number,
-  dirY: number,
-  maxDistance: number,
-): number {
-  const horizontal = dirX !== 0;
-  const sign = horizontal ? Math.sign(dirX) : Math.sign(dirY);
-  const along = horizontal ? x : y;
-  const across = horizontal ? y : x;
-  const firstAlong = Math.floor(along / TILE_SIZE);
-  const lastAlong = Math.floor((along + sign * (BALL_RADIUS + maxDistance)) / TILE_SIZE);
-
-  let best = maxDistance;
-  const minAcross = Math.floor((across - BALL_RADIUS) / TILE_SIZE);
-  const maxAcross = Math.floor((across + BALL_RADIUS) / TILE_SIZE);
-  for (let b = minAcross; b <= maxAcross; b++) {
-    // Distance from the center to this row (or column) of tiles, across the movement.
-    const low = b * TILE_SIZE;
-    const offset = across < low ? low - across : across > low + TILE_SIZE ? across - low - TILE_SIZE : 0;
-    if (offset >= BALL_RADIUS) continue;
-    const reach = Math.sqrt(BALL_RADIUS * BALL_RADIUS - offset * offset);
-    for (let a = firstAlong; sign > 0 ? a <= lastAlong : a >= lastAlong; a += sign) {
-      if (!(horizontal ? isBlocked(map, a, b) : isBlocked(map, b, a))) continue;
-      const nearEdge = sign > 0 ? a * TILE_SIZE : (a + 1) * TILE_SIZE;
-      const ahead = sign * (nearEdge - along);
-      if (ahead < 0) continue; // behind the center
-      best = Math.min(best, Math.max(0, ahead - reach));
-      break; // the nearest blocking tile in this row decides
-    }
-  }
-  return best;
 }

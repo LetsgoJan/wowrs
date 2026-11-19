@@ -400,22 +400,23 @@ describe("World: combat", () => {
     expect(ball(world, npc)).toMatchObject({ x: CENTER + TOUCH, y: CENTER });
   });
 
-  it("stops on contact and does not slide around an off-center NPC", () => {
+  it("slides around an off-center NPC", () => {
     const world = worldWithEarthPlayer();
     const npc = world.spawnNpcAt(GOBLIN, CENTER - 70, CENTER + 3);
     world.setInput("a", { ...NO_INPUT, left: true });
     for (let i = 0; i < 40; i++) world.tick(50);
     const goblin = ball(world, npc)!;
-    expect(Math.hypot(pos(world).x - goblin.x, pos(world).y - goblin.y)).toBeCloseTo(TOUCH);
-    expect(pos(world).y).toBe(CENTER);
-    expect(ball(world, "a")!.inCombat).toBe(true);
+    expect(pos(world).x).toBeLessThan(goblin.x - TOUCH); // got past it
+    expect(pos(world).y).toBeLessThan(CENTER); // pushed up around it
   });
 
-  it("stays put when pushing diagonally into a touching NPC", () => {
-    const { world } = playerAndGoblin(0);
+  it("slides along a touching NPC when moving diagonally into it", () => {
+    const { world, npc } = playerAndGoblin(0);
     world.setInput("a", { ...NO_INPUT, right: true, down: true });
-    world.tick(500);
-    expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
+    world.tick(100);
+    const goblin = ball(world, npc)!;
+    expect(pos(world).y).toBeGreaterThan(CENTER);
+    expect(Math.hypot(pos(world).x - goblin.x, pos(world).y - goblin.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
   });
 
   it("can always move away from an NPC", () => {
