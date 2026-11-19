@@ -86,9 +86,14 @@ Every ball (player and NPC) has:
 - **Element level** for each of the 7 elements, derived from its XP (see Experience and levels)
 - **Total level**: the sum of all element levels
 
-Default values for players: max health 100, health regen 5%, armour 0, attack 10,
-0 XP in every element, so every element at level 1 (total level 7). NPC values are listed under NPCs.
-Armour and attack do nothing yet; they are only displayed.
+Player stats:
+- **Max health** = total level x 10.
+- **Attack** = 9 + the level of the active element. It changes right away when switching element.
+- Health regen 5%, armour 0.
+- A new player has 0 XP in every element, so every element at level 1: total level 7,
+  max health 70 and attack 10. They start with full health.
+
+NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it is only displayed.
 
 ## Experience and levels
 - Every element has its own XP. The element level follows from the XP with the RuneScape formula:
@@ -101,11 +106,12 @@ Armour and attack do nothing yet; they are only displayed.
   Damage is continuous, so XP is too (it does not have to be a whole number).
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
-- What a level up does to stats will be implemented later. A level up shows a popup (see Interface).
+- A level up raises max health and/or attack (see Stats). When max health goes up, current health
+  goes up by the same amount (e.g. 50/70 becomes 60/80). A level up shows a popup (see Interface).
 
 ## Health
 - Every ball has health and a max health. You start with full health.
-- Max health is 100 by default. Later it will depend on level, among other things.
+- A player's max health depends on their total level (see Stats).
 - Health 0: the player dies, is removed from the world and returns to the start screen
   with the message "You died.". They may start again right away, also with the same name.
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)

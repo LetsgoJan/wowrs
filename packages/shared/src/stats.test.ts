@@ -5,20 +5,32 @@ import {
   cloneStats,
   elementLevels,
   perElement,
+  playerAttack,
+  playerMaxHealth,
   regenPerSecond,
   totalLevel,
 } from "./index";
 
 describe("stats", () => {
-  it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
+  it("gives players 70 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
     expect(DEFAULT_PLAYER_STATS).toEqual({
-      maxHealth: 100,
+      maxHealth: 70,
       regenPercent: 5,
       armour: 0,
       attack: 10,
       elementXp: { fire: 0, lava: 0, earth: 0, nature: 0, ice: 0, water: 0, steam: 0 },
     });
     expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
+  });
+
+  it("player max health is total level x 10", () => {
+    expect(playerMaxHealth(7)).toBe(70);
+    expect(playerMaxHealth(20)).toBe(200);
+  });
+
+  it("player attack is 9 + the level of the active element", () => {
+    expect(playerAttack(1)).toBe(10);
+    expect(playerAttack(14)).toBe(23);
   });
 
   it("derives element levels from element XP", () => {

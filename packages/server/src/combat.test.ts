@@ -20,7 +20,7 @@ describe("fight", () => {
     const damage = fight([a, n], 1000);
     expect(damage.get("a")).toBeCloseTo(5);
     expect(damage.get("n")).toBeCloseTo(10);
-    expect(a.health).toBe(100);
+    expect(a.health).toBe(70);
     expect(n.health).toBe(50);
   });
 

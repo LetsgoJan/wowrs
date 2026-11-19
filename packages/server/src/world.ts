@@ -15,9 +15,9 @@ import {
   type MoveInput,
   type NameResult,
   type NpcType,
-  type Stats,
+  type PlayerBaseStats,
 } from "@wowrs/shared";
-import { createBall, type Ball } from "./ball";
+import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { fight } from "./combat";
 import { move } from "./movement";
 import { regenerate } from "./regeneration";
@@ -41,15 +41,21 @@ export class World {
     this.map = map;
   }
 
-  /** Adds a player with a random element, on the player spawn of the map. */
-  addPlayer(id: string, rawName: string, stats: Stats = DEFAULT_PLAYER_STATS): NameResult {
+  /**
+   * Adds a player with a random element, on the player spawn of the map, with full health.
+   * Max health and attack follow from the levels (see updatePlayerStats).
+   */
+  addPlayer(id: string, rawName: string, stats: PlayerBaseStats = DEFAULT_PLAYER_STATS): NameResult {
     const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
     const result = validateName(rawName, playerNames);
     if (!result.ok) return result;
 
     const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
     const spawn = playerSpawnPoint(this.map);
-    this.balls.set(id, createBall(id, result.name, spawn.x, spawn.y, element, false, stats));
+    const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, { ...DEFAULT_PLAYER_STATS, ...stats });
+    updatePlayerStats(ball);
+    ball.health = ball.maxHealth;
+    this.balls.set(id, ball);
     return result;
   }
 
@@ -86,7 +92,9 @@ export class World {
 
   setElement(id: string, element: Element): void {
     const ball = this.balls.get(id);
-    if (ball) ball.element = element;
+    if (!ball) return;
+    ball.element = element;
+    updatePlayerStats(ball); // attack follows the active element
   }
 
   /** Deals damage. At 0 health the ball dies and is removed from the world. */
@@ -118,6 +126,8 @@ export class World {
     }
     // All damage of this tick is applied at the same time.
     for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);
+    // XP from combat can raise levels, and so max health and attack.
+    for (const b of this.balls.values()) updatePlayerStats(b);
     for (const b of this.balls.values()) regenerate(b, dtMs);
   }
 

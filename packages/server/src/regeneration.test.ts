@@ -21,12 +21,12 @@ describe("regenerate", () => {
   it("only counts the part of the tick after the delay", () => {
     const p = damaged(50);
     regenerate(p, REGEN_DELAY_MS + 1000);
-    expect(p.health).toBeCloseTo(55); // 5% of 100 per second
+    expect(p.health).toBeCloseTo(53.5); // 5% of 70 per second
   });
 
   it("does not go above max health", () => {
-    const p = damaged(99);
+    const p = damaged(69);
     regenerate(p, REGEN_DELAY_MS + 60_000);
-    expect(p.health).toBe(100);
+    expect(p.health).toBe(70);
   });
 });

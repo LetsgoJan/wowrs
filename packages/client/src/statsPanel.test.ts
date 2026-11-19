@@ -11,6 +11,7 @@ function ball(extra: Partial<BallState> = {}): BallState {
     y: 0,
     element: "water",
     isNpc: false,
+    maxHealth: 100,
     health: 100,
     elementLevels: perElement(1),
     totalLevel: 7,

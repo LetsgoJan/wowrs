@@ -160,24 +160,24 @@ describe("World: switching element", () => {
 });
 
 describe("World: health", () => {
-  it("starts with full health of 100 by default", () => {
+  it("starts with full health of 70 (total level 7 x 10) by default", () => {
     const world = worldWithPlayerInCenter();
     expect(world.snapshot()[0]).toMatchObject({
       health: DEFAULT_PLAYER_STATS.maxHealth,
       maxHealth: DEFAULT_PLAYER_STATS.maxHealth,
     });
-    expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(100);
+    expect(DEFAULT_PLAYER_STATS.maxHealth).toBe(70);
   });
 
   it("loses health from damage", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 20);
-    expect(hp(world)).toBe(80);
+    expect(hp(world)).toBe(50);
   });
 
   it("dies at 0 health and is removed from the world", () => {
     const world = worldWithPlayerInCenter();
-    for (let i = 0; i < 4; i++) world.damage("a", 20);
+    for (let i = 0; i < 3; i++) world.damage("a", 20); // 10 health left
     expect(world.takeDeaths()).toEqual([]);
     world.damage("a", 20);
     expect(world.hasBall("a")).toBe(false);
@@ -201,9 +201,9 @@ describe("World: health", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     for (let i = 0; i < REGEN_DELAY_MS / 50; i++) world.tick(50);
-    expect(hp(world)).toBe(50);
+    expect(hp(world)).toBe(20);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(55); // 5% of 100 per second
+    expect(hp(world)).toBeCloseTo(23.5); // 5% of 70 per second
   });
 
   it("regenerates gradually, also across the end of the delay", () => {
@@ -211,12 +211,13 @@ describe("World: health", () => {
     world.damage("a", 50);
     world.tick(2900);
     world.tick(200); // 100 ms of this is after the delay
-    expect(hp(world)).toBeCloseTo(50.5);
+    expect(hp(world)).toBeCloseTo(20.35); // 0.1 s x 3.5 HP/s
   });
 
   it("regeneration depends on max health", () => {
     const world = testWorld();
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 200 });
+    // Fire level 14 + 6 other elements at level 1 = total level 20, so 200 max health.
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), fire: xpForLevel(14) } });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
@@ -229,7 +230,7 @@ describe("World: health", () => {
     world.damage("a", 50);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(60); // 10% of 100
+    expect(hp(world)).toBeCloseTo(27); // 10% of 70
   });
 
   it("new damage restarts the delay", () => {
@@ -238,7 +239,7 @@ describe("World: health", () => {
     world.tick(2500);
     world.damage("a", 20);
     world.tick(2500);
-    expect(hp(world)).toBe(60);
+    expect(hp(world)).toBe(30);
   });
 
   it("does not regenerate above max health", () => {
@@ -260,7 +261,7 @@ describe("World: health", () => {
 describe("World: stats", () => {
   it("gives players the default stats, every element at level 1 and total level 7", () => {
     const world = worldWithPlayerInCenter();
-    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 100, totalLevel: 7 });
+    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: 70, totalLevel: 7 });
     expect(world.snapshot()[0].elementLevels).toEqual(perElement(1));
   });
 
@@ -435,14 +436,14 @@ describe("World: combat", () => {
   it("both lose health at the speed of the other's attack (10 attack = 10 dps)", () => {
     const { world, npc } = playerAndGoblin(0);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(100 - GOBLIN.stats.attack); // Goblin attack 5
+    expect(hp(world)).toBeCloseTo(70 - GOBLIN.stats.attack); // Goblin attack 5
     expect(ball(world, npc)!.health).toBeCloseTo(50 - DEFAULT_PLAYER_STATS.attack); // player attack 10
   });
 
   it("damage is gradual over ticks", () => {
     const { world, npc } = playerAndGoblin(0);
     for (let i = 0; i < 10; i++) world.tick(50);
-    expect(hp(world)).toBeCloseTo(97.5);
+    expect(hp(world)).toBeCloseTo(67.5);
     expect(ball(world, npc)!.health).toBeCloseTo(45);
   });
 
@@ -453,7 +454,7 @@ describe("World: combat", () => {
     world.tick(1000);
     expect(ball(world, right)!.health).toBeCloseTo(45); // 10 attack / 2 = 5 each
     expect(ball(world, left)!.health).toBeCloseTo(45);
-    expect(hp(world)).toBeCloseTo(90); // 5 from each Goblin
+    expect(hp(world)).toBeCloseTo(60); // 5 from each Goblin
   });
 
   it("an NPC fighting two players splits its attack between them", () => {
@@ -462,8 +463,8 @@ describe("World: combat", () => {
     world.addPlayer("b", "Bob");
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
     world.tick(1000);
-    expect(hp(world, "a")).toBeCloseTo(97.5);
-    expect(hp(world, "b")).toBeCloseTo(97.5);
+    expect(hp(world, "a")).toBeCloseTo(67.5);
+    expect(hp(world, "b")).toBeCloseTo(67.5);
   });
 
   it("the fight ends when the player moves away", () => {
@@ -498,7 +499,8 @@ describe("World: combat", () => {
 
   it("a player can die in combat", () => {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, maxHealth: 5, attack: 0 });
+    world.addPlayer("a", "Alice");
+    world.damage("a", DEFAULT_PLAYER_STATS.maxHealth - 5);
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(1000); // Goblin deals 5 damage
     expect(world.takeDeaths()).toEqual(["a"]);
@@ -506,18 +508,17 @@ describe("World: combat", () => {
 
   it("nobody regenerates while fighting", () => {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 0 });
-    const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, attack: 0 } }, CENTER + TOUCH, CENTER);
-    world.damage("a", 50);
-    world.damage(npc, 20);
+    world.addPlayer("a", "Alice");
+    world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } }, CENTER + TOUCH, CENTER);
+    world.damage("a", 30);
     for (let i = 0; i < 100; i++) world.tick(50); // 5 s, past the regen delay
-    // 0 attack deals no damage, so regen is not blocked: this checks the baseline.
-    expect(hp(world)).toBeGreaterThan(50);
+    // A Goblin with 0 attack deals no damage, so regen is not blocked: this checks the baseline.
+    expect(hp(world)).toBeGreaterThan(40);
 
     const fighting = playerAndGoblin(0);
-    fighting.world.damage("a", 50);
+    fighting.world.damage("a", 30);
     for (let i = 0; i < 100; i++) fighting.world.tick(50);
-    expect(hp(fighting.world)).toBeCloseTo(50 - 5 * 5); // only combat damage, no regen
+    expect(hp(fighting.world)).toBeCloseTo(40 - 5 * 5); // only combat damage, no regen
   });
 });
 
@@ -567,30 +568,71 @@ describe("World: experience", () => {
   it("splits overkill XP proportionally between attackers", () => {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
-    world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, attack: 30 });
+    // Earth level 21: attack 9 + 21 = 30.
+    world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), earth: xpForLevel(21) } });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(5000); // 200 damage incoming, Goblin has 50
     expect(ball(world, "a").elementXp.earth).toBeCloseTo(12.5);
-    expect(ball(world, "b").elementXp.earth).toBeCloseTo(37.5);
+    expect(ball(world, "b").elementXp.earth - xpForLevel(21)).toBeCloseTo(37.5);
   });
 
   it("NPCs do not gain XP", () => {
     const { world, npc } = fight();
     world.tick(1000); // Goblin deals 5
-    expect(hp(world)).toBeCloseTo(95);
+    expect(hp(world)).toBeCloseTo(65);
     expect(ball(world, npc).elementXp).toEqual(perElement(0));
   });
 
   it("levels up when enough XP is gained", () => {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, attack: 100 });
+    world.addPlayer("a", "Alice");
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
-    world.tick(1000); // 100 XP
+    for (let i = 0; i < 9; i++) world.tick(1000); // 90 XP, level 2 starts at 83
     const a = ball(world, "a");
     expect(a.elementXp.earth).toBeGreaterThanOrEqual(xpForLevel(2));
     expect(a.elementLevels.earth).toBe(2);
     expect(a.totalLevel).toBe(8);
+  });
+
+  /** Earth player "a" without regeneration, 30 health below max, touching a tough Goblin with 0 attack. */
+  function levelingFight() {
+    const world = testWorld(EARTH_RANDOM);
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, regenPercent: 0 });
+    world.damage("a", 30);
+    const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
+    world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
+    return world;
+  }
+
+  it("a level up raises max health (total level x 10) and current health by the same amount", () => {
+    const world = levelingFight();
+    expect(ball(world, "a")).toMatchObject({ health: 40, maxHealth: 70 });
+    for (let i = 0; i < 9; i++) world.tick(1000); // earth level 2, total level 8
+    expect(ball(world, "a")).toMatchObject({ health: 50, maxHealth: 80 });
+  });
+
+  it("a level up of the active element raises attack (9 + its level)", () => {
+    const world = levelingFight();
+    expect(ball(world, "a").attack).toBe(10);
+    for (let i = 0; i < 9; i++) world.tick(1000); // earth level 2
+    expect(ball(world, "a").attack).toBe(11);
+  });
+
+  it("attack follows the level of the active element when switching", () => {
+    const world = testWorld(EARTH_RANDOM);
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
+    expect(ball(world, "a").attack).toBe(10); // earth level 1
+    world.setElement("a", "ice");
+    expect(ball(world, "a").attack).toBe(23);
+    world.setElement("a", "earth");
+    expect(ball(world, "a").attack).toBe(10);
+  });
+
+  it("starts players with full health at total level x 10", () => {
+    const world = testWorld();
+    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
+    expect(ball(world, "a")).toMatchObject({ health: 200, maxHealth: 200 });
   });
 
   it("gives no XP without combat", () => {
@@ -632,9 +674,9 @@ describe("World: elemental damage bonus", () => {
   });
 
   it("applies to NPCs too: earth vs steam is +50%, earth vs lava is +25%", () => {
-    expect(fightAs("steam").player.health).toBeCloseTo(100 - 7.5);
-    expect(fightAs("lava").player.health).toBeCloseTo(100 - 6.25);
-    expect(fightAs("fire").player.health).toBeCloseTo(100 - 5);
+    expect(fightAs("steam").player.health).toBeCloseTo(70 - 7.5);
+    expect(fightAs("lava").player.health).toBeCloseTo(70 - 6.25);
+    expect(fightAs("fire").player.health).toBeCloseTo(70 - 5);
   });
 
   it("applies the bonus per target when the attack is split", () => {

@@ -21,11 +21,28 @@ export function perElement(value: number): PerElement {
 
 export const DEFAULT_REGEN_PERCENT = 5;
 
+/** A player's max health is their total level times this. */
+export const PLAYER_HEALTH_PER_LEVEL = 10;
+
+/** A player's attack is this plus the level of their active element. */
+export const PLAYER_BASE_ATTACK = 9;
+
+export function playerMaxHealth(totalLevel: number): number {
+  return totalLevel * PLAYER_HEALTH_PER_LEVEL;
+}
+
+export function playerAttack(activeElementLevel: number): number {
+  return PLAYER_BASE_ATTACK + activeElementLevel;
+}
+
+/** The stats of a player that do not follow from their levels. */
+export type PlayerBaseStats = Omit<Stats, "maxHealth" | "attack">;
+
 export const DEFAULT_PLAYER_STATS: Stats = {
-  maxHealth: 100,
+  maxHealth: playerMaxHealth(7), // every element at level 1: total level 7
   regenPercent: DEFAULT_REGEN_PERCENT,
   armour: 0,
-  attack: 10,
+  attack: playerAttack(1),
   elementXp: perElement(0), // every element at level 1
 };
 

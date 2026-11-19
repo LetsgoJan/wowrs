@@ -2,6 +2,10 @@ import {
   REGEN_DELAY_MS,
   NO_INPUT,
   cloneStats,
+  elementLevels,
+  playerAttack,
+  playerMaxHealth,
+  totalLevel,
   type BallState,
   type Element,
   type MoveInput,
@@ -38,4 +42,18 @@ export function createBall(
     input: { ...NO_INPUT },
     msSinceDamage: REGEN_DELAY_MS,
   };
+}
+
+/**
+ * Sets a player's max health (total level x 10) and attack (9 + level of the active
+ * element). When max health changes, current health changes by the same amount.
+ * Does nothing for NPCs: their stats are fixed per type.
+ */
+export function updatePlayerStats(ball: Ball): void {
+  if (ball.isNpc) return;
+  const levels = elementLevels(ball.elementXp);
+  const maxHealth = playerMaxHealth(totalLevel(levels));
+  ball.health += maxHealth - ball.maxHealth;
+  ball.maxHealth = maxHealth;
+  ball.attack = playerAttack(levels[ball.element]);
 }
