@@ -498,7 +498,7 @@ describe("World: experience", () => {
     return world.snapshot().find((p) => p.id === id)!;
   }
 
-  /** Player "a" (element index 0 = fire) touching a Goblin. */
+  /** Earth player "a" touching a Goblin. */
   function fight() {
     const world = new World(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
