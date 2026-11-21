@@ -33,7 +33,8 @@
   variations and scattered tufts of grass. Where two grass types meet, a thin dark line marks the border
   (NPCs cannot cross it). The forest is drawn as a dark green floor (#1f2e1a), almost completely covered by round
   tree crowns seen from above, lit from the upper left and casting a shadow to the lower right.
-  Crowns may hang a little (at most 6 units) over the terrain next to the forest; this is only
+  Along the edge of the forest extra trees stand, and crowns hang over the terrain around the
+  forest, so the edge looks natural instead of following the tiles. This is only
   visual, the forest tiles themselves are what blocks. Apart from blocking, terrain has no effect (visual only).
 - Balls cannot move through water, rock or forest (see Collisions).
 - Spawns and the nature altar are special tiles. They look like (and are) the most common terrain

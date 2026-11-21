@@ -5,7 +5,8 @@ import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from
 /**
  * Procedural forest: a dark, slightly noisy forest floor with round tree crowns (seen from
  * above) on top. Everything is derived from the position, so it always looks the same.
- * Crowns may hang a little over the terrain next to the forest (at most TREE_OVERHANG).
+ * The trees stand on forest tiles, but their crowns hang over the terrain around the forest,
+ * so its edge looks natural instead of following the tiles.
  */
 
 /** Maximum brightness variation per pixel of the forest floor (0.08 = +-8%). */
@@ -37,8 +38,8 @@ export const TREE_MAX_RADIUS = 17;
 const TREE_BUMPINESS = 0.08;
 /** The bumps start at one of this many angles, so crown shapes repeat and can be cached. */
 const BUMP_PHASES = 8;
-/** How far a crown may hang over terrain next to the forest (world units). */
-export const TREE_OVERHANG = 6;
+/** How far a crown reaches from its center at most, bumps included (world units). */
+export const TREE_MAX_CROWN_REACH = TREE_MAX_RADIUS * (1 + TREE_BUMPINESS);
 /** The shadow is the crown shifted this far to the lower right, darkening what is below. */
 export const TREE_SHADOW_OFFSET = 4;
 const TREE_SHADOW_SHADE = 0.6;
@@ -57,43 +58,76 @@ export interface Tree {
   bumps: number;
 }
 
-/** Does a circle overlap only forest tiles? */
-function circleOnForest(map: GameMap, x: number, y: number, radius: number): boolean {
-  const tx0 = Math.floor((x - radius) / TILE_SIZE);
-  const tx1 = Math.floor((x + radius) / TILE_SIZE);
-  const ty0 = Math.floor((y - radius) / TILE_SIZE);
-  const ty1 = Math.floor((y + radius) / TILE_SIZE);
-  for (let ty = ty0; ty <= ty1; ty++) {
-    for (let tx = tx0; tx <= tx1; tx++) {
-      // Closest point of the tile to the circle center.
-      const cx = Math.max(tx * TILE_SIZE, Math.min(x, (tx + 1) * TILE_SIZE));
-      const cy = Math.max(ty * TILE_SIZE, Math.min(y, (ty + 1) * TILE_SIZE));
-      if ((cx - x) ** 2 + (cy - y) ** 2 >= radius * radius) continue;
-      if (terrainAt(map, tx, ty) !== "forest") return false;
-    }
-  }
-  return true;
-}
+const isForest = (map: GameMap, x: number, y: number) =>
+  terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) === "forest";
 
 /**
- * The tree of a cell, if it has one. Its crown would reach at most TREE_OVERHANG beyond the
- * forest: everything except the outer TREE_OVERHANG (plus the bumps) must lie on forest.
+ * The tree of a cell: every cell with at least one forest tile has one, with its center on a
+ * forest tile. Normally the center is a random spot in the cell; if that spot is not forest
+ * (at the edge of the forest), it is a random spot in one of the cell's forest tiles instead.
+ * The crown can hang over the terrain next to the forest.
  */
 export function treeAt(map: GameMap, cellX: number, cellY: number): Tree | null {
   const r = (n: number) => hash2(cellX, cellY, 200 + n);
-  const x = cellX * TREE_CELL + 3 + Math.floor(r(1) * (TREE_CELL - 6));
-  const y = cellY * TREE_CELL + 3 + Math.floor(r(2) * (TREE_CELL - 6));
-  const radius = TREE_MIN_RADIUS + Math.floor(r(3) * (TREE_MAX_RADIUS - TREE_MIN_RADIUS + 1));
-  const inner = radius * (1 + TREE_BUMPINESS) - TREE_OVERHANG;
-  if (!circleOnForest(map, x, y, inner)) return null;
+  let x = cellX * TREE_CELL + 3 + Math.floor(r(1) * (TREE_CELL - 6));
+  let y = cellY * TREE_CELL + 3 + Math.floor(r(2) * (TREE_CELL - 6));
+  if (!isForest(map, x, y)) {
+    const tilesPerCell = TREE_CELL / TILE_SIZE;
+    const forestTiles: { tx: number; ty: number }[] = [];
+    for (let ty = cellY * tilesPerCell; ty < (cellY + 1) * tilesPerCell; ty++) {
+      for (let tx = cellX * tilesPerCell; tx < (cellX + 1) * tilesPerCell; tx++) {
+        if (terrainAt(map, tx, ty) === "forest") forestTiles.push({ tx, ty });
+      }
+    }
+    if (forestTiles.length === 0) return null;
+    const { tx, ty } = forestTiles[Math.floor(r(7) * forestTiles.length)];
+    x = tx * TILE_SIZE + 1 + Math.floor(r(8) * (TILE_SIZE - 2));
+    y = ty * TILE_SIZE + 1 + Math.floor(r(9) * (TILE_SIZE - 2));
+  }
+  return crown(x, y, r);
+}
+
+/** A tree at (x, y) with its size, color and shape taken from the random numbers `r`. */
+function crown(x: number, y: number, r: (n: number) => number): Tree {
   return {
     x,
     y,
-    radius,
+    radius: TREE_MIN_RADIUS + Math.floor(r(3) * (TREE_MAX_RADIUS - TREE_MIN_RADIUS + 1)),
     color: hexToRgb(TREE_COLORS[Math.floor(r(4) * TREE_COLORS.length)]),
     bumpPhase: (Math.floor(r(5) * BUMP_PHASES) / BUMP_PHASES) * Math.PI * 2,
     bumps: 5 + Math.floor(r(6) * 3),
   };
+}
+
+/** Edge trees sit this far from the center of their tile, towards the open side (world units). */
+const EDGE_TREE_SHIFT = 3;
+
+/**
+ * The extra tree of a forest tile at the edge of the forest (a tile with a non-forest tile
+ * among its 8 neighbours), if it is one. It stands on that tile, shifted towards the open
+ * side, so its crown hides the edge.
+ */
+export function edgeTreeAt(map: GameMap, tileX: number, tileY: number): Tree | null {
+  if (terrainAt(map, tileX, tileY) !== "forest") return null;
+  let openX = 0;
+  let openY = 0;
+  let open = false;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if ((dx || dy) && terrainAt(map, tileX + dx, tileY + dy) !== "forest") {
+        open = true;
+        openX += dx;
+        openY += dy;
+      }
+    }
+  }
+  if (!open) return null;
+  const r = (n: number) => hash2(tileX, tileY, 300 + n);
+  const length = Math.hypot(openX, openY);
+  const shift = length > 0 ? EDGE_TREE_SHIFT / length : 0;
+  const x = tileX * TILE_SIZE + TILE_SIZE / 2 + Math.round(openX * shift) + Math.floor(r(1) * 3) - 1;
+  const y = tileY * TILE_SIZE + TILE_SIZE / 2 + Math.round(openY * shift) + Math.floor(r(2) * 3) - 1;
+  return crown(x, y, r);
 }
 
 /** Crown radius of a tree in the direction of (dx, dy). */
@@ -153,6 +187,16 @@ export function treesNear(map: GameMap, originX: number, originY: number, width:
   for (let cy = cellY0; cy <= cellY1; cy++) {
     for (let cx = cellX0; cx <= cellX1; cx++) {
       const tree = treeAt(map, cx, cy);
+      if (tree) trees.push(tree);
+    }
+  }
+  const tileX0 = Math.floor((originX - TREE_REACH) / TILE_SIZE);
+  const tileX1 = Math.floor((originX + width + TREE_REACH) / TILE_SIZE);
+  const tileY0 = Math.floor((originY - TREE_REACH) / TILE_SIZE);
+  const tileY1 = Math.floor((originY + height + TREE_REACH) / TILE_SIZE);
+  for (let ty = tileY0; ty <= tileY1; ty++) {
+    for (let tx = tileX0; tx <= tileX1; tx++) {
+      const tree = edgeTreeAt(map, tx, ty);
       if (tree) trees.push(tree);
     }
   }

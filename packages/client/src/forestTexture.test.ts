@@ -4,9 +4,11 @@ import {
   FOREST_FLOOR_NOISE,
   TREE_MAX_RADIUS,
   TREE_MIN_RADIUS,
-  TREE_OVERHANG,
+  TREE_CELL,
+  TREE_MAX_CROWN_REACH,
   TREE_SHADOW_OFFSET,
   drawTrees,
+  edgeTreeAt,
   treeAt,
   treesNear,
 } from "./forestTexture";
@@ -75,15 +77,20 @@ describe("trees", () => {
     for (const t of trees) expect(isForestTile(Math.floor(t.x / TILE_SIZE), Math.floor(t.y / TILE_SIZE))).toBe(true);
   });
 
-  it("have crowns that hang at most TREE_OVERHANG over other terrain", () => {
+  it("grow in every cell that has forest, also in a strip 1 tile wide", () => {
+    const tilesPerCell = TREE_CELL / TILE_SIZE;
+    for (let cy = 0; cy < H / tilesPerCell; cy++) {
+      for (let cx = 0; cx < W / tilesPerCell; cx++) {
+        let forest = false;
+        for (let ty = cy * tilesPerCell; ty < (cy + 1) * tilesPerCell; ty++) {
+          for (let tx = cx * tilesPerCell; tx < (cx + 1) * tilesPerCell; tx++) forest ||= isForestTile(tx, ty);
+        }
+        expect(treeAt(map, cx, cy) !== null).toBe(forest);
+      }
+    }
     for (const t of trees) {
       expect(t.radius).toBeGreaterThanOrEqual(TREE_MIN_RADIUS);
       expect(t.radius).toBeLessThanOrEqual(TREE_MAX_RADIUS);
-      for (let a = 0; a < 64; a++) {
-        const angle = (a / 64) * Math.PI * 2;
-        const reach = t.radius * 1.08;
-        expect(distanceToForest(t.x + Math.cos(angle) * reach, t.y + Math.sin(angle) * reach)).toBeLessThanOrEqual(TREE_OVERHANG + 0.01);
-      }
     }
   });
 
@@ -103,8 +110,8 @@ describe("trees", () => {
         const i = (y * chunk.width + x) * 4;
         if (chunk.pixels[i] === before[i] && chunk.pixels[i + 1] === before[i + 1] && chunk.pixels[i + 2] === before[i + 2]) continue;
         changed++;
-        // Crowns hang over at most TREE_OVERHANG; their shadows lie a little further to the lower right.
-        expect(distanceToForest(x + 0.5, y + 0.5)).toBeLessThanOrEqual(TREE_OVERHANG + TREE_SHADOW_OFFSET * Math.SQRT2 + 1);
+        // A crown reaches at most TREE_MAX_CROWN_REACH from its center on the forest; its shadow a little further.
+        expect(distanceToForest(x + 0.5, y + 0.5)).toBeLessThanOrEqual(TREE_MAX_CROWN_REACH + TREE_SHADOW_OFFSET * Math.SQRT2 + 1);
       }
     }
     expect(changed).toBeGreaterThan(1000);
@@ -132,16 +139,63 @@ describe("trees", () => {
     const chunk = chunkPixels(map, 0, 0, chunkPainter);
     const floor = chunk.pixels.slice();
     drawTrees(map, chunk, 0, 0);
-    // Inside the forest block, away from its edge (crowns there may be left out).
+    // The whole forest block, its edge included.
     let visible = 0;
     let total = 0;
-    for (let y = 9 * TILE_SIZE; y < 19 * TILE_SIZE; y++) {
-      for (let x = 11 * TILE_SIZE; x < 29 * TILE_SIZE; x++) {
+    for (let y = 8 * TILE_SIZE; y < 20 * TILE_SIZE; y++) {
+      for (let x = 10 * TILE_SIZE; x < 30 * TILE_SIZE; x++) {
         const i = (y * chunk.width + x) * 4;
         total++;
         if (chunk.pixels[i + 1] <= floor[i + 1]) visible++; // floor, possibly in shadow
       }
     }
     expect(visible / total).toBeLessThan(0.1);
+  });
+});
+
+describe("the forest edge", () => {
+  // 30 x 30 tiles of ground with a forest block of 10 x 10 tiles in the middle.
+  let codes = "";
+  for (let ty = 0; ty < 30; ty++) for (let tx = 0; tx < 30; tx++) codes += tx >= 10 && tx < 20 && ty >= 10 && ty < 20 ? "f" : "g";
+  const map = parseMap(30, 30, codes.slice(0, -1) + "P");
+
+  it("is hidden under crowns that hang over the ground around the forest", () => {
+    const chunk = chunkPixels(map, 0, 0, chunkPainter);
+    drawTrees(map, chunk, 0, 0);
+    const covered = (x: number, y: number) => {
+      const i = (y * chunk.width + x) * 4;
+      return chunk.pixels[i + 1] > chunk.pixels[i]; // green, not brown: a crown
+    };
+    // The ground right next to the forest (2 units wide band around it) is mostly under crowns.
+    let band = 0;
+    let bandCovered = 0;
+    for (let y = 98; y < 202; y++) {
+      for (let x = 98; x < 202; x++) {
+        if (x >= 100 && x < 200 && y >= 100 && y < 200) continue;
+        band++;
+        if (covered(x, y)) bandCovered++;
+      }
+    }
+    expect(bandCovered / band).toBeGreaterThan(0.9);
+  });
+});
+
+describe("edgeTreeAt", () => {
+  // 5 x 4 tiles: forest with ground on the left column and the bottom row.
+  const map = parseMap(5, 4, "gffff" + "gffff" + "gffff" + "ggggP");
+
+  it("gives forest tiles at the edge an extra tree, shifted towards the open side", () => {
+    const left = edgeTreeAt(map, 1, 1)!; // ground to the left
+    expect(left.x).toBeLessThan(1.5 * TILE_SIZE);
+    expect(Math.floor(left.x / TILE_SIZE)).toBe(1);
+    const corner = edgeTreeAt(map, 1, 2)!; // ground to the left and below
+    expect(corner.x).toBeLessThan(1.5 * TILE_SIZE);
+    expect(corner.y).toBeGreaterThan(2.5 * TILE_SIZE);
+    expect(Math.floor(corner.y / TILE_SIZE)).toBe(2);
+  });
+
+  it("gives no extra tree inside the forest or outside it", () => {
+    expect(edgeTreeAt(map, 3, 1)).toBeNull();
+    expect(edgeTreeAt(map, 0, 1)).toBeNull();
   });
 });
