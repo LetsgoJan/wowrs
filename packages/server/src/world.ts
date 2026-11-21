@@ -22,6 +22,7 @@ import {
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { fight } from "./combat";
+import { addDamage, floorDamage } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
@@ -141,7 +142,7 @@ export class World {
     return deaths;
   }
 
-  /** Advances the world by `dtMs` milliseconds: movement, combat and regeneration. */
+  /** Advances the world by `dtMs` milliseconds: movement, combat, hazards and regeneration. */
   tick(dtMs: number): void {
     const all = [...this.balls.values()];
     const npcs = all.filter((b) => b.isNpc);
@@ -155,8 +156,9 @@ export class World {
       updateNpcTarget(npc, npc.brain, players);
       moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     }
-    // All damage of this tick is applied at the same time.
-    for (const [id, amount] of fight(all, dtMs)) this.damage(id, amount);
+    // All damage of this tick (combat and the floor) is applied at the same time.
+    const damage = addDamage(fight(all, dtMs), floorDamage(players, this.map, dtMs));
+    for (const [id, amount] of damage) this.damage(id, amount);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
     // Walking players (holding a movement key) do not heal, but the regeneration delay keeps counting.

@@ -60,7 +60,8 @@
   bevelled edges lit from the upper left; it is walkable, so it stays flat and exactly within its tiles. The water is light blue
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
-  rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has no effect (visual only).
+  rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
+  no effect, except the super hot floor (see Hazards).
 - Balls cannot move through water, rock, forest, the volcanoes (inactive and active) or lava (see Collisions).
 - The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
@@ -76,6 +77,11 @@
 - Players are blocked by blocking terrain and by NPCs. Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
   behaviour), by players and by other NPCs.
+
+## Hazards
+- Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
+  second. This is damage like any other: it restarts the 3-second regeneration delay and can kill.
+  NPCs are not hurt by it.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |

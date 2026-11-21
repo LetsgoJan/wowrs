@@ -1,0 +1,50 @@
+import { describe, it, expect } from "vitest";
+import { tileCenter } from "@wowrs/shared";
+import { addDamage, floorDamage } from "./hazards";
+import { mapFromRows, testGoblin, testPlayer } from "./testBalls";
+import { World } from "./world";
+
+// Ground, super hot floor, hot floor.
+const map = mapFromRows(["gHhP"]);
+
+describe("floorDamage", () => {
+  it("burns 10% of max health per second on super hot floor, by the tile under the center", () => {
+    const p = testPlayer("p", tileCenter(1), tileCenter(0));
+    expect(floorDamage([p], map, 1000).get("p")).toBeCloseTo(p.maxHealth * 0.1);
+    expect(floorDamage([p], map, 50).get("p")).toBeCloseTo(p.maxHealth * 0.1 * 0.05);
+    // Center just on the hot floor next to it: no damage.
+    const q = testPlayer("q", 2 * 10 + 0.1, tileCenter(0));
+    expect(floorDamage([q], map, 1000).has("q")).toBe(false);
+  });
+
+  it("does not hurt on other floors, or NPCs", () => {
+    const onGround = testPlayer("a", tileCenter(0), tileCenter(0));
+    const onHot = testPlayer("b", tileCenter(2), tileCenter(0));
+    const npc = testGoblin("n", tileCenter(1), tileCenter(0));
+    expect(floorDamage([onGround, onHot, npc], map, 1000).size).toBe(0);
+  });
+});
+
+describe("addDamage", () => {
+  it("sums damage per id", () => {
+    const total = addDamage(new Map([["a", 1], ["b", 2]]), new Map([["a", 3], ["c", 4]]));
+    expect([...total]).toEqual([["a", 4], ["b", 2], ["c", 4]]);
+  });
+});
+
+describe("World on super hot floor", () => {
+  // The player spawn is surrounded by super hot floor, so it is super hot floor too.
+  const hot = mapFromRows(["HHH", "HPH", "HHH"]);
+
+  it("hurts a player standing on it, keeps them from regenerating, and can kill them", () => {
+    const world = new World(() => 0, hot);
+    world.addPlayer("a", "Alice");
+    const max = world.snapshot()[0].health;
+    world.tick(1000);
+    expect(world.snapshot()[0].health).toBeCloseTo(max * 0.9);
+    // Ten seconds on it: the 3 second regeneration delay never passes, so it is fatal.
+    for (let i = 0; i < 9; i++) world.tick(1000);
+    expect(world.snapshot()).toHaveLength(0);
+    expect(world.takeDeaths()).toEqual(["a"]);
+  });
+});
