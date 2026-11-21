@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS } from "@wowrs/shared";
-import { fight, touching } from "./combat";
-import { testGoblin, testPlayer } from "./testBalls";
+import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS, NPC_TYPES } from "@wowrs/shared";
+import { createBall } from "./ball";
+import { createNpcBrain } from "./npcBehaviour";
+import { burnDamage, fight, touching } from "./combat";
+import { openMap, testGoblin, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
 
@@ -44,5 +46,80 @@ describe("fight", () => {
     const a = testPlayer("a", 500, 500, "water");
     const n = testGoblin("n", 500 + TOUCH, 500); // water vs earth: +50%
     expect(fight([a, n], 1000).get("n")).toBeCloseTo(15);
+  });
+});
+
+describe("hits (Gollums)", () => {
+  const GOLLUM = NPC_TYPES.find((t) => t.name === "Gollum")!;
+  const LAVA_GOLLUM = NPC_TYPES.find((t) => t.name === "Lava Gollum")!;
+  const map = openMap(50);
+  /** An NPC of this type, touching player `a` at (500, 500). */
+  const npcAt = (type: typeof GOLLUM, x = 500 + TOUCH) => {
+    const n = createBall("n", type.name, x, 500, "earth", true, type.stats); // earth vs earth: no bonus
+    n.brain = createNpcBrain(type, x, 500, map);
+    return n;
+  };
+
+  it("hits for its full attack as soon as it starts fighting, then every 3 seconds", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(GOLLUM);
+    const taken: number[] = [];
+    for (let t = 0; t < 7000; t += 50) taken.push(fight([a, n], 50).get("a") ?? 0);
+    const hits = taken.map((d, i) => [i * 50, d]).filter(([, d]) => d > 0);
+    expect(hits).toEqual([[0, 60], [3000, 60], [6000, 60]]);
+  });
+
+  it("is fought continuously by the player in the meantime", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(GOLLUM);
+    fight([a, n], 50);
+    expect(fight([a, n], 1000).get("n")).toBeCloseTo(10);
+  });
+
+  it("keeps counting between fights, so stepping in and out does not give extra hits", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(GOLLUM);
+    expect(fight([a, n], 50).get("a")).toBe(60);
+    a.x = 400; // stepped away
+    fight([a, n], 1000);
+    a.x = 500; // back after 1 second: no new hit yet
+    expect(fight([a, n], 50).has("a")).toBe(false);
+    a.x = 400;
+    fight([a, n], 2000);
+    a.x = 500; // 3 seconds after the hit: hit again right away
+    expect(fight([a, n], 50).get("a")).toBe(60);
+  });
+
+  it("splits a hit over its opponents, with the elemental bonus per target", () => {
+    const a = testPlayer("a", 500, 500, "steam"); // earth vs steam: +50%
+    const b = testPlayer("b", 500 + 2 * TOUCH, 500, "earth");
+    const n = npcAt(GOLLUM);
+    const damage = fight([a, b, n], 50);
+    expect(damage.get("a")).toBeCloseTo(45);
+    expect(damage.get("b")).toBeCloseTo(30);
+  });
+
+  it("Lava Gollum: each hit sets the target burning for 4 seconds, not stacking", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(LAVA_GOLLUM);
+    expect(fight([a, n], 50).get("a")).toBe(70);
+    expect(a.burn).toEqual({ damagePerSecond: 5, msLeft: 4000 });
+    // Burning goes on away from the Lava Gollum and stops after 4 seconds: 20 damage in total.
+    a.x = 300;
+    let burned = 0;
+    for (let t = 0; t < 6000; t += 50) burned += burnDamage([a], 50).get("a") ?? 0;
+    expect(burned).toBeCloseTo(20);
+    expect(a.burn).toBeUndefined();
+  });
+
+  it("Lava Gollum: a new hit restarts the burn", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(LAVA_GOLLUM);
+    fight([a, n], 50);
+    for (let t = 0; t < 3000; t += 50) {
+      fight([a, n], 50);
+      burnDamage([a], 50);
+    }
+    expect(a.burn!.msLeft).toBeGreaterThan(3900); // hit again at 3 s: 4 seconds again
   });
 });

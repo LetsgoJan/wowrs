@@ -15,6 +15,7 @@ describe("createNpcBrain", () => {
       aggroRange: 100,
       leashRange: 300,
       aggroSlowPercent: 0,
+      msSinceHit: 0, // continuous damage, no hits
       homeX: 15,
       homeY: 15,
       floor: "darkGrass",

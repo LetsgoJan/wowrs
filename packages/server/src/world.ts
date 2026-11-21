@@ -21,7 +21,7 @@ import {
   type PlayerBaseStats,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
-import { fight } from "./combat";
+import { burnDamage, fight } from "./combat";
 import { addDamage, floorDamage } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
@@ -156,8 +156,9 @@ export class World {
       updateNpcTarget(npc, npc.brain, players);
       moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     }
-    // All damage of this tick (combat and the floor) is applied at the same time.
+    // All damage of this tick (combat, the floor and burning) is applied at the same time.
     const damage = addDamage(fight(all, dtMs), floorDamage(players, this.map, dtMs));
+    addDamage(damage, burnDamage(all, dtMs));
     for (const [id, amount] of damage) this.damage(id, amount);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
@@ -166,7 +167,7 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, ...ball }) => {
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, ...ball }) => {
       const levels = elementLevels(ball.elementXp);
       return { ...ball, elementXp: { ...ball.elementXp }, elementLevels: levels, totalLevel: totalLevel(levels) };
     });

@@ -12,8 +12,12 @@ export function touching(a: Ball, b: Ball): boolean {
  * attack equally. The attacker's element can add a damage bonus against the target's
  * element.
  *
- * Sets `inCombat` and gives players XP, but does not apply the damage: it returns the
- * total damage per ball id, so the caller can apply all of it at the same time.
+ * Some NPCs (Gollums) hit instead: one hit of their full attack (split over their opponents)
+ * every hitIntervalMs while fighting, the first one as soon as they start fighting. A hit can
+ * also set the target burning (Lava Gollums); see burnDamage.
+ *
+ * Sets `inCombat`, starts burns and gives players XP, but does not apply the damage: it returns
+ * the total damage per ball id, so the caller can apply all of it at the same time.
  */
 export function fight(balls: readonly Ball[], dtMs: number): Map<string, number> {
   const opponents = new Map<string, Ball[]>();
@@ -38,11 +42,14 @@ export function fight(balls: readonly Ball[], dtMs: number): Map<string, number>
   for (const p of balls) {
     const list = opponents.get(p.id) ?? [];
     p.inCombat = list.length > 0;
-    const perOpponent = (p.attack / list.length) * (dtMs / 1000);
+    const share = attackThisTick(p, list.length > 0, dtMs) / list.length;
+    if (!(share > 0)) continue;
     for (const target of list) {
-      const amount = perOpponent * elementDamageMultiplier(p.element, target.element);
+      const amount = share * elementDamageMultiplier(p.element, target.element);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
+      const burn = p.brain?.burn;
+      if (burn) target.burn = { damagePerSecond: burn.damagePerSecond, msLeft: burn.durationMs };
     }
   }
 
@@ -57,4 +64,34 @@ export function fight(balls: readonly Ball[], dtMs: number): Map<string, number>
   }
 
   return damageTaken;
+}
+
+/**
+ * The attack a ball deals this tick (before splitting and bonuses): continuous damage, or for
+ * hitting NPCs their full attack when a hit lands this tick and otherwise 0. The time since
+ * the last hit keeps counting while not fighting.
+ */
+function attackThisTick(ball: Ball, fighting: boolean, dtMs: number): number {
+  const brain = ball.brain;
+  if (brain?.hitIntervalMs === undefined) return fighting ? ball.attack * (dtMs / 1000) : 0;
+  brain.msSinceHit += dtMs;
+  if (!fighting || brain.msSinceHit < brain.hitIntervalMs) return 0;
+  brain.msSinceHit = 0;
+  return ball.attack;
+}
+
+/**
+ * Damage from burning this tick, per ball id, and counts the burns down. A burn deals its
+ * damage per second for as long as it lasts; it is not stopped by leaving the fight.
+ */
+export function burnDamage(balls: readonly Ball[], dtMs: number): Map<string, number> {
+  const damage = new Map<string, number>();
+  for (const b of balls) {
+    if (!b.burn) continue;
+    const ms = Math.min(dtMs, b.burn.msLeft);
+    damage.set(b.id, (b.burn.damagePerSecond * ms) / 1000);
+    b.burn.msLeft -= ms;
+    if (b.burn.msLeft <= 0) delete b.burn;
+  }
+  return damage;
 }

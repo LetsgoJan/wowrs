@@ -20,6 +20,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel"> {
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */
   brain?: NpcBrain;
+  /** Burning (from a Lava Gollum hit): damage per second and how long it still lasts. */
+  burn?: { damagePerSecond: number; msLeft: number };
 }
 
 /** New ball with full health and its own copy of the stats. */

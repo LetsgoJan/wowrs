@@ -124,6 +124,14 @@
 - Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
   so it never chases anyone, but it fights back like any NPC when a player touches it.
 - Crow: its leash range is 800 because its nest can call it from up to 700 units away.
+- Gollum and Lava Gollum: they do not deal their damage continuously but in hits: one hit of their
+  attack (60 and 70) every 3 seconds while fighting, the first one as soon as they start fighting.
+  The time since the last hit keeps counting when the fight stops, so stepping away and back
+  neither avoids a hit nor causes an extra one. A hit is split over their opponents like any attack,
+  with the elemental bonus per target.
+- Lava Gollum: each hit also sets the target burning: 5 damage per second for 4 seconds, also after
+  the fight ends. A new hit restarts the 4 seconds; burns do not stack. Burning is damage like any
+  other (it restarts the regeneration delay).
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

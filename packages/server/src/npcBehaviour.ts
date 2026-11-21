@@ -22,6 +22,12 @@ export interface NpcBrain {
   leashRange: number;
   /** The player this NPC has aggro on moves this percentage slower (0: no slow). */
   aggroSlowPercent: number;
+  /** Hits instead of continuous damage: one hit every this many ms (undefined: continuous). */
+  hitIntervalMs?: number;
+  /** Time since the last hit; it keeps counting when not fighting. */
+  msSinceHit: number;
+  /** Each hit sets the target burning like this (undefined: no burn). */
+  burn?: { damagePerSecond: number; durationMs: number };
   /** Where the NPC spawned, and returns to. */
   homeX: number;
   homeY: number;
@@ -37,7 +43,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn">,
   x: number,
   y: number,
   map: GameMap,
@@ -48,6 +54,10 @@ export function createNpcBrain(
     aggroRange: type.aggroRange,
     leashRange: type.leashRange,
     aggroSlowPercent: type.aggroSlowPercent ?? 0,
+    hitIntervalMs: type.hitIntervalMs,
+    // Ready to hit as soon as it starts fighting.
+    msSinceHit: type.hitIntervalMs ?? 0,
+    burn: type.burn,
     homeX: x,
     homeY: y,
     floor,
