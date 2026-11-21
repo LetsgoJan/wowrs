@@ -28,7 +28,7 @@
   | #acd4a2 | Ent spawn | yes |
   | #e879d6 | player spawn | yes |
 
-- Terrain is drawn in the colors above, except the grass, the forest and the rock. The grass is drawn in calmer greens
+- Terrain is drawn in the colors above, except the grass, the forest, the rock and the stone. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
   variations and scattered tufts of grass. Where two grass types meet, a thin dark line marks the border
   (NPCs cannot cross it). The forest is drawn as a dark green floor (#1f2e1a), almost completely covered by round
@@ -39,7 +39,9 @@
   with soft blotches, as a raised mass: it rises from its edge inwards, with gentle bumps on top,
   lit from the upper left. It has cracks and loose boulders, and casts a shadow to the lower
   right. Boulders along its edge stick out over the terrain next to it, so that edge does not
-  follow the tiles either; again only the rock tiles themselves block. Apart from blocking, terrain has no effect (visual only).
+  follow the tiles either; again only the rock tiles themselves block. The stone ground is drawn as a
+  pavement of irregular flat stones (#5b5852, each stone its own shade) with dark joints and
+  bevelled edges lit from the upper left; it is walkable, so it stays flat and exactly within its tiles. Apart from blocking, terrain has no effect (visual only).
 - Balls cannot move through water, rock or forest (see Collisions).
 - Spawns and the nature altar are special tiles. They look like (and are) the most common terrain
   of the 8 tiles around them.
