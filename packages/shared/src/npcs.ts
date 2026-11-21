@@ -26,6 +26,8 @@ export interface NpcType {
   hitIntervalMs?: number;
   /** Special: after each hit the target burns: this much damage per second, for this long. */
   burn?: { damagePerSecond: number; durationMs: number };
+  /** Special: answers a crow nest (see crowNest.ts on the server). */
+  answersNest?: boolean;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }
@@ -95,6 +97,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     speed: 200,
     aggroRange: DEFAULT_NPC_AGGRO_RANGE,
     leashRange: 800, // crows called by their nest come from up to 700 units away
+    answersNest: true,
     spawnMarker: "crowSpawn",
   },
   {

@@ -24,6 +24,10 @@ export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
   fireAltar: ELEMENT_COLORS.fire,
 };
 
+/** The crow nest is drawn as a brown ring. */
+export const CROW_NEST_COLOR = "#a5751c";
+const CROW_NEST_RADIUS = 14;
+
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
  * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
@@ -111,7 +115,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   return canvas;
 }
 
-/** Draws the visible terrain and the altars, in world coordinates. */
+/** Draws the visible terrain, the altars and the crow nest, in world coordinates. */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
   map: GameMap,
@@ -149,11 +153,20 @@ export function drawTerrain(
   while (chunks.size > MAX_CACHED_CHUNKS) chunks.delete(chunks.keys().next().value!);
 
   for (const m of map.markers) {
+    const x = tileCenter(m.tileX);
+    const y = tileCenter(m.tileY);
     const color = ALTAR_COLORS[m.type];
-    if (!color) continue;
-    ctx.beginPath();
-    ctx.arc(tileCenter(m.tileX), tileCenter(m.tileY), BALL_RADIUS, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
+    if (color) {
+      ctx.beginPath();
+      ctx.arc(x, y, BALL_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else if (m.type === "crowNest") {
+      ctx.beginPath();
+      ctx.arc(x, y, CROW_NEST_RADIUS, 0, Math.PI * 2);
+      ctx.strokeStyle = CROW_NEST_COLOR;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
   }
 }

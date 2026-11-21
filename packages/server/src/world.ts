@@ -22,6 +22,7 @@ import {
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { burnDamage, fight } from "./combat";
+import { callCrows } from "./crowNest";
 import { addDamage, floorDamage } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
@@ -46,10 +47,15 @@ export class World {
   private nextNpcId = 1;
   private random: Random;
   private map: GameMap;
+  /** Centers of the crow nests. */
+  private nests: { x: number; y: number }[];
 
   constructor(random: Random = Math.random, map: GameMap = WORLD_MAP) {
     this.random = random;
     this.map = map;
+    this.nests = map.markers
+      .filter((m) => m.type === "crowNest")
+      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
   }
 
   /**
@@ -150,12 +156,11 @@ export class World {
     // Players cannot move through NPCs or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on.
     for (const p of players) movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs));
-    // NPCs chase players in range and return home when they get too far away.
-    for (const npc of npcs) {
-      if (!npc.brain) continue;
-      updateNpcTarget(npc, npc.brain, players);
-      moveNpc(npc, npc.brain, dtMs, players, all, this.map);
-    }
+    // NPCs chase players in range and return home when they get too far away;
+    // crow nests call their crows on players that come near.
+    for (const npc of npcs) if (npc.brain) updateNpcTarget(npc, npc.brain, players);
+    callCrows(this.nests, npcs, players);
+    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     // All damage of this tick (combat, the floor and burning) is applied at the same time.
     const damage = addDamage(fight(all, dtMs), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));

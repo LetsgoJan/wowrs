@@ -72,3 +72,9 @@ export const ELEMENT_INFO_FADE_MS = 500;
 
 /** A player whose center is on super hot floor loses this percentage of max health per second. */
 export const SUPER_HOT_FLOOR_DAMAGE_PERCENT = 10;
+
+/** A player this close to a crow nest (center to center)... */
+export const CROW_NEST_TRIGGER_RANGE = 200;
+
+/** ...gets the aggro of every crow this close to the nest. */
+export const CROW_NEST_CALL_RANGE = 700;

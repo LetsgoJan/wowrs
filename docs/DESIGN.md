@@ -123,7 +123,11 @@
   The slow ends when the Ent no longer has aggro on you (it returns home or dies).
 - Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
   so it never chases anyone, but it fights back like any NPC when a player touches it.
-- Crow: its leash range is 800 because its nest can call it from up to 700 units away.
+- Crow nest: when a player comes within 200 units of the crow nest (center to center), every Crow
+  within 700 units of the nest gets aggro on that player (the one nearest to the nest if there are
+  several). This keeps happening while the player stays within 200 units, so Crows that gave up
+  are called again. A Crow that is already chasing a player keeps chasing that one. Crows have a
+  leash range of 800 so the nest can call them from that far. The nest is drawn as a brown ring.
 - Gollum and Lava Gollum: they do not deal their damage continuously but in hits: one hit of their
   attack (60 and 70) every 3 seconds while fighting, the first one as soon as they start fighting.
   The time since the last hit keeps counting when the fight stops, so stepping away and back
