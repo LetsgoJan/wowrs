@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
-import { terrainPixels, visibleTiles } from "./terrain";
+import { ELEMENT_COLORS, MARKERS, TILE_SIZE, parseMap } from "@wowrs/shared";
+import { ALTAR_COLORS, terrainPixels, visibleTiles } from "./terrain";
 import { hexToRgb } from "./terrainChunks";
 import { WATER_DEEP_COLOR } from "./waterTexture";
 
@@ -34,5 +34,16 @@ describe("visibleTiles", () => {
     const end = 100 * TILE_SIZE;
     expect(visibleTiles(big, end, end, 200, 100)).toEqual({ x: 90, y: 95, width: 10, height: 5 });
     expect(visibleTiles(big, -5000, 0, 200, 100).width).toBe(0);
+  });
+});
+
+describe("ALTAR_COLORS", () => {
+  it("has a color for every altar, the element altars in their element's color", () => {
+    const altars = MARKERS.filter((m) => m.endsWith("Altar"));
+    expect(altars.sort()).toEqual(["fireAltar", "lavaAltar", "natureAltar", "steamAltar"]);
+    for (const a of altars) expect(ALTAR_COLORS[a]).toBeDefined();
+    expect(ALTAR_COLORS.fireAltar).toBe(ELEMENT_COLORS.fire);
+    expect(ALTAR_COLORS.lavaAltar).toBe(ELEMENT_COLORS.lava);
+    expect(ALTAR_COLORS.steamAltar).toBe(ELEMENT_COLORS.steam);
   });
 });

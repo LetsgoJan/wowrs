@@ -31,10 +31,26 @@ describe("map legend", () => {
       lightGrass: "#14e70f",
       grass: "#21a81e",
       forest: "#4e4a07",
+      hotFloor: "#3b0511",
+      superHotFloor: "#840823",
+      inactiveVolcano: "#1f090e",
+      activeVolcano: "#843c26",
+      lava: "#f17611",
       natureAltar: "#d900ff",
+      steamAltar: "#991fb1",
+      lavaAltar: "#bb2cb6",
+      fireAltar: "#bd5dbe",
       goblinSpawn: "#564714",
       frogSpawn: "#bff4b3",
       entSpawn: "#acd4a2",
+      crowSpawn: "#bca3c1",
+      wolfSpawn: "#982d92",
+      gollumSpawn: "#5f2f69",
+      lavaGollumSpawn: "#921893",
+      babyGiantSpawn: "#b880ce",
+      giantSpawn: "#4c0c63",
+      crowNest: "#a5751c",
+      fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
     });
   });
@@ -101,10 +117,10 @@ describe("parseMap", () => {
 });
 
 describe("map geometry", () => {
-  it("blocks water, rock and forest, nothing else and nothing outside the map", () => {
-    const map = mapFromRows(["wrfgsdlaP"]);
-    expect([...Array(9).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
-      true, true, true, false, false, false, false, false, false,
+  it("blocks water, rock, forest, the volcanoes and lava, nothing else and nothing outside the map", () => {
+    const map = mapFromRows(["wrfvVLgsdlahHP"]);
+    expect([...Array(14).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
+      true, true, true, true, true, true, false, false, false, false, false, false, false, false,
     ]);
     expect(isBlocked(map, -1, 0)).toBe(false);
   });
@@ -125,12 +141,21 @@ describe("WORLD_MAP", () => {
     expect(WORLD_MAP.height).toBe(800);
   });
 
-  it("has the spawns and the nature altar of the map image", () => {
+  it("has the spawns, altars and other markers of the map image", () => {
     expect(count("playerSpawn")).toBe(1);
     expect(count("natureAltar")).toBe(1);
     expect(count("goblinSpawn")).toBe(21);
     expect(count("frogSpawn")).toBe(4);
     expect(count("entSpawn")).toBe(11);
+    expect(count("crowSpawn")).toBe(28);
+    expect(count("wolfSpawn")).toBe(5);
+    expect(count("gollumSpawn")).toBe(6);
+    expect(count("lavaGollumSpawn")).toBe(8);
+    expect(count("babyGiantSpawn")).toBe(1);
+    expect(count("giantSpawn")).toBe(1);
+    expect(count("crowNest")).toBe(1);
+    expect(count("fireSpitter")).toBe(20);
+    for (const altar of ["steamAltar", "lavaAltar", "fireAltar"]) expect(count(altar)).toBe(1);
   });
 
   it("has a spawn marker for every NPC type", () => {
@@ -140,5 +165,13 @@ describe("WORLD_MAP", () => {
   it("does not put the player spawn on blocking terrain", () => {
     const spawn = WORLD_MAP.markers.find((m) => m.type === "playerSpawn")!;
     expect(isBlocked(WORLD_MAP, spawn.tileX, spawn.tileY)).toBe(false);
+  });
+});
+
+describe("fire spitters", () => {
+  it("stand in lava (their tile takes the lava around them)", () => {
+    for (const m of WORLD_MAP.markers.filter((m) => m.type === "fireSpitter")) {
+      expect(terrainAt(WORLD_MAP, m.tileX, m.tileY)).toBe("lava");
+    }
   });
 });

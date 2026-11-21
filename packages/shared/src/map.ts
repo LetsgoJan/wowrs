@@ -5,17 +5,55 @@ import { TILE_SIZE } from "./constants";
  * per tile) and converted to tile codes by scripts/generateMap.ts.
  */
 
-export const TERRAINS = ["water", "ground", "stone", "rock", "darkGrass", "lightGrass", "grass", "forest"] as const;
+export const TERRAINS = [
+  "water",
+  "ground",
+  "stone",
+  "rock",
+  "darkGrass",
+  "lightGrass",
+  "grass",
+  "forest",
+  "hotFloor",
+  "superHotFloor",
+  "inactiveVolcano",
+  "activeVolcano",
+  "lava",
+] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
 /** Special points on the map. A marker tile looks like (and is) the terrain around it. */
-export const MARKERS = ["natureAltar", "goblinSpawn", "frogSpawn", "entSpawn", "playerSpawn"] as const;
+export const MARKERS = [
+  "natureAltar",
+  "steamAltar",
+  "lavaAltar",
+  "fireAltar",
+  "goblinSpawn",
+  "frogSpawn",
+  "entSpawn",
+  "crowSpawn",
+  "wolfSpawn",
+  "gollumSpawn",
+  "lavaGollumSpawn",
+  "babyGiantSpawn",
+  "giantSpawn",
+  "crowNest",
+  "fireSpitter",
+  "playerSpawn",
+] as const;
 export type Marker = (typeof MARKERS)[number];
 
 export type MapItem = Terrain | Marker;
 
 /** Balls cannot move through these terrains. */
-export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>(["water", "rock", "forest"]);
+export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
+  "water",
+  "rock",
+  "forest",
+  "inactiveVolcano",
+  "activeVolcano",
+  "lava",
+]);
 
 /** Legend of the map image: pixel color -> item, and the one-character code used in the map data. */
 export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }[] = [
@@ -27,10 +65,26 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "lightGrass", color: "#14e70f", code: "l" },
   { item: "grass", color: "#21a81e", code: "a" },
   { item: "forest", color: "#4e4a07", code: "f" },
+  { item: "hotFloor", color: "#3b0511", code: "h" },
+  { item: "superHotFloor", color: "#840823", code: "H" },
+  { item: "inactiveVolcano", color: "#1f090e", code: "v" },
+  { item: "activeVolcano", color: "#843c26", code: "V" },
+  { item: "lava", color: "#f17611", code: "L" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
+  { item: "steamAltar", color: "#991fb1", code: "M" },
+  { item: "lavaAltar", color: "#bb2cb6", code: "N" },
+  { item: "fireAltar", color: "#bd5dbe", code: "O" },
   { item: "goblinSpawn", color: "#564714", code: "B" },
   { item: "frogSpawn", color: "#bff4b3", code: "F" },
   { item: "entSpawn", color: "#acd4a2", code: "E" },
+  { item: "crowSpawn", color: "#bca3c1", code: "C" },
+  { item: "wolfSpawn", color: "#982d92", code: "W" },
+  { item: "gollumSpawn", color: "#5f2f69", code: "G" },
+  { item: "lavaGollumSpawn", color: "#921893", code: "K" },
+  { item: "babyGiantSpawn", color: "#b880ce", code: "J" },
+  { item: "giantSpawn", color: "#4c0c63", code: "I" },
+  { item: "crowNest", color: "#a5751c", code: "Q" },
+  { item: "fireSpitter", color: "#f1e311", code: "X" },
   { item: "playerSpawn", color: "#e879d6", code: "P" },
 ];
 

@@ -22,10 +22,26 @@
   | #14e70f | light grass | yes |
   | #21a81e | grass | yes |
   | #4e4a07 | forest | no |
+  | #3b0511 | hot floor | yes |
+  | #840823 | super hot floor | yes (hurts, see Hazards) |
+  | #1f090e | inactive volcano | no |
+  | #843c26 | active volcano | no |
+  | #f17611 | lava | no |
   | #d900ff | nature altar | yes |
+  | #991fb1 | steam altar | yes |
+  | #bb2cb6 | lava altar | yes |
+  | #bd5dbe | fire altar | yes |
   | #564714 | Goblin spawn | yes |
   | #bff4b3 | Frog spawn | yes |
   | #acd4a2 | Ent spawn | yes |
+  | #bca3c1 | Crow spawn | yes |
+  | #982d92 | Wolf spawn | yes |
+  | #5f2f69 | Gollum spawn | yes |
+  | #921893 | Lava Gollum spawn | yes |
+  | #b880ce | Baby Giant spawn | yes |
+  | #4c0c63 | Giant spawn | yes |
+  | #a5751c | crow nest (see NPC specials) | yes |
+  | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
 
 - Terrain is drawn in the colors above, except the grass, the forest, the rock, the stone and the water. The grass is drawn in calmer greens
@@ -45,10 +61,12 @@
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
   rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has no effect (visual only).
-- Balls cannot move through water, rock or forest (see Collisions).
-- Spawns and the nature altar are special tiles. They look like (and are) the most common terrain
+- Balls cannot move through water, rock, forest, the volcanoes (inactive and active) or lava (see Collisions).
+- The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
+- Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Nature altar: does nothing yet. It is drawn as a pink ball.
+- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava and fire
+  altars in the color of their element.
 - The map has exactly one player spawn.
 
 ## Collisions

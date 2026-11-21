@@ -4,10 +4,25 @@ import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
 import { stonePainter } from "./stoneTexture";
 import { WATER_DEEP_COLOR, drawWater } from "./waterTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
-import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
+import {
+  BALL_RADIUS,
+  ELEMENT_COLORS,
+  TERRAIN_COLORS,
+  TILE_SIZE,
+  terrainAt,
+  tileCenter,
+  type GameMap,
+  type Marker,
+  type Terrain,
+} from "@wowrs/shared";
 
-/** Color of the nature altar (it does nothing yet; it is drawn as a pink ball). */
-export const NATURE_ALTAR_COLOR = "#ff69b4";
+/** Altars do nothing yet; they are drawn as balls in these colors (the others in their element's color). */
+export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
+  natureAltar: "#ff69b4", // pink
+  steamAltar: ELEMENT_COLORS.steam,
+  lavaAltar: ELEMENT_COLORS.lava,
+  fireAltar: ELEMENT_COLORS.fire,
+};
 
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
@@ -96,7 +111,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   return canvas;
 }
 
-/** Draws the visible terrain and the nature altar, in world coordinates. */
+/** Draws the visible terrain and the altars, in world coordinates. */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
   map: GameMap,
@@ -134,10 +149,11 @@ export function drawTerrain(
   while (chunks.size > MAX_CACHED_CHUNKS) chunks.delete(chunks.keys().next().value!);
 
   for (const m of map.markers) {
-    if (m.type !== "natureAltar") continue;
+    const color = ALTAR_COLORS[m.type];
+    if (!color) continue;
     ctx.beginPath();
     ctx.arc(tileCenter(m.tileX), tileCenter(m.tileY), BALL_RADIUS, 0, Math.PI * 2);
-    ctx.fillStyle = NATURE_ALTAR_COLOR;
+    ctx.fillStyle = color;
     ctx.fill();
   }
 }
