@@ -29,12 +29,14 @@ export function forestFloorPainter(floorColor: string): TilePainter {
 }
 
 /** Trees are placed on a grid of square cells of this size (world units); one candidate per cell. */
-export const TREE_CELL = 3 * TILE_SIZE;
+export const TREE_CELL = 2 * TILE_SIZE;
 /** Crown radius range (world units). */
 export const TREE_MIN_RADIUS = 11;
 export const TREE_MAX_RADIUS = 17;
 /** The crown edge is bumpy: the radius varies by up to this fraction around the crown. */
 const TREE_BUMPINESS = 0.08;
+/** The bumps start at one of this many angles, so crown shapes repeat and can be cached. */
+const BUMP_PHASES = 8;
 /** How far a crown may hang over terrain next to the forest (world units). */
 export const TREE_OVERHANG = 6;
 /** The shadow is the crown shifted this far to the lower right, darkening what is below. */
@@ -79,8 +81,8 @@ function circleOnForest(map: GameMap, x: number, y: number, radius: number): boo
  */
 export function treeAt(map: GameMap, cellX: number, cellY: number): Tree | null {
   const r = (n: number) => hash2(cellX, cellY, 200 + n);
-  const x = cellX * TREE_CELL + 5 + Math.floor(r(1) * (TREE_CELL - 10));
-  const y = cellY * TREE_CELL + 5 + Math.floor(r(2) * (TREE_CELL - 10));
+  const x = cellX * TREE_CELL + 3 + Math.floor(r(1) * (TREE_CELL - 6));
+  const y = cellY * TREE_CELL + 3 + Math.floor(r(2) * (TREE_CELL - 6));
   const radius = TREE_MIN_RADIUS + Math.floor(r(3) * (TREE_MAX_RADIUS - TREE_MIN_RADIUS + 1));
   const inner = radius * (1 + TREE_BUMPINESS) - TREE_OVERHANG;
   if (!circleOnForest(map, x, y, inner)) return null;
@@ -89,7 +91,7 @@ export function treeAt(map: GameMap, cellX: number, cellY: number): Tree | null 
     y,
     radius,
     color: hexToRgb(TREE_COLORS[Math.floor(r(4) * TREE_COLORS.length)]),
-    bumpPhase: r(5) * Math.PI * 2,
+    bumpPhase: (Math.floor(r(5) * BUMP_PHASES) / BUMP_PHASES) * Math.PI * 2,
     bumps: 5 + Math.floor(r(6) * 3),
   };
 }
@@ -107,7 +109,7 @@ const MASK_RIM = 2;
  * The shape of a crown, as a square of (2 * reach + 1) pixels around its center: every pixel
  * is outside, crown, or the dark rim (the outer 1.5 pixels).
  */
-function crownMask(tree: Tree, reach: number): Uint8Array {
+function computeCrownMask(tree: Tree, reach: number): Uint8Array {
   const side = 2 * reach + 1;
   const mask = new Uint8Array(side * side);
   const sure = tree.radius * (1 - TREE_BUMPINESS) - 1.5; // always crown, no need for the edge
@@ -121,6 +123,19 @@ function crownMask(tree: Tree, reach: number): Uint8Array {
       }
       mask[(dy + reach) * side + dx + reach] = m;
     }
+  }
+  return mask;
+}
+
+/** Crown masks by radius, number of bumps and bump phase (a few hundred shapes at most). */
+const crownMasks = new Map<string, Uint8Array>();
+
+function crownMask(tree: Tree, reach: number): Uint8Array {
+  const key = `${tree.radius},${tree.bumps},${tree.bumpPhase}`;
+  let mask = crownMasks.get(key);
+  if (!mask) {
+    mask = computeCrownMask(tree, reach);
+    crownMasks.set(key, mask);
   }
   return mask;
 }

@@ -127,4 +127,21 @@ describe("trees", () => {
       for (let x = 0; x < part.width; x++) expect(pixel(part, x, y)).toEqual(pixel(whole, ox + x, oy + y));
     }
   });
+
+  it("cover almost all of the forest floor", () => {
+    const chunk = chunkPixels(map, 0, 0, chunkPainter);
+    const floor = chunk.pixels.slice();
+    drawTrees(map, chunk, 0, 0);
+    // Inside the forest block, away from its edge (crowns there may be left out).
+    let visible = 0;
+    let total = 0;
+    for (let y = 9 * TILE_SIZE; y < 19 * TILE_SIZE; y++) {
+      for (let x = 11 * TILE_SIZE; x < 29 * TILE_SIZE; x++) {
+        const i = (y * chunk.width + x) * 4;
+        total++;
+        if (chunk.pixels[i + 1] <= floor[i + 1]) visible++; // floor, possibly in shadow
+      }
+    }
+    expect(visible / total).toBeLessThan(0.1);
+  });
 });
