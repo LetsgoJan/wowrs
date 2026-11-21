@@ -1,19 +1,21 @@
+import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassTufts, grassPainter } from "./grassTexture";
-import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks } from "./terrainChunks";
-import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
+import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
+import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
 /** Color of the nature altar (it does nothing yet; it is drawn as a pink ball). */
 export const NATURE_ALTAR_COLOR = "#ff69b4";
 
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
- * the grass, which gets calmer greens.
+ * the grass, which gets calmer greens, and the forest, which gets a dark green floor.
  */
 export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   ...TERRAIN_COLORS,
   darkGrass: "#2e5a2b",
   grass: "#4c8b3a",
   lightGrass: "#8cc152",
+  forest: "#1f2e1a",
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -54,12 +56,17 @@ const NEW_CHUNKS_PER_FRAME = 1;
 /** At most this many rendered chunks are kept; the least recently drawn ones are dropped. */
 const MAX_CACHED_CHUNKS = 24;
 
-const chunkPainter = grassPainter(TERRAIN_DRAW_COLORS);
+const grassTilePainter = grassPainter(TERRAIN_DRAW_COLORS);
+const forestTilePainter = forestFloorPainter(TERRAIN_DRAW_COLORS.forest);
+/** Forest tiles get the forest floor; everything else goes to the grass painter (flat for non-grass). */
+export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
+  (terrainAt(map, tileX, tileY) === "forest" ? forestTilePainter : grassTilePainter)(map, tileX, tileY, chunk, px0, py0);
 let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
 
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   const chunk = chunkPixels(map, cx, cy, chunkPainter);
   drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  drawTrees(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   const { width, height, pixels } = chunk;
   const canvas = document.createElement("canvas");
   canvas.width = width;
