@@ -70,8 +70,50 @@ describe("stats", () => {
     expect([range("Goblin"), range("Frog"), range("Ent")]).toEqual([100, 100, 200]);
   });
 
-  it("every NPC type has the default leash range of 300", () => {
-    for (const t of NPC_TYPES) expect(t.leashRange).toBe(300);
+  it("leash ranges: Crows 800, Wolves 400, the others the default of 300", () => {
+    const leash = Object.fromEntries(NPC_TYPES.map((t) => [t.name, t.leashRange]));
+    expect(leash).toEqual({
+      Goblin: 300,
+      Frog: 300,
+      Ent: 300,
+      Crow: 800,
+      Wolf: 400,
+      Gollum: 300,
+      "Lava Gollum": 300,
+      "Baby Giant": 300,
+      Giant: 300,
+    });
+  });
+
+  it("the new NPC types have the agreed stats", () => {
+    const row = (name: string) => {
+      const t = NPC_TYPES.find((t) => t.name === name)!;
+      const levels = elementLevels(t.stats.elementXp);
+      return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, levels[t.element], t.spawnMarker];
+    };
+    expect(row("Crow")).toEqual([70, 7, 200, 100, "steam", 3, "crowSpawn"]);
+    expect(row("Wolf")).toEqual([150, 15, 300, 150, "ice", 10, "wolfSpawn"]);
+    expect(row("Gollum")).toEqual([400, 60, 120, 100, "earth", 20, "gollumSpawn"]);
+    expect(row("Lava Gollum")).toEqual([500, 70, 120, 100, "lava", 25, "lavaGollumSpawn"]);
+    expect(row("Baby Giant")).toEqual([1500, 30, 130, 150, "earth", 40, "babyGiantSpawn"]);
+    expect(row("Giant")).toEqual([100_000, 500, 100, 0, "earth", 99, "giantSpawn"]);
+    for (const t of NPC_TYPES) {
+      expect(t.stats.regenPercent).toBe(5);
+      expect(t.stats.armour).toBe(0);
+      // Every other element at level 1.
+      const levels = elementLevels(t.stats.elementXp);
+      for (const [e, l] of Object.entries(levels)) if (e !== t.element) expect(l).toBe(1);
+    }
+  });
+
+  it("Gollums hit every 3 seconds; Lava Gollums also burn 5 per second for 4 seconds", () => {
+    const special = (name: string) => {
+      const t = NPC_TYPES.find((t) => t.name === name)!;
+      return [t.hitIntervalMs, t.burn];
+    };
+    expect(special("Gollum")).toEqual([3000, undefined]);
+    expect(special("Lava Gollum")).toEqual([3000, { damagePerSecond: 5, durationMs: 4000 }]);
+    for (const name of ["Goblin", "Frog", "Ent", "Crow", "Wolf", "Baby Giant", "Giant"]) expect(special(name)).toEqual([undefined, undefined]);
   });
 
   it("only Ents have a special: a 25% slow on the player they have aggro on", () => {

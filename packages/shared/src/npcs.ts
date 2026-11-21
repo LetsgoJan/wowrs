@@ -19,6 +19,13 @@ export interface NpcType {
    * Several slows multiply (two 25% slows: 0.75 x 0.75 of the speed).
    */
   aggroSlowPercent?: number;
+  /**
+   * Special: this NPC does not deal its damage continuously but in hits, one every this many
+   * milliseconds while fighting; its attack is then the damage per hit.
+   */
+  hitIntervalMs?: number;
+  /** Special: after each hit the target burns: this much damage per second, for this long. */
+  burn?: { damagePerSecond: number; durationMs: number };
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }
@@ -26,6 +33,11 @@ export interface NpcType {
 /** Every element at level 1, except `element` at `level`. */
 function xpWithLevel(element: Element, level: number) {
   return { ...perElement(0), [element]: xpForLevel(level) };
+}
+
+/** NPC stats: default regen, no armour. */
+function npcStats(maxHealth: number, attack: number, elementXp: Stats["elementXp"]): Stats {
+  return { maxHealth, regenPercent: DEFAULT_REGEN_PERCENT, armour: 0, attack, elementXp };
 }
 
 /** All NPC types. Their names are forbidden as player names. */
@@ -75,6 +87,65 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     aggroSlowPercent: 25,
     spawnMarker: "entSpawn",
+  },
+  {
+    name: "Crow",
+    element: "steam",
+    stats: npcStats(70, 7, xpWithLevel("steam", 3)),
+    speed: 200,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: 800, // crows called by their nest come from up to 700 units away
+    spawnMarker: "crowSpawn",
+  },
+  {
+    name: "Wolf",
+    element: "ice",
+    stats: npcStats(150, 15, xpWithLevel("ice", 10)),
+    speed: 300,
+    aggroRange: 150,
+    leashRange: 400,
+    spawnMarker: "wolfSpawn",
+  },
+  {
+    name: "Gollum",
+    element: "earth",
+    stats: npcStats(400, 60, xpWithLevel("earth", 20)),
+    speed: 120,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    spawnMarker: "gollumSpawn",
+  },
+  {
+    name: "Lava Gollum",
+    element: "lava",
+    stats: npcStats(500, 70, xpWithLevel("lava", 25)),
+    speed: 120,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    burn: { damagePerSecond: 5, durationMs: 4000 },
+    spawnMarker: "lavaGollumSpawn",
+  },
+  {
+    name: "Baby Giant",
+    element: "earth",
+    stats: npcStats(1500, 30, xpWithLevel("earth", 40)),
+    speed: 130,
+    aggroRange: 150,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "babyGiantSpawn",
+  },
+  {
+    // Meant to be befriended rather than defeated (how is an open question). It never
+    // chases anyone (aggro range 0), but fights back when touched.
+    name: "Giant",
+    element: "earth",
+    stats: npcStats(100_000, 500, xpWithLevel("earth", 99)),
+    speed: 100,
+    aggroRange: 0,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "giantSpawn",
   },
 ];
 

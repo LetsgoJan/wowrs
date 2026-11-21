@@ -103,6 +103,12 @@
 | Goblin | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
 | Frog | 100 | 5% | 0 | 25 | 300 | 100 | 300 | water; water level 8, every other element level 1 | 14 |
 | Ent | 600 | 5% | 0 | 10 | 150 | 200 | 300 | nature; nature level 14, every other element level 1 | 20 |
+| Crow | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
+| Wolf | 150 | 5% | 0 | 15 | 300 | 150 | 400 | ice; ice level 10, every other element level 1 | 16 |
+| Gollum | 400 | 5% | 0 | 60 per hit | 120 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
+| Lava Gollum | 500 | 5% | 0 | 70 per hit | 120 | 100 | 300 | lava; lava level 25, every other element level 1 | 31 |
+| Baby Giant | 1500 | 5% | 0 | 30 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
+| Giant | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -115,6 +121,9 @@
 - Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
   NPCs multiply: with two Ents on you, you move at 0.75 x 0.75 = 56.25% of your speed.
   The slow ends when the Ent no longer has aggro on you (it returns home or dies).
+- Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
+  so it never chases anyone, but it fights back like any NPC when a player touches it.
+- Crow: its leash range is 800 because its nest can call it from up to 700 units away.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.
@@ -285,6 +294,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Health bars are not affected by inspect mode.
 
 ## Open questions (not decided yet, do not fill in yourself)
+- How do you befriend the Giant, and what does that do?
 - Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)

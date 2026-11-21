@@ -351,6 +351,9 @@ describe("World: NPCs", () => {
     world.spawnNpcs();
     const count = (name: string) => npcs(world).filter((n) => n.name === name).length;
     expect([count("Goblin"), count("Frog"), count("Ent")]).toEqual([21, 4, 11]);
+    expect([count("Crow"), count("Wolf"), count("Gollum"), count("Lava Gollum"), count("Baby Giant"), count("Giant")]).toEqual([
+      28, 5, 6, 8, 1, 1,
+    ]);
   });
 
   it("NPCs do not move on their own", () => {
@@ -901,5 +904,15 @@ describe("World: Ent slow", () => {
     world.setInput("a", { ...NO_INPUT, left: true });
     world.tick(1000);
     expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED);
+  });
+});
+
+describe("World: the Giant", () => {
+  it("never chases a player, however close", () => {
+    const giant = NPC_TYPES.find((t) => t.name === "Giant")!;
+    const world = worldWithPlayerInCenter();
+    const id = world.spawnNpcAt(giant, CENTER + 40, CENTER);
+    world.tick(1000);
+    expect(pos(world, id)).toEqual({ x: CENTER + 40, y: CENTER });
   });
 });
