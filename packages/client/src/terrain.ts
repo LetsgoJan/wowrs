@@ -1,5 +1,6 @@
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassTufts, grassPainter } from "./grassTexture";
+import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
 import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
@@ -8,7 +9,8 @@ export const NATURE_ALTAR_COLOR = "#ff69b4";
 
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
- * the grass, which gets calmer greens, and the forest, which gets a dark green floor.
+ * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
+ * rock, which gets a light grey instead of black.
  */
 export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   ...TERRAIN_COLORS,
@@ -16,6 +18,7 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   grass: "#4c8b3a",
   lightGrass: "#8cc152",
   forest: "#1f2e1a",
+  rock: "#8a8580",
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -58,14 +61,20 @@ const MAX_CACHED_CHUNKS = 24;
 
 const grassTilePainter = grassPainter(TERRAIN_DRAW_COLORS);
 const forestTilePainter = forestFloorPainter(TERRAIN_DRAW_COLORS.forest);
-/** Forest tiles get the forest floor; everything else goes to the grass painter (flat for non-grass). */
-export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
-  (terrainAt(map, tileX, tileY) === "forest" ? forestTilePainter : grassTilePainter)(map, tileX, tileY, chunk, px0, py0);
+const rockTilePainter = rockPainter(TERRAIN_DRAW_COLORS.rock);
+/** Forest and rock tiles get their own painter; everything else goes to the grass painter (flat for non-grass). */
+export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
+  const terrain = terrainAt(map, tileX, tileY);
+  const painter = terrain === "forest" ? forestTilePainter : terrain === "rock" ? rockTilePainter : grassTilePainter;
+  painter(map, tileX, tileY, chunk, px0, py0);
+};
 let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
 
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   const chunk = chunkPixels(map, cx, cy, chunkPainter);
   drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  drawRockRelief(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  drawRockDetails(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE, TERRAIN_DRAW_COLORS.rock);
   drawTrees(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   const { width, height, pixels } = chunk;
   const canvas = document.createElement("canvas");

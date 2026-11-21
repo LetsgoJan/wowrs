@@ -11,7 +11,7 @@ describe("terrainPixels", () => {
     const at = (i: number) => [...px.slice(i * 4, i * 4 + 4)];
     expect(at(0)).toEqual([0x00, 0x72, 0xff, 255]); // water
     expect(at(1)).toEqual([0x74, 0x5e, 0x24, 255]); // ground
-    expect(at(2)).toEqual([0, 0, 0, 255]); // rock
+    expect(at(2)).toEqual([0x8a, 0x85, 0x80, 255]); // rock, drawn light grey
     expect(at(4)).toEqual([0x2e, 0x5a, 0x2b, 255]); // player spawn looks like the dark grass around it
   });
 });
