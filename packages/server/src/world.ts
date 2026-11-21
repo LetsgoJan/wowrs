@@ -13,6 +13,8 @@ import {
   validateName,
   xpForLevel,
   type BallState,
+  type BulletHit,
+  type BulletShot,
   type Element,
   type GameMap,
   type MoveInput,
@@ -23,6 +25,7 @@ import {
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { burnDamage, fight } from "./combat";
 import { callCrows } from "./crowNest";
+import { FireSpitters } from "./fireSpitters";
 import { addDamage, floorDamage } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
@@ -49,6 +52,9 @@ export class World {
   private map: GameMap;
   /** Centers of the crow nests. */
   private nests: { x: number; y: number }[];
+  private fireSpitters: FireSpitters;
+  /** Server time: the sum of all ticks (ms). */
+  private timeMs = 0;
 
   constructor(random: Random = Math.random, map: GameMap = WORLD_MAP) {
     this.random = random;
@@ -56,6 +62,10 @@ export class World {
     this.nests = map.markers
       .filter((m) => m.type === "crowNest")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
+    const spitters = map.markers
+      .filter((m) => m.type === "fireSpitter")
+      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
+    this.fireSpitters = new FireSpitters(spitters, random);
   }
 
   /**
@@ -141,6 +151,16 @@ export class World {
     }
   }
 
+  /** Server time: the sum of all ticks so far (ms). */
+  get time(): number {
+    return this.timeMs;
+  }
+
+  /** Fire bullets fired and bullets that hit since the previous call. */
+  takeBulletEvents(): { shots: BulletShot[]; hits: BulletHit[] } {
+    return this.fireSpitters.takeEvents();
+  }
+
   /** Returns the ids of balls that died since the previous call. */
   takeDeaths(): string[] {
     const deaths = this.deaths;
@@ -161,9 +181,11 @@ export class World {
     for (const npc of npcs) if (npc.brain) updateNpcTarget(npc, npc.brain, players);
     callCrows(this.nests, npcs, players);
     for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
-    // All damage of this tick (combat, the floor and burning) is applied at the same time.
+    // All damage of this tick (combat, the floor, burning and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all, dtMs), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
+    addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
+    this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);

@@ -7,3 +7,4 @@ export * from "./npcs";
 export * from "./protocol";
 export * from "./stats";
 export * from "./worldMap";
+export * from "./bullets";

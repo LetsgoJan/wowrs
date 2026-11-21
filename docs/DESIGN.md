@@ -82,6 +82,13 @@
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
   second. This is damage like any other: it restarts the 3-second regeneration delay and can kill.
   NPCs are not hurt by it.
+- Fire spitters: every fire spitter fires 15 fire bullets per second on average, at random moments
+  and in random directions. A bullet flies at 400 units per second over all terrain and disappears
+  after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 50
+  damage (no elemental bonus) and the bullet is gone. This is damage like any other. A fire spitter
+  is drawn as a yellow ball in the lava; bullets as small yellow balls with an orange edge.
+  The server decides shots and hits; clients get only when and where each bullet was fired and
+  when it hit, and draw its flight themselves (with the same delay as the balls).
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |

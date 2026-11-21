@@ -14,6 +14,7 @@ import { InspectMode } from "./inspect";
 import { ElementInfoPopup } from "./elementInfo";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
+import { BulletView } from "./bullets";
 
 const form = document.querySelector<HTMLFormElement>("#start")!;
 const nameInput = document.querySelector<HTMLInputElement>("#name")!;
@@ -29,6 +30,7 @@ const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
+const bullets = new BulletView();
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars, level up popups and the element info panel.
@@ -51,6 +53,7 @@ function showStartScreen(error: string): void {
   xpBars.clear();
   levelUps.clear();
   elementInfo.clear();
+  bullets.clear();
   inspect.reset();
   canvas.hidden = true;
   form.hidden = false;
@@ -82,7 +85,9 @@ form.addEventListener("submit", (e) => {
       showStartScreen("You died.");
       ws.close();
     } else if (msg.type === "state") {
-      snapshots.push(performance.now(), msg.balls);
+      const now = performance.now();
+      snapshots.push(now, msg.balls);
+      bullets.receive(now, msg.time, msg.shots, msg.hits);
     }
   });
   ws.addEventListener("close", () => {
@@ -103,6 +108,8 @@ function frame() {
   if (myId) {
     const now = performance.now();
     const balls = snapshots.sample(now - INTERPOLATION_DELAY_MS);
+    // Bullets are drawn with the same delay as the balls, so a bullet reaches a player on screen.
+    const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId);
     if (me) {
@@ -113,6 +120,7 @@ function frame() {
     render(
       canvas,
       balls,
+      bulletPositions,
       myId,
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),

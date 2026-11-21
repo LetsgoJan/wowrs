@@ -28,6 +28,10 @@ export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
 export const CROW_NEST_COLOR = "#a5751c";
 const CROW_NEST_RADIUS = 14;
 
+/** A fire spitter is drawn as a yellow ball with a dark edge. */
+export const FIRE_SPITTER_COLOR = "#f1e311";
+const FIRE_SPITTER_RADIUS = 8;
+
 /**
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
  * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
@@ -115,7 +119,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   return canvas;
 }
 
-/** Draws the visible terrain, the altars and the crow nest, in world coordinates. */
+/** Draws the visible terrain, the altars, the crow nest and the fire spitters, in world coordinates. */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
   map: GameMap,
@@ -161,6 +165,14 @@ export function drawTerrain(
       ctx.arc(x, y, BALL_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
+    } else if (m.type === "fireSpitter") {
+      ctx.beginPath();
+      ctx.arc(x, y, FIRE_SPITTER_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = FIRE_SPITTER_COLOR;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#5d1a00";
+      ctx.stroke();
     } else if (m.type === "crowNest") {
       ctx.beginPath();
       ctx.arc(x, y, CROW_NEST_RADIUS, 0, Math.PI * 2);

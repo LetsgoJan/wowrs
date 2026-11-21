@@ -1,5 +1,6 @@
 import { isElement, type Element } from "./elements";
 import type { NameError } from "./names";
+import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 
 /** State of the movement keys. */
@@ -44,7 +45,11 @@ export type ClientMessage =
 export type ServerMessage =
   | { type: "joined"; id: string }
   | { type: "joinError"; error: NameError }
-  | { type: "state"; balls: BallState[] }
+  /**
+   * The world after a tick: server time (ms), all balls, and the fire bullets fired and the
+   * bullets that hit something during this tick (clients draw the bullets themselves).
+   */
+  | { type: "state"; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
   | { type: "died" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,4 +1,12 @@
-import { BALL_RADIUS, ELEMENT_COLORS, WORLD_MAP, worldSize, type Element, type BallState } from "@wowrs/shared";
+import {
+  BALL_RADIUS,
+  BULLET_RADIUS,
+  ELEMENT_COLORS,
+  WORLD_MAP,
+  worldSize,
+  type Element,
+  type BallState,
+} from "@wowrs/shared";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
@@ -11,6 +19,10 @@ const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 const HEALTHBAR_HEIGHT = 5;
 const HEALTHBAR_GAP = 6;
 
+/** Fire bullets: a yellow core with an orange edge. */
+const BULLET_COLOR = "#fff176";
+const BULLET_EDGE_COLOR = "#ff6d00";
+
 /**
  * Draws the world with the camera centered on the own player.
  * `healthBarAlpha` gives per ball how visible the health bar is (0..1).
@@ -19,6 +31,7 @@ const HEALTHBAR_GAP = 6;
 export function render(
   canvas: HTMLCanvasElement,
   balls: BallState[],
+  bullets: readonly { x: number; y: number }[],
   myId: string | null,
   healthBarAlpha: (id: string) => number,
   xpBarAlpha: (element: Element) => number,
@@ -68,6 +81,17 @@ export function render(
     ctx.fillText(nameLabel(p), p.x, p.y - BALL_RADIUS - 8);
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
+  }
+
+  // Fire bullets fly over everything in the world.
+  for (const b of bullets) {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, BULLET_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = BULLET_COLOR;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = BULLET_EDGE_COLOR;
+    ctx.stroke();
   }
 
   // UI in screen coordinates, on top of the world.

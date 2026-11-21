@@ -44,7 +44,8 @@ setInterval(() => {
     if (socket) send(socket, { type: "died" });
   }
 
-  const state = JSON.stringify({ type: "state", balls: world.snapshot() } satisfies ServerMessage);
+  const { shots, hits } = world.takeBulletEvents();
+  const state = JSON.stringify({ type: "state", time: world.time, balls: world.snapshot(), shots, hits } satisfies ServerMessage);
   for (const [id, socket] of sockets) {
     if (world.hasBall(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
   }
