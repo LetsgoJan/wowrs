@@ -2,6 +2,7 @@ import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassTufts, grassPainter } from "./grassTexture";
 import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
 import { stonePainter } from "./stoneTexture";
+import { WATER_DEEP_COLOR, drawWater } from "./waterTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
 import { BALL_RADIUS, TERRAIN_COLORS, TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
 
@@ -12,7 +13,8 @@ export const NATURE_ALTAR_COLOR = "#ff69b4";
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
  * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
  * rock, which gets a light grey instead of black, and the stone ground, which gets a slightly
- * lighter grey so its joints show.
+ * lighter grey so its joints show. Water is drawn by drawWater; its color here is only used
+ * for the low-detail map.
  */
 export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   ...TERRAIN_COLORS,
@@ -22,6 +24,7 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   forest: "#1f2e1a",
   rock: "#8a8580",
   stone: "#5b5852",
+  water: WATER_DEEP_COLOR,
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -80,6 +83,7 @@ let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null 
 
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   const chunk = chunkPixels(map, cx, cy, chunkPainter);
+  drawWater(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawRockRelief(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawRockDetails(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE, TERRAIN_DRAW_COLORS.rock);

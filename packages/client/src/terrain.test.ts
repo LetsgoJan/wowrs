@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { terrainPixels, visibleTiles } from "./terrain";
+import { hexToRgb } from "./terrainChunks";
+import { WATER_DEEP_COLOR } from "./waterTexture";
 
 // 3 x 2 tiles: water, ground, rock / dark grass, the player spawn, dark grass.
 const map = parseMap(3, 2, "wgrdPd");
@@ -9,7 +11,7 @@ describe("terrainPixels", () => {
   it("gives every tile the color of its terrain, fully opaque", () => {
     const px = terrainPixels(map);
     const at = (i: number) => [...px.slice(i * 4, i * 4 + 4)];
-    expect(at(0)).toEqual([0x00, 0x72, 0xff, 255]); // water
+    expect(at(0)).toEqual([...hexToRgb(WATER_DEEP_COLOR), 255]); // water, in its deep color
     expect(at(1)).toEqual([0x74, 0x5e, 0x24, 255]); // ground
     expect(at(2)).toEqual([0x8a, 0x85, 0x80, 255]); // rock, drawn light grey
     expect(at(4)).toEqual([0x2e, 0x5a, 0x2b, 255]); // player spawn looks like the dark grass around it
