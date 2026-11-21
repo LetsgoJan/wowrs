@@ -1,6 +1,7 @@
 import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
 import { hash2 } from "./grassTexture";
-import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
+import { blobReach, blockNoise, bumpPhase, drawBlob, type Blob, type BlobStyle } from "./blobs";
+import { hexToRgb, setPixel, type ChunkPixels, type TilePainter } from "./terrainChunks";
 
 /**
  * Procedural forest: a dark, slightly noisy forest floor with round tree crowns (seen from
@@ -34,29 +35,27 @@ export const TREE_CELL = 2 * TILE_SIZE;
 /** Crown radius range (world units). */
 export const TREE_MIN_RADIUS = 11;
 export const TREE_MAX_RADIUS = 17;
-/** The crown edge is bumpy: the radius varies by up to this fraction around the crown. */
-const TREE_BUMPINESS = 0.08;
-/** The bumps start at one of this many angles, so crown shapes repeat and can be cached. */
-const BUMP_PHASES = 8;
-/** How far a crown reaches from its center at most, bumps included (world units). */
-export const TREE_MAX_CROWN_REACH = TREE_MAX_RADIUS * (1 + TREE_BUMPINESS);
 /** The shadow is the crown shifted this far to the lower right, darkening what is below. */
 export const TREE_SHADOW_OFFSET = 4;
-const TREE_SHADOW_SHADE = 0.6;
+
+/** How tree crowns are drawn. */
+const CROWN_STYLE: BlobStyle = {
+  bumpiness: 0.08,
+  shadowOffset: TREE_SHADOW_OFFSET,
+  shadowShade: 0.6,
+  light: 0.25,
+  rimShade: 0.75,
+  noise: blockNoise(2, 0.12, 23), // leafy noise in 2 x 2 blocks
+};
+
+/** How far a crown reaches from its center at most, bumps included (world units). */
+export const TREE_MAX_CROWN_REACH = TREE_MAX_RADIUS * (1 + CROWN_STYLE.bumpiness);
 
 /** Crown colors; every tree gets one of them. */
 export const TREE_COLORS = ["#2f6b33", "#3a7a35", "#285c2f"] as const;
 
-export interface Tree {
-  /** World position of the center of the crown. */
-  x: number;
-  y: number;
-  radius: number;
-  color: Rgb;
-  /** Phase and number of bumps of the crown edge. */
-  bumpPhase: number;
-  bumps: number;
-}
+/** A tree is drawn as its crown. */
+export type Tree = Blob;
 
 const isForest = (map: GameMap, x: number, y: number) =>
   terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) === "forest";
@@ -94,7 +93,7 @@ function crown(x: number, y: number, r: (n: number) => number): Tree {
     y,
     radius: TREE_MIN_RADIUS + Math.floor(r(3) * (TREE_MAX_RADIUS - TREE_MIN_RADIUS + 1)),
     color: hexToRgb(TREE_COLORS[Math.floor(r(4) * TREE_COLORS.length)]),
-    bumpPhase: (Math.floor(r(5) * BUMP_PHASES) / BUMP_PHASES) * Math.PI * 2,
+    bumpPhase: bumpPhase(r(5)),
     bumps: 5 + Math.floor(r(6) * 3),
   };
 }
@@ -130,52 +129,8 @@ export function edgeTreeAt(map: GameMap, tileX: number, tileY: number): Tree | n
   return crown(x, y, r);
 }
 
-/** Crown radius of a tree in the direction of (dx, dy). */
-function edgeRadius(tree: Tree, dx: number, dy: number): number {
-  return tree.radius * (1 + TREE_BUMPINESS * Math.sin(tree.bumps * Math.atan2(dy, dx) + tree.bumpPhase));
-}
-
-const MASK_OUTSIDE = 0;
-const MASK_CROWN = 1;
-const MASK_RIM = 2;
-
-/**
- * The shape of a crown, as a square of (2 * reach + 1) pixels around its center: every pixel
- * is outside, crown, or the dark rim (the outer 1.5 pixels).
- */
-function computeCrownMask(tree: Tree, reach: number): Uint8Array {
-  const side = 2 * reach + 1;
-  const mask = new Uint8Array(side * side);
-  const sure = tree.radius * (1 - TREE_BUMPINESS) - 1.5; // always crown, no need for the edge
-  for (let dy = -reach; dy <= reach; dy++) {
-    for (let dx = -reach; dx <= reach; dx++) {
-      const dist2 = dx * dx + dy * dy;
-      let m = MASK_CROWN;
-      if (dist2 > sure * sure) {
-        const edge = edgeRadius(tree, dx, dy);
-        m = dist2 > edge * edge ? MASK_OUTSIDE : Math.sqrt(dist2) > edge - 1.5 ? MASK_RIM : MASK_CROWN;
-      }
-      mask[(dy + reach) * side + dx + reach] = m;
-    }
-  }
-  return mask;
-}
-
-/** Crown masks by radius, number of bumps and bump phase (a few hundred shapes at most). */
-const crownMasks = new Map<string, Uint8Array>();
-
-function crownMask(tree: Tree, reach: number): Uint8Array {
-  const key = `${tree.radius},${tree.bumps},${tree.bumpPhase}`;
-  let mask = crownMasks.get(key);
-  if (!mask) {
-    mask = computeCrownMask(tree, reach);
-    crownMasks.set(key, mask);
-  }
-  return mask;
-}
-
 /** How far a tree (with its shadow) reaches from its center. */
-const TREE_REACH = Math.ceil(TREE_MAX_RADIUS * (1 + TREE_BUMPINESS)) + TREE_SHADOW_OFFSET;
+const TREE_REACH = blobReach(TREE_MAX_RADIUS, CROWN_STYLE.bumpiness) + TREE_SHADOW_OFFSET;
 
 /** The trees whose crown or shadow can touch a chunk at world (originX, originY), in drawing order. */
 export function treesNear(map: GameMap, originX: number, originY: number, width: number, height: number): Tree[] {
@@ -210,44 +165,7 @@ export function treesNear(map: GameMap, originX: number, originY: number, width:
  * upper left, a little darker at its rim, and has a leafy pixel noise.
  */
 export function drawTrees(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
-  const { width, height, pixels } = chunk;
-  for (const tree of treesNear(map, originX, originY, width, height)) {
-    const reach = Math.ceil(tree.radius * (1 + TREE_BUMPINESS));
-    const mask = crownMask(tree, reach);
-    const side = 2 * reach + 1;
-    // Shadow.
-    for (let dy = -reach; dy <= reach; dy++) {
-      const ly = tree.y + TREE_SHADOW_OFFSET + dy - originY;
-      if (ly < 0 || ly >= height) continue;
-      for (let dx = -reach; dx <= reach; dx++) {
-        const lx = tree.x + TREE_SHADOW_OFFSET + dx - originX;
-        if (lx < 0 || lx >= width) continue;
-        if (mask[(dy + reach) * side + dx + reach] === MASK_OUTSIDE) continue;
-        const i = (ly * width + lx) * 4;
-        pixels[i] *= TREE_SHADOW_SHADE;
-        pixels[i + 1] *= TREE_SHADOW_SHADE;
-        pixels[i + 2] *= TREE_SHADOW_SHADE;
-      }
-    }
-    // Crown.
-    const [r, g, b] = tree.color;
-    for (let dy = -reach; dy <= reach; dy++) {
-      const y = tree.y + dy;
-      const ly = y - originY;
-      if (ly < 0 || ly >= height) continue;
-      for (let dx = -reach; dx <= reach; dx++) {
-        const x = tree.x + dx;
-        const lx = x - originX;
-        if (lx < 0 || lx >= width) continue;
-        const m = mask[(dy + reach) * side + dx + reach];
-        if (m === MASK_OUTSIDE) continue;
-        // Light from the upper left: -1 (lower right) .. 1 (upper left).
-        const light = -(dx + dy) / (tree.radius * Math.SQRT2);
-        let f = 1 + 0.25 * light;
-        if (m === MASK_RIM) f *= 0.75;
-        f *= 1 + (hash2(x >> 1, y >> 1, 23) - 0.5) * 0.24; // leafy noise in 2 x 2 blocks
-        setPixel(chunk, lx, ly, r * f, g * f, b * f);
-      }
-    }
+  for (const tree of treesNear(map, originX, originY, chunk.width, chunk.height)) {
+    drawBlob(chunk, originX, originY, tree, CROWN_STYLE);
   }
 }
