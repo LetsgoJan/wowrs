@@ -42,7 +42,7 @@
   follow the tiles either; again only the rock tiles themselves block. The stone ground is drawn as a
   pavement of irregular flat stones (#5b5852, each stone its own shade) with dark joints and
   bevelled edges lit from the upper left; it is walkable, so it stays flat and exactly within its tiles. The water is light blue
-  (#3fa7d6) at the shore and turns deep blue (#0e4f99) about 6 tiles out, with soft ripples and a
+  (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
   rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has no effect (visual only).
 - Balls cannot move through water, rock or forest (see Collisions).

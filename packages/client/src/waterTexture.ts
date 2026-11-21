@@ -11,7 +11,7 @@ import { terrainDepthGrid } from "./terrainDepth";
  */
 
 /** The water reaches its deepest color this many tiles from the shore. */
-export const WATER_DEEP_TILES = 6;
+export const WATER_DEEP_TILES = 30;
 export const WATER_SHALLOW_COLOR = "#3fa7d6";
 export const WATER_DEEP_COLOR = "#0e4f99";
 /** Foam covers the first FOAM_WIDTH pixels from the shore line, fading out. */
@@ -109,8 +109,12 @@ export function waterPattern(x: number, y: number): number {
  * smoothed shore line, which only happens in the corners of water tiles) at world (x, y).
  */
 export function waterColor(shore: number, x: number, y: number, out: Rgb = [0, 0, 0]): Rgb {
+  return shadeWater(shore, x, y, waterPattern(x, y), out);
+}
+
+/** waterColor with the pattern factor `f` at (x, y) already looked up. */
+function shadeWater(shore: number, x: number, y: number, f: number, out: Rgb): Rgb {
   const deep = smoothstep(0, 1, shore / (WATER_DEEP_TILES * TILE_SIZE));
-  const f = waterPattern(x, y);
   let r = (shallowRgb[0] + (deepRgb[0] - shallowRgb[0]) * deep) * f;
   let g = (shallowRgb[1] + (deepRgb[1] - shallowRgb[1]) * deep) * f;
   let b = (shallowRgb[2] + (deepRgb[2] - shallowRgb[2]) * deep) * f;
@@ -201,6 +205,9 @@ export function drawWater(map: GameMap, chunk: ChunkPixels, originX: number, ori
         const v = (y + 0.5) / TILE_SIZE - 0.5 - ty0;
         const j = Math.floor(v);
         const fy = v - j;
+        const rowA = mod(y, PERIOD_A) * PERIOD_A;
+        const rowB = mod(y + 37, PERIOD_B) * PERIOD_B;
+        const rowSwell = mod(y, PERIOD_SWELL) * PERIOD_SWELL;
         for (let x = tx * TILE_SIZE; x < (tx + 1) * TILE_SIZE; x++) {
           const lx = x - originX;
           if (lx < 0 || lx >= width) continue;
@@ -212,7 +219,8 @@ export function drawWater(map: GameMap, chunk: ChunkPixels, originX: number, ori
           const bottom = depth[k + cols] + (depth[k + cols + 1] - depth[k + cols]) * fx;
           const shore = (top + (bottom - top) * fy) * TILE_SIZE;
           if (!water && shore <= 0) continue;
-          waterColor(shore, x, y, color);
+          const f = a[rowA + mod(x, PERIOD_A)] * b[rowB + mod(x + 53, PERIOD_B)] * swell[rowSwell + mod(x, PERIOD_SWELL)];
+          shadeWater(shore, x, y, f, color);
           const p = (ly * width + lx) * 4;
           pixels[p] = color[0];
           pixels[p + 1] = color[1];
