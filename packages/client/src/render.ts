@@ -15,6 +15,7 @@ import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
+import { drawNpc } from "./npcSprites";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -71,15 +72,27 @@ export function render(
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);
 
-  // Every character: a simple figure seen from above, in the color of its element, facing the
-  // way it last moved; outlined black for players, grey for NPCs.
+  // Players: a simple figure seen from above in the color of their element. NPCs: drawn as what
+  // they are (see npcSprites). Both face the way they last moved.
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
   facing.keepOnly(balls.map((p) => p.id));
   for (const p of balls) {
     const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
     const angle = facing.update(p.id, p.x, p.y);
-    drawFigure(ctx, p.x + shake.x, p.y + shake.y, angle, ELEMENT_COLORS[p.element], p.isNpc ? NPC_OUTLINE : PLAYER_OUTLINE);
+    const x = p.x + shake.x;
+    const y = p.y + shake.y;
+    if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE);
+    else if (!drawNpc(ctx, p.name, x, y, angle, p.radius)) {
+      // Unknown type: a plain ball.
+      ctx.beginPath();
+      ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = ELEMENT_COLORS[p.element];
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = NPC_OUTLINE;
+      ctx.stroke();
+    }
 
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.

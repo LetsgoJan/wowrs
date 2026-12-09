@@ -167,11 +167,28 @@
 | 7 | steam | grey |
 
 ## Player or NPC
-- Every character (player and NPC) is drawn as a very simple figure seen from above, made of
-  simple shapes: shoulders (an ellipse as wide as the ball) in the color of its element, a
-  skin-colored (#f1c27d) head in the middle and two small hands in front of the shoulders. The
-  outline is black for a player and grey for an NPC. The figure faces the direction it last moved
-  in (down before it has moved). This is only visual.
+- A player is drawn as a very simple figure seen from above, made of simple shapes: shoulders
+  (an ellipse as wide as the ball) in the color of its element, a skin-colored (#f1c27d) head in
+  the middle and two small hands in front of the shoulders, with a black outline.
+- An NPC is drawn as what it is, seen from above, with a few simple shapes in natural colors and a
+  grey outline, about as big as its ball (tails, necks and tusks may stick out a little). Its
+  element shows in the color of its name label (see UI). Goblin: a small green man with pointed
+  ears. Frog: a green frog with bulging eyes and big back legs. Ent: a lobed crown of leaves with
+  branch arms reaching forward. Crow: a black bird with spread wings, a fanned tail and a beak.
+  Wolf: a long grey body with a tail, a snout and pointed ears. Gollum: a pale, skinny figure with
+  a big head, big eyes and long thin arms. Lava Gollum: the same in dark rock, with glowing orange
+  eyes and spots. Baby Giant and Giant: broad men with big hands. Snow Fox: a slim white fox with
+  big ears and a bushy tail. Frost Wraith: a half transparent pale blue ghost with a trailing veil.
+  Yeti: a broad, shaggy white body with thick arms and a grey face. Mammoth: a big brown body with
+  ears, two white tusks and a trunk. Crab: a red shell with claws and three legs on each side.
+  Turtle: a green shell with a plate, four legs, a head and a tail. Sea Lion: a smooth brown body
+  with flippers and a tail fin. Water Spirit: a half transparent orb of water in rings of water.
+  Shark: a pointed grey body with fins and a forked tail. Mosquito: a tiny dark body with
+  see-through wings, thin legs and a long sting. Leech: a dark worm of round segments with a
+  sucker. Swamp Toad: like the Frog but bigger, olive and warty. Bog Troll: a big green man with a
+  long nose and moss on his shoulders. Hydra: a round body with five necks with heads fanning out.
+- Players and NPCs face the direction they last moved in (down before they have moved). This is
+  only visual.
 
 ## NPCs
 | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |

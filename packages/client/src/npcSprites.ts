@@ -1,0 +1,303 @@
+import { NPC_OUTLINE } from "./figure";
+
+/**
+ * How every NPC type is drawn: as what it is, seen from above, with a few simple shapes in
+ * natural colors and a grey outline (grey marks an NPC). Its element shows in its name label,
+ * not in its body.
+ *
+ * A drawing is made in units of the NPC's radius, facing right (+x): (1, 0) is the front edge
+ * of its ball. drawNpc scales it to the radius and turns it to the direction the NPC faces.
+ * Parts like tails, necks and tusks may stick out a little beyond the ball.
+ */
+
+/** The simple shapes a drawing is made of. Filled shapes get the outline, lines do not. */
+export interface Shapes {
+  circle(x: number, y: number, r: number, color: string): void;
+  /** An ellipse with half axes rx (along x) and ry (along y), turned by `rotation` radians. */
+  ellipse(x: number, y: number, rx: number, ry: number, color: string, rotation?: number): void;
+  /** A filled polygon through the points [x0, y0, x1, y1, ...]. */
+  poly(points: number[], color: string): void;
+  /** A line through the points [x0, y0, x1, y1, ...], `width` wide, with round ends. */
+  line(points: number[], width: number, color: string): void;
+  /** Draws what follows half transparent (ghosts and spirits), until `opaque`. */
+  translucent(): void;
+  opaque(): void;
+}
+
+export type NpcDrawing = (s: Shapes) => void;
+
+/** Mirror images of the left and right side: calls `part` with side -1 (left) and 1 (right). */
+function bothSides(part: (side: number) => void): void {
+  part(-1);
+  part(1);
+}
+
+/** A person-like figure: hands in front, shoulders, head (players use their own, see figure.ts). */
+function humanoid(
+  s: Shapes,
+  body: string,
+  skin: string,
+  opts: { shoulders?: number; head?: number; hand?: number; ears?: boolean } = {},
+) {
+  const shoulders = opts.shoulders ?? 1;
+  const hand = opts.hand ?? 0.25;
+  bothSides((side) => s.circle(0.55, side * 0.75 * shoulders, hand, skin));
+  s.ellipse(0, 0, 0.55, shoulders, body);
+  // Pointed ears, sticking out sideways from the head.
+  if (opts.ears) bothSides((side) => s.poly([0.12, side * 0.3, -0.12, side * 0.3, -0.05, side * 0.8], skin));
+  s.circle(0, 0, opts.head ?? 0.5, skin);
+}
+
+/** A frog or toad: big back legs, small front legs, a round body and bulging eyes. */
+function frogLike(s: Shapes, body: string, legs: string, size: number) {
+  bothSides((side) => {
+    s.ellipse(-0.55, side * 0.6, 0.45, 0.18, legs, side * 0.6);
+    s.ellipse(0.45, side * 0.55, 0.25, 0.12, legs, -side * 0.5);
+  });
+  s.ellipse(0, 0, 0.8 * size, 0.65 * size, body);
+  bothSides((side) => {
+    s.circle(0.45, side * 0.3, 0.2, body);
+    s.circle(0.5, side * 0.3, 0.08, "#111");
+  });
+}
+
+/** A Gollum: long thin arms reaching forward, skinny shoulders and a big head with big eyes. */
+function gollumLike(s: Shapes, skin: string, body: string, eyes: string) {
+  bothSides((side) => {
+    s.line([0, side * 0.45, 0.85, side * 0.4], 0.12, skin);
+    s.circle(0.9, side * 0.4, 0.13, skin);
+  });
+  s.ellipse(-0.1, 0, 0.35, 0.6, body);
+  s.circle(0.1, 0, 0.42, skin);
+  bothSides((side) => s.circle(0.36, side * 0.16, 0.11, eyes));
+}
+
+export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
+  Goblin: (s) => {
+    // A small green man with pointed ears.
+    humanoid(s, "#795548", "#7cb342", { head: 0.42, ears: true });
+  },
+  Frog: (s) => frogLike(s, "#4caf50", "#388e3c", 1),
+  Ent: (s) => {
+    // Arms of branches reaching forward under a lobed crown of leaves.
+    bothSides((side) => s.line([0, side * 0.5, 1.05, side * 0.7], 0.14, "#5d4037"));
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      s.circle(Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.45, "#2e7d32");
+    }
+    s.circle(0, 0, 0.45, "#43a047");
+  },
+  Crow: (s) => {
+    // Spread wings, a fan of a tail, a small head with a beak.
+    bothSides((side) => s.poly([0.25, 0, -0.25, side * 1.05, -0.5, side * 0.9, -0.2, 0], "#2b2b2b"));
+    s.poly([-0.4, 0, -1, -0.35, -1, 0.35], "#2b2b2b");
+    s.ellipse(0, 0, 0.55, 0.3, "#1f1f1f");
+    s.circle(0.5, 0, 0.25, "#1f1f1f");
+    s.poly([0.68, -0.09, 1.02, 0, 0.68, 0.09], "#c9a227");
+  },
+  Wolf: (s) => {
+    // A long grey body with a tail, a head with a snout and pointed ears.
+    s.ellipse(-0.85, 0, 0.38, 0.13, "#7d7d7d");
+    s.ellipse(-0.1, 0, 0.75, 0.38, "#8d8d8d");
+    bothSides((side) => s.poly([0.4, side * 0.1, 0.48, side * 0.48, 0.64, side * 0.12], "#6d6d6d"));
+    s.circle(0.6, 0, 0.28, "#9e9e9e");
+    s.ellipse(0.88, 0, 0.17, 0.11, "#9e9e9e");
+    s.circle(1.04, 0, 0.05, "#111");
+  },
+  Gollum: (s) => gollumLike(s, "#c5c1a0", "#8a8f6a", "#bfe3f2"),
+  "Lava Gollum": (s) => {
+    gollumLike(s, "#4e342e", "#3e2723", "#ff9800");
+    for (const [x, y] of [[-0.25, 0.3], [-0.3, -0.25], [0.05, -0.15]]) s.circle(x, y, 0.08, "#ff6d00");
+  },
+  "Baby Giant": (s) => humanoid(s, "#8d6e63", "#d7a26e", { head: 0.48 }),
+  Giant: (s) => humanoid(s, "#6d4c41", "#c68c5c", { head: 0.42, hand: 0.32 }),
+  "Snow Fox": (s) => {
+    // A slim white fox with a thick bushy tail and big ears.
+    s.ellipse(-0.85, 0, 0.45, 0.22, "#ffffff");
+    s.ellipse(-0.1, 0, 0.6, 0.3, "#f2f2f2");
+    bothSides((side) => s.poly([0.34, side * 0.1, 0.44, side * 0.6, 0.62, side * 0.1], "#e8e8e8"));
+    s.circle(0.5, 0, 0.25, "#f5f5f5");
+    s.poly([0.66, -0.12, 1, 0, 0.66, 0.12], "#f5f5f5");
+    s.circle(1, 0, 0.05, "#111");
+  },
+  "Frost Wraith": (s) => {
+    // A ghost: a round head with a fluttering veil trailing behind it.
+    s.translucent();
+    s.poly([0.2, -0.6, -0.5, -0.4, -1.15, 0, -0.5, 0.4, 0.2, 0.6], "#b3e5fc");
+    s.circle(0.2, 0, 0.55, "#e1f5fe");
+    s.opaque();
+    bothSides((side) => s.circle(0.45, side * 0.18, 0.08, "#01579b"));
+  },
+  Yeti: (s) => {
+    // A broad, shaggy white body with thick arms and a small grey face.
+    bothSides((side) => s.ellipse(0.45, side * 0.68, 0.4, 0.2, "#eeeeee"));
+    const shaggy: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const r = i % 2 === 0 ? 1 : 0.85;
+      shaggy.push(Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.9);
+    }
+    s.poly(shaggy, "#e0e0e0");
+    s.circle(0.15, 0, 0.36, "#90a4ae");
+  },
+  Mammoth: (s) => {
+    // A big hairy body, a head with flapping ears, two curved tusks and a trunk.
+    s.ellipse(-0.15, 0, 0.85, 0.65, "#6d4c41");
+    bothSides((side) => s.ellipse(0.35, side * 0.5, 0.25, 0.3, "#5d4037"));
+    s.circle(0.5, 0, 0.38, "#795548");
+    bothSides((side) => s.line([0.75, side * 0.2, 1.05, side * 0.35, 1.18, side * 0.2], 0.1, "#fffde7"));
+    s.line([0.8, 0, 1.15, 0], 0.15, "#795548");
+  },
+  Crab: (s) => {
+    // A wide shell with three legs on each side and two claws in front.
+    bothSides((side) => {
+      for (const x of [0.15, -0.1, -0.35]) s.line([x, side * 0.4, x - 0.25, side * 0.95], 0.08, "#bf360c");
+      s.line([0.3, side * 0.35, 0.7, side * 0.5], 0.1, "#bf360c");
+      s.circle(0.8, side * 0.5, 0.2, "#e64a19");
+    });
+    s.ellipse(0, 0, 0.5, 0.7, "#e64a19");
+    bothSides((side) => s.circle(0.42, side * 0.15, 0.06, "#111"));
+  },
+  Turtle: (s) => {
+    // A round shell with a plate in the middle, four short legs, a head and a little tail.
+    bothSides((side) => {
+      s.ellipse(0.5, side * 0.6, 0.2, 0.15, "#9ccc65");
+      s.ellipse(-0.5, side * 0.6, 0.2, 0.15, "#9ccc65");
+    });
+    s.poly([-0.75, -0.08, -1, 0, -0.75, 0.08], "#9ccc65");
+    s.ellipse(0.93, 0, 0.22, 0.17, "#9ccc65");
+    s.ellipse(0, 0, 0.8, 0.72, "#558b2f");
+    const plate: number[] = [];
+    for (let i = 0; i < 6; i++) plate.push(Math.cos((i / 6) * Math.PI * 2) * 0.32, Math.sin((i / 6) * Math.PI * 2) * 0.32);
+    s.poly(plate, "#33691e");
+  },
+  "Sea Lion": (s) => {
+    // A smooth body with two flippers at the sides, a tail fin and a round head.
+    bothSides((side) => s.ellipse(0.15, side * 0.45, 0.3, 0.12, "#4e3d33", side * 0.6));
+    s.poly([-0.65, 0, -1.05, -0.32, -1.05, 0.32], "#4e3d33");
+    s.ellipse(-0.05, 0, 0.75, 0.38, "#5d4a3f");
+    s.circle(0.68, 0, 0.27, "#6d5a4f");
+    s.circle(0.93, 0, 0.05, "#111");
+  },
+  "Water Spirit": (s) => {
+    // A glowing orb of water inside a few rings of swirling water.
+    s.translucent();
+    s.ellipse(0, 0, 0.95, 0.75, "#81d4fa", 0.5);
+    s.ellipse(0, 0, 0.75, 0.95, "#4fc3f7", 0.5);
+    s.circle(0, 0, 0.55, "#29b6f6");
+    s.opaque();
+    bothSides((side) => s.circle(0.3, side * 0.18, 0.08, "#ffffff"));
+  },
+  Shark: (s) => {
+    // A pointed body, a forked tail, two side fins and a fin on its back.
+    s.poly([-0.7, 0, -1.1, -0.38, -0.95, 0, -1.1, 0.38], "#546e7a");
+    bothSides((side) => s.poly([0.25, side * 0.25, -0.05, side * 0.68, -0.12, side * 0.22], "#546e7a"));
+    s.poly([1, 0, 0.4, -0.3, -0.4, -0.2, -0.8, 0, -0.4, 0.2, 0.4, 0.3], "#607d8b");
+    s.poly([0.08, -0.07, -0.32, 0, 0.08, 0.07], "#37474f");
+    bothSides((side) => s.circle(0.65, side * 0.13, 0.05, "#111"));
+  },
+  Mosquito: (s) => {
+    // A tiny dark body with six thin legs, two see-through wings and a long sting.
+    bothSides((side) => {
+      for (const x of [0.25, 0, -0.25]) s.line([x, side * 0.15, x - 0.15, side * 0.8], 0.06, "#3e2723");
+    });
+    s.translucent();
+    bothSides((side) => s.ellipse(-0.15, side * 0.5, 0.5, 0.22, "#eceff1", -side * 0.4));
+    s.opaque();
+    s.ellipse(-0.2, 0, 0.6, 0.22, "#4e342e");
+    s.circle(0.45, 0, 0.2, "#3e2723");
+    s.line([0.6, 0, 1.2, 0], 0.07, "#3e2723");
+  },
+  Leech: (s) => {
+    // A worm of a few round segments with a sucker in front.
+    const segments: [number, number][] = [[-0.6, 0.32], [-0.2, 0.4], [0.2, 0.42], [0.55, 0.36]];
+    for (const [x, r] of segments) s.circle(x, 0, r, "#4a3b2a");
+    s.circle(0.85, 0, 0.18, "#2e241a");
+  },
+  "Swamp Toad": (s) => {
+    frogLike(s, "#6d6b3a", "#5a5830", 1.1);
+    for (const [x, y] of [[-0.3, 0.2], [-0.1, -0.3], [0.1, 0.1], [-0.45, -0.1], [0.2, -0.05]]) s.circle(x, y, 0.07, "#4e4c28");
+  },
+  "Bog Troll": (s) => {
+    // A big hunched man with a long nose and moss on his shoulders.
+    humanoid(s, "#5d6b35", "#7c8b4f", { head: 0.42, hand: 0.28 });
+    s.ellipse(0.55, 0, 0.25, 0.1, "#7c8b4f");
+    for (const [x, y] of [[-0.15, 0.6], [0.1, -0.7], [-0.25, -0.45], [0.05, 0.8]]) s.circle(x, y, 0.09, "#9ccc65");
+  },
+  Hydra: (s) => {
+    // A round body with five long necks fanning out in front, each with a head.
+    for (let i = 0; i < 5; i++) {
+      const a = -0.9 + (i / 4) * 1.8;
+      const hx = -0.15 + Math.cos(a) * 1.05;
+      const hy = Math.sin(a) * 1.05;
+      s.line([-0.2, 0, hx, hy], 0.16, "#2e7d5b");
+      s.ellipse(hx, hy, 0.2, 0.14, "#2e7d5b", a);
+    }
+    s.circle(-0.35, 0, 0.6, "#2e7d5b");
+  },
+};
+
+/** Shapes that draw on a canvas whose transform is already set to the NPC's units. */
+function canvasShapes(ctx: CanvasRenderingContext2D, outlineWidth: number): Shapes {
+  const fillAndOutline = (color: string) => {
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = outlineWidth;
+    ctx.strokeStyle = NPC_OUTLINE;
+    ctx.stroke();
+  };
+  return {
+    circle(x, y, r, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      fillAndOutline(color);
+    },
+    ellipse(x, y, rx, ry, color, rotation = 0) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+      fillAndOutline(color);
+    },
+    poly(points, color) {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      ctx.closePath();
+      fillAndOutline(color);
+    },
+    line(points, width, color) {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    },
+    translucent() {
+      ctx.globalAlpha = 0.7;
+    },
+    opaque() {
+      ctx.globalAlpha = 1;
+    },
+  };
+}
+
+/** Outline width in pixels; thinner for very small NPCs. */
+const OUTLINE_PX = 1.5;
+
+/**
+ * Draws an NPC of type `name` at (x, y) with ball radius `radius`, facing `angle` (radians,
+ * 0 = right). Returns false (and draws nothing) for an unknown type.
+ */
+export function drawNpc(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, angle: number, radius: number): boolean {
+  const drawing = NPC_DRAWINGS[name];
+  if (!drawing) return false;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(radius, radius);
+  drawing(canvasShapes(ctx, Math.min(OUTLINE_PX, radius * 0.2) / radius));
+  ctx.restore();
+  return true;
+}

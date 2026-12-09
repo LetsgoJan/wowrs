@@ -1,11 +1,11 @@
 import { BALL_RADIUS } from "@wowrs/shared";
 
 /**
- * Players and NPCs are drawn as a very simple figure seen from above instead of a ball:
- * shoulders (an ellipse in the color of the element), a head in the middle and two hands in
- * front of the shoulders, outlined in black for players and grey for NPCs. The figure faces the
- * direction it last moved in. This is only how it looks: for the game rules every character is
- * still a ball of BALL_RADIUS.
+ * Players are drawn as a very simple figure seen from above instead of a ball: shoulders (an
+ * ellipse in the color of the element), a head in the middle and two hands in front of the
+ * shoulders, with a black outline. The figure faces the direction it last moved in (NPCs are
+ * drawn as what they are, see npcSprites, and turn the same way). This is only how it looks:
+ * for the game rules a player is still a ball of BALL_RADIUS.
  */
 
 /** Outline of a player figure and of an NPC figure. */

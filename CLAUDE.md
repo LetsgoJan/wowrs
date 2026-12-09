@@ -1,6 +1,6 @@
 # WoWRS (working title)
 Multiplayer browser game with a top-down camera, like agar.io. Every character is a colored ball
-(drawn as a simple top-down figure, but a ball for the game rules).
+(drawn top-down as what it is with simple shapes, but a ball for the game rules).
 Focus is 100% functionality, not visuals. Use simple shapes and colors, no assets.
 
 ## Language
