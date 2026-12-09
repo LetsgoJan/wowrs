@@ -78,3 +78,6 @@ export const CROW_NEST_TRIGGER_RANGE = 200;
 
 /** ...gets the aggro of every crow this close to the nest. */
 export const CROW_NEST_CALL_RANGE = 700;
+
+/** A player whose center is on snow moves this percentage slower. */
+export const SNOW_SLOW_PERCENT = 30;

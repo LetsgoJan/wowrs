@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { tileCenter } from "@wowrs/shared";
-import { addDamage, floorDamage } from "./hazards";
+import { NO_INPUT, tileCenter } from "@wowrs/shared";
+import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { mapFromRows, testGoblin, testPlayer } from "./testBalls";
 import { World } from "./world";
 
@@ -46,5 +46,34 @@ describe("World on super hot floor", () => {
     for (let i = 0; i < 9; i++) world.tick(1000);
     expect(world.snapshot()).toHaveLength(0);
     expect(world.takeDeaths()).toEqual(["a"]);
+  });
+});
+
+describe("floorSpeedFactor", () => {
+  // Snow, snowy ground, ground.
+  const snowMap = mapFromRows(["nogP"]);
+
+  it("slows a player whose center is on snow by 30%", () => {
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(0), tileCenter(0)), snowMap)).toBeCloseTo(0.7);
+    // Center just on the snowy ground next to it: not slowed.
+    expect(floorSpeedFactor(testPlayer("q", 10 + 0.1, tileCenter(0)), snowMap)).toBe(1);
+  });
+
+  it("does not slow on other floors, or NPCs", () => {
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(1), tileCenter(0)), snowMap)).toBe(1);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(2), tileCenter(0)), snowMap)).toBe(1);
+    expect(floorSpeedFactor(testGoblin("n", tileCenter(0), tileCenter(0)), snowMap)).toBe(1);
+  });
+});
+
+describe("World on snow", () => {
+  it("moves a player on snow 30% slower", () => {
+    // The player spawn is surrounded by snow, so it is snow too.
+    const world = new World(() => 0, mapFromRows(["nnnnnnn", "nnnPnnn", "nnnnnnn"]));
+    world.addPlayer("a", "Alice");
+    const x = world.snapshot()[0].x;
+    world.setInput("a", { ...NO_INPUT, right: true });
+    world.tick(50);
+    expect(world.snapshot()[0].x - x).toBeCloseTo(200 * 0.7 * 0.05);
   });
 });

@@ -65,7 +65,7 @@
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
   rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
-  no effect, except the super hot floor (see Hazards).
+  no effect, except the super hot floor and snow (see Hazards).
 - Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
@@ -86,6 +86,8 @@
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
   second. This is damage like any other: it restarts the 3-second regeneration delay and can kill.
   NPCs are not hurt by it.
+- Snow: a player whose center is on snow moves 30% slower. This multiplies with other slows (e.g. an
+  Ent's: 0.7 x 0.75 = 52.5% of the speed). NPCs are not slowed by it.
 - Fire spitters: every fire spitter fires 15 fire bullets per second on average, at random moments
   and in random directions. A bullet flies at 400 units per second over all terrain and disappears
   after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 50

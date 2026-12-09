@@ -26,7 +26,7 @@ import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { burnDamage, fight } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
-import { addDamage, floorDamage } from "./hazards";
+import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
@@ -174,8 +174,10 @@ export class World {
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
     // Players cannot move through NPCs or blocking terrain.
-    // NPCs with a slow (e.g. Ents) slow down the player they have aggro on.
-    for (const p of players) movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs));
+    // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
+    for (const p of players) {
+      movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map));
+    }
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     for (const npc of npcs) if (npc.brain) updateNpcTarget(npc, npc.brain, players);
