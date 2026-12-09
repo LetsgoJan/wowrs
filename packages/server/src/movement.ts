@@ -1,4 +1,4 @@
-import { BALL_RADIUS, MOVE_SPEED, TILE_SIZE, isBlocked, worldSize, type GameMap } from "@wowrs/shared";
+import { MOVE_SPEED, TILE_SIZE, isBlocked, worldSize, type GameMap } from "@wowrs/shared";
 import type { Ball } from "./ball";
 
 /**
@@ -8,8 +8,6 @@ import type { Ball } from "./ball";
  * something stops against it.
  */
 
-/** Longest distance moved at once, so a ball cannot pass through a thin wall. */
-const MAX_SUBSTEP = BALL_RADIUS / 2;
 /** Push-out passes per substep, to settle collisions with several things at once. */
 const RESOLVE_PASSES = 8;
 
@@ -31,7 +29,8 @@ function clamp(value: number, min: number, max: number): number {
 export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings): void {
   const length = Math.hypot(dx, dy);
   if (length === 0) return;
-  const steps = Math.ceil(length / MAX_SUBSTEP);
+  // Move at most half the radius at once, so a ball cannot pass through a thin wall.
+  const steps = Math.ceil(length / (ball.radius / 2));
   const size = worldSize(around.map);
   for (let i = 0; i < steps; i++) {
     ball.x += dx / steps;
@@ -39,8 +38,8 @@ export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings)
     for (let pass = 0; pass < RESOLVE_PASSES; pass++) {
       const pushedByBalls = pushOutOfBalls(ball, around.obstacles, dx, dy);
       const pushedByTiles = pushOutOfTiles(ball, around.blocksTile);
-      ball.x = clamp(ball.x, BALL_RADIUS, size.width - BALL_RADIUS);
-      ball.y = clamp(ball.y, BALL_RADIUS, size.height - BALL_RADIUS);
+      ball.x = clamp(ball.x, ball.radius, size.width - ball.radius);
+      ball.y = clamp(ball.y, ball.radius, size.height - ball.radius);
       if (!pushedByBalls && !pushedByTiles) break;
     }
   }
@@ -48,10 +47,10 @@ export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings)
 
 /** Pushes the ball out of overlapping balls. Returns whether it was pushed. */
 function pushOutOfBalls(ball: Ball, obstacles: readonly Ball[], dx: number, dy: number): boolean {
-  const touch = 2 * BALL_RADIUS;
   let pushed = false;
   for (const other of obstacles) {
     if (other === ball) continue;
+    const touch = ball.radius + other.radius;
     let nx = ball.x - other.x;
     let ny = ball.y - other.y;
     let dist = Math.hypot(nx, ny);
@@ -76,10 +75,10 @@ function pushOutOfBalls(ball: Ball, obstacles: readonly Ball[], dx: number, dy: 
  */
 function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
   let best: { cx: number; cy: number; dist: number } | null = null;
-  const x0 = Math.floor((ball.x - BALL_RADIUS) / TILE_SIZE);
-  const x1 = Math.floor((ball.x + BALL_RADIUS) / TILE_SIZE);
-  const y0 = Math.floor((ball.y - BALL_RADIUS) / TILE_SIZE);
-  const y1 = Math.floor((ball.y + BALL_RADIUS) / TILE_SIZE);
+  const x0 = Math.floor((ball.x - ball.radius) / TILE_SIZE);
+  const x1 = Math.floor((ball.x + ball.radius) / TILE_SIZE);
+  const y0 = Math.floor((ball.y - ball.radius) / TILE_SIZE);
+  const y1 = Math.floor((ball.y + ball.radius) / TILE_SIZE);
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       if (!blocksTile(tx, ty)) continue;
@@ -88,12 +87,12 @@ function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
       const cy = clamp(ball.y, ty * TILE_SIZE, (ty + 1) * TILE_SIZE);
       const dist = Math.hypot(ball.x - cx, ball.y - cy);
       // dist 0 (center inside the tile) cannot happen with small substeps.
-      if (dist > 0 && dist < BALL_RADIUS && (!best || dist < best.dist)) best = { cx, cy, dist };
+      if (dist > 0 && dist < ball.radius && (!best || dist < best.dist)) best = { cx, cy, dist };
     }
   }
   if (!best) return false;
-  ball.x = best.cx + ((ball.x - best.cx) / best.dist) * BALL_RADIUS;
-  ball.y = best.cy + ((ball.y - best.cy) / best.dist) * BALL_RADIUS;
+  ball.x = best.cx + ((ball.x - best.cx) / best.dist) * ball.radius;
+  ball.y = best.cy + ((ball.y - best.cy) / best.dist) * ball.radius;
   return true;
 }
 

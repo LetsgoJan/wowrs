@@ -153,4 +153,15 @@ describe("moveBy", () => {
     moveBy(p, 500, 0, { map: MAP, obstacles: [], blocksTile: (tx) => tx === 5 });
     expect(p.x).toBeCloseTo(50 - BALL_RADIUS);
   });
+
+  it("uses the radius of the ball against walls, other balls and the edge of the world", () => {
+    const small = { ...testPlayer("a", 15, 15), radius: 4 };
+    moveBy(small, 500, 0, { map: MAP, obstacles: [], blocksTile: (tx) => tx === 5 });
+    expect(small.x).toBeCloseTo(50 - 4); // also not through the thin wall
+    const big = { ...testPlayer("b", 100, 100), radius: 25 };
+    moveBy(big, 200, 0, { map: MAP, obstacles: [testGoblin("n", 200, 100)], blocksTile: () => false });
+    expect(big.x).toBeCloseTo(200 - 25 - BALL_RADIUS);
+    moveBy(big, -500, -500, { map: MAP, obstacles: [], blocksTile: () => false });
+    expect(big).toMatchObject({ x: 25, y: 25 });
+  });
 });

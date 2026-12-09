@@ -6,6 +6,8 @@ import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 export interface NpcType {
   name: string;
+  /** Radius of its ball (for collisions and touching), and how big it is drawn. */
+  radius: number;
   element: Element;
   stats: Stats;
   /** Movement speed in units per second. */
@@ -73,6 +75,7 @@ function npcStats(maxHealth: number, attack: number, elementXp: Stats["elementXp
 export const NPC_TYPES: readonly NpcType[] = [
   {
     name: "Goblin",
+    radius: 8,
     element: "earth",
     stats: {
       maxHealth: 50,
@@ -88,6 +91,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Frog",
+    radius: 8,
     element: "water",
     stats: {
       maxHealth: 100,
@@ -103,6 +107,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Ent",
+    radius: 14,
     element: "nature",
     stats: {
       maxHealth: 600,
@@ -119,6 +124,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Crow",
+    radius: 7,
     element: "steam",
     stats: npcStats(70, 7, xpWithLevel("steam", 3)),
     speed: 200,
@@ -129,6 +135,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Wolf",
+    radius: 10,
     element: "ice",
     stats: npcStats(150, 15, xpWithLevel("ice", 10)),
     speed: 300,
@@ -138,6 +145,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Gollum",
+    radius: 10,
     element: "earth",
     stats: npcStats(400, 60, xpWithLevel("earth", 20)),
     speed: 120,
@@ -148,6 +156,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Lava Gollum",
+    radius: 10,
     element: "lava",
     stats: npcStats(500, 70, xpWithLevel("lava", 25)),
     speed: 120,
@@ -159,6 +168,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Baby Giant",
+    radius: 15,
     element: "earth",
     stats: npcStats(1500, 30, xpWithLevel("earth", 40)),
     speed: 130,
@@ -170,6 +180,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     // Meant to be befriended rather than defeated (how is an open question). It never
     // chases anyone (aggro range 0), but fights back when touched.
     name: "Giant",
+    radius: 26,
     element: "earth",
     stats: npcStats(100_000, 500, xpWithLevel("earth", 99)),
     speed: 100,
@@ -179,6 +190,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Snow Fox",
+    radius: 8,
     element: "ice",
     stats: npcStats(80, 12, xpWithLevel("ice", 6)),
     speed: 260,
@@ -188,6 +200,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Frost Wraith",
+    radius: 11,
     element: "ice",
     stats: npcStats(300, 15, xpWithLevel("ice", 18)),
     speed: DEFAULT_NPC_SPEED,
@@ -198,6 +211,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Yeti",
+    radius: 14,
     element: "ice",
     stats: npcStats(700, 80, xpWithLevel("ice", 32)),
     speed: 120,
@@ -209,6 +223,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Mammoth",
+    radius: 20,
     element: "ice",
     stats: npcStats(3000, 40, xpWithLevel("ice", 50)),
     speed: 110,
@@ -219,6 +234,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Crab",
+    radius: 6,
     element: "water",
     stats: npcStats(60, 8, xpWithLevel("water", 4)),
     speed: 120,
@@ -228,6 +244,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Turtle",
+    radius: 14,
     element: "earth",
     stats: npcStats(1200, 12, xpWithLevel("earth", 22)),
     speed: 80,
@@ -237,6 +254,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Sea Lion",
+    radius: 12,
     element: "water",
     stats: npcStats(400, 20, xpWithLevel("water", 20)),
     speed: 220,
@@ -246,6 +264,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Water Spirit",
+    radius: 10,
     element: "water",
     stats: npcStats(250, 45, xpWithLevel("water", 28)),
     speed: 170,
@@ -256,6 +275,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Shark",
+    radius: 16,
     element: "water",
     stats: npcStats(1500, 60, xpWithLevel("water", 45)),
     speed: 260,
@@ -266,6 +286,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Mosquito",
+    radius: 4,
     element: "nature",
     stats: npcStats(25, 4, xpWithLevel("nature", 2)),
     speed: 280,
@@ -276,6 +297,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Leech",
+    radius: 6,
     element: "water",
     stats: npcStats(120, 6, xpWithLevel("water", 8)),
     speed: 100,
@@ -286,6 +308,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Swamp Toad",
+    radius: 11,
     element: "nature",
     stats: npcStats(250, 10, xpWithLevel("nature", 16)),
     speed: DEFAULT_NPC_SPEED,
@@ -296,6 +319,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Bog Troll",
+    radius: 14,
     element: "earth",
     stats: npcStats(900, 35, xpWithLevel("earth", 30)),
     speed: 120,
@@ -306,6 +330,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   },
   {
     name: "Hydra",
+    radius: 20,
     element: "nature",
     stats: npcStats(4000, 50, xpWithLevel("nature", 55)),
     speed: 90,

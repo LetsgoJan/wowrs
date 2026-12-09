@@ -1,5 +1,6 @@
 import type { NpcBrain } from "./npcBehaviour";
 import {
+  BALL_RADIUS,
   REGEN_DELAY_MS,
   NO_INPUT,
   cloneStats,
@@ -37,12 +38,14 @@ export function createBall(
   element: Element,
   isNpc: boolean,
   stats: Stats,
+  radius = BALL_RADIUS,
 ): Ball {
   return {
     id,
     name,
     x,
     y,
+    radius,
     element,
     isNpc,
     ...cloneStats(stats),

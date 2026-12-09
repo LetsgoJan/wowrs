@@ -13,6 +13,13 @@ describe("touching", () => {
     expect(touching(a, testGoblin("n", TOUCH + COMBAT_CONTACT_TOLERANCE, 0))).toBe(true);
     expect(touching(a, testGoblin("n", TOUCH + COMBAT_CONTACT_TOLERANCE + 0.01, 0))).toBe(false);
   });
+
+  it("uses the radius of each ball", () => {
+    const a = testPlayer("a", 0, 0);
+    const big = { ...testGoblin("n", BALL_RADIUS + 25 + COMBAT_CONTACT_TOLERANCE, 0), radius: 25 };
+    expect(touching(a, big)).toBe(true);
+    expect(touching(a, { ...big, x: big.x + 0.01 })).toBe(false);
+  });
 });
 
 describe("fight", () => {

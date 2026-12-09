@@ -1,5 +1,4 @@
 import {
-  BALL_RADIUS,
   BLOCKING_TERRAINS,
   TILE_SIZE,
   terrainAt,
@@ -164,7 +163,7 @@ export function moveNpc(
     if (!target) return;
     toX = target.x;
     toY = target.y;
-    stopAt = 2 * BALL_RADIUS; // touching
+    stopAt = npc.radius + target.radius; // touching
   } else if (brain.mode === "returning") {
     toX = brain.homeX;
     toY = brain.homeY;

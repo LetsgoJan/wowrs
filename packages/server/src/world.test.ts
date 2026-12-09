@@ -276,6 +276,14 @@ describe("World: stats", () => {
     return world.snapshot().find((p) => p.isNpc)!;
   };
 
+  it("gives NPCs the radius of their type and players BALL_RADIUS", () => {
+    expect(npcOfType("Mosquito").radius).toBe(4);
+    expect(npcOfType("Giant").radius).toBe(26);
+    const world = testWorld();
+    world.addPlayer("a", "Alice");
+    expect(world.snapshot()[0].radius).toBe(BALL_RADIUS);
+  });
+
   it("gives Goblins their own stats and total level 7", () => {
     const goblin = npcOfType("Goblin");
     expect(goblin).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5, totalLevel: 7 });
@@ -381,7 +389,7 @@ function worldWithEarthPlayer() {
 
 describe("World: combat", () => {
   const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
-  const TOUCH = 2 * BALL_RADIUS;
+  const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function ball(world: World, id: string) {
     return world.snapshot().find((p) => p.id === id);
@@ -535,7 +543,7 @@ describe("World: combat", () => {
 
 describe("World: experience", () => {
   const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
-  const TOUCH = 2 * BALL_RADIUS;
+  const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function ball(world: World, id: string) {
     return world.snapshot().find((p) => p.id === id)!;
@@ -655,7 +663,7 @@ describe("World: experience", () => {
 
 describe("World: elemental damage bonus", () => {
   const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!; // element earth, attack 5
-  const TOUCH = 2 * BALL_RADIUS;
+  const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function fightAs(element: (typeof ELEMENTS)[number]) {
     const world = testWorld(fixedRandom(0));
@@ -756,7 +764,7 @@ describe("World: debug level change", () => {
 
 describe("World: NPC behaviour", () => {
   const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
-  const TOUCH = 2 * BALL_RADIUS;
+  const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
   const npcPos = (world: World, id: string) => {
     const n = world.snapshot().find((p) => p.id === id)!;
     return { x: n.x, y: n.y };
@@ -799,7 +807,7 @@ describe("World: NPC behaviour", () => {
     for (let i = 0; i < 40; i++) world.tick(50);
     const pa = npcPos(world, a);
     const pb = npcPos(world, b);
-    expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
+    expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeGreaterThanOrEqual(2 * GOBLIN.radius - 1e-9);
   });
 
   it("NPC types can have their own speed", () => {

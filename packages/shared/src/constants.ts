@@ -36,7 +36,7 @@ export const REGEN_DELAY_MS = 3000;
 
 /**
  * Two balls count as touching (and fight) when their distance is at most
- * 2 * BALL_RADIUS plus this tolerance, so a player standing against an NPC keeps fighting.
+ * the sum of their radii plus this tolerance, so a player standing against an NPC keeps fighting.
  */
 export const COMBAT_CONTACT_TOLERANCE = 0.5;
 

@@ -19,6 +19,8 @@ export interface BallState extends Stats {
   name: string;
   x: number;
   y: number;
+  /** Radius of the ball: BALL_RADIUS for players, per type for NPCs. */
+  radius: number;
   /** Active element. */
   element: Element;
   isNpc: boolean;

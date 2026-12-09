@@ -9,6 +9,7 @@ function ball(extra: Partial<BallState> = {}): BallState {
     name: "Alice",
     x: 0,
     y: 0,
+    radius: 10,
     element: "water",
     isNpc: false,
     maxHealth: 100,

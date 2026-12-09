@@ -3,8 +3,10 @@
 ## World and view
 - Top-down camera, like agar.io.
 - The camera always follows the player.
-- Every character is a ball with a radius of 10. Characters are drawn as a simple figure instead (see Player or NPC),
-  but for the game rules they are balls.
+- Every character is a ball. A player has a radius of 10; every NPC type has its own radius (see NPCs),
+  small for small creatures and large for large ones. Two balls touch when the distance between their
+  centers is at most the sum of their radii. Characters are drawn as what they are (see Player or NPC),
+  about as big as their ball, but for the game rules they are balls.
 - The world is 8000 x 8000. A ball cannot cross the edge: it stops against it.
 - The server runs at 20 ticks per second (50 ms per tick).
 
@@ -172,31 +174,31 @@
   in (down before it has moved). This is only visual.
 
 ## NPCs
-| NPC | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
-|---|---|---|---|---|---|---|---|---|---|
-| Goblin | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 100 | 5% | 0 | 25 | 300 | 100 | 300 | water; water level 8, every other element level 1 | 14 |
-| Ent | 600 | 5% | 0 | 10 | 150 | 200 | 300 | nature; nature level 14, every other element level 1 | 20 |
-| Crow | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
-| Wolf | 150 | 5% | 0 | 15 | 300 | 150 | 400 | ice; ice level 10, every other element level 1 | 16 |
-| Gollum | 400 | 5% | 0 | 60 per hit | 120 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
-| Lava Gollum | 500 | 5% | 0 | 70 per hit | 120 | 100 | 300 | lava; lava level 25, every other element level 1 | 31 |
-| Baby Giant | 1500 | 5% | 0 | 30 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
-| Giant | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
-| Snow Fox | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
-| Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
-| Yeti | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
-| Mammoth | 3000 | 5% | 0 | 40 | 110 | 30 | 450 | ice; ice level 50, every other element level 1 | 56 |
-| Crab | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
-| Turtle | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
-| Sea Lion | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
-| Water Spirit | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
-| Shark | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
-| Mosquito | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-| Leech | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
-| Swamp Toad | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
-| Bog Troll | 900 | 5% | 0 | 35 | 120 | 100 | 300 | earth; earth level 30, every other element level 1 | 36 |
-| Hydra | 4000 | 5% | 0 | 50 | 90 | 150 | 300 | nature; nature level 55, every other element level 1 | 61 |
+| NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Goblin | 8 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
+| Frog | 8 | 100 | 5% | 0 | 25 | 300 | 100 | 300 | water; water level 8, every other element level 1 | 14 |
+| Ent | 14 | 600 | 5% | 0 | 10 | 150 | 200 | 300 | nature; nature level 14, every other element level 1 | 20 |
+| Crow | 7 | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
+| Wolf | 10 | 150 | 5% | 0 | 15 | 300 | 150 | 400 | ice; ice level 10, every other element level 1 | 16 |
+| Gollum | 10 | 400 | 5% | 0 | 60 per hit | 120 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
+| Lava Gollum | 10 | 500 | 5% | 0 | 70 per hit | 120 | 100 | 300 | lava; lava level 25, every other element level 1 | 31 |
+| Baby Giant | 15 | 1500 | 5% | 0 | 30 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
+| Giant | 26 | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
+| Snow Fox | 8 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
+| Frost Wraith | 11 | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
+| Yeti | 14 | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
+| Mammoth | 20 | 3000 | 5% | 0 | 40 | 110 | 30 | 450 | ice; ice level 50, every other element level 1 | 56 |
+| Crab | 6 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
+| Turtle | 14 | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
+| Sea Lion | 12 | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
+| Water Spirit | 10 | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
+| Shark | 16 | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
+| Mosquito | 4 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
+| Leech | 6 | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
+| Swamp Toad | 11 | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
+| Bog Troll | 14 | 900 | 5% | 0 | 35 | 120 | 100 | 300 | earth; earth level 30, every other element level 1 | 36 |
+| Hydra | 20 | 4000 | 5% | 0 | 50 | 90 | 150 | 300 | nature; nature level 55, every other element level 1 | 61 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),

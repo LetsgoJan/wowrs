@@ -1,10 +1,10 @@
-import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, elementDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, elementDamageMultiplier } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
 export function touching(a: Ball, b: Ball): boolean {
-  return Math.hypot(a.x - b.x, a.y - b.y) <= 2 * BALL_RADIUS + COMBAT_CONTACT_TOLERANCE;
+  return Math.hypot(a.x - b.x, a.y - b.y) <= a.radius + b.radius + COMBAT_CONTACT_TOLERANCE;
 }
 
 /**

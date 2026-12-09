@@ -1,5 +1,4 @@
 import {
-  BALL_RADIUS,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
@@ -99,7 +98,7 @@ export class World {
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
-    const npc = createBall(id, type.name, x, y, type.element, true, type.stats);
+    const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
     npc.brain = createNpcBrain(type, x, y, this.map);
     this.balls.set(id, npc);
     return id;
