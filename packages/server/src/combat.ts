@@ -17,7 +17,9 @@ export function touching(a: Ball, b: Ball): boolean {
  * also set the target burning (Lava Gollums; see burnDamage) or freeze it (Yetis; see thaw).
  * Balls in `frozen` still fight (they take damage) but deal none.
  *
- * Sets `inCombat`, starts burns and gives players XP, but does not apply the damage: it returns
+ * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
+ *
+ * Sets `inCombat`, starts burns, gives players XP and heals life stealers, but does not apply the damage: it returns
  * the total damage per ball id, so the caller can apply all of it at the same time.
  */
 export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<string> = new Set()): Map<string, number> {
@@ -57,14 +59,15 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     }
   }
 
-  // XP (players only): 1 per point of damage actually dealt, to the active element.
-  // If more damage comes in than the target has health left, every attacker gets
-  // a proportional share of the health that was really taken.
+  // Damage actually dealt: if more damage comes in than the target has health left, every
+  // attacker gets a proportional share of the health that was really taken.
+  // XP (players only): 1 per point of it, to the active element. Life steal heals by a part of it.
   for (const { attacker, target, amount } of hits) {
-    if (attacker.isNpc) continue;
     const incoming = damageTaken.get(target.id)!;
     const dealt = amount * Math.min(1, target.health / incoming);
-    attacker.elementXp[attacker.element] += dealt;
+    if (!attacker.isNpc) attacker.elementXp[attacker.element] += dealt;
+    const lifeSteal = attacker.brain?.lifeStealPercent;
+    if (lifeSteal) attacker.health = Math.min(attacker.maxHealth, attacker.health + (dealt * lifeSteal) / 100);
   }
 
   return damageTaken;

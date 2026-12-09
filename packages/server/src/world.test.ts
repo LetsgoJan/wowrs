@@ -354,7 +354,7 @@ describe("World: NPCs", () => {
     expect([count("Crow"), count("Wolf"), count("Gollum"), count("Lava Gollum"), count("Baby Giant"), count("Giant")]).toEqual([
       42, 5, 6, 8, 1, 1,
     ]);
-    expect([count("Crab"), count("Turtle"), count("Sea Lion")]).toEqual([13, 10, 7]);
+    expect([count("Crab"), count("Turtle"), count("Sea Lion"), count("Water Spirit")]).toEqual([13, 10, 7, 8]);
   });
 
   it("NPCs do not move on their own", () => {

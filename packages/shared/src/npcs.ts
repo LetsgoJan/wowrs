@@ -26,6 +26,8 @@ export interface NpcType {
   hitIntervalMs?: number;
   /** Special: after each hit the target burns: this much damage per second, for this long. */
   burn?: { damagePerSecond: number; durationMs: number };
+  /** Special: heals by this percentage of the damage it actually deals. */
+  lifeStealPercent?: number;
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
   /**
@@ -223,6 +225,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     aggroRange: 120,
     leashRange: 350,
     spawnMarker: "seaLionSpawn",
+  },
+  {
+    name: "Water Spirit",
+    element: "water",
+    stats: npcStats(250, 45, xpWithLevel("water", 28)),
+    speed: 170,
+    aggroRange: 150,
+    leashRange: 350,
+    lifeStealPercent: 50,
+    spawnMarker: "waterSpiritSpawn",
   },
 ];
 

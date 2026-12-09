@@ -157,6 +157,7 @@
 | Crab | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
 | Turtle | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
 | Sea Lion | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
+| Water Spirit | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -193,6 +194,8 @@
 - Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
   its aggro range of 30), every Mammoth within 400 units of it (center to center) that is not
   chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.
+- Water Spirit: steals life: it heals by 50% of the damage it actually deals (not above its max
+  health). Like XP, only damage actually dealt counts (see Experience and levels).
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

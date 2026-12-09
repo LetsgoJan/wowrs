@@ -28,6 +28,8 @@ export interface NpcBrain {
   msSinceHit: number;
   /** Each hit sets the target burning like this (undefined: no burn). */
   burn?: { damagePerSecond: number; durationMs: number };
+  /** Heals by this percentage of the damage it actually deals (undefined: no life steal). */
+  lifeStealPercent?: number;
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
   /** When it gets aggro by itself, the NPCs of its type within this range join in (undefined: no herd). */
@@ -49,7 +51,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "herdRange" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "lifeStealPercent" | "herdRange" | "answersNest">,
   x: number,
   y: number,
   map: GameMap,
@@ -65,6 +67,7 @@ export function createNpcBrain(
     msSinceHit: type.hitIntervalMs ?? 0,
     burn: type.burn,
     freezeMs: type.freezeMs,
+    lifeStealPercent: type.lifeStealPercent,
     herdRange: type.herdRange,
     answersNest: type.answersNest ?? false,
     homeX: x,

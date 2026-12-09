@@ -135,6 +135,39 @@ describe("hits (Gollums)", () => {
   });
 });
 
+describe("life steal (Water Spirits)", () => {
+  const SPIRIT = NPC_TYPES.find((t) => t.name === "Water Spirit")!;
+  const map = openMap(50);
+  const spiritAt = (x: number) => {
+    const n = createBall("n", SPIRIT.name, x, 500, "earth", true, SPIRIT.stats); // earth vs earth: no bonus
+    n.brain = createNpcBrain(SPIRIT, x, 500, map);
+    return n;
+  };
+
+  it("heals by half the damage it deals, up to its max health", () => {
+    const a = testPlayer("a", 500, 500);
+    a.maxHealth = a.health = 1000;
+    const n = spiritAt(500 + TOUCH);
+    n.health = 100;
+    // 1 second: it deals 45 and takes 10 (applied later by the caller); it heals 22.5 right away.
+    const damage = fight([a, n], 1000);
+    expect(damage.get("a")).toBeCloseTo(45);
+    expect(n.health).toBeCloseTo(122.5);
+    n.health = n.maxHealth - 1;
+    fight([a, n], 1000);
+    expect(n.health).toBe(n.maxHealth);
+  });
+
+  it("only heals by the damage actually dealt", () => {
+    const a = testPlayer("a", 500, 500);
+    a.health = 10; // only 10 health left to take
+    const n = spiritAt(500 + TOUCH);
+    n.health = 100;
+    fight([a, n], 1000);
+    expect(n.health).toBeCloseTo(105);
+  });
+});
+
 describe("freezing", () => {
   it("a frozen ball still fights and takes damage, but deals none", () => {
     const a = testPlayer("a", 500, 500);
