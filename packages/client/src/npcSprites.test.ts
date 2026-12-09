@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NPC_TYPES } from "@wowrs/shared";
+import { NPC_TYPES, WIZARD_NAME } from "@wowrs/shared";
 import { NPC_DRAWINGS, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
@@ -36,13 +36,16 @@ function record(name: string) {
   return { points, shapes, endsOpaque: !translucent };
 }
 
+/** Every NPC type, and the Wizard. */
+const DRAWN = [...NPC_TYPES.map((t) => ({ name: t.name })), { name: WIZARD_NAME }];
+
 describe("NPC_DRAWINGS", () => {
-  it("has a drawing for every NPC type", () => {
-    for (const type of NPC_TYPES) expect(NPC_DRAWINGS[type.name], type.name).toBeDefined();
+  it("has a drawing for every NPC type and the Wizard", () => {
+    for (const type of DRAWN) expect(NPC_DRAWINGS[type.name], type.name).toBeDefined();
   });
 
   it("draws every NPC with a few simple shapes, about as big as its ball", () => {
-    for (const type of NPC_TYPES) {
+    for (const type of DRAWN) {
       const { points, shapes, endsOpaque } = record(type.name);
       expect(shapes, type.name).toBeGreaterThanOrEqual(3);
       expect(shapes, type.name).toBeLessThanOrEqual(40);
@@ -54,7 +57,7 @@ describe("NPC_DRAWINGS", () => {
   });
 
   it("draws every NPC facing right, so it can be turned to where it goes", () => {
-    for (const type of NPC_TYPES) {
+    for (const type of DRAWN) {
       const { points } = record(type.name);
       // Something reaches the front, and the drawing is mirror-symmetric across the x axis.
       expect(Math.max(...points.map((p) => p.x)), type.name).toBeGreaterThan(0.7);

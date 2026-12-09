@@ -307,6 +307,9 @@
   (center to center), all their spells are unlocked for as long as they stay there; walking away
   locks the spells they did not unlock at an altar again (the active element stays active).
   "Wizard" is not allowed as a player name.
+- The Wizard is drawn seen from above: a purple robe, a wide dark blue pointed hat with a yellow
+  star on top, hands, and a staff with a light blue orb held forward. Its label is just "Wizard"
+  (no level), white with a dark border.
 
 ## Names
 - A name cannot be empty (leading and trailing whitespace does not count).

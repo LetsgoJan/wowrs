@@ -73,6 +73,16 @@ function gollumLike(s: Shapes, skin: string, body: string, eyes: string) {
 }
 
 export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
+  Wizard: (s) => {
+    // A purple robe, a staff with a glowing orb held forward, and a wide pointed hat with a star.
+    s.line([-0.3, 0.7, 0.8, 0.7], 0.1, "#6d4c41");
+    s.circle(0.8, 0.7, 0.15, "#80deea");
+    bothSides((side) => s.circle(0.5, side * 0.75, 0.22, "#f1c27d"));
+    s.ellipse(0, 0, 0.55, 1, "#5e35b1");
+    s.circle(0, 0, 0.62, "#283593");
+    s.circle(0.05, 0, 0.35, "#3949ab");
+    s.poly([0.05, -0.16, 0.1, -0.05, 0.21, -0.05, 0.12, 0.03, 0.15, 0.14, 0.05, 0.07, -0.05, 0.14, -0.02, 0.03, -0.11, -0.05, 0, -0.05], "#ffeb3b");
+  },
   Goblin: (s) => {
     // A small green man with pointed ears.
     humanoid(s, "#795548", "#7cb342", { head: 0.42, ears: true });
