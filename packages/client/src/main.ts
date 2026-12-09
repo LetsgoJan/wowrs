@@ -2,7 +2,6 @@ import "./style.css";
 import {
   MAX_NAME_LENGTH,
   NAME_ERROR_TEXT,
-  SERVER_PORT,
   parseServerMessage,
   type ClientMessage,
 } from "@wowrs/shared";
@@ -11,6 +10,7 @@ import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
 import { InspectMode } from "./inspect";
+import { serverUrl } from "./serverUrl";
 import { ElementInfoPopup } from "./elementInfo";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
@@ -66,7 +66,7 @@ form.addEventListener("submit", (e) => {
   if (socket) return; // already connecting
   errorText.textContent = "";
 
-  const ws = new WebSocket(`ws://${location.hostname}:${SERVER_PORT}`);
+  const ws = new WebSocket(serverUrl(location));
   socket = ws;
   ws.addEventListener("open", () => {
     ws.send(JSON.stringify({ type: "join", name: nameInput.value } satisfies ClientMessage));

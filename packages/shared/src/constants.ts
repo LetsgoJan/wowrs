@@ -31,8 +31,11 @@ export const DEFAULT_NPC_LEASH_RANGE = 300;
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;
 
-/** Port of the game server. */
+/** Port of the game server when no PORT environment variable is set (local development). */
 export const SERVER_PORT = 2567;
+
+/** Path on the game server that accepts the WebSocket connection. */
+export const WS_PATH = "/ws";
 
 /** Regeneration starts after this long without taking damage. */
 export const REGEN_DELAY_MS = 3000;
