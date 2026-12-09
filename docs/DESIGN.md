@@ -158,6 +158,7 @@
 | Turtle | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
 | Sea Lion | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
 | Water Spirit | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
+| Shark | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -196,6 +197,8 @@
   chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.
 - Water Spirit: steals life: it heals by 50% of the damage it actually deals (not above its max
   health). Like XP, only damage actually dealt counts (see Experience and levels).
+- Shark: bloodlust: it deals 50% more damage to a player whose health is below half their max
+  health. This multiplies with the elemental bonus.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

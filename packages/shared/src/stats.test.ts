@@ -90,6 +90,7 @@ describe("stats", () => {
       Turtle: 300,
       "Sea Lion": 350,
       "Water Spirit": 350,
+      Shark: 500,
     });
   });
 
@@ -113,6 +114,7 @@ describe("stats", () => {
     expect(row("Turtle")).toEqual([1200, 12, 80, 100, "earth", 22, "turtleSpawn"]);
     expect(row("Sea Lion")).toEqual([400, 20, 220, 120, "water", 20, "seaLionSpawn"]);
     expect(row("Water Spirit")).toEqual([250, 45, 170, 150, "water", 28, "waterSpiritSpawn"]);
+    expect(row("Shark")).toEqual([1500, 60, 260, 180, "water", 45, "sharkSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -140,6 +142,12 @@ describe("stats", () => {
 
   it("only Water Spirits steal life: 50% of the damage they deal", () => {
     for (const t of NPC_TYPES) expect(t.lifeStealPercent).toBe(t.name === "Water Spirit" ? 50 : undefined);
+  });
+
+  it("only Sharks have bloodlust: 50% more damage below half health", () => {
+    for (const t of NPC_TYPES) {
+      expect(t.bloodlust).toEqual(t.name === "Shark" ? { belowHealthPercent: 50, bonusPercent: 50 } : undefined);
+    }
   });
 
   it("only Mammoths have a herd, of 400 units", () => {

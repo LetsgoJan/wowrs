@@ -17,6 +17,9 @@ export function touching(a: Ball, b: Ball): boolean {
  * also set the target burning (Lava Gollums; see burnDamage) or freeze it (Yetis; see thaw).
  * Balls in `frozen` still fight (they take damage) but deal none.
  *
+ * Some NPCs (Sharks) deal more damage to targets with low health (bloodlust), judged by the
+ * target's health at the start of the tick.
+ *
  * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
  *
  * Sets `inCombat`, starts burns, gives players XP and heals life stealers, but does not apply the damage: it returns
@@ -49,7 +52,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
-      const amount = share * elementDamageMultiplier(p.element, target.element);
+      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
@@ -71,6 +74,13 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   }
 
   return damageTaken;
+}
+
+/** 1, or more when the attacker has bloodlust and the target's health is low enough. */
+function bloodlustMultiplier(attacker: Ball, target: Ball): number {
+  const lust = attacker.brain?.bloodlust;
+  if (!lust || target.health >= (target.maxHealth * lust.belowHealthPercent) / 100) return 1;
+  return 1 + lust.bonusPercent / 100;
 }
 
 /**

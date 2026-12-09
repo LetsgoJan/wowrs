@@ -168,6 +168,35 @@ describe("life steal (Water Spirits)", () => {
   });
 });
 
+describe("bloodlust (Sharks)", () => {
+  const SHARK = NPC_TYPES.find((t) => t.name === "Shark")!;
+  const map = openMap(50);
+  const sharkAt = (x: number) => {
+    const n = createBall("n", SHARK.name, x, 500, "earth", true, SHARK.stats); // earth vs earth: no bonus
+    n.brain = createNpcBrain(SHARK, x, 500, map);
+    return n;
+  };
+
+  it("deals 50% more damage to a target below half its max health", () => {
+    const a = testPlayer("a", 500, 500);
+    a.maxHealth = 1000;
+    const n = sharkAt(500 + TOUCH);
+    a.health = 500; // exactly half: no bonus yet
+    expect(fight([a, n], 100).get("a")).toBeCloseTo(6);
+    a.health = 499;
+    expect(fight([a, n], 100).get("a")).toBeCloseTo(9);
+  });
+
+  it("multiplies with the elemental bonus", () => {
+    const a = testPlayer("a", 500, 500, "steam"); // water vs steam: +25%
+    a.maxHealth = 1000;
+    a.health = 100;
+    const n = sharkAt(500 + TOUCH);
+    n.element = "water";
+    expect(fight([a, n], 100).get("a")).toBeCloseTo(6 * 1.25 * 1.5);
+  });
+});
+
 describe("freezing", () => {
   it("a frozen ball still fights and takes damage, but deals none", () => {
     const a = testPlayer("a", 500, 500);

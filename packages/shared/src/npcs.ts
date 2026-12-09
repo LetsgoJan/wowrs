@@ -26,6 +26,11 @@ export interface NpcType {
   hitIntervalMs?: number;
   /** Special: after each hit the target burns: this much damage per second, for this long. */
   burn?: { damagePerSecond: number; durationMs: number };
+  /**
+   * Special: deals `bonusPercent` more damage to a target whose health is below
+   * `belowHealthPercent` of its max health (on top of the elemental bonus).
+   */
+  bloodlust?: { belowHealthPercent: number; bonusPercent: number };
   /** Special: heals by this percentage of the damage it actually deals. */
   lifeStealPercent?: number;
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
@@ -235,6 +240,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: 350,
     lifeStealPercent: 50,
     spawnMarker: "waterSpiritSpawn",
+  },
+  {
+    name: "Shark",
+    element: "water",
+    stats: npcStats(1500, 60, xpWithLevel("water", 45)),
+    speed: 260,
+    aggroRange: 180,
+    leashRange: 500,
+    bloodlust: { belowHealthPercent: 50, bonusPercent: 50 },
+    spawnMarker: "sharkSpawn",
   },
 ];
 
