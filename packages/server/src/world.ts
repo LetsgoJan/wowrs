@@ -1,4 +1,5 @@
 import {
+  DEBUG_FAST_FACTOR,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
@@ -139,6 +140,20 @@ export class World {
     updatePlayerStats(ball);
   }
 
+  /** Debug: heals a player to max health. */
+  heal(id: string): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    ball.health = ball.maxHealth;
+  }
+
+  /** Debug: switches walking DEBUG_FAST_FACTOR times faster on or off for a player. */
+  toggleFast(id: string): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    ball.debugFast = !ball.debugFast;
+  }
+
   /** Deals damage. At 0 health the ball dies and is removed from the world. */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
@@ -179,7 +194,7 @@ export class World {
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     for (const p of players) {
       if (frozen.has(p.id)) continue;
-      movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map));
+      movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map) * (p.debugFast ? DEBUG_FAST_FACTOR : 1));
     }
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.

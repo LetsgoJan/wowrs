@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS } from "@wowrs/shared";
+import { DEBUG_FAST_FACTOR, DEFAULT_PLAYER_STATS, NO_INPUT } from "@wowrs/shared";
 import { World } from "./world";
 import { handleMessage } from "./handleMessage";
+import { openMap } from "./testBalls";
 
 const DEV = { debug: true };
 const PROD = { debug: false };
@@ -63,6 +64,39 @@ describe("handleMessage", () => {
     handleMessage(world, "a", { type: "join", name: "Alice" }, PROD);
     handleMessage(world, "a", { type: "debugDamage" }, PROD);
     expect(world.snapshot()[0].health).toBe(DEFAULT_PLAYER_STATS.maxHealth);
+  });
+
+  it("heals to max health with debugHeal in development only", () => {
+    for (const [options, expected] of [[DEV, DEFAULT_PLAYER_STATS.maxHealth], [PROD, DEFAULT_PLAYER_STATS.maxHealth - 20]] as const) {
+      const world = new World();
+      handleMessage(world, "a", { type: "join", name: "Alice" }, options);
+      world.damage("a", 20);
+      handleMessage(world, "a", { type: "debugHeal" }, options);
+      expect(world.snapshot()[0].health).toBe(expected);
+    }
+  });
+
+  it("switches walking 5 times faster on and off with debugFast in development only", () => {
+    /** How far player "a" walks to the right in one second. */
+    const walk = (world: World) => {
+      const x = world.snapshot()[0].x;
+      world.setInput("a", { ...NO_INPUT, right: true });
+      world.tick(1000);
+      world.setInput("a", NO_INPUT);
+      return world.snapshot()[0].x - x;
+    };
+    const world = new World(Math.random, openMap(400));
+    handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
+    const normal = walk(world);
+    handleMessage(world, "a", { type: "debugFast" }, DEV);
+    expect(walk(world)).toBeCloseTo(normal * DEBUG_FAST_FACTOR);
+    handleMessage(world, "a", { type: "debugFast" }, DEV);
+    expect(walk(world)).toBeCloseTo(normal);
+
+    const prod = new World(Math.random, openMap(400));
+    handleMessage(prod, "a", { type: "join", name: "Alice" }, PROD);
+    handleMessage(prod, "a", { type: "debugFast" }, PROD);
+    expect(walk(prod)).toBeCloseTo(normal);
   });
 
   it("changes the level of the active element with debugLevel in development", () => {

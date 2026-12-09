@@ -42,6 +42,10 @@ export type ClientMessage =
   | ({ type: "input" } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
+  /** Debug: heal to max health. */
+  | { type: "debugHeal" }
+  /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
+  | { type: "debugFast" }
   /** Debug: one level up (1) or down (-1) for the active element. */
   | { type: "debugLevel"; change: 1 | -1 };
 
@@ -86,6 +90,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
     case "debugDamage":
       return { type: "debugDamage" };
+    case "debugHeal":
+      return { type: "debugHeal" };
+    case "debugFast":
+      return { type: "debugFast" };
     case "debugLevel":
       return msg.change === 1 || msg.change === -1 ? { type: "debugLevel", change: msg.change } : null;
     default:

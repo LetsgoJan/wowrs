@@ -27,6 +27,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   poison?: { damagePerSecond: number; msLeft: number }[];
   /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
   frozenMs?: number;
+  /** Debug: walks DEBUG_FAST_FACTOR times faster. */
+  debugFast?: boolean;
 }
 
 /** New ball with full health and its own copy of the stats. */

@@ -35,6 +35,12 @@ export function handleMessage(
     case "debugDamage":
       if (options.debug) world.damage(id, DEBUG_DAMAGE);
       break;
+    case "debugHeal":
+      if (options.debug) world.heal(id);
+      break;
+    case "debugFast":
+      if (options.debug) world.toggleFast(id);
+      break;
     case "debugLevel":
       if (options.debug) world.changeLevel(id, msg.change);
       break;

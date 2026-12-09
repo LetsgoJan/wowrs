@@ -19,6 +19,11 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });
 
+  it("parses debugHeal and debugFast", () => {
+    expect(parseClientMessage('{"type":"debugHeal"}')).toEqual({ type: "debugHeal" });
+    expect(parseClientMessage('{"type":"debugFast"}')).toEqual({ type: "debugFast" });
+  });
+
   it("parses debugLevel with a change of 1 or -1 only", () => {
     expect(parseClientMessage('{"type":"debugLevel","change":1}')).toEqual({ type: "debugLevel", change: 1 });
     expect(parseClientMessage('{"type":"debugLevel","change":-1}')).toEqual({ type: "debugLevel", change: -1 });

@@ -43,6 +43,9 @@ export const COMBAT_CONTACT_TOLERANCE = 0.5;
 /** Damage the debug key (U) deals to yourself. */
 export const DEBUG_DAMAGE = 20;
 
+/** With the debug key (T) switched on, a player walks this many times faster. */
+export const DEBUG_FAST_FACTOR = 5;
+
 /** Health bar: after being at max health this long it starts to fade... */
 export const HEALTHBAR_FADE_DELAY_MS = 3000;
 

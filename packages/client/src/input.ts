@@ -15,6 +15,10 @@ export interface InputHandlers {
   onElement(element: Element): void;
   /** Debug key U: damage yourself. */
   onDebugDamage(): void;
+  /** Debug key Y: heal to max health. */
+  onDebugHeal(): void;
+  /** Debug key T: switch walking faster on or off. */
+  onDebugFast(): void;
   /** Debug keys + and -: one level up or down for the active element. */
   onDebugLevel(change: 1 | -1): void;
   /** Inspect key pressed / released. */
@@ -60,6 +64,14 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     }
     if (e.code === "KeyU") {
       if (!e.repeat) handlers.onDebugDamage();
+      return;
+    }
+    if (e.code === "KeyY") {
+      if (!e.repeat) handlers.onDebugHeal();
+      return;
+    }
+    if (e.code === "KeyT") {
+      if (!e.repeat) handlers.onDebugFast();
       return;
     }
     const levelChange = debugLevelChange(e.key);
