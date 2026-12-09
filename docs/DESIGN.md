@@ -139,7 +139,7 @@
 | Snow Fox | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 | Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
 | Yeti | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
-| Mammoth | 3000 | 5% | 0 | 40 | 110 | 30 | 400 | ice; ice level 50, every other element level 1 | 56 |
+| Mammoth | 3000 | 5% | 0 | 40 | 110 | 30 | 450 | ice; ice level 50, every other element level 1 | 56 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),

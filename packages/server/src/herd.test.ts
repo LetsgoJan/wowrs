@@ -64,8 +64,8 @@ describe("World: Mammoth herd", () => {
   it("a Mammoth only gets aggro within 30 units, then calls the herd around it, but not further", () => {
     const w = world();
     const first = w.spawnNpcAt(MAMMOTH, CENTER + 31, CENTER);
-    const herd = w.spawnNpcAt(MAMMOTH, CENTER + 31 + 350, CENTER);
-    const chained = w.spawnNpcAt(MAMMOTH, CENTER + 31 + 350 + 390, CENTER); // only near the called one
+    const herd = w.spawnNpcAt(MAMMOTH, CENTER + 31 + 390, CENTER);
+    const chained = w.spawnNpcAt(MAMMOTH, CENTER + 31 + 390 + 390, CENTER); // only near the called one
     w.tick(500);
     expect(isChasing(w, first, CENTER + 31)).toBe(false); // 31 units away: no aggro
     w.spawnNpcAt(MAMMOTH, CENTER - 5000, CENTER); // unrelated, far away
@@ -74,8 +74,8 @@ describe("World: Mammoth herd", () => {
     w.tick(50);
     w.setInput("a", { right: false, left: false, up: false, down: false });
     w.tick(500);
-    expect(isChasing(w, herd, CENTER + 31 + 350)).toBe(true);
-    expect(isChasing(w, chained, CENTER + 31 + 350 + 390)).toBe(false);
+    expect(isChasing(w, herd, CENTER + 31 + 390)).toBe(true);
+    expect(isChasing(w, chained, CENTER + 31 + 390 + 390)).toBe(false);
   });
 
 });

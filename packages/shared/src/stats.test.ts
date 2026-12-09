@@ -85,7 +85,7 @@ describe("stats", () => {
       "Snow Fox": 400,
       "Frost Wraith": 300,
       Yeti: 300,
-      Mammoth: 400,
+      Mammoth: 450,
     });
   });
 

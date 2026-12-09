@@ -193,7 +193,7 @@ export const NPC_TYPES: readonly NpcType[] = [
     stats: npcStats(3000, 40, xpWithLevel("ice", 50)),
     speed: 110,
     aggroRange: 30,
-    leashRange: 400,
+    leashRange: 450,
     herdRange: 400,
     spawnMarker: "mammothSpawn",
   },
