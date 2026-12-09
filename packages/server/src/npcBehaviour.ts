@@ -36,6 +36,8 @@ export interface NpcBrain {
   poison?: { damagePerSecond: number; durationMs: number; maxStacks: number; intervalMs: number };
   /** Time since the last stack of poison it gave; it keeps counting when not fighting. */
   msSincePoison: number;
+  /** Regenerates this percentage per second at all times (undefined: only normal regeneration). */
+  constantRegenPercent?: number;
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
   /** When it gets aggro by itself, the NPCs of its type within this range join in (undefined: no herd). */
@@ -57,7 +59,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest">,
   x: number,
   y: number,
   map: GameMap,
@@ -74,6 +76,7 @@ export function createNpcBrain(
     burn: type.burn,
     freezeMs: type.freezeMs,
     poison: type.poison,
+    constantRegenPercent: type.constantRegenPercent,
     // Ready to poison as soon as it starts fighting.
     msSincePoison: type.poison?.intervalMs ?? 0,
     lifeStealPercent: type.lifeStealPercent,

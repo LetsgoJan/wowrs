@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, REGEN_DELAY_MS, regenPerSecond } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, NPC_TYPES, REGEN_DELAY_MS, regenPerSecond } from "@wowrs/shared";
+import { createBall } from "./ball";
+import { createNpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
-import { testPlayer } from "./testBalls";
+import { openMap, testPlayer } from "./testBalls";
 
 const FULL = DEFAULT_PLAYER_STATS.maxHealth;
 const REGEN = regenPerSecond(DEFAULT_PLAYER_STATS);
@@ -34,6 +36,20 @@ describe("regenerate", () => {
     expect(p.msSinceDamage).toBe(REGEN_DELAY_MS + 1000);
     regenerate(p, 1000);
     expect(p.health).toBeCloseTo(50 + REGEN); // the full second counts: the delay is already over
+  });
+
+  it("Bog Troll: regenerates 3% per second during the delay (so also while fighting), then 5%", () => {
+    const TROLL = NPC_TYPES.find((t) => t.name === "Bog Troll")!;
+    const troll = createBall("t", TROLL.name, 0, 0, TROLL.element, true, TROLL.stats);
+    troll.brain = createNpcBrain(TROLL, 0, 0, openMap(10));
+    troll.health = 100;
+    troll.msSinceDamage = 0;
+    regenerate(troll, 1000);
+    expect(troll.health).toBeCloseTo(100 + 27); // 3% of 900
+    // Half a second of the delay left, then half a second of normal regeneration (5%: 45 per second).
+    troll.msSinceDamage = REGEN_DELAY_MS - 500;
+    regenerate(troll, 1000);
+    expect(troll.health).toBeCloseTo(127 + 13.5 + 22.5);
   });
 
   it("does not go above max health", () => {

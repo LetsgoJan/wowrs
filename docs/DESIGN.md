@@ -168,6 +168,7 @@
 | Mosquito | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
 | Leech | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
 | Swamp Toad | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
+| Bog Troll | 900 | 5% | 0 | 35 | 120 | 100 | 300 | earth; earth level 30, every other element level 1 | 36 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -217,6 +218,9 @@
   The time since the last stack keeps counting when the fight stops, like the Gollum hits.
   Unlike burning, stacks add up, to at most 5 (10 damage per second); a new stack then replaces
   the stack closest to running out. Poison is damage like any other (it restarts the regeneration delay).
+- Bog Troll: regenerates at all times. While its regeneration delay has not passed (so also while
+  fighting), it regenerates 3% of its max health per second (27); after the delay its normal 5%
+  applies. A player who deals less than 27 damage per second cannot kill it.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

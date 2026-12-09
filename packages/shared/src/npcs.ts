@@ -39,6 +39,11 @@ export interface NpcType {
    * most `maxStacks`; a new stack then replaces the one closest to running out.
    */
   poison?: { damagePerSecond: number; durationMs: number; maxStacks: number; intervalMs: number };
+  /**
+   * Special: regenerates this percentage of its max health per second at all times, also while
+   * fighting and during the regeneration delay (after the delay its normal regeneration applies).
+   */
+  constantRegenPercent?: number;
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
   /**
@@ -286,6 +291,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     poison: { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 },
     spawnMarker: "swampToadSpawn",
+  },
+  {
+    name: "Bog Troll",
+    element: "earth",
+    stats: npcStats(900, 35, xpWithLevel("earth", 30)),
+    speed: 120,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    constantRegenPercent: 3,
+    spawnMarker: "bogTrollSpawn",
   },
 ];
 
