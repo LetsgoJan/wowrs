@@ -30,11 +30,14 @@
   | #818181 | snowy mountain | no |
   | #ffffff | snow | yes (slows players, see Hazards) |
   | #e0e0e0 | snowy ground | yes |
+  | #fffb00 | sand | yes |
+  | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | steam altar | yes |
   | #bb2cb6 | lava altar | yes |
   | #bd5dbe | fire altar | yes |
   | #d063d4 | ice altar | yes |
+  | #bc18e5 | water altar | yes |
   | #564714 | Goblin spawn | yes |
   | #bff4b3 | Frog spawn | yes |
   | #acd4a2 | Ent spawn | yes |
@@ -82,9 +85,15 @@
   slopes, and snow (#e4e9f0) on the high, gentle parts. It casts a shadow to the lower right, and
   stone boulders along its edge stick out over the terrain next to it; only the mountain tiles
   themselves block.
+- Sand and shallow water are not drawn in their legend colors either. Sand is warm sand (#e2cd92)
+  with a fine grain, soft wavy wind ripples and a few shells and pebbles; up to about 16 units
+  from water (deep or shallow) it turns darker, as wet sand (#ad9058), with a wavering edge.
+  Shallow water is clear turquoise water (#4fc6bf) over a sandy bottom that shows through more in
+  some places than in others, with a network of thin, bright, wavering light lines (caustics).
+  Both are walkable, so they stay flat and exactly within their tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire and ice
+- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire, ice and water
   altars in the color of their element.
 - The map has exactly one player spawn.
 
@@ -156,11 +165,11 @@
   the other slows like theirs.
 - Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
   so it never chases anyone, but it fights back like any NPC when a player touches it.
-- Crow nest: when a player comes within 200 units of the crow nest (center to center), every Crow
-  within 700 units of the nest gets aggro on that player (the one nearest to the nest if there are
+- Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
+  within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
   several). This keeps happening while the player stays within 200 units, so Crows that gave up
   are called again. A Crow that is already chasing a player keeps chasing that one. Crows have a
-  leash range of 800 so the nest can call them from that far. The nest is drawn as a brown ring.
+  leash range of 800 so the nest can call them from that far. A nest is drawn as a brown ring. There can be several nests.
 - Gollum and Lava Gollum: they do not deal their damage continuously but in hits: one hit of their
   attack (60 and 70) every 3 seconds while fighting, the first one as soon as they start fighting.
   The time since the last hit keeps counting when the fight stops, so stepping away and back

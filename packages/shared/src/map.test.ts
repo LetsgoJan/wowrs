@@ -39,11 +39,14 @@ describe("map legend", () => {
       snowyMountain: "#818181",
       snow: "#ffffff",
       snowyGround: "#e0e0e0",
+      sand: "#fffb00",
+      shallowWater: "#4cc8b5",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
       fireAltar: "#bd5dbe",
       iceAltar: "#d063d4",
+      waterAltar: "#bc18e5",
       goblinSpawn: "#564714",
       frogSpawn: "#bff4b3",
       entSpawn: "#acd4a2",
@@ -57,6 +60,11 @@ describe("map legend", () => {
       frostWraithSpawn: "#9ec9ff",
       yetiSpawn: "#6a8fa8",
       mammothSpawn: "#5c4a3d",
+      crabSpawn: "#ac2bb8",
+      turtleSpawn: "#a318b0",
+      waterSpiritSpawn: "#af38cc",
+      seaLionSpawn: "#a91ecc",
+      sharkSpawn: "#b012d7",
       crowNest: "#a5751c",
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
@@ -126,9 +134,9 @@ describe("parseMap", () => {
 
 describe("map geometry", () => {
   it("blocks water, rock, forest, the volcanoes, lava and snowy mountains, nothing else and nothing outside the map", () => {
-    const map = mapFromRows(["wrfvVLmgsdlahHnoP"]);
-    expect([...Array(17).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
-      true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false,
+    const map = mapFromRows(["wrfvVLmgsdlahHnobcP"]);
+    expect([...Array(19).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
+      true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false,
     ]);
     expect(isBlocked(map, -1, 0)).toBe(false);
   });
@@ -155,19 +163,19 @@ describe("WORLD_MAP", () => {
     expect(count("goblinSpawn")).toBe(21);
     expect(count("frogSpawn")).toBe(4);
     expect(count("entSpawn")).toBe(11);
-    expect(count("crowSpawn")).toBe(28);
+    expect(count("crowSpawn")).toBe(42);
     expect(count("wolfSpawn")).toBe(5);
     expect(count("gollumSpawn")).toBe(6);
     expect(count("lavaGollumSpawn")).toBe(8);
     expect(count("babyGiantSpawn")).toBe(1);
     expect(count("giantSpawn")).toBe(1);
-    expect(count("crowNest")).toBe(1);
+    expect(count("crowNest")).toBe(2);
     expect(count("fireSpitter")).toBe(20);
     expect(count("snowFoxSpawn")).toBe(8);
     expect(count("frostWraithSpawn")).toBe(3);
     expect(count("yetiSpawn")).toBe(2);
     expect(count("mammothSpawn")).toBe(5);
-    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar"]) expect(count(altar)).toBe(1);
+    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar"]) expect(count(altar)).toBe(1);
   });
 
   it("has a spawn marker for every NPC type", () => {

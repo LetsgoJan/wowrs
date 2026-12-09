@@ -1,3 +1,4 @@
+import { SAND_COLOR, SHALLOW_WATER_COLOR, sandPainter, shallowWaterPainter } from "./beachTexture";
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassTufts, grassPainter } from "./grassTexture";
 import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
@@ -31,6 +32,7 @@ export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
   lavaAltar: ELEMENT_COLORS.lava,
   fireAltar: ELEMENT_COLORS.fire,
   iceAltar: ELEMENT_COLORS.ice,
+  waterAltar: ELEMENT_COLORS.water,
 };
 
 /** The crow nest is drawn as a brown ring. */
@@ -61,6 +63,8 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   snow: SNOW_COLOR,
   snowyGround: SNOWY_GROUND_COLOR,
   snowyMountain: SNOWY_MOUNTAIN_STONE_COLOR,
+  sand: SAND_COLOR,
+  shallowWater: SHALLOW_WATER_COLOR,
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -108,8 +112,10 @@ const stoneTilePainter = stonePainter(TERRAIN_DRAW_COLORS.stone);
 const snowTilePainter = snowPainter(TERRAIN_DRAW_COLORS.snow);
 const snowyGroundTilePainter = snowyGroundPainter(TERRAIN_DRAW_COLORS.snowyGround);
 const snowyMountainTilePainter = rockPainter(TERRAIN_DRAW_COLORS.snowyMountain);
+const sandTilePainter = sandPainter(TERRAIN_DRAW_COLORS.sand);
+const shallowWaterTilePainter = shallowWaterPainter(TERRAIN_DRAW_COLORS.shallowWater);
 /**
- * Forest, rock, stone and the snowy terrains get their own painter; everything else goes to the
+ * Forest, rock, stone, the snowy terrains, sand and shallow water get their own painter; everything else goes to the
  * grass painter (flat for non-grass).
  */
 export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
@@ -121,6 +127,8 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "snow" ? snowTilePainter
     : terrain === "snowyGround" ? snowyGroundTilePainter
     : terrain === "snowyMountain" ? snowyMountainTilePainter
+    : terrain === "sand" ? sandTilePainter
+    : terrain === "shallowWater" ? shallowWaterTilePainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };

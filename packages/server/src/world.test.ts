@@ -352,7 +352,7 @@ describe("World: NPCs", () => {
     const count = (name: string) => npcs(world).filter((n) => n.name === name).length;
     expect([count("Goblin"), count("Frog"), count("Ent")]).toEqual([21, 4, 11]);
     expect([count("Crow"), count("Wolf"), count("Gollum"), count("Lava Gollum"), count("Baby Giant"), count("Giant")]).toEqual([
-      28, 5, 6, 8, 1, 1,
+      42, 5, 6, 8, 1, 1,
     ]);
   });
 
