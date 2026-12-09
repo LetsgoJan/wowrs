@@ -224,6 +224,9 @@
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
+- Respawn: 15 seconds after an NPC dies, a new NPC of the same type spawns on the same spawn
+  position (not where it died), with full health and at home, as at the start. This applies to
+  every NPC type. The Wizard never dies, and dead players do not respawn (they return to the start screen).
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
@@ -405,7 +408,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   Against every other element (including its own) the bonus is 0%.
 - Armour does nothing yet.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
-- A dead NPC is removed from the world. There are no respawns for now.
+- A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
 - Players pass through each other and do not fight each other (for now).
 - Fighting balls shake by at most 1 unit. The shaking is visual only and does not change their actual position.
 
@@ -471,7 +474,6 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ## Open questions (not decided yet, do not fill in yourself)
 - How do you befriend the Giant, and what does that do?
-- Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys

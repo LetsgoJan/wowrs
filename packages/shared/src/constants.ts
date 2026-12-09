@@ -40,6 +40,9 @@ export const WS_PATH = "/ws";
 /** Regeneration starts after this long without taking damage. */
 export const REGEN_DELAY_MS = 3000;
 
+/** A dead NPC comes back on its spawn position after this long. */
+export const NPC_RESPAWN_MS = 15000;
+
 /**
  * Two balls count as touching (and fight) when their distance is at most
  * the sum of their radii plus this tolerance, so a player standing against an NPC keeps fighting.

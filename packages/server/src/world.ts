@@ -10,6 +10,7 @@ import {
   ELEMENTS,
   NPC_TYPES,
   MAX_LEVEL,
+  NPC_RESPAWN_MS,
   WORLD_MAP,
   elementLevels,
   levelForXp,
@@ -47,6 +48,13 @@ export function isWalking(ball: Ball): boolean {
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
+/** Where an NPC was spawned, and as what. */
+interface NpcSpawn {
+  type: NpcType;
+  x: number;
+  y: number;
+}
+
 /**
  * All balls in the game. Owns adding, removing and spawning; the rules per
  * tick live in movement.ts, combat.ts and regeneration.ts.
@@ -66,6 +74,10 @@ export class World {
   private wizards: Ball[] = [];
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
+  /** Type and spawn position of every living NPC (not the Wizards), so it can respawn after dying. */
+  private npcSpawns = new Map<string, NpcSpawn>();
+  /** Dead NPCs waiting to respawn, with the server time at which they come back. */
+  private respawns: (NpcSpawn & { atMs: number })[] = [];
 
   constructor(random: Random = Math.random, map: GameMap = WORLD_MAP) {
     this.random = random;
@@ -157,7 +169,19 @@ export class World {
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
     npc.brain = createNpcBrain(type, x, y, this.map);
     this.balls.set(id, npc);
+    this.npcSpawns.set(id, { type, x, y });
     return id;
+  }
+
+  /**
+   * Brings back the dead NPCs whose respawn time has come: as a new NPC of the same type on the
+   * same spawn position, with full health, at home.
+   */
+  private respawnNpcs(): void {
+    const due = this.respawns.filter((r) => r.atMs <= this.timeMs);
+    if (due.length === 0) return;
+    this.respawns = this.respawns.filter((r) => r.atMs > this.timeMs);
+    for (const r of due) this.spawnNpcAt(r.type, r.x, r.y);
   }
 
   removePlayer(id: string): void {
@@ -213,7 +237,10 @@ export class World {
     ball.debugFast = !ball.debugFast;
   }
 
-  /** Deals damage. At 0 health the ball dies and is removed from the world. */
+  /**
+   * Deals damage. At 0 health the ball dies and is removed from the world;
+   * a dead NPC respawns after NPC_RESPAWN_MS.
+   */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
     if (!ball || amount <= 0) return;
@@ -222,6 +249,11 @@ export class World {
     if (ball.health === 0) {
       this.balls.delete(id);
       this.deaths.push(id);
+      const spawn = this.npcSpawns.get(id);
+      if (spawn) {
+        this.npcSpawns.delete(id);
+        this.respawns.push({ ...spawn, atMs: this.timeMs + NPC_RESPAWN_MS });
+      }
     }
   }
 
@@ -271,6 +303,8 @@ export class World {
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
+    // Dead NPCs whose time has come are back from the end of this tick.
+    this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
     // Walking players (holding a movement key) do not heal, but the regeneration delay keeps counting.

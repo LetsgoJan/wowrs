@@ -6,8 +6,10 @@ import {
   ELEMENTS,
   MOVE_SPEED,
   NO_INPUT,
+  NPC_RESPAWN_MS,
   NPC_TYPES,
   REGEN_DELAY_MS,
+  TICK_MS,
   perElement,
   regenPerSecond,
   tileCenter,
@@ -380,6 +382,55 @@ describe("World: NPCs", () => {
     const before = npcs(world);
     world.tick(1000);
     expect(npcs(world)).toEqual(before);
+  });
+});
+
+describe("World: NPC respawn", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const npcs = (world: World) => world.snapshot().filter((b) => b.isNpc);
+
+  it("brings a dead NPC back after NPC_RESPAWN_MS, as a new NPC on its spawn position with full health", () => {
+    const world = testWorld();
+    const id = world.spawnNpcAt(GOBLIN, 500, 600);
+    world.damage(id, GOBLIN.stats.maxHealth);
+    expect(world.takeDeaths()).toEqual([id]);
+
+    world.tick(NPC_RESPAWN_MS - TICK_MS);
+    expect(npcs(world)).toEqual([]);
+
+    world.tick(TICK_MS);
+    const [back] = npcs(world);
+    expect(back).toMatchObject({ name: "Goblin", x: 500, y: 600, health: GOBLIN.stats.maxHealth });
+    expect(back.id).not.toBe(id);
+  });
+
+  it("respawns on the spawn position, not where the NPC died", () => {
+    const world = worldWithPlayerInCenter();
+    const spawnX = CENTER + 80; // within the Goblin's aggro range of the player
+    const id = world.spawnNpcAt(GOBLIN, spawnX, CENTER);
+    world.tick(200); // the Goblin runs towards the player
+    expect(pos(world, id).x).toBeLessThan(spawnX);
+
+    world.damage(id, GOBLIN.stats.maxHealth);
+    world.removePlayer("a"); // so the new Goblin stays at home
+    world.tick(NPC_RESPAWN_MS);
+    expect(npcs(world).map((n) => ({ x: n.x, y: n.y }))).toEqual([{ x: spawnX, y: CENTER }]);
+  });
+
+  it("respawns NPCs that die again", () => {
+    const world = testWorld();
+    world.damage(world.spawnNpcAt(GOBLIN, 500, 500), GOBLIN.stats.maxHealth);
+    world.tick(NPC_RESPAWN_MS);
+    world.damage(npcs(world)[0].id, GOBLIN.stats.maxHealth);
+    world.tick(NPC_RESPAWN_MS);
+    expect(npcs(world)).toHaveLength(1);
+  });
+
+  it("does not bring back dead players", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", FULL);
+    world.tick(NPC_RESPAWN_MS * 2);
+    expect(world.snapshot()).toEqual([]);
   });
 });
 
