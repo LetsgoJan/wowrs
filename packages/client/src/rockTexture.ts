@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
 import { blobReach, blockNoise, bumpPhase, drawBlob, type Blob, type BlobStyle } from "./blobs";
 import { hash2 } from "./grassTexture";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
@@ -63,9 +63,10 @@ const ROCK_LIGHT = 0.4;
 /** The relief light is computed per block of this many pixels square (a divisor of TILE_SIZE). */
 const RELIEF_BLOCK = 2;
 
-const isOpen = (map: GameMap, tileX: number, tileY: number) => {
+/** A tile next to an area of `terrain` that is not part of it (outside the map does not count). */
+const isOpen = (map: GameMap, tileX: number, tileY: number, terrain: Terrain) => {
   const t = terrainAt(map, tileX, tileY);
-  return t !== null && t !== "rock";
+  return t !== null && t !== terrain;
 };
 
 /**
@@ -82,12 +83,49 @@ export function rockDepthGrid(map: GameMap, tx0: number, ty0: number, cols: numb
   return terrainDepthGrid(map, "rock", ROCK_RELIEF_TILES, tx0, ty0, cols, rows);
 }
 
+/** How a raised terrain (rock, snowy mountains) is lit by drawRelief. */
+export interface ReliefStyle {
+  terrain: Terrain;
+  /** The height grows over this many tiles from the edge, then stays level. */
+  reliefTiles: number;
+  /** Gentle bumps on top of the height (in tiles), with this size (pixels) and noise seed. */
+  bumpHeight: number;
+  bumpCell: number;
+  bumpSeed: number;
+  /** Brightness difference between slopes facing the light and slopes facing away. */
+  light: number;
+  /**
+   * Optional: recolors the pixel at index k (world position x, y) before it is lit, given the
+   * height there in tiles (0 at the edge, up to about reliefTiles + bumpHeight).
+   */
+  tint?: (pixels: Uint8ClampedArray, k: number, x: number, y: number, height: number) => void;
+}
+
+const ROCK_RELIEF: ReliefStyle = {
+  terrain: "rock",
+  reliefTiles: ROCK_RELIEF_TILES,
+  bumpHeight: BUMP_HEIGHT,
+  bumpCell: BUMP_CELL,
+  bumpSeed: 34,
+  light: ROCK_LIGHT,
+};
+
 /**
  * Lights the rock pixels of a chunk whose top-left corner is at world (originX, originY)
  * according to the slope of the rock: slopes facing the upper left get lighter, slopes facing
  * the lower right darker. Pixels of other terrain are left alone.
  */
 export function drawRockRelief(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  drawRelief(map, chunk, originX, originY, ROCK_RELIEF);
+}
+
+/**
+ * Draws the pixels of `style.terrain` in a chunk whose top-left corner is at world
+ * (originX, originY) as a raised mass: the height grows with the distance to its edge, plus
+ * gentle bumps, and slopes facing the upper left get lighter, slopes facing the lower right
+ * darker. Pixels of other terrain are left alone.
+ */
+export function drawRelief(map: GameMap, chunk: ChunkPixels, originX: number, originY: number, style: ReliefStyle): void {
   const { width, height, pixels } = chunk;
   // Depth per tile center, blurred over 3 x 3 tiles, with a margin of 2 tiles around the chunk.
   const M = 2;
@@ -95,7 +133,7 @@ export function drawRockRelief(map: GameMap, chunk: ChunkPixels, originX: number
   const ty0 = Math.floor(originY / TILE_SIZE) - M;
   const cols = Math.ceil(width / TILE_SIZE) + 2 * M + 1;
   const rows = Math.ceil(height / TILE_SIZE) + 2 * M + 1;
-  const raw = rockDepthGrid(map, tx0 - 1, ty0 - 1, cols + 2, rows + 2);
+  const raw = terrainDepthGrid(map, style.terrain, style.reliefTiles, tx0 - 1, ty0 - 1, cols + 2, rows + 2);
   if (!raw.some((d) => d > 0)) return;
   const depth = new Float32Array(cols * rows);
   for (let j = 0; j < rows; j++) {
@@ -116,32 +154,33 @@ export function drawRockRelief(map: GameMap, chunk: ChunkPixels, originX: number
     const bottom = depth[k + cols] + (depth[k + cols + 1] - depth[k + cols]) * fx;
     return top + (bottom - top) * fy;
   };
-  /** Brightness factor at world (x, y). */
-  const lightAt = (x: number, y: number) => {
+  /** Brightness factor and height (in tiles) at world (x, y). */
+  const reliefAt = (x: number, y: number) => {
     const u = x / TILE_SIZE - 0.5 - tx0;
     const v = y / TILE_SIZE - 0.5 - ty0;
     // Slope in tiles of height per tile, measured over half a tile on each side, so it
     // changes smoothly instead of jumping at tile borders.
     let gx = depthAt(u + 0.5, v) - depthAt(u - 0.5, v);
     let gy = depthAt(u, v + 0.5) - depthAt(u, v - 0.5);
-    // Bumps, fading out towards the edge of the rock.
-    const bump = valueNoise(x, y, BUMP_CELL, 34);
-    const w = Math.min(1, depthAt(u, v) / ROCK_RELIEF_TILES) * BUMP_HEIGHT * TILE_SIZE;
-    gx += bump.dx * w;
-    gy += bump.dy * w;
-    // Lit when the rock rises towards the lower right (the slope faces the light).
+    // Bumps, fading out towards the edge.
+    const d = depthAt(u, v);
+    const bump = valueNoise(x, y, style.bumpCell, style.bumpSeed);
+    const w = Math.min(1, d / style.reliefTiles) * style.bumpHeight;
+    gx += bump.dx * w * TILE_SIZE;
+    gy += bump.dy * w * TILE_SIZE;
+    // Lit when the mass rises towards the lower right (the slope faces the light).
     const light = Math.max(-1, Math.min(1, (gx + gy) / Math.SQRT2));
-    return 1 + ROCK_LIGHT * light;
+    return { f: 1 + style.light * light, h: d + bump.v * w };
   };
 
   // The light changes slowly, so it is computed once per block of RELIEF_BLOCK x RELIEF_BLOCK
-  // pixels (aligned to the world, so chunks match), for the rock tiles only.
+  // pixels (aligned to the world, so chunks match), for the tiles of the terrain only.
   for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
     for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
-      if (terrainAt(map, tx, ty) !== "rock") continue;
+      if (terrainAt(map, tx, ty) !== style.terrain) continue;
       for (let by = ty * TILE_SIZE; by < (ty + 1) * TILE_SIZE; by += RELIEF_BLOCK) {
         for (let bx = tx * TILE_SIZE; bx < (tx + 1) * TILE_SIZE; bx += RELIEF_BLOCK) {
-          const f = lightAt(bx + RELIEF_BLOCK / 2, by + RELIEF_BLOCK / 2);
+          const { f, h } = reliefAt(bx + RELIEF_BLOCK / 2, by + RELIEF_BLOCK / 2);
           for (let y = by; y < by + RELIEF_BLOCK; y++) {
             const ly = y - originY;
             if (ly < 0 || ly >= height) continue;
@@ -149,6 +188,7 @@ export function drawRockRelief(map: GameMap, chunk: ChunkPixels, originX: number
               const lx = x - originX;
               if (lx < 0 || lx >= width) continue;
               const k = (ly * width + lx) * 4;
+              style.tint?.(pixels, k, x, y, h);
               pixels[k] *= f;
               pixels[k + 1] *= f;
               pixels[k + 2] *= f;
@@ -177,7 +217,7 @@ const BOULDER_CHANCE = 0.25;
 const EDGE_BOULDER_SHIFT = 4;
 export const BOULDER_MAX_RADIUS = 9;
 
-const BOULDER_STYLE: BlobStyle = {
+export const BOULDER_STYLE: BlobStyle = {
   bumpiness: 0.15,
   shadowOffset: 2,
   shadowShade: 0.65,
@@ -222,14 +262,14 @@ export function innerBoulderAt(map: GameMap, cellX: number, cellY: number, rockC
  * 8 neighbours), if it is one. It stands on that tile, shifted towards the open side, so it
  * sticks out over the terrain next to the rock and hides the square edge of the tiles.
  */
-export function edgeBoulderAt(map: GameMap, tileX: number, tileY: number, rockColor: Rgb): Blob | null {
-  if (terrainAt(map, tileX, tileY) !== "rock") return null;
+export function edgeBoulderAt(map: GameMap, tileX: number, tileY: number, rockColor: Rgb, terrain: Terrain = "rock"): Blob | null {
+  if (terrainAt(map, tileX, tileY) !== terrain) return null;
   let openX = 0;
   let openY = 0;
   let open = false;
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      if ((dx || dy) && isOpen(map, tileX + dx, tileY + dy)) {
+      if ((dx || dy) && isOpen(map, tileX + dx, tileY + dy, terrain)) {
         open = true;
         openX += dx;
         openY += dy;
@@ -271,8 +311,48 @@ export function crackAt(map: GameMap, cellX: number, cellY: number): { x: number
 }
 
 /** How far details of a rock tile can reach outside it (edge boulder plus its shadow). */
-const DETAIL_REACH =
+export const DETAIL_REACH =
   TILE_SIZE / 2 + EDGE_BOULDER_SHIFT + 2 + blobReach(BOULDER_MAX_RADIUS, BOULDER_STYLE.bumpiness) + BOULDER_STYLE.shadowOffset;
+
+/**
+ * Darkens the terrain to the lower right of `terrain` in a chunk whose top-left corner is at
+ * world (originX, originY): the shadow of the raised mass, `offset` (less than a tile) to the
+ * lower right, by the factor `shadeFactor`.
+ */
+export function drawShadow(
+  map: GameMap,
+  chunk: ChunkPixels,
+  originX: number,
+  originY: number,
+  terrain: Terrain,
+  offset: number,
+  shadeFactor: number,
+): void {
+  const { width, height, pixels } = chunk;
+  const isTerrain = (x: number, y: number) => terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) === terrain;
+  // The offset is less than a tile, so only tiles with the terrain to their left, top or top
+  // left can get shadow.
+  for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
+    for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
+      if (terrainAt(map, tx, ty) === terrain) continue;
+      const left = terrainAt(map, tx - 1, ty) === terrain;
+      const up = terrainAt(map, tx, ty - 1) === terrain;
+      if (!left && !up && terrainAt(map, tx - 1, ty - 1) !== terrain) continue;
+      for (let y = ty * TILE_SIZE; y < (ty + 1) * TILE_SIZE; y++) {
+        const ly = y - originY;
+        if (ly < 0 || ly >= height) continue;
+        for (let x = tx * TILE_SIZE; x < (tx + 1) * TILE_SIZE; x++) {
+          const lx = x - originX;
+          if (lx < 0 || lx >= width || !isTerrain(x - offset, y - offset)) continue;
+          const k = (ly * width + lx) * 4;
+          pixels[k] *= shadeFactor;
+          pixels[k + 1] *= shadeFactor;
+          pixels[k + 2] *= shadeFactor;
+        }
+      }
+    }
+  }
+}
 
 /**
  * Draws the details of the rock into a chunk whose top-left corner is at world
@@ -299,24 +379,7 @@ export function drawRockDetails(map: GameMap, chunk: ChunkPixels, originX: numbe
     pixels[k + 2] *= f;
   };
 
-  // Shadow of the rock on the terrain to its lower right. The offset is less than a tile, so
-  // only tiles with rock to their left, top or top left can get shadow.
-  for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
-    for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
-      if (terrainAt(map, tx, ty) === "rock") continue;
-      const rockLeft = terrainAt(map, tx - 1, ty) === "rock";
-      const rockUp = terrainAt(map, tx, ty - 1) === "rock";
-      if (!rockLeft && !rockUp && terrainAt(map, tx - 1, ty - 1) !== "rock") continue;
-      for (let y = ty * TILE_SIZE; y < (ty + 1) * TILE_SIZE; y++) {
-        const ly = y - originY;
-        if (ly < 0 || ly >= height) continue;
-        for (let x = tx * TILE_SIZE; x < (tx + 1) * TILE_SIZE; x++) {
-          const lx = x - originX;
-          if (lx >= 0 && lx < width && isRock(map, x - ROCK_SHADOW_OFFSET, y - ROCK_SHADOW_OFFSET)) shade(lx, ly, ROCK_SHADOW_SHADE);
-        }
-      }
-    }
-  }
+  drawShadow(map, chunk, originX, originY, "rock", ROCK_SHADOW_OFFSET, ROCK_SHADOW_SHADE);
 
   // Cracks: a dark line with a lit lip on its lower right side.
   const shadeRock = (x: number, y: number, f: number) => {
