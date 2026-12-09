@@ -33,6 +33,12 @@ export interface NpcType {
   bloodlust?: { belowHealthPercent: number; bonusPercent: number };
   /** Special: heals by this percentage of the damage it actually deals. */
   lifeStealPercent?: number;
+  /**
+   * Special: as soon as it starts fighting and then every `intervalMs` while fighting, every
+   * opponent gets a stack of poison: `damagePerSecond` for `durationMs`. Stacks add up, to at
+   * most `maxStacks`; a new stack then replaces the one closest to running out.
+   */
+  poison?: { damagePerSecond: number; durationMs: number; maxStacks: number; intervalMs: number };
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
   /**
@@ -270,6 +276,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     lifeStealPercent: 100,
     spawnMarker: "leechSpawn",
+  },
+  {
+    name: "Swamp Toad",
+    element: "nature",
+    stats: npcStats(250, 10, xpWithLevel("nature", 16)),
+    speed: DEFAULT_NPC_SPEED,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    poison: { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 },
+    spawnMarker: "swampToadSpawn",
   },
 ];
 

@@ -93,6 +93,7 @@ describe("stats", () => {
       Shark: 500,
       Mosquito: 400,
       Leech: 300,
+      "Swamp Toad": 300,
     });
   });
 
@@ -119,6 +120,7 @@ describe("stats", () => {
     expect(row("Shark")).toEqual([1500, 60, 260, 180, "water", 45, "sharkSpawn"]);
     expect(row("Mosquito")).toEqual([25, 4, 280, 120, "nature", 2, "mosquitoSpawn"]);
     expect(row("Leech")).toEqual([120, 6, 100, 60, "water", 8, "leechSpawn"]);
+    expect(row("Swamp Toad")).toEqual([250, 10, 150, 100, "nature", 16, "swampToadSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -152,6 +154,14 @@ describe("stats", () => {
   it("only Sharks have bloodlust: 50% more damage below half health", () => {
     for (const t of NPC_TYPES) {
       expect(t.bloodlust).toEqual(t.name === "Shark" ? { belowHealthPercent: 50, bonusPercent: 50 } : undefined);
+    }
+  });
+
+  it("only Swamp Toads poison: a stack of 2 per second for 5 seconds every second, at most 5", () => {
+    for (const t of NPC_TYPES) {
+      expect(t.poison).toEqual(
+        t.name === "Swamp Toad" ? { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } : undefined,
+      );
     }
   });
 

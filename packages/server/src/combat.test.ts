@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS, NPC_TYPES } from "@wowrs/shared";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
-import { burnDamage, fight, thaw, touching } from "./combat";
+import { addPoisonStack, burnDamage, fight, poisonDamage, thaw, touching } from "./combat";
 import { openMap, testGoblin, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
@@ -194,6 +194,49 @@ describe("bloodlust (Sharks)", () => {
     const n = sharkAt(500 + TOUCH);
     n.element = "water";
     expect(fight([a, n], 100).get("a")).toBeCloseTo(6 * 1.25 * 1.5);
+  });
+});
+
+describe("poison (Swamp Toads)", () => {
+  const TOAD = NPC_TYPES.find((t) => t.name === "Swamp Toad")!;
+  const map = openMap(50);
+  const toadAt = (x: number) => {
+    const n = createBall("n", TOAD.name, x, 500, "earth", true, TOAD.stats);
+    n.brain = createNpcBrain(TOAD, x, 500, map);
+    return n;
+  };
+
+  it("gives a stack as soon as the fight starts, then one every second of fighting", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = toadAt(500 + TOUCH);
+    fight([a, n], 50);
+    expect(a.poison).toEqual([{ damagePerSecond: 2, msLeft: 5000 }]);
+    for (let t = 50; t < 2000; t += 50) fight([a, n], 50);
+    expect(a.poison).toHaveLength(2); // at 0 s and 1 s
+    fight([a, n], 50); // 2 s
+    expect(a.poison).toHaveLength(3);
+  });
+
+  it("stacks up to 5; a new stack then replaces the one closest to running out", () => {
+    const a = testPlayer("a", 0, 0);
+    const poison = { damagePerSecond: 2, durationMs: 5000, maxStacks: 5 };
+    for (let i = 0; i < 5; i++) addPoisonStack(a, poison);
+    a.poison![2].msLeft = 100;
+    addPoisonStack(a, poison);
+    expect(a.poison).toHaveLength(5);
+    expect(a.poison!.every((s) => s.msLeft === 5000)).toBe(true);
+  });
+
+  it("every stack deals 2 per second for 5 seconds, also after the fight", () => {
+    const a = testPlayer("a", 0, 0);
+    const poison = { damagePerSecond: 2, durationMs: 5000, maxStacks: 5 };
+    addPoisonStack(a, poison);
+    addPoisonStack(a, poison);
+    expect(poisonDamage([a], 1000).get("a")).toBeCloseTo(4);
+    let total = 4;
+    for (let t = 1000; t < 7000; t += 50) total += poisonDamage([a], 50).get("a") ?? 0;
+    expect(total).toBeCloseTo(20);
+    expect(a.poison).toBeUndefined();
   });
 });
 

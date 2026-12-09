@@ -23,7 +23,7 @@ import {
   type PlayerBaseStats,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
-import { burnDamage, fight, thaw } from "./combat";
+import { burnDamage, fight, poisonDamage, thaw } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
@@ -189,9 +189,10 @@ export class World {
     callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
     for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
-    // All damage of this tick (combat, the floor, burning and fire bullets) is applied at the same time.
+    // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all, dtMs, frozen), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
+    addDamage(damage, poisonDamage(all, dtMs));
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
@@ -202,7 +203,7 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, frozenMs: _frozen, ...ball }) => {
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, ...ball }) => {
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

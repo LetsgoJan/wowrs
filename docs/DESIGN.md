@@ -167,6 +167,7 @@
 | Shark | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
 | Mosquito | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
 | Leech | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
+| Swamp Toad | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -211,6 +212,11 @@
   Mosquito within 300 units of it that is not chasing anyone gets aggro on that player too.
   Mosquitoes called this way do not call others in turn.
 - Leech: steals life like the Water Spirit, but heals by 100% of the damage it actually deals.
+- Swamp Toad: poisons. As soon as it starts fighting, and then every second while fighting, every
+  opponent gets a stack of poison: 2 damage per second for 5 seconds, also after the fight ends.
+  The time since the last stack keeps counting when the fight stops, like the Gollum hits.
+  Unlike burning, stacks add up, to at most 5 (10 damage per second); a new stack then replaces
+  the stack closest to running out. Poison is damage like any other (it restarts the regeneration delay).
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

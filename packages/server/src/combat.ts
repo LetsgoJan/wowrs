@@ -1,5 +1,6 @@
 import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, elementDamageMultiplier } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import type { NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
 export function touching(a: Ball, b: Ball): boolean {
@@ -49,6 +50,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     const list = opponents.get(p.id) ?? [];
     p.inCombat = list.length > 0;
     const share = attackThisTick(p, list.length > 0, dtMs) / list.length;
+    if (p.brain?.poison) poisonOpponents(p.brain, list, dtMs);
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
@@ -95,6 +97,55 @@ function attackThisTick(ball: Ball, fighting: boolean, dtMs: number): number {
   if (!fighting || brain.msSinceHit < brain.hitIntervalMs) return 0;
   brain.msSinceHit = 0;
   return ball.attack;
+}
+
+/**
+ * Swamp Toads: counts the time since the last stack of poison and, when it is time and the
+ * toad is fighting, gives every opponent a new stack.
+ */
+function poisonOpponents(brain: NpcBrain, opponents: readonly Ball[], dtMs: number): void {
+  const poison = brain.poison!;
+  brain.msSincePoison += dtMs;
+  if (opponents.length === 0 || brain.msSincePoison < poison.intervalMs) return;
+  brain.msSincePoison = 0;
+  for (const target of opponents) addPoisonStack(target, poison);
+}
+
+/** Adds a stack of poison; at the maximum it replaces the stack closest to running out. */
+export function addPoisonStack(
+  target: Ball,
+  poison: { damagePerSecond: number; durationMs: number; maxStacks: number },
+): void {
+  const stacks = (target.poison ??= []);
+  const stack = { damagePerSecond: poison.damagePerSecond, msLeft: poison.durationMs };
+  if (stacks.length < poison.maxStacks) {
+    stacks.push(stack);
+    return;
+  }
+  let oldest = 0;
+  for (let i = 1; i < stacks.length; i++) if (stacks[i].msLeft < stacks[oldest].msLeft) oldest = i;
+  stacks[oldest] = stack;
+}
+
+/**
+ * Damage from poison this tick, per ball id, and counts the stacks down. Every stack deals its
+ * damage per second for as long as it lasts; it is not stopped by leaving the fight.
+ */
+export function poisonDamage(balls: readonly Ball[], dtMs: number): Map<string, number> {
+  const damage = new Map<string, number>();
+  for (const b of balls) {
+    if (!b.poison) continue;
+    let total = 0;
+    for (const s of b.poison) {
+      const ms = Math.min(dtMs, s.msLeft);
+      total += (s.damagePerSecond * ms) / 1000;
+      s.msLeft -= ms;
+    }
+    b.poison = b.poison.filter((s) => s.msLeft > 0);
+    if (b.poison.length === 0) delete b.poison;
+    damage.set(b.id, total);
+  }
+  return damage;
 }
 
 /**
