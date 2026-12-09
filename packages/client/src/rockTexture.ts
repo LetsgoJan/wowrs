@@ -88,25 +88,25 @@ export interface ReliefStyle {
   terrain: Terrain;
   /** The height grows over this many tiles from the edge, then stays level. */
   reliefTiles: number;
-  /** Gentle bumps on top of the height (in tiles), with this size (pixels) and noise seed. */
-  bumpHeight: number;
-  bumpCell: number;
-  bumpSeed: number;
+  /**
+   * Bumps on top of the height: layers of smooth noise of `height` tiles, with cells of `cell`
+   * pixels, turned by `angle` (radians) so the grids of the layers do not line up.
+   */
+  bumps: readonly { height: number; cell: number; seed: number; angle?: number }[];
   /** Brightness difference between slopes facing the light and slopes facing away. */
   light: number;
   /**
    * Optional: recolors the pixel at index k (world position x, y) before it is lit, given the
-   * height there in tiles (0 at the edge, up to about reliefTiles + bumpHeight).
+   * height there in tiles (0 at the edge, up to about reliefTiles plus the bump heights) and the
+   * steepness of the slope (tiles of height per tile).
    */
-  tint?: (pixels: Uint8ClampedArray, k: number, x: number, y: number, height: number) => void;
+  tint?: (pixels: Uint8ClampedArray, k: number, x: number, y: number, height: number, slope: number) => void;
 }
 
 const ROCK_RELIEF: ReliefStyle = {
   terrain: "rock",
   reliefTiles: ROCK_RELIEF_TILES,
-  bumpHeight: BUMP_HEIGHT,
-  bumpCell: BUMP_CELL,
-  bumpSeed: 34,
+  bumps: [{ height: BUMP_HEIGHT, cell: BUMP_CELL, seed: 34 }],
   light: ROCK_LIGHT,
 };
 
@@ -164,13 +164,20 @@ export function drawRelief(map: GameMap, chunk: ChunkPixels, originX: number, or
     let gy = depthAt(u, v + 0.5) - depthAt(u, v - 0.5);
     // Bumps, fading out towards the edge.
     const d = depthAt(u, v);
-    const bump = valueNoise(x, y, style.bumpCell, style.bumpSeed);
-    const w = Math.min(1, d / style.reliefTiles) * style.bumpHeight;
-    gx += bump.dx * w * TILE_SIZE;
-    gy += bump.dy * w * TILE_SIZE;
+    const fade = Math.min(1, d / style.reliefTiles);
+    let h = d;
+    for (const b of style.bumps) {
+      const cos = Math.cos(b.angle ?? 0);
+      const sin = Math.sin(b.angle ?? 0);
+      const bump = valueNoise(x * cos - y * sin, x * sin + y * cos, b.cell, b.seed);
+      const w = fade * b.height;
+      h += bump.v * w;
+      gx += (bump.dx * cos + bump.dy * sin) * w * TILE_SIZE;
+      gy += (bump.dy * cos - bump.dx * sin) * w * TILE_SIZE;
+    }
     // Lit when the mass rises towards the lower right (the slope faces the light).
     const light = Math.max(-1, Math.min(1, (gx + gy) / Math.SQRT2));
-    return { f: 1 + style.light * light, h: d + bump.v * w };
+    return { f: 1 + style.light * light, h, slope: Math.hypot(gx, gy) };
   };
 
   // The light changes slowly, so it is computed once per block of RELIEF_BLOCK x RELIEF_BLOCK
@@ -180,7 +187,7 @@ export function drawRelief(map: GameMap, chunk: ChunkPixels, originX: number, or
       if (terrainAt(map, tx, ty) !== style.terrain) continue;
       for (let by = ty * TILE_SIZE; by < (ty + 1) * TILE_SIZE; by += RELIEF_BLOCK) {
         for (let bx = tx * TILE_SIZE; bx < (tx + 1) * TILE_SIZE; bx += RELIEF_BLOCK) {
-          const { f, h } = reliefAt(bx + RELIEF_BLOCK / 2, by + RELIEF_BLOCK / 2);
+          const { f, h, slope } = reliefAt(bx + RELIEF_BLOCK / 2, by + RELIEF_BLOCK / 2);
           for (let y = by; y < by + RELIEF_BLOCK; y++) {
             const ly = y - originY;
             if (ly < 0 || ly >= height) continue;
@@ -188,7 +195,7 @@ export function drawRelief(map: GameMap, chunk: ChunkPixels, originX: number, or
               const lx = x - originX;
               if (lx < 0 || lx >= width) continue;
               const k = (ly * width + lx) * 4;
-              style.tint?.(pixels, k, x, y, h);
+              style.tint?.(pixels, k, x, y, h, slope);
               pixels[k] *= f;
               pixels[k + 1] *= f;
               pixels[k + 2] *= f;

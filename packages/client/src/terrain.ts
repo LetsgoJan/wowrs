@@ -1,6 +1,14 @@
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassTufts, grassPainter } from "./grassTexture";
 import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
+import {
+  SNOWY_GROUND_COLOR,
+  SNOWY_MOUNTAIN_STONE_COLOR,
+  SNOW_COLOR,
+  drawSnowyMountains,
+  snowPainter,
+  snowyGroundPainter,
+} from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
 import { WATER_DEEP_COLOR, drawWater } from "./waterTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
@@ -37,8 +45,9 @@ const FIRE_SPITTER_RADIUS = 8;
  * Colors to draw the terrain with. The legend colors of the map image are used, except for
  * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
  * rock, which gets a light grey instead of black, and the stone ground, which gets a slightly
- * lighter grey so its joints show. Water is drawn by drawWater; its color here is only used
- * for the low-detail map.
+ * lighter grey so its joints show. The snowy biome gets softer whites and a grey-blue stone for
+ * the mountains (whose snow is added by drawSnowyMountains). Water is drawn by drawWater; its
+ * color here is only used for the low-detail map.
  */
 export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   ...TERRAIN_COLORS,
@@ -49,6 +58,9 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   rock: "#8a8580",
   stone: "#5b5852",
   water: WATER_DEEP_COLOR,
+  snow: SNOW_COLOR,
+  snowyGround: SNOWY_GROUND_COLOR,
+  snowyMountain: SNOWY_MOUNTAIN_STONE_COLOR,
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -93,13 +105,22 @@ const grassTilePainter = grassPainter(TERRAIN_DRAW_COLORS);
 const forestTilePainter = forestFloorPainter(TERRAIN_DRAW_COLORS.forest);
 const rockTilePainter = rockPainter(TERRAIN_DRAW_COLORS.rock);
 const stoneTilePainter = stonePainter(TERRAIN_DRAW_COLORS.stone);
-/** Forest, rock and stone tiles get their own painter; everything else goes to the grass painter (flat for non-grass). */
+const snowTilePainter = snowPainter(TERRAIN_DRAW_COLORS.snow);
+const snowyGroundTilePainter = snowyGroundPainter(TERRAIN_DRAW_COLORS.snowyGround);
+const snowyMountainTilePainter = rockPainter(TERRAIN_DRAW_COLORS.snowyMountain);
+/**
+ * Forest, rock, stone and the snowy terrains get their own painter; everything else goes to the
+ * grass painter (flat for non-grass).
+ */
 export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
   const terrain = terrainAt(map, tileX, tileY);
   const painter =
     terrain === "forest" ? forestTilePainter
     : terrain === "rock" ? rockTilePainter
     : terrain === "stone" ? stoneTilePainter
+    : terrain === "snow" ? snowTilePainter
+    : terrain === "snowyGround" ? snowyGroundTilePainter
+    : terrain === "snowyMountain" ? snowyMountainTilePainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };
@@ -111,6 +132,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawRockRelief(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawRockDetails(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE, TERRAIN_DRAW_COLORS.rock);
+  drawSnowyMountains(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawTrees(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   const { width, height, pixels } = chunk;
   const canvas = document.createElement("canvas");

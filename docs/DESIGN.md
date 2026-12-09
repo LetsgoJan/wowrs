@@ -68,6 +68,16 @@
   no effect, except the super hot floor and snow (see Hazards).
 - Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
+- The snowy biome is not drawn in its legend colors either. Snow is drawn almost white (#eef2f7)
+  with soft drifts lit from the upper left, slightly blue in their hollows, faint diagonal wind
+  ripples and scattered glittering crystals. Snowy ground is drawn as trodden grey-white snow
+  (#d3d8dd) with patches of bare brown earth and small pebbles. Both are walkable, so they stay
+  flat and exactly within their tiles. The snowy mountain is drawn like the rock, as a raised mass
+  lit from the upper left, but higher (rising over 6 tiles from its edge) and with ridges and
+  valleys of several sizes: grey-blue stone (#6f747d) at its foot, in the valleys and on steep
+  slopes, and snow (#e4e9f0) on the high, gentle parts. It casts a shadow to the lower right, and
+  stone boulders along its edge stick out over the terrain next to it; only the mountain tiles
+  themselves block.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
 - Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire and ice
