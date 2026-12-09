@@ -74,6 +74,7 @@ describe("map legend", () => {
       crowNest: "#a5751c",
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
+      wizardSpawn: "#6a1b9a",
     });
   });
 
@@ -132,7 +133,7 @@ describe("parseMap", () => {
 
   it("rejects wrong sizes, unknown codes and a missing or double player spawn", () => {
     expect(() => parseMap(2, 2, "gggP!")).toThrow();
-    expect(() => parseMap(2, 1, "gx")).toThrow(/unknown/);
+    expect(() => parseMap(2, 1, "g!")).toThrow(/unknown/);
     expect(() => mapFromRows(["gg"])).toThrow(/player spawn/);
     expect(() => mapFromRows(["PP"])).toThrow(/player spawn/);
   });
@@ -206,5 +207,13 @@ describe("fire spitters", () => {
     for (const m of WORLD_MAP.markers.filter((m) => m.type === "fireSpitter")) {
       expect(terrainAt(WORLD_MAP, m.tileX, m.tileY)).toBe("lava");
     }
+  });
+});
+
+describe("the world map", () => {
+  it("has the wizard spawn 4 tiles above the player spawn", () => {
+    const player = WORLD_MAP.markers.find((m) => m.type === "playerSpawn")!;
+    const wizards = WORLD_MAP.markers.filter((m) => m.type === "wizardSpawn");
+    expect(wizards).toEqual([{ type: "wizardSpawn", tileX: player.tileX, tileY: player.tileY - 4 }]);
   });
 });

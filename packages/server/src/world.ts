@@ -2,7 +2,6 @@ import {
   ALTAR_ELEMENTS,
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
-  WIZARD_OFFSET,
   WIZARD_RANGE,
   touchesAltar,
   ALTAR_RADIUS,
@@ -63,8 +62,8 @@ export class World {
   private fireSpitters: FireSpitters;
   /** The altars: round stones nothing can move through. */
   private altars: { x: number; y: number; radius: number; element: Element }[];
-  /** The Wizard, once spawned. */
-  private wizard: Ball | null = null;
+  /** The Wizards, once spawned (they never die). */
+  private wizards: Ball[] = [];
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
 
@@ -111,25 +110,29 @@ export class World {
   }
 
   /**
-   * Spawns the Wizard: a friendly NPC next to the player spawn (WIZARD_OFFSET from its center).
-   * It does nothing and cannot be fought; near it every elemental spell is unlocked.
+   * Spawns a Wizard on every wizard spawn tile of the map, in the center of the tile, and returns
+   * their ids. A Wizard is a friendly NPC: it does nothing and cannot be fought; near it every
+   * elemental spell is unlocked.
    */
-  spawnWizard(): string {
-    const spawn = playerSpawnPoint(this.map);
-    const id = `npc-${this.nextNpcId++}`;
-    // Its element and stats play no role: it never fights.
-    const wizard = createBall(id, WIZARD_NAME, spawn.x + WIZARD_OFFSET.x, spawn.y + WIZARD_OFFSET.y, "nature", true, DEFAULT_PLAYER_STATS);
-    wizard.friendly = true;
-    this.balls.set(id, wizard);
-    this.wizard = wizard;
-    return id;
+  spawnWizards(): string[] {
+    const ids: string[] = [];
+    for (const m of this.map.markers) {
+      if (m.type !== "wizardSpawn") continue;
+      const id = `npc-${this.nextNpcId++}`;
+      // Its element and stats play no role: it never fights.
+      const wizard = createBall(id, WIZARD_NAME, tileCenter(m.tileX), tileCenter(m.tileY), "nature", true, DEFAULT_PLAYER_STATS);
+      wizard.friendly = true;
+      this.balls.set(id, wizard);
+      this.wizards.push(wizard);
+      ids.push(id);
+    }
+    return ids;
   }
 
   /** The elemental spells a player can switch to now. Empty for NPCs. */
   private availableSpells(ball: Ball): Element[] {
     if (ball.isNpc) return [];
-    const w = this.wizard;
-    if (w && this.balls.has(w.id) && Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE) return [...ELEMENTS];
+    if (this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE)) return [...ELEMENTS];
     return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
   }
 

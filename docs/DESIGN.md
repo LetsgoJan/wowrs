@@ -68,6 +68,7 @@
   | #a5751c | crow nest (see NPC specials) | yes |
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
+  | #6a1b9a | wizard spawn (see Elemental spells) | yes (the Wizard stands on it) |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -301,7 +302,8 @@
 - A player unlocks a spell for good by touching the altar of its element (see Map): their ball
   touches the stone (distance at most their radius + 18 + the contact tolerance). Unlocked
   spells stay unlocked until the player dies; after dying they start over, like with their levels.
-- The Wizard: a friendly NPC that stands 40 units above the center of the player spawn tile.
+- The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; on the
+  world map 4 tiles above the player spawn). Every wizard spawn tile gets one.
   It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
   level. It blocks movement like any NPC (radius 10). While a player is within 50 units of it
   (center to center), all their spells are unlocked for as long as they stay there; walking away

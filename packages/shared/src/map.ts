@@ -58,6 +58,7 @@ export const MARKERS = [
   "leechSpawn",
   "swampToadSpawn",
   "bogTrollSpawn",
+  "wizardSpawn",
   "hydraSpawn",
   "crowNest",
   "fireSpitter",
@@ -131,6 +132,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "crowNest", color: "#a5751c", code: "Q" },
   { item: "fireSpitter", color: "#f1e311", code: "X" },
   { item: "playerSpawn", color: "#e879d6", code: "P" },
+  { item: "wizardSpawn", color: "#6a1b9a", code: "x" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

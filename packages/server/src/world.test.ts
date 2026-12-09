@@ -10,7 +10,6 @@ import {
   REGEN_DELAY_MS,
   perElement,
   regenPerSecond,
-  WIZARD_OFFSET,
   tileCenter,
   xpForLevel,
   type Element,
@@ -1015,9 +1014,12 @@ describe("World: altars", () => {
 });
 
 describe("World: elemental spells", () => {
-  // 60 x 21 tiles of ground: the player spawn at tile (10, 10), a nature altar at (30, 10).
+  // 60 x 21 tiles of ground: the player spawn at tile (10, 10), a nature altar at (30, 10) and
+  // the wizard spawn at (10, 6), 40 units above the player spawn.
   const rows = Array.from({ length: 21 }, (_, y) =>
-    Array.from({ length: 60 }, (_, x) => (y === 10 && x === 10 ? "P" : y === 10 && x === 30 ? "A" : "g")).join(""),
+    Array.from({ length: 60 }, (_, x) =>
+      y === 10 && x === 10 ? "P" : y === 10 && x === 30 ? "A" : y === 6 && x === 10 ? "x" : "g",
+    ).join(""),
   );
   const map = mapFromRows(rows);
   const spells = (world: World, id = "a") => world.snapshot().find((b) => b.id === id)!.availableSpells;
@@ -1049,11 +1051,11 @@ describe("World: elemental spells", () => {
   it("are all available near the Wizard, and only then", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
-    const wizardId = world.spawnWizard();
+    const wizardId = world.spawnWizards()[0];
     const wizard = world.snapshot().find((b) => b.id === wizardId)!;
     expect(wizard).toMatchObject({ name: "Wizard", isNpc: true, friendly: true, availableSpells: [] });
-    expect(wizard.x).toBe(tileCenter(10) + WIZARD_OFFSET.x);
-    expect(wizard.y).toBe(tileCenter(10) + WIZARD_OFFSET.y);
+    expect(wizard.x).toBe(tileCenter(10));
+    expect(wizard.y).toBe(tileCenter(6));
     // The player spawns within WIZARD_RANGE of the Wizard.
     expect(spells(world)).toEqual([...ELEMENTS]);
     const target = other(world);
@@ -1071,14 +1073,14 @@ describe("World: elemental spells", () => {
   it("the Wizard cannot be fought and does not move", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
-    const wizardId = world.spawnWizard();
+    const wizardId = world.spawnWizards()[0];
     world.setInput("a", { ...NO_INPUT, up: true }); // walk into the Wizard
     for (let i = 0; i < 20; i++) world.tick(50);
     const [player, wizard] = [world.snapshot().find((b) => b.id === "a")!, world.snapshot().find((b) => b.id === wizardId)!];
     expect(player.inCombat).toBe(false);
     expect(wizard.inCombat).toBe(false);
     expect(player.health).toBe(player.maxHealth);
-    expect(wizard.y).toBe(tileCenter(10) + WIZARD_OFFSET.y);
+    expect(wizard.y).toBe(tileCenter(6));
     expect(player.y).toBeCloseTo(wizard.y + 2 * BALL_RADIUS); // blocked by it
   });
 });
