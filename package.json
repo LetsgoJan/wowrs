@@ -2,11 +2,15 @@
   "name": "wowrs",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev:server": "npm run dev -w @wowrs/server",
     "dev:client": "npm run dev -w @wowrs/client",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @wowrs/client",
+    "start": "npm run start -w @wowrs/server"
   }
 }

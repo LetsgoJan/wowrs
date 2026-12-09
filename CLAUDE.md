@@ -18,6 +18,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
 - npm run generate:map -w @wowrs/shared (after changing docs/map.png)
+- npm run build / npm start: build the client, then run the server that serves it (production).
+  Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
 
 ## Architecture rules
 - The server is in charge: the client only sends input, the server decides the state.
