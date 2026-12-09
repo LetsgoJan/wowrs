@@ -133,7 +133,7 @@ export function render(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
-  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha);
+  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null);
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (me) drawElementInfo(ctx, width, height, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);

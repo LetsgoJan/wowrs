@@ -102,3 +102,18 @@ export function drawAltar(ctx: CanvasRenderingContext2D, element: Element, x: nu
   ELEMENT_SYMBOLS[element](canvasShapes(ctx, 1 / (ALTAR_RADIUS * SYMBOL_SCALE), STONE_OUTLINE));
   ctx.restore();
 }
+
+/**
+ * Draws the symbol of `element` on a small round stone of radius `radius` centered at (x, y),
+ * like the middle of its altar (used on the elemental spells). Any transform is kept.
+ */
+export function drawSymbolStone(ctx: CanvasRenderingContext2D, element: Element, x: number, y: number, radius: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(radius, radius);
+  canvasShapes(ctx, 1.5 / radius, STONE_OUTLINE).circle(0, 0, 1, STONE_COLOR);
+  const symbol = SYMBOL_SCALE / 0.72; // the symbol fills the stone like it fills the altar's middle
+  ctx.scale(symbol, symbol);
+  ELEMENT_SYMBOLS[element](canvasShapes(ctx, 1 / (radius * symbol), STONE_OUTLINE));
+  ctx.restore();
+}

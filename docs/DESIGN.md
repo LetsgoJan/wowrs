@@ -409,10 +409,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   element in parentheses, e.g. "Goblin (1)" or "Alice (12)". A player's label is black. An NPC's label is
   in the color of its element (that is how its element shows), with a dark border so it can be read
   on any terrain.
-- Element bar: at the bottom center of the screen, the 7 elements are shown as balls with
-  a radius of 50, in their own color with their key number inside. They have a white
-  border; the active element has a wider white border. A thin black outline surrounds
-  the white border.
+- Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
+  with a radius of 50, in the color of their element. Inside each ball, from top to bottom: the
+  symbol of its element (the same as on its altar) on a small round grey stone, and its key number.
+  They have a white border; the active spell has a wider white border. A thin black outline
+  surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
+  spells) is drawn darker, with a small yellow padlock in the ball above the key number.
 - Stats panel: top left, on a dark semi-transparent background. Normally it is compact and shows
   only lines 1, 3 and 4. In inspect mode it expands to all lines. From top to bottom:
   1. Health bar with the exact value inside in black, e.g. "50/100" (current rounded up).
@@ -422,7 +424,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   5. Active element in the element's color, followed by its element level, e.g. "Water (1)".
   6. Total level in white.
 - XP bar: when the player gains XP in an element, a purple progress bar appears below that
-  element's ball in the element bar, with the current level of that element above it
+  element's ball in the elemental spells, with the current level of that element above it
   (e.g. "Level 5"). The bar shows progress within the current level, not total XP: the
   black text inside is XP earned since the start of this level / XP this level takes
   (e.g. 37/91 at 120 XP, since level 2 starts at 83 and level 3 at 174). At level 99 the
@@ -451,7 +453,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Controls
 - Move with W, A, S, D.
 - Movement speed is fixed: 200 units per second. Diagonal is as fast as straight.
-- Switch element with keys 1 to 7.
+- Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, XP_BAR_HEIGHT, elementBarLayout } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, spellLocked } from "./elementBar";
 
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);
@@ -32,5 +32,27 @@ describe("elementBarLayout", () => {
       expect(s.xpBarY).toBeGreaterThan(s.levelY);
       expect(s.xpBarY + XP_BAR_HEIGHT).toBeLessThan(900);
     }
+  });
+});
+
+describe("spell parts", () => {
+  it("fit inside the ball: the symbol on top, then the lock, then the key number", () => {
+    const { symbol, lock, key } = SPELL_PARTS;
+    expect(Math.abs(symbol.dy) + symbol.radius).toBeLessThan(ELEMENT_BAR_RADIUS);
+    expect(symbol.dy + symbol.radius).toBeLessThan(lock.dy - lock.height / 2 + 2 - lock.shackle);
+    expect(lock.dy - lock.height / 2 + 2 + lock.height).toBeLessThan(key.dy - key.size / 2);
+    expect(Math.hypot(key.size / 2, key.dy + key.size / 2)).toBeLessThan(ELEMENT_BAR_RADIUS);
+  });
+});
+
+describe("spellLocked", () => {
+  it("is true for spells the player cannot switch to", () => {
+    expect(spellLocked("fire", ["water"])).toBe(true);
+    expect(spellLocked("water", ["water"])).toBe(false);
+    expect(spellLocked("fire", [])).toBe(true);
+  });
+
+  it("is false without a player", () => {
+    expect(spellLocked("fire", null)).toBe(false);
   });
 });

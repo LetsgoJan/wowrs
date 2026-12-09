@@ -1,4 +1,5 @@
 import { ELEMENTS, ELEMENT_COLORS, levelProgress, type Element, type PerElement } from "@wowrs/shared";
+import { drawSymbolStone } from "./altars";
 import { xpBarText } from "./xpBar";
 
 export const ELEMENT_BAR_RADIUS = 50;
@@ -42,8 +43,27 @@ export function elementBarLayout(screenWidth: number, screenHeight: number): Ele
 }
 
 /**
- * Draws the element bar. Expects a context in screen coordinates.
- * `xp` is the own player's XP per element; `xpBarAlpha` how visible each XP bar is.
+ * Inside each spell ball, from top to bottom: the symbol of the element on a small stone, a lock
+ * if the spell is locked, and the key number. Offsets from the center of the ball.
+ */
+export const SPELL_PARTS = {
+  symbol: { dy: -17, radius: 21 },
+  lock: { dy: 13, width: 14, height: 10, shackle: 4.5 },
+  key: { dy: 32, size: 22 },
+};
+/** A locked spell is drawn darker: covered with black at this opacity. */
+export const LOCKED_SHADE = 0.4;
+const LOCK_COLOR = "#ffd54f";
+
+/** Is this spell locked for the own player? Nothing is locked without a player. */
+export function spellLocked(element: Element, available: readonly Element[] | null): boolean {
+  return available !== null && !available.includes(element);
+}
+
+/**
+ * Draws the elemental spells. Expects a context in screen coordinates.
+ * `xp` is the own player's XP per element; `xpBarAlpha` how visible each XP bar is;
+ * `available` the spells the own player can switch to (the others are drawn locked).
  */
 export function drawElementBar(
   ctx: CanvasRenderingContext2D,
@@ -52,6 +72,7 @@ export function drawElementBar(
   active: Element | null,
   xp: PerElement | null,
   xpBarAlpha: (element: Element) => number,
+  available: readonly Element[] | null,
 ): void {
   ctx.save();
   ctx.textAlign = "center";
@@ -73,16 +94,48 @@ export function drawElementBar(
     ctx.strokeStyle = "#000";
     ctx.stroke();
 
+    drawSymbolStone(ctx, slot.element, slot.x, slot.y + SPELL_PARTS.symbol.dy, SPELL_PARTS.symbol.radius);
+    const locked = spellLocked(slot.element, available);
+    if (locked) {
+      // Darker: the ball and its symbol under a layer of black.
+      ctx.beginPath();
+      ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0, 0, 0, ${LOCKED_SHADE})`;
+      ctx.fill();
+      drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
+    }
+
     // White digit with black outline: readable on every element color.
-    ctx.font = "bold 40px system-ui, sans-serif";
+    ctx.font = `bold ${SPELL_PARTS.key.size}px system-ui, sans-serif`;
     ctx.lineWidth = 4;
     ctx.strokeStyle = "#000";
-    ctx.strokeText(String(slot.key), slot.x, slot.y);
+    ctx.strokeText(String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
     ctx.fillStyle = "#fff";
-    ctx.fillText(String(slot.key), slot.x, slot.y);
+    ctx.fillText(String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
 
     if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element));
   }
+  ctx.restore();
+}
+
+/** A small padlock centered at (x, y): a yellow body with a shackle on top. */
+function drawLock(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  const { width, height, shackle } = SPELL_PARTS.lock;
+  const top = y - height / 2 + 2; // the body, a bit below the middle, the shackle above it
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#000";
+  ctx.beginPath();
+  ctx.arc(x, top, shackle, Math.PI, 0);
+  ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = LOCK_COLOR;
+  ctx.stroke();
+  ctx.fillStyle = LOCK_COLOR;
+  ctx.fillRect(x - width / 2, top, width, height);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#000";
+  ctx.strokeRect(x - width / 2, top, width, height);
   ctx.restore();
 }
 
