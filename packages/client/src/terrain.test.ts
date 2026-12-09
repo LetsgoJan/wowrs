@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENT_COLORS, MARKERS, TILE_SIZE, parseMap } from "@wowrs/shared";
-import { ALTAR_COLORS, TERRAIN_DRAW_COLORS, terrainPixels, visibleTiles } from "./terrain";
+import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TERRAIN_DRAW_COLORS, terrainPixels, visibleTiles } from "./terrain";
 import { hexToRgb } from "./terrainChunks";
 import { WATER_DEEP_COLOR } from "./waterTexture";
 
@@ -37,16 +37,3 @@ describe("visibleTiles", () => {
   });
 });
 
-describe("ALTAR_COLORS", () => {
-  it("has a color for every altar, the element altars in their element's color", () => {
-    const altars = MARKERS.filter((m) => m.endsWith("Altar"));
-    expect(altars.sort()).toEqual(["earthAltar", "fireAltar", "iceAltar", "lavaAltar", "natureAltar", "steamAltar", "waterAltar"]);
-    for (const a of altars) expect(ALTAR_COLORS[a]).toBeDefined();
-    expect(ALTAR_COLORS.fireAltar).toBe(ELEMENT_COLORS.fire);
-    expect(ALTAR_COLORS.lavaAltar).toBe(ELEMENT_COLORS.lava);
-    expect(ALTAR_COLORS.steamAltar).toBe(ELEMENT_COLORS.steam);
-    expect(ALTAR_COLORS.iceAltar).toBe(ELEMENT_COLORS.ice);
-    expect(ALTAR_COLORS.waterAltar).toBe(ELEMENT_COLORS.water);
-    expect(ALTAR_COLORS.earthAltar).toBe(ELEMENT_COLORS.earth);
-  });
-});

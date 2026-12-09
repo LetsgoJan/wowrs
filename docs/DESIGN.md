@@ -129,8 +129,10 @@
   This is only visual: the game rules (blocking, NPC borders, hazards) still use the tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire, ice, water and earth
-  altars in the color of their element.
+- Altars do nothing yet (they do not block either). An altar is drawn as a big round grey stone seen
+  from above (radius 18, lit from the upper left, with a shadow to the lower right), with the symbol
+  of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
+  nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
 - The map has exactly one player spawn.
 
 ## Collisions

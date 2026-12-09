@@ -237,13 +237,13 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
   },
 };
 
-/** Shapes that draw on a canvas whose transform is already set to the NPC's units. */
-function canvasShapes(ctx: CanvasRenderingContext2D, outlineWidth: number): Shapes {
+/** Shapes that draw on a canvas whose transform is already set to the drawing's units. */
+export function canvasShapes(ctx: CanvasRenderingContext2D, outlineWidth: number, outlineColor = NPC_OUTLINE): Shapes {
   const fillAndOutline = (color: string) => {
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = outlineWidth;
-    ctx.strokeStyle = NPC_OUTLINE;
+    ctx.strokeStyle = outlineColor;
     ctx.stroke();
   };
   return {

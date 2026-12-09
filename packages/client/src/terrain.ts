@@ -1,3 +1,4 @@
+import { ALTAR_ELEMENTS, drawAltar } from "./altars";
 import { SAND_COLOR, SHALLOW_WATER_COLOR, sandPainter, shallowWaterPainter } from "./beachTexture";
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassBorders, drawGrassTufts, grassPainter } from "./grassTexture";
@@ -39,27 +40,13 @@ import {
 } from "./terrainChunks";
 import { cutTileCorners } from "./terrainShape";
 import {
-  BALL_RADIUS,
-  ELEMENT_COLORS,
   TERRAIN_COLORS,
   TILE_SIZE,
   terrainAt,
   tileCenter,
   type GameMap,
-  type Marker,
   type Terrain,
 } from "@wowrs/shared";
-
-/** Altars do nothing yet; they are drawn as balls in these colors (the others in their element's color). */
-export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
-  natureAltar: "#ff69b4", // pink
-  steamAltar: ELEMENT_COLORS.steam,
-  lavaAltar: ELEMENT_COLORS.lava,
-  fireAltar: ELEMENT_COLORS.fire,
-  iceAltar: ELEMENT_COLORS.ice,
-  waterAltar: ELEMENT_COLORS.water,
-  earthAltar: ELEMENT_COLORS.earth,
-};
 
 /** The crow nest is drawn as a brown ring. */
 export const CROW_NEST_COLOR = "#a5751c";
@@ -253,12 +240,9 @@ export function drawTerrain(
   for (const m of map.markers) {
     const x = tileCenter(m.tileX);
     const y = tileCenter(m.tileY);
-    const color = ALTAR_COLORS[m.type];
-    if (color) {
-      ctx.beginPath();
-      ctx.arc(x, y, BALL_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
+    const altar = ALTAR_ELEMENTS[m.type];
+    if (altar) {
+      drawAltar(ctx, altar, x, y);
     } else if (m.type === "fireSpitter") {
       ctx.beginPath();
       ctx.arc(x, y, FIRE_SPITTER_RADIUS, 0, Math.PI * 2);
