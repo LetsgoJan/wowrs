@@ -60,14 +60,42 @@ export function chunkPixels(map: GameMap, cx: number, cy: number, paintTile: Til
   const tileY0 = cy * CHUNK_TILES;
   const tilesX = Math.max(0, Math.min(CHUNK_TILES, map.width - tileX0));
   const tilesY = Math.max(0, Math.min(CHUNK_TILES, map.height - tileY0));
+  return regionPixels(map, tileX0, tileY0, tilesX, tilesY, paintTile);
+}
+
+/**
+ * RGBA pixels of a block of tilesX x tilesY tiles starting at tile (tileX0, tileY0), painted
+ * with `paintTile`. Tiles outside the map are left black.
+ */
+export function regionPixels(
+  map: GameMap,
+  tileX0: number,
+  tileY0: number,
+  tilesX: number,
+  tilesY: number,
+  paintTile: TilePainter,
+): ChunkPixels {
   const width = tilesX * TILE_SIZE;
   const height = tilesY * TILE_SIZE;
   const chunk: ChunkPixels = { width, height, pixels: new Uint8ClampedArray(new ArrayBuffer(width * height * 4)) };
   for (let ty = 0; ty < tilesY; ty++) {
-    for (let tx = 0; tx < tilesX; tx++) paintTile(map, tileX0 + tx, tileY0 + ty, chunk, tx * TILE_SIZE, ty * TILE_SIZE);
+    for (let tx = 0; tx < tilesX; tx++) {
+      if (terrainAt(map, tileX0 + tx, tileY0 + ty) === null) continue;
+      paintTile(map, tileX0 + tx, tileY0 + ty, chunk, tx * TILE_SIZE, ty * TILE_SIZE);
+    }
   }
   for (let i = 3; i < chunk.pixels.length; i += 4) chunk.pixels[i] = 255; // fully opaque
   return chunk;
+}
+
+/** The part of `chunk` of width x height pixels starting at pixel (x0, y0). */
+export function cropPixels(chunk: ChunkPixels, x0: number, y0: number, width: number, height: number): ChunkPixels {
+  const pixels = new Uint8ClampedArray(new ArrayBuffer(width * height * 4));
+  for (let y = 0; y < height; y++) {
+    const from = ((y0 + y) * chunk.width + x0) * 4;
+    pixels.set(chunk.pixels.subarray(from, from + width * 4), y * width * 4);
+  }
+  return { width, height, pixels };
 }
 
 /** Flat colors: every pixel of a tile in the color of its terrain. */

@@ -3,6 +3,7 @@ import { blobReach, blockNoise, bumpPhase, drawBlob, type Blob, type BlobStyle }
 import { hash2 } from "./grassTexture";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 import { terrainDepthGrid } from "./terrainDepth";
+import { visualTerrainAt } from "./terrainShape";
 
 /**
  * Procedural rock: grey stone with blotches, drawn as a raised mass. The height grows with
@@ -233,8 +234,7 @@ export const BOULDER_STYLE: BlobStyle = {
   noise: blockNoise(1, 0.05, 35),
 };
 
-const isRock = (map: GameMap, x: number, y: number) =>
-  terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) === "rock";
+const isRock = (map: GameMap, x: number, y: number) => visualTerrainAt(map, x, y) === "rock";
 
 /** A boulder at (x, y) with its size and shape taken from the random numbers `r`. */
 function boulder(x: number, y: number, minRadius: number, maxRadius: number, rockColor: Rgb, r: (n: number) => number): Blob {
@@ -323,8 +323,8 @@ export const DETAIL_REACH =
 
 /**
  * Darkens the terrain to the lower right of `terrain` in a chunk whose top-left corner is at
- * world (originX, originY): the shadow of the raised mass, `offset` (less than a tile) to the
- * lower right, by the factor `shadeFactor`.
+ * world (originX, originY): the shadow of the raised mass (in its drawn shape, see
+ * terrainShape), `offset` (less than a tile) to the lower right, by the factor `shadeFactor`.
  */
 export function drawShadow(
   map: GameMap,
@@ -336,22 +336,29 @@ export function drawShadow(
   shadeFactor: number,
 ): void {
   const { width, height, pixels } = chunk;
-  const isTerrain = (x: number, y: number) => terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) === terrain;
-  // The offset is less than a tile, so only tiles with the terrain to their left, top or top
-  // left can get shadow.
+  // The offset is less than a tile and a cut corner reaches half a tile into a neighbour, so
+  // only tiles with the terrain at most two tiles to their left or top can get shadow.
   for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
     for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
-      if (terrainAt(map, tx, ty) === terrain) continue;
-      const left = terrainAt(map, tx - 1, ty) === terrain;
-      const up = terrainAt(map, tx, ty - 1) === terrain;
-      if (!left && !up && terrainAt(map, tx - 1, ty - 1) !== terrain) continue;
-      for (let y = ty * TILE_SIZE; y < (ty + 1) * TILE_SIZE; y++) {
-        const ly = y - originY;
-        if (ly < 0 || ly >= height) continue;
-        for (let x = tx * TILE_SIZE; x < (tx + 1) * TILE_SIZE; x++) {
-          const lx = x - originX;
-          if (lx < 0 || lx >= width || !isTerrain(x - offset, y - offset)) continue;
-          const k = (ly * width + lx) * 4;
+      // Inside the mass (no other terrain beside the tile) nothing is in shadow either.
+      if (
+        terrainAt(map, tx, ty) === terrain &&
+        terrainAt(map, tx - 1, ty) === terrain &&
+        terrainAt(map, tx + 1, ty) === terrain &&
+        terrainAt(map, tx, ty - 1) === terrain &&
+        terrainAt(map, tx, ty + 1) === terrain
+      ) {
+        continue;
+      }
+      let near = false;
+      for (let dy = -2; dy <= 1 && !near; dy++) {
+        for (let dx = -2; dx <= 1 && !near; dx++) near = terrainAt(map, tx + dx, ty + dy) === terrain;
+      }
+      if (!near) continue;
+      for (let y = Math.max(ty * TILE_SIZE, originY); y < Math.min((ty + 1) * TILE_SIZE, originY + height); y++) {
+        for (let x = Math.max(tx * TILE_SIZE, originX); x < Math.min((tx + 1) * TILE_SIZE, originX + width); x++) {
+          if (visualTerrainAt(map, x, y) === terrain || visualTerrainAt(map, x - offset, y - offset) !== terrain) continue;
+          const k = ((y - originY) * width + x - originX) * 4;
           pixels[k] *= shadeFactor;
           pixels[k + 1] *= shadeFactor;
           pixels[k + 2] *= shadeFactor;

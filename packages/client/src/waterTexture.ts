@@ -1,13 +1,14 @@
 import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
 import { hash2 } from "./grassTexture";
 import { hexToRgb, type ChunkPixels, type Rgb } from "./terrainChunks";
-import { terrainDepthGrid } from "./terrainDepth";
+import { chamferDistance, terrainDepthGrid } from "./terrainDepth";
+import { visualTerrainAt } from "./terrainShape";
 
 /**
  * Procedural water: light and shallow at the shore, turning deep blue further out, with short
- * light ripples and a line of foam along the shore. The shore line is smoothed, so it rounds
- * off the corners of the tiles. Everything is derived from the position, so it always looks
- * the same (the water does not move).
+ * light ripples and a line of foam along the shore. The shore follows the drawn shape of the
+ * terrain (see terrainShape), with diagonal edges. Everything is derived from the position,
+ * so it always looks the same (the water does not move).
  */
 
 /** The water reaches its deepest color this many tiles from the shore. */
@@ -104,10 +105,7 @@ export function waterPattern(x: number, y: number): number {
   );
 }
 
-/**
- * The color of water `shore` pixels from the shore line (negative: on the land side of the
- * smoothed shore line, which only happens in the corners of water tiles) at world (x, y).
- */
+/** The color of water `shore` pixels from the shore line at world (x, y). */
 export function waterColor(shore: number, x: number, y: number, out: Rgb = [0, 0, 0]): Rgb {
   return shadeWater(shore, x, y, waterPattern(x, y), out);
 }
@@ -135,13 +133,19 @@ function shadeWater(shore: number, x: number, y: number, f: number, out: Rgb): R
 }
 
 /**
+ * Near the shore, the distance to it is measured per pixel, up to this many pixels; further
+ * out it comes from the depth of the tiles.
+ */
+const SHORE_REACH = 2 * TILE_SIZE;
+
+/**
  * Draws the water into a chunk whose top-left corner is at world (originX, originY), over the
- * flat colors of the tile painter. The shore line is smoothed: in the corners of water tiles it
- * cuts off a little water (drawn as foam) and in the corners of land tiles it adds a little.
+ * tiles: on every pixel where the drawn shape of the terrain (see terrainShape) is water. The
+ * shore follows that shape, with its diagonal edges, and so does the foam along it.
  */
 export function drawWater(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
   const { width, height, pixels } = chunk;
-  // Signed distance to the shore per tile center (in tiles): depth for water, -0.5 for land.
+  // Distance to the shore per tile center (in tiles): depth for water, -0.5 for land.
   // Outside the map counts as water. One tile of margin around the chunk.
   const tx0 = Math.floor(originX / TILE_SIZE) - 1;
   const ty0 = Math.floor(originY / TILE_SIZE) - 1;
@@ -158,7 +162,43 @@ export function drawWater(map: GameMap, chunk: ChunkPixels, originX: number, ori
     }
   }
   if (!anyWater) return;
-  const color: Rgb = [0, 0, 0];
+
+  const isWater = (t: string | null) => t === null || t === "water";
+  /** Can tile (tx, ty) have water pixels (it is water, or a corner of it can be cut to water)? */
+  const mayHaveWater = (tx: number, ty: number) =>
+    terrainAt(map, tx, ty) === "water" ||
+    terrainAt(map, tx - 1, ty) === "water" ||
+    terrainAt(map, tx + 1, ty) === "water" ||
+    terrainAt(map, tx, ty - 1) === "water" ||
+    terrainAt(map, tx, ty + 1) === "water";
+  /** Can tile (tx, ty) have land pixels? */
+  const mayHaveLand = (tx: number, ty: number) =>
+    !isWater(terrainAt(map, tx, ty)) ||
+    !isWater(terrainAt(map, tx - 1, ty)) ||
+    !isWater(terrainAt(map, tx + 1, ty)) ||
+    !isWater(terrainAt(map, tx, ty - 1)) ||
+    !isWater(terrainAt(map, tx, ty + 1));
+
+  // Distance (in pixels, between pixel centers) from every water pixel to the nearest land
+  // pixel, over the chunk plus a margin of SHORE_REACH; Infinity if further.
+  const R = SHORE_REACH;
+  const dw = width + 2 * R;
+  const dh = height + 2 * R;
+  const dist = new Float32Array(dw * dh);
+  for (let ty = Math.floor((originY - R) / TILE_SIZE); ty * TILE_SIZE < originY + height + R; ty++) {
+    for (let tx = Math.floor((originX - R) / TILE_SIZE); tx * TILE_SIZE < originX + width + R; tx++) {
+      const land = mayHaveLand(tx, ty);
+      const water = mayHaveWater(tx, ty);
+      for (let y = Math.max(ty * TILE_SIZE, originY - R); y < Math.min((ty + 1) * TILE_SIZE, originY + height + R); y++) {
+        for (let x = Math.max(tx * TILE_SIZE, originX - R); x < Math.min((tx + 1) * TILE_SIZE, originX + width + R); x++) {
+          const isLand = land && (!water || !isWater(visualTerrainAt(map, x, y)));
+          dist[(y - originY + R) * dw + x - originX + R] = isLand ? 0 : Infinity;
+        }
+      }
+    }
+  }
+  chamferDistance(dist, dw, dh);
+
   /** Do this tile and its 8 neighbours all lie in deep water (so the shore does not matter)? */
   const deepAround = (i: number, j: number) => {
     for (let dj = -1; dj <= 1; dj++) {
@@ -184,41 +224,39 @@ export function drawWater(map: GameMap, chunk: ChunkPixels, originX: number, ori
     }
   };
 
+  const color: Rgb = [0, 0, 0];
   for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
     for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
-      const water = terrainAt(map, tx, ty) === "water";
-      if (!water) {
-        // A land tile next to water gets a little water where the smoothed shore line cuts into it.
-        let near = false;
-        for (let dy = -1; dy <= 1 && !near; dy++) {
-          for (let dx = -1; dx <= 1 && !near; dx++) near = terrainAt(map, tx + dx, ty + dy) === "water";
-        }
-        if (!near) continue;
-      }
-      if (water && deepAround(tx - tx0, ty - ty0)) {
+      if (!mayHaveWater(tx, ty)) continue;
+      if (terrainAt(map, tx, ty) === "water" && deepAround(tx - tx0, ty - ty0)) {
         drawDeepTile(tx, ty);
         continue;
       }
-      for (let y = ty * TILE_SIZE; y < (ty + 1) * TILE_SIZE; y++) {
+      for (let y = Math.max(ty * TILE_SIZE, originY); y < Math.min((ty + 1) * TILE_SIZE, originY + height); y++) {
         const ly = y - originY;
-        if (ly < 0 || ly >= height) continue;
         const v = (y + 0.5) / TILE_SIZE - 0.5 - ty0;
         const j = Math.floor(v);
         const fy = v - j;
         const rowA = mod(y, PERIOD_A) * PERIOD_A;
         const rowB = mod(y + 37, PERIOD_B) * PERIOD_B;
         const rowSwell = mod(y, PERIOD_SWELL) * PERIOD_SWELL;
-        for (let x = tx * TILE_SIZE; x < (tx + 1) * TILE_SIZE; x++) {
+        for (let x = Math.max(tx * TILE_SIZE, originX); x < Math.min((tx + 1) * TILE_SIZE, originX + width); x++) {
           const lx = x - originX;
-          if (lx < 0 || lx >= width) continue;
-          const u = (x + 0.5) / TILE_SIZE - 0.5 - tx0;
-          const i = Math.floor(u);
-          const fx = u - i;
-          const k = j * cols + i;
-          const top = depth[k] + (depth[k + 1] - depth[k]) * fx;
-          const bottom = depth[k + cols] + (depth[k + cols + 1] - depth[k + cols]) * fx;
-          const shore = (top + (bottom - top) * fy) * TILE_SIZE;
-          if (!water && shore <= 0) continue;
+          const d = dist[(ly + R) * dw + lx + R];
+          if (d === 0) continue; // land
+          // Near the shore the measured distance (to the edge of the land pixel), further out
+          // the depth of the tiles, blended where they meet.
+          let shore = d - 0.5;
+          if (d > R / 2) {
+            const u = (x + 0.5) / TILE_SIZE - 0.5 - tx0;
+            const i = Math.floor(u);
+            const fx = u - i;
+            const k = j * cols + i;
+            const top = depth[k] + (depth[k + 1] - depth[k]) * fx;
+            const bottom = depth[k + cols] + (depth[k + cols + 1] - depth[k + cols]) * fx;
+            const far = (top + (bottom - top) * fy) * TILE_SIZE;
+            shore = d >= R ? far : shore + (far - shore) * smoothstep(R / 2, R, d);
+          }
           const f = a[rowA + mod(x, PERIOD_A)] * b[rowB + mod(x + 53, PERIOD_B)] * swell[rowSwell + mod(x, PERIOD_SWELL)];
           shadeWater(shore, x, y, f, color);
           const p = (ly * width + lx) * 4;

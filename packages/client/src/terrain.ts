@@ -1,12 +1,13 @@
 import { SAND_COLOR, SHALLOW_WATER_COLOR, sandPainter, shallowWaterPainter } from "./beachTexture";
 import { drawTrees, forestFloorPainter } from "./forestTexture";
-import { drawGrassTufts, grassPainter } from "./grassTexture";
+import { drawGrassBorders, drawGrassTufts, grassPainter } from "./grassTexture";
 import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
 import {
   SNOWY_GROUND_COLOR,
   SNOWY_MOUNTAIN_STONE_COLOR,
   SNOW_COLOR,
-  drawSnowyMountains,
+  drawSnowyMountainDetails,
+  drawSnowyMountainRelief,
   snowPainter,
   snowyGroundPainter,
 } from "./snowTexture";
@@ -18,14 +19,25 @@ import {
   INACTIVE_VOLCANO_COLOR,
   LAVA_COLOR,
   SUPER_HOT_FLOOR_COLOR,
-  drawVolcanoes,
+  drawVolcanoDetails,
+  drawVolcanoReliefs,
   groundPainter,
   hotFloorPainter,
   lavaPainter,
   superHotFloorPainter,
 } from "./volcanoTexture";
 import { WATER_DEEP_COLOR, drawWater } from "./waterTexture";
-import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
+import {
+  CHUNK_SIZE,
+  CHUNK_TILES,
+  cropPixels,
+  hexToRgb,
+  regionPixels,
+  visibleChunks,
+  type ChunkPixels,
+  type TilePainter,
+} from "./terrainChunks";
+import { cutTileCorners } from "./terrainShape";
 import {
   BALL_RADIUS,
   ELEMENT_COLORS,
@@ -62,7 +74,7 @@ const FIRE_SPITTER_RADIUS = 8;
  * the grass, which gets calmer greens, the forest, which gets a dark green floor, and the
  * rock, which gets a light grey instead of black, and the stone ground, which gets a slightly
  * lighter grey so its joints show. The snowy biome gets softer whites and a grey-blue stone for
- * the mountains (whose snow is added by drawSnowyMountains). Water is drawn by drawWater; its
+ * the mountains (whose snow is added by drawSnowyMountainRelief). Water is drawn by drawWater; its
  * color here is only used for the low-detail map.
  */
 export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
@@ -166,16 +178,34 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
 };
 let chunkCache: { map: GameMap; chunks: Map<string, HTMLCanvasElement> } | null = null;
 
+/**
+ * Renders one chunk. It is drawn with a margin of one tile, so the cut corners of the tiles
+ * at its edge can take pixels from beyond it (see terrainShape), and cropped afterwards. First
+ * everything that lies within its own tiles (textures, reliefs), then the cut corners, then
+ * everything that follows the drawn shape of the terrain or crosses tile edges.
+ */
+export function renderChunkPixels(map: GameMap, cx: number, cy: number): ChunkPixels {
+  const tilesX = Math.max(0, Math.min(CHUNK_TILES, map.width - cx * CHUNK_TILES));
+  const tilesY = Math.max(0, Math.min(CHUNK_TILES, map.height - cy * CHUNK_TILES));
+  const chunk = regionPixels(map, cx * CHUNK_TILES - 1, cy * CHUNK_TILES - 1, tilesX + 2, tilesY + 2, chunkPainter);
+  const x0 = cx * CHUNK_SIZE - TILE_SIZE;
+  const y0 = cy * CHUNK_SIZE - TILE_SIZE;
+  drawRockRelief(map, chunk, x0, y0);
+  drawSnowyMountainRelief(map, chunk, x0, y0);
+  drawVolcanoReliefs(map, chunk, x0, y0);
+  cutTileCorners(map, chunk, x0, y0);
+  drawWater(map, chunk, x0, y0);
+  drawGrassTufts(map, chunk, x0, y0);
+  drawGrassBorders(map, chunk, x0, y0);
+  drawRockDetails(map, chunk, x0, y0, TERRAIN_DRAW_COLORS.rock);
+  drawSnowyMountainDetails(map, chunk, x0, y0);
+  drawVolcanoDetails(map, chunk, x0, y0);
+  drawTrees(map, chunk, x0, y0);
+  return cropPixels(chunk, TILE_SIZE, TILE_SIZE, tilesX * TILE_SIZE, tilesY * TILE_SIZE);
+}
+
 function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
-  const chunk = chunkPixels(map, cx, cy, chunkPainter);
-  drawWater(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  drawGrassTufts(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  drawRockRelief(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  drawRockDetails(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE, TERRAIN_DRAW_COLORS.rock);
-  drawSnowyMountains(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  drawVolcanoes(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  drawTrees(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
-  const { width, height, pixels } = chunk;
+  const { width, height, pixels } = renderChunkPixels(map, cx, cy);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

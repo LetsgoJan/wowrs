@@ -4,6 +4,7 @@ import {
   GRASS_BORDER_SHADE,
   GRASS_STYLES,
   TUFT_CELL,
+  drawGrassBorders,
   drawGrassTufts,
   grassPainter,
   grassTuft,
@@ -109,14 +110,11 @@ describe("grassPainter", () => {
   it("varies grass only a little around its base color", () => {
     for (const [tileX, terrain] of [[0, "darkGrass"], [1, "grass"], [2, "lightGrass"]] as const) {
       const base = hexToRgb(TERRAIN_DRAW_COLORS[terrain]);
-      const { light, dark, noise } = GRASS_STYLES[terrain];
-      const allowed = [hexToRgb(light), hexToRgb(dark)];
+      const { noise } = GRASS_STYLES[terrain];
       let varied = false;
       for (let y = 0; y < TILE_SIZE; y++) {
         for (let x = tileX * TILE_SIZE; x < (tileX + 1) * TILE_SIZE; x++) {
           const c = colorAt(painter, map, x, y);
-          if (allowed.some((a) => a.every((v, i) => v === c[i]))) continue; // a blade
-          if (onGrassBorder(map, terrain, tileX, 0, x - tileX * TILE_SIZE, y)) continue; // tested separately
           for (let i = 0; i < 3; i++) {
             expect(Math.abs(c[i] - base[i])).toBeLessThanOrEqual(base[i] * noise * 1.5 + 1e-9);
           }
@@ -126,37 +124,53 @@ describe("grassPainter", () => {
       expect(varied).toBe(true);
     }
   });
+});
 
-  it("darkens the pixels on both sides of a border between grass types", () => {
+describe("grass borders", () => {
+  const painter = grassPainter(TERRAIN_DRAW_COLORS);
+  const map = parseMap(4, 1, "dalP"); // dark grass, grass, light grass, player spawn
+
+  it("lie on both sides of a border between grass types", () => {
     // Tile 0 (dark grass) touches tile 1 (grass): x = 9 and x = 10 are on the border.
-    for (const [x, tileX] of [[TILE_SIZE - 1, 0], [TILE_SIZE, 1]]) {
-      const terrain = tileX === 0 ? "darkGrass" : "grass";
-      for (let y = 0; y < TILE_SIZE; y++) {
-        expect(onGrassBorder(map, terrain, tileX, 0, x - tileX * TILE_SIZE, y)).toBe(true);
-      }
+    for (const x of [TILE_SIZE - 1, TILE_SIZE]) {
+      for (let y = 0; y < TILE_SIZE; y++) expect(onGrassBorder(map, x, y)).toBe(true);
     }
     // Next to the border: not on it.
-    expect(onGrassBorder(map, "darkGrass", 0, 0, TILE_SIZE - 2, 5)).toBe(false);
+    expect(onGrassBorder(map, TILE_SIZE - 2, 5)).toBe(false);
   });
 
-  it("draws no border against non-grass terrain or the edge of the map", () => {
+  it("are not drawn against non-grass terrain, the edge of the map or the same grass type", () => {
     const m = parseMap(3, 1, "dwP"); // dark grass next to water
-    expect(onGrassBorder(m, "darkGrass", 0, 0, TILE_SIZE - 1, 5)).toBe(false);
-    expect(onGrassBorder(m, "darkGrass", 0, 0, 0, 5)).toBe(false);
-    // Same grass type on both sides: no border.
+    expect(onGrassBorder(m, TILE_SIZE - 1, 5)).toBe(false);
+    expect(onGrassBorder(m, 0, 5)).toBe(false);
     const same = parseMap(3, 1, "ddP");
-    expect(onGrassBorder(same, "darkGrass", 0, 0, TILE_SIZE - 1, 5)).toBe(false);
+    expect(onGrassBorder(same, TILE_SIZE - 1, 5)).toBe(false);
   });
 
-  it("darkens border pixels by GRASS_BORDER_SHADE", () => {
-    // Compare a border pixel of grass next to dark grass with the same pixel next to grass.
+  it("follow the diagonal edge where tiles are connected diagonally", () => {
+    // A staircase of grass against light grass becomes one diagonal edge, through the middle of
+    // the top of tile (2, 1) and the middle of the bottom of tile (3, 1): the pixels with
+    // x - y = 15 and less are grass, so x - y = 14 and 15 are on the border.
+    const stairs = parseMap(5, 3, "aalll" + "aaall" + "aaaaP");
+    for (let x = 22; x < 38; x++) {
+      for (let y = 10; y < 20; y++) {
+        const onLine = x - y === 14 || x - y === 15;
+        expect(onGrassBorder(stairs, x, y)).toBe(onLine);
+      }
+    }
+  });
+
+  it("darken border pixels by GRASS_BORDER_SHADE", () => {
     const border = parseMap(3, 1, "adP");
-    const inside = parseMap(3, 1, "aaP");
-    const x = TILE_SIZE - 1;
+    const chunk = chunkPixels(border, 0, 0, painter);
+    const before = [...chunk.pixels];
+    drawGrassBorders(border, chunk, 0, 0);
     for (let y = 0; y < TILE_SIZE; y++) {
-      const a = colorAt(painter, border, x, y);
-      const b = colorAt(painter, inside, x, y);
-      a.forEach((v, i) => expect(Math.abs(v - b[i] * GRASS_BORDER_SHADE)).toBeLessThanOrEqual(1)); // pixels are rounded
+      for (let x = 0; x < 3 * TILE_SIZE; x++) {
+        const i = (y * chunk.width + x) * 4;
+        const f = onGrassBorder(border, x, y) ? GRASS_BORDER_SHADE : 1;
+        for (let c = 0; c < 3; c++) expect(Math.abs(chunk.pixels[i + c] - before[i + c] * f)).toBeLessThanOrEqual(1);
+      }
     }
   });
 });

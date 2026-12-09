@@ -3,6 +3,7 @@ import { TILE_SIZE, parseMap, terrainAt } from "@wowrs/shared";
 import { FOAM_WIDTH, WATER_DEEP_COLOR, WATER_DEEP_TILES, drawWater, periodicNoise, waterColor, waterPattern } from "./waterTexture";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";
+import { visualTerrainAt } from "./terrainShape";
 
 const sum = ([r, g, b]: number[]) => r + g + b;
 
@@ -63,19 +64,19 @@ describe("drawWater", () => {
     return [c.pixels[i], c.pixels[i + 1], c.pixels[i + 2]];
   };
 
-  it("changes land only right at the shore, in the corners the smoothed shore line cuts", () => {
+  it("changes land only in the corners of the island, which are cut off diagonally", () => {
     let changed = 0;
     for (let y = 0; y < floor.height; y++) {
       for (let x = 0; x < floor.width; x++) {
-        if (isWater(x, y) || sum(at(drawn, x, y)) === sum(at(floor, x, y))) continue;
-        changed++;
-        // Distance to the water around the island (tiles 10..19 are land).
-        const d = Math.min(x - 100, 199 - x, y - 100, 199 - y);
-        expect(d).toBeLessThan(2);
+        if (isWater(x, y)) continue;
+        const differs = sum(at(drawn, x, y)) !== sum(at(floor, x, y));
+        expect(differs).toBe(visualTerrainAt(map, x, y) === "water");
+        if (differs) changed++;
       }
     }
-    expect(changed).toBeGreaterThan(0); // the 4 corners of the island
-    expect(changed).toBeLessThan(80);
+    // Triangles with sides of half a tile: 10 pixels in the left corners, 15 in the right ones
+    // (which also get the pixels on the diagonal).
+    expect(changed).toBe(2 * 10 + 2 * 15);
   });
 
   it("puts foam on the shore, shallow water near it and deep water far from it", () => {
@@ -83,10 +84,8 @@ describe("drawWater", () => {
     expect(sum(at(drawn, 150, 80))).toBeGreaterThan(sum(at(drawn, 150, 30)));
   });
 
-  it("rounds off the corners of the island", () => {
-    // The very corner of the water tile diagonally off the island's corner lies outside the
-    // smoothed shore line, so it is drawn as foam.
-    expect(sum(at(drawn, 99, 99))).toBeGreaterThan(400);
+  it("puts foam along the diagonal shore of the cut corners", () => {
+    expect(sum(at(drawn, 101, 101))).toBeGreaterThan(400);
   });
 
   it("looks the same across chunk borders", () => {

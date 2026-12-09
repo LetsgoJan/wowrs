@@ -29,6 +29,22 @@ export function terrainDepthGrid(
       dist[j * w + i] = t !== null && t !== terrain ? 0 : Infinity;
     }
   }
+  chamferDistance(dist, w, h);
+  const depth = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      if (terrainAt(map, tx0 + i, ty0 + j) !== terrain) continue;
+      depth[j * cols + i] = Math.min(maxTiles, dist[(j + m) * w + i + m] - 0.5);
+    }
+  }
+  return depth;
+}
+
+/**
+ * Turns a grid of 0 (source) and Infinity into the distance to the nearest source, with steps
+ * of 1 and sqrt 2 between neighbouring cells (a chamfer distance transform).
+ */
+export function chamferDistance(dist: Float32Array, w: number, h: number): void {
   const D = Math.SQRT2;
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
@@ -58,12 +74,4 @@ export function terrainDepthGrid(
       dist[k] = d;
     }
   }
-  const depth = new Float32Array(cols * rows);
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      if (terrainAt(map, tx0 + i, ty0 + j) !== terrain) continue;
-      depth[j * cols + i] = Math.min(maxTiles, dist[(j + m) * w + i + m] - 0.5);
-    }
-  }
-  return depth;
 }

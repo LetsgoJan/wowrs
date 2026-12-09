@@ -79,10 +79,10 @@
   right. Boulders along its edge stick out over the terrain next to it, so that edge does not
   follow the tiles either; again only the rock tiles themselves block. The stone ground is drawn as a
   pavement of irregular flat stones (#5b5852, each stone its own shade) with dark joints and
-  bevelled edges lit from the upper left; it is walkable, so it stays flat and exactly within its tiles. The water is light blue
+  bevelled edges lit from the upper left; it is walkable, so it stays flat. The water is light blue
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
-  line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
-  rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
+  line of foam along the shore, which follows the diagonal edges described below; this is only
+  visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor and snow (see Hazards).
 - Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
@@ -91,8 +91,7 @@
   orange glowing cracks with a soft glow around them, and scattered glowing embers, so it is
   clearly more dangerous than the hot floor. Lava is flowing molten rock, from deep orange-red to
   orange-yellow, with bright pale yellow veins and floating dark crust plates with a glowing rim;
-  it seems to flow towards the lower right. These four are drawn flat and stay exactly within
-  their tiles.
+  it seems to flow towards the lower right. These four are drawn flat.
 - The volcanoes are drawn like the rock, as raised masses lit from the upper left (rising over 5
   tiles from their edge, with ridges of several sizes), with a shadow to the lower right and
   boulders along their edge that stick out over the terrain next to them; only the volcano tiles
@@ -103,7 +102,7 @@
   with soft drifts lit from the upper left, slightly blue in their hollows, faint diagonal wind
   ripples and scattered glittering crystals. Snowy ground is drawn as trodden grey-white snow
   (#d3d8dd) with patches of bare brown earth and small pebbles. Both are walkable, so they stay
-  flat and exactly within their tiles. The snowy mountain is drawn like the rock, as a raised mass
+  flat. The snowy mountain is drawn like the rock, as a raised mass
   lit from the upper left, but higher (rising over 6 tiles from its edge) and with ridges and
   valleys of several sizes: grey-blue stone (#6f747d) at its foot, in the valleys and on steep
   slopes, and snow (#e4e9f0) on the high, gentle parts. It casts a shadow to the lower right, and
@@ -114,7 +113,17 @@
   from water (deep or shallow) it turns darker, as wet sand (#ad9058), with a wavering edge.
   Shallow water is clear turquoise water (#4fc6bf) over a sandy bottom that shows through more in
   some places than in others, with a network of thin, bright, wavering light lines (caustics).
-  Both are walkable, so they stay flat and exactly within their tiles.
+  Both are walkable, so they stay flat.
+- The edges between terrains do not follow the square tiles: tiles are connected diagonally
+  where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
+  one above and the one to the right) have the same other terrain and the tile diagonally across
+  that corner does not have the tile's own terrain. The triangle from the middle of the one side
+  to the middle of the other then shows the terrain of those two neighbours. So a staircase of
+  tiles becomes one straight diagonal line, and a single tile becomes a diamond. A checkerboard
+  (two terrains that only touch diagonally) and the edge of the map are left square. Everything
+  drawn along an edge follows this shape: the shore and its foam, the border lines between grass
+  types, the tufts of grass and the shadows of the rock, the volcanoes and the snowy mountains.
+  This is only visual: the game rules (blocking, NPC borders, hazards) still use the tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
 - Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire, ice, water and earth

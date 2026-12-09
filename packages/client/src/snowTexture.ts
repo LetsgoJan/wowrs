@@ -131,24 +131,42 @@ const MOUNTAIN_RELIEF: ReliefStyle = {
   },
 };
 
-/**
- * Draws the snowy mountains into a chunk whose top-left corner is at world (originX, originY),
- * after the tiles are painted: the relief with its snow, the shadow on the terrain to the lower
- * right, and stone boulders sticking out over its edge (so the edge does not follow the tiles).
- */
-export function drawSnowyMountains(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+/** Is there a snowy mountain tile close enough to a chunk to change any of its pixels? */
+function mountainNear(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): boolean {
   const tx0 = Math.floor((originX - DETAIL_REACH) / TILE_SIZE);
   const tx1 = Math.floor((originX + chunk.width + DETAIL_REACH) / TILE_SIZE);
   const ty0 = Math.floor((originY - DETAIL_REACH) / TILE_SIZE);
   const ty1 = Math.floor((originY + chunk.height + DETAIL_REACH) / TILE_SIZE);
-  let any = false;
-  for (let ty = ty0; ty <= ty1 && !any; ty++) {
-    for (let tx = tx0; tx <= tx1 && !any; tx++) any = terrainAt(map, tx, ty) === "snowyMountain";
+  for (let ty = ty0; ty <= ty1; ty++) {
+    for (let tx = tx0; tx <= tx1; tx++) if (terrainAt(map, tx, ty) === "snowyMountain") return true;
   }
-  if (!any) return;
+  return false;
+}
 
-  drawRelief(map, chunk, originX, originY, MOUNTAIN_RELIEF);
+/**
+ * Draws the snowy mountains into a chunk whose top-left corner is at world (originX, originY),
+ * after the tiles are painted: the relief with its snow, the shadow on the terrain to the lower
+ * right, and stone boulders sticking out over its edge (so the edge does not follow the tiles).
+ * The same as drawSnowyMountainRelief followed by drawSnowyMountainDetails.
+ */
+export function drawSnowyMountains(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  drawSnowyMountainRelief(map, chunk, originX, originY);
+  drawSnowyMountainDetails(map, chunk, originX, originY);
+}
+
+/** The relief of the snowy mountains with its snow, on the mountain tiles only. */
+export function drawSnowyMountainRelief(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  if (mountainNear(map, chunk, originX, originY)) drawRelief(map, chunk, originX, originY, MOUNTAIN_RELIEF);
+}
+
+/** The shadow of the snowy mountains and the stone boulders along their edge. */
+export function drawSnowyMountainDetails(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  if (!mountainNear(map, chunk, originX, originY)) return;
   drawShadow(map, chunk, originX, originY, "snowyMountain", MOUNTAIN_SHADOW_OFFSET, MOUNTAIN_SHADOW_SHADE);
+  const tx0 = Math.floor((originX - DETAIL_REACH) / TILE_SIZE);
+  const tx1 = Math.floor((originX + chunk.width + DETAIL_REACH) / TILE_SIZE);
+  const ty0 = Math.floor((originY - DETAIL_REACH) / TILE_SIZE);
+  const ty1 = Math.floor((originY + chunk.height + DETAIL_REACH) / TILE_SIZE);
   const stone = hexToRgb(SNOWY_MOUNTAIN_STONE_COLOR);
   const boulders: Blob[] = [];
   for (let ty = ty0; ty <= ty1; ty++) {

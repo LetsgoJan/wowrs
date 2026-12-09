@@ -1,10 +1,12 @@
 import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
+import { visualTerrainAt } from "./terrainShape";
 
 /**
  * Procedural grass: color variation per pixel plus scattered tufts of grass.
  * Everything is derived from the position, so it always looks the same.
- * Tufts are only drawn on their own grass type, so terrain borders stay exact.
+ * Tufts are only drawn on their own grass type, so terrain borders stay exact. Borders follow
+ * the drawn shape of the terrain (see terrainShape), not the square tiles.
  */
 
 export type GrassTerrain = "darkGrass" | "grass" | "lightGrass";
@@ -106,17 +108,12 @@ export function grassTuft(cellX: number, cellY: number, tuftChance: number): Tuf
   return { baseX, baseY, pixels: [...pixels.values()] };
 }
 
-function scale([r, g, b]: Rgb, factor: number): Rgb {
-  return [r * factor, g * factor, b * factor];
-}
-
 /**
- * Paints grass tiles with color variation (and the border lines) and everything else flat,
- * in `colors`. The tufts are drawn on top afterwards by drawGrassTufts.
+ * Paints grass tiles with color variation and everything else flat, in `colors`. The tufts
+ * are drawn on top afterwards by drawGrassTufts, the border lines by drawGrassBorders.
  */
 export function grassPainter(colors: Record<Terrain, string>): TilePainter {
   const base = Object.fromEntries(Object.entries(colors).map(([t, c]) => [t, hexToRgb(c)])) as Record<Terrain, Rgb>;
-  const last = TILE_SIZE - 1;
 
   return (map, tileX, tileY, chunk, px0, py0) => {
     const terrain = terrainAt(map, tileX, tileY) ?? "ground";
@@ -128,10 +125,6 @@ export function grassPainter(colors: Record<Terrain, string>): TilePainter {
       return;
     }
     const noise = GRASS_STYLES[terrain].noise;
-    const left = onGrassBorder(map, terrain, tileX, tileY, 0, 1);
-    const right = onGrassBorder(map, terrain, tileX, tileY, last, 1);
-    const top = onGrassBorder(map, terrain, tileX, tileY, 1, 0);
-    const bottom = onGrassBorder(map, terrain, tileX, tileY, 1, last);
     for (let ly = 0; ly < TILE_SIZE; ly++) {
       const y = tileY * TILE_SIZE + ly;
       for (let lx = 0; lx < TILE_SIZE; lx++) {
@@ -139,10 +132,7 @@ export function grassPainter(colors: Record<Terrain, string>): TilePainter {
         // Fine noise per pixel plus a softer variation in blocks of 4 x 4 pixels.
         const fine = (hash2(x, y, 1) - 0.5) * 2 * noise;
         const coarse = (hash2(x >> 2, y >> 2, 2) - 0.5) * noise;
-        let factor = 1 + fine + coarse;
-        if ((lx === 0 && left) || (lx === last && right) || (ly === 0 && top) || (ly === last && bottom)) {
-          factor *= GRASS_BORDER_SHADE;
-        }
+        const factor = 1 + fine + coarse;
         setPixel(chunk, px0 + lx, py0 + ly, r * factor, g * factor, b * factor);
       }
     }
@@ -155,9 +145,9 @@ const TUFT_REACH_UP = 35;
 
 /**
  * Draws the grass tufts into the pixels of a chunk whose top-left corner is at world
- * (originX, originY). A tuft gets the grass type of the tile at its foot (no tuft on other
- * terrain) and is only drawn on tiles of that grass type, so it never crosses a border.
- * Pixels on a border line stay darkened.
+ * (originX, originY). A tuft gets the grass type drawn at its foot (no tuft on other terrain)
+ * and is only drawn on pixels of that grass type, so it never crosses a border. Draw the
+ * border lines afterwards (drawGrassBorders), so they stay visible over the tufts.
  */
 export function drawGrassTufts(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
   const shades = Object.fromEntries(
@@ -172,20 +162,15 @@ export function drawGrassTufts(map: GameMap, chunk: ChunkPixels, originX: number
     for (let cellX = cellX0; cellX <= cellX1; cellX++) {
       const shape = grassTuft(cellX, cellY, 1);
       if (!shape) continue;
-      const terrain = terrainAt(map, Math.floor(shape.baseX / TILE_SIZE), Math.floor(shape.baseY / TILE_SIZE));
+      const terrain = visualTerrainAt(map, shape.baseX, shape.baseY);
       if (!isGrass(terrain) || !hasTuft(cellX, cellY, GRASS_STYLES[terrain].tuftChance)) continue;
 
       for (const p of shape.pixels) {
         const lx = p.x - originX;
         const ly = p.y - originY;
         if (lx < 0 || ly < 0 || lx >= chunk.width || ly >= chunk.height) continue;
-        const tileX = Math.floor(p.x / TILE_SIZE);
-        const tileY = Math.floor(p.y / TILE_SIZE);
-        if (terrainAt(map, tileX, tileY) !== terrain) continue;
-        let color = shades[terrain][p.shade];
-        if (onGrassBorder(map, terrain, tileX, tileY, p.x - tileX * TILE_SIZE, p.y - tileY * TILE_SIZE)) {
-          color = scale(color, GRASS_BORDER_SHADE);
-        }
+        if (visualTerrainAt(map, p.x, p.y) !== terrain) continue;
+        const color = shades[terrain][p.shade];
         const i = (ly * chunk.width + lx) * 4;
         chunk.pixels[i] = color[0];
         chunk.pixels[i + 1] = color[1];
@@ -199,25 +184,47 @@ export function drawGrassTufts(map: GameMap, chunk: ChunkPixels, originX: number
 export const GRASS_BORDER_SHADE = 0.8;
 
 /**
- * Is this pixel (at localX, localY inside its tile) on the edge of the tile where it touches
- * a different grass type? NPCs cannot cross those borders, so they are drawn as a thin line.
+ * Is world pixel (x, y) on a border between two grass types: grass of one type with a pixel of
+ * another grass type to its left, right, top or bottom, in the drawn shape of the terrain? NPCs
+ * cannot cross those borders, so they are drawn as a thin line (on both sides of the edge).
  */
-export function onGrassBorder(
-  map: GameMap,
-  terrain: GrassTerrain,
-  tileX: number,
-  tileY: number,
-  localX: number,
-  localY: number,
-): boolean {
+export function onGrassBorder(map: GameMap, x: number, y: number): boolean {
+  const terrain = visualTerrainAt(map, x, y);
+  if (!isGrass(terrain)) return false;
   const differs = (dx: number, dy: number) => {
-    const other = terrainAt(map, tileX + dx, tileY + dy);
+    const other = visualTerrainAt(map, x + dx, y + dy);
     return isGrass(other) && other !== terrain;
   };
-  return (
-    (localX === 0 && differs(-1, 0)) ||
-    (localX === TILE_SIZE - 1 && differs(1, 0)) ||
-    (localY === 0 && differs(0, -1)) ||
-    (localY === TILE_SIZE - 1 && differs(0, 1))
-  );
+  return differs(-1, 0) || differs(1, 0) || differs(0, -1) || differs(0, 1);
+}
+
+/**
+ * Darkens the border lines between grass types (see onGrassBorder) by GRASS_BORDER_SHADE, in a
+ * chunk whose top-left corner is at world (originX, originY).
+ */
+export function drawGrassBorders(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  const { width, height, pixels } = chunk;
+  for (let ty = Math.floor(originY / TILE_SIZE); ty * TILE_SIZE < originY + height; ty++) {
+    for (let tx = Math.floor(originX / TILE_SIZE); tx * TILE_SIZE < originX + width; tx++) {
+      // Only a tile with another grass type around it can have border pixels.
+      const own = terrainAt(map, tx, ty);
+      let other = false;
+      for (let dy = -1; dy <= 1 && !other; dy++) {
+        for (let dx = -1; dx <= 1 && !other; dx++) {
+          const t = terrainAt(map, tx + dx, ty + dy);
+          other = isGrass(t) && t !== own;
+        }
+      }
+      if (!other) continue;
+      for (let y = Math.max(ty * TILE_SIZE, originY); y < Math.min((ty + 1) * TILE_SIZE, originY + height); y++) {
+        for (let x = Math.max(tx * TILE_SIZE, originX); x < Math.min((tx + 1) * TILE_SIZE, originX + width); x++) {
+          if (!onGrassBorder(map, x, y)) continue;
+          const k = ((y - originY) * width + x - originX) * 4;
+          pixels[k] *= GRASS_BORDER_SHADE;
+          pixels[k + 1] *= GRASS_BORDER_SHADE;
+          pixels[k + 2] *= GRASS_BORDER_SHADE;
+        }
+      }
+    }
+  }
 }

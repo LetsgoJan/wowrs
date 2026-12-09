@@ -14,7 +14,8 @@ import { hexToRgb, setPixel, type Rgb, type TilePainter } from "./terrainChunks"
  *   with glowing rims.
  * - Volcanoes: raised masses like the rock (see drawVolcanoes): the inactive volcano dark basalt
  *   with grey ash on top, the active volcano red-brown rock with glowing lava veins.
- * Ground, hot floor, super hot floor and lava are drawn flat and stay exactly within their tiles.
+ * Ground, hot floor, super hot floor and lava are drawn flat, in the drawn shape of the terrain
+ * (see terrainShape).
  */
 
 export const GROUND_COLOR = "#7a6236";
@@ -159,12 +160,10 @@ const ACTIVE_RELIEF: ReliefStyle = {
   // The veins are drawn after the light (see drawVolcanoes), so they glow on the dark side too.
 };
 
-/**
- * Draws the volcanoes into a chunk whose top-left corner is at world (originX, originY), after
- * the tiles are painted: their relief (with ash on the inactive one and glowing veins on the
- * active one), their shadow on the terrain to the lower right, and boulders along their edge.
- */
-export function drawVolcanoes(map: GameMap, chunk: { width: number; height: number; pixels: Uint8ClampedArray<ArrayBuffer> }, originX: number, originY: number): void {
+type Chunk = { width: number; height: number; pixels: Uint8ClampedArray<ArrayBuffer> };
+
+/** The volcano terrains close enough to a chunk to change any of its pixels. */
+function volcanoesNear(map: GameMap, chunk: Chunk, originX: number, originY: number): Set<Terrain> {
   const tx0 = Math.floor((originX - DETAIL_REACH) / TILE_SIZE);
   const tx1 = Math.floor((originX + chunk.width + DETAIL_REACH) / TILE_SIZE);
   const ty0 = Math.floor((originY - DETAIL_REACH) / TILE_SIZE);
@@ -176,15 +175,44 @@ export function drawVolcanoes(map: GameMap, chunk: { width: number; height: numb
       if (t === "inactiveVolcano" || t === "activeVolcano") present.add(t);
     }
   }
-  if (present.size === 0) return;
+  return present;
+}
 
-  for (const [terrain, style, color] of [
-    ["inactiveVolcano", INACTIVE_RELIEF, INACTIVE_VOLCANO_COLOR],
-    ["activeVolcano", ACTIVE_RELIEF, ACTIVE_VOLCANO_COLOR],
-  ] as const) {
+const VOLCANOES = [
+  ["inactiveVolcano", INACTIVE_RELIEF, INACTIVE_VOLCANO_COLOR],
+  ["activeVolcano", ACTIVE_RELIEF, ACTIVE_VOLCANO_COLOR],
+] as const;
+
+/**
+ * Draws the volcanoes into a chunk whose top-left corner is at world (originX, originY), after
+ * the tiles are painted: their relief (with ash on the inactive one and glowing veins on the
+ * active one), their shadow on the terrain to the lower right, and boulders along their edge.
+ * The same as drawVolcanoReliefs followed by drawVolcanoDetails.
+ */
+export function drawVolcanoes(map: GameMap, chunk: Chunk, originX: number, originY: number): void {
+  drawVolcanoReliefs(map, chunk, originX, originY);
+  drawVolcanoDetails(map, chunk, originX, originY);
+}
+
+/** The relief of the volcanoes, with the ash and the glowing veins, on the volcano tiles only. */
+export function drawVolcanoReliefs(map: GameMap, chunk: Chunk, originX: number, originY: number): void {
+  const present = volcanoesNear(map, chunk, originX, originY);
+  for (const [terrain, style] of VOLCANOES) {
     if (!present.has(terrain)) continue;
     drawRelief(map, chunk, originX, originY, style);
     if (terrain === "activeVolcano") drawVeins(map, chunk, originX, originY);
+  }
+}
+
+/** The shadows of the volcanoes and the boulders along their edge. */
+export function drawVolcanoDetails(map: GameMap, chunk: Chunk, originX: number, originY: number): void {
+  const present = volcanoesNear(map, chunk, originX, originY);
+  const tx0 = Math.floor((originX - DETAIL_REACH) / TILE_SIZE);
+  const tx1 = Math.floor((originX + chunk.width + DETAIL_REACH) / TILE_SIZE);
+  const ty0 = Math.floor((originY - DETAIL_REACH) / TILE_SIZE);
+  const ty1 = Math.floor((originY + chunk.height + DETAIL_REACH) / TILE_SIZE);
+  for (const [terrain, , color] of VOLCANOES) {
+    if (!present.has(terrain)) continue;
     drawShadow(map, chunk, originX, originY, terrain, VOLCANO_SHADOW_OFFSET, VOLCANO_SHADOW_SHADE);
     const rgb = hexToRgb(color);
     const boulders: Blob[] = [];
@@ -200,7 +228,7 @@ export function drawVolcanoes(map: GameMap, chunk: { width: number; height: numb
 }
 
 /** Glowing lava veins over the active volcano tiles of a chunk. */
-function drawVeins(map: GameMap, chunk: { width: number; height: number; pixels: Uint8ClampedArray<ArrayBuffer> }, originX: number, originY: number): void {
+function drawVeins(map: GameMap, chunk: Chunk, originX: number, originY: number): void {
   const { width, height, pixels } = chunk;
   for (let ly = 0; ly < height; ly++) {
     const y = originY + ly;
