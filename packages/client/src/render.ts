@@ -13,7 +13,7 @@ import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
-import { nameLabel } from "./nameLabel";
+import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
@@ -84,14 +84,23 @@ export function render(
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.
       ctx.beginPath();
-      ctx.arc(p.x + shake.x, p.y + shake.y, BALL_RADIUS + FROZEN_RING_GAP, 0, Math.PI * 2);
+      ctx.arc(p.x + shake.x, p.y + shake.y, p.radius + FROZEN_RING_GAP, 0, Math.PI * 2);
       ctx.lineWidth = 3;
       ctx.strokeStyle = FROZEN_RING_COLOR;
       ctx.stroke();
     }
 
-    ctx.fillStyle = "#000";
-    ctx.fillText(nameLabel(p), p.x, p.y - BALL_RADIUS - 8);
+    const label = nameLabel(p);
+    const style = nameLabelStyle(p);
+    const labelY = p.y - p.radius - 8;
+    if (style.border) {
+      ctx.lineWidth = LABEL_BORDER_WIDTH;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = style.border;
+      ctx.strokeText(label, p.x, labelY);
+    }
+    ctx.fillStyle = style.fill;
+    ctx.fillText(label, p.x, labelY);
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
@@ -122,7 +131,7 @@ function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: numbe
   if (alpha <= 0) return;
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
   const x = p.x - HEALTHBAR_WIDTH / 2;
-  const y = p.y + BALL_RADIUS + HEALTHBAR_GAP;
+  const y = p.y + p.radius + HEALTHBAR_GAP;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#d32f2f";
