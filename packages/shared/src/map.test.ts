@@ -47,6 +47,7 @@ describe("map legend", () => {
       fireAltar: "#bd5dbe",
       iceAltar: "#d063d4",
       waterAltar: "#bc18e5",
+      earthAltar: "#9513d9",
       goblinSpawn: "#564714",
       frogSpawn: "#bff4b3",
       entSpawn: "#acd4a2",
@@ -65,6 +66,11 @@ describe("map legend", () => {
       waterSpiritSpawn: "#af38cc",
       seaLionSpawn: "#a91ecc",
       sharkSpawn: "#b012d7",
+      mosquitoSpawn: "#8a1dc2",
+      leechSpawn: "#9e43cc",
+      swampToadSpawn: "#a325e4",
+      bogTrollSpawn: "#b348eb",
+      hydraSpawn: "#7e14b4",
       crowNest: "#a5751c",
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
@@ -175,7 +181,7 @@ describe("WORLD_MAP", () => {
     expect(count("frostWraithSpawn")).toBe(3);
     expect(count("yetiSpawn")).toBe(2);
     expect(count("mammothSpawn")).toBe(5);
-    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar"]) expect(count(altar)).toBe(1);
+    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar", "earthAltar"]) expect(count(altar)).toBe(1);
   });
 
   it("has a spawn marker for every NPC type", () => {

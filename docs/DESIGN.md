@@ -38,6 +38,7 @@
   | #bd5dbe | fire altar | yes |
   | #d063d4 | ice altar | yes |
   | #bc18e5 | water altar | yes |
+  | #9513d9 | earth altar | yes |
   | #564714 | Goblin spawn | yes |
   | #bff4b3 | Frog spawn | yes |
   | #acd4a2 | Ent spawn | yes |
@@ -56,6 +57,11 @@
   | #af38cc | Water Spirit spawn | yes |
   | #a91ecc | Sea Lion spawn | yes |
   | #b012d7 | Shark spawn | yes |
+  | #8a1dc2 | Mosquito spawn | yes |
+  | #9e43cc | Leech spawn | yes |
+  | #a325e4 | Swamp Toad spawn | yes |
+  | #b348eb | Bog Troll spawn | yes |
+  | #7e14b4 | Hydra spawn | yes |
   | #a5751c | crow nest (see NPC specials) | yes |
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
@@ -98,7 +104,7 @@
   Both are walkable, so they stay flat and exactly within their tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire, ice and water
+- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire, ice, water and earth
   altars in the color of their element.
 - The map has exactly one player spawn.
 
@@ -159,6 +165,8 @@
 | Sea Lion | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
 | Water Spirit | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
 | Shark | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
+| Mosquito | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
+| Leech | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -199,6 +207,10 @@
   health). Like XP, only damage actually dealt counts (see Experience and levels).
 - Shark: bloodlust: it deals 50% more damage to a player whose health is below half their max
   health. This multiplies with the elemental bonus.
+- Mosquito: a swarm, like the Mammoth herd: when a Mosquito gets aggro on a player by itself, every
+  Mosquito within 300 units of it that is not chasing anyone gets aggro on that player too.
+  Mosquitoes called this way do not call others in turn.
+- Leech: steals life like the Water Spirit, but heals by 100% of the damage it actually deals.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

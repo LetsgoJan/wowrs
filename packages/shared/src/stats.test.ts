@@ -91,6 +91,8 @@ describe("stats", () => {
       "Sea Lion": 350,
       "Water Spirit": 350,
       Shark: 500,
+      Mosquito: 400,
+      Leech: 300,
     });
   });
 
@@ -115,6 +117,8 @@ describe("stats", () => {
     expect(row("Sea Lion")).toEqual([400, 20, 220, 120, "water", 20, "seaLionSpawn"]);
     expect(row("Water Spirit")).toEqual([250, 45, 170, 150, "water", 28, "waterSpiritSpawn"]);
     expect(row("Shark")).toEqual([1500, 60, 260, 180, "water", 45, "sharkSpawn"]);
+    expect(row("Mosquito")).toEqual([25, 4, 280, 120, "nature", 2, "mosquitoSpawn"]);
+    expect(row("Leech")).toEqual([120, 6, 100, 60, "water", 8, "leechSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -140,8 +144,9 @@ describe("stats", () => {
     for (const t of NPC_TYPES) if (t !== yeti) expect(t.freezeMs).toBeUndefined();
   });
 
-  it("only Water Spirits steal life: 50% of the damage they deal", () => {
-    for (const t of NPC_TYPES) expect(t.lifeStealPercent).toBe(t.name === "Water Spirit" ? 50 : undefined);
+  it("Water Spirits steal 50% of the damage they deal as life, Leeches 100%", () => {
+    const steal: Record<string, number> = { "Water Spirit": 50, Leech: 100 };
+    for (const t of NPC_TYPES) expect(t.lifeStealPercent).toBe(steal[t.name]);
   });
 
   it("only Sharks have bloodlust: 50% more damage below half health", () => {
@@ -150,8 +155,9 @@ describe("stats", () => {
     }
   });
 
-  it("only Mammoths have a herd, of 400 units", () => {
-    for (const t of NPC_TYPES) expect(t.herdRange).toBe(t.name === "Mammoth" ? 400 : undefined);
+  it("Mammoths have a herd of 400 units, Mosquitoes a swarm of 300", () => {
+    const herd: Record<string, number> = { Mammoth: 400, Mosquito: 300 };
+    for (const t of NPC_TYPES) expect(t.herdRange).toBe(herd[t.name]);
   });
 
   it("Ents and Frost Wraiths slow the player they have aggro on by 25% and 40%", () => {

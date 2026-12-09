@@ -251,6 +251,26 @@ export const NPC_TYPES: readonly NpcType[] = [
     bloodlust: { belowHealthPercent: 50, bonusPercent: 50 },
     spawnMarker: "sharkSpawn",
   },
+  {
+    name: "Mosquito",
+    element: "nature",
+    stats: npcStats(25, 4, xpWithLevel("nature", 2)),
+    speed: 280,
+    aggroRange: 120,
+    leashRange: 400,
+    herdRange: 300, // a swarm
+    spawnMarker: "mosquitoSpawn",
+  },
+  {
+    name: "Leech",
+    element: "water",
+    stats: npcStats(120, 6, xpWithLevel("water", 8)),
+    speed: 100,
+    aggroRange: 60,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    lifeStealPercent: 100,
+    spawnMarker: "leechSpawn",
+  },
 ];
 
 /** Is this an NPC name? Case-insensitive. */
