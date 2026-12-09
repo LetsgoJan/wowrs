@@ -51,6 +51,11 @@
   | #9ec9ff | Frost Wraith spawn | yes |
   | #6a8fa8 | Yeti spawn | yes |
   | #5c4a3d | Mammoth spawn | yes |
+  | #ac2bb8 | Crab spawn | yes |
+  | #a318b0 | Turtle spawn | yes |
+  | #af38cc | Water Spirit spawn | yes |
+  | #a91ecc | Sea Lion spawn | yes |
+  | #b012d7 | Shark spawn | yes |
   | #a5751c | crow nest (see NPC specials) | yes |
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
@@ -149,6 +154,9 @@
 | Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
 | Yeti | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
 | Mammoth | 3000 | 5% | 0 | 40 | 110 | 30 | 450 | ice; ice level 50, every other element level 1 | 56 |
+| Crab | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
+| Turtle | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
+| Sea Lion | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),

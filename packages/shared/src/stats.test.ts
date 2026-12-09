@@ -86,6 +86,9 @@ describe("stats", () => {
       "Frost Wraith": 300,
       Yeti: 300,
       Mammoth: 450,
+      Crab: 300,
+      Turtle: 300,
+      "Sea Lion": 350,
     });
   });
 
@@ -105,6 +108,9 @@ describe("stats", () => {
     expect(row("Frost Wraith")).toEqual([300, 15, 150, 200, "ice", 18, "frostWraithSpawn"]);
     expect(row("Yeti")).toEqual([700, 80, 120, 100, "ice", 32, "yetiSpawn"]);
     expect(row("Mammoth")).toEqual([3000, 40, 110, 30, "ice", 50, "mammothSpawn"]);
+    expect(row("Crab")).toEqual([60, 8, 120, 80, "water", 4, "crabSpawn"]);
+    expect(row("Turtle")).toEqual([1200, 12, 80, 100, "earth", 22, "turtleSpawn"]);
+    expect(row("Sea Lion")).toEqual([400, 20, 220, 120, "water", 20, "seaLionSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);

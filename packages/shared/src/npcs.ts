@@ -197,6 +197,33 @@ export const NPC_TYPES: readonly NpcType[] = [
     herdRange: 400,
     spawnMarker: "mammothSpawn",
   },
+  {
+    name: "Crab",
+    element: "water",
+    stats: npcStats(60, 8, xpWithLevel("water", 4)),
+    speed: 120,
+    aggroRange: 80,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "crabSpawn",
+  },
+  {
+    name: "Turtle",
+    element: "earth",
+    stats: npcStats(1200, 12, xpWithLevel("earth", 22)),
+    speed: 80,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "turtleSpawn",
+  },
+  {
+    name: "Sea Lion",
+    element: "water",
+    stats: npcStats(400, 20, xpWithLevel("water", 20)),
+    speed: 220,
+    aggroRange: 120,
+    leashRange: 350,
+    spawnMarker: "seaLionSpawn",
+  },
 ];
 
 /** Is this an NPC name? Case-insensitive. */
