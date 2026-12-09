@@ -139,6 +139,7 @@
 | Snow Fox | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 | Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
 | Yeti | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
+| Mammoth | 3000 | 5% | 0 | 40 | 110 | 30 | 400 | ice; ice level 50, every other element level 1 | 56 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -171,6 +172,9 @@
 - Yeti: hits like the Gollums: one hit of 80 every 3 seconds while fighting. Each hit also freezes
   the target for 1 second: it cannot move and deals no damage (it still fights, so it still takes
   damage). A new hit restarts the second; freezes do not stack.
+- Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
+  its aggro range of 30), every Mammoth within 400 units of it (center to center) that is not
+  chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.

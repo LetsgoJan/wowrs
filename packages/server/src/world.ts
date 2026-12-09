@@ -26,6 +26,7 @@ import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { burnDamage, fight, thaw } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
+import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
@@ -183,7 +184,9 @@ export class World {
     }
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
-    for (const npc of npcs) if (npc.brain) updateNpcTarget(npc, npc.brain, players);
+    // A Mammoth that gets aggro by itself calls the Mammoths around it.
+    const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, players));
+    callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
     for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     // All damage of this tick (combat, the floor, burning and fire bullets) is applied at the same time.

@@ -28,6 +28,11 @@ export interface NpcType {
   burn?: { damagePerSecond: number; durationMs: number };
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
+  /**
+   * Special: when this NPC gets aggro on a player by itself, every NPC of its type within this
+   * distance (center to center) that is not chasing anyone gets aggro on that player too.
+   */
+  herdRange?: number;
   /** Special: answers a crow nest (see crowNest.ts on the server). */
   answersNest?: boolean;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -181,6 +186,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     hitIntervalMs: 3000,
     freezeMs: 1000,
     spawnMarker: "yetiSpawn",
+  },
+  {
+    name: "Mammoth",
+    element: "ice",
+    stats: npcStats(3000, 40, xpWithLevel("ice", 50)),
+    speed: 110,
+    aggroRange: 30,
+    leashRange: 400,
+    herdRange: 400,
+    spawnMarker: "mammothSpawn",
   },
 ];
 

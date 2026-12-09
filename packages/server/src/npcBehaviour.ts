@@ -30,6 +30,8 @@ export interface NpcBrain {
   burn?: { damagePerSecond: number; durationMs: number };
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
+  /** When it gets aggro by itself, the NPCs of its type within this range join in (undefined: no herd). */
+  herdRange?: number;
   /** Does a crow nest call this NPC? */
   answersNest: boolean;
   /** Where the NPC spawned, and returns to. */
@@ -47,7 +49,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "herdRange" | "answersNest">,
   x: number,
   y: number,
   map: GameMap,
@@ -63,6 +65,7 @@ export function createNpcBrain(
     msSinceHit: type.hitIntervalMs ?? 0,
     burn: type.burn,
     freezeMs: type.freezeMs,
+    herdRange: type.herdRange,
     answersNest: type.answersNest ?? false,
     homeX: x,
     homeY: y,
@@ -101,11 +104,12 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
  * Chooses what the NPC does this tick:
  * - Chasing, and the target is gone or further than its leash range: return home.
  * - Not chasing (at home or returning): chase the nearest player within its aggro range.
+ * Returns true when the NPC started chasing a player this way (by itself).
  */
-export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): void {
+export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): boolean {
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId);
-    if (target && distance(npc, target) <= brain.leashRange) return;
+    if (target && distance(npc, target) <= brain.leashRange) return false;
     brain.mode = "returning";
     brain.targetId = null;
   }
@@ -114,10 +118,10 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
     const d = distance(npc, p);
     if (d <= brain.aggroRange && (!nearest || d < distance(npc, nearest))) nearest = p;
   }
-  if (nearest) {
-    brain.mode = "chasing";
-    brain.targetId = nearest.id;
-  }
+  if (!nearest) return false;
+  brain.mode = "chasing";
+  brain.targetId = nearest.id;
+  return true;
 }
 
 /**

@@ -85,6 +85,7 @@ describe("stats", () => {
       "Snow Fox": 400,
       "Frost Wraith": 300,
       Yeti: 300,
+      Mammoth: 400,
     });
   });
 
@@ -103,6 +104,7 @@ describe("stats", () => {
     expect(row("Snow Fox")).toEqual([80, 12, 260, 150, "ice", 6, "snowFoxSpawn"]);
     expect(row("Frost Wraith")).toEqual([300, 15, 150, 200, "ice", 18, "frostWraithSpawn"]);
     expect(row("Yeti")).toEqual([700, 80, 120, 100, "ice", 32, "yetiSpawn"]);
+    expect(row("Mammoth")).toEqual([3000, 40, 110, 30, "ice", 50, "mammothSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -126,6 +128,10 @@ describe("stats", () => {
     const yeti = NPC_TYPES.find((t) => t.name === "Yeti")!;
     expect([yeti.hitIntervalMs, yeti.freezeMs, yeti.burn]).toEqual([3000, 1000, undefined]);
     for (const t of NPC_TYPES) if (t !== yeti) expect(t.freezeMs).toBeUndefined();
+  });
+
+  it("only Mammoths have a herd, of 400 units", () => {
+    for (const t of NPC_TYPES) expect(t.herdRange).toBe(t.name === "Mammoth" ? 400 : undefined);
   });
 
   it("Ents and Frost Wraiths slow the player they have aggro on by 25% and 40%", () => {
