@@ -44,6 +44,10 @@
   | #921893 | Lava Gollum spawn | yes |
   | #b880ce | Baby Giant spawn | yes |
   | #4c0c63 | Giant spawn | yes |
+  | #c8e6f0 | Snow Fox spawn | yes |
+  | #9ec9ff | Frost Wraith spawn | yes |
+  | #6a8fa8 | Yeti spawn | yes |
+  | #5c4a3d | Mammoth spawn | yes |
   | #a5751c | crow nest (see NPC specials) | yes |
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
@@ -132,6 +136,8 @@
 | Lava Gollum | 500 | 5% | 0 | 70 per hit | 120 | 100 | 300 | lava; lava level 25, every other element level 1 | 31 |
 | Baby Giant | 1500 | 5% | 0 | 30 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
 | Giant | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
+| Snow Fox | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
+| Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -144,6 +150,8 @@
 - Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
   NPCs multiply: with two Ents on you, you move at 0.75 x 0.75 = 56.25% of your speed.
   The slow ends when the Ent no longer has aggro on you (it returns home or dies).
+- Frost Wraith: like the Ent, but the player it has aggro on moves 40% slower. It multiplies with
+  the other slows like theirs.
 - Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
   so it never chases anyone, but it fights back like any NPC when a player touches it.
 - Crow nest: when a player comes within 200 units of the crow nest (center to center), every Crow

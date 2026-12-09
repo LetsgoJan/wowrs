@@ -907,6 +907,19 @@ describe("World: Ent slow", () => {
   });
 });
 
+describe("World: Frost Wraith slow", () => {
+  const WRAITH = NPC_TYPES.find((t) => t.name === "Frost Wraith")!;
+
+  it("a player a Frost Wraith has aggro on (from 200 units) moves 40% slower", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(WRAITH, CENTER + 190, CENTER);
+    world.tick(50); // the Frost Wraith gets aggro
+    world.setInput("a", { ...NO_INPUT, left: true });
+    world.tick(100);
+    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.6 * 0.1);
+  });
+});
+
 describe("World: the Giant", () => {
   it("never chases a player, however close", () => {
     const giant = NPC_TYPES.find((t) => t.name === "Giant")!;

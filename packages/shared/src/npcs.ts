@@ -150,6 +150,25 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     spawnMarker: "giantSpawn",
   },
+  {
+    name: "Snow Fox",
+    element: "ice",
+    stats: npcStats(80, 12, xpWithLevel("ice", 6)),
+    speed: 260,
+    aggroRange: 150,
+    leashRange: 400,
+    spawnMarker: "snowFoxSpawn",
+  },
+  {
+    name: "Frost Wraith",
+    element: "ice",
+    stats: npcStats(300, 15, xpWithLevel("ice", 18)),
+    speed: DEFAULT_NPC_SPEED,
+    aggroRange: 200,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    aggroSlowPercent: 40,
+    spawnMarker: "frostWraithSpawn",
+  },
 ];
 
 /** Is this an NPC name? Case-insensitive. */

@@ -82,6 +82,8 @@ describe("stats", () => {
       "Lava Gollum": 300,
       "Baby Giant": 300,
       Giant: 300,
+      "Snow Fox": 400,
+      "Frost Wraith": 300,
     });
   });
 
@@ -97,6 +99,8 @@ describe("stats", () => {
     expect(row("Lava Gollum")).toEqual([500, 70, 120, 100, "lava", 25, "lavaGollumSpawn"]);
     expect(row("Baby Giant")).toEqual([1500, 30, 130, 150, "earth", 40, "babyGiantSpawn"]);
     expect(row("Giant")).toEqual([100_000, 500, 100, 0, "earth", 99, "giantSpawn"]);
+    expect(row("Snow Fox")).toEqual([80, 12, 260, 150, "ice", 6, "snowFoxSpawn"]);
+    expect(row("Frost Wraith")).toEqual([300, 15, 150, 200, "ice", 18, "frostWraithSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -113,12 +117,14 @@ describe("stats", () => {
     };
     expect(special("Gollum")).toEqual([3000, undefined]);
     expect(special("Lava Gollum")).toEqual([3000, { damagePerSecond: 5, durationMs: 4000 }]);
-    for (const name of ["Goblin", "Frog", "Ent", "Crow", "Wolf", "Baby Giant", "Giant"]) expect(special(name)).toEqual([undefined, undefined]);
+    for (const name of ["Goblin", "Frog", "Ent", "Crow", "Wolf", "Baby Giant", "Giant", "Snow Fox", "Frost Wraith"]) expect(special(name)).toEqual([undefined, undefined]);
   });
 
-  it("only Ents have a special: a 25% slow on the player they have aggro on", () => {
+  it("Ents and Frost Wraiths slow the player they have aggro on by 25% and 40%", () => {
     const slow = (name: string) => NPC_TYPES.find((t) => t.name === name)!.aggroSlowPercent;
-    expect([slow("Goblin"), slow("Frog"), slow("Ent")]).toEqual([undefined, undefined, 25]);
+    expect([slow("Goblin"), slow("Frog"), slow("Ent"), slow("Frost Wraith"), slow("Snow Fox")]).toEqual([
+      undefined, undefined, 25, 40, undefined,
+    ]);
   });
 
   it("Frog: 100 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
