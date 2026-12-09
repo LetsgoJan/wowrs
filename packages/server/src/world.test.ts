@@ -930,8 +930,11 @@ describe("World: Yeti freeze", () => {
     world.tick(50);
     const yetiHealth = hp(world, yeti);
     world.setInput("a", { ...NO_INPUT, left: true });
+    const frozen = () => world.snapshot().find((b) => b.id === "a")!.frozen;
+    expect(frozen()).toBe(true);
     // Frozen for the next second: no movement and no damage to the Yeti.
     for (let i = 0; i < 20; i++) world.tick(50);
+    expect(frozen()).toBe(false);
     expect(pos(world).x).toBe(CENTER);
     expect(hp(world, yeti)).toBe(yetiHealth);
     // Then it can walk again.

@@ -16,6 +16,9 @@ import { drawTerrain } from "./terrain";
 import { nameLabel } from "./nameLabel";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
+/** A frozen ball gets a light blue ring this far outside its edge. */
+const FROZEN_RING_COLOR = "#9be7ff";
+const FROZEN_RING_GAP = 4;
 const HEALTHBAR_HEIGHT = 5;
 const HEALTHBAR_GAP = 6;
 
@@ -76,6 +79,15 @@ export function render(
     ctx.lineWidth = 3;
     ctx.strokeStyle = p.isNpc ? "#888" : "#000";
     ctx.stroke();
+
+    if (p.frozen) {
+      // Frozen (hit by a Yeti): a light blue ring around the ball.
+      ctx.beginPath();
+      ctx.arc(p.x + shake.x, p.y + shake.y, BALL_RADIUS + FROZEN_RING_GAP, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = FROZEN_RING_COLOR;
+      ctx.stroke();
+    }
 
     ctx.fillStyle = "#000";
     ctx.fillText(nameLabel(p), p.x, p.y - BALL_RADIUS - 8);

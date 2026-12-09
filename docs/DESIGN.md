@@ -171,7 +171,8 @@
   other (it restarts the regeneration delay).
 - Yeti: hits like the Gollums: one hit of 80 every 3 seconds while fighting. Each hit also freezes
   the target for 1 second: it cannot move and deals no damage (it still fights, so it still takes
-  damage). A new hit restarts the second; freezes do not stack.
+  damage). A new hit restarts the second; freezes do not stack. A frozen ball is drawn with a
+  light blue ring around it.
 - Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
   its aggro range of 30), every Mammoth within 400 units of it (center to center) that is not
   chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.

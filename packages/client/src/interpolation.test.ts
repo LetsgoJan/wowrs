@@ -3,7 +3,7 @@ import { DEFAULT_PLAYER_STATS, perElement, type BallState } from "@wowrs/shared"
 import { SnapshotBuffer } from "./interpolation";
 
 function ball(id: string, x: number, y: number, extra: Partial<BallState> = {}): BallState {
-  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, element: "fire", isNpc: false, health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, ...extra };
+  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, element: "fire", isNpc: false, health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false, ...extra };
 }
 
 describe("SnapshotBuffer", () => {

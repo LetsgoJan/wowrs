@@ -9,7 +9,7 @@ import {
 import { HealthBarFader } from "./healthBar";
 
 function ball(health: number, maxHealth = 100): BallState {
-  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "fire", isNpc: false, health, maxHealth, elementLevels: perElement(1), totalLevel: 7, inCombat: false };
+  return { ...DEFAULT_PLAYER_STATS, id: "a", name: "a", x: 0, y: 0, element: "fire", isNpc: false, health, maxHealth, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false };
 }
 
 describe("HealthBarFader", () => {

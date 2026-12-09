@@ -30,6 +30,8 @@ export interface BallState extends Stats {
   totalLevel: number;
   /** Is this ball fighting right now? */
   inCombat: boolean;
+  /** Is this ball frozen (hit by a Yeti: it cannot move or attack)? */
+  frozen: boolean;
 }
 
 // ---- client -> server ----

@@ -13,8 +13,8 @@ import {
   type Stats,
 } from "@wowrs/shared";
 
-/** Internal state of a ball; element levels and total level are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel"> {
+/** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
