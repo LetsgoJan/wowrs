@@ -14,7 +14,7 @@ import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
 import { nameLabel } from "./nameLabel";
-import { FacingTracker, drawPlayerFigure } from "./playerFigure";
+import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -27,7 +27,7 @@ const HEALTHBAR_GAP = 6;
 const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
 
-/** The direction each player faces, from its moves. */
+/** The direction each character faces, from its moves. */
 const facing = new FacingTracker();
 
 /**
@@ -71,24 +71,15 @@ export function render(
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);
 
-  // NPCs: balls in the color of their element with a grey border. Players: a simple figure
-  // seen from above, in the color of their element, facing the way they last moved.
+  // Every character: a simple figure seen from above, in the color of its element, facing the
+  // way it last moved; outlined black for players, grey for NPCs.
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
-  facing.keepOnly(balls.filter((p) => !p.isNpc).map((p) => p.id));
+  facing.keepOnly(balls.map((p) => p.id));
   for (const p of balls) {
     const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
-    if (p.isNpc) {
-      ctx.beginPath();
-      ctx.arc(p.x + shake.x, p.y + shake.y, BALL_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = ELEMENT_COLORS[p.element];
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#888";
-      ctx.stroke();
-    } else {
-      drawPlayerFigure(ctx, p.x + shake.x, p.y + shake.y, facing.update(p.id, p.x, p.y), ELEMENT_COLORS[p.element]);
-    }
+    const angle = facing.update(p.id, p.x, p.y);
+    drawFigure(ctx, p.x + shake.x, p.y + shake.y, angle, ELEMENT_COLORS[p.element], p.isNpc ? NPC_OUTLINE : PLAYER_OUTLINE);
 
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.

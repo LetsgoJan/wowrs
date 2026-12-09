@@ -1,12 +1,16 @@
 import { BALL_RADIUS } from "@wowrs/shared";
 
 /**
- * Players are drawn as a very simple figure seen from above instead of a ball: shoulders (an
- * ellipse in the color of the element), a head in the middle and two hands in front of the
- * shoulders. The figure faces the direction the player last moved in. NPCs stay balls. This is
- * only how it looks: a player is still a ball of BALL_RADIUS for the game rules.
+ * Players and NPCs are drawn as a very simple figure seen from above instead of a ball:
+ * shoulders (an ellipse in the color of the element), a head in the middle and two hands in
+ * front of the shoulders, outlined in black for players and grey for NPCs. The figure faces the
+ * direction it last moved in. This is only how it looks: for the game rules every character is
+ * still a ball of BALL_RADIUS.
  */
 
+/** Outline of a player figure and of an NPC figure. */
+export const PLAYER_OUTLINE = "#000";
+export const NPC_OUTLINE = "#888";
 /** Skin color of the head and the hands. */
 export const SKIN_COLOR = "#f1c27d";
 /** Half the width of the shoulders, and half their depth (front to back). */
@@ -14,13 +18,13 @@ export const SHOULDER_HALF_WIDTH = BALL_RADIUS;
 export const SHOULDER_HALF_DEPTH = BALL_RADIUS * 0.55;
 export const HEAD_RADIUS = BALL_RADIUS * 0.5;
 export const HAND_RADIUS = BALL_RADIUS * 0.25;
-/** A player that has not moved yet faces down (towards the bottom of the screen). */
+/** A figure that has not moved yet faces down (towards the bottom of the screen). */
 export const DEFAULT_FACING = Math.PI / 2;
 /** Moves shorter than this (in world units per frame) do not turn the figure. */
 const MIN_TURN_MOVE = 0.5;
 
 /**
- * Remembers per player the direction it faces (in radians, 0 = right, PI / 2 = down): the
+ * Remembers per character the direction it faces (in radians, 0 = right, PI / 2 = down): the
  * direction of its last move. Call `update` every frame with the drawn position.
  */
 export class FacingTracker {
@@ -42,7 +46,7 @@ export class FacingTracker {
     return prev.angle;
   }
 
-  /** Forgets players that are no longer there. */
+  /** Forgets characters that are no longer there. */
   keepOnly(ids: Iterable<string>): void {
     const keep = new Set(ids);
     for (const id of this.last.keys()) if (!keep.has(id)) this.last.delete(id);
@@ -59,11 +63,18 @@ export function handPositions(angle: number): { x: number; y: number }[] {
   return [-1, 1].map((s) => ({ x: forward * cos - s * side * sin, y: forward * sin + s * side * cos }));
 }
 
-/** Draws the figure at (x, y) facing `angle`, with shoulders in `color`. */
-export function drawPlayerFigure(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, color: string): void {
+/** Draws the figure at (x, y) facing `angle`, with shoulders in `color` and the given outline. */
+export function drawFigure(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  color: string,
+  outline: string,
+): void {
   ctx.save();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "#000";
+  ctx.strokeStyle = outline;
 
   ctx.fillStyle = SKIN_COLOR;
   for (const h of handPositions(angle)) {

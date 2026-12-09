@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS } from "@wowrs/shared";
-import { DEFAULT_FACING, FacingTracker, HAND_RADIUS, handPositions } from "./playerFigure";
+import { DEFAULT_FACING, FacingTracker, HAND_RADIUS, handPositions } from "./figure";
 
 describe("FacingTracker", () => {
   it("faces down before the player has moved", () => {
