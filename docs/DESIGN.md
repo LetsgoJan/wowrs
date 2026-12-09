@@ -3,7 +3,8 @@
 ## World and view
 - Top-down camera, like agar.io.
 - The camera always follows the player.
-- Every character is a ball with a radius of 10.
+- Every character is a ball with a radius of 10. Players are drawn as a simple figure instead (see Player or NPC), but
+  for the game rules they are balls too.
 - The world is 8000 x 8000. A ball cannot cross the edge: it stops against it.
 - The server runs at 20 ticks per second (50 ms per tick).
 
@@ -164,7 +165,11 @@
 | 7 | steam | grey |
 
 ## Player or NPC
-- Border of the ball: black = player, grey = NPC.
+- An NPC is drawn as a ball in the color of its element with a grey border.
+- A player is drawn as a very simple figure seen from above, made of simple shapes: shoulders
+  (an ellipse as wide as the ball) in the color of its element, a skin-colored (#f1c27d) head in
+  the middle and two small hands in front of the shoulders, all with a black outline. The figure
+  faces the direction the player last moved in (down before it has moved). This is only visual.
 
 ## NPCs
 | NPC | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |

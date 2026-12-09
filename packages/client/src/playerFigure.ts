@@ -1,0 +1,89 @@
+import { BALL_RADIUS } from "@wowrs/shared";
+
+/**
+ * Players are drawn as a very simple figure seen from above instead of a ball: shoulders (an
+ * ellipse in the color of the element), a head in the middle and two hands in front of the
+ * shoulders. The figure faces the direction the player last moved in. NPCs stay balls. This is
+ * only how it looks: a player is still a ball of BALL_RADIUS for the game rules.
+ */
+
+/** Skin color of the head and the hands. */
+export const SKIN_COLOR = "#f1c27d";
+/** Half the width of the shoulders, and half their depth (front to back). */
+export const SHOULDER_HALF_WIDTH = BALL_RADIUS;
+export const SHOULDER_HALF_DEPTH = BALL_RADIUS * 0.55;
+export const HEAD_RADIUS = BALL_RADIUS * 0.5;
+export const HAND_RADIUS = BALL_RADIUS * 0.25;
+/** A player that has not moved yet faces down (towards the bottom of the screen). */
+export const DEFAULT_FACING = Math.PI / 2;
+/** Moves shorter than this (in world units per frame) do not turn the figure. */
+const MIN_TURN_MOVE = 0.5;
+
+/**
+ * Remembers per player the direction it faces (in radians, 0 = right, PI / 2 = down): the
+ * direction of its last move. Call `update` every frame with the drawn position.
+ */
+export class FacingTracker {
+  private last = new Map<string, { x: number; y: number; angle: number }>();
+
+  update(id: string, x: number, y: number): number {
+    const prev = this.last.get(id);
+    if (!prev) {
+      this.last.set(id, { x, y, angle: DEFAULT_FACING });
+      return DEFAULT_FACING;
+    }
+    const dx = x - prev.x;
+    const dy = y - prev.y;
+    if (Math.hypot(dx, dy) >= MIN_TURN_MOVE) {
+      prev.angle = Math.atan2(dy, dx);
+      prev.x = x;
+      prev.y = y;
+    }
+    return prev.angle;
+  }
+
+  /** Forgets players that are no longer there. */
+  keepOnly(ids: Iterable<string>): void {
+    const keep = new Set(ids);
+    for (const id of this.last.keys()) if (!keep.has(id)) this.last.delete(id);
+  }
+}
+
+/** Where the hands are, relative to the center of the figure, for a figure facing `angle`. */
+export function handPositions(angle: number): { x: number; y: number }[] {
+  const forward = SHOULDER_HALF_DEPTH;
+  const side = SHOULDER_HALF_WIDTH * 0.8;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  // Forward is (cos, sin), the side is (-sin, cos).
+  return [-1, 1].map((s) => ({ x: forward * cos - s * side * sin, y: forward * sin + s * side * cos }));
+}
+
+/** Draws the figure at (x, y) facing `angle`, with shoulders in `color`. */
+export function drawPlayerFigure(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, color: string): void {
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#000";
+
+  ctx.fillStyle = SKIN_COLOR;
+  for (const h of handPositions(angle)) {
+    ctx.beginPath();
+    ctx.arc(x + h.x, y + h.y, HAND_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  // The ellipse lies across the facing direction: its long axis is sideways.
+  ctx.ellipse(x, y, SHOULDER_HALF_DEPTH, SHOULDER_HALF_WIDTH, angle, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x, y, HEAD_RADIUS, 0, Math.PI * 2);
+  ctx.fillStyle = SKIN_COLOR;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
