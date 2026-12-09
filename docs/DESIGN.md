@@ -66,7 +66,7 @@
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
 
-- Terrain is drawn in the colors above, except the grass, the forest, the rock, the stone and the water. The grass is drawn in calmer greens
+- No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
   variations and scattered tufts of grass. Where two grass types meet, a thin dark line marks the border
   (NPCs cannot cross it). The forest is drawn as a dark green floor (#1f2e1a), almost completely covered by round
@@ -85,7 +85,20 @@
   rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor and snow (see Hazards).
 - Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
-- The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
+- The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
+  dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
+  dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
+  orange glowing cracks with a soft glow around them, and scattered glowing embers, so it is
+  clearly more dangerous than the hot floor. Lava is flowing molten rock, from deep orange-red to
+  orange-yellow, with bright pale yellow veins and floating dark crust plates with a glowing rim;
+  it seems to flow towards the lower right. These four are drawn flat and stay exactly within
+  their tiles.
+- The volcanoes are drawn like the rock, as raised masses lit from the upper left (rising over 5
+  tiles from their edge, with ridges of several sizes), with a shadow to the lower right and
+  boulders along their edge that stick out over the terrain next to them; only the volcano tiles
+  themselves block. The inactive volcano is dark basalt (#3a302b) with grey ash on its highest
+  parts. The active volcano is red-brown rock (#4a2620) with glowing orange lava veins running
+  through some parts of it.
 - The snowy biome is not drawn in its legend colors either. Snow is drawn almost white (#eef2f7)
   with soft drifts lit from the upper left, slightly blue in their hollows, faint diagonal wind
   ripples and scattered glittering crystals. Snowy ground is drawn as trodden grey-white snow

@@ -11,6 +11,7 @@ import {
 } from "./snowTexture";
 import { DETAIL_REACH } from "./rockTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
+import { groundPixel } from "./testGround";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";
 
 const pixel = (c: ChunkPixels, x: number, y: number) => {
@@ -66,7 +67,7 @@ describe("snow and snowy ground painters", () => {
   });
 
   it("stay within their own tiles", () => {
-    expect(pixel(chunk, 4, 2 * TILE_SIZE + 4)).toEqual(hexToRgb(TERRAIN_DRAW_COLORS.ground));
+    expect(pixel(chunk, 4, 2 * TILE_SIZE + 4)).toEqual(groundPixel(4, 2 * TILE_SIZE + 4));
   });
 
   it("are deterministic", () => {

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { WET_WIDTH, caustic, sandShade, sandWetness } from "./beachTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
+import { groundPixel } from "./testGround";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";
 
 const pixel = (c: ChunkPixels, x: number, y: number) => {
@@ -57,7 +58,7 @@ describe("shallow water", () => {
       }
     }
     expect(lines).toBeGreaterThan(0);
-    expect(pixel(chunk, 5, 12 * TILE_SIZE + 5)).toEqual(hexToRgb(TERRAIN_DRAW_COLORS.ground));
+    expect(pixel(chunk, 5, 12 * TILE_SIZE + 5)).toEqual(groundPixel(5, 12 * TILE_SIZE + 5));
   });
 
   it("caustics lie in [0, 1]", () => {

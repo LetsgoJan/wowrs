@@ -11,6 +11,19 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
+import {
+  ACTIVE_VOLCANO_COLOR,
+  GROUND_COLOR,
+  HOT_FLOOR_COLOR,
+  INACTIVE_VOLCANO_COLOR,
+  LAVA_COLOR,
+  SUPER_HOT_FLOOR_COLOR,
+  drawVolcanoes,
+  groundPainter,
+  hotFloorPainter,
+  lavaPainter,
+  superHotFloorPainter,
+} from "./volcanoTexture";
 import { WATER_DEEP_COLOR, drawWater } from "./waterTexture";
 import { CHUNK_SIZE, chunkPixels, hexToRgb, visibleChunks, type TilePainter } from "./terrainChunks";
 import {
@@ -66,6 +79,12 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   snowyMountain: SNOWY_MOUNTAIN_STONE_COLOR,
   sand: SAND_COLOR,
   shallowWater: SHALLOW_WATER_COLOR,
+  ground: GROUND_COLOR,
+  hotFloor: HOT_FLOOR_COLOR,
+  superHotFloor: SUPER_HOT_FLOOR_COLOR,
+  lava: LAVA_COLOR,
+  inactiveVolcano: INACTIVE_VOLCANO_COLOR,
+  activeVolcano: ACTIVE_VOLCANO_COLOR,
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -115,8 +134,14 @@ const snowyGroundTilePainter = snowyGroundPainter(TERRAIN_DRAW_COLORS.snowyGroun
 const snowyMountainTilePainter = rockPainter(TERRAIN_DRAW_COLORS.snowyMountain);
 const sandTilePainter = sandPainter(TERRAIN_DRAW_COLORS.sand);
 const shallowWaterTilePainter = shallowWaterPainter(TERRAIN_DRAW_COLORS.shallowWater);
+const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
+const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
+const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
+const lavaTilePainter = lavaPainter();
+const inactiveVolcanoTilePainter = rockPainter(TERRAIN_DRAW_COLORS.inactiveVolcano);
+const activeVolcanoTilePainter = rockPainter(TERRAIN_DRAW_COLORS.activeVolcano);
 /**
- * Forest, rock, stone, the snowy terrains, sand and shallow water get their own painter; everything else goes to the
+ * Every terrain except the grass gets its own painter; everything else goes to the
  * grass painter (flat for non-grass).
  */
 export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
@@ -130,6 +155,12 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "snowyMountain" ? snowyMountainTilePainter
     : terrain === "sand" ? sandTilePainter
     : terrain === "shallowWater" ? shallowWaterTilePainter
+    : terrain === "ground" ? groundTilePainter
+    : terrain === "hotFloor" ? hotFloorTilePainter
+    : terrain === "superHotFloor" ? superHotFloorTilePainter
+    : terrain === "lava" ? lavaTilePainter
+    : terrain === "inactiveVolcano" ? inactiveVolcanoTilePainter
+    : terrain === "activeVolcano" ? activeVolcanoTilePainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };
@@ -142,6 +173,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   drawRockRelief(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawRockDetails(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE, TERRAIN_DRAW_COLORS.rock);
   drawSnowyMountains(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+  drawVolcanoes(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   drawTrees(map, chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   const { width, height, pixels } = chunk;
   const canvas = document.createElement("canvas");

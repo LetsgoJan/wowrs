@@ -13,6 +13,7 @@ import {
   treesNear,
 } from "./forestTexture";
 import { chunkPainter, TERRAIN_DRAW_COLORS } from "./terrain";
+import { groundPixel } from "./testGround";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";
 
 function pixel(chunk: ChunkPixels, x: number, y: number): number[] {
@@ -42,8 +43,8 @@ describe("forest floor", () => {
     expect(chunkPixels(map, 0, 0, chunkPainter).pixels).toEqual(chunk.pixels);
   });
 
-  it("leaves other terrain flat", () => {
-    expect(pixel(chunk, TILE_SIZE + 3, 4)).toEqual(hexToRgb(TERRAIN_DRAW_COLORS.ground));
+  it("leaves other terrain alone", () => {
+    expect(pixel(chunk, TILE_SIZE + 3, 4)).toEqual(groundPixel(TILE_SIZE + 3, 4));
   });
 });
 

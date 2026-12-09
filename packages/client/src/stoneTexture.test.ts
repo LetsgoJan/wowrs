@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { JOINT_WIDTH, STONE_CELL, stoneCenter, stonePixel, stoneShade } from "./stoneTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
+import { groundPixel } from "./testGround";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
 
 describe("stone centers", () => {
@@ -90,6 +91,6 @@ describe("stone painter", () => {
     }
     expect(seen.size).toBeGreaterThan(5);
     const i = (4 * chunk.width + TILE_SIZE + 4) * 4;
-    expect([chunk.pixels[i], chunk.pixels[i + 1], chunk.pixels[i + 2]]).toEqual(hexToRgb(TERRAIN_DRAW_COLORS.ground));
+    expect([chunk.pixels[i], chunk.pixels[i + 1], chunk.pixels[i + 2]]).toEqual(groundPixel(TILE_SIZE + 4, 4));
   });
 });
