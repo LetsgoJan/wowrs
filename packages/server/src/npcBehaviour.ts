@@ -7,7 +7,7 @@ import {
   type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { moveBy, type TileBlocker } from "./movement";
+import { moveBy, type Circle, type TileBlocker } from "./movement";
 
 /** What an NPC is doing. */
 export type NpcMode = "home" | "chasing" | "returning";
@@ -152,7 +152,7 @@ export function moveNpc(
   brain: NpcBrain,
   dtMs: number,
   players: readonly Ball[],
-  obstacles: readonly Ball[],
+  obstacles: readonly Circle[],
   map: GameMap,
 ): void {
   let toX: number;

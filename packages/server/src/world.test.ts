@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  ALTAR_RADIUS,
   BALL_RADIUS,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
@@ -960,5 +961,47 @@ describe("World: the Giant", () => {
     const id = world.spawnNpcAt(giant, CENTER + 40, CENTER);
     world.tick(1000);
     expect(pos(world, id)).toEqual({ x: CENTER + 40, y: CENTER });
+  });
+});
+
+describe("World: altars", () => {
+  // 60 x 21 tiles of ground: the player spawn at tile (10, 10), a nature altar at (30, 10).
+  const rows = Array.from({ length: 21 }, (_, y) =>
+    Array.from({ length: 60 }, (_, x) => (y === 10 && x === 10 ? "P" : y === 10 && x === 30 ? "A" : "g")).join(""),
+  );
+  const map = mapFromRows(rows);
+  const altarX = tileCenter(30);
+
+  it("blocks players: they stop against the round stone", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 40; i++) world.tick(50);
+    expect(pos(world).x).toBeCloseTo(altarX - ALTAR_RADIUS - BALL_RADIUS);
+    expect(pos(world).y).toBeCloseTo(tileCenter(10));
+  });
+
+  it("lets players slide around it", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    world.setInput("a", { ...NO_INPUT, right: true, down: true });
+    for (let i = 0; i < 4; i++) world.tick(50); // a little below the middle line
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 60; i++) world.tick(50);
+    expect(pos(world).x).toBeGreaterThan(altarX + ALTAR_RADIUS);
+  });
+
+  it("blocks NPCs", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    // A Goblin on the other side of the altar, chasing the player through it.
+    const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
+    const npc = world.spawnNpcAt({ ...goblin, aggroRange: 1000, leashRange: 2000 }, altarX + 40, tileCenter(10));
+    for (let i = 0; i < 20; i++) {
+      world.tick(50);
+      const n = world.snapshot().find((b) => b.id === npc);
+      if (!n) break;
+      expect(Math.hypot(n.x - altarX, n.y - tileCenter(10))).toBeGreaterThanOrEqual(ALTAR_RADIUS + goblin.radius - 1e-6);
+    }
   });
 });

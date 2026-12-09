@@ -1,4 +1,5 @@
 import {
+  ALTAR_RADIUS,
   DEBUG_FAST_FACTOR,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
@@ -54,6 +55,8 @@ export class World {
   /** Centers of the crow nests. */
   private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
+  /** The altars: round stones nothing can move through. */
+  private altars: { x: number; y: number; radius: number }[];
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
 
@@ -67,6 +70,9 @@ export class World {
       .filter((m) => m.type === "fireSpitter")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     this.fireSpitters = new FireSpitters(spitters, random);
+    this.altars = map.markers
+      .filter((m) => m.type.endsWith("Altar"))
+      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS }));
   }
 
   /**
@@ -190,11 +196,11 @@ export class World {
     const players = all.filter((b) => !b.isNpc);
     // Frozen balls (hit by a Yeti) cannot move or attack this tick.
     const frozen = thaw(all, dtMs);
-    // Players cannot move through NPCs or blocking terrain.
+    // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     for (const p of players) {
       if (frozen.has(p.id)) continue;
-      movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map) * (p.debugFast ? DEBUG_FAST_FACTOR : 1));
+      movePlayer(p, dtMs, [...npcs, ...this.altars], this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map) * (p.debugFast ? DEBUG_FAST_FACTOR : 1));
     }
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
@@ -202,7 +208,7 @@ export class World {
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, players));
     callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
-    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
+    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, [...all, ...this.altars], this.map);
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all, dtMs, frozen), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));

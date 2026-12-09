@@ -129,8 +129,9 @@
   This is only visual: the game rules (blocking, NPC borders, hazards) still use the tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Altars do nothing yet (they do not block either). An altar is drawn as a big round grey stone seen
-  from above (radius 18, lit from the upper left, with a shadow to the lower right), with the symbol
+- Altars do nothing yet. An altar is a round stone of radius 18 on the center of its tile: players
+  and NPCs cannot move through it (they slide around it, like around a ball). It is drawn as a big
+  round grey stone seen from above (lit from the upper left, with a shadow to the lower right), with the symbol
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
   nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
 - The map has exactly one player spawn.
@@ -139,9 +140,9 @@
 - Every collision slides: a ball moving straight into something stops against it; a ball
   hitting something at an angle slides along it (along a wall, around another ball, into a corner).
   Moving away is always possible.
-- Players are blocked by blocking terrain and by NPCs. Players pass through each other.
+- Players are blocked by blocking terrain, by NPCs and by altars. Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
-  behaviour), by players and by other NPCs.
+  behaviour), by players, by other NPCs and by altars.
 
 ## Hazards
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
@@ -360,7 +361,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   runs with NODE_ENV=production.
 
 ## Combat
-- Players cannot move through NPCs (see Collisions).
+- Players cannot move through NPCs or altars (see Collisions).
 - A player and an NPC that touch each other are fighting. The fight lasts as long as they
   touch; it ends when the player moves away or one of them dies.
 - While fighting, both lose health continuously at the speed of the opponent's attack:

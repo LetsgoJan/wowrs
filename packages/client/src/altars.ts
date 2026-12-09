@@ -1,9 +1,9 @@
-import { ELEMENT_COLORS, type Element, type Marker } from "@wowrs/shared";
+import { ALTAR_RADIUS, ELEMENT_COLORS, type Element, type Marker } from "@wowrs/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**
  * Altars are drawn as a big round stone seen from above, with the symbol of their element in
- * the middle. Only visual: altars do nothing yet and do not block.
+ * the middle, as big as the stone the server uses to block movement (ALTAR_RADIUS).
  */
 
 /** The element of every altar. */
@@ -17,8 +17,6 @@ export const ALTAR_ELEMENTS: Partial<Record<Marker, Element>> = {
   earthAltar: "earth",
 };
 
-/** Radius of the stone, in world units. */
-export const ALTAR_RADIUS = 18;
 const STONE_COLOR = "#8e8a84";
 const STONE_RIM_COLOR = "#6f6b66";
 const STONE_TOP_COLOR = "#a19d97";

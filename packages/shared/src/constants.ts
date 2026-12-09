@@ -7,6 +7,9 @@ export const TILE_SIZE = 10;
 /** Radius of every ball. */
 export const BALL_RADIUS = 10;
 
+/** Altars are round stones of this radius, centered on their tile; nothing can move through them. */
+export const ALTAR_RADIUS = 18;
+
 /** Movement speed in units per second (diagonal too). */
 export const MOVE_SPEED = 200;
 

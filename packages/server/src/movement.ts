@@ -11,13 +11,20 @@ import type { Ball } from "./ball";
 /** Push-out passes per substep, to settle collisions with several things at once. */
 const RESOLVE_PASSES = 8;
 
+/** Something round a ball cannot move through: another ball, or an altar. */
+export interface Circle {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 /** Which tiles block this ball. */
 export type TileBlocker = (tileX: number, tileY: number) => boolean;
 
 export interface Surroundings {
   map: GameMap;
-  /** Balls this ball cannot move through. */
-  obstacles: readonly Ball[];
+  /** Balls and altars this ball cannot move through. */
+  obstacles: readonly Circle[];
   blocksTile: TileBlocker;
 }
 
@@ -46,7 +53,7 @@ export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings)
 }
 
 /** Pushes the ball out of overlapping balls. Returns whether it was pushed. */
-function pushOutOfBalls(ball: Ball, obstacles: readonly Ball[], dx: number, dy: number): boolean {
+function pushOutOfBalls(ball: Ball, obstacles: readonly Circle[], dx: number, dy: number): boolean {
   let pushed = false;
   for (const other of obstacles) {
     if (other === ball) continue;
@@ -98,16 +105,16 @@ function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
 
 /**
  * Moves a player for `dtMs` according to its input, at MOVE_SPEED times `speedFactor` (slows).
- * Players are blocked by NPCs and blocking terrain.
+ * Players are blocked by `obstacles` (NPCs and altars) and blocking terrain.
  */
-export function movePlayer(ball: Ball, dtMs: number, npcs: readonly Ball[], map: GameMap, speedFactor = 1): void {
+export function movePlayer(ball: Ball, dtMs: number, obstacles: readonly Circle[], map: GameMap, speedFactor = 1): void {
   const dx = (ball.input.right ? 1 : 0) - (ball.input.left ? 1 : 0);
   const dy = (ball.input.down ? 1 : 0) - (ball.input.up ? 1 : 0);
   if (dx === 0 && dy === 0) return;
   const step = (MOVE_SPEED * speedFactor * dtMs) / 1000 / Math.hypot(dx, dy); // diagonal is as fast as straight
   moveBy(ball, dx * step, dy * step, {
     map,
-    obstacles: npcs,
+    obstacles,
     blocksTile: (tx, ty) => isBlocked(map, tx, ty),
   });
 }
