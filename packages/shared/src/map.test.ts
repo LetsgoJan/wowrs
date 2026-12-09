@@ -163,13 +163,22 @@ describe("WORLD_MAP", () => {
     expect(count("giantSpawn")).toBe(1);
     expect(count("crowNest")).toBe(1);
     expect(count("fireSpitter")).toBe(20);
+    expect(count("snowFoxSpawn")).toBe(8);
+    expect(count("frostWraithSpawn")).toBe(3);
+    expect(count("yetiSpawn")).toBe(2);
+    expect(count("mammothSpawn")).toBe(5);
     for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar"]) expect(count(altar)).toBe(1);
   });
 
   it("has a spawn marker for every NPC type", () => {
-    // The snow biome NPCs are not drawn on docs/map.png yet.
-    const notOnMapYet = ["snowFoxSpawn", "frostWraithSpawn", "yetiSpawn", "mammothSpawn"];
-    for (const t of NPC_TYPES) if (!notOnMapYet.includes(t.spawnMarker)) expect(count(t.spawnMarker)).toBeGreaterThan(0);
+    for (const t of NPC_TYPES) expect(count(t.spawnMarker)).toBeGreaterThan(0);
+  });
+
+  it("puts the snow biome NPCs on snow, and some Snow Foxes on snowy ground", () => {
+    const floors = (type: string) =>
+      new Set(WORLD_MAP.markers.filter((m) => m.type === type).map((m) => terrainAt(WORLD_MAP, m.tileX, m.tileY)));
+    expect(floors("snowFoxSpawn")).toEqual(new Set(["snow", "snowyGround"]));
+    for (const type of ["frostWraithSpawn", "yetiSpawn", "mammothSpawn"]) expect(floors(type)).toEqual(new Set(["snow"]));
   });
 
   it("does not put the player spawn on blocking terrain", () => {
