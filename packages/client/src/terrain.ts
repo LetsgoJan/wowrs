@@ -22,6 +22,7 @@ export const ALTAR_COLORS: Partial<Record<Marker, string>> = {
   steamAltar: ELEMENT_COLORS.steam,
   lavaAltar: ELEMENT_COLORS.lava,
   fireAltar: ELEMENT_COLORS.fire,
+  iceAltar: ELEMENT_COLORS.ice,
 };
 
 /** The crow nest is drawn as a brown ring. */

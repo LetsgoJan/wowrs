@@ -19,6 +19,9 @@ export const TERRAINS = [
   "inactiveVolcano",
   "activeVolcano",
   "lava",
+  "snowyMountain",
+  "snow",
+  "snowyGround",
 ] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
@@ -28,6 +31,7 @@ export const MARKERS = [
   "steamAltar",
   "lavaAltar",
   "fireAltar",
+  "iceAltar",
   "goblinSpawn",
   "frogSpawn",
   "entSpawn",
@@ -53,6 +57,7 @@ export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
   "inactiveVolcano",
   "activeVolcano",
   "lava",
+  "snowyMountain",
 ]);
 
 /** Legend of the map image: pixel color -> item, and the one-character code used in the map data. */
@@ -70,10 +75,14 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "inactiveVolcano", color: "#1f090e", code: "v" },
   { item: "activeVolcano", color: "#843c26", code: "V" },
   { item: "lava", color: "#f17611", code: "L" },
+  { item: "snowyMountain", color: "#818181", code: "m" },
+  { item: "snow", color: "#ffffff", code: "n" },
+  { item: "snowyGround", color: "#e0e0e0", code: "o" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
   { item: "steamAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },
   { item: "fireAltar", color: "#bd5dbe", code: "O" },
+  { item: "iceAltar", color: "#d063d4", code: "Y" },
   { item: "goblinSpawn", color: "#564714", code: "B" },
   { item: "frogSpawn", color: "#bff4b3", code: "F" },
   { item: "entSpawn", color: "#acd4a2", code: "E" },

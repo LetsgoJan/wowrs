@@ -27,10 +27,14 @@
   | #1f090e | inactive volcano | no |
   | #843c26 | active volcano | no |
   | #f17611 | lava | no |
+  | #818181 | snowy mountain | no |
+  | #ffffff | snow | yes (slows players, see Hazards) |
+  | #e0e0e0 | snowy ground | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | steam altar | yes |
   | #bb2cb6 | lava altar | yes |
   | #bd5dbe | fire altar | yes |
+  | #d063d4 | ice altar | yes |
   | #564714 | Goblin spawn | yes |
   | #bff4b3 | Frog spawn | yes |
   | #acd4a2 | Ent spawn | yes |
@@ -62,11 +66,11 @@
   line of foam along the shore. The shore line is smoothed, so the corners of the tiles are
   rounded off; this is only visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor (see Hazards).
-- Balls cannot move through water, rock, forest, the volcanoes (inactive and active) or lava (see Collisions).
+- Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The hot floor, super hot floor, volcanoes and lava are drawn in their legend colors for now.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
-- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava and fire
+- Altars do nothing yet. They are drawn as balls: the nature altar pink, the steam, lava, fire and ice
   altars in the color of their element.
 - The map has exactly one player spawn.
 

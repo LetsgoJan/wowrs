@@ -40,10 +40,11 @@ describe("visibleTiles", () => {
 describe("ALTAR_COLORS", () => {
   it("has a color for every altar, the element altars in their element's color", () => {
     const altars = MARKERS.filter((m) => m.endsWith("Altar"));
-    expect(altars.sort()).toEqual(["fireAltar", "lavaAltar", "natureAltar", "steamAltar"]);
+    expect(altars.sort()).toEqual(["fireAltar", "iceAltar", "lavaAltar", "natureAltar", "steamAltar"]);
     for (const a of altars) expect(ALTAR_COLORS[a]).toBeDefined();
     expect(ALTAR_COLORS.fireAltar).toBe(ELEMENT_COLORS.fire);
     expect(ALTAR_COLORS.lavaAltar).toBe(ELEMENT_COLORS.lava);
     expect(ALTAR_COLORS.steamAltar).toBe(ELEMENT_COLORS.steam);
+    expect(ALTAR_COLORS.iceAltar).toBe(ELEMENT_COLORS.ice);
   });
 });

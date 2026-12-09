@@ -36,10 +36,14 @@ describe("map legend", () => {
       inactiveVolcano: "#1f090e",
       activeVolcano: "#843c26",
       lava: "#f17611",
+      snowyMountain: "#818181",
+      snow: "#ffffff",
+      snowyGround: "#e0e0e0",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
       fireAltar: "#bd5dbe",
+      iceAltar: "#d063d4",
       goblinSpawn: "#564714",
       frogSpawn: "#bff4b3",
       entSpawn: "#acd4a2",
@@ -117,10 +121,10 @@ describe("parseMap", () => {
 });
 
 describe("map geometry", () => {
-  it("blocks water, rock, forest, the volcanoes and lava, nothing else and nothing outside the map", () => {
-    const map = mapFromRows(["wrfvVLgsdlahHP"]);
-    expect([...Array(14).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
-      true, true, true, true, true, true, false, false, false, false, false, false, false, false,
+  it("blocks water, rock, forest, the volcanoes, lava and snowy mountains, nothing else and nothing outside the map", () => {
+    const map = mapFromRows(["wrfvVLmgsdlahHnoP"]);
+    expect([...Array(17).keys()].map((x) => isBlocked(map, x, 0))).toEqual([
+      true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false,
     ]);
     expect(isBlocked(map, -1, 0)).toBe(false);
   });
@@ -155,7 +159,7 @@ describe("WORLD_MAP", () => {
     expect(count("giantSpawn")).toBe(1);
     expect(count("crowNest")).toBe(1);
     expect(count("fireSpitter")).toBe(20);
-    for (const altar of ["steamAltar", "lavaAltar", "fireAltar"]) expect(count(altar)).toBe(1);
+    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar"]) expect(count(altar)).toBe(1);
   });
 
   it("has a spawn marker for every NPC type", () => {
