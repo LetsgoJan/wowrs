@@ -8,3 +8,4 @@ export * from "./protocol";
 export * from "./stats";
 export * from "./worldMap";
 export * from "./bullets";
+export * from "./spells";

@@ -292,6 +292,21 @@
 1. The player sees a screen where they enter their name.
 2. After clicking Start they appear in the world.
 3. They start with a random element, always on the player spawn (see Map), in the center of that tile.
+   All their elemental spells are locked (see Elemental spells), but they appear next to the Wizard.
+
+## Elemental spells
+- The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
+- Every spell starts locked: a player cannot switch to a locked spell (the key does nothing).
+  Their random start element stays active even though it is locked.
+- A player unlocks a spell for good by touching the altar of its element (see Map): their ball
+  touches the stone (distance at most their radius + 18 + the contact tolerance). Unlocked
+  spells stay unlocked until the player dies; after dying they start over, like with their levels.
+- The Wizard: a friendly NPC that stands 40 units above the center of the player spawn tile.
+  It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
+  level. It blocks movement like any NPC (radius 10). While a player is within 50 units of it
+  (center to center), all their spells are unlocked for as long as they stay there; walking away
+  locks the spells they did not unlock at an altar again (the active element stays active).
+  "Wizard" is not allowed as a player name.
 
 ## Names
 - A name cannot be empty (leading and trailing whitespace does not count).

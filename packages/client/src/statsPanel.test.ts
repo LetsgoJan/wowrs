@@ -18,6 +18,8 @@ function ball(extra: Partial<BallState> = {}): BallState {
     totalLevel: 7,
     inCombat: false,
     frozen: false,
+    friendly: false,
+    availableSpells: [],
     ...extra,
   };
 }

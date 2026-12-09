@@ -44,6 +44,7 @@ describe("handleMessage", () => {
     const world = new World();
     handleMessage(world, "a", { type: "join", name: "Alice" }, DEV);
     const before = world.snapshot()[0];
+    world.unlockSpell("a", "water");
     handleMessage(world, "a", { type: "setElement", element: "water" }, DEV);
     handleMessage(world, "a", { type: "input", up: false, down: false, left: false, right: true }, DEV);
     world.tick(50);

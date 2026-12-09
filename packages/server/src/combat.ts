@@ -33,7 +33,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (list) list.push(b);
     else opponents.set(a.id, [b]);
   };
-  const npcs = balls.filter((b) => b.isNpc);
+  const npcs = balls.filter((b) => b.isNpc && !b.friendly); // friendly NPCs (the Wizard) cannot be fought
   for (const p of balls) {
     if (p.isNpc) continue;
     for (const npc of npcs) {

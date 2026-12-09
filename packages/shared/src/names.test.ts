@@ -24,7 +24,7 @@ describe("names", () => {
   });
 
   it("rejects NPC names, in any capitalization", () => {
-    for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin ", "Frog", "ENT"]) {
+    for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin ", "Frog", "ENT", "Wizard", "wizard"]) {
       expect(validateName(name, [])).toEqual({ ok: false, error: "forbidden" });
     }
     expect(validateName("Goblin2", []).ok).toBe(true);

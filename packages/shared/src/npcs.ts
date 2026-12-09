@@ -1,5 +1,6 @@
 import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, DEFAULT_NPC_SPEED } from "./constants";
 import type { Element } from "./elements";
+import { WIZARD_NAME } from "./spells";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
@@ -344,5 +345,5 @@ export const NPC_TYPES: readonly NpcType[] = [
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();
-  return NPC_TYPES.some((t) => t.name.toLowerCase() === lower);
+  return lower === WIZARD_NAME.toLowerCase() || NPC_TYPES.some((t) => t.name.toLowerCase() === lower);
 }

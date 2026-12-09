@@ -34,6 +34,10 @@ export interface BallState extends Stats {
   inCombat: boolean;
   /** Is this ball frozen (hit by a Yeti: it cannot move or attack)? */
   frozen: boolean;
+  /** A friendly NPC (the Wizard): it cannot be fought. */
+  friendly: boolean;
+  /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
+  availableSpells: Element[];
 }
 
 // ---- client -> server ----

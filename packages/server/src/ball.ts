@@ -15,7 +15,7 @@ import {
 } from "@wowrs/shared";
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen"> {
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
@@ -27,6 +27,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   poison?: { damagePerSecond: number; msLeft: number }[];
   /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
   frozenMs?: number;
+  /** Only for players: the elemental spells unlocked at their altars (for this life). */
+  unlockedSpells: Set<Element>;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }
@@ -53,6 +55,8 @@ export function createBall(
     ...cloneStats(stats),
     health: stats.maxHealth,
     inCombat: false,
+    friendly: false,
+    unlockedSpells: new Set(),
     input: { ...NO_INPUT },
     msSinceDamage: REGEN_DELAY_MS,
   };

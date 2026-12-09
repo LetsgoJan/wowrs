@@ -10,8 +10,10 @@ import {
   REGEN_DELAY_MS,
   perElement,
   regenPerSecond,
+  WIZARD_OFFSET,
   tileCenter,
   xpForLevel,
+  type Element,
 } from "@wowrs/shared";
 import { mapFromRows, openMap } from "./testBalls";
 import { World, type Random } from "./world";
@@ -45,6 +47,12 @@ function worldWithPlayerInCenter() {
 function pos(world: World, id = "a") {
   const p = world.snapshot().find((p) => p.id === id)!;
   return { x: p.x, y: p.y };
+}
+
+/** Unlocks an elemental spell and switches to it. */
+function chooseSpell(world: World, id: string, element: Element) {
+  world.unlockSpell(id, element);
+  world.setElement(id, element);
 }
 
 function hp(world: World, id = "a") {
@@ -160,7 +168,7 @@ describe("World: movement", () => {
 describe("World: switching element", () => {
   it("switches the element", () => {
     const world = worldWithPlayerInCenter();
-    world.setElement("a", "steam");
+    chooseSpell(world, "a", "steam");
     expect(world.snapshot()[0].element).toBe("steam");
   });
 });
@@ -570,7 +578,7 @@ describe("World: experience", () => {
   it("gives XP to whichever element is active at the time", () => {
     const { world } = fight();
     world.tick(1000);
-    world.setElement("a", "steam"); // steam has no bonus against earth either
+    chooseSpell(world, "a", "steam"); // steam has no bonus against earth either
     world.tick(1000);
     const a = ball(world, "a");
     expect(a.elementXp.earth).toBeCloseTo(10);
@@ -643,9 +651,9 @@ describe("World: experience", () => {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
     expect(ball(world, "a").attack).toBe(10); // earth level 1
-    world.setElement("a", "ice");
+    chooseSpell(world, "a", "ice");
     expect(ball(world, "a").attack).toBe(23);
-    world.setElement("a", "earth");
+    chooseSpell(world, "a", "earth");
     expect(ball(world, "a").attack).toBe(10);
   });
 
@@ -669,7 +677,7 @@ describe("World: elemental damage bonus", () => {
   function fightAs(element: (typeof ELEMENTS)[number]) {
     const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
-    world.setElement("a", element);
+    chooseSpell(world, "a", element);
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(1000);
     const states = world.snapshot();
@@ -702,7 +710,7 @@ describe("World: elemental damage bonus", () => {
   it("applies the bonus per target when the attack is split", () => {
     const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
-    world.setElement("a", "water");
+    chooseSpell(world, "a", "water");
     const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     const fireGoblin = world.spawnNpcAt({ ...GOBLIN, element: "fire" }, CENTER - TOUCH, CENTER);
     world.tick(1000);
@@ -936,7 +944,7 @@ describe("World: Yeti freeze", () => {
 
   it("a player hit by a Yeti cannot move or attack for 1 second", () => {
     const world = worldWithPlayerInCenter();
-    world.setElement("a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
+    chooseSpell(world, "a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
     const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
     world.tick(50);
     const yetiHealth = hp(world, yeti);
@@ -1003,5 +1011,74 @@ describe("World: altars", () => {
       if (!n) break;
       expect(Math.hypot(n.x - altarX, n.y - tileCenter(10))).toBeGreaterThanOrEqual(ALTAR_RADIUS + goblin.radius - 1e-6);
     }
+  });
+});
+
+describe("World: elemental spells", () => {
+  // 60 x 21 tiles of ground: the player spawn at tile (10, 10), a nature altar at (30, 10).
+  const rows = Array.from({ length: 21 }, (_, y) =>
+    Array.from({ length: 60 }, (_, x) => (y === 10 && x === 10 ? "P" : y === 10 && x === 30 ? "A" : "g")).join(""),
+  );
+  const map = mapFromRows(rows);
+  const spells = (world: World, id = "a") => world.snapshot().find((b) => b.id === id)!.availableSpells;
+  const element = (world: World, id = "a") => world.snapshot().find((b) => b.id === id)!.element;
+  const other = (world: World) => ELEMENTS.find((e) => e !== element(world))!;
+
+  it("are all locked for a new player, who cannot switch to them, but keeps a random element", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    expect(spells(world)).toEqual([]);
+    const start = element(world);
+    world.setElement("a", other(world));
+    expect(element(world)).toBe(start);
+  });
+
+  it("are unlocked one by one by touching their altar, for good", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    world.setInput("a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 40; i++) world.tick(50); // against the altar
+    expect(spells(world)).toEqual(["nature"]);
+    world.setInput("a", { ...NO_INPUT, left: true });
+    for (let i = 0; i < 20; i++) world.tick(50); // away from it again
+    expect(spells(world)).toEqual(["nature"]);
+    world.setElement("a", "nature");
+    expect(element(world)).toBe("nature");
+  });
+
+  it("are all available near the Wizard, and only then", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    const wizardId = world.spawnWizard();
+    const wizard = world.snapshot().find((b) => b.id === wizardId)!;
+    expect(wizard).toMatchObject({ name: "Wizard", isNpc: true, friendly: true, availableSpells: [] });
+    expect(wizard.x).toBe(tileCenter(10) + WIZARD_OFFSET.x);
+    expect(wizard.y).toBe(tileCenter(10) + WIZARD_OFFSET.y);
+    // The player spawns within WIZARD_RANGE of the Wizard.
+    expect(spells(world)).toEqual([...ELEMENTS]);
+    const target = other(world);
+    world.setElement("a", target);
+    expect(element(world)).toBe(target);
+    // Walking away locks them again; the active element stays.
+    world.setInput("a", { ...NO_INPUT, down: true });
+    for (let i = 0; i < 10; i++) world.tick(50);
+    expect(spells(world)).toEqual([]);
+    expect(element(world)).toBe(target);
+    world.setElement("a", ELEMENTS.find((e) => e !== target)!);
+    expect(element(world)).toBe(target);
+  });
+
+  it("the Wizard cannot be fought and does not move", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    const wizardId = world.spawnWizard();
+    world.setInput("a", { ...NO_INPUT, up: true }); // walk into the Wizard
+    for (let i = 0; i < 20; i++) world.tick(50);
+    const [player, wizard] = [world.snapshot().find((b) => b.id === "a")!, world.snapshot().find((b) => b.id === wizardId)!];
+    expect(player.inCombat).toBe(false);
+    expect(wizard.inCombat).toBe(false);
+    expect(player.health).toBe(player.maxHealth);
+    expect(wizard.y).toBe(tileCenter(10) + WIZARD_OFFSET.y);
+    expect(player.y).toBeCloseTo(wizard.y + 2 * BALL_RADIUS); // blocked by it
   });
 });

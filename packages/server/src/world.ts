@@ -1,4 +1,10 @@
 import {
+  ALTAR_ELEMENTS,
+  COMBAT_CONTACT_TOLERANCE,
+  WIZARD_NAME,
+  WIZARD_OFFSET,
+  WIZARD_RANGE,
+  touchesAltar,
   ALTAR_RADIUS,
   DEBUG_FAST_FACTOR,
   DEFAULT_PLAYER_STATS,
@@ -56,7 +62,9 @@ export class World {
   private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
   /** The altars: round stones nothing can move through. */
-  private altars: { x: number; y: number; radius: number }[];
+  private altars: { x: number; y: number; radius: number; element: Element }[];
+  /** The Wizard, once spawned. */
+  private wizard: Ball | null = null;
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
 
@@ -72,7 +80,7 @@ export class World {
     this.fireSpitters = new FireSpitters(spitters, random);
     this.altars = map.markers
       .filter((m) => m.type.endsWith("Altar"))
-      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS }));
+      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS, element: ALTAR_ELEMENTS[m.type]! }));
   }
 
   /**
@@ -102,6 +110,44 @@ export class World {
     }
   }
 
+  /**
+   * Spawns the Wizard: a friendly NPC next to the player spawn (WIZARD_OFFSET from its center).
+   * It does nothing and cannot be fought; near it every elemental spell is unlocked.
+   */
+  spawnWizard(): string {
+    const spawn = playerSpawnPoint(this.map);
+    const id = `npc-${this.nextNpcId++}`;
+    // Its element and stats play no role: it never fights.
+    const wizard = createBall(id, WIZARD_NAME, spawn.x + WIZARD_OFFSET.x, spawn.y + WIZARD_OFFSET.y, "nature", true, DEFAULT_PLAYER_STATS);
+    wizard.friendly = true;
+    this.balls.set(id, wizard);
+    this.wizard = wizard;
+    return id;
+  }
+
+  /** The elemental spells a player can switch to now. Empty for NPCs. */
+  private availableSpells(ball: Ball): Element[] {
+    if (ball.isNpc) return [];
+    const w = this.wizard;
+    if (w && this.balls.has(w.id) && Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE) return [...ELEMENTS];
+    return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
+  }
+
+  /** Players touching an altar unlock its elemental spell. */
+  private unlockAtAltars(players: readonly Ball[]): void {
+    for (const p of players) {
+      for (const a of this.altars) {
+        if (touchesAltar(p.x, p.y, p.radius, a.x, a.y, COMBAT_CONTACT_TOLERANCE)) this.unlockSpell(p.id, a.element);
+      }
+    }
+  }
+
+  /** Unlocks an elemental spell of a player for good (until they die). */
+  unlockSpell(id: string, element: Element): void {
+    const ball = this.balls.get(id);
+    if (ball && !ball.isNpc) ball.unlockedSpells.add(element);
+  }
+
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
@@ -126,9 +172,13 @@ export class World {
     ball.input = { up, down, left, right };
   }
 
+  /**
+   * Switches the active element (elemental spell) of a player, but only to a spell that is
+   * available: unlocked at its altar, or any while near the Wizard.
+   */
   setElement(id: string, element: Element): void {
     const ball = this.balls.get(id);
-    if (!ball) return;
+    if (!ball || !this.availableSpells(ball).includes(element)) return;
     ball.element = element;
     updatePlayerStats(ball); // attack follows the active element
   }
@@ -209,6 +259,8 @@ export class World {
     callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
     for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, [...all, ...this.altars], this.map);
+    // Players touching an altar unlock its elemental spell.
+    this.unlockAtAltars(players);
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all, dtMs, frozen), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
@@ -223,10 +275,12 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, ...ball }) => {
+    return [...this.balls.values()].map((full) => {
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,
+        availableSpells: this.availableSpells(full),
         elementXp: { ...ball.elementXp },
         elementLevels: levels,
         totalLevel: totalLevel(levels),
