@@ -14,12 +14,13 @@ export function touching(a: Ball, b: Ball): boolean {
  *
  * Some NPCs (Gollums) hit instead: one hit of their full attack (split over their opponents)
  * every hitIntervalMs while fighting, the first one as soon as they start fighting. A hit can
- * also set the target burning (Lava Gollums); see burnDamage.
+ * also set the target burning (Lava Gollums; see burnDamage) or freeze it (Yetis; see thaw).
+ * Balls in `frozen` still fight (they take damage) but deal none.
  *
  * Sets `inCombat`, starts burns and gives players XP, but does not apply the damage: it returns
  * the total damage per ball id, so the caller can apply all of it at the same time.
  */
-export function fight(balls: readonly Ball[], dtMs: number): Map<string, number> {
+export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<string> = new Set()): Map<string, number> {
   const opponents = new Map<string, Ball[]>();
   const addOpponent = (a: Ball, b: Ball) => {
     const list = opponents.get(a.id);
@@ -43,6 +44,7 @@ export function fight(balls: readonly Ball[], dtMs: number): Map<string, number>
     const list = opponents.get(p.id) ?? [];
     p.inCombat = list.length > 0;
     const share = attackThisTick(p, list.length > 0, dtMs) / list.length;
+    if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
       const amount = share * elementDamageMultiplier(p.element, target.element);
@@ -50,6 +52,8 @@ export function fight(balls: readonly Ball[], dtMs: number): Map<string, number>
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
       if (burn) target.burn = { damagePerSecond: burn.damagePerSecond, msLeft: burn.durationMs };
+      const freezeMs = p.brain?.freezeMs;
+      if (freezeMs) target.frozenMs = freezeMs;
     }
   }
 
@@ -78,6 +82,21 @@ function attackThisTick(ball: Ball, fighting: boolean, dtMs: number): number {
   if (!fighting || brain.msSinceHit < brain.hitIntervalMs) return 0;
   brain.msSinceHit = 0;
   return ball.attack;
+}
+
+/**
+ * Returns the ids of the balls that are frozen this tick (they cannot move or attack), and
+ * counts their freezes down. A freeze of 1000 ms set in one tick lasts the next 1000 ms of ticks.
+ */
+export function thaw(balls: readonly Ball[], dtMs: number): Set<string> {
+  const frozen = new Set<string>();
+  for (const b of balls) {
+    if (b.frozenMs === undefined) continue;
+    frozen.add(b.id);
+    b.frozenMs -= dtMs;
+    if (b.frozenMs <= 0) delete b.frozenMs;
+  }
+  return frozen;
 }
 
 /**

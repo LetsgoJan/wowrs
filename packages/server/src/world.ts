@@ -23,7 +23,7 @@ import {
   type PlayerBaseStats,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
-import { burnDamage, fight } from "./combat";
+import { burnDamage, fight, thaw } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
@@ -173,9 +173,12 @@ export class World {
     const all = [...this.balls.values()];
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
+    // Frozen balls (hit by a Yeti) cannot move or attack this tick.
+    const frozen = thaw(all, dtMs);
     // Players cannot move through NPCs or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     for (const p of players) {
+      if (frozen.has(p.id)) continue;
       movePlayer(p, dtMs, npcs, this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map));
     }
     // NPCs chase players in range and return home when they get too far away;
@@ -184,7 +187,7 @@ export class World {
     callCrows(this.nests, npcs, players);
     for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, all, this.map);
     // All damage of this tick (combat, the floor, burning and fire bullets) is applied at the same time.
-    const damage = addDamage(fight(all, dtMs), floorDamage(players, this.map, dtMs));
+    const damage = addDamage(fight(all, dtMs, frozen), floorDamage(players, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
     this.timeMs += dtMs;
@@ -196,7 +199,7 @@ export class World {
   }
 
   snapshot(): BallState[] {
-    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, ...ball }) => {
+    return [...this.balls.values()].map(({ input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, frozenMs: _frozen, ...ball }) => {
       const levels = elementLevels(ball.elementXp);
       return { ...ball, elementXp: { ...ball.elementXp }, elementLevels: levels, totalLevel: totalLevel(levels) };
     });

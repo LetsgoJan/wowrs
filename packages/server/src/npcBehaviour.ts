@@ -28,6 +28,8 @@ export interface NpcBrain {
   msSinceHit: number;
   /** Each hit sets the target burning like this (undefined: no burn). */
   burn?: { damagePerSecond: number; durationMs: number };
+  /** Each hit freezes the target for this many ms (undefined: no freeze). */
+  freezeMs?: number;
   /** Does a crow nest call this NPC? */
   answersNest: boolean;
   /** Where the NPC spawned, and returns to. */
@@ -45,7 +47,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "answersNest">,
   x: number,
   y: number,
   map: GameMap,
@@ -60,6 +62,7 @@ export function createNpcBrain(
     // Ready to hit as soon as it starts fighting.
     msSinceHit: type.hitIntervalMs ?? 0,
     burn: type.burn,
+    freezeMs: type.freezeMs,
     answersNest: type.answersNest ?? false,
     homeX: x,
     homeY: y,

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS, NPC_TYPES } from "@wowrs/shared";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
-import { burnDamage, fight, touching } from "./combat";
+import { burnDamage, fight, thaw, touching } from "./combat";
 import { openMap, testGoblin, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
@@ -121,5 +121,41 @@ describe("hits (Gollums)", () => {
       burnDamage([a], 50);
     }
     expect(a.burn!.msLeft).toBeGreaterThan(3900); // hit again at 3 s: 4 seconds again
+  });
+
+  it("Yeti: each hit freezes the target for 1 second", () => {
+    const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+    const a = testPlayer("a", 500, 500);
+    const n = npcAt(YETI);
+    expect(fight([a, n], 50).get("a")).toBe(80);
+    expect(a.frozenMs).toBe(1000);
+    // No new hit (and so no new freeze) until 3 seconds later.
+    fight([a, n], 50);
+    expect(a.frozenMs).toBe(1000);
+  });
+});
+
+describe("freezing", () => {
+  it("a frozen ball still fights and takes damage, but deals none", () => {
+    const a = testPlayer("a", 500, 500);
+    const n = testGoblin("n", 500 + TOUCH, 500);
+    const damage = fight([a, n], 1000, new Set(["a"]));
+    expect(a.inCombat).toBe(true);
+    expect(damage.get("a")).toBeCloseTo(5);
+    expect(damage.has("n")).toBe(false);
+  });
+
+  it("thaw: a 1000 ms freeze makes a ball frozen for the next 1000 ms of ticks", () => {
+    const a = testPlayer("a", 0, 0);
+    const b = testPlayer("b", 0, 0);
+    a.frozenMs = 1000;
+    let frozenTicks = 0;
+    for (let i = 0; i < 40; i++) {
+      const frozen = thaw([a, b], 50);
+      expect(frozen.has("b")).toBe(false);
+      if (frozen.has("a")) frozenTicks++;
+    }
+    expect(frozenTicks).toBe(20);
+    expect(a.frozenMs).toBeUndefined();
   });
 });

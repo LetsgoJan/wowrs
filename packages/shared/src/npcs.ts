@@ -26,6 +26,8 @@ export interface NpcType {
   hitIntervalMs?: number;
   /** Special: after each hit the target burns: this much damage per second, for this long. */
   burn?: { damagePerSecond: number; durationMs: number };
+  /** Special: each hit freezes the target for this long: it cannot move or attack. */
+  freezeMs?: number;
   /** Special: answers a crow nest (see crowNest.ts on the server). */
   answersNest?: boolean;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -168,6 +170,17 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     aggroSlowPercent: 40,
     spawnMarker: "frostWraithSpawn",
+  },
+  {
+    name: "Yeti",
+    element: "ice",
+    stats: npcStats(700, 80, xpWithLevel("ice", 32)),
+    speed: 120,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    freezeMs: 1000,
+    spawnMarker: "yetiSpawn",
   },
 ];
 

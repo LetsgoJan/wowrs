@@ -22,6 +22,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel"> {
   brain?: NpcBrain;
   /** Burning (from a Lava Gollum hit): damage per second and how long it still lasts. */
   burn?: { damagePerSecond: number; msLeft: number };
+  /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
+  frozenMs?: number;
 }
 
 /** New ball with full health and its own copy of the stats. */

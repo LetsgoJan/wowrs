@@ -920,6 +920,26 @@ describe("World: Frost Wraith slow", () => {
   });
 });
 
+describe("World: Yeti freeze", () => {
+  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+
+  it("a player hit by a Yeti cannot move or attack for 1 second", () => {
+    const world = worldWithPlayerInCenter();
+    world.setElement("a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
+    const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
+    world.tick(50);
+    const yetiHealth = hp(world, yeti);
+    world.setInput("a", { ...NO_INPUT, left: true });
+    // Frozen for the next second: no movement and no damage to the Yeti.
+    for (let i = 0; i < 20; i++) world.tick(50);
+    expect(pos(world).x).toBe(CENTER);
+    expect(hp(world, yeti)).toBe(yetiHealth);
+    // Then it can walk again.
+    world.tick(50);
+    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.05);
+  });
+});
+
 describe("World: the Giant", () => {
   it("never chases a player, however close", () => {
     const giant = NPC_TYPES.find((t) => t.name === "Giant")!;

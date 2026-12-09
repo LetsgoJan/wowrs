@@ -84,6 +84,7 @@ describe("stats", () => {
       Giant: 300,
       "Snow Fox": 400,
       "Frost Wraith": 300,
+      Yeti: 300,
     });
   });
 
@@ -101,6 +102,7 @@ describe("stats", () => {
     expect(row("Giant")).toEqual([100_000, 500, 100, 0, "earth", 99, "giantSpawn"]);
     expect(row("Snow Fox")).toEqual([80, 12, 260, 150, "ice", 6, "snowFoxSpawn"]);
     expect(row("Frost Wraith")).toEqual([300, 15, 150, 200, "ice", 18, "frostWraithSpawn"]);
+    expect(row("Yeti")).toEqual([700, 80, 120, 100, "ice", 32, "yetiSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -118,6 +120,12 @@ describe("stats", () => {
     expect(special("Gollum")).toEqual([3000, undefined]);
     expect(special("Lava Gollum")).toEqual([3000, { damagePerSecond: 5, durationMs: 4000 }]);
     for (const name of ["Goblin", "Frog", "Ent", "Crow", "Wolf", "Baby Giant", "Giant", "Snow Fox", "Frost Wraith"]) expect(special(name)).toEqual([undefined, undefined]);
+  });
+
+  it("Yetis hit every 3 seconds and each hit freezes for 1 second; no other NPC freezes", () => {
+    const yeti = NPC_TYPES.find((t) => t.name === "Yeti")!;
+    expect([yeti.hitIntervalMs, yeti.freezeMs, yeti.burn]).toEqual([3000, 1000, undefined]);
+    for (const t of NPC_TYPES) if (t !== yeti) expect(t.freezeMs).toBeUndefined();
   });
 
   it("Ents and Frost Wraiths slow the player they have aggro on by 25% and 40%", () => {

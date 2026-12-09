@@ -138,6 +138,7 @@
 | Giant | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
 | Snow Fox | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 | Frost Wraith | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
+| Yeti | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -167,6 +168,9 @@
 - Lava Gollum: each hit also sets the target burning: 5 damage per second for 4 seconds, also after
   the fight ends. A new hit restarts the 4 seconds; burns do not stack. Burning is damage like any
   other (it restarts the regeneration delay).
+- Yeti: hits like the Gollums: one hit of 80 every 3 seconds while fighting. Each hit also freezes
+  the target for 1 second: it cannot move and deals no damage (it still fights, so it still takes
+  damage). A new hit restarts the second; freezes do not stack.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.
