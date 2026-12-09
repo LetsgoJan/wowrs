@@ -49,7 +49,8 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   for (const p of balls) {
     const list = opponents.get(p.id) ?? [];
     p.inCombat = list.length > 0;
-    const share = attackThisTick(p, list.length > 0, dtMs) / list.length;
+    // Someone with several opponents splits their attack, except NPCs with many heads (Hydras).
+    const share = attackThisTick(p, list.length > 0, dtMs) / (p.brain?.fullAttackOnEach ? 1 : list.length);
     if (p.brain?.poison) poisonOpponents(p.brain, list, dtMs);
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;

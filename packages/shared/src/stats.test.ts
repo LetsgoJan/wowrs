@@ -95,6 +95,7 @@ describe("stats", () => {
       Leech: 300,
       "Swamp Toad": 300,
       "Bog Troll": 300,
+      Hydra: 300,
     });
   });
 
@@ -123,6 +124,7 @@ describe("stats", () => {
     expect(row("Leech")).toEqual([120, 6, 100, 60, "water", 8, "leechSpawn"]);
     expect(row("Swamp Toad")).toEqual([250, 10, 150, 100, "nature", 16, "swampToadSpawn"]);
     expect(row("Bog Troll")).toEqual([900, 35, 120, 100, "earth", 30, "bogTrollSpawn"]);
+    expect(row("Hydra")).toEqual([4000, 50, 90, 150, "nature", 55, "hydraSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -169,6 +171,10 @@ describe("stats", () => {
 
   it("only Bog Trolls regenerate at all times: 3% per second", () => {
     for (const t of NPC_TYPES) expect(t.constantRegenPercent).toBe(t.name === "Bog Troll" ? 3 : undefined);
+  });
+
+  it("only Hydras give every opponent their full attack", () => {
+    for (const t of NPC_TYPES) expect(t.fullAttackOnEach).toBe(t.name === "Hydra" ? true : undefined);
   });
 
   it("Mammoths have a herd of 400 units, Mosquitoes a swarm of 300", () => {

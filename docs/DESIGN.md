@@ -169,6 +169,7 @@
 | Leech | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
 | Swamp Toad | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
 | Bog Troll | 900 | 5% | 0 | 35 | 120 | 100 | 300 | earth; earth level 30, every other element level 1 | 36 |
+| Hydra | 4000 | 5% | 0 | 50 | 90 | 150 | 300 | nature; nature level 55, every other element level 1 | 61 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -221,6 +222,8 @@
 - Bog Troll: regenerates at all times. While its regeneration delay has not passed (so also while
   fighting), it regenerates 3% of its max health per second (27); after the delay its normal 5%
   applies. A player who deals less than 27 damage per second cannot kill it.
+- Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
+  fighting it takes its full attack (50 per second), with the elemental bonus per target.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.
@@ -311,7 +314,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   touch; it ends when the player moves away or one of them dies.
 - While fighting, both lose health continuously at the speed of the opponent's attack:
   10 attack = 10 damage per second.
-- Someone fighting several opponents splits their attack equally among them
+- Someone fighting several opponents splits their attack equally among them (except the Hydra)
   (e.g. 10 attack against 2 Goblins = 5 damage per second to each).
 - Elemental damage bonus: the attacker's active element against the target's active element
   increases the damage by 50%, 25% or 0%. This applies to players and NPCs alike, and per target

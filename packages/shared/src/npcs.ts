@@ -44,6 +44,8 @@ export interface NpcType {
    * fighting and during the regeneration delay (after the delay its normal regeneration applies).
    */
   constantRegenPercent?: number;
+  /** Special: it does not split its attack over its opponents: every opponent gets the full attack. */
+  fullAttackOnEach?: boolean;
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
   /**
@@ -301,6 +303,16 @@ export const NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     constantRegenPercent: 3,
     spawnMarker: "bogTrollSpawn",
+  },
+  {
+    name: "Hydra",
+    element: "nature",
+    stats: npcStats(4000, 50, xpWithLevel("nature", 55)),
+    speed: 90,
+    aggroRange: 150,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    fullAttackOnEach: true, // many heads
+    spawnMarker: "hydraSpawn",
   },
 ];
 

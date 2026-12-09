@@ -38,6 +38,8 @@ export interface NpcBrain {
   msSincePoison: number;
   /** Regenerates this percentage per second at all times (undefined: only normal regeneration). */
   constantRegenPercent?: number;
+  /** Every opponent gets its full attack instead of a share (undefined/false: split). */
+  fullAttackOnEach?: boolean;
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
   /** When it gets aggro by itself, the NPCs of its type within this range join in (undefined: no herd). */
@@ -59,7 +61,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest">,
   x: number,
   y: number,
   map: GameMap,
@@ -77,6 +79,7 @@ export function createNpcBrain(
     freezeMs: type.freezeMs,
     poison: type.poison,
     constantRegenPercent: type.constantRegenPercent,
+    fullAttackOnEach: type.fullAttackOnEach,
     // Ready to poison as soon as it starts fighting.
     msSincePoison: type.poison?.intervalMs ?? 0,
     lifeStealPercent: type.lifeStealPercent,

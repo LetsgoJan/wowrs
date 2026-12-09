@@ -240,6 +240,20 @@ describe("poison (Swamp Toads)", () => {
   });
 });
 
+describe("many heads (Hydras)", () => {
+  it("does not split its attack: every opponent takes the full attack", () => {
+    const HYDRA = NPC_TYPES.find((t) => t.name === "Hydra")!;
+    const n = createBall("n", HYDRA.name, 500, 500, "earth", true, HYDRA.stats); // earth vs earth: no bonus
+    n.brain = createNpcBrain(HYDRA, 500, 500, openMap(100));
+    const a = testPlayer("a", 500 - TOUCH, 500);
+    const b = testPlayer("b", 500 + TOUCH, 500);
+    a.maxHealth = a.health = b.maxHealth = b.health = 1000;
+    const damage = fight([a, b, n], 1000);
+    expect(damage.get("a")).toBeCloseTo(50);
+    expect(damage.get("b")).toBeCloseTo(50);
+  });
+});
+
 describe("freezing", () => {
   it("a frozen ball still fights and takes damage, but deals none", () => {
     const a = testPlayer("a", 500, 500);
