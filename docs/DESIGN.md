@@ -472,3 +472,6 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Do NPCs come back (respawn) when they die? If so, where and after how long? (No respawns for now.)
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
+- Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
+  and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
+  for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
