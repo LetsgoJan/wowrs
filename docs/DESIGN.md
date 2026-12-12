@@ -605,6 +605,40 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   "Weak against" lists the elements that get a bonus against yours.
   It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer.
 
+## Audio
+- Sound effects only (no music). Every sound is made in code (tones, noise and how loud they are
+  over time), there are no sound files. Sound starts with the click on Join (browsers only play
+  sound after a click). The volume cannot be changed yet.
+- Sounds of the own player play at full volume, in the middle. Sounds of other balls (players and
+  NPCs) and of the world only play when they happen on the screen: the farther from the middle of
+  the screen, the softer (half as loud at the edge), and they come from the left or right
+  depending on where they are.
+- A sound that would repeat quickly (getting hit, sawing, heating) plays at most once per 0.25
+  seconds per ball (getting hit: per 0.5 seconds).
+- Combat and progress (for every ball on the screen):
+  - getting hit (health goes down): a dull thump;
+  - an NPC defeated (it disappears): a short falling tone;
+  - a fire bullet fired: a short rising hiss; a fire bullet hitting something: a small burst;
+  - a level up (a player's level of an element goes up): a short rising tune of three notes;
+  - switching elemental spell (a player's active element changes): a soft click;
+  - getting frozen (by a Yeti): a crack of ice.
+- Only the own player hears:
+  - an elemental spell becoming available (by an altar or the Wizard): a bell;
+  - teleporting (the map changes): a whoosh;
+  - dying: a low, falling tone;
+  - opening or closing the inventory screen: a soft click; dropping an item: a thud.
+- Jobs (only the own player): starting an attempt: a short tick; a success: a bright chime; a fail
+  (also when the attempt stops): a dull low tone; getting items (the inventory gets more of an item):
+  a pop; coins from handing in: a jingle of coins; a job message (why it cannot start, ...): a low
+  buzz; a job NPC speaking: a short murmur.
+- Minigames (only the own player): fishing, the bobber dipping: a splash; woodcutting, a good
+  chop: a chop; mining, a hit: a clink of metal on rock; smelting, while the temperature rises: a
+  roar of fire; cooking, while the meat is on the fire: sizzling, and a ding when it turns golden
+  brown; ice sawing, while sawing on: scraping; brewing, a valve starting to whistle: a whistle,
+  and a hiss for every release.
+- The world (for everybody, on the screen): a tree falling (it becomes a stump): a creak and a crash;
+  an ore rock mined (it becomes empty): a crumble of stones.
+
 ## Controls
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map (see Elemental spells).
@@ -812,6 +846,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
+- Audio: footsteps and background sounds (waves near the water, wind in the snow, lava, ...)? Later.
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
