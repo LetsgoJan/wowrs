@@ -226,7 +226,7 @@
   in the center of the tile.
 - Respawn: 15 seconds after an NPC dies, a new NPC of the same type spawns on the same spawn
   position (not where it died), with full health and at home, as at the start. This applies to
-  every NPC type. The Wizard never dies, and dead players do not respawn (they return to the start screen).
+  every NPC type. The Wizard never dies, and dead players do not respawn by themselves (they return to the start screen).
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
@@ -293,10 +293,11 @@
   for it (e.g. a Goblin on dark grass cannot walk on grass).
 
 ## Start of the game
-1. The player sees a screen where they enter their name.
+1. The player sees a screen where they enter their name and their PIN (see Characters and saving).
 2. After clicking Start they appear in the world.
-3. They start with a random element, always on the player spawn (see Map), in the center of that tile.
-   All their elemental spells are locked (see Elemental spells), but they appear next to the Wizard.
+3. A new character starts with a random element, always on the player spawn (see Map), in the center
+   of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
+   to the Wizard. An existing character continues where it was saved (see Characters and saving).
 
 ## Elemental spells
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
@@ -304,7 +305,7 @@
   Their random start element stays active even though it is locked.
 - A player unlocks a spell for good by touching the altar of its element (see Map): their ball
   touches the stone (distance at most their radius + 18 + the contact tolerance). Unlocked
-  spells stay unlocked until the player dies; after dying they start over, like with their levels.
+  spells stay unlocked for good, also after dying (see Characters and saving).
 - The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; on the
   world map 4 tiles above the player spawn). Every wizard spawn tile gets one.
   It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
@@ -322,6 +323,28 @@
 - NPC names (see NPCs) are forbidden as player names, in any capitalization
   (so "goblin" and "GOBLIN" are not allowed either).
 - Duplicate names are not allowed. The check is case-sensitive: "Alice" and "alice" are both allowed.
+  A name belongs to the character that first used it (see Characters and saving); only one
+  player at a time can be in the world with a name.
+
+## Characters and saving
+- A name with a PIN is a character. The first time a name is used, the character is created
+  with the PIN that was entered. After that, the name only gets in with that PIN; with another PIN
+  the join is refused with "Wrong PIN.". A name stays claimed for good.
+- A PIN is 4 to 20 characters long; any characters are allowed (letters, digits, special
+  characters). It is case-sensitive and is used exactly as typed (whitespace counts).
+  A forgotten PIN cannot be recovered.
+- When a character with that name is already in the world, the join is refused with
+  "This name is already taken.".
+- Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
+  ones only available near the Wizard), the active element, the position and the current health.
+- A character joining again gets back exactly what was saved. Max health and attack follow from
+  the levels as usual. When the saved position is no longer valid (outside the map or on blocking
+  terrain, e.g. after the map changed), the character starts on the player spawn.
+- Saving happens when the player disconnects, every 30 seconds for every player in the world, and
+  when the server shuts down.
+- Dying: the character keeps its XP, its unlocked spells and its active element; there is no other
+  penalty. Its next join starts on the player spawn (center of the tile) with full health.
+  This is saved right away when it dies.
 
 ## Stats
 Every ball (player and NPC) has:
@@ -338,7 +361,7 @@ Player stats:
 - **Max health** = 65 + 5 x total level.
 - **Attack** = 9 + the level of the active element. It changes right away when switching element.
 - Health regen 5%, armour 0.
-- A new player has 0 XP in every element, so every element at level 1: total level 7,
+- A new character has 0 XP in every element, so every element at level 1: total level 7,
   max health 100 and attack 10. They start with full health.
 
 NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it is only displayed.
@@ -367,7 +390,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Every ball has health and a max health. You start with full health.
 - A player's max health depends on their total level (see Stats).
 - Health 0: the player dies, is removed from the world and returns to the start screen
-  with the message "You died.". They may start again right away, also with the same name.
+  with the message "You died.". They may start again right away with the same character, keeping
+  their levels (see Characters and saving).
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds.
