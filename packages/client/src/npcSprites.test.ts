@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NPC_TYPES, WIZARD_NAME } from "@wowrs/shared";
+import { JOB_NPC_NAMES, NPC_TYPES, WIZARD_NAME } from "@wowrs/shared";
 import { NPC_DRAWINGS, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
@@ -36,11 +36,11 @@ function record(name: string) {
   return { points, shapes, endsOpaque: !translucent };
 }
 
-/** Every NPC type, and the Wizard. */
-const DRAWN = [...NPC_TYPES.map((t) => ({ name: t.name })), { name: WIZARD_NAME }];
+/** Every NPC type, the Wizard and the job NPCs. */
+const DRAWN = [...NPC_TYPES.map((t) => ({ name: t.name })), { name: WIZARD_NAME }, ...JOB_NPC_NAMES.map((name) => ({ name }))];
 
 describe("NPC_DRAWINGS", () => {
-  it("has a drawing for every NPC type and the Wizard", () => {
+  it("has a drawing for every NPC type, the Wizard and the job NPCs", () => {
     for (const type of DRAWN) expect(NPC_DRAWINGS[type.name], type.name).toBeDefined();
   });
 

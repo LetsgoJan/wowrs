@@ -26,6 +26,9 @@ export interface Shapes {
 
 export type NpcDrawing = (s: Shapes) => void;
 
+/** The skin of the people among the NPCs (the job NPCs). */
+const SKIN = "#f1c27d";
+
 /** Mirror images of the left and right side: calls `part` with side -1 (left) and 1 (right). */
 function bothSides(part: (side: number) => void): void {
   part(-1);
@@ -82,6 +85,68 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0, 0, 0.62, "#283593");
     s.circle(0.05, 0, 0.35, "#3949ab");
     s.poly([0.05, -0.16, 0.1, -0.05, 0.21, -0.05, 0.12, 0.03, 0.15, 0.14, 0.05, 0.07, -0.05, 0.14, -0.02, 0.03, -0.11, -0.05, 0, -0.05], "#ffeb3b");
+  },
+  // The job NPCs (see Jobs in docs/DESIGN.md): people with the clothes and the tool of their job,
+  // the tool held forward in the right hand.
+  Fisher: (s) => {
+    // A fishing rod with its line, a yellow raincoat and a yellow sou'wester.
+    s.line([0.55, 0.75, 1.2, 0.2], 0.06, "#8d6e63");
+    s.line([1.2, 0.2, 1.25, -0.2], 0.025, "#e0e0e0");
+    humanoid(s, "#f9a825", SKIN);
+    s.circle(0, 0, 0.64, "#fdd835");
+    s.circle(-0.03, 0, 0.42, "#fbc02d");
+  },
+  Woodcutter: (s) => {
+    // An axe, a red checked shirt and a red cap with a peak forward.
+    s.line([0.55, 0.75, 1.0, 0.35], 0.1, "#8d6e63");
+    s.poly([0.92, 0.18, 1.18, 0.12, 1.2, 0.45, 0.98, 0.48], "#b0bec5");
+    humanoid(s, "#c62828", SKIN);
+    s.line([-0.3, -0.45, -0.3, 0.45], 0.07, "#1b1b1b");
+    s.line([0.15, -0.5, 0.15, 0.5], 0.07, "#1b1b1b");
+    s.ellipse(0.4, 0, 0.18, 0.32, "#8e1b1b");
+    s.circle(0, 0, 0.46, "#b71c1c");
+  },
+  Miner: (s) => {
+    // A pickaxe, brown work clothes and a yellow helmet with a lamp in front.
+    s.line([0.55, 0.75, 1.0, 0.4], 0.1, "#8d6e63");
+    s.line([0.8, 0.15, 1.12, 0.58], 0.12, "#78909c");
+    humanoid(s, "#6d4c41", SKIN);
+    s.circle(0, 0, 0.52, "#fbc02d");
+    s.circle(0.38, 0, 0.13, "#fff59d");
+  },
+  Smith: (s) => {
+    // A hammer, a dark shirt with a leather apron in front, and short dark hair.
+    s.line([0.55, 0.75, 0.95, 0.4], 0.1, "#8d6e63");
+    s.poly([0.85, 0.2, 1.1, 0.3, 1.0, 0.6, 0.78, 0.5], "#546e7a");
+    humanoid(s, "#37474f", SKIN);
+    s.ellipse(0.2, 0, 0.35, 0.75, "#8d5a2b");
+    s.circle(-0.08, 0, 0.45, "#3e2723");
+    s.circle(0.05, 0, 0.38, SKIN);
+  },
+  Cook: (s) => {
+    // A ladle, white clothes and a tall, puffy white chef's hat.
+    s.line([0.55, 0.75, 1.0, 0.45], 0.06, "#9e9e9e");
+    s.circle(1.05, 0.4, 0.14, "#bdbdbd");
+    humanoid(s, "#fafafa", SKIN);
+    s.circle(0, 0, 0.6, "#ffffff");
+    bothSides((side) => s.circle(-0.12, side * 0.22, 0.3, "#ffffff"));
+    s.circle(0.18, 0, 0.3, "#ffffff");
+  },
+  "Ice Sawyer": (s) => {
+    // A long saw, a blue winter coat and a round fur hat.
+    s.line([0.55, 0.75, 0.7, 0.65], 0.14, "#6d4c41");
+    s.line([0.7, 0.65, 1.2, 0.25], 0.16, "#b0bec5");
+    humanoid(s, "#1565c0", SKIN);
+    s.circle(0, 0, 0.58, "#8d6e63");
+    s.circle(0, 0, 0.38, "#a1887f");
+  },
+  Brewer: (s) => {
+    // A tankard of ale with foam, a green apron and a green cap.
+    humanoid(s, "#2e7d32", SKIN);
+    s.circle(0.8, 0.65, 0.24, "#9e9e9e");
+    s.circle(0.8, 0.65, 0.16, "#fff8e1");
+    s.ellipse(0.4, 0, 0.18, 0.32, "#1b5e20");
+    s.circle(0, 0, 0.46, "#388e3c");
   },
   Goblin: (s) => {
     // A small green man with pointed ears.

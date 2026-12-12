@@ -13,6 +13,7 @@ import {
 } from "@wowrs/shared";
 import { InventoryScreen, slotAt } from "./inventoryScreen";
 import { CoinPopups, Notice } from "./jobFeedback";
+import { SpeechBubbles } from "./speechBubbles";
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -49,6 +50,7 @@ const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
 const notice = new Notice();
 const coinPopups = new CoinPopups();
+const speech = new SpeechBubbles();
 /** The own coins and inventory (from the server; null until it told us). */
 let possessions: PlayerPossessions | null = null;
 /** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
@@ -83,6 +85,7 @@ function showStartScreen(error: string): void {
   inventoryScreen.reset();
   notice.clear();
   coinPopups.clear();
+  speech.clear();
   possessions = null;
   ownJob = null;
   work = null;
@@ -123,6 +126,8 @@ form.addEventListener("submit", (e) => {
       ownJob = msg.job;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
+    } else if (msg.type === "speech") {
+      speech.show(msg.npcId, msg.text, performance.now());
     } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
     } else if (msg.type === "state") {
@@ -203,6 +208,7 @@ function frame() {
         inventory: inventoryScreen.open ? possessions : null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
+        speech: speech.visible(now),
         work,
         job: ownJob,
         jobStartedAt: ownJobStartedAt,
