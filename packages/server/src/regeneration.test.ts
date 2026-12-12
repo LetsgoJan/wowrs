@@ -29,15 +29,6 @@ describe("regenerate", () => {
     expect(p.health).toBeCloseTo(50 + REGEN); // 5% of max health per second
   });
 
-  it("does not heal when it cannot, but the delay keeps counting", () => {
-    const p = damaged(50);
-    regenerate(p, REGEN_DELAY_MS + 1000, false);
-    expect(p.health).toBe(50);
-    expect(p.msSinceDamage).toBe(REGEN_DELAY_MS + 1000);
-    regenerate(p, 1000);
-    expect(p.health).toBeCloseTo(50 + REGEN); // the full second counts: the delay is already over
-  });
-
   it("Bog Troll: regenerates 3% per second during the delay (so also while fighting), then 5%", () => {
     const TROLL = testNpcType("Bog Troll", 900, 35);
     const troll = createBall("t", TROLL.name, 0, 0, TROLL.element, true, TROLL.stats);

@@ -430,7 +430,7 @@
   the NPC runs back to its home in a straight line.
 - While running back it does not ignore players: a player within its aggro range is chased again.
 - Running back does not heal; health only comes back through normal regeneration.
-- Unlike players, NPCs do regenerate while moving (chasing or running back).
+- Like players, NPCs regenerate while moving (chasing or running back).
 - Floor: an NPC can only walk on the terrain of its spawn tile. Every other terrain is a wall
   for it (e.g. a Goblin on dark grass cannot walk on grass).
 
@@ -621,9 +621,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds.
-- A player who is walking (holding any movement key, also when not actually moving, e.g.
-  against a wall) does not regenerate. Walking does not restart the 3 seconds: when the player stops after the
-  3 seconds have passed, regeneration starts right away.
+- Walking makes no difference: players regenerate while walking as while standing still.
 - Health bar: below the ball. When health has been at max for 3 seconds, the bar fades
   out in 0.5 seconds and is then invisible. As soon as health drops below max, it is
   visible again immediately.

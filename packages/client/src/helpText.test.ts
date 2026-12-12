@@ -11,7 +11,7 @@ describe("the help window", () => {
 
   it("fills in the numbers of the game rules", () => {
     const text = HELP_SECTIONS.flatMap((s) => s.lines).join(" ");
-    expect(text).toContain("after 3 seconds without damage");
+    expect(text).toContain("After 3 seconds without damage");
     expect(text).toContain("from level 5");
     expect(text).not.toMatch(/undefined|NaN/);
   });

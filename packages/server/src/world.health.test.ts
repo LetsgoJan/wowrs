@@ -165,48 +165,14 @@ describe("World: stats", () => {
   });
 });
 
-describe("World: no regeneration while walking", () => {
-  it("a walking player does not regenerate", () => {
-    const world = worldWithPlayerInCenter();
-    world.damage("a", 50); // 50 below max
-    holdKeys(world, "a", { ...NO_INPUT, right: true });
-    for (let i = 0; i < 80; i++) world.tick(50); // 4 s (800 units, not yet at the edge)
-    expect(hp(world)).toBe(FULL - 50);
-  });
-
-  it("walking does not restart the delay: standing still heals right away", () => {
+describe("World: regeneration while walking", () => {
+  it("a walking player regenerates like one that stands still", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
     holdKeys(world, "a", { ...NO_INPUT, right: true });
-    for (let i = 0; i < 80; i++) world.tick(50); // 4 s, past the 3 s delay
-    holdKeys(world, "a", NO_INPUT);
-    world.tick(1000);
-    expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
-  });
-
-  it("standing still still waits for the rest of the delay", () => {
-    const world = worldWithPlayerInCenter();
-    world.damage("a", 50);
-    holdKeys(world, "a", { ...NO_INPUT, right: true });
-    for (let i = 0; i < 40; i++) world.tick(50); // 2 s walking
-    holdKeys(world, "a", NO_INPUT);
-    world.tick(1000); // 3 s since damage: nothing yet
+    for (let i = 0; i < 60; i++) world.tick(50); // the delay of 3 s
     expect(hp(world)).toBe(FULL - 50);
-    world.tick(1000);
-    expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
-  });
-
-  it("holding a movement key counts as walking, also against a wall or with opposite keys", () => {
-    const world = worldWithPlayerInCenter();
-    world.damage("a", 50);
-    holdKeys(world, "a", { ...NO_INPUT, up: true, left: true });
-    for (let i = 0; i < 20 * 20; i++) world.tick(50); // reaches the corner of the world after ~7 s
-    expect(hp(world)).toBe(FULL - 50);
-    holdKeys(world, "a", { ...NO_INPUT, left: true, right: true });
-    world.tick(1000);
-    expect(hp(world)).toBe(FULL - 50);
-    holdKeys(world, "a", NO_INPUT);
-    world.tick(1000);
+    for (let i = 0; i < 20; i++) world.tick(50);
     expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
   });
 });

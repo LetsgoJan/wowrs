@@ -75,7 +75,7 @@ export interface PlayerDeath {
 }
 
 /** A player is walking while holding any movement key, even when it does not move (e.g. against a wall). */
-export function isWalking(ball: Ball): boolean {
+function isWalking(ball: Ball): boolean {
   const { up, down, left, right } = ball.input;
   return up || down || left || right;
 }
@@ -601,8 +601,7 @@ export class World {
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
-    // Walking players (holding a movement key) do not heal, but the regeneration delay keeps counting.
-    for (const b of this.balls.values()) regenerate(b, dtMs, !isWalking(b));
+    for (const b of this.balls.values()) regenerate(b, dtMs);
   }
 
   /** Who is doing which job on this map, and their work spots. */

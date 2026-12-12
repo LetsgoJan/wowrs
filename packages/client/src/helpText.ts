@@ -26,7 +26,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     lines: [
       "Touch a creature to fight it. You both lose health until one of you dies or you walk away.",
       "The damage you deal gives XP to your active element. A higher level means more attack and more health.",
-      `To heal, stand still: after ${REGEN_DELAY_MS / 1000} seconds without damage your health comes back.`,
+      `After ${REGEN_DELAY_MS / 1000} seconds without damage your health slowly comes back, also while you walk.`,
       "When you die you keep your levels, items and coins, and start again in the town.",
     ],
   },
