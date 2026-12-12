@@ -17,6 +17,9 @@ import { InventoryScreen, slotAt } from "./inventoryScreen";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
+import { SOUNDS } from "./audio/sounds";
+import { loadVolumes, saveVolumes } from "./audio/volumes";
+import { Menu } from "./menu";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
@@ -92,7 +95,8 @@ let work: WorkState | null = null;
 let actionHint: string | null = null;
 
 // Sound effects (see Audio in docs/DESIGN.md), found by comparing each new state with the last one.
-const synth = new Synth();
+const volumes = loadVolumes(() => localStorage);
+const synth = new Synth(volumes);
 const sounds = new SoundPlayer(synth);
 const bulletSounds = new BulletSounds();
 let lastBalls: BallState[] | null = null;
@@ -100,6 +104,23 @@ let lastBalls: BallState[] | null = null;
 let jobRewarded = false;
 /** A dropped item since the last "you" message (so dropping a potion makes no gulp). */
 let droppedItem = false;
+
+// The menu with the settings and the help, on the title screen and in the game.
+const menu = new Menu(volumes, {
+  onVolume: (channel, volume) => {
+    volumes[channel] = volume;
+    synth.setVolume(channel, volume);
+    saveVolumes(() => localStorage, volumes);
+  },
+  onVolumeSet: (channel) => {
+    if (channel === "effects") synth.play(SOUNDS.coins);
+  },
+  onClick: () => {
+    synth.start(); // browsers only play sound after a click
+    synth.play(SOUNDS.uiClick);
+  },
+  onFocus: () => releaseKeys(),
+});
 
 // The Wizard's shop: opened by the server (E at a Wizard); E, Escape or walking away closes it.
 const shop = new ShopScreen();
@@ -214,6 +235,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       }
       if (join.type !== "guest") title.fillLogin(join.name, join.pin);
       title.hide();
+      menu.close();
       canvas.hidden = false;
     } else if (msg.type === "guestPrompt") {
       guestPanel.ask();

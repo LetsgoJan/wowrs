@@ -3,6 +3,8 @@
  * noise, each with a short fade in and a fade out to silence. There are no sound files.
  */
 
+import { SOUND_CHANNELS, volumeGain, type SoundChannel, type Volumes } from "./volumes";
+
 /** What a sound recipe is made of. Times are in seconds from the start of the sound. */
 export interface SoundOut {
   /** A tone of `freq` Hz (gliding to `freqEnd`), `duration` long, starting at `at`. */
@@ -20,23 +22,47 @@ const SILENT = 0.0001;
 export class Synth {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  /** Every sound goes through the output of its kind, so a slider also changes sounds that are playing. */
+  private outputs: Record<SoundChannel, GainNode> | null = null;
+  private volumes: Volumes;
+
+  constructor(volumes: Volumes) {
+    this.volumes = { ...volumes };
+  }
+
+  /** Changes the volume (0 to MAX_VOLUME) of one kind of sound. */
+  setVolume(channel: SoundChannel, volume: number): void {
+    this.volumes[channel] = volume;
+    if (this.outputs && this.ctx) this.outputs[channel].gain.setTargetAtTime(volumeGain(volume), this.ctx.currentTime, 0.02);
+  }
 
   /** Starts the sound; must be called from a click (browsers only play sound after one). */
   start(): void {
     if (typeof AudioContext === "undefined") return;
     this.ctx ??= new AudioContext();
+    this.outputs ??= this.makeOutputs(this.ctx);
     void this.ctx.resume();
   }
 
-  /** Plays a sound at `gain` (0 to 1) and `pan` (-1 left to 1 right). Does nothing before start. */
+  private makeOutputs(ctx: AudioContext): Record<SoundChannel, GainNode> {
+    const outputs = SOUND_CHANNELS.map((channel) => {
+      const gain = ctx.createGain();
+      gain.gain.value = volumeGain(this.volumes[channel]);
+      gain.connect(ctx.destination);
+      return [channel, gain];
+    });
+    return Object.fromEntries(outputs) as Record<SoundChannel, GainNode>;
+  }
+
+  /** Plays a sound effect at `gain` (0 to 1) and `pan` (-1 left to 1 right). Does nothing before start. */
   play(recipe: SoundRecipe, gain = 1, pan = 0): void {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== "running") return;
+    if (!ctx || !this.outputs || ctx.state !== "running") return;
     const output = ctx.createGain();
     output.gain.value = gain * MASTER_VOLUME;
     const panner = ctx.createStereoPanner();
     panner.pan.value = pan;
-    output.connect(panner).connect(ctx.destination);
+    output.connect(panner).connect(this.outputs.effects);
     const now = ctx.currentTime;
 
     const envelope = (start: number, duration: number, volume: number, attack: number) => {

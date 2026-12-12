@@ -731,10 +731,24 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
   - A message of another player plays a soft tick (see Audio).
 
+### Menu
+- A button with three lines in the top right corner, on the title screen and in the game. Clicking it
+  folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
+  them in. In the style of the title screen. The "Save progress" button of guests is below it.
+- Each of the two opens a window in the middle of the screen; clicking its button again, the cross or
+  Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
+  while a slider is used.
+- Settings: a slider from 0% to 100% for the volume of the music, the ambient sound and the sound effects
+  (see Audio). They work right away, start at 100% and are remembered by the browser (not by the
+  account). Letting go of the sound effects slider plays a sound to hear how loud it is.
+- How to play: the keys, and the basics of fighting, elements, jobs and the Wizard, in short.
+
 ## Audio
 - Sound effects only (no music). Every sound is made in code (tones, noise and how loud they are
   over time), there are no sound files. Sound starts with the click that starts the game on the title screen (browsers only play
-  sound after a click). The volume cannot be changed yet.
+  sound after a click).
+- There are three kinds of sound, each with its own volume in the settings (see Menu): music, ambient
+  and sound effects. All sounds below are sound effects; there is no music and no ambient sound yet.
 - Sounds of the own player play at full volume, in the middle. Sounds of other balls (players and
   NPCs) and of the world only play when they happen on the screen: the farther from the middle of
   the screen, the softer (half as loud at the edge), and they come from the left or right
@@ -980,7 +994,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
-- Audio: footsteps and background sounds (waves near the water, wind in the snow, lava, ...)? Later.
+- Audio: footsteps and background sounds (waves near the water, wind in the snow, lava, ...)? Later. Their
+  volume slider (ambient) exists already.
+- Audio: music: what kind, and when does it play? Its volume slider exists already.
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
