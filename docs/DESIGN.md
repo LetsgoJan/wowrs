@@ -744,11 +744,22 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - How to play: the keys, and the basics of fighting, elements, jobs and the Wizard, in short.
 
 ## Audio
-- Sound effects only (no music). Every sound is made in code (tones, noise and how loud they are
-  over time), there are no sound files. Sound starts with the click that starts the game on the title screen (browsers only play
+- Every sound, also the music, is made in code (tones, noise and how loud they are
+  over time), there are no sound files. Sound starts with the first click or key on the title screen (browsers only play
   sound after a click).
 - There are three kinds of sound, each with its own volume in the settings (see Menu): music, ambient
-  and sound effects. All sounds below are sound effects; there is no music and no ambient sound yet.
+  and sound effects. All other sounds below are sound effects.
+- Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The title
+  screen and the starter town have a slow dance in three (about 2.5 minutes); Frelyord has a slower,
+  lonelier tune (about 3 minutes). The tune starts again after 8 seconds of silence. Going to the other
+  map fades over to its tune.
+- Ambient sound (only in the game, only for the own player), by the terrain within 450 units: the
+  more there is of it and the nearer it is, the louder. It changes smoothly while walking.
+  - wind: snow, snowy mountains and the frozen lake; softer near rocks, stone and the inactive
+    volcano; a breath of it everywhere;
+  - waves: water and shallow water;
+  - rustling leaves and now and then a bird: forest; softer on grass;
+  - a deep rumble and bubbling: lava and super hot floor; softer near the active volcano and hot floor.
 - Sounds of the own player play at full volume, in the middle. Sounds of other balls (players and
   NPCs) and of the world only play when they happen on the screen: the farther from the middle of
   the screen, the softer (half as loud at the edge), and they come from the left or right
@@ -994,9 +1005,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
-- Audio: footsteps and background sounds (waves near the water, wind in the snow, lava, ...)? Later. Their
-  volume slider (ambient) exists already.
-- Audio: music: what kind, and when does it play? Its volume slider exists already.
+- Audio: footsteps? Later.
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.

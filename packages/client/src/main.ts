@@ -18,6 +18,7 @@ import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
 import { SOUNDS } from "./audio/sounds";
+import { Soundscape } from "./audio/soundscape";
 import { loadVolumes, saveVolumes } from "./audio/volumes";
 import { Menu } from "./menu";
 import { SoundPlayer } from "./audio/player";
@@ -98,6 +99,13 @@ let actionHint: string | null = null;
 const volumes = loadVolumes(() => localStorage);
 const synth = new Synth(volumes);
 const sounds = new SoundPlayer(synth);
+// Browsers only play sound after a click or a key: the first one, anywhere, starts the music.
+for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
+/** Plays the music and the ambient sound, by where the own ball is. */
+new Soundscape(synth, () => {
+  const me = lastBalls?.find((b) => b.id === myId);
+  return me && mapId ? { mapId, map: MAPS[mapId], x: me.x, y: me.y } : null;
+});
 const bulletSounds = new BulletSounds();
 let lastBalls: BallState[] | null = null;
 /** The server said the own job attempt succeeded (it says so just before the job ends). */

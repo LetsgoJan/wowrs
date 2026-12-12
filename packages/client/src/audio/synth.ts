@@ -44,6 +44,11 @@ export class Synth {
     void this.ctx.resume();
   }
 
+  /** The audio context and the output of each kind of sound, once the browser plays sound; null before. */
+  running(): { ctx: AudioContext; outputs: Record<SoundChannel, GainNode> } | null {
+    return this.ctx?.state === "running" && this.outputs ? { ctx: this.ctx, outputs: this.outputs } : null;
+  }
+
   private makeOutputs(ctx: AudioContext): Record<SoundChannel, GainNode> {
     const outputs = SOUND_CHANNELS.map((channel) => {
       const gain = ctx.createGain();
