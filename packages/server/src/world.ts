@@ -1,6 +1,9 @@
 import {
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
+  JOBS,
+  JOB_NPCS,
+  mapJobNpcs,
   WIZARD_RANGE,
   touchesAltar,
   DEBUG_FAST_FACTOR,
@@ -233,7 +236,7 @@ export class World {
   /** The action key of jobs (E) pressed or released by a player. */
   jobKey(id: string, pressed: boolean): void {
     const ball = this.balls.get(id);
-    if (ball && !ball.isNpc) this.jobs.key(ball, pressed);
+    if (ball && !ball.isNpc) this.work.key(ball, pressed);
   }
 
   /** What only this player is told: its coins and inventory, the job it is doing and job events since the last call. */
@@ -276,6 +279,23 @@ export class World {
       ids.push(id);
     }
     return ids;
+  }
+
+  /**
+   * Spawns a job NPC on every job NPC tile of the map (see Jobs in docs/DESIGN.md), in the center of
+   * the tile, and returns their ids. Like the Wizard it is friendly: it does nothing and cannot be
+   * fought; E near it makes it explain its job.
+   */
+  spawnJobNpcs(): string[] {
+    return mapJobNpcs(this.map).map(({ job, x, y }) => {
+      const id = `npc-${this.nextNpcId++}`;
+      // Its element and stats play no role: it never fights.
+      const npc = createBall(id, JOB_NPCS[job].name, x, y, JOBS[job].element, true, DEFAULT_PLAYER_STATS);
+      npc.friendly = true;
+      this.balls.set(id, npc);
+      this.work.addJobNpc({ id, job, x, y, radius: npc.radius });
+      return id;
+    });
   }
 
   /** The elemental spells a player can switch to now. Empty for NPCs. */

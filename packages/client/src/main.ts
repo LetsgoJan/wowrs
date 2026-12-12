@@ -123,7 +123,7 @@ form.addEventListener("submit", (e) => {
       ownJob = msg.job;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
-    } else if (msg.type === "jobReward") {
+    } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
     } else if (msg.type === "state") {
       const now = performance.now();

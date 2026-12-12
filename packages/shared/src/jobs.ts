@@ -101,7 +101,7 @@ export interface FishingView {
 }
 
 /**
- * Cooking: the fish on the fire at (x, y). `stage` is raw (turning from grey to golden brown,
+ * Cooking: the meat on the fire at (x, y). `stage` is raw (turning from red to golden brown,
  * `progress` 0 to 1), golden (cooked: press E now) or burnt.
  */
 export interface CookingView {
@@ -295,7 +295,7 @@ export function woodRingRadius(msSinceStart: number): number {
 
 /** Cooking (see Jobs in docs/DESIGN.md). */
 export const COOKING = {
-  /** The fish is golden brown from 3.5 to 5 seconds (random) after it went on the fire, for 1.5 seconds. */
+  /** The meat is golden brown from 3.5 to 5 seconds (random) after it went on the fire, for 1.5 seconds. */
   goldenMinMs: 3500,
   goldenMaxMs: 5000,
   goldenMs: 1500,

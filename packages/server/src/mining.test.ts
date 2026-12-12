@@ -62,7 +62,8 @@ describe("mining as a job", () => {
     bump(systems, p, 2); // the crack is on side 0 now: no hit
     expect(systems.jobs.view("a")).toMatchObject({ hits: 2 });
     bump(systems, p, 0);
-    expect(p.coins).toBe(JOBS.mining.coins);
+    expect(p.inventory).toContain("copperOre");
+    expect(p.coins).toBe(0); // coins come when it is handed in
     expect(crack(systems)).toBeNull();
     // Empty for 20 seconds: bumping does nothing.
     bump(systems, p, 0);

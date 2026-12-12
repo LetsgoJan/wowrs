@@ -1,5 +1,15 @@
 import {
+  INVENTORY_FULL,
   JOBS,
+  JOB_ITEMS,
+  addItem,
+  countItem,
+  emptyInventory,
+  freeSlots,
+  rawItemMissing,
+  removeItem,
+  replaceItem,
+  type Inventory,
   JOB_LEAVE_RANGE,
   JOB_START_RANGE,
   jobBlocker,
@@ -46,18 +56,53 @@ export type JobFactory = (spot: WorkSpot, player: Ball) => JobGame | null;
 const STARTED_BY_BUMP: readonly JobId[] = ["mining"];
 
 /** Something a player is told about its jobs. */
-export type JobEvent = { type: "notice"; text: string } | { type: "reward"; job: JobId; xp: number; coins: number };
+export type JobEvent =
+  | { type: "notice"; text: string }
+  /** A successful attempt gave this XP (and the job's item). */
+  | { type: "reward"; job: JobId; xp: number }
+  /** Items were handed in for these coins. */
+  | { type: "coins"; coins: number }
+  /** A job NPC (ball id) says something, for this player only. */
+  | { type: "speech"; npcId: string; text: string };
 
 /** Distance between the edge of a ball and the edge of a work spot (negative when they overlap). */
-export function distanceToSpot(ball: Ball, spot: WorkSpot): number {
+export function distanceToSpot(ball: Ball, spot: { x: number; y: number; radius: number }): number {
   return Math.hypot(ball.x - spot.x, ball.y - spot.y) - ball.radius - spot.radius;
 }
 
-/** Gives a player the reward of a successful attempt: the job's XP to its element, and its coins. */
+/** A player's inventory (made empty first if it had none). */
+export function inventoryOf(ball: Ball): Inventory {
+  ball.inventory ??= emptyInventory();
+  return ball.inventory;
+}
+
+/**
+ * Why a player cannot start a job for lack of items, or null: a processing job needs its raw item,
+ * a gathering job a free slot for its item.
+ */
+export function itemBlocker(ball: Ball, job: JobId): string | null {
+  const inventory = inventoryOf(ball);
+  const raw = JOB_ITEMS[job].raw;
+  if (raw) return countItem(inventory, raw) > 0 ? null : rawItemMissing(job);
+  return freeSlots(inventory) > 0 ? null : INVENTORY_FULL;
+}
+
+/**
+ * Gives a player the reward of a successful attempt: the job's XP to its element, and its item
+ * (made of the raw item, in the same slot, for processing jobs).
+ */
 export function rewardJob(ball: Ball, job: JobId): void {
   const info = JOBS[job];
   ball.elementXp[info.element] += info.xp;
-  ball.coins = (ball.coins ?? 0) + info.coins;
+  const { item, raw } = JOB_ITEMS[job];
+  if (raw) replaceItem(inventoryOf(ball), raw, item);
+  else addItem(inventoryOf(ball), item);
+}
+
+/** A failed attempt at a processing job loses its raw item. */
+export function failJob(ball: Ball, job: JobId): void {
+  const raw = JOB_ITEMS[job].raw;
+  if (raw) removeItem(inventoryOf(ball), raw);
 }
 
 interface ActiveJob {
@@ -89,10 +134,15 @@ export class Jobs {
       return;
     }
     if (!pressed) return;
-    const spot = this.spots()
+    const spot = this.nearestSpot(player);
+    if (spot) this.start(player, spot);
+  }
+
+  /** The nearest work spot within JOB_START_RANGE whose job starts by E, or undefined. */
+  nearestSpot(player: Ball): WorkSpot | undefined {
+    return this.spots()
       .filter((s) => this.factories[s.job] && !STARTED_BY_BUMP.includes(s.job) && distanceToSpot(player, s) <= JOB_START_RANGE)
       .sort((a, b) => distanceToSpot(player, a) - distanceToSpot(player, b))[0];
-    if (spot) this.start(player, spot);
   }
 
   /** Starts the job of a work spot for a player, if it may: otherwise it is told why not. */
@@ -101,7 +151,7 @@ export class Jobs {
     const factory = this.factories[spot.job];
     if (!factory) return false;
     const info = JOBS[spot.job];
-    const blocker = jobBlocker(spot.job, player.element, levelForXp(player.elementXp[info.element]));
+    const blocker = jobBlocker(spot.job, player.element, levelForXp(player.elementXp[info.element])) ?? itemBlocker(player, spot.job);
     if (blocker) {
       this.tell(player.id, { type: "notice", text: blocker });
       return false;
@@ -113,7 +163,7 @@ export class Jobs {
   }
 
   /**
-   * Advances every job. A job stops (failing, without reward) when its player is gone (died,
+   * Advances every job. A job stops (without reward; a raw item is kept) when its player is gone (died,
    * teleported, left), walked away from the work spot or switched element.
    */
   tick(players: ReadonlyMap<string, Ball>, dtMs: number): void {
@@ -160,7 +210,7 @@ export class Jobs {
     return events;
   }
 
-  private tell(id: string, event: JobEvent): void {
+  tell(id: string, event: JobEvent): void {
     const list = this.events.get(id) ?? [];
     list.push(event);
     this.events.set(id, list);
@@ -171,10 +221,12 @@ export class Jobs {
     const job = this.active.get(player.id);
     this.active.delete(player.id);
     job?.game.end?.(outcome);
-    if (outcome === "success" && job) {
+    if (!job) return;
+    if (outcome === "success") {
       rewardJob(player, job.spot.job);
-      const info = JOBS[job.spot.job];
-      this.tell(player.id, { type: "reward", job: job.spot.job, xp: info.xp, coins: info.coins });
+      this.tell(player.id, { type: "reward", job: job.spot.job, xp: JOBS[job.spot.job].xp });
+    } else {
+      failJob(player, job.spot.job);
     }
   }
 }

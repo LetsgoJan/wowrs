@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { JOBS, SMELTING, tileCenter, xpForLevel } from "@wowrs/shared";
+import { JOBS, SMELTING, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { SmeltingGame } from "./smelting";
 import { JobSystems } from "./jobGames";
@@ -45,6 +45,8 @@ describe("smelting as a job", () => {
     const p = testPlayer("a", tileCenter(1), tileCenter(1), "lava");
     p.elementXp.lava = xpForLevel(7);
     p.coins = 0;
+    p.inventory = emptyInventory();
+    p.inventory[0] = "ironOre";
     const players = new Map([["a", p]]);
     systems.jobs.key(p, true);
     expect(systems.jobs.view("a")).toMatchObject({ job: "smelting", temperature: 0 });
@@ -56,6 +58,7 @@ describe("smelting as a job", () => {
       systems.jobs.key(p, i % 13 < 5);
       systems.tick(players, 50);
     }
-    expect(p.coins).toBe(JOBS.smelting.coins);
+    expect(p.inventory!.slice(0, 2)).toEqual(["ironBar", null]); // the raw item became the job's item
+    expect(p.coins).toBe(0); // coins come when it is handed in
   });
 });

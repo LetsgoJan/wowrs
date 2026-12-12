@@ -1,12 +1,23 @@
-import { mapWorkObjects, type GameMap, type MoveInput, type WorkState } from "@wowrs/shared";
+import {
+  JOB_NPCS,
+  JOB_START_RANGE,
+  mapStations,
+  mapWorkObjects,
+  type GameMap,
+  type JobId,
+  type MoveInput,
+  type Station,
+  type WorkState,
+} from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { brewingFactory } from "./brewing";
 import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
-import { Jobs, type WorkSpot } from "./jobs";
+import { Jobs, distanceToSpot, type WorkSpot } from "./jobs";
 import { iceSawingFactory } from "./iceSawing";
 import { Quarry } from "./mining";
 import { smeltingFactory } from "./smelting";
+import { useStation } from "./stations";
 import type { Random } from "./world";
 import { Forest } from "./woodcutting";
 
@@ -22,10 +33,15 @@ export class JobSystems {
   private quarry: Quarry;
   /** The work spots of the work objects on the map (choppable trees, ore rocks, ...). */
   private fixedSpots: WorkSpot[];
+  /** The supply and deposit objects on the map. */
+  private stations: Station[];
+  /** The job NPCs on the map (their balls are in the World). */
+  private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
 
   constructor(map: GameMap, random: Random) {
     this.fishing = new FishingWaters(map, random);
     this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
+    this.stations = mapStations(map);
     this.quarry = new Quarry(
       this.fixedSpots.filter((s) => s.job === "mining"),
       random,
@@ -39,6 +55,44 @@ export class JobSystems {
       iceSawing: iceSawingFactory(map, random),
       brewing: brewingFactory(map, random),
     });
+  }
+
+  /** The job NPCs were spawned: E near one makes it explain its job. */
+  addJobNpc(npc: { id: string; job: JobId; x: number; y: number; radius: number }): void {
+    this.jobNpcs.push(npc);
+  }
+
+  /**
+   * The action key E: passed to the job the player is doing. Otherwise a press acts on the
+   * nearest of the work spots, supply and deposit objects and job NPCs within JOB_START_RANGE of
+   * their edge: starting the job, using the object, or the NPC explaining its job.
+   */
+  key(player: Ball, pressed: boolean): void {
+    if (this.jobs.isWorking(player.id)) {
+      this.jobs.key(player, pressed);
+      return;
+    }
+    if (!pressed) return;
+    const options: { distance: number; act: () => void }[] = [];
+    const spot = this.jobs.nearestSpot(player);
+    if (spot) options.push({ distance: distanceToSpot(player, spot), act: () => this.jobs.start(player, spot) });
+    for (const station of this.stations) {
+      options.push({
+        distance: distanceToSpot(player, station),
+        act: () => {
+          const event = useStation(player, station);
+          if (event) this.jobs.tell(player.id, event);
+        },
+      });
+    }
+    for (const npc of this.jobNpcs) {
+      options.push({
+        distance: distanceToSpot(player, npc),
+        act: () => this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech }),
+      });
+    }
+    const nearest = options.filter((o) => o.distance <= JOB_START_RANGE).sort((a, b) => a.distance - b.distance)[0];
+    nearest?.act();
   }
 
   /** Advances the world of the jobs and every job being done. */

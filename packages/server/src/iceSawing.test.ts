@@ -97,6 +97,7 @@ describe("ice sawing as a job", () => {
         systems.tick(players, 50);
       }
     }
-    expect(p.coins).toBe(JOBS.iceSawing.coins);
+    expect(p.inventory).toContain("iceBlock");
+    expect(p.coins).toBe(0); // coins come when it is handed in
   });
 });

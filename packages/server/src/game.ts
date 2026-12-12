@@ -33,6 +33,7 @@ export class Game {
     for (const world of Object.values(this.worlds)) {
       world.spawnNpcs();
       world.spawnWizards();
+      world.spawnJobNpcs();
     }
   }
 

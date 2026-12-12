@@ -131,7 +131,7 @@ setInterval(() => {
     const own = world.ownState(id);
     if (!own || socket.readyState !== WebSocket.OPEN) continue;
     for (const event of own.events) {
-      send(socket, event.type === "notice" ? { type: "notice", text: event.text } : { type: "jobReward", job: event.job, xp: event.xp, coins: event.coins });
+      send(socket, event.type === "reward" ? { type: "jobReward", job: event.job, xp: event.xp } : event);
     }
     const message = JSON.stringify({ type: "you", ...own.possessions, job: own.job } satisfies ServerMessage);
     if (sentPossessions.get(id) === message) continue;

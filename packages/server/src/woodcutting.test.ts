@@ -66,11 +66,12 @@ describe("woodcutting as a job", () => {
     }
   }
 
-  it("fells the tree: XP, coins, and it is a stump for 30 s", () => {
+  it("fells the tree: XP, the item, and it is a stump for 30 s", () => {
     const systems = new JobSystems(MAP, () => 0);
     const p = chopper("a");
     fell(systems, p);
-    expect(p.coins).toBe(JOBS.woodcutting.coins);
+    expect(p.inventory).toContain("log");
+    expect(p.coins).toBe(0); // coins come when it is handed in
     expect(systems.state().stumps).toEqual([tree]);
     // A stump cannot be chopped.
     systems.jobs.key(p, true);

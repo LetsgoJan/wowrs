@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { COOKING, JOBS, tileCenter, xpForLevel } from "@wowrs/shared";
+import { COOKING, JOBS, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { CookingGame } from "./cooking";
 import { JobSystems } from "./jobGames";
 
-describe("cooking a fish", () => {
+describe("cooking meat", () => {
   const cook = () => new CookingGame({ x: 0, y: 0 }, 4000);
 
   it("turns from raw to golden brown", () => {
@@ -42,12 +42,15 @@ describe("cooking as a job", () => {
     const p = testPlayer("a", tileCenter(1), tileCenter(1), "fire");
     p.elementXp.fire = xpForLevel(8);
     p.coins = 0;
+    p.inventory = emptyInventory();
+    p.inventory[0] = "rawMeat";
     const players = new Map([["a", p]]);
     systems.jobs.key(p, true);
     expect(systems.jobs.view("a")).toMatchObject({ job: "cooking", stage: "raw" });
     systems.tick(players, COOKING.goldenMinMs + 100);
     systems.jobs.key(p, true);
-    expect(p.coins).toBe(JOBS.cooking.coins);
+    expect(p.inventory!.slice(0, 2)).toEqual(["cookedMeat", null]); // the raw item became the job's item
+    expect(p.coins).toBe(0); // coins come when it is handed in
     expect(p.elementXp.fire).toBe(xpForLevel(8) + JOBS.cooking.xp);
   });
 });

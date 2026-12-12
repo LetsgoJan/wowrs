@@ -89,8 +89,12 @@ export type ServerMessage =
   | ({ type: "you"; job: JobView | null } & PlayerPossessions)
   /** Only to the player itself: a message to show for a few seconds (e.g. why a job cannot start). */
   | { type: "notice"; text: string }
-  /** Only to the player itself: a job attempt succeeded and gave this XP and these coins. */
-  | { type: "jobReward"; job: JobId; xp: number; coins: number };
+  /** Only to the player itself: a job attempt succeeded and gave this XP (and the job's item). */
+  | { type: "jobReward"; job: JobId; xp: number }
+  /** Only to the player itself: items were handed in for these coins. */
+  | { type: "coins"; coins: number }
+  /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
+  | { type: "speech"; npcId: string; text: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -141,7 +145,16 @@ export function parseClientMessage(raw: string): ClientMessage | null {
 export function parseServerMessage(raw: string): ServerMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
-  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died" || msg.type === "you" || msg.type === "notice") {
+  if (
+    msg.type === "joined" ||
+    msg.type === "joinError" ||
+    msg.type === "state" ||
+    msg.type === "died" ||
+    msg.type === "you" ||
+    msg.type === "notice" ||
+    msg.type === "coins" ||
+    msg.type === "speech"
+  ) {
     return msg as ServerMessage;
   }
   if (msg.type === "jobReward" && (JOB_IDS as readonly unknown[]).includes(msg.job)) {

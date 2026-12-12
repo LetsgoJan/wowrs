@@ -81,14 +81,15 @@ describe("fishing as a job", () => {
     return { systems, p, players: new Map([["a", p]]), bubble };
   }
 
-  it("E near a bubble casts; E during the dip catches the fish: XP, coins, and the bubble is gone", () => {
+  it("E near a bubble casts; E during the dip catches the fish: XP, the item, and the bubble is gone", () => {
     const { systems, p, players } = setup();
     systems.jobs.key(p, true);
     expect(systems.jobs.view("a")).toMatchObject({ job: "fishing", dipping: false });
     systems.tick(players, 2100);
     expect(systems.jobs.view("a")).toMatchObject({ dipping: true });
     systems.jobs.key(p, true);
-    expect(p.coins).toBe(JOBS.fishing.coins);
+    expect(p.inventory).toContain("fish");
+    expect(p.coins).toBe(0); // coins come when it is handed in
     expect(systems.state().bubbles).toEqual([]);
   });
 

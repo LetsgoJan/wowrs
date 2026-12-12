@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { JOBS, JOB_LEAVE_RANGE, JOB_START_RANGE, xpForLevel, type JobView } from "@wowrs/shared";
+import { JOBS, JOB_LEAVE_RANGE, JOB_START_RANGE, emptyInventory, xpForLevel, type JobId, type JobView } from "@wowrs/shared";
 import { testPlayer } from "./testBalls";
 import { Jobs, distanceToSpot, type JobGame, type JobOutcome, type WorkSpot } from "./jobs";
 import type { Ball } from "./ball";
 
 const SPOT: WorkSpot = { job: "fishing", x: 0, y: 0, radius: 20 };
+const FURNACE: WorkSpot = { job: "smelting", x: 0, y: 0, radius: 20 };
 
 /** A minigame that ends as soon as E is pressed, with the given outcome. */
 class FakeGame implements JobGame {
@@ -30,16 +31,25 @@ function fisher(level = 5, element: Ball["element"] = "water"): Ball {
   return p;
 }
 
-function setup(outcome: JobOutcome = "success") {
+function setup(outcome: JobOutcome = "success", spot: WorkSpot = SPOT) {
   const games: FakeGame[] = [];
-  const jobs = new Jobs(() => [SPOT], {
-    fishing: () => {
-      const g = new FakeGame(outcome);
-      games.push(g);
-      return g;
-    },
-  });
+  const factory = () => {
+    const g = new FakeGame(outcome);
+    games.push(g);
+    return g;
+  };
+  const jobs = new Jobs(() => [spot], { [spot.job]: factory } as Partial<Record<JobId, typeof factory>>);
   return { jobs, games };
+}
+
+/** A lava player of level 7 next to the furnace, with `ore` iron ore in its inventory. */
+function smith(ore: number): Ball {
+  const p = testPlayer("a", FURNACE.radius + 10 + 15, 0, "lava");
+  p.elementXp.lava = xpForLevel(7);
+  p.coins = 0;
+  p.inventory = emptyInventory();
+  for (let i = 0; i < ore; i++) p.inventory[i] = "ironOre";
+  return p;
 }
 
 describe("jobs", () => {
@@ -67,16 +77,56 @@ describe("jobs", () => {
     expect(jobs.isWorking("a")).toBe(false);
   });
 
-  it("a success gives the job's XP to its element and twice as many coins, and tells the player", () => {
+  it("a success gives the job's XP to its element and its item (no coins yet), and tells the player", () => {
     const { jobs } = setup("success");
     const p = fisher();
     const before = p.elementXp.water;
     jobs.key(p, true);
     jobs.key(p, true);
     expect(p.elementXp.water).toBe(before + JOBS.fishing.xp);
-    expect(p.coins).toBe(JOBS.fishing.coins);
-    expect(jobs.takeEvents("a")).toEqual([{ type: "reward", job: "fishing", xp: 112, coins: 224 }]);
+    expect(p.inventory![0]).toBe("fish");
+    expect(p.coins).toBe(0);
+    expect(jobs.takeEvents("a")).toEqual([{ type: "reward", job: "fishing", xp: 112 }]);
     expect(jobs.takeEvents("a")).toEqual([]);
+  });
+
+  it("a gathering job does not start with a full inventory", () => {
+    const { jobs } = setup();
+    const p = fisher();
+    p.inventory = Array.from({ length: 28 }, () => "log" as const);
+    jobs.key(p, true);
+    expect(jobs.isWorking("a")).toBe(false);
+    expect(jobs.takeEvents("a")).toEqual([{ type: "notice", text: "Your inventory is full." }]);
+  });
+
+  it("a processing job needs its raw item, and turns it into its item on a success", () => {
+    const none = setup("success", FURNACE);
+    none.jobs.key(smith(0), true);
+    expect(none.jobs.isWorking("a")).toBe(false);
+    expect(none.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "You need iron ore. Take some from the crate." }]);
+
+    const { jobs } = setup("success", FURNACE);
+    const p = smith(2);
+    p.inventory![27] = "fish"; // a full inventory does not matter: the bar takes the ore's slot
+    jobs.key(p, true);
+    jobs.key(p, true);
+    expect(p.inventory!.slice(0, 2)).toEqual(["ironBar", "ironOre"]);
+  });
+
+  it("a failed processing job loses its raw item; one that stops keeps it", () => {
+    const failed = setup("fail", FURNACE);
+    const p = smith(1);
+    failed.jobs.key(p, true);
+    failed.jobs.key(p, true);
+    expect(p.inventory![0]).toBe(null);
+
+    const stopped = setup("success", FURNACE);
+    const q = smith(1);
+    stopped.jobs.key(q, true);
+    q.element = "fire";
+    stopped.jobs.tick(new Map([["a", q]]), 50);
+    expect(stopped.jobs.isWorking("a")).toBe(false);
+    expect(q.inventory![0]).toBe("ironOre");
   });
 
   it("a fail gives nothing", () => {

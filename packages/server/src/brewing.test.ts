@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, BREWING, JOBS, TOWN_MAP, brewingValves, mapWorkObjects, tileCenter, xpForLevel } from "@wowrs/shared";
+import { BALL_RADIUS, BREWING, JOBS, TOWN_MAP, brewingValves, mapWorkObjects, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { BrewingGame } from "./brewing";
 import { JobSystems } from "./jobGames";
@@ -69,6 +69,8 @@ describe("brewing as a job", () => {
     const p = testPlayer("a", tileCenter(3), tileCenter(2) - 14 - BALL_RADIUS, "steam");
     p.elementXp.steam = xpForLevel(10);
     p.coins = 0;
+    p.inventory = emptyInventory();
+    p.inventory[0] = "malt";
     systems.jobs.key(p, true);
     for (let i = 0; i < BREWING.releases; i++) {
       const view = systems.jobs.view("a");
@@ -78,6 +80,7 @@ describe("brewing as a job", () => {
       p.y = valve.y;
       systems.jobs.key(p, true);
     }
-    expect(p.coins).toBe(JOBS.brewing.coins);
+    expect(p.inventory!.slice(0, 2)).toEqual(["barrelOfAle", null]); // the raw item became the job's item
+    expect(p.coins).toBe(0); // coins come when it is handed in
   });
 });

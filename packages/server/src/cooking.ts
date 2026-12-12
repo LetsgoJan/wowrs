@@ -2,13 +2,13 @@ import { COOKING, type CookingView } from "@wowrs/shared";
 import type { JobFactory, JobGame, JobOutcome } from "./jobs";
 import type { Random } from "./world";
 
-/** Cooking: a fish on the fire turns golden brown for a moment; E then cooks it (see Jobs in docs/DESIGN.md). */
+/** Cooking: a piece of meat on the fire turns golden brown for a moment; E then cooks it (see Jobs in docs/DESIGN.md). */
 export class CookingGame implements JobGame {
   private elapsed = 0;
 
   constructor(
     private fire: { x: number; y: number },
-    /** When the fish turns golden brown (ms after it went on the fire). */
+    /** When the meat turns golden brown (ms after it went on the fire). */
     private goldenAt: number,
   ) {}
 
@@ -35,7 +35,7 @@ export class CookingGame implements JobGame {
   }
 }
 
-/** Puts a fish on the fire of a fireplace: golden brown after a random time. */
+/** Puts a piece of raw meat on the fire of a fireplace: golden brown after a random time. */
 export function cookingFactory(random: Random): JobFactory {
   return (spot) => new CookingGame(spot, COOKING.goldenMinMs + random() * (COOKING.goldenMaxMs - COOKING.goldenMinMs));
 }
