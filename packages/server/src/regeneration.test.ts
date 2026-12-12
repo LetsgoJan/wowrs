@@ -3,7 +3,7 @@ import { DEFAULT_PLAYER_STATS, NPC_TYPES, REGEN_DELAY_MS, regenPerSecond } from 
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
-import { openMap, testPlayer } from "./testBalls";
+import { openMap, testNpcType, testPlayer } from "./testBalls";
 
 const FULL = DEFAULT_PLAYER_STATS.maxHealth;
 const REGEN = regenPerSecond(DEFAULT_PLAYER_STATS);
@@ -39,7 +39,7 @@ describe("regenerate", () => {
   });
 
   it("Bog Troll: regenerates 3% per second during the delay (so also while fighting), then 5%", () => {
-    const TROLL = NPC_TYPES.find((t) => t.name === "Bog Troll")!;
+    const TROLL = testNpcType("Bog Troll", 900, 35);
     const troll = createBall("t", TROLL.name, 0, 0, TROLL.element, true, TROLL.stats);
     troll.brain = createNpcBrain(TROLL, 0, 0, openMap(10));
     troll.health = 100;

@@ -10,10 +10,10 @@ import {
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
 import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, testWorld, pos, chooseSpell, hp } from "./testWorld";
+import { GOBLIN } from "./testBalls";
 import { World } from "./world";
 
 describe("World: combat", () => {
-  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
   const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function ball(world: World, id: string) {
@@ -169,7 +169,6 @@ describe("World: combat", () => {
 });
 
 describe("World: experience", () => {
-  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
   const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function ball(world: World, id: string) {
@@ -289,7 +288,6 @@ describe("World: experience", () => {
 });
 
 describe("World: elemental damage bonus", () => {
-  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!; // element earth, attack 5
   const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
 
   function fightAs(element: (typeof ELEMENTS)[number]) {
@@ -382,7 +380,7 @@ describe("World: debug level change", () => {
 
   it("ignores unknown ids and NPCs", () => {
     const world = worldWithEarthPlayer();
-    const npc = world.spawnNpcAt(NPC_TYPES[0], 100, 100);
+    const npc = world.spawnNpcAt(GOBLIN, 100, 100);
     world.changeLevel("x", 1);
     world.changeLevel(npc, 1);
     expect(world.snapshot().find((p) => p.id === npc)!.elementXp).toEqual(perElement(0));

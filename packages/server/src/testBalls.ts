@@ -2,17 +2,32 @@ import {
   DEFAULT_PLAYER_STATS,
   NO_INPUT,
   NPC_TYPES,
+  perElement,
   parseMap,
   type Element,
   type GameMap,
   type MoveInput,
+  type NpcType,
 } from "@wowrs/shared";
 import { createBall, type Ball } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
 
 /** Test helpers for the per-tick rules (movement, combat, regeneration). */
 
-export const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+/**
+ * An NPC type with fixed test stats (the first, low level ones), so the tests of the rules do not
+ * change when the NPCs are rebalanced.
+ */
+export function testNpcType(name: string, maxHealth: number, attack: number, changes: Partial<NpcType> = {}): NpcType {
+  const type = NPC_TYPES.find((t) => t.name === name)!;
+  return { ...type, stats: { ...type.stats, maxHealth, attack }, ...changes };
+}
+
+/** A Goblin with 50 max health and 5 attack, every element at level 1 (element earth). */
+export const GOBLIN: NpcType = (() => {
+  const type = testNpcType("Goblin", 50, 5);
+  return { ...type, stats: { ...type.stats, elementXp: perElement(0) } };
+})();
 
 export function testPlayer(id: string, x: number, y: number, element: Element = "earth"): Ball {
   return createBall(id, id, x, y, element, false, DEFAULT_PLAYER_STATS);

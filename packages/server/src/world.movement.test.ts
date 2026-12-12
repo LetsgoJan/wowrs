@@ -13,6 +13,7 @@ import {
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
 import { fixedRandom, WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell } from "./testWorld";
+import { testNpcType } from "./testBalls";
 import { World } from "./world";
 
 describe("World: start", () => {
@@ -140,7 +141,7 @@ describe("World: switching element", () => {
 
 describe("World: movement steps", () => {
   const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
-  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+  const YETI = testNpcType("Yeti", 700, 80);
   const RIGHT = { ...NO_INPUT, right: true };
   const me = (world: World) => world.snapshot().find((b) => b.id === "a")!;
   const perTick = Math.round(TICK_MS / MOVE_STEP_MS);

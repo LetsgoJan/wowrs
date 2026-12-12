@@ -53,11 +53,11 @@ describe("stats", () => {
     expect(DEFAULT_PLAYER_STATS.elementXp.fire).toBe(0);
   });
 
-  it("Goblin: 50 max health, 5% regen, 0 armour, 5 attack, every element at level 1", () => {
+  it("Goblin: 385 max health, 5% regen, 0 armour, 15 attack, earth at level 20", () => {
     const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
     expect(goblin.element).toBe("earth");
-    expect(goblin.stats).toMatchObject({ maxHealth: 50, regenPercent: 5, armour: 0, attack: 5 });
-    expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
+    expect(goblin.stats).toMatchObject({ maxHealth: 385, regenPercent: 5, armour: 0, attack: 15 });
+    expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(26);
   });
 
   it("baby NPCs: the weak first stats, 25% smaller, with the speed, ranges and specials of the grown-up version", () => {
@@ -128,26 +128,26 @@ describe("stats", () => {
       const levels = elementLevels(t.stats.elementXp);
       return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, levels[t.element], t.spawnMarker];
     };
-    expect(row("Crow")).toEqual([70, 7, 200, 100, "steam", 3, "crowSpawn"]);
-    expect(row("Wolf")).toEqual([150, 15, 300, 150, "ice", 10, "wolfSpawn"]);
-    expect(row("Gollum")).toEqual([400, 60, 120, 100, "earth", 20, "gollumSpawn"]);
-    expect(row("Lava Gollum")).toEqual([500, 70, 120, 100, "lava", 25, "lavaGollumSpawn"]);
-    expect(row("Baby Giant")).toEqual([1500, 30, 130, 150, "earth", 40, "babyGiantSpawn"]);
+    expect(row("Crow")).toEqual([345, 18, 200, 100, "steam", 22, "crowSpawn"]);
+    expect(row("Wolf")).toEqual([365, 28, 300, 150, "ice", 27, "wolfSpawn"]);
+    expect(row("Gollum")).toEqual([655, 89, 120, 100, "earth", 34, "gollumSpawn"]);
+    expect(row("Lava Gollum")).toEqual([740, 97, 120, 100, "lava", 38, "lavaGollumSpawn"]);
+    expect(row("Baby Giant")).toEqual([1825, 36, 130, 150, "earth", 49, "babyGiantSpawn"]);
     expect(row("Giant")).toEqual([100_000, 500, 100, 0, "earth", 99, "giantSpawn"]);
-    expect(row("Snow Fox")).toEqual([80, 12, 260, 150, "ice", 6, "snowFoxSpawn"]);
-    expect(row("Frost Wraith")).toEqual([300, 15, 150, 200, "ice", 18, "frostWraithSpawn"]);
-    expect(row("Yeti")).toEqual([700, 80, 120, 100, "ice", 32, "yetiSpawn"]);
-    expect(row("Mammoth")).toEqual([3000, 40, 110, 30, "ice", 50, "mammothSpawn"]);
-    expect(row("Crab")).toEqual([60, 8, 120, 80, "water", 4, "crabSpawn"]);
-    expect(row("Turtle")).toEqual([1200, 12, 80, 100, "earth", 22, "turtleSpawn"]);
-    expect(row("Sea Lion")).toEqual([400, 20, 220, 120, "water", 20, "seaLionSpawn"]);
-    expect(row("Water Spirit")).toEqual([250, 45, 170, 150, "water", 28, "waterSpiritSpawn"]);
-    expect(row("Shark")).toEqual([1500, 60, 260, 180, "water", 45, "sharkSpawn"]);
-    expect(row("Mosquito")).toEqual([25, 4, 280, 120, "nature", 2, "mosquitoSpawn"]);
-    expect(row("Leech")).toEqual([120, 6, 100, 60, "water", 8, "leechSpawn"]);
-    expect(row("Swamp Toad")).toEqual([250, 10, 150, 100, "nature", 16, "swampToadSpawn"]);
-    expect(row("Bog Troll")).toEqual([900, 35, 120, 100, "earth", 30, "bogTrollSpawn"]);
-    expect(row("Hydra")).toEqual([4000, 50, 90, 150, "nature", 55, "hydraSpawn"]);
+    expect(row("Snow Fox")).toEqual([265, 26, 260, 150, "ice", 24, "snowFoxSpawn"]);
+    expect(row("Frost Wraith")).toEqual([525, 23, 150, 200, "ice", 33, "frostWraithSpawn"]);
+    expect(row("Yeti")).toEqual([925, 101, 120, 100, "ice", 43, "yetiSpawn"]);
+    expect(row("Mammoth")).toEqual([3405, 45, 110, 30, "ice", 57, "mammothSpawn"]);
+    expect(row("Crab")).toEqual([245, 19, 120, 80, "water", 22, "crabSpawn"]);
+    expect(row("Turtle")).toEqual([1905, 17, 80, 100, "earth", 36, "turtleSpawn"]);
+    expect(row("Sea Lion")).toEqual([655, 30, 220, 120, "water", 34, "seaLionSpawn"]);
+    expect(row("Water Spirit")).toEqual([350, 60, 170, 150, "water", 40, "waterSpiritSpawn"]);
+    expect(row("Shark")).toEqual([1755, 69, 260, 180, "water", 53, "sharkSpawn"]);
+    expect(row("Mosquito")).toEqual([150, 11, 280, 120, "nature", 21, "mosquitoSpawn"]);
+    expect(row("Leech")).toEqual([325, 12, 100, 60, "water", 25, "leechSpawn"]);
+    expect(row("Swamp Toad")).toEqual([460, 16, 150, 100, "nature", 31, "swampToadSpawn"]);
+    expect(row("Bog Troll")).toEqual([1240, 46, 120, 100, "earth", 42, "bogTrollSpawn"]);
+    expect(row("Hydra")).toEqual([4420, 55, 90, 150, "nature", 61, "hydraSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -157,13 +157,13 @@ describe("stats", () => {
     }
   });
 
-  it("Gollums hit every 3 seconds; Lava Gollums also burn 5 per second for 4 seconds", () => {
+  it("Gollums hit every 3 seconds; Lava Gollums also burn 7 per second for 4 seconds", () => {
     const special = (name: string) => {
       const t = NPC_TYPES.find((t) => t.name === name)!;
       return [t.hitIntervalMs, t.burn];
     };
     expect(special("Gollum")).toEqual([3000, undefined]);
-    expect(special("Lava Gollum")).toEqual([3000, { damagePerSecond: 5, durationMs: 4000 }]);
+    expect(special("Lava Gollum")).toEqual([3000, { damagePerSecond: 7, durationMs: 4000 }]);
     for (const name of ["Goblin", "Frog", "Ent", "Crow", "Wolf", "Baby Giant", "Giant", "Snow Fox", "Frost Wraith"]) expect(special(name)).toEqual([undefined, undefined]);
   });
 
@@ -184,10 +184,10 @@ describe("stats", () => {
     }
   });
 
-  it("only Swamp Toads poison: a stack of 2 per second for 5 seconds every second, at most 5", () => {
+  it("only Swamp Toads poison: a stack of 3 per second for 5 seconds every second, at most 5", () => {
     for (const t of NPC_TYPES) {
       expect(t.poison).toEqual(
-        t.name === "Swamp Toad" ? { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } : undefined,
+        t.name === "Swamp Toad" ? { damagePerSecond: 3, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } : undefined,
       );
     }
   });
@@ -212,21 +212,57 @@ describe("stats", () => {
     ]);
   });
 
-  it("Frog: 100 max health, 5% regen, 0 armour, 25 attack, water at level 8", () => {
+  it("Frog: 270 max health, 5% regen, 0 armour, 50 attack, water at level 25", () => {
     const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
     expect(frog.element).toBe("water");
-    expect(frog.stats).toMatchObject({ maxHealth: 100, regenPercent: 5, armour: 0, attack: 25 });
+    expect(frog.stats).toMatchObject({ maxHealth: 270, regenPercent: 5, armour: 0, attack: 50 });
     const levels = elementLevels(frog.stats.elementXp);
-    expect(levels).toEqual({ ...perElement(1), water: 8 });
-    expect(totalLevel(levels)).toBe(14);
+    expect(levels).toEqual({ ...perElement(1), water: 25 });
+    expect(totalLevel(levels)).toBe(31);
   });
 
-  it("Ent: 600 max health, 5% regen, 0 armour, 10 attack, nature at level 14", () => {
+  it("Ent: 1205 max health, 5% regen, 0 armour, 17 attack, nature at level 30", () => {
     const ent = NPC_TYPES.find((t) => t.name === "Ent")!;
     expect(ent.element).toBe("nature");
-    expect(ent.stats).toMatchObject({ maxHealth: 600, regenPercent: 5, armour: 0, attack: 10 });
+    expect(ent.stats).toMatchObject({ maxHealth: 1205, regenPercent: 5, armour: 0, attack: 17 });
     const levels = elementLevels(ent.stats.elementXp);
-    expect(levels).toEqual({ ...perElement(1), nature: 14 });
-    expect(totalLevel(levels)).toBe(20);
+    expect(levels).toEqual({ ...perElement(1), nature: 30 });
+    expect(totalLevel(levels)).toBe(36);
+  });
+});
+
+describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)", () => {
+  /** The first, low level version of every grown-up NPC: level of its element, max health, attack. */
+  const FIRST: Record<string, [number, number, number]> = {
+    Goblin: [1, 50, 5], Mosquito: [2, 25, 4], Crow: [3, 70, 7], Crab: [4, 60, 8], "Snow Fox": [6, 80, 12],
+    Frog: [8, 100, 25], Leech: [8, 120, 6], Wolf: [10, 150, 15], Ent: [14, 600, 10], "Swamp Toad": [16, 250, 10],
+    "Frost Wraith": [18, 300, 15], Gollum: [20, 400, 60], "Sea Lion": [20, 400, 20], Turtle: [22, 1200, 12],
+    "Lava Gollum": [25, 500, 70], "Water Spirit": [28, 250, 45], "Bog Troll": [30, 900, 35], Yeti: [32, 700, 80],
+    "Baby Giant": [40, 1500, 30], Shark: [45, 1500, 60], Mammoth: [50, 3000, 40], Hydra: [55, 4000, 50],
+  };
+  const grownUp = NPC_TYPES.filter((t) => FIRST[t.name]);
+
+  it("covers every grown-up NPC except the Giant, which stays at level 99", () => {
+    expect(grownUp).toHaveLength(Object.keys(FIRST).length);
+    const giant = NPC_TYPES.find((t) => t.name === "Giant")!;
+    expect([giant.stats.maxHealth, giant.stats.attack, elementLevels(giant.stats.elementXp).earth]).toEqual([100_000, 500, 99]);
+  });
+
+  it("new level = 20 + (old level - 1) x 0.75; max health and attack grow like a player's from the old level to the new", () => {
+    const playerHealth = (level: number) => playerMaxHealth(7 * level);
+    const playerHit = (level: number) => 9 + level;
+    for (const t of grownUp) {
+      const [old, health, attack] = FIRST[t.name];
+      const level = Math.round(20 + (old - 1) * 0.75);
+      const expected = [level, Math.round((health * playerHealth(level)) / playerHealth(old) / 5) * 5, Math.round((attack * playerHit(level)) / playerHit(old))];
+      expect([t.name, elementLevels(t.stats.elementXp)[t.element], t.stats.maxHealth, t.stats.attack]).toEqual([t.name, ...expected]);
+    }
+  });
+
+  it("keeps the order: an NPC that was a lower level is never a higher level now", () => {
+    const sorted = [...grownUp].sort((a, b) => FIRST[a.name][0] - FIRST[b.name][0]);
+    const levels = sorted.map((t) => elementLevels(t.stats.elementXp)[t.element]);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect([levels[0], levels[levels.length - 1]]).toEqual([20, 61]);
   });
 });

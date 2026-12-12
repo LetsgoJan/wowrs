@@ -10,7 +10,7 @@ import {
   tileCenter,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { mapFromRows } from "./testBalls";
+import { mapFromRows, testNpcType } from "./testBalls";
 import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp } from "./testWorld";
 import { World } from "./world";
 
@@ -246,7 +246,7 @@ describe("World: Frost Wraith slow", () => {
 });
 
 describe("World: Yeti freeze", () => {
-  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+  const YETI = testNpcType("Yeti", 700, 80);
 
   it("a player hit by a Yeti cannot move or attack for 1 second", () => {
     const world = worldWithPlayerInCenter();

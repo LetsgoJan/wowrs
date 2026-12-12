@@ -8,7 +8,7 @@ import { BALL_RADIUS } from "./constants";
 /** A fire spitter fires this many bullets per second on average, at random moments. */
 export const FIRE_SPITTER_SHOTS_PER_SECOND = 15;
 /** Damage a bullet deals to the player it hits. */
-export const BULLET_DAMAGE = 50;
+export const BULLET_DAMAGE = 75;
 /** Bullet speed in units per second. */
 export const BULLET_SPEED = 400;
 /** A bullet disappears after travelling this far. */

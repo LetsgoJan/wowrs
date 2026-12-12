@@ -3,7 +3,7 @@ import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS, NPC_TYPES 
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
 import { addPoisonStack, burnDamage, fight, poisonDamage, thaw, touching } from "./combat";
-import { openMap, testGoblin, testPlayer } from "./testBalls";
+import { openMap, testGoblin, testNpcType, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
 
@@ -57,8 +57,8 @@ describe("fight", () => {
 });
 
 describe("hits (Gollums)", () => {
-  const GOLLUM = NPC_TYPES.find((t) => t.name === "Gollum")!;
-  const LAVA_GOLLUM = NPC_TYPES.find((t) => t.name === "Lava Gollum")!;
+  const GOLLUM = testNpcType("Gollum", 400, 60);
+  const LAVA_GOLLUM = testNpcType("Lava Gollum", 500, 70, { burn: { damagePerSecond: 5, durationMs: 4000 } });
   const map = openMap(50);
   /** An NPC of this type, touching player `a` at (500, 500). */
   const npcAt = (type: typeof GOLLUM, x = 500 + TOUCH) => {
@@ -131,7 +131,7 @@ describe("hits (Gollums)", () => {
   });
 
   it("Yeti: each hit freezes the target for 1 second", () => {
-    const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+    const YETI = testNpcType("Yeti", 700, 80);
     const a = testPlayer("a", 500, 500);
     const n = npcAt(YETI);
     expect(fight([a, n], 50).get("a")).toBe(80);
@@ -143,7 +143,7 @@ describe("hits (Gollums)", () => {
 });
 
 describe("life steal (Water Spirits)", () => {
-  const SPIRIT = NPC_TYPES.find((t) => t.name === "Water Spirit")!;
+  const SPIRIT = testNpcType("Water Spirit", 250, 45);
   const map = openMap(50);
   const spiritAt = (x: number) => {
     const n = createBall("n", SPIRIT.name, x, 500, "earth", true, SPIRIT.stats); // earth vs earth: no bonus
@@ -176,7 +176,7 @@ describe("life steal (Water Spirits)", () => {
 });
 
 describe("bloodlust (Sharks)", () => {
-  const SHARK = NPC_TYPES.find((t) => t.name === "Shark")!;
+  const SHARK = testNpcType("Shark", 1500, 60);
   const map = openMap(50);
   const sharkAt = (x: number) => {
     const n = createBall("n", SHARK.name, x, 500, "earth", true, SHARK.stats); // earth vs earth: no bonus
@@ -205,7 +205,7 @@ describe("bloodlust (Sharks)", () => {
 });
 
 describe("poison (Swamp Toads)", () => {
-  const TOAD = NPC_TYPES.find((t) => t.name === "Swamp Toad")!;
+  const TOAD = testNpcType("Swamp Toad", 250, 10, { poison: { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } });
   const map = openMap(50);
   const toadAt = (x: number) => {
     const n = createBall("n", TOAD.name, x, 500, "earth", true, TOAD.stats);
@@ -249,7 +249,7 @@ describe("poison (Swamp Toads)", () => {
 
 describe("many heads (Hydras)", () => {
   it("does not split its attack: every opponent takes the full attack", () => {
-    const HYDRA = NPC_TYPES.find((t) => t.name === "Hydra")!;
+    const HYDRA = testNpcType("Hydra", 4000, 50);
     const n = createBall("n", HYDRA.name, 500, 500, "earth", true, HYDRA.stats); // earth vs earth: no bonus
     n.brain = createNpcBrain(HYDRA, 500, 500, openMap(100));
     const a = testPlayer("a", 500 - TOUCH, 500);
