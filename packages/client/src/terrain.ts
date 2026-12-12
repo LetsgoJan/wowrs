@@ -13,7 +13,8 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
-import { doorPainter, drawTownDetails, housePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
+import { housePainter } from "./houseRoofs";
+import { doorPainter, drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
   GROUND_COLOR,
@@ -207,7 +208,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
 }
 
 /**
- * Draws the visible terrain, the ridges of the houses and the masts of the ships, the altars, the
+ * Draws the visible terrain, the masts of the ships, the altars, the
  * crow nest and the fire spitters, in world coordinates.
  */
 export function drawTerrain(

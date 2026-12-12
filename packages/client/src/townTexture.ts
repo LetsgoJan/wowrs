@@ -2,12 +2,11 @@ import { TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@w
 import { hexToRgb, setPixel, type TilePainter } from "./terrainChunks";
 
 /**
- * The starter town's tiles, seen from above and drawn flat without textures: houses as roofs,
- * the wooden wall as a row of posts, the pier as planks, and ships as a hull with a deck. The
- * ridge of every house and the mast and sail of every ship are drawn on top by drawTownDetails.
+ * The starter town's tiles, seen from above: doors, the wooden wall as a row of posts, the pier
+ * as planks, and ships as a hull with a deck. The mast and sail of every ship are drawn on top
+ * by drawTownDetails. The roofs of the houses are in houseRoofs.ts.
  */
 
-export const ROOF_COLOR = "#a0522d";
 export const WALL_POST_COLOR = "#5d3a1a";
 export const WALL_GAP_COLOR = "#2e1d0d";
 export const PIER_COLOR = "#c19a6b";
@@ -26,37 +25,6 @@ function same(map: GameMap, tileX: number, tileY: number, dx: number, dy: number
   const t = terrainAt(map, tileX + dx, tileY + dy);
   return t === null || t === terrain;
 }
-
-/** Roof shingles: rows this high (pixels), each shingle this wide; every other row shifted by half a shingle. */
-export const SHINGLE_HEIGHT = 5;
-export const SHINGLE_WIDTH = 8;
-/** Width (pixels) of the dark line along the edge of a house. */
-const ROOF_EDGE = 2;
-
-/**
- * Roof: red-brown shingles in rows, big enough to see: a dark line under every row and between
- * the shingles, every other row shifted, each shingle slightly lighter at its top. A dark line
- * runs along the edge of the house.
- */
-export const housePainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
-  const base = hexToRgb(ROOF_COLOR);
-  const edge = { l: !same(map, tileX, tileY, -1, 0, "house"), r: !same(map, tileX, tileY, 1, 0, "house"), t: !same(map, tileX, tileY, 0, -1, "house"), b: !same(map, tileX, tileY, 0, 1, "house") };
-  for (let y = 0; y < TILE_SIZE; y++) {
-    for (let x = 0; x < TILE_SIZE; x++) {
-      const onEdge = (edge.l && x < ROOF_EDGE) || (edge.r && x >= TILE_SIZE - ROOF_EDGE) || (edge.t && y < ROOF_EDGE) || (edge.b && y >= TILE_SIZE - ROOF_EDGE);
-      const wy = tileY * TILE_SIZE + y;
-      const wx = tileX * TILE_SIZE + x;
-      const row = Math.floor(wy / SHINGLE_HEIGHT);
-      const inRow = wy % SHINGLE_HEIGHT;
-      const shifted = (wx + (row % 2) * (SHINGLE_WIDTH / 2)) % SHINGLE_WIDTH;
-      const f =
-        onEdge ? 0.55
-        : inRow === SHINGLE_HEIGHT - 1 || shifted === 0 ? 0.68 // the joints
-        : 1.08 - 0.05 * inRow; // lighter at the top of a shingle
-      setPixel(chunk, px0 + x, py0 + y, ...shade(base, f));
-    }
-  }
-};
 
 export const DOOR_COLOR = "#7b3f00";
 const DOOR_FRAME_COLOR = "#3b1f0a";
@@ -187,63 +155,14 @@ export function terrainGroups(map: GameMap, terrain: Terrain): TileGroup[] {
   return groups;
 }
 
-/**
- * Splits all tiles of one terrain into rectangles (bounding boxes, inclusive), so a house that
- * is not rectangular (an L or a T) becomes a few rectangular parts, each with its own ridge.
- * Greedy: from the first uncovered tile (row by row), as wide as possible, then as high as the
- * whole width allows.
- */
-export function terrainRectangles(map: GameMap, terrain: Terrain): TileGroup[] {
-  const covered = new Uint8Array(map.width * map.height);
-  const free = (x: number, y: number) => x < map.width && y < map.height && !covered[y * map.width + x] && map.terrain[y * map.width + x] === terrain;
-  const rects: TileGroup[] = [];
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      if (!free(x, y)) continue;
-      let x1 = x;
-      while (free(x1 + 1, y)) x1++;
-      let y1 = y;
-      while (Array.from({ length: x1 - x + 1 }, (_, i) => x + i).every((xx) => free(xx, y1 + 1))) y1++;
-      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) covered[yy * map.width + xx] = 1;
-      rects.push({ x0: x, y0: y, x1, y1 });
-    }
-  }
-  return rects;
-}
+const shipCache = new WeakMap<GameMap, TileGroup[]>();
 
-const groupCache = new WeakMap<GameMap, { houses: TileGroup[]; ships: TileGroup[] }>();
-
-function groupsOf(map: GameMap) {
-  let groups = groupCache.get(map);
-  if (!groups) {
-    // Ridges only on parts big enough to have a roof of their own.
-    const houses = terrainRectangles(map, "house").filter((r) => Math.min(r.x1 - r.x0, r.y1 - r.y0) >= 2);
-    groups = { houses, ships: terrainGroups(map, "ship") };
-    groupCache.set(map, groups);
-  }
-  return groups;
-}
-
-/** Draws the ridges of every house (one per rectangular part) and the mast and sail of every ship, in world coordinates. */
+/** Draws the mast and sail of every ship, in world coordinates. */
 export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap): void {
-  const { houses, ships } = groupsOf(map);
-  ctx.lineCap = "round";
-  for (const h of houses) {
-    // The ridge runs along the long side of the house, through its middle.
-    const wide = h.x1 - h.x0 >= h.y1 - h.y0;
-    const cx = (tileCenter(h.x0) + tileCenter(h.x1)) / 2;
-    const cy = (tileCenter(h.y0) + tileCenter(h.y1)) / 2;
-    ctx.beginPath();
-    if (wide) {
-      ctx.moveTo(h.x0 * TILE_SIZE + 3, cy);
-      ctx.lineTo((h.x1 + 1) * TILE_SIZE - 3, cy);
-    } else {
-      ctx.moveTo(cx, h.y0 * TILE_SIZE + 3);
-      ctx.lineTo(cx, (h.y1 + 1) * TILE_SIZE - 3);
-    }
-    ctx.strokeStyle = "#5e2a14";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+  let ships = shipCache.get(map);
+  if (!ships) {
+    ships = terrainGroups(map, "ship");
+    shipCache.set(map, ships);
   }
   for (const s of ships) {
     const cx = (tileCenter(s.x0) + tileCenter(s.x1)) / 2;

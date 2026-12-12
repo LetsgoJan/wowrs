@@ -146,12 +146,24 @@
   nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
 - Every map has exactly one player spawn and exactly one wizard spawn.
 - Houses, doors, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen
-  from above: a house tile as a red-brown roof (#a0522d) of coarse shingles (rows of 5 units high,
-  shingles 8 units wide, every other row shifted by half a shingle, with dark joints) with a dark
-  edge, and a darker ridge line along the middle of every rectangular part of a house; a door as
-  wooden planks (#7b3f00) in a dark frame with a brass knob in its middle; the wooden wall as a row of dark brown
-  (#5d3a1a) round posts, the pier as light brown planks (#c19a6b) with thin dark seams across, and a
-  ship tile as brown wood (#6b4226) with a lighter deck; on the middle tile of every ship (a group
+  from above. Every house (a group of connected house tiles) gets its own roof, chosen from the
+  position of the house so it is the same for everyone:
+  - Shape: a hip roof (every edge slopes up, with hips at outer corners and valleys at inner
+    corners), a gable roof (every rectangular part has a ridge along its long side; parts of an L
+    or T cross each other), or a flat roof (gravel inside a low stone wall that casts a shadow).
+    The faces of a pitched roof are lit from the upper left; ridges and hips have a cap, valleys
+    are dark, and a dark eaves line runs along the outside of the house.
+  - Material of a pitched roof: red clay tiles, grey-blue slate, wooden shingles or straw thatch,
+    each in a few shades, laid in rows along the slope (shingles with dark joints, every other row
+    shifted; thatch as straws in thick layers).
+  - Details: 1 or 2 brick or stone chimneys with a dark flue, sometimes a round turret with a cone
+    roof and a golden finial in a corner, dormers (small gable roofs on a slope), skylights
+    (big ones with a cross frame on flat roofs) and patches of moss. Details cast a short shadow to
+    the lower right.
+
+  A door is drawn as wooden planks (#7b3f00) in a dark frame with a brass knob in its middle; the
+  wooden wall as a row of dark brown (#5d3a1a) round posts, the pier as light brown planks
+  (#c19a6b) with thin dark seams across, and a ship tile as brown wood (#6b4226) with a lighter deck; on the middle tile of every ship (a group
   of ship tiles) a round mast with a white sail seen from above.
 
 ## Starter town
