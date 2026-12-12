@@ -1,0 +1,132 @@
+import { JOB_IDS, JOB_ITEMS, type JobId } from "./jobs";
+import { ITEMS } from "./inventory";
+import { tileCenter, type GameMap, type Marker } from "./map";
+
+/**
+ * What stands around the work spots of the jobs (see Jobs in docs/DESIGN.md): supply objects
+ * (where processing jobs get their raw items), deposit objects (where job items are handed in
+ * for coins) and the job NPCs that explain the jobs. All stand in the center of their marker tile.
+ */
+
+export const STATION_TYPES = [
+  "fishBasket",
+  "woodpile",
+  "oreCart",
+  "oreCrate",
+  "barRack",
+  "meatBarrel",
+  "servingTable",
+  "iceSled",
+  "maltSacks",
+  "aleCart",
+] as const;
+export type StationType = (typeof STATION_TYPES)[number];
+
+/** Supply and deposit objects are round, this big, and nothing can move through them. */
+export const STATION_RADIUS = 12;
+
+export const STATIONS: Record<StationType, { job: JobId; kind: "supply" | "deposit"; noun: string }> = {
+  fishBasket: { job: "fishing", kind: "deposit", noun: "basket" },
+  woodpile: { job: "woodcutting", kind: "deposit", noun: "woodpile" },
+  oreCart: { job: "mining", kind: "deposit", noun: "cart" },
+  oreCrate: { job: "smelting", kind: "supply", noun: "crate" },
+  barRack: { job: "smelting", kind: "deposit", noun: "rack" },
+  meatBarrel: { job: "cooking", kind: "supply", noun: "barrel" },
+  servingTable: { job: "cooking", kind: "deposit", noun: "table" },
+  iceSled: { job: "iceSawing", kind: "deposit", noun: "sled" },
+  maltSacks: { job: "brewing", kind: "supply", noun: "sacks" },
+  aleCart: { job: "brewing", kind: "deposit", noun: "cart" },
+};
+
+export interface Station {
+  type: StationType;
+  job: JobId;
+  kind: "supply" | "deposit";
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export function isStationType(marker: Marker): marker is StationType {
+  return (STATION_TYPES as readonly string[]).includes(marker);
+}
+
+/** The supply and deposit objects of a map, in the order of the map (row by row). */
+export function mapStations(map: GameMap): Station[] {
+  return map.markers.flatMap((m) =>
+    isStationType(m.type)
+      ? [{ type: m.type, job: STATIONS[m.type].job, kind: STATIONS[m.type].kind, x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: STATION_RADIUS }]
+      : [],
+  );
+}
+
+/** The supply object of a processing job, or null for gathering jobs. */
+export function supplyOf(job: JobId): StationType | null {
+  return STATION_TYPES.find((t) => STATIONS[t].job === job && STATIONS[t].kind === "supply") ?? null;
+}
+
+/** Why a processing job cannot start without its raw item: "You need iron ore. Take some from the crate." */
+export function rawItemMissing(job: JobId): string | null {
+  const raw = JOB_ITEMS[job].raw;
+  const supply = supplyOf(job);
+  if (!raw || !supply) return null;
+  return `You need ${ITEMS[raw].plural}. Take some from the ${STATIONS[supply].noun}.`;
+}
+
+/** What a deposit object says when the player has none of its items: "You have no logs." */
+export function nothingToHandIn(job: JobId): string {
+  return `You have no ${ITEMS[JOB_ITEMS[job].item].plural}.`;
+}
+
+/** The job NPCs: their names and what they say (see Jobs in docs/DESIGN.md). */
+export const JOB_NPCS: Record<JobId, { name: string; speech: string }> = {
+  fishing: {
+    name: "Fisher",
+    speech:
+      "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins.",
+  },
+  woodcutting: {
+    name: "Woodcutter",
+    speech:
+      "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins.",
+  },
+  mining: {
+    name: "Miner",
+    speech: "Run into an ore rock on the side of its glowing crack. Three hits and the ore is yours. Tip your copper ore into my cart for coins.",
+  },
+  smelting: {
+    name: "Smith",
+    speech:
+      "Take iron ore from the crate. At the furnace, hold E to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins.",
+  },
+  cooking: {
+    name: "Cook",
+    speech: "Take raw meat from the barrel. Press E at the fire, then E again when the meat is golden brown. Put the cooked meat on my table for coins.",
+  },
+  iceSawing: {
+    name: "Ice Sawyer",
+    speech: "Press E at a saw mark on the ice and follow the dotted line to its end within 12 seconds. Load your ice blocks on my sled for coins.",
+  },
+  brewing: {
+    name: "Brewer",
+    speech:
+      "Take malt from the sacks. Press E at the kettle, then release each whistling valve with E before the gauge is full. Load your barrels of ale on my cart for coins.",
+  },
+};
+
+export const JOB_NPC_NAMES: readonly string[] = JOB_IDS.map((job) => JOB_NPCS[job].name);
+
+/** How long the speech bubble of a job NPC shows (ms). */
+export const SPEECH_MS = 6000;
+
+/** Where the job NPCs of a map stand: on the job NPC tiles, each belonging to the job of the nearest deposit object. */
+export function mapJobNpcs(map: GameMap): { job: JobId; x: number; y: number }[] {
+  const deposits = mapStations(map).filter((s) => s.kind === "deposit");
+  return map.markers.flatMap((m) => {
+    if (m.type !== "jobNpc" || deposits.length === 0) return [];
+    const x = tileCenter(m.tileX);
+    const y = tileCenter(m.tileY);
+    const nearest = deposits.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a));
+    return [{ job: nearest.job, x, y }];
+  });
+}

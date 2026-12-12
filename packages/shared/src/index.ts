@@ -2,6 +2,7 @@ export * from "./constants";
 export * from "./elements";
 export * from "./inventory";
 export * from "./jobs";
+export * from "./jobStations";
 export * from "./workObjects";
 export * from "./levels";
 export * from "./map";

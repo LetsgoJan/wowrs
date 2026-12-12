@@ -1,6 +1,7 @@
 import { BALL_RADIUS, TILE_SIZE } from "./constants";
 import { type Element } from "./elements";
 import { isBlocked, type GameMap } from "./map";
+import type { ItemType } from "./inventory";
 
 /** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
 
@@ -16,7 +17,7 @@ export interface JobInfo {
   requiredLevel: number;
   /** XP per successful attempt (to the job's element). */
   xp: number;
-  /** Coins per successful attempt: twice the XP. */
+  /** Coins per item of the job handed in: twice the XP. */
   coins: number;
 }
 
@@ -38,6 +39,33 @@ export const JOBS: Record<JobId, JobInfo> = {
   iceSawing: job("ice", "Ice sawing", "saw ice", 9, 8),
   brewing: job("steam", "Brewing", "brew", 10, 12),
 };
+
+/**
+ * The item every successful attempt gives, and for processing jobs the raw item it is made of
+ * (taken from the job's own supply object, see Jobs in docs/DESIGN.md).
+ */
+export const JOB_ITEMS: Record<JobId, { item: ItemType; raw: ItemType | null }> = {
+  fishing: { item: "fish", raw: null },
+  woodcutting: { item: "log", raw: null },
+  mining: { item: "copperOre", raw: null },
+  smelting: { item: "ironBar", raw: "ironOre" },
+  cooking: { item: "cookedMeat", raw: "rawMeat" },
+  iceSawing: { item: "iceBlock", raw: null },
+  brewing: { item: "barrelOfAle", raw: "malt" },
+};
+
+/** The job whose item this is (raw items belong to no job). */
+export function jobOfItem(item: ItemType): JobId | null {
+  return JOB_IDS.find((job) => JOB_ITEMS[job].item === item) ?? null;
+}
+
+/** Coins for handing in one of this item: its job's coins; raw items are worth nothing. */
+export function itemValue(item: ItemType): number {
+  const job = jobOfItem(item);
+  return job ? JOBS[job].coins : 0;
+}
+
+export const INVENTORY_FULL = "Your inventory is full.";
 
 /** A job is started within this distance (units) of the edge of its work spot. */
 export const JOB_START_RANGE = 30;

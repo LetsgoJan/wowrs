@@ -1,6 +1,7 @@
 import { tileCenter, type GameMap, type Marker } from "./map";
 import { mapAltars } from "./spells";
 import type { JobId } from "./jobs";
+import { mapStations } from "./jobStations";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -39,10 +40,14 @@ export function mapWorkObjects(map: GameMap): WorkObject[] {
   );
 }
 
-/** Everything round on a map that balls cannot move through: the altars and the blocking work objects. */
+/** Everything round on a map that balls cannot move through: the altars, the blocking work objects and the supply and deposit objects. */
 export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
   const work = mapWorkObjects(map).filter((o) => o.blocking);
-  return [...mapAltars(map).map(({ x, y, radius }) => ({ x, y, radius })), ...work.map(({ x, y, radius }) => ({ x, y, radius }))];
+  return [
+    ...mapAltars(map).map(({ x, y, radius }) => ({ x, y, radius })),
+    ...work.map(({ x, y, radius }) => ({ x, y, radius })),
+    ...mapStations(map).map(({ x, y, radius }) => ({ x, y, radius })),
+  ];
 }
 
 /** Names of places shown on the map: above the work spots of the houses, and in the middle of the areas of the jobs. */

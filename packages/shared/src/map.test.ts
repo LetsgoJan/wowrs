@@ -94,6 +94,17 @@ describe("map legend", () => {
       furnace: "#ff5a00",
       fireplace: "#ff9a3c",
       brewingKettle: "#b87333",
+      fishBasket: "#c8a165",
+      woodpile: "#8b5a2b",
+      oreCart: "#707070",
+      oreCrate: "#9c7a54",
+      barRack: "#556b7d",
+      meatBarrel: "#a0413c",
+      servingTable: "#d2b48c",
+      iceSled: "#b0e0ff",
+      maltSacks: "#e6c98a",
+      aleCart: "#7a4b2a",
+      jobNpc: "#f5a3c7",
     });
   });
 
@@ -152,7 +163,7 @@ describe("parseMap", () => {
 
   it("rejects wrong sizes, unknown codes and a missing or double player spawn", () => {
     expect(() => parseMap(2, 2, "gggP?")).toThrow();
-    expect(() => parseMap(2, 1, "g?")).toThrow(/unknown/);
+    expect(() => parseMap(2, 1, "g`")).toThrow(/unknown/);
     expect(() => mapFromRows(["gg"])).toThrow(/player spawn/);
     expect(() => mapFromRows(["PP"])).toThrow(/player spawn/);
   });

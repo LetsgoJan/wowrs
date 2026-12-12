@@ -4,9 +4,34 @@ export const INVENTORY_SLOTS = 28;
 /** The inventory screen shows the slots in this many columns (and 7 rows). */
 export const INVENTORY_COLUMNS = 4;
 
-/** The kinds of items. There are none yet: the jobs only give coins for now. */
-export const ITEM_TYPES = [] as const;
+/** The kinds of items: what the jobs give, and the raw items of the processing jobs (see Jobs in docs/DESIGN.md). */
+export const ITEM_TYPES = [
+  "fish",
+  "log",
+  "copperOre",
+  "ironOre",
+  "ironBar",
+  "rawMeat",
+  "cookedMeat",
+  "iceBlock",
+  "malt",
+  "barrelOfAle",
+] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
+
+/** Names of the items: one, and several (for messages like "You have no logs."). */
+export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
+  fish: { name: "Fish", plural: "fish" },
+  log: { name: "Log", plural: "logs" },
+  copperOre: { name: "Copper ore", plural: "copper ore" },
+  ironOre: { name: "Iron ore", plural: "iron ore" },
+  ironBar: { name: "Iron bar", plural: "iron bars" },
+  rawMeat: { name: "Raw meat", plural: "raw meat" },
+  cookedMeat: { name: "Cooked meat", plural: "cooked meat" },
+  iceBlock: { name: "Ice block", plural: "ice blocks" },
+  malt: { name: "Malt", plural: "malt" },
+  barrelOfAle: { name: "Barrel of ale", plural: "barrels of ale" },
+};
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */
 export type Inventory = (ItemType | null)[];
@@ -17,6 +42,59 @@ export function isItemType(value: unknown): value is ItemType {
 
 export function emptyInventory(): Inventory {
   return Array.from({ length: INVENTORY_SLOTS }, () => null);
+}
+
+/** How many slots are empty. */
+export function freeSlots(inventory: Inventory): number {
+  return inventory.filter((slot) => slot === null).length;
+}
+
+/** How many of an item the inventory holds. */
+export function countItem(inventory: Inventory, item: ItemType): number {
+  return inventory.filter((slot) => slot === item).length;
+}
+
+/** Puts an item in the first empty slot; false (and nothing changes) when the inventory is full. */
+export function addItem(inventory: Inventory, item: ItemType): boolean {
+  const i = inventory.indexOf(null);
+  if (i < 0) return false;
+  inventory[i] = item;
+  return true;
+}
+
+/** Fills every empty slot with an item; returns how many were added. */
+export function fillWithItem(inventory: Inventory, item: ItemType): number {
+  let added = 0;
+  while (addItem(inventory, item)) added++;
+  return added;
+}
+
+/** Takes one of an item out (the first one); false when there is none. */
+export function removeItem(inventory: Inventory, item: ItemType): boolean {
+  const i = inventory.indexOf(item);
+  if (i < 0) return false;
+  inventory[i] = null;
+  return true;
+}
+
+/** Takes all of an item out; returns how many there were. */
+export function removeAllOf(inventory: Inventory, item: ItemType): number {
+  let removed = 0;
+  inventory.forEach((slot, i) => {
+    if (slot === item) {
+      inventory[i] = null;
+      removed++;
+    }
+  });
+  return removed;
+}
+
+/** Turns one item into another, in the same slot (the first one); false when there is none. */
+export function replaceItem(inventory: Inventory, from: ItemType, to: ItemType): boolean {
+  const i = inventory.indexOf(from);
+  if (i < 0) return false;
+  inventory[i] = to;
+  return true;
 }
 
 /** Reads an inventory defensively: unknown items become empty slots; always INVENTORY_SLOTS long. */

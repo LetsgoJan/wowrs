@@ -76,6 +76,17 @@ export const MARKERS = [
   "furnace",
   "fireplace",
   "brewingKettle",
+  "fishBasket",
+  "woodpile",
+  "oreCart",
+  "oreCrate",
+  "barRack",
+  "meatBarrel",
+  "servingTable",
+  "iceSled",
+  "maltSacks",
+  "aleCart",
+  "jobNpc",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -162,6 +173,17 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "furnace", color: "#ff5a00", code: "&" },
   { item: "fireplace", color: "#ff9a3c", code: "!" },
   { item: "brewingKettle", color: "#b87333", code: "$" },
+  { item: "fishBasket", color: "#c8a165", code: "(" },
+  { item: "woodpile", color: "#8b5a2b", code: ")" },
+  { item: "oreCart", color: "#707070", code: "," },
+  { item: "oreCrate", color: "#9c7a54", code: "-" },
+  { item: "barRack", color: "#556b7d", code: "." },
+  { item: "meatBarrel", color: "#a0413c", code: "/" },
+  { item: "servingTable", color: "#d2b48c", code: ":" },
+  { item: "iceSled", color: "#b0e0ff", code: ";" },
+  { item: "maltSacks", color: "#e6c98a", code: "<" },
+  { item: "aleCart", color: "#7a4b2a", code: ">" },
+  { item: "jobNpc", color: "#f5a3c7", code: "?" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */
