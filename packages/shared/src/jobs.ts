@@ -17,17 +17,18 @@ export interface JobInfo {
   requiredLevel: number;
   /** XP per successful attempt (to the job's element). */
   xp: number;
-  /** Coins per item of the job handed in: twice the XP. */
+  /** Coins per item of the job handed in: 20% of the XP (rounded). */
   coins: number;
 }
 
 /**
- * XP per attempt = (9 + required level) x the time a well-played attempt takes (s): as much XP
- * per second as fighting at the required level (attack = 9 + level), see docs/DESIGN.md.
+ * XP per attempt = 2 x (9 + required level) x the time a well-played attempt takes (s): twice as
+ * much XP per second as fighting at the required level (attack = 9 + level), see docs/DESIGN.md.
+ * Coins per item = 20% of that XP.
  */
 function job(element: Element, name: string, verb: string, requiredLevel: number, attemptSeconds: number): JobInfo {
-  const xp = Math.round((9 + requiredLevel) * attemptSeconds);
-  return { element, name, verb, requiredLevel, xp, coins: 2 * xp };
+  const xp = 2 * Math.round((9 + requiredLevel) * attemptSeconds);
+  return { element, name, verb, requiredLevel, xp, coins: Math.round(xp * 0.2) };
 }
 
 export const JOBS: Record<JobId, JobInfo> = {
@@ -73,7 +74,7 @@ export const JOB_START_RANGE = 30;
 export const JOB_LEAVE_RANGE = 60;
 /** How long a message about a job shows (ms). */
 export const JOB_NOTICE_MS = 3000;
-/** How long the "+224 coins" text after a success rises and fades (ms). */
+/** How long the "+45 coins" text after a success rises and fades (ms). */
 export const COIN_POPUP_MS = 1500;
 
 function capitalize(text: string): string {

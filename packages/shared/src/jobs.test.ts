@@ -11,10 +11,12 @@ describe("jobs", () => {
     }
   });
 
-  it("gives the XP of the design and twice as many coins", () => {
+  it("gives the XP of the design, and coins worth 20% of it", () => {
     const xp = Object.fromEntries(JOB_IDS.map((j) => [j, JOBS[j].xp]));
-    expect(xp).toEqual({ fishing: 112, woodcutting: 91, mining: 120, smelting: 96, cooking: 102, iceSawing: 144, brewing: 228 });
-    for (const j of JOB_IDS) expect(JOBS[j].coins).toBe(2 * JOBS[j].xp);
+    expect(xp).toEqual({ fishing: 224, woodcutting: 182, mining: 240, smelting: 192, cooking: 204, iceSawing: 288, brewing: 456 });
+    const coins = Object.fromEntries(JOB_IDS.map((j) => [j, JOBS[j].coins]));
+    expect(coins).toEqual({ fishing: 45, woodcutting: 36, mining: 48, smelting: 38, cooking: 41, iceSawing: 58, brewing: 91 });
+    for (const j of JOB_IDS) expect(JOBS[j].coins).toBe(Math.round(0.2 * JOBS[j].xp));
   });
 
   it("needs the job's element active and the required level in it", () => {

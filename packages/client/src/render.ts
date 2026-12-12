@@ -164,7 +164,7 @@ export function render(
     if (npc) drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - 26, s.text);
   }
 
-  // "+224 coins" after a job rises above the own ball.
+  // "+45 coins" after a job rises above the own ball.
   if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - 26, coinPopups);
 
   // Fire bullets fly over everything in the world.

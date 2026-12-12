@@ -1,11 +1,11 @@
 import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@wowrs/shared";
 import { ELEMENT_BAR_RADIUS, elementBarLayout } from "./elementBar";
 
-/** What a player is told about jobs: a message above the elemental spells, and "+224 coins" after a success. */
+/** What a player is told about jobs: a message above the elemental spells, and "+45 coins" after a success. */
 
 /** The last part of a notice's time in which it fades out (ms). */
 const NOTICE_FADE_MS = 500;
-/** How far "+224 coins" rises above the ball while it fades (pixels). */
+/** How far "+45 coins" rises above the ball while it fades (pixels). */
 export const COIN_POPUP_RISE = 30;
 const NOTICE_FONT = "bold 18px system-ui, sans-serif";
 const COIN_FONT = "bold 15px system-ui, sans-serif";
@@ -41,7 +41,7 @@ export interface VisibleCoinPopup {
   rise: number;
 }
 
-/** The "+224 coins" texts above the own ball: each rises and fades out in COIN_POPUP_MS. */
+/** The "+45 coins" texts above the own ball: each rises and fades out in COIN_POPUP_MS. */
 export class CoinPopups {
   private popups: { coins: number; start: number }[] = [];
 

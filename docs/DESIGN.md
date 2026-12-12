@@ -761,25 +761,25 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   are a bit wider than they look, for the ping.
 - Every successful attempt gives a fixed amount of XP to the job's element right away, and one
   item of the job in the inventory (see Job items). Coins come later, when the items are handed
-  in at the job's deposit object: twice the XP for every item.
-  The XP is chosen so that playing the minigame nonstop gives about as much XP per second as
+  in at the job's deposit object: 20% of the XP for every item (rounded).
+  The XP is chosen so that playing the minigame nonstop gives about twice as much XP per second as
   fighting nonstop at the required level without elemental bonus (attack = 9 + level XP per
-  second): XP per attempt = (9 + required level) x the time a well-played attempt takes,
-  walking and waiting included. It does not grow with the level, so a job is good right after
+  second): XP per attempt = 2 x (9 + required level) x the time a well-played attempt takes
+  (rounded before doubling), walking and waiting included. It does not grow with the level, so a job is good right after
   unlocking it and gets worse compared to fighting as the level rises.
 
   | Element | Job | Required level | Where | Attempt | XP | Coins per item |
   |---|---|---|---|---|---|---|
-  | water | Fishing | 5 | the pier | about 8 s | 112 | 224 |
-  | nature | Woodcutting | 5 | the woodcutter's hut, west of the town | about 6.5 s | 91 | 182 |
-  | earth | Mining | 6 | the quarry in the mountains north of the town | about 8 s | 120 | 240 |
-  | lava | Smelting | 7 | the smithy (a house in the town) | about 6 s | 96 | 192 |
-  | fire | Cooking | 8 | the kitchen (a house in the town) | about 6 s | 102 | 204 |
-  | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 144 | 288 |
-  | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 228 | 456 |
+  | water | Fishing | 5 | the pier | about 8 s | 224 | 45 |
+  | nature | Woodcutting | 5 | the woodcutter's hut, west of the town | about 6.5 s | 182 | 36 |
+  | earth | Mining | 6 | the quarry in the mountains north of the town | about 8 s | 240 | 48 |
+  | lava | Smelting | 7 | the smithy (a house in the town) | about 6 s | 192 | 38 |
+  | fire | Cooking | 8 | the kitchen (a house in the town) | about 6 s | 204 | 41 |
+  | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 288 | 58 |
+  | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 456 | 91 |
 
 - A success shows the XP like XP from combat (the XP bar of that element). Handing in items
-  shows a short "+224 coins" text in gold above the player's ball that rises and fades in 1.5
+  shows a short "+45 coins" text in gold above the player's ball that rises and fades in 1.5
   seconds.
 - Job items: every job gives its own item, one per successful attempt. Gathering jobs need a free
   slot: with a full inventory E does not start them and shows "Your inventory is full." for 3

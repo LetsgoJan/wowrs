@@ -31,8 +31,8 @@ describe("supply and deposit objects", () => {
     p.inventory[0] = "log";
     p.inventory[1] = "fish";
     p.inventory[5] = "log";
-    expect(useStation(p, WOODPILE)).toEqual({ type: "coins", coins: 2 * 182 });
-    expect(p.coins).toBe(10 + 364);
+    expect(useStation(p, WOODPILE)).toEqual({ type: "coins", coins: 2 * 36 });
+    expect(p.coins).toBe(10 + 72);
     expect(p.inventory.slice(0, 6)).toEqual([null, "fish", null, null, null, null]);
   });
 

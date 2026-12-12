@@ -28,8 +28,8 @@ describe("E near the stations and job NPCs of the jobs", () => {
     const p = player(tileCenter(11));
     p.inventory![0] = "ironBar";
     systems.key(p, true);
-    expect(p.coins).toBe(192);
-    expect(systems.jobs.takeEvents("a")).toEqual([{ type: "coins", coins: 192 }]);
+    expect(p.coins).toBe(38);
+    expect(systems.jobs.takeEvents("a")).toEqual([{ type: "coins", coins: 38 }]);
   });
 
   it("acts on the nearest one only, within 30 units of its edge; releasing E does nothing", () => {

@@ -11,7 +11,7 @@ describe("job items", () => {
   it("every job gives its own item, worth the job's coins; raw items are worth nothing", () => {
     expect(new Set(JOB_IDS.map((j) => JOB_ITEMS[j].item)).size).toBe(JOB_IDS.length);
     expect(itemValue("fish")).toBe(JOBS.fishing.coins);
-    expect(itemValue("barrelOfAle")).toBe(456);
+    expect(itemValue("barrelOfAle")).toBe(91);
     expect(itemValue("ironOre")).toBe(0);
     expect(jobOfItem("log")).toBe("woodcutting");
     expect(jobOfItem("rawMeat")).toBe(null);
