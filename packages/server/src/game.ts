@@ -13,8 +13,10 @@ import {
   type MoveInput,
   type NameResult,
   type PlayerPossessions,
+  type JobView,
 } from "@wowrs/shared";
 import type { SavedProgress } from "./progress";
+import type { JobEvent } from "./jobs";
 import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./world";
 
 /**
@@ -69,6 +71,16 @@ export class Game {
 
   progress(id: string): SavedProgress | undefined {
     return this.worldOf(id)?.progress(id);
+  }
+
+  /** The action key of jobs (E) pressed or released by a player. */
+  jobKey(id: string, pressed: boolean): void {
+    this.worldOf(id)?.jobKey(id, pressed);
+  }
+
+  /** What only this player is told: its coins and inventory, the job it is doing and job events. */
+  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; events: JobEvent[] } | undefined {
+    return this.worldOf(id)?.ownState(id);
   }
 
   /** The coins and inventory of a player, for that player only. */

@@ -9,6 +9,7 @@ import {
   type PlayerPossessions,
 } from "@wowrs/shared";
 import { drawInventory } from "./inventoryScreen";
+import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
@@ -29,6 +30,14 @@ const HEALTHBAR_GAP = 6;
 /** Fire bullets: a yellow core with an orange edge. */
 const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
+
+export interface OwnOverlay {
+  /** The own coins and inventory, when the inventory screen is open. */
+  inventory?: PlayerPossessions | null;
+  /** A job message above the elemental spells. */
+  notice?: { text: string; alpha: number } | null;
+  coinPopups?: readonly VisibleCoinPopup[];
+}
 
 /** The direction each character faces, from its moves. */
 const facing = new FacingTracker();
@@ -53,9 +62,10 @@ export function render(
   timeMs: number,
   /** The direction the own character faces (from its movement keys), or null: as it last moved. */
   myFacing: number | null = null,
-  /** The own coins and inventory, when the inventory screen is open (else null). */
-  inventory: PlayerPossessions | null = null,
+  /** What only the own player sees: its inventory screen (when open), a job notice and coin popups. */
+  own: OwnOverlay = {},
 ): void {
+  const { inventory = null, notice = null, coinPopups = [] } = own;
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -129,6 +139,9 @@ export function render(
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
 
+  // "+224 coins" after a job rises above the own ball.
+  if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - 26, coinPopups);
+
   // Fire bullets fly over everything in the world.
   for (const b of bullets) {
     ctx.beginPath();
@@ -148,6 +161,7 @@ export function render(
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (me) drawElementInfo(ctx, width, height, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
+  if (notice) drawNotice(ctx, width, height, notice);
   if (inventory) drawInventory(ctx, width, height, inventory);
 }
 

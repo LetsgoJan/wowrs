@@ -41,6 +41,9 @@ export function handleMessage(
     case "debugFast":
       if (options.debug) world.toggleFast(id);
       break;
+    case "jobKey":
+      world.jobKey(id, msg.pressed);
+      break;
     case "debugLevel":
       if (options.debug) world.changeLevel(id, msg.change);
       break;

@@ -1,0 +1,68 @@
+import { type Element } from "./elements";
+
+/** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
+
+export const JOB_IDS = ["fishing", "woodcutting", "mining", "smelting", "cooking", "iceSawing", "brewing"] as const;
+export type JobId = (typeof JOB_IDS)[number];
+
+export interface JobInfo {
+  element: Element;
+  /** Name of the job, e.g. "Fishing". */
+  name: string;
+  /** What you do, for messages: "You need Water level 5 to fish." */
+  verb: string;
+  requiredLevel: number;
+  /** XP per successful attempt (to the job's element). */
+  xp: number;
+  /** Coins per successful attempt: twice the XP. */
+  coins: number;
+}
+
+/**
+ * XP per attempt = (9 + required level) x the time a well-played attempt takes (s): as much XP
+ * per second as fighting at the required level (attack = 9 + level), see docs/DESIGN.md.
+ */
+function job(element: Element, name: string, verb: string, requiredLevel: number, attemptSeconds: number): JobInfo {
+  const xp = Math.round((9 + requiredLevel) * attemptSeconds);
+  return { element, name, verb, requiredLevel, xp, coins: 2 * xp };
+}
+
+export const JOBS: Record<JobId, JobInfo> = {
+  fishing: job("water", "Fishing", "fish", 5, 8),
+  woodcutting: job("nature", "Woodcutting", "chop trees", 5, 6.5),
+  mining: job("earth", "Mining", "mine", 6, 8),
+  smelting: job("lava", "Smelting", "smelt", 7, 6),
+  cooking: job("fire", "Cooking", "cook", 8, 6),
+  iceSawing: job("ice", "Ice sawing", "saw ice", 9, 8),
+  brewing: job("steam", "Brewing", "brew", 10, 12),
+};
+
+/** A job is started within this distance (units) of the edge of its work spot. */
+export const JOB_START_RANGE = 30;
+/** A job stops when the player is farther than this (units) from the edge of its work spot. */
+export const JOB_LEAVE_RANGE = 60;
+/** How long a message about a job shows (ms). */
+export const JOB_NOTICE_MS = 3000;
+/** How long the "+224 coins" text after a success rises and fades (ms). */
+export const COIN_POPUP_MS = 1500;
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Why a player cannot do a job, or null when it can: it needs the job's element active and at
+ * least the required level in it. Too low a level is told first (switching would not help).
+ */
+export function jobBlocker(job: JobId, activeElement: Element, elementLevel: number): string | null {
+  const info = JOBS[job];
+  const element = capitalize(info.element);
+  if (elementLevel < info.requiredLevel) return `You need ${element} level ${info.requiredLevel} to ${info.verb}.`;
+  if (activeElement !== info.element) return `Switch to ${element} to ${info.verb}.`;
+  return null;
+}
+
+/** What the player doing a job sees of its minigame (each job adds its own fields). */
+export interface JobView {
+  job: JobId;
+}

@@ -10,6 +10,7 @@ import {
   type PlayerPossessions,
 } from "@wowrs/shared";
 import { InventoryScreen } from "./inventoryScreen";
+import { CoinPopups, Notice } from "./jobFeedback";
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -44,6 +45,8 @@ const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
 const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
+const notice = new Notice();
+const coinPopups = new CoinPopups();
 /** The own coins and inventory (from the server; null until it told us). */
 let possessions: PlayerPossessions | null = null;
 
@@ -71,6 +74,8 @@ function showStartScreen(error: string): void {
   bullets.clear();
   inspect.reset();
   inventoryScreen.reset();
+  notice.clear();
+  coinPopups.clear();
   possessions = null;
   canvas.hidden = true;
   form.hidden = false;
@@ -105,6 +110,10 @@ form.addEventListener("submit", (e) => {
       ws.close();
     } else if (msg.type === "you") {
       possessions = { coins: msg.coins, inventory: msg.inventory };
+    } else if (msg.type === "notice") {
+      notice.show(msg.text, performance.now());
+    } else if (msg.type === "jobReward") {
+      coinPopups.add(msg.coins, performance.now());
     } else if (msg.type === "state") {
       const now = performance.now();
       if (msg.mapId !== mapId) {
@@ -133,6 +142,7 @@ listenToKeyboard({
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
   onDebugLevel: (change) => send({ type: "debugLevel", change }),
+  onJobKey: (pressed) => send({ type: "jobKey", pressed }),
   onInventory: () => inventoryScreen.toggle(),
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
@@ -170,7 +180,11 @@ function frame() {
       inspect.active,
       now,
       predictor.facing(),
-      inventoryScreen.open ? possessions : null,
+      {
+        inventory: inventoryScreen.open ? possessions : null,
+        notice: notice.visible(now),
+        coinPopups: coinPopups.visible(now),
+      },
     );
   }
   requestAnimationFrame(frame);

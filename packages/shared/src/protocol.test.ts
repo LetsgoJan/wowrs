@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   parseClientMessage,
+  parseServerMessage,
 } from "./index";
 
 describe("parseClientMessage", () => {
@@ -50,5 +51,20 @@ describe("parseClientMessage", () => {
 
   it("does not copy extra fields", () => {
     expect(parseClientMessage('{"type":"join","name":"Alice","pin":"1234","x":5}')).toEqual({ type: "join", name: "Alice", pin: "1234" });
+  });
+});
+
+describe("job messages", () => {
+  it("parses the action key of jobs, pressed or released", () => {
+    expect(parseClientMessage('{"type":"jobKey","pressed":true}')).toEqual({ type: "jobKey", pressed: true });
+    expect(parseClientMessage('{"type":"jobKey","pressed":false}')).toEqual({ type: "jobKey", pressed: false });
+    expect(parseClientMessage('{"type":"jobKey","pressed":"yes"}')).toBeNull();
+  });
+
+  it("parses the server's own messages for a player: notice, jobReward and you", () => {
+    expect(parseServerMessage('{"type":"notice","text":"Switch to Water to fish."}')).toEqual({ type: "notice", text: "Switch to Water to fish." });
+    expect(parseServerMessage('{"type":"jobReward","job":"fishing","xp":112,"coins":224}')).toEqual({ type: "jobReward", job: "fishing", xp: 112, coins: 224 });
+    expect(parseServerMessage('{"type":"jobReward","job":"dancing","xp":1,"coins":2}')).toBeNull();
+    expect(parseServerMessage('{"type":"you","coins":5,"inventory":[],"job":null}')).not.toBeNull();
   });
 });

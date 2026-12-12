@@ -126,11 +126,14 @@ setInterval(() => {
     if (mapId && socket.readyState === WebSocket.OPEN) socket.send(states.get(mapId)!);
   }
 
-  // Coins and inventory only to the player itself, and only when they changed.
+  // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).
   for (const [id, socket] of sockets) {
-    const possessions = world.possessions(id);
-    if (!possessions || socket.readyState !== WebSocket.OPEN) continue;
-    const message = JSON.stringify({ type: "you", ...possessions } satisfies ServerMessage);
+    const own = world.ownState(id);
+    if (!own || socket.readyState !== WebSocket.OPEN) continue;
+    for (const event of own.events) {
+      send(socket, event.type === "notice" ? { type: "notice", text: event.text } : { type: "jobReward", job: event.job, xp: event.xp, coins: event.coins });
+    }
+    const message = JSON.stringify({ type: "you", ...own.possessions, job: own.job } satisfies ServerMessage);
     if (sentPossessions.get(id) === message) continue;
     sentPossessions.set(id, message);
     socket.send(message);

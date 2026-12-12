@@ -23,6 +23,8 @@ export interface InputHandlers {
   onDebugFast(): void;
   /** Debug keys + and -: one level up or down for the active element. */
   onDebugLevel(change: 1 | -1): void;
+  /** Key E (the action key of jobs) pressed or released. */
+  onJobKey(pressed: boolean): void;
   /** Key Tab: open or close the inventory screen. */
   onInventory(): void;
   /** Inspect key pressed / released. */
@@ -44,6 +46,7 @@ export function debugLevelChange(key: string): 1 | -1 | null {
 export function listenToKeyboard(handlers: InputHandlers): void {
   let current: MoveInput = { ...NO_INPUT };
   let inspecting = false;
+  let jobKeyHeld = false;
 
   function setKey(key: keyof MoveInput, pressed: boolean) {
     if (current[key] === pressed) return;
@@ -64,6 +67,13 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     const element = elementForKey(digit);
     if (move) {
       setKey(move, true);
+      return;
+    }
+    if (e.code === "KeyE") {
+      if (!jobKeyHeld) {
+        jobKeyHeld = true;
+        handlers.onJobKey(true);
+      }
       return;
     }
     if (e.code === "Tab") {
@@ -103,6 +113,13 @@ export function listenToKeyboard(handlers: InputHandlers): void {
       }
       return;
     }
+    if (e.code === "KeyE") {
+      if (jobKeyHeld) {
+        jobKeyHeld = false;
+        handlers.onJobKey(false);
+      }
+      return;
+    }
     const move = MOVE_KEYS[e.code];
     if (move) setKey(move, false);
   });
@@ -116,6 +133,10 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     if (inspecting) {
       inspecting = false;
       handlers.onInspectEnd();
+    }
+    if (jobKeyHeld) {
+      jobKeyHeld = false;
+      handlers.onJobKey(false);
     }
   });
 }

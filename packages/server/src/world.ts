@@ -28,6 +28,7 @@ import {
   xpForLevel,
   emptyInventory,
   type PlayerPossessions,
+  type JobView,
   type BallState,
   type BulletHit,
   type BulletShot,
@@ -49,6 +50,8 @@ import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
+import { Jobs, type JobEvent } from "./jobs";
+import { JOB_FACTORIES, workSpots } from "./jobGames";
 
 export interface AddPlayerOptions {
   /** Base stats of a new character (tests use this for other XP or regen). */
@@ -106,6 +109,8 @@ export class World {
 
   /** Which map of the game this world is. */
   readonly mapId: MapId;
+  /** The jobs on this map: work spots and who is doing what. */
+  readonly jobs: Jobs;
 
   constructor(random: Random = Math.random, map: GameMap = WORLD_MAP, mapId: MapId = "world") {
     this.random = random;
@@ -119,6 +124,7 @@ export class World {
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     this.fireSpitters = new FireSpitters(spitters, random);
     this.altars = mapAltars(map);
+    this.jobs = new Jobs(workSpots(map), JOB_FACTORIES);
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. */
@@ -217,6 +223,19 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
     return { coins: ball.coins ?? 0, inventory: [...(ball.inventory ?? emptyInventory())] };
+  }
+
+  /** The action key of jobs (E) pressed or released by a player. */
+  jobKey(id: string, pressed: boolean): void {
+    const ball = this.balls.get(id);
+    if (ball && !ball.isNpc) this.jobs.key(ball, pressed);
+  }
+
+  /** What only this player is told: its coins and inventory, the job it is doing and job events since the last call. */
+  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; events: JobEvent[] } | undefined {
+    const possessions = this.possessions(id);
+    if (!possessions) return undefined;
+    return { possessions, job: this.jobs.view(id), events: this.jobs.takeEvents(id) };
   }
 
   /** Name of a player in the world, or undefined. */
@@ -447,6 +466,8 @@ export class World {
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     // Frozen players run their steps with speed 0: they stand still.
     this.runSteps(players, npcs, dtMs, frozen);
+    // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
+    this.jobs.tick(this.balls, dtMs);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.

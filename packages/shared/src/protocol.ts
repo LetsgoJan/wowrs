@@ -4,6 +4,7 @@ import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./worldMap";
 import type { PlayerPossessions } from "./inventory";
+import { JOB_IDS, type JobId, type JobView } from "./jobs";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -69,7 +70,9 @@ export type ClientMessage =
   /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
   | { type: "debugFast" }
   /** Debug: one level up (1) or down (-1) for the active element. */
-  | { type: "debugLevel"; change: 1 | -1 };
+  | { type: "debugLevel"; change: 1 | -1 }
+  /** The action key of jobs (E) was pressed or released. */
+  | { type: "jobKey"; pressed: boolean };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -82,8 +85,12 @@ export type ServerMessage =
    */
   | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
   | { type: "died" }
-  /** Only to the player itself, when they change: its coins and inventory. */
-  | ({ type: "you" } & PlayerPossessions);
+  /** Only to the player itself, when they change: its coins, inventory and the job it is doing. */
+  | ({ type: "you"; job: JobView | null } & PlayerPossessions)
+  /** Only to the player itself: a message to show for a few seconds (e.g. why a job cannot start). */
+  | { type: "notice"; text: string }
+  /** Only to the player itself: a job attempt succeeded and gave this XP and these coins. */
+  | { type: "jobReward"; job: JobId; xp: number; coins: number };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -123,6 +130,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "debugFast" };
     case "debugLevel":
       return msg.change === 1 || msg.change === -1 ? { type: "debugLevel", change: msg.change } : null;
+    case "jobKey":
+      return typeof msg.pressed === "boolean" ? { type: "jobKey", pressed: msg.pressed } : null;
     default:
       return null;
   }
@@ -132,7 +141,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
 export function parseServerMessage(raw: string): ServerMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
-  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died" || msg.type === "you") {
+  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died" || msg.type === "you" || msg.type === "notice") {
+    return msg as ServerMessage;
+  }
+  if (msg.type === "jobReward" && (JOB_IDS as readonly unknown[]).includes(msg.job)) {
     return msg as ServerMessage;
   }
   return null;
