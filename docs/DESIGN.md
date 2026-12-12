@@ -491,6 +491,11 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Move with W, A, S, D.
 - Movement speed is fixed: 200 units per second. Diagonal is as fast as straight.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
+- Your own ball responds to the movement keys right away (client-side prediction): the client
+  moves it with the same movement rules as the server (terrain, NPCs, altars and the current slow)
+  and corrects it when the server says otherwise; a small difference glides away in about 0.1 s,
+  a large one (more than 60 units) jumps. The server still decides where every ball really is.
+  Other balls are shown 0.1 s in the past, so they move smoothly between server updates.
 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.

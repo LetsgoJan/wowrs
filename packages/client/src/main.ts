@@ -16,6 +16,7 @@ import { ElementInfoPopup } from "./elementInfo";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
+import { Predictor } from "./prediction";
 
 const form = document.querySelector<HTMLFormElement>("#start")!;
 const nameInput = document.querySelector<HTMLInputElement>("#name")!;
@@ -28,8 +29,8 @@ pinInput.maxLength = MAX_PIN_LENGTH;
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
-/** Counts the inputs sent on this connection (see the input message). */
-let inputSeq = 0;
+/** Predicts the own ball, so moving responds right away (new for every connection). */
+let predictor = new Predictor();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
@@ -81,6 +82,7 @@ form.addEventListener("submit", (e) => {
     if (!msg) return;
     if (msg.type === "joined") {
       myId = msg.id;
+      predictor = new Predictor();
       form.hidden = true;
       canvas.hidden = false;
     } else if (msg.type === "joinError") {
@@ -92,6 +94,8 @@ form.addEventListener("submit", (e) => {
     } else if (msg.type === "state") {
       const now = performance.now();
       snapshots.push(now, msg.balls);
+      const me = msg.balls.find((b) => b.id === myId);
+      if (me) predictor.serverState(me, msg.balls, now);
       bullets.receive(now, msg.time, msg.shots, msg.hits);
     }
   });
@@ -101,7 +105,10 @@ form.addEventListener("submit", (e) => {
 });
 
 listenToKeyboard({
-  onMove: (input) => send({ type: "input", seq: ++inputSeq, ...input }),
+  onMove: (input) => {
+    if (!myId) return;
+    send({ type: "input", seq: predictor.input(input, performance.now()), ...input });
+  },
   onElement: (element) => send({ type: "setElement", element }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
@@ -114,7 +121,11 @@ listenToKeyboard({
 function frame() {
   if (myId) {
     const now = performance.now();
-    const balls = snapshots.sample(now - INTERPOLATION_DELAY_MS);
+    // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
+    const predicted = predictor.position(now);
+    const balls = snapshots
+      .sample(now - INTERPOLATION_DELAY_MS)
+      .map((b) => (b.id === myId && predicted ? { ...b, ...predicted } : b));
     // Bullets are drawn with the same delay as the balls, so a bullet reaches a player on screen.
     const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, balls);
