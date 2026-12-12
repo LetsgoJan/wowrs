@@ -8,7 +8,8 @@ export interface HandleOptions {
 
 /**
  * Handles one message from connection `id`. Returns a direct reply for that
- * connection, or null if nothing needs to be sent back.
+ * connection, or null if nothing needs to be sent back. Joining is not handled here but by
+ * Characters, because it checks the PIN asynchronously.
  */
 export function handleMessage(
   world: World,
@@ -16,16 +17,12 @@ export function handleMessage(
   msg: ClientMessage,
   options: HandleOptions,
 ): ServerMessage | null {
-  if (msg.type === "join") {
-    if (world.hasBall(id)) return null; // already in the world
-    const result = world.addPlayer(id, msg.name);
-    return result.ok ? { type: "joined", id } : { type: "joinError", error: result.error };
-  }
-
   // Everything else only counts for players that are in the world.
   if (!world.hasBall(id)) return null;
 
   switch (msg.type) {
+    case "join":
+      break;
     case "input":
       world.setInput(id, msg);
       break;

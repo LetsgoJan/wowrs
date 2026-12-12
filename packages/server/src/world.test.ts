@@ -232,7 +232,7 @@ describe("World: health", () => {
   it("regeneration depends on max health", () => {
     const world = testWorld();
     // Fire level 14 + 6 other elements at level 1 = total level 20, so 65 + 100 = 165 max health.
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), fire: xpForLevel(14) } });
+    world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), fire: xpForLevel(14) } } });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
@@ -241,7 +241,7 @@ describe("World: health", () => {
 
   it("regeneration depends on the regen percentage", () => {
     const world = testWorld();
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, regenPercent: 10 });
+    world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, regenPercent: 10 } });
     world.damage("a", 50);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
@@ -647,7 +647,7 @@ describe("World: experience", () => {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     // Earth level 21: attack 9 + 21 = 30.
-    world.addPlayer("b", "Bob", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), earth: xpForLevel(21) } });
+    world.addPlayer("b", "Bob", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), earth: xpForLevel(21) } } });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     world.tick(5000); // 200 damage incoming, Goblin has 50
     expect(ball(world, "a").elementXp.earth).toBeCloseTo(12.5);
@@ -676,7 +676,7 @@ describe("World: experience", () => {
   /** Earth player "a" without regeneration, 30 health below max, touching a tough Goblin with 0 attack. */
   function levelingFight() {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, regenPercent: 0 });
+    world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, regenPercent: 0 } });
     world.damage("a", 30);
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
@@ -699,7 +699,7 @@ describe("World: experience", () => {
 
   it("attack follows the level of the active element when switching", () => {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
+    world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } } });
     expect(ball(world, "a").attack).toBe(10); // earth level 1
     chooseSpell(world, "a", "ice");
     expect(ball(world, "a").attack).toBe(23);
@@ -709,7 +709,7 @@ describe("World: experience", () => {
 
   it("starts players with full health at 65 + 5 per total level", () => {
     const world = testWorld();
-    world.addPlayer("a", "Alice", { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } });
+    world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } } });
     expect(ball(world, "a")).toMatchObject({ health: 165, maxHealth: 165 });
   });
 

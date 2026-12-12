@@ -1,7 +1,8 @@
 import "./style.css";
 import {
+  JOIN_ERROR_TEXT,
   MAX_NAME_LENGTH,
-  NAME_ERROR_TEXT,
+  MAX_PIN_LENGTH,
   parseServerMessage,
   type ClientMessage,
 } from "@wowrs/shared";
@@ -18,10 +19,12 @@ import { BulletView } from "./bullets";
 
 const form = document.querySelector<HTMLFormElement>("#start")!;
 const nameInput = document.querySelector<HTMLInputElement>("#name")!;
+const pinInput = document.querySelector<HTMLInputElement>("#pin")!;
 const errorText = document.querySelector<HTMLParagraphElement>("#error")!;
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
 nameInput.maxLength = MAX_NAME_LENGTH;
+pinInput.maxLength = MAX_PIN_LENGTH;
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
@@ -69,7 +72,7 @@ form.addEventListener("submit", (e) => {
   const ws = new WebSocket(serverUrl(location));
   socket = ws;
   ws.addEventListener("open", () => {
-    ws.send(JSON.stringify({ type: "join", name: nameInput.value } satisfies ClientMessage));
+    ws.send(JSON.stringify({ type: "join", name: nameInput.value, pin: pinInput.value } satisfies ClientMessage));
   });
   ws.addEventListener("message", (event) => {
     const msg = parseServerMessage(String(event.data));
@@ -80,7 +83,7 @@ form.addEventListener("submit", (e) => {
       canvas.hidden = false;
     } else if (msg.type === "joinError") {
       ws.close();
-      showStartScreen(NAME_ERROR_TEXT[msg.error]);
+      showStartScreen(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
       showStartScreen("You died.");
       ws.close();

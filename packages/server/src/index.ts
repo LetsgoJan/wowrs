@@ -3,8 +3,10 @@ import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ServerMessage } from "@wowrs/shared";
+import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ServerMessage } from "@wowrs/shared";
 import { World } from "./world";
+import { Characters } from "./characters";
+import { SqliteCharacterStore } from "./characterStore";
 import { handleMessage } from "./handleMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
@@ -14,10 +16,15 @@ const MAX_MESSAGE_BYTES = 4096;
 const CLIENT_DIST = resolve(import.meta.dirname, "../../client/dist");
 /** Hosting platforms such as Fly.io pass the port to listen on in PORT. */
 const port = Number(process.env.PORT) || SERVER_PORT;
+/** Folder for the character database; on Fly.io a volume is mounted there (see docs/HOSTING.md). */
+const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../data");
 
 const world = new World();
 world.spawnNpcs();
 world.spawnWizards();
+const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
+const characters = new Characters(world, store);
+console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
 
@@ -59,9 +66,18 @@ wss.on("connection", (socket) => {
   socket.on("message", (data) => {
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
+    if (msg.type === "join") {
+      characters
+        .join(id, msg.name, msg.pin)
+        .then((reply) => {
+          if (reply) send(socket, reply);
+          if (reply?.type === "joined") console.log(`player joined (${sockets.size} connections)`);
+        })
+        .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
+      return;
+    }
     const reply = handleMessage(world, id, msg, options);
     if (reply) send(socket, reply);
-    if (reply?.type === "joined") console.log(`player joined (${sockets.size} connections)`);
   });
 
   // A bad frame from a client (too large, malformed) emits an error; without a handler it crashes the server.
@@ -70,7 +86,12 @@ wss.on("connection", (socket) => {
 
   socket.on("close", () => {
     sockets.delete(id);
-    world.removePlayer(id);
+    try {
+      characters.leave(id);
+    } catch (err) {
+      console.log(`saving on disconnect failed: ${String(err)}`);
+      world.removePlayer(id);
+    }
   });
 });
 
@@ -84,6 +105,11 @@ setInterval(() => {
     const socket = sockets.get(id);
     if (socket) send(socket, { type: "died" });
   }
+  try {
+    characters.saveDeaths();
+  } catch (err) {
+    console.log(`saving deaths failed: ${String(err)}`);
+  }
 
   const { shots, hits } = world.takeBulletEvents();
   const state = JSON.stringify({ type: "state", time: world.time, balls: world.snapshot(), shots, hits } satisfies ServerMessage);
@@ -91,6 +117,28 @@ setInterval(() => {
     if (world.hasBall(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
   }
 }, TICK_MS);
+
+setInterval(() => {
+  try {
+    characters.saveAll(sockets.keys());
+  } catch (err) {
+    console.log(`saving failed: ${String(err)}`);
+  }
+}, SAVE_INTERVAL_MS);
+
+/** Fly.io stops the server with SIGINT on a deploy; save everyone first. */
+function shutdown(signal: string): void {
+  console.log(`${signal}: saving characters and stopping`);
+  try {
+    characters.saveAll(sockets.keys());
+    characters.saveDeaths();
+    store.close();
+  } finally {
+    process.exit(0);
+  }
+}
+process.once("SIGINT", () => shutdown("SIGINT"));
+process.once("SIGTERM", () => shutdown("SIGTERM"));
 
 httpServer.listen(port, () => {
   const debug = options.debug ? " (debug features enabled)" : "";

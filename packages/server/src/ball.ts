@@ -27,7 +27,7 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   poison?: { damagePerSecond: number; msLeft: number }[];
   /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
   frozenMs?: number;
-  /** Only for players: the elemental spells unlocked at their altars (for this life). */
+  /** Only for players: the elemental spells unlocked at their altars (for good). */
   unlockedSpells: Set<Element>;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;

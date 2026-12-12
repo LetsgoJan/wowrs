@@ -3,6 +3,7 @@ export * from "./elements";
 export * from "./levels";
 export * from "./map";
 export * from "./names";
+export * from "./characters";
 export * from "./npcs";
 export * from "./protocol";
 export * from "./stats";

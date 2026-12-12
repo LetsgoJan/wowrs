@@ -31,6 +31,13 @@ export const DEFAULT_NPC_LEASH_RANGE = 300;
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;
 
+/** Length limits of a PIN (in characters). */
+export const MIN_PIN_LENGTH = 4;
+export const MAX_PIN_LENGTH = 20;
+
+/** Every player in the world is saved this often. */
+export const SAVE_INTERVAL_MS = 30000;
+
 /** Port of the game server when no PORT environment variable is set (local development). */
 export const SERVER_PORT = 2567;
 

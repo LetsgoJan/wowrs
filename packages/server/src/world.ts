@@ -11,7 +11,10 @@ import {
   NPC_TYPES,
   MAX_LEVEL,
   NPC_RESPAWN_MS,
+  TILE_SIZE,
   WORLD_MAP,
+  isBlocked,
+  worldSize,
   elementLevels,
   levelForXp,
   playerSpawnPoint,
@@ -38,6 +41,20 @@ import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { movePlayer } from "./movement";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
+import type { SavedProgress } from "./progress";
+
+export interface AddPlayerOptions {
+  /** Base stats of a new character (tests use this for other XP or regen). */
+  stats?: PlayerBaseStats;
+  /** Saved progress of an existing character; without it the player is a new character. */
+  progress?: SavedProgress;
+}
+
+/** A player that died, with the progress to save for its next join. */
+export interface PlayerDeath {
+  name: string;
+  progress: SavedProgress;
+}
 
 /** A player is walking while holding any movement key, even when it does not move (e.g. against a wall). */
 export function isWalking(ball: Ball): boolean {
@@ -62,6 +79,7 @@ interface NpcSpawn {
 export class World {
   private balls = new Map<string, Ball>();
   private deaths: string[] = [];
+  private playerDeaths: PlayerDeath[] = [];
   private nextNpcId = 1;
   private random: Random;
   private map: GameMap;
@@ -94,22 +112,67 @@ export class World {
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS, element: ALTAR_ELEMENTS[m.type]! }));
   }
 
+  /** Checks a player name against the rules and the names of the players in the world now. */
+  validatePlayerName(rawName: string): NameResult {
+    const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
+    return validateName(rawName, playerNames);
+  }
+
+  /** A random element, for a new character. */
+  randomElement(): Element {
+    return ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
+  }
+
+  /** Can a player be placed here: inside the map and not on blocking terrain? */
+  private isValidPlayerPosition(x: number, y: number): boolean {
+    const { width, height } = worldSize(this.map);
+    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+    return !isBlocked(this.map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
+  }
+
   /**
-   * Adds a player with a random element, on the player spawn of the map, with full health.
+   * Adds a player. A new character gets a random element, starts on the player spawn of the map
+   * with full health. With saved progress it gets back its XP, unlocked spells, active element,
+   * position (the player spawn when that is no longer valid) and health (at most its max health).
    * Max health and attack follow from the levels (see updatePlayerStats).
    */
-  addPlayer(id: string, rawName: string, stats: PlayerBaseStats = DEFAULT_PLAYER_STATS): NameResult {
-    const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
-    const result = validateName(rawName, playerNames);
+  addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
+    const result = this.validatePlayerName(rawName);
     if (!result.ok) return result;
 
-    const element = ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
-    const spawn = playerSpawnPoint(this.map);
-    const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, { ...DEFAULT_PLAYER_STATS, ...stats });
+    const { progress } = options;
+    const stats = { ...DEFAULT_PLAYER_STATS, ...options.stats };
+    if (progress) stats.elementXp = { ...progress.elementXp };
+    const spawn =
+      progress?.position && this.isValidPlayerPosition(progress.position.x, progress.position.y)
+        ? progress.position
+        : playerSpawnPoint(this.map);
+    const element = progress?.element ?? this.randomElement();
+    const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
+    for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
     updatePlayerStats(ball);
-    ball.health = ball.maxHealth;
+    ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
     return result;
+  }
+
+  /** What to save of a player in the world now; undefined if there is no such player. */
+  progress(id: string): SavedProgress | undefined {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return undefined;
+    return {
+      elementXp: { ...ball.elementXp },
+      unlockedSpells: ELEMENTS.filter((e) => ball.unlockedSpells.has(e)),
+      element: ball.element,
+      position: { x: ball.x, y: ball.y },
+      health: ball.health,
+    };
+  }
+
+  /** Name of a player in the world, or undefined. */
+  playerName(id: string): string | undefined {
+    const ball = this.balls.get(id);
+    return ball && !ball.isNpc ? ball.name : undefined;
   }
 
   /** Spawns one NPC of every type on each of its spawn tiles, in the center of the tile. */
@@ -157,7 +220,7 @@ export class World {
     }
   }
 
-  /** Unlocks an elemental spell of a player for good (until they die). */
+  /** Unlocks an elemental spell of a player for good. */
   unlockSpell(id: string, element: Element): void {
     const ball = this.balls.get(id);
     if (ball && !ball.isNpc) ball.unlockedSpells.add(element);
@@ -247,6 +310,9 @@ export class World {
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
     if (ball.health === 0) {
+      // A dead character keeps its progress, but starts on the player spawn with full health.
+      const progress = this.progress(id);
+      if (progress) this.playerDeaths.push({ name: ball.name, progress: { ...progress, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
       const spawn = this.npcSpawns.get(id);
@@ -265,6 +331,13 @@ export class World {
   /** Fire bullets fired and bullets that hit since the previous call. */
   takeBulletEvents(): { shots: BulletShot[]; hits: BulletHit[] } {
     return this.fireSpitters.takeEvents();
+  }
+
+  /** Returns the players that died since the previous call, with their progress to save. */
+  takePlayerDeaths(): PlayerDeath[] {
+    const deaths = this.playerDeaths;
+    this.playerDeaths = [];
+    return deaths;
   }
 
   /** Returns the ids of balls that died since the previous call. */

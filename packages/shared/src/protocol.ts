@@ -1,5 +1,5 @@
 import { isElement, type Element } from "./elements";
-import type { NameError } from "./names";
+import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 
@@ -42,7 +42,7 @@ export interface BallState extends Stats {
 
 // ---- client -> server ----
 export type ClientMessage =
-  | { type: "join"; name: string }
+  | { type: "join"; name: string; pin: string }
   | ({ type: "input" } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
@@ -56,7 +56,7 @@ export type ClientMessage =
 // ---- server -> client ----
 export type ServerMessage =
   | { type: "joined"; id: string }
-  | { type: "joinError"; error: NameError }
+  | { type: "joinError"; error: JoinError }
   /**
    * The world after a tick: server time (ms), all balls, and the fire bullets fired and the
    * bullets that hit something during this tick (clients draw the bullets themselves).
@@ -82,7 +82,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   if (!isRecord(msg)) return null;
   switch (msg.type) {
     case "join":
-      return typeof msg.name === "string" ? { type: "join", name: msg.name } : null;
+      return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: "join", name: msg.name, pin: msg.pin } : null;
     case "input": {
       const { up, down, left, right } = msg;
       if ([up, down, left, right].every((v) => typeof v === "boolean")) {
