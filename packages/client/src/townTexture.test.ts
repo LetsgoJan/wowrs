@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
-import { DOOR_COLOR, PIER_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups } from "./townTexture";
+import { PIER_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups } from "./townTexture";
 
 /** Map codes: "#" house, "|" wooden wall, "=" pier, "^" ship, "a" grass, "P" player spawn. */
 function map(rows: string[]) {
@@ -33,20 +33,7 @@ describe("terrainGroups", () => {
   });
 });
 
-/** Red channel the dark door frame stays below. */
-const frameMax = 80;
-
 describe("town tiles", () => {
-  it("draws a door with a frame, planks and one knob in the middle", () => {
-    const m = map(["aaaaa", "a###a", "a+++a", "aPaaa"]);
-    const wood = hexToRgb(DOOR_COLOR);
-    expect(pixel(m, TILE_SIZE + 5, 2 * TILE_SIZE)[0]).toBeLessThan(wood[0] * 0.6); // the frame along the house
-    expect(pixel(m, TILE_SIZE, 2 * TILE_SIZE + 5)[0]).toBeLessThan(wood[0] * 0.6); // the frame at the left end
-    // No frame where two tiles of the door meet.
-    expect(pixel(m, 2 * TILE_SIZE, 2 * TILE_SIZE + 5)[0]).toBeGreaterThan(frameMax);
-    expect(pixel(m, 2 * TILE_SIZE + 5, 2 * TILE_SIZE + 5)[0]).toBeGreaterThan(200); // the brass knob in the middle
-  });
-
   it("draws the wooden wall as posts along the wall with dark gaps between them", () => {
     const m = map(["||||", "aaPa"]);
     const gap = hexToRgb(WALL_GAP_COLOR);

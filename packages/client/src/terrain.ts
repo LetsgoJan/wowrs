@@ -13,8 +13,8 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
-import { housePainter } from "./houseRoofs";
-import { doorPainter, drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
+import { doorPainter, housePainter } from "./houseRoofs";
+import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
   GROUND_COLOR,

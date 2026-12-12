@@ -6,8 +6,9 @@ import type { TileGroup } from "./townTexture";
 /**
  * The roofs of the houses, seen from above. Every house (a group of connected house tiles) gets
  * its own roof design, chosen from the position of the house so it is the same for everyone:
- * a shape (hip, gable or flat), a material and details (chimneys, dormers, skylights, a round
- * turret, moss).
+ * a shape (hip or gable), a material and details (chimneys, dormers, skylights, a round turret,
+ * moss). Every door gets a small entrance roof in the material of its house, sticking out of the
+ * roof over the door, with the wooden door and a stone step at its front.
  *
  * A pitched roof is a height field over the house: the height of a point is how far it lies from
  * the eaves. Its faces, ridges, hips and valleys follow from that, for any shape of house:
@@ -17,8 +18,8 @@ import type { TileGroup } from "./townTexture";
  * Both are the highest value over the maximal rectangles of the house.
  */
 
-export type RoofShape = "hip" | "gable" | "flat";
-export type RoofMaterial = "clay" | "slate" | "shingles" | "thatch" | "gravel";
+export type RoofShape = "hip" | "gable";
+export type RoofMaterial = "clay" | "slate" | "shingles" | "thatch";
 /** The direction a roof face slopes down to (its eaves side). */
 export type Facing = "n" | "e" | "s" | "w";
 
@@ -43,6 +44,20 @@ export interface Dormer extends Rect {
   facing: Facing;
 }
 
+/**
+ * The entrance over a door: a small gable roof (like a dormer) over the door tiles and reaching
+ * into the roof of the house, and in front of it the door itself (a strip along the door tiles).
+ */
+export interface Entrance extends Dormer {
+  door: Rect;
+}
+
+/** A door of a house: its tiles (world pixels) and the side of the house it faces. */
+export interface DoorSpot {
+  tiles: Rect;
+  facing: Facing;
+}
+
 export interface Turret {
   cx: number;
   cy: number;
@@ -58,6 +73,7 @@ export interface HouseRoof {
   parts: RoofPart[];
   chimneys: Chimney[];
   dormers: Dormer[];
+  entrances: Entrance[];
   skylights: Rect[];
   turret: Turret | null;
   moss: boolean;
@@ -85,14 +101,16 @@ interface MaterialStyle {
   ridgeWidth: number;
 }
 
-export const MATERIALS: Record<Exclude<RoofMaterial, "gravel">, MaterialStyle> = {
+export const MATERIALS: Record<RoofMaterial, MaterialStyle> = {
   clay: { colors: ["#a0522d", "#b25a32", "#8e4a2b"], rowHeight: 5, shingleWidth: 8, joint: 0.68, tone: 0.07, ridge: 0.6, ridgeWidth: 2 },
   slate: { colors: ["#5b6470", "#4f5866", "#6a6e78"], rowHeight: 4, shingleWidth: 6, joint: 0.7, tone: 0.12, ridge: 0.62, ridgeWidth: 2 },
   shingles: { colors: ["#8b6a43", "#7a5c3a", "#957650"], rowHeight: 4, shingleWidth: 5, joint: 0.62, tone: 0.16, ridge: 0.68, ridgeWidth: 2 },
   thatch: { colors: ["#c4a35a", "#b8954c", "#cdb06a"], rowHeight: 8, shingleWidth: 0, joint: 0.82, tone: 0.12, ridge: 0.72, ridgeWidth: 3 },
 };
-export const GRAVEL_COLOR = "#8c877d";
-export const PARAPET_COLOR = "#a59d8c";
+export const DOOR_COLOR = "#7b4a22";
+export const DOOR_STEP_COLOR = "#9a948a";
+const DOOR_FRAME_COLOR = hexToRgb("#3b1f0a");
+const DOOR_KNOB_COLOR = hexToRgb("#e0b84a");
 const MOSS_COLOR = hexToRgb("#5f7a3a");
 const FLUE_COLOR = hexToRgb("#1a1310");
 const GLASS_COLOR = hexToRgb("#2f4a63");
@@ -109,8 +127,10 @@ const EAVE_SHADE = 0.5;
 const SHADOW_SHADE = 0.66;
 /** Shadows fall this far (pixels) to the lower right. */
 const SHADOW_OFFSET = 3;
-/** Width (pixels) of the low stone wall around a flat roof. */
-export const PARAPET_WIDTH = 4;
+/** Depth (pixels) of the strip at the front of a door tile that shows the door and its step. */
+export const DOOR_STRIP = 5;
+/** How far (pixels) an entrance roof reaches into the roof of its house. */
+export const ENTRANCE_REACH = 18;
 
 function shade([r, g, b]: Rgb, f: number): Rgb {
   return [Math.min(255, r * f), Math.min(255, g * f), Math.min(255, b * f)];
@@ -236,7 +256,7 @@ function shingleShade(style: MaterialStyle, x: number, y: number, h: number, fac
 
 /** Color of a pitched roof at world pixel (x, y), without details. */
 function pitchedColor(roof: HouseRoof, x: number, y: number, p: RoofPoint): Rgb {
-  const style = MATERIALS[roof.material as keyof typeof MATERIALS];
+  const style = MATERIALS[roof.material];
   // A ridge, hip or valley where the facing changes: a ridge if both faces slope away from it.
   const w = style.ridgeWidth;
   for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w]] as const) {
@@ -248,19 +268,6 @@ function pitchedColor(roof: HouseRoof, x: number, y: number, p: RoofPoint): Rgb 
     return shade(roof.color, ridge ? style.ridge * FACING_LIGHT[p.facing] * 1.15 : style.ridge * 0.8);
   }
   return shade(roof.color, FACING_LIGHT[p.facing] * shingleShade(style, x, y, p.h, p.facing, roof.seed));
-}
-
-/** Color of a flat roof: gravel inside a low stone wall, which casts a shadow along its north and west sides. */
-function flatColor(roof: HouseRoof, x: number, y: number, p: RoofPoint): Rgb {
-  if (p.h < PARAPET_WIDTH) {
-    const stone = hexToRgb(PARAPET_COLOR);
-    return shade(stone, (p.h > PARAPET_WIDTH - 1 ? 0.85 : 1.05) * (0.96 + hash2(x >> 1, y >> 1, roof.seed) * 0.08));
-  }
-  const speck = hash2(x, y, roof.seed);
-  let k = 0.86 + speck * 0.24;
-  if (speck > 0.93) k = 0.6;
-  if ((p.facing === "n" || p.facing === "w") && p.h < PARAPET_WIDTH + 3) k *= SHADOW_SHADE;
-  return shade(roof.color, k);
 }
 
 function chimneyColor(c: Chimney, x: number, y: number): Rgb {
@@ -279,7 +286,7 @@ function skylightColor(s: Rect, x: number, y: number): Rgb {
   const w = s.x1 - s.x0;
   const h = s.y1 - s.y0;
   if (lx === 0 || ly === 0 || lx === w - 1 || ly === h - 1) return FRAME_COLOR;
-  // Big skylights (on flat roofs) have a cross of frame in the middle.
+  // Big skylights have a cross of frame in the middle.
   if (w >= 10 && (lx === Math.floor(w / 2) || ly === Math.floor(h / 2))) return FRAME_COLOR;
   const diagonal = lx + ly - Math.min(w, h) / 2;
   return diagonal >= 0 && diagonal < 2 ? GLASS_SHINE : GLASS_COLOR;
@@ -287,7 +294,7 @@ function skylightColor(s: Rect, x: number, y: number): Rgb {
 
 /** A dormer: a small gable roof sticking out of a slope, its ridge running down the slope. */
 function dormerColor(roof: HouseRoof, d: Dormer, x: number, y: number): Rgb {
-  const style = MATERIALS[roof.material as keyof typeof MATERIALS];
+  const style = MATERIALS[roof.material];
   const downX = d.facing === "e" || d.facing === "w";
   const across = downX ? y + 0.5 - (d.y0 + d.y1) / 2 : x + 0.5 - (d.x0 + d.x1) / 2;
   const half = (downX ? d.y1 - d.y0 : d.x1 - d.x0) / 2;
@@ -304,8 +311,7 @@ function turretColor(roof: HouseRoof, t: Turret, x: number, y: number): Rgb | nu
   const dy = y + 0.5 - t.cy;
   const d = Math.hypot(dx, dy);
   if (d > t.r) return null;
-  // On a flat roof the turret has a slate cone.
-  const color = roof.material === "gravel" ? hexToRgb(MATERIALS.slate.colors[0]) : roof.color;
+  const color = roof.color;
   if (d > t.r - 1.2) return shade(color, 0.45);
   if (d < 2) return FINIAL_COLOR;
   const lit = (-dx - dy) / (d * Math.SQRT2);
@@ -324,10 +330,11 @@ export function roofColor(roof: HouseRoof, x: number, y: number): Rgb {
   for (const c of roof.chimneys) if (inRect(c, x, y)) return chimneyColor(c, x, y);
   for (const s of roof.skylights) if (inRect(s, x, y)) return skylightColor(s, x, y);
   for (const d of roof.dormers) if (inRect(d, x, y)) return dormerColor(roof, d, x, y);
+  for (const e of roof.entrances) if (inRect(e, x, y)) return dormerColor(roof, e, x, y);
 
   const p = pointAt(roof, x, y);
   if (!p) return roof.color;
-  let color = roof.shape === "flat" ? flatColor(roof, x, y, p) : pitchedColor(roof, x, y, p);
+  let color = pitchedColor(roof, x, y, p);
 
   if (roof.moss && valueNoise(x, y, 9, roof.seed) > 0.8 && hash2(x, y, roof.seed + 5) > 0.3) color = mix(color, MOSS_COLOR, 0.45);
 
@@ -338,7 +345,8 @@ export function roofColor(roof: HouseRoof, x: number, y: number): Rgb {
   if (
     (t && Math.hypot(sx + 0.5 - t.cx, sy + 0.5 - t.cy) <= t.r) ||
     roof.chimneys.some((c) => inRect(c, sx, sy)) ||
-    roof.dormers.some((d) => inRect(d, x - 1, y - 1))
+    roof.dormers.some((d) => inRect(d, x - 1, y - 1)) ||
+    roof.entrances.some((e) => inRect(e, x - 1, y - 1))
   ) {
     color = shade(color, SHADOW_SHADE);
   }
@@ -355,22 +363,61 @@ export interface RoofChoice {
   material: RoofMaterial;
 }
 
+/** The entrance roof and door strip for a door on the given side of its house. */
+export function entranceFor({ tiles: t, facing }: DoorSpot): Entrance {
+  const S = DOOR_STRIP;
+  const R = ENTRANCE_REACH;
+  switch (facing) {
+    case "s":
+      return { x0: t.x0, x1: t.x1, y0: t.y0 - R, y1: t.y1 - S, facing, door: { x0: t.x0, x1: t.x1, y0: t.y1 - S, y1: t.y1 } };
+    case "n":
+      return { x0: t.x0, x1: t.x1, y0: t.y0 + S, y1: t.y1 + R, facing, door: { x0: t.x0, x1: t.x1, y0: t.y0, y1: t.y0 + S } };
+    case "e":
+      return { x0: t.x0 - R, x1: t.x1 - S, y0: t.y0, y1: t.y1, facing, door: { x0: t.x1 - S, x1: t.x1, y0: t.y0, y1: t.y1 } };
+    case "w":
+      return { x0: t.x0 + S, x1: t.x1 + R, y0: t.y0, y1: t.y1, facing, door: { x0: t.x0, x1: t.x0 + S, y0: t.y0, y1: t.y1 } };
+  }
+}
+
 /**
- * Designs the roof of one house: the tiles in `box` for which `inHouse` holds. The shape,
- * material and details follow from the position of the house; `choice` fixes shape and material.
+ * The door strip in front of an entrance, seen from above: the shadow under the entrance roof,
+ * the top of the wooden door (planks in a dark frame, a brass knob) and a stone step in front.
  */
-export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: TileGroup, choice?: Partial<RoofChoice>): HouseRoof {
+function doorColor(e: Entrance, x: number, y: number, seed: number): Rgb {
+  const { door, facing } = e;
+  const downX = facing === "e" || facing === "w";
+  const length = downX ? door.y1 - door.y0 : door.x1 - door.x0;
+  const along = downX ? y - door.y0 : x - door.x0;
+  // Depth from the entrance roof (0) to the front of the strip (DOOR_STRIP - 1).
+  const depth = facing === "s" ? y - door.y0 : facing === "n" ? door.y1 - 1 - y : facing === "e" ? x - door.x0 : door.x1 - 1 - x;
+  if (depth === DOOR_STRIP - 1) return shade(hexToRgb(DOOR_STEP_COLOR), 0.92 + hash2(x, y, seed) * 0.14);
+  if (depth === 0) return shade(DOOR_FRAME_COLOR, 0.8);
+  if (along < 2 || along >= length - 2) return DOOR_FRAME_COLOR;
+  if (Math.abs(along + 0.5 - (length / 2 + 4)) < 1 && depth === 2) return DOOR_KNOB_COLOR;
+  return shade(hexToRgb(DOOR_COLOR), along % 4 === 1 ? 0.72 : 1 + (hash2(along >> 2, 0, seed) - 0.5) * 0.12);
+}
+
+/**
+ * Designs the roof of one house: the tiles in `box` for which `inHouse` holds, with an entrance
+ * over each of its doors. The shape, material and details follow from the position of the
+ * house; `choice` fixes shape and material.
+ */
+export function designRoof(
+  inHouse: (tx: number, ty: number) => boolean,
+  box: TileGroup,
+  choice?: Partial<RoofChoice>,
+  doors: readonly DoorSpot[] = [],
+): HouseRoof {
   const seed = Math.floor(hash2(box.x0, box.y0, 4711) * 1e6);
   let n = 0;
   const random = () => hash2(box.x0 * 7 + n, box.y0 * 13 + n++, 4712);
   const pick = <V>(values: readonly V[]) => values[Math.floor(random() * values.length)];
 
   const r1 = random();
-  const shape: RoofShape = choice?.shape ?? (r1 < 0.42 ? "gable" : r1 < 0.82 ? "hip" : "flat");
+  const shape: RoofShape = choice?.shape ?? (r1 < 0.5 ? "gable" : "hip");
   const r2 = random();
-  const material: RoofMaterial =
-    shape === "flat" ? "gravel" : (choice?.material ?? (r2 < 0.38 ? "clay" : r2 < 0.62 ? "slate" : r2 < 0.82 ? "shingles" : "thatch"));
-  const color = hexToRgb(material === "gravel" ? GRAVEL_COLOR : pick(MATERIALS[material].colors));
+  const material: RoofMaterial = choice?.material ?? (r2 < 0.38 ? "clay" : r2 < 0.62 ? "slate" : r2 < 0.82 ? "shingles" : "thatch");
+  const color = hexToRgb(pick(MATERIALS[material].colors));
 
   const parts: RoofPart[] = maximalRectangles(inHouse, box).map((r) => ({
     x0: r.x0 * T,
@@ -394,14 +441,16 @@ export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: Ti
     parts,
     chimneys: [],
     dormers: [],
+    entrances: doors.map(entranceFor),
     skylights: [],
     turret: null,
-    moss: material !== "gravel" && random() < 0.4,
+    moss: random() < 0.4,
     seed,
     contains,
   };
 
-  const taken: Rect[] = [];
+  // The entrances come first: nothing else may cover them.
+  const taken: Rect[] = roof.entrances.map((e) => ({ x0: e.x0 - 4, y0: e.y0 - 4, x1: e.x1 + 4, y1: e.y1 + 4 }));
   const free = (r: Rect, margin: number) =>
     taken.every((o) => r.x1 + margin <= o.x0 || o.x1 + margin <= r.x0 || r.y1 + margin <= o.y0 || o.y1 + margin <= r.y0);
   /** Facing of the roof under all of rect r (grown by margin), if it is one face at least minH above the eaves. */
@@ -411,7 +460,7 @@ export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: Ti
       for (let x = r.x0 - margin; x < r.x1 + margin; x++) {
         const p = pointAt(roof, x, y);
         if (!p || p.h < minH) return null;
-        if (shape !== "flat" && facing && p.facing !== facing) return null;
+        if (facing && p.facing !== facing) return null;
         facing = p.facing;
       }
     }
@@ -447,7 +496,7 @@ export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: Ti
     for (let i = 0; i < 4 && !roof.turret; i++) {
       const [cx, cy] = corners[(start + i) % 4];
       const area = { x0: cx - r - 1, y0: cy - r - 1, x1: cx + r + 1, y1: cy + r + 1 };
-      let fits = true;
+      let fits = free(area, 2);
       for (let y = area.y0; y < area.y1 && fits; y++) for (let x = area.x0; x < area.x1 && fits; x++) fits = contains(x, y);
       if (fits) {
         roof.turret = { cx, cy, r };
@@ -463,13 +512,7 @@ export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: Ti
     if (spot) roof.chimneys.push({ ...spot.r, color: hexToRgb(pick(BRICK_COLORS)) });
   }
 
-  if (shape === "flat") {
-    const count = 1 + Math.floor(random() * 3);
-    for (let i = 0; i < count; i++) {
-      const spot = place(16, 16, 1, PARAPET_WIDTH + 4);
-      if (spot) roof.skylights.push(spot.r);
-    }
-  } else {
+  {
     const dormers = Math.floor(random() * 3);
     for (let i = 0; i < dormers; i++) {
       // Try every facing: the dormer is wide along the eaves and deep up the slope.
@@ -487,17 +530,20 @@ export function designRoof(inHouse: (tx: number, ty: number) => boolean, box: Ti
   return roof;
 }
 
-const planCache = new WeakMap<GameMap, { labels: Int32Array; roofs: HouseRoof[] }>();
+export interface HousePlan {
+  /** Per tile the index of the roof of its house, for house and door tiles (-1: none). */
+  labels: Int32Array;
+  roofs: HouseRoof[];
+}
 
-/** The roofs of all houses of a map, and per tile the index of its house (-1: none). */
-export function housePlan(map: GameMap): { labels: Int32Array; roofs: HouseRoof[] } {
-  let plan = planCache.get(map);
-  if (plan) return plan;
-  const labels = new Int32Array(map.width * map.height).fill(-1);
-  const roofs: HouseRoof[] = [];
+const planCache = new WeakMap<GameMap, HousePlan>();
+
+/** Labels the groups of connected tiles of one terrain; returns the bounding box of each group. */
+function labelGroups(map: GameMap, terrain: "house" | "door", labels: Int32Array, first: number): TileGroup[] {
+  const boxes: TileGroup[] = [];
   map.terrain.forEach((t, start) => {
-    if (t !== "house" || labels[start] >= 0) return;
-    const id = roofs.length;
+    if (t !== terrain || labels[start] >= 0) return;
+    const id = first + boxes.length;
     const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     const stack = [start];
     labels[start] = id;
@@ -513,13 +559,52 @@ export function housePlan(map: GameMap): { labels: Int32Array; roofs: HouseRoof[
         const nx = x + dx;
         const ny = y + dy;
         const j = ny * map.width + nx;
-        if (nx >= 0 && ny >= 0 && nx < map.width && ny < map.height && labels[j] < 0 && map.terrain[j] === "house") {
+        if (nx >= 0 && ny >= 0 && nx < map.width && ny < map.height && labels[j] < 0 && map.terrain[j] === terrain) {
           labels[j] = id;
           stack.push(j);
         }
       }
     }
-    roofs.push(designRoof((tx, ty) => tx >= 0 && ty >= 0 && tx < map.width && ty < map.height && labels[ty * map.width + tx] === id, box));
+    boxes.push(box);
+  });
+  return boxes;
+}
+
+/** The roofs of all houses of a map with the entrances over their doors, and per tile its house. */
+export function housePlan(map: GameMap): HousePlan {
+  let plan = planCache.get(map);
+  if (plan) return plan;
+  const W = map.width;
+  const labels = new Int32Array(W * map.height).fill(-1);
+  const houseBoxes = labelGroups(map, "house", labels, 0);
+  const doorLabels = new Int32Array(W * map.height).fill(-1);
+  const doorBoxes = labelGroups(map, "door", doorLabels, 0);
+
+  // Every door belongs to the house it touches, and faces away from it.
+  const doors: DoorSpot[][] = houseBoxes.map(() => []);
+  const doorHouse = doorBoxes.map((b) => {
+    for (let ty = b.y0; ty <= b.y1; ty++) {
+      for (let tx = b.x0; tx <= b.x1; tx++) {
+        for (const [dx, dy, facing] of [[-1, 0, "e"], [1, 0, "w"], [0, -1, "s"], [0, 1, "n"]] as const) {
+          const nx = tx + dx;
+          const ny = ty + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= map.height) continue;
+          const house = labels[ny * W + nx];
+          if (house >= 0) {
+            doors[house].push({ tiles: { x0: b.x0 * T, y0: b.y0 * T, x1: (b.x1 + 1) * T, y1: (b.y1 + 1) * T }, facing });
+            return house;
+          }
+        }
+      }
+    }
+    return -1;
+  });
+
+  const roofs = houseBoxes.map((box, id) =>
+    designRoof((tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < map.height && labels[ty * W + tx] === id, box, undefined, doors[id]),
+  );
+  doorLabels.forEach((d, i) => {
+    if (d >= 0) labels[i] = doorHouse[d];
   });
   plan = { labels, roofs };
   planCache.set(map, plan);
@@ -533,6 +618,24 @@ export const housePainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
       setPixel(chunk, px0 + x, py0 + y, ...roofColor(roof, tileX * T + x, tileY * T + y));
+    }
+  }
+};
+
+/** Paints a door tile: the entrance roof of its house over it, and the door and its step in front. */
+export const doorPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
+  const { labels, roofs } = housePlan(map);
+  const roof = roofs[labels[tileY * map.width + tileX]];
+  for (let y = 0; y < T; y++) {
+    for (let x = 0; x < T; x++) {
+      const wx = tileX * T + x;
+      const wy = tileY * T + y;
+      const entrance = roof?.entrances.find((e) => inRect(e, wx, wy) || inRect(e.door, wx, wy));
+      const color =
+        !entrance ? hexToRgb(DOOR_COLOR) // a door without a house
+        : inRect(entrance, wx, wy) ? dormerColor(roof, entrance, wx, wy)
+        : doorColor(entrance, wx, wy, roof.seed);
+      setPixel(chunk, px0 + x, py0 + y, ...color);
     }
   }
 };

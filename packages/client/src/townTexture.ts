@@ -2,9 +2,9 @@ import { TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@w
 import { hexToRgb, setPixel, type TilePainter } from "./terrainChunks";
 
 /**
- * The starter town's tiles, seen from above: doors, the wooden wall as a row of posts, the pier
+ * The starter town's tiles, seen from above: the wooden wall as a row of posts, the pier
  * as planks, and ships as a hull with a deck. The mast and sail of every ship are drawn on top
- * by drawTownDetails. The roofs of the houses are in houseRoofs.ts.
+ * by drawTownDetails. The houses and their doors are in houseRoofs.ts.
  */
 
 export const WALL_POST_COLOR = "#5d3a1a";
@@ -25,40 +25,6 @@ function same(map: GameMap, tileX: number, tileY: number, dx: number, dy: number
   const t = terrainAt(map, tileX + dx, tileY + dy);
   return t === null || t === terrain;
 }
-
-export const DOOR_COLOR = "#7b3f00";
-const DOOR_FRAME_COLOR = "#3b1f0a";
-const DOOR_KNOB_COLOR = "#e0b84a";
-
-/**
- * A door (a few tiles wide, closed): a dark frame around wooden planks, with a brass knob in the
- * middle of the door (on the middle tile, or where the two halves of a door of 2 tiles meet).
- */
-export const doorPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
-  const wood = hexToRgb(DOOR_COLOR);
-  const frame = hexToRgb(DOOR_FRAME_COLOR);
-  const knob = hexToRgb(DOOR_KNOB_COLOR);
-  const isDoor = (dx: number, dy: number) => terrainAt(map, tileX + dx, tileY + dy) === "door";
-  // The door runs left-right when it continues to the left or right, otherwise up-down.
-  const leftRight = isDoor(-1, 0) || isDoor(1, 0);
-  const before = leftRight ? isDoor(-1, 0) : isDoor(0, -1); // more door before this tile
-  const after = leftRight ? isDoor(1, 0) : isDoor(0, 1); // more door after this tile
-  // Where the knob goes along this tile, if anywhere.
-  // A door of 2 tiles has its knob where the halves meet; a longer one on its middle tile.
-  const beyond = (n: number) => (leftRight ? isDoor(n, 0) : isDoor(0, n));
-  const twoTiles = (after && !before && !beyond(2)) || (before && !after && !beyond(-2));
-  const knobAlong = before && after ? TILE_SIZE / 2 : twoTiles ? (after ? TILE_SIZE : 0) : -99;
-  for (let y = 0; y < TILE_SIZE; y++) {
-    for (let x = 0; x < TILE_SIZE; x++) {
-      const along = leftRight ? x : y;
-      const across = leftRight ? y : x;
-      const onFrame = (!before && along < 2) || (!after && along >= TILE_SIZE - 2) || across < 2 || across >= TILE_SIZE - 2;
-      let color: [number, number, number] = onFrame ? frame : shade(wood, along % 3 === 0 ? 0.75 : 1);
-      if (Math.hypot(along + 0.5 - knobAlong, across + 0.5 - TILE_SIZE / 2) < 1.6) color = knob;
-      setPixel(chunk, px0 + x, py0 + y, ...color);
-    }
-  }
-};
 
 /** The wooden wall: round posts next to each other along the wall, dark gaps between them. */
 export const woodenWallPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
