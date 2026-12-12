@@ -456,9 +456,39 @@
   locks the spells they did not unlock at an altar again (the active element stays active).
   "Wizard" is not allowed as a player name.
 - Teleporting: while a player is within 50 units of a Wizard (center to center), pressing T
-  teleports them to the other map, on the player spawn of that map (center of the tile). There is
-  no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
+  teleports them to the other map, on the player spawn of that map (center of the tile), but only
+  once they have unlocked teleporting: it starts locked, and using a teleport scroll (see Wizard's
+  shop) unlocks it for good (saved with the character, also kept when dying). Pressing T near a
+  Wizard while it is locked shows "Use a teleport scroll to unlock teleporting." (like a job
+  message). Characters that were in Frelyord when teleporting became locked got it unlocked for
+  free, so nobody was stuck there. There is no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
   the player lose it (as when the player left).
+- Wizard's shop: E within 50 units of a Wizard (center to center) opens the shop (E picks the
+  nearest of the Wizard and the job things in range, see Jobs). The shop is a panel in the middle of
+  the screen, in the style of the stats panel, with one row per article: its picture, its name and
+  its price in coins. Opening it also opens the inventory screen. E or Escape closes it, and so
+  does walking further than 50 units from the Wizard.
+
+  | Article | Price | |
+  |---|---|---|
+  | Health potion | 100 | as many as you like |
+  | Teleport scroll | 1,000 | once per character; afterwards its row shows "Sold" |
+
+  - Clicking a row buys one: the coins are taken and the article goes into a free inventory slot.
+    The server checks that the player is near a Wizard, has the coins, a free slot and, for the
+    scroll, never bought it before. Otherwise nothing happens and the player is told why (like a
+    job message): "Not enough coins.", "Your inventory is full." or "You can only buy the teleport
+    scroll once."
+  - Health potion: clicking it in the inventory (without Shift) drinks it: it heals 20% of the
+    player's max health (not above the max) and is gone. After drinking, the next potion can be
+    drunk 3 seconds later; clicking one sooner shows "You can drink another potion in a moment.".
+    At full health it is not drunk: "You are already at full health.". It can be drunk while
+    fighting. Healing does not restart the regeneration delay.
+  - Teleport scroll: clicking it in the inventory uses it: teleporting is unlocked for good and the
+    scroll is gone. It cannot be dropped (Shift + click does nothing), so it cannot be lost.
+  - Shop articles are worth nothing at the deposit objects of the jobs. The health potion is drawn
+    as a small round red flask with a cork, the teleport scroll as a rolled-up parchment with a
+    purple ribbon.
 - The Wizard is drawn seen from above: a purple robe, a wide dark blue pointed hat with a yellow
   star on top, hands, and a staff with a light blue orb held forward. Its label is just "Wizard"
   (no level), white with a dark border.
@@ -678,7 +708,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - an elemental spell becoming available (by an altar or the Wizard): a bell;
   - teleporting (the map changes): a whoosh;
   - dying: a low, falling tone;
-  - opening or closing the inventory screen: a soft click; dropping an item: a thud;
+  - opening or closing the inventory screen or the shop: a soft click; dropping an item: a thud;
+  - buying in the shop: the coin jingle; drinking a potion: a gulp; using the teleport scroll: a chime;
   - a chat message of another player: a soft tick.
 - Jobs (only the own player): starting an attempt: a short tick; a success: a bright chime; a fail
   (also when the attempt stops): a dull low tone; getting items (the inventory gets more of an item):
@@ -694,7 +725,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 
 ## Controls
 - Move with W, A, S, D.
-- T near a Wizard: teleport to the other map (see Elemental spells).
+- T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
+- E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
+- Click on an inventory slot: use its item (health potion, teleport scroll).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
@@ -737,10 +770,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ## Inventory and coins
 - Every player has an inventory of 28 slots (4 columns, 7 rows). One item per slot; items do not
-  stack. The items come from the jobs (see Jobs). Shift + click on a slot drops its item (it is
-  gone). Every item is drawn in its slot as a small picture made of simple shapes.
+  stack. The items come from the jobs (see Jobs) and the Wizard's shop (see Elemental spells).
+  Shift + click on a slot drops its item (it is gone; not the teleport scroll). Clicking a slot
+  without Shift uses its item, if it can be used (health potion, teleport scroll). Every item is drawn in its slot as a small picture made of simple shapes.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
-  Coins come from handing in job items (see Jobs). What coins are for is an open question.
+  Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
@@ -896,7 +930,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- What are coins for, and which other items will there be?
+- What else are coins for (besides the Wizard's shop), and which other items will there be?
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
