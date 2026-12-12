@@ -10,6 +10,7 @@ import {
   totalLevel,
   type BallState,
   type Element,
+  type Inventory,
   type MoveInput,
   type Stats,
 } from "@wowrs/shared";
@@ -34,6 +35,10 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   frozenMs?: number;
   /** Only for players: the elemental spells unlocked at their altars (for good). */
   unlockedSpells: Set<Element>;
+  /** Only for players: the coins in the coin pouch. */
+  coins?: number;
+  /** Only for players: the inventory (INVENTORY_SLOTS entries). */
+  inventory?: Inventory;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

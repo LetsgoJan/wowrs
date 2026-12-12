@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tileCenter } from "@wowrs/shared";
+import { emptyInventory, tileCenter } from "@wowrs/shared";
 import { Game } from "./game";
 import { GOBLIN, mapFromRows } from "./testBalls";
 
@@ -102,5 +102,7 @@ function fakeProgress() {
     mapId: "town" as const,
     position: null,
     health: null,
+    coins: 0,
+    inventory: emptyInventory(),
   };
 }

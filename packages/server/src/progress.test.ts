@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, ELEMENTS, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, ELEMENTS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
 import { parseProgress, type SavedProgress } from "./progress";
@@ -15,6 +15,8 @@ function saved(overrides: Partial<SavedProgress> = {}): SavedProgress {
     mapId: "world",
     position: { x: 55, y: 65 },
     health: 80,
+    coins: 1234,
+    inventory: emptyInventory(),
     ...overrides,
   };
 }
@@ -30,10 +32,12 @@ describe("saved progress in the world", () => {
       mapId: "world",
       position: SPAWN,
       health: DEFAULT_PLAYER_STATS.maxHealth,
+      coins: 0,
+      inventory: emptyInventory(),
     });
   });
 
-  it("a returning character gets back its XP, spells, element, position and health", () => {
+  it("a returning character gets back its XP, spells, element, position, health, coins and inventory", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved() });
     expect(world.progress("a")).toEqual(saved());
@@ -73,7 +77,7 @@ describe("saved progress in the world", () => {
     expect(world.progress("a")!.unlockedSpells).toEqual([]);
   });
 
-  it("a dying character keeps XP, spells and element; it goes back to the starter town with full health", () => {
+  it("a dying character keeps XP, spells, element, coins and inventory; it goes back to the starter town with full health", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved() });
     world.damage("a", 10_000);
@@ -82,6 +86,16 @@ describe("saved progress in the world", () => {
       { name: "Alice", progress: saved({ mapId: "town", position: null, health: null }) },
     ]);
     expect(world.takePlayerDeaths()).toEqual([]);
+  });
+
+  it("tells a player its coins and inventory, and nobody else's", () => {
+    const world = new World(Math.random, MAP);
+    world.addPlayer("a", "Alice", { progress: saved() });
+    const id = world.spawnNpcAt(GOBLIN, 50, 50);
+    expect(world.possessions("a")).toEqual({ coins: 1234, inventory: emptyInventory() });
+    expect(world.possessions(id)).toBeUndefined();
+    expect(world.possessions("nobody")).toBeUndefined();
+    expect(world.snapshot().some((b) => "coins" in b)).toBe(false);
   });
 
   it("dead NPCs are not player deaths", () => {
@@ -99,7 +113,7 @@ describe("parseProgress", () => {
   });
 
   it("gives a fresh start for corrupt or missing data", () => {
-    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null };
+    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory() };
     expect(parseProgress("not json", "water")).toEqual(fresh);
     expect(parseProgress("{}", "water")).toEqual(fresh);
     expect(parseProgress("[1,2]", "water")).toEqual(fresh);
@@ -112,6 +126,8 @@ describe("parseProgress", () => {
       element: "banana",
       position: { x: "1", y: 2 },
       health: 0,
+      coins: -3,
+      inventory: "full",
     };
     expect(parseProgress(JSON.stringify(raw), "nature")).toEqual({
       elementXp: { ...perElement(0), water: 100 },
@@ -120,6 +136,8 @@ describe("parseProgress", () => {
       mapId: "town",
       position: null,
       health: null,
+      coins: 0,
+      inventory: emptyInventory(),
     });
   });
 

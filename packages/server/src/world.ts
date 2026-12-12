@@ -26,6 +26,8 @@ import {
   totalLevel,
   validateName,
   xpForLevel,
+  emptyInventory,
+  type PlayerPossessions,
   type BallState,
   type BulletHit,
   type BulletShot,
@@ -168,7 +170,8 @@ export class World {
   /**
    * Adds a player. A new character gets a random element, starts on the player spawn of the map
    * with full health. With saved progress it gets back its XP, unlocked spells, active element,
-   * position (the player spawn when that is no longer valid) and health (at most its max health).
+   * position (the player spawn when that is no longer valid), health (at most its max health),
+   * coins and inventory.
    * Max health and attack follow from the levels (see updatePlayerStats).
    */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
@@ -185,6 +188,8 @@ export class World {
     const element = progress?.element ?? this.randomElement();
     const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
     for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
+    ball.coins = progress?.coins ?? 0;
+    ball.inventory = progress ? [...progress.inventory] : emptyInventory();
     updatePlayerStats(ball);
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -202,7 +207,16 @@ export class World {
       mapId: this.mapId,
       position: { x: ball.x, y: ball.y },
       health: ball.health,
+      coins: ball.coins ?? 0,
+      inventory: [...(ball.inventory ?? emptyInventory())],
     };
+  }
+
+  /** The coins and inventory of a player (only for that player itself); undefined if there is no such player. */
+  possessions(id: string): PlayerPossessions | undefined {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return undefined;
+    return { coins: ball.coins ?? 0, inventory: [...(ball.inventory ?? emptyInventory())] };
   }
 
   /** Name of a player in the world, or undefined. */
@@ -460,7 +474,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

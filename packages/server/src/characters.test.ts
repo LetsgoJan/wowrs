@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { emptyInventory, DEFAULT_PLAYER_STATS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
 import type { PinHasher } from "./pins";
@@ -119,6 +119,8 @@ describe("characters", () => {
       mapId: "town",
       position: null,
       health: null,
+      coins: 0,
+      inventory: emptyInventory(),
     });
     await characters.join("a", "Alice", "1234", IP);
     const back = world.progress("a")!;

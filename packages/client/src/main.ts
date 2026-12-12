@@ -7,7 +7,9 @@ import {
   type MapId,
   parseServerMessage,
   type ClientMessage,
+  type PlayerPossessions,
 } from "@wowrs/shared";
+import { InventoryScreen } from "./inventoryScreen";
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -41,6 +43,9 @@ const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
 const bullets = new BulletView();
+const inventoryScreen = new InventoryScreen();
+/** The own coins and inventory (from the server; null until it told us). */
+let possessions: PlayerPossessions | null = null;
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars, level up popups and the element info panel.
@@ -65,6 +70,8 @@ function showStartScreen(error: string): void {
   elementInfo.clear();
   bullets.clear();
   inspect.reset();
+  inventoryScreen.reset();
+  possessions = null;
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -96,6 +103,8 @@ form.addEventListener("submit", (e) => {
     } else if (msg.type === "died") {
       showStartScreen("You died.");
       ws.close();
+    } else if (msg.type === "you") {
+      possessions = { coins: msg.coins, inventory: msg.inventory };
     } else if (msg.type === "state") {
       const now = performance.now();
       if (msg.mapId !== mapId) {
@@ -124,6 +133,7 @@ listenToKeyboard({
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
   onDebugLevel: (change) => send({ type: "debugLevel", change }),
+  onInventory: () => inventoryScreen.toggle(),
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
 });
@@ -160,6 +170,7 @@ function frame() {
       inspect.active,
       now,
       predictor.facing(),
+      inventoryScreen.open ? possessions : null,
     );
   }
   requestAnimationFrame(frame);

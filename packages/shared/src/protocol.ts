@@ -3,6 +3,7 @@ import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./worldMap";
+import type { PlayerPossessions } from "./inventory";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -80,7 +81,9 @@ export type ServerMessage =
    * bullets themselves).
    */
   | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
-  | { type: "died" };
+  | { type: "died" }
+  /** Only to the player itself, when they change: its coins and inventory. */
+  | ({ type: "you" } & PlayerPossessions);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -129,7 +132,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
 export function parseServerMessage(raw: string): ServerMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
-  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died") {
+  if (msg.type === "joined" || msg.type === "joinError" || msg.type === "state" || msg.type === "died" || msg.type === "you") {
     return msg as ServerMessage;
   }
   return null;

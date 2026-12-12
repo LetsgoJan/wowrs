@@ -29,6 +29,8 @@ const characters = new Characters(world, store);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
+/** The last coins-and-inventory message sent to each player, so it is only sent again when it changed. */
+const sentPossessions = new Map<string, string>();
 
 function send(socket: WebSocket, msg: ServerMessage): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
@@ -89,6 +91,7 @@ wss.on("connection", (socket, req) => {
 
   socket.on("close", () => {
     sockets.delete(id);
+    sentPossessions.delete(id);
     try {
       characters.leave(id);
     } catch (err) {
@@ -121,6 +124,16 @@ setInterval(() => {
   for (const [id, socket] of sockets) {
     const mapId = world.mapOf(id);
     if (mapId && socket.readyState === WebSocket.OPEN) socket.send(states.get(mapId)!);
+  }
+
+  // Coins and inventory only to the player itself, and only when they changed.
+  for (const [id, socket] of sockets) {
+    const possessions = world.possessions(id);
+    if (!possessions || socket.readyState !== WebSocket.OPEN) continue;
+    const message = JSON.stringify({ type: "you", ...possessions } satisfies ServerMessage);
+    if (sentPossessions.get(id) === message) continue;
+    sentPossessions.set(id, message);
+    socket.send(message);
   }
 }, TICK_MS);
 

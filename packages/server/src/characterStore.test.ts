@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it, expect } from "vitest";
-import { perElement } from "@wowrs/shared";
+import { emptyInventory, perElement } from "@wowrs/shared";
 import { MemoryCharacterStore, SqliteCharacterStore, type CharacterStore } from "./characterStore";
 import type { SavedProgress } from "./progress";
 
@@ -13,6 +13,8 @@ const PROGRESS: SavedProgress = {
   mapId: "world",
   position: { x: 10.25, y: 20 },
   health: 77.5,
+  coins: 448,
+  inventory: emptyInventory(),
 };
 
 const stores: [string, () => CharacterStore][] = [

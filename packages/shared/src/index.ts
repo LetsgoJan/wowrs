@@ -1,5 +1,6 @@
 export * from "./constants";
 export * from "./elements";
+export * from "./inventory";
 export * from "./levels";
 export * from "./map";
 export * from "./movement";

@@ -23,6 +23,8 @@ export interface InputHandlers {
   onDebugFast(): void;
   /** Debug keys + and -: one level up or down for the active element. */
   onDebugLevel(change: 1 | -1): void;
+  /** Key Tab: open or close the inventory screen. */
+  onInventory(): void;
   /** Inspect key pressed / released. */
   onInspectStart(): void;
   onInspectEnd(): void;
@@ -62,6 +64,11 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     const element = elementForKey(digit);
     if (move) {
       setKey(move, true);
+      return;
+    }
+    if (e.code === "Tab") {
+      e.preventDefault(); // do not move the focus away from the game
+      if (!e.repeat) handlers.onInventory();
       return;
     }
     if (e.code === "KeyU") {

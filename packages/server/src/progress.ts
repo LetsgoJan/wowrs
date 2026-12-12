@@ -1,4 +1,4 @@
-import { ELEMENTS, STARTER_MAP, isElement, isMapId, type Element, type MapId, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseCoins, parseInventory, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
@@ -13,6 +13,9 @@ export interface SavedProgress {
   position: { x: number; y: number } | null;
   /** Current health; null: start with full health (e.g. after dying). */
   health: number | null;
+  /** The coins in the coin pouch. */
+  coins: number;
+  inventory: Inventory;
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -21,7 +24,8 @@ function isFiniteNumber(value: unknown): value is number {
 
 /**
  * Reads saved progress from JSON. Defensive: a field that is missing or invalid gets its
- * value for a fresh start (0 XP, no spells, the player spawn, full health); a missing or
+ * value for a fresh start (0 XP, no spells, the player spawn, full health, no coins, an empty
+ * inventory); a missing or
  * invalid active element becomes `fallbackElement`. Without a map, a saved position is on the
  * world map (saved before there were two maps); no position at all means the starter town.
  */
@@ -53,5 +57,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     mapId: isMapId(raw.mapId) ? raw.mapId : position ? "world" : STARTER_MAP,
     position,
     health: isFiniteNumber(raw.health) && raw.health > 0 ? raw.health : null,
+    coins: parseCoins(raw.coins),
+    inventory: parseInventory(raw.inventory),
   };
 }

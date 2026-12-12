@@ -6,7 +6,9 @@ import {
   worldSize,
   type Element,
   type BallState,
+  type PlayerPossessions,
 } from "@wowrs/shared";
+import { drawInventory } from "./inventoryScreen";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
@@ -51,6 +53,8 @@ export function render(
   timeMs: number,
   /** The direction the own character faces (from its movement keys), or null: as it last moved. */
   myFacing: number | null = null,
+  /** The own coins and inventory, when the inventory screen is open (else null). */
+  inventory: PlayerPossessions | null = null,
 ): void {
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
@@ -144,6 +148,7 @@ export function render(
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (me) drawElementInfo(ctx, width, height, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
+  if (inventory) drawInventory(ctx, width, height, inventory);
 }
 
 /** Health bar below the ball: red = lost, green = remaining. */

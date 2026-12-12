@@ -12,6 +12,7 @@ import {
   type MapId,
   type MoveInput,
   type NameResult,
+  type PlayerPossessions,
 } from "@wowrs/shared";
 import type { SavedProgress } from "./progress";
 import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./world";
@@ -68,6 +69,11 @@ export class Game {
 
   progress(id: string): SavedProgress | undefined {
     return this.worldOf(id)?.progress(id);
+  }
+
+  /** The coins and inventory of a player, for that player only. */
+  possessions(id: string): PlayerPossessions | undefined {
+    return this.worldOf(id)?.possessions(id);
   }
 
   playerName(id: string): string | undefined {
