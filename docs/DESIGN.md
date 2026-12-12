@@ -170,7 +170,8 @@
 - The starter town is a settlement on the coast, on its own map (docs/town.png, 320 x 270 tiles).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
-  side), many of them not rectangular (L- and T-shapes), with free space around every house.
+  side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
+  corners and a house around a courtyard), with free space around every house.
 - Streets: two long, straight streets (7 tiles wide) cross the whole town, west-east and
   north-south, and a ring road runs around the square. Each end of the two long streets is a gate
   in the wall (4 gates), an opening with a square tower of posts (5 x 5 tiles) on both sides.
