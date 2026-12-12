@@ -85,6 +85,17 @@
   | #ff5a00 | furnace (see Jobs) | no |
   | #ff9a3c | fireplace (see Jobs) | no |
   | #b87333 | brewing kettle (see Jobs) | no |
+  | #c8a165 | fish basket (see Jobs) | no |
+  | #8b5a2b | woodpile (see Jobs) | no |
+  | #707070 | ore cart (see Jobs) | no |
+  | #9c7a54 | ore crate (see Jobs) | no |
+  | #556b7d | bar rack (see Jobs) | no |
+  | #a0413c | meat barrel (see Jobs) | no |
+  | #d2b48c | serving table (see Jobs) | no |
+  | #b0e0ff | ice sled (see Jobs) | no |
+  | #e6c98a | malt sacks (see Jobs) | no |
+  | #7a4b2a | ale cart (see Jobs) | no |
+  | #f5a3c7 | job NPC (see Jobs) | yes (the NPC stands on it) |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -219,7 +230,14 @@
   work objects.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as on the world map).
-- There are no NPCs in the starter town (apart from its Wizard): it is safe.
+- Every job has a job NPC with its deposit object next to it, and the cooking, smelting and
+  brewing jobs also a supply object (see Jobs): the fisher and the fish basket on the beach just
+  north of the pier; the woodcutter and the woodpile east of the woodcutter's hut; the miner and
+  the ore cart at the entrance of the quarry; the smith and the bar rack south of the smithy, the
+  ore crate north of the furnace; the cook and the serving table north of the kitchen, the meat
+  barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
+  frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
+- There are no hostile NPCs in the starter town (only its Wizard and the job NPCs): it is safe.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -408,7 +426,7 @@
 ## Names
 - A name cannot be empty (leading and trailing whitespace does not count).
 - A name is at most 16 characters.
-- NPC names (see NPCs) are forbidden as player names, in any capitalization
+- NPC names (see NPCs, the Wizard and the job NPCs) are forbidden as player names, in any capitalization
   (so "goblin" and "GOBLIN" are not allowed either).
 - Duplicate names are not allowed. The check is case-sensitive: "Alice" and "alice" are both allowed.
   A name belongs to the character that first used it (see Characters and saving); only one
@@ -584,7 +602,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Controls
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map (see Elemental spells).
-- E: the action key of jobs (see Jobs).
+- E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
+- Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
@@ -624,10 +643,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ## Inventory and coins
 - Every player has an inventory of 28 slots (4 columns, 7 rows). One item per slot; items do not
-  stack. There are no items yet (the jobs only give coins for now); the inventory is ready for
-  them. When items exist, Shift + click on a slot drops its item (it is gone).
+  stack. The items come from the jobs (see Jobs). Shift + click on a slot drops its item (it is
+  gone). Every item is drawn in its slot as a small picture made of simple shapes.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
-  Coins come from jobs (see Jobs). What coins are for is an open question.
+  Coins come from handing in job items (see Jobs). What coins are for is an open question.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
@@ -646,14 +665,16 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   One job at a time.
 - The server decides everything (where bubbles appear, timing windows, success); timing windows
   are a bit wider than they look, for the ping.
-- Every successful attempt gives a fixed amount of XP to the job's element and twice as many coins.
+- Every successful attempt gives a fixed amount of XP to the job's element right away, and one
+  item of the job in the inventory (see Job items). Coins come later, when the items are handed
+  in at the job's deposit object: twice the XP for every item.
   The XP is chosen so that playing the minigame nonstop gives about as much XP per second as
   fighting nonstop at the required level without elemental bonus (attack = 9 + level XP per
   second): XP per attempt = (9 + required level) x the time a well-played attempt takes,
   walking and waiting included. It does not grow with the level, so a job is good right after
   unlocking it and gets worse compared to fighting as the level rises.
 
-  | Element | Job | Required level | Where | Attempt | XP | Coins |
+  | Element | Job | Required level | Where | Attempt | XP | Coins per item |
   |---|---|---|---|---|---|---|
   | water | Fishing | 5 | the pier | about 8 s | 112 | 224 |
   | nature | Woodcutting | 5 | the woodcutter's hut, west of the town | about 6.5 s | 91 | 182 |
@@ -663,10 +684,67 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 144 | 288 |
   | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 228 | 456 |
 
-- A success shows the XP like XP from combat (the XP bar of that element) and a short
-  "+224 coins" text in gold above the player's ball that rises and fades in 1.5 seconds.
-- Jobs need no materials for now: the smithy has its own pile of ore, the kitchen its own barrel
-  of fish.
+- A success shows the XP like XP from combat (the XP bar of that element). Handing in items
+  shows a short "+224 coins" text in gold above the player's ball that rises and fades in 1.5
+  seconds.
+- Job items: every job gives its own item, one per successful attempt. Gathering jobs need a free
+  slot: with a full inventory E does not start them and shows "Your inventory is full." for 3
+  seconds. Processing jobs (smelting, cooking, brewing) need a raw item instead, which they take
+  from their own supply object (they never use the items of other jobs): starting one without its
+  raw item shows e.g. "You need iron ore. Take some from the crate." A success turns one raw item
+  into the job's item (in the same slot); a fail loses the raw item (slag, burnt meat, a burst
+  barrel). An attempt that stops (walking away, ...) keeps it. Raw items are worth nothing and
+  cannot be handed in anywhere.
+
+  | Job | Item | Raw item (supply object) | Deposit object |
+  |---|---|---|---|
+  | Fishing | Fish | none | fish basket |
+  | Woodcutting | Log | none | woodpile |
+  | Mining | Copper ore | none | ore cart |
+  | Smelting | Iron bar | Iron ore (ore crate) | bar rack |
+  | Cooking | Cooked meat | Raw meat (meat barrel) | serving table |
+  | Ice sawing | Ice block | none | ice sled |
+  | Brewing | Barrel of ale | Malt (malt sacks) | ale cart |
+
+- Supply objects: E at one fills every free slot of the inventory with its raw item (no level
+  needed). With a full inventory it shows "Your inventory is full."
+- Deposit objects: E at one hands in all items of its job from the inventory and gives their coins.
+  It takes nothing else; without any of its items it shows e.g. "You have no logs."
+- Job NPCs: every job has a friendly NPC (a person, radius 10) next to its deposit object: the
+  Fisher, the Woodcutter, the Miner, the Smith, the Cook, the Ice Sawyer and the Brewer. Like the
+  Wizard it does not move and cannot be fought. A job NPC belongs to the job of the nearest
+  deposit object. E near one shows a speech bubble above it for 6 seconds, only to that player,
+  explaining the job in a few sentences:
+
+  | NPC | Speech |
+  |---|---|
+  | Fisher | "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins." |
+  | Woodcutter | "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins." |
+  | Miner | "Run into an ore rock on the side of its glowing crack. Three hits and the ore is yours. Tip your copper ore into my cart for coins." |
+  | Smith | "Take iron ore from the crate. At the furnace, hold E to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins." |
+  | Cook | "Take raw meat from the barrel. Press E at the fire, then E again when the meat is golden brown. Put the cooked meat on my table for coins." |
+  | Ice Sawyer | "Press E at a saw mark on the ice and follow the dotted line to its end within 12 seconds. Load your ice blocks on my sled for coins." |
+  | Brewer | "Take malt from the sacks. Press E at the kettle, then release each whistling valve with E before the gauge is full. Load your barrels of ale on my cart for coins." |
+
+- E when not doing a job acts on the nearest of: a work spot within 30 units of its edge, a supply
+  or deposit object within 30 units of its edge, a job NPC within 30 units of its edge (all
+  measured from the edge of the player's ball).
+- Supply and deposit objects are round (radius 12) and block movement like altars. They are drawn
+  from above with simple shapes: the fish basket a round wicker basket with a few fish, the woodpile
+  stacked logs with round ends, the ore cart a grey mine cart with copper lumps, the ore crate a
+  wooden crate with dark iron ore, the bar rack a rack with iron bars, the meat barrel a barrel with
+  red meat on top, the serving table a round table with plates, the ice sled a sled with
+  light blue blocks, the malt sacks a few tied sacks of grain and the ale cart a cart with barrels.
+- The job NPCs are drawn from above like players (a head, hands and an oval body) with their own
+  clothes and tool: the Fisher a yellow sou'wester and a fishing rod, the Woodcutter a red cap and an
+  axe, the Miner a helmet with a lamp and a pickaxe, the Smith a leather apron and a hammer, the
+  Cook a white chef's hat and a ladle, the Ice Sawyer a fur hat and a saw, the Brewer a green cap and
+  a tankard. Their label is just their name (no level), like the Wizard's. The speech bubble is a
+  white rounded box with dark text and a small tail pointing at the NPC.
+- Items are drawn in the inventory: fish a silver-blue fish, a log a brown log with a round end,
+  copper ore an orange-brown lump, iron ore a dark grey lump, an iron bar a grey bar, raw meat a
+  red steak, cooked meat a brown steak, an ice block a light blue cube, malt a small sack and a
+  barrel of ale a barrel.
 - Fishing: bubble spots appear in the water within 40 units of the pier, one every 3 to 6 seconds,
   at most 4 at once; each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8
@@ -699,10 +777,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the ore turns to slag (fail). The temperature starts at 0; the E that starts the furnace does not heat
   yet. The gauge runs from cold (blue, left) to hot (red, right) with the green zone and a dark red
   slag zone; a white needle shows the temperature and a thin yellow bar below it how far the bar is.
-- Cooking: E at the fireplace in the kitchen puts a fish on the fire. It slowly turns from grey
-  (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
+- Cooking: E at the fireplace in the kitchen puts a piece of raw meat on the fire. It slowly turns
+  from red (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
   3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E
-  earlier, or no E before it is black: it burns (fail). The cook sees the fish lying over the fire; while
+  earlier, or no E before it is black: it burns (fail). The cook sees the steak lying over the fire; while
   it is golden brown a yellow glow pulses around it.
 - Ice sawing: spots on the frozen lake are marked with a small saw. E at one shows a dotted line
   on the ice, starting at the player: 3 straight pieces at angles, 240 units in total. Follow it:
@@ -724,7 +802,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- What are coins for, and which items will there be?
+- What are coins for, and which other items will there be?
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
