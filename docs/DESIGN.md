@@ -534,18 +534,30 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Controls
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map (see Elemental spells).
-- Movement speed is fixed: 200 units per second. Diagonal is as fast as straight.
+- Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
+  in that direction: from standing still to the top speed takes 0.5 s. Releasing the keys slows it
+  down to standing still in 0.5 s. Changing direction turns the velocity at the same rate, so the
+  ball glides a little before it goes the new way. The top speed is 200 units per second;
+  diagonal is as fast as straight.
+- Slows (snow, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
+  speed at the same rate (0.5 s from full speed to standing still). Frozen: the velocity is 0 right
+  away, and after thawing the ball accelerates from 0 again. After a teleport the ball stands still.
+- Running into a wall or an NPC stops the velocity in that direction; along a slanted wall the ball
+  slides on.
+- NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
-- Your own ball responds to the movement keys right away (client-side prediction): the client
-  moves it with the same movement rules as the server (terrain, NPCs, altars and the current slow)
-  and corrects it when the server says otherwise; a small difference glides away in about 0.1 s,
-  a large one (more than 60 units) jumps. The server still decides where every ball really is.
-  Other balls are shown 0.1 s in the past, so they move smoothly between server updates.
-- With every change of the movement keys the client sends how long the previous keys were held,
-  measured by the client. The server moves the player with them for exactly that long (from where
-  they started), so client and server agree and stopping does not pull the ball back. The client's
-  time may run at most 250 ms ahead of or behind the time the server measured, so nobody can walk
-  faster. Time spent frozen, and keys from before a teleport, are not moved again.
+- Movement runs in fixed steps of 1/60 s, with the same code on the client and the server. Every
+  step the client sends the movement keys held in that step, numbered. The server runs each step
+  exactly once, in order. The own ball is predicted on the client (it moves right away): when a
+  server state arrives, the client starts again from the server's position and velocity after the
+  last step the server ran, and runs the steps the server has not run yet again. Only what the
+  client could not know (an NPC in the way, a slow, freezing) causes a correction; a small one
+  glides away in about 0.1 s, a large one (more than 60 units) jumps. The server still decides
+  where every ball really is.
+- The server never runs more steps than time has passed, plus at most 0.2 s of steps that arrived
+  late, so nobody can walk faster. Steps that do not fit are dropped. When no steps arrive, the
+  player's ball does not move.
+- Other balls are shown 0.1 s in the past, so they move smoothly between server updates.
 - Your own character faces the direction of the movement keys pressed last (also when standing
   still), not the direction it was drawn moving in. Other characters face the way they last moved.
 
