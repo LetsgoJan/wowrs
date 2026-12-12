@@ -333,10 +333,11 @@
 - A PIN is 4 to 20 characters long; any characters are allowed (letters, digits, special
   characters). It is case-sensitive and is used exactly as typed (whitespace counts).
   A forgotten PIN cannot be recovered.
-- At most 10 wrong PINs per name in 5 minutes. After 10 wrong PINs for a name within 5 minutes,
-  every join with that name is refused with "Too many wrong PINs. Try again later.", also with the
-  right PIN, until the oldest of those wrong PINs is more than 5 minutes ago. Only joins with an
-  existing name count; creating a character and the right PIN do not count.
+- At most 10 wrong PINs per IP address in 5 minutes. After 10 wrong PINs from an IP address within
+  5 minutes (for any names), every join with an existing name from that address is refused with
+  "Too many wrong PINs. Try again later.", also with the right PIN, until the oldest of those wrong
+  PINs is more than 5 minutes ago. Only joins with an existing name count; creating a character
+  and the right PIN do not count, and creating a character is still possible.
 - When a character with that name is already in the world, the join is refused with
   "This name is already taken.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the

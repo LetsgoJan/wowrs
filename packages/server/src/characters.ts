@@ -11,7 +11,7 @@ import type { World } from "./world";
 export class Characters {
   /** Connections busy joining (checking the PIN). */
   private joining = new Set<string>();
-  /** PIN checks per name, to limit guessing. */
+  /** PIN checks per IP address, to limit guessing. */
   private attempts = new PinAttempts();
 
   constructor(
@@ -23,11 +23,11 @@ export class Characters {
   ) {}
 
   /**
-   * Joins connection `id` as the character `rawName`, if the PIN is right. Returns the reply
+   * Joins connection `id` (from IP address `ip`) as the character `rawName`, if the PIN is right. Returns the reply
    * for the connection, or null when it should be ignored (already in the world, already
    * joining, or it left while joining).
    */
-  async join(id: string, rawName: string, pin: string): Promise<ServerMessage | null> {
+  async join(id: string, rawName: string, pin: string, ip: string): Promise<ServerMessage | null> {
     if (this.world.hasBall(id) || this.joining.has(id)) return null;
     const name = this.world.validatePlayerName(rawName);
     if (!name.ok) return { type: "joinError", error: name.error };
@@ -35,9 +35,9 @@ export class Characters {
     if (pinError) return { type: "joinError", error: pinError };
 
     const stored = this.store.load(name.name);
-    // Every check of an existing name's PIN counts until it turns out right; counting before the
-    // check also covers many connections guessing at the same time.
-    const attempt = stored ? this.attempts.start(name.name, this.now()) : null;
+    // Every check of an existing name's PIN counts for the address until it turns out right;
+    // counting before the check also covers many connections guessing at the same time.
+    const attempt = stored ? this.attempts.start(ip, this.now()) : null;
     if (attempt === false) return { type: "joinError", error: "too-many-attempts" };
 
     this.joining.add(id);
@@ -51,7 +51,7 @@ export class Characters {
       // leave() removes it when the connection closed while waiting.
       stillHere = this.joining.delete(id);
     }
-    if (pinOk && attempt !== null) this.attempts.forget(name.name, attempt);
+    if (pinOk && attempt !== null) this.attempts.forget(ip, attempt);
     if (!stillHere) return null;
     if (!pinOk) return { type: "joinError", error: "wrong-pin" };
 

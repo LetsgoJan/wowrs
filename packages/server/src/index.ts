@@ -7,6 +7,7 @@ import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, ty
 import { World } from "./world";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
+import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
@@ -16,6 +17,8 @@ const MAX_MESSAGE_BYTES = 4096;
 const CLIENT_DIST = resolve(import.meta.dirname, "../../client/dist");
 /** Hosting platforms such as Fly.io pass the port to listen on in PORT. */
 const port = Number(process.env.PORT) || SERVER_PORT;
+/** Fly.io sets FLY_APP_NAME; there the player's address comes from Fly's proxy header. */
+const BEHIND_FLY_PROXY = process.env.FLY_APP_NAME !== undefined;
 /** Folder for the character database; on Fly.io a volume is mounted there (see docs/HOSTING.md). */
 const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../data");
 
@@ -59,8 +62,9 @@ const httpServer = createServer((req, res) => {
 
 const wss = new WebSocketServer({ server: httpServer, path: WS_PATH, maxPayload: MAX_MESSAGE_BYTES });
 
-wss.on("connection", (socket) => {
+wss.on("connection", (socket, req) => {
   const id = randomUUID();
+  const ip = clientIp(req, BEHIND_FLY_PROXY);
   sockets.set(id, socket);
 
   socket.on("message", (data) => {
@@ -68,7 +72,7 @@ wss.on("connection", (socket) => {
     if (!msg) return;
     if (msg.type === "join") {
       characters
-        .join(id, msg.name, msg.pin)
+        .join(id, msg.name, msg.pin, ip)
         .then((reply) => {
           if (reply) send(socket, reply);
           if (reply?.type === "joined") console.log(`player joined (${sockets.size} connections)`);
