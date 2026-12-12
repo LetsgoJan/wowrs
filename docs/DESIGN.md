@@ -398,15 +398,16 @@
 - When a character with that name is already in the world, the join is refused with
   "This name is already taken.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
-  ones only available near the Wizard), the active element, the map, the position and the current
-  health.
+  ones only available near the Wizard), the active element, the map, the position, the current
+  health, the coins and the inventory.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
   Characters saved before there were two maps are on the world map.
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
   when the server shuts down.
-- Dying: the character keeps its XP, its unlocked spells and its active element; there is no other
+- Dying: the character keeps its XP, its unlocked spells, its active element, its coins and its
+  inventory; there is no other
   penalty. Its next join starts in the starter town on its player spawn (center of the tile) with
   full health.
   This is saved right away when it dies.
@@ -550,6 +551,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Controls
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map (see Elemental spells).
+- E: the action key of jobs (see Jobs).
+- Tab: open or close the inventory screen (see Inventory and coins).
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
@@ -586,7 +589,85 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   shown again as usual. Pressing I again shows everything again.
 - Health bars are not affected by inspect mode.
 
+## Inventory and coins
+- Every player has an inventory of 28 slots (4 columns, 7 rows). One item per slot; items do not
+  stack. There are no items yet (the jobs only give coins for now); the inventory is ready for
+  them. When items exist, Shift + click on a slot drops its item (it is gone).
+- The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
+  Coins come from jobs (see Jobs). What coins are for is an open question.
+- Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
+  background: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
+  it the 28 slots as square boxes. It starts closed.
+- Both are saved with the character (see Characters and saving) and kept when dying.
+- Only the player itself is told its coins and inventory (not the other players), and only when
+  they change.
+
+## Jobs
+- In and around the starter town every element has a job: a work spot where a player plays a
+  short minigame. Doing a job needs that element active and at least the required level in it.
+  Otherwise trying shows a message for 3 seconds above the elemental spells, e.g.
+  "You need Water level 5 to fish." or "Switch to Water to fish.".
+- A job is started with E near its work spot (except mining: bumping an ore rock is the action).
+  It stops (an attempt in progress fails, without reward) when the player walks away from the
+  work spot (more than 60 units from its edge), switches element, teleports, dies or disconnects.
+  One job at a time.
+- The server decides everything (where bubbles appear, timing windows, success); timing windows
+  are a bit wider than they look, for the ping.
+- Every successful attempt gives a fixed amount of XP to the job's element and twice as many coins.
+  The XP is chosen so that playing the minigame nonstop gives about as much XP per second as
+  fighting nonstop at the required level without elemental bonus (attack = 9 + level XP per
+  second): XP per attempt = (9 + required level) x the time a well-played attempt takes,
+  walking and waiting included. It does not grow with the level, so a job is good right after
+  unlocking it and gets worse compared to fighting as the level rises.
+
+  | Element | Job | Required level | Where | Attempt | XP | Coins |
+  |---|---|---|---|---|---|---|
+  | water | Fishing | 5 | the pier | about 8 s | 112 | 224 |
+  | nature | Woodcutting | 5 | the woodcutter's hut, west of the town | about 6.5 s | 91 | 182 |
+  | earth | Mining | 6 | the quarry in the mountains north of the town | about 8 s | 120 | 240 |
+  | lava | Smelting | 7 | the smithy (a house in the town) | about 6 s | 96 | 192 |
+  | fire | Cooking | 8 | the kitchen (a house in the town) | about 6 s | 102 | 204 |
+  | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 144 | 288 |
+  | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 228 | 456 |
+
+- A success shows the XP like XP from combat (the XP bar of that element) and a short
+  "+224 coins" text in gold above the player's ball that rises and fades in 1.5 seconds.
+- Jobs need no materials for now: the smithy has its own pile of ore, the kitchen its own barrel
+  of fish.
+- Fishing: bubble spots appear in the water within 40 units of the pier, one every 3 to 6 seconds,
+  at most 4 at once; each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
+  bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8
+  seconds: E during the dip catches the fish (success). E before the dip, or no E during it, and
+  the fish flees (fail). Either way the bubble spot is gone.
+- Woodcutting: choppable trees stand around the woodcutter's hut (round, blocking, radius 14).
+  E while touching one starts chopping: a ring shrinks around the trunk from radius 50 to 0 in
+  1.2 seconds, again and again. E when the ring is within 6 units of the trunk's edge is a good
+  chop; E at another moment does nothing. 3 good chops and the tree falls (success): it is a
+  stump for 30 seconds and cannot be chopped.
+- Mining: ore rocks lie in the quarry (round, blocking, radius 16). Each has a glowing crack on one
+  of its 4 sides (north, east, south or west). Running into the rock on the side of the crack
+  (the point of contact within 45 degrees of the crack, moving towards the rock) is a hit; then
+  the crack moves to another side. 3 hits mine the ore (success) and the rock is empty (grey,
+  no crack) for 20 seconds.
+- Smelting: E at the furnace in the smithy starts it. A temperature gauge (0 to 100) appears
+  above the player: holding E raises it by 40 per second, otherwise it falls by 25 per second.
+  Keeping it in the green zone (60 to 80) for 3 seconds in total smelts a bar (success). Above 95
+  the ore turns to slag (fail).
+- Cooking: E at the fireplace in the kitchen puts a fish on the fire. It slowly turns from grey
+  (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
+  3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E
+  earlier, or no E before it is black: it burns (fail).
+- Ice sawing: spots on the frozen lake are marked with a small saw. E at one shows a dotted line
+  on the ice, starting at the player: 3 straight pieces at angles, 240 units in total. Follow it:
+  the part already sawn turns white. Getting more than 20 units away from the line fails;
+  reaching its end within 12 seconds is a success. The spot can be used again right away.
+- Brewing: E at the brewing kettle in the brewery starts it. Three valves sit around the kettle.
+  One valve at a time whistles (steam comes out) while a pressure gauge fills in 2.5 seconds:
+  touching that valve and pressing E before the gauge is full releases it, and the next valve
+  whistles. 5 releases fill a barrel (success); a full gauge bursts it (fail).
+
 ## Open questions (not decided yet, do not fill in yourself)
+- What are coins for, and which items will there be?
 - How do you befriend the Giant, and what does that do?
 - Do players collide with or fight each other?
 - XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
