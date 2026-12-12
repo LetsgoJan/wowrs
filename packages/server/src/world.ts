@@ -140,6 +140,12 @@ export class World {
     return validateName(rawName, this.playerNames());
   }
 
+  /** The name and active element of a player, or undefined (e.g. for chat messages). */
+  playerInfo(id: string): { name: string; element: Element } | undefined {
+    const ball = this.balls.get(id);
+    return ball && !ball.isNpc ? { name: ball.name, element: ball.element } : undefined;
+  }
+
   /** Names of the players in this world. */
   playerNames(): string[] {
     return [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);

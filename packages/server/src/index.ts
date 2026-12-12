@@ -3,12 +3,13 @@ import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ServerMessage } from "@wowrs/shared";
+import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ChatLine, type ServerMessage } from "@wowrs/shared";
 import { Game } from "./game";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
 import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
+import { Chat } from "./chat";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
 /** No client message comes near this; it stops anyone from filling memory with huge messages. */
@@ -29,6 +30,14 @@ const characters = new Characters(world, store);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
+/** The global chat: every line goes to every player in the game. */
+const chat = new Chat();
+
+function sendChat(line: ChatLine): void {
+  const message = JSON.stringify({ type: "chat", lines: [line] } satisfies ServerMessage);
+  for (const [id, socket] of sockets) if (chat.isMember(id) && socket.readyState === WebSocket.OPEN) socket.send(message);
+}
+
 /** The last coins-and-inventory message sent to each player, so it is only sent again when it changed. */
 const sentPossessions = new Map<string, string>();
 
@@ -76,9 +85,23 @@ wss.on("connection", (socket, req) => {
         .join(id, msg.name, msg.pin, ip)
         .then((reply) => {
           if (reply) send(socket, reply);
-          if (reply?.type === "joined") console.log(`player joined (${sockets.size} connections)`);
+          if (reply?.type !== "joined") return;
+          console.log(`player joined (${sockets.size} connections)`);
+          const name = world.playerName(id);
+          if (name === undefined) return;
+          const { history, line } = chat.join(id, name);
+          send(socket, { type: "chat", lines: history });
+          sendChat(line);
         })
         .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
+      return;
+    }
+    if (msg.type === "chat") {
+      const sender = world.playerInfo(id);
+      if (!sender) return;
+      const { line, notice } = chat.say({ id, ...sender }, msg.text);
+      if (notice) send(socket, { type: "notice", text: notice });
+      if (line) sendChat(line);
       return;
     }
     const reply = handleMessage(world, id, msg, options);
@@ -92,6 +115,8 @@ wss.on("connection", (socket, req) => {
   socket.on("close", () => {
     sockets.delete(id);
     sentPossessions.delete(id);
+    const left = chat.leave(id);
+    if (left) sendChat(left);
     try {
       characters.leave(id);
     } catch (err) {

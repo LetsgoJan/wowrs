@@ -60,6 +60,8 @@ describe("job messages", () => {
     expect(parseClientMessage('{"type":"jobKey","pressed":false}')).toEqual({ type: "jobKey", pressed: false });
     expect(parseClientMessage('{"type":"jobKey","pressed":"yes"}')).toBeNull();
     expect(parseClientMessage('{"type":"dropItem","slot":27}')).toEqual({ type: "dropItem", slot: 27 });
+    expect(parseClientMessage('{"type":"chat","text":"hi"}')).toEqual({ type: "chat", text: "hi" });
+    expect(parseClientMessage('{"type":"chat","text":5}')).toBeNull();
     for (const slot of ["-1", "28", "1.5", '"3"']) expect(parseClientMessage(`{"type":"dropItem","slot":${slot}}`)).toBeNull();
   });
 

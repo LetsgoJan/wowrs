@@ -5,6 +5,7 @@ import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./worldMap";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
+import type { ChatLine } from "./chat";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -74,7 +75,9 @@ export type ClientMessage =
   /** The action key of jobs (E) was pressed or released. */
   | { type: "jobKey"; pressed: boolean }
   /** Drop (throw away) the item in this inventory slot (Shift + click). */
-  | { type: "dropItem"; slot: number };
+  | { type: "dropItem"; slot: number }
+  /** A message for the global chat (the server cleans it up and adds the sender). */
+  | { type: "chat"; text: string };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -96,7 +99,9 @@ export type ServerMessage =
   /** Only to the player itself: items were handed in for these coins. */
   | { type: "coins"; coins: number }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
-  | { type: "speech"; npcId: string; text: string };
+  | { type: "speech"; npcId: string; text: string }
+  /** Lines of the global chat: the last ones when joining, then every new one. */
+  | { type: "chat"; lines: ChatLine[] };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -138,6 +143,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return msg.change === 1 || msg.change === -1 ? { type: "debugLevel", change: msg.change } : null;
     case "jobKey":
       return typeof msg.pressed === "boolean" ? { type: "jobKey", pressed: msg.pressed } : null;
+    case "chat":
+      return typeof msg.text === "string" ? { type: "chat", text: msg.text } : null;
     case "dropItem":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }
@@ -159,7 +166,8 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "you" ||
     msg.type === "notice" ||
     msg.type === "coins" ||
-    msg.type === "speech"
+    msg.type === "speech" ||
+    msg.type === "chat"
   ) {
     return msg as ServerMessage;
   }

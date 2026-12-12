@@ -161,3 +161,17 @@ describe("World: dropping items", () => {
     expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual([null, "fish"]);
   });
 });
+
+describe("World: player info for the chat", () => {
+  it("gives the name and active element of a player, and nothing for NPCs or unknown ids", () => {
+    const world = testWorld();
+    world.addPlayer("a", "Alice");
+    world.setElement("a", "water");
+    world.unlockSpell("a", "water");
+    world.setElement("a", "water");
+    expect(world.playerInfo("a")).toEqual({ name: "Alice", element: "water" });
+    const [wizard] = world.spawnWizards();
+    expect(world.playerInfo(wizard)).toBeUndefined();
+    expect(world.playerInfo("nobody")).toBeUndefined();
+  });
+});

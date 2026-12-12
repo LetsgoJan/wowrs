@@ -100,6 +100,11 @@ export class Game {
   }
 
   /** A player near a Wizard goes to the other map, on its player spawn. Returns whether it did. */
+  /** The name and active element of a player on any map, or undefined. */
+  playerInfo(id: string): { name: string; element: Element } | undefined {
+    return this.worldOf(id)?.playerInfo(id);
+  }
+
   teleport(id: string): boolean {
     const from = this.worldOf(id);
     if (!from || !from.isNearWizard(id)) return false;
