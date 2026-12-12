@@ -682,7 +682,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   of its 4 sides (north, east, south or west). Running into the rock on the side of the crack
   (the point of contact within 45 degrees of the crack, moving towards the rock) is a hit; then
   the crack moves to another side. 3 hits mine the ore (success) and the rock is empty (grey,
-  no crack) for 20 seconds.
+  no crack) for 20 seconds. Mining is started by running into a rock, not by E (E does nothing at a rock);
+  the first bump already counts as a hit when it is on the crack. Only a new touch counts: pushing
+  on against the rock is not another hit. One player at a time mines a rock, and walking away
+  loses the hits so far. Everybody sees the cracks (a glowing yellow zigzag on that side) and the
+  empty rocks (lighter grey, no copper specks); the miner sees 3 dots above the rock that fill up
+  with the hits.
 - Smelting: E at the furnace in the smithy starts it. A temperature gauge (0 to 100) appears
   above the player: holding E raises it by 40 per second, otherwise it falls by 25 per second.
   Keeping it in the green zone (60 to 80) for 3 seconds in total smelts a bar (success). Above 95

@@ -94,17 +94,48 @@ export interface WoodcuttingView {
   chops: number;
 }
 
+/** Mining: the ore rock at (x, y) being mined, with `hits` hits so far (its crack is in WorkState.rocks). */
+export interface MiningView {
+  job: "mining";
+  x: number;
+  y: number;
+  radius: number;
+  hits: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView | CookingView | WoodcuttingView;
+export type JobView = FishingView | CookingView | WoodcuttingView | MiningView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
   bubbles: { id: number; x: number; y: number }[];
   /** Choppable trees that were felled and are a stump for now. */
   stumps: { x: number; y: number }[];
+  /** The ore rocks: the side of their glowing crack, or null while they are empty. */
+  rocks: { x: number; y: number; crack: CrackSide | null }[];
 }
 
-export const NO_WORK: WorkState = { bubbles: [], stumps: [] };
+export const NO_WORK: WorkState = { bubbles: [], stumps: [], rocks: [] };
+
+/** A side of an ore rock: 0 north, 1 east, 2 south, 3 west. */
+export type CrackSide = 0 | 1 | 2 | 3;
+
+/** The direction (radians, y down) from the center of a rock to the middle of a side. */
+export function crackAngle(side: CrackSide): number {
+  return ((side - 1) * Math.PI) / 2;
+}
+
+/** Mining (see Jobs in docs/DESIGN.md). */
+export const MINING = {
+  /** A hit counts when the point of contact is within this angle of the middle of the crack. */
+  hitAngle: Math.PI / 4,
+  /** Hits to mine the ore. */
+  hits: 3,
+  /** A mined rock is empty this long. */
+  emptyMs: 20000,
+  /** A ball is touching a rock up to this far (units) from its edge, against rounding. */
+  touchSlack: 1,
+} as const;
 
 /** Woodcutting (see Jobs in docs/DESIGN.md). */
 export const WOODCUTTING = {

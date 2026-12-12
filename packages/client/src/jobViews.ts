@@ -1,4 +1,4 @@
-import { WOODCUTTING, woodRingRadius, type BallState, type JobView, type WorkState } from "@wowrs/shared";
+import { MINING, WOODCUTTING, woodRingRadius, type BallState, type JobView, type WorkState } from "@wowrs/shared";
 
 /**
  * What the jobs look like in the world: what everybody sees (bubble spots, ...) and the minigame
@@ -42,6 +42,7 @@ export function drawOwnJob(ctx: CanvasRenderingContext2D, view: JobView, me: Bal
   if (view.job === "fishing") drawFishing(ctx, view, me, timeMs);
   else if (view.job === "cooking") drawCooking(ctx, view, timeMs);
   else if (view.job === "woodcutting") drawChopping(ctx, view, timeMs - startedAt);
+  else if (view.job === "mining") drawProgressDots(ctx, view.x, view.y - view.radius - 22, view.hits, MINING.hits);
   ctx.restore();
 }
 
@@ -110,11 +111,16 @@ function drawChopping(ctx: CanvasRenderingContext2D, view: Extract<JobView, { jo
   ctx.lineWidth = 3;
   ctx.stroke();
   // Good chops so far: filled dots above the tree.
-  for (let i = 0; i < WOODCUTTING.chops; i++) {
-    const dx = (i - (WOODCUTTING.chops - 1) / 2) * 12;
+  drawProgressDots(ctx, x, y - radius - 22, view.chops, WOODCUTTING.chops);
+}
+
+/** A row of dots centered on (x, y): the first `done` of `total` filled. */
+function drawProgressDots(ctx: CanvasRenderingContext2D, x: number, y: number, done: number, total: number): void {
+  for (let i = 0; i < total; i++) {
+    const dx = (i - (total - 1) / 2) * 12;
     ctx.beginPath();
-    ctx.arc(x + dx, y - radius - 22, 4, 0, Math.PI * 2);
-    ctx.fillStyle = i < view.chops ? "#ffd54f" : "rgba(0, 0, 0, 0.35)";
+    ctx.arc(x + dx, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = i < done ? "#ffd54f" : "rgba(0, 0, 0, 0.35)";
     ctx.fill();
     ctx.strokeStyle = "#3b2a12";
     ctx.lineWidth = 1;

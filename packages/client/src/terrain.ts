@@ -14,7 +14,7 @@ import {
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
-import { drawPlaceLabels, drawWorkObject } from "./workObjectSprites";
+import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
@@ -52,6 +52,7 @@ import {
   type WorkObject,
   type GameMap,
   type Terrain,
+  type WorkState,
 } from "@wowrs/shared";
 
 /** The crow nest is drawn as a brown ring. */
@@ -224,8 +225,8 @@ export function drawTerrain(
   camY: number,
   width: number,
   height: number,
-  /** Choppable trees that are a stump for now. */
-  stumps: readonly { x: number; y: number }[] = [],
+  /** What everybody sees of the jobs: stumps, the cracks of ore rocks, ... */
+  work: WorkState | null = null,
 ): void {
   // Low-detail map first, for chunks that are not rendered yet.
   const v = visibleTiles(map, camX, camY, width, height);
@@ -280,10 +281,7 @@ export function drawTerrain(
     }
   }
 
-  for (const o of workObjectsOf(map)) {
-    const felled = o.type === "choppableTree" && stumps.some((s) => s.x === o.x && s.y === o.y);
-    drawWorkObject(ctx, o, felled);
-  }
+  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
   drawPlaceLabels(ctx, map);
 }
 

@@ -94,7 +94,7 @@ export function render(
   const camY = me ? me.y : world.height / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
-  drawTerrain(ctx, map, camX, camY, width, height, work?.stumps);
+  drawTerrain(ctx, map, camX, camY, width, height, work);
   if (work) drawWork(ctx, work, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;

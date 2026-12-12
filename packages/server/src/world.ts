@@ -323,6 +323,7 @@ export class World {
 
   removePlayer(id: string): void {
     this.balls.delete(id);
+    this.work.forget(id);
   }
 
   hasBall(id: string): boolean {
@@ -363,6 +364,7 @@ export class World {
       const obstacles = [...npcs, ...this.obstacles];
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
+        this.work.moved(p, step.input);
         p.input = step.input;
         p.inputSeq = step.seq;
       }

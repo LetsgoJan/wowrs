@@ -31,12 +31,17 @@ export interface JobGame {
   key(pressed: boolean, player: Ball): JobOutcome;
   /** What the player sees of it. */
   view(): JobView;
+  /** The player ran into the work spot: `angle` is the direction from its center to the point of contact. */
+  bump?(angle: number, player: Ball): JobOutcome;
   /** Called once when the attempt is over: with its outcome, or "stopped" (the player walked away, ...). */
   end?(outcome: "success" | "fail" | "stopped"): void;
 }
 
 /** Starts an attempt at a work spot; null when it cannot start there now (e.g. a tree that is a stump). */
 export type JobFactory = (spot: WorkSpot, player: Ball) => JobGame | null;
+
+/** Jobs that start by running into their work spot (mining), not by E. */
+const STARTED_BY_BUMP: readonly JobId[] = ["mining"];
 
 /** Something a player is told about its jobs. */
 export type JobEvent = { type: "notice"; text: string } | { type: "reward"; job: JobId; xp: number; coins: number };
@@ -83,7 +88,7 @@ export class Jobs {
     }
     if (!pressed) return;
     const spot = this.spots()
-      .filter((s) => this.factories[s.job] && distanceToSpot(player, s) <= JOB_START_RANGE)
+      .filter((s) => this.factories[s.job] && !STARTED_BY_BUMP.includes(s.job) && distanceToSpot(player, s) <= JOB_START_RANGE)
       .sort((a, b) => distanceToSpot(player, a) - distanceToSpot(player, b))[0];
     if (spot) this.start(player, spot);
   }
@@ -119,6 +124,20 @@ export class Jobs {
       }
       this.finish(player, job.game.tick(dtMs, player));
     }
+  }
+
+  /**
+   * The player started touching a work spot while moving towards it (see Mining in docs/DESIGN.md):
+   * passed to the job it is doing there, or it starts the job of that spot first.
+   */
+  bump(player: Ball, spot: WorkSpot, angle: number): void {
+    let current = this.active.get(player.id);
+    if (!current) {
+      if (!STARTED_BY_BUMP.includes(spot.job) || !this.start(player, spot)) return;
+      current = this.active.get(player.id)!;
+    }
+    if (current.spot.x !== spot.x || current.spot.y !== spot.y || !current.game.bump) return;
+    this.finish(player, current.game.bump(angle, player));
   }
 
   /** Is this player doing a job? */

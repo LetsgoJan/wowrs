@@ -1,4 +1,4 @@
-import { mapPlaceLabels, type GameMap, type WorkObject } from "@wowrs/shared";
+import { crackAngle, mapPlaceLabels, type CrackSide, type GameMap, type WorkObject, type WorkState } from "@wowrs/shared";
 import { hash2 } from "./grassTexture";
 
 /**
@@ -38,8 +38,26 @@ function drawTree(ctx: CanvasRenderingContext2D, o: WorkObject): void {
   circle(ctx, o.x + r * 0.05, o.y - r * 0.45, r * 0.15, "#6db347");
 }
 
-/** A grey boulder with copper-orange ore in it. */
-function drawOreRock(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+/** How a work object looks now: a felled tree, an ore rock with its crack (null: empty). */
+export interface WorkObjectLook {
+  felled?: boolean;
+  crack?: CrackSide | null;
+}
+
+/** The look of a work object from what everybody sees of the jobs. */
+export function workObjectLook(o: WorkObject, work: WorkState | null): WorkObjectLook {
+  if (!work) return {};
+  if (o.type === "choppableTree") return { felled: work.stumps.some((s) => s.x === o.x && s.y === o.y) };
+  if (o.type === "oreRock") {
+    const rock = work.rocks.find((r) => r.x === o.x && r.y === o.y);
+    return rock ? { crack: rock.crack } : {};
+  }
+  return {};
+}
+
+/** A grey boulder with copper-orange ore in it; empty: plain grey. A glowing crack on one side. */
+function drawOreRock(ctx: CanvasRenderingContext2D, o: WorkObject, look: WorkObjectLook = {}): void {
+  const empty = look.crack === null;
   const r = o.radius;
   const corners = 9;
   const points = Array.from({ length: corners }, (_, i) => {
@@ -56,13 +74,14 @@ function drawOreRock(ctx: CanvasRenderingContext2D, o: WorkObject): void {
   ctx.fillStyle = SHADOW;
   ctx.fill();
   path(0, 0);
-  ctx.fillStyle = "#7d746a";
+  ctx.fillStyle = empty ? "#9a958f" : "#7d746a";
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "#3d3832";
   ctx.stroke();
   // The lit top.
-  circle(ctx, o.x - r * 0.25, o.y - r * 0.25, r * 0.45, "#958b80");
+  circle(ctx, o.x - r * 0.25, o.y - r * 0.25, r * 0.45, empty ? "#b0aba5" : "#958b80");
+  if (empty) return;
   // Ore: a few copper specks.
   for (let i = 0; i < 6; i++) {
     const a = hash2(Math.round(o.y), i, 62) * Math.PI * 2;
@@ -200,11 +219,42 @@ function drawStump(ctx: CanvasRenderingContext2D, o: WorkObject): void {
   }
 }
 
-/** Draws a work object in world coordinates; a felled tree as a stump. */
-export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject, felled = false): void {
+/** A glowing crack on one side of an ore rock: where to run into it. */
+function drawCrack(ctx: CanvasRenderingContext2D, o: WorkObject, side: CrackSide): void {
+  const a = crackAngle(side);
+  const r = o.radius;
+  const glow = ctx.createRadialGradient(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 0, o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 12);
+  glow.addColorStop(0, "rgba(255, 200, 60, 0.8)");
+  glow.addColorStop(1, "rgba(255, 140, 0, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 12, 0, Math.PI * 2);
+  ctx.fill();
+  // A zigzag from the edge inwards, across the side.
+  const px = -Math.sin(a);
+  const py = Math.cos(a);
+  ctx.beginPath();
+  for (let i = 0; i <= 4; i++) {
+    const along = (i / 4 - 0.5) * r * 0.9;
+    const depth = r * (0.95 - (i % 2) * 0.25);
+    const x = o.x + Math.cos(a) * depth + px * along;
+    const y = o.y + Math.sin(a) * depth + py * along;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = "#ffd23c";
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
+/** Draws a work object in world coordinates, as it looks now (a felled tree as a stump, ...). */
+export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject, look: WorkObjectLook = {}): void {
   ctx.save();
-  if (felled) drawStump(ctx, o);
+  if (look.felled) drawStump(ctx, o);
+  else if (o.type === "oreRock") drawOreRock(ctx, o, look);
   else DRAWERS[o.type](ctx, o);
+  if (o.type === "oreRock" && look.crack !== undefined && look.crack !== null) drawCrack(ctx, o, look.crack);
   ctx.restore();
 }
 
