@@ -7,12 +7,16 @@
   small for small creatures and large for large ones. Two balls touch when the distance between their
   centers is at most the sum of their radii. Characters are drawn as what they are (see Player or NPC),
   about as big as their ball, but for the game rules they are balls.
-- The world is 8000 x 8000. A ball cannot cross the edge: it stops against it.
+- There are two maps: the world (8000 x 8000) and the starter town (see Starter town). Every ball
+  is on one map; a player only sees the balls on its own map. A ball cannot cross the edge of its
+  map: it stops against it. Players go from one map to the other by teleporting at a Wizard (see
+  Elemental spells).
 - The server runs at 20 ticks per second (50 ms per tick).
 
 ## Map
-- The world is built from the image docs/map.png (800 x 800 pixels). Every pixel is one tile
-  of 10 x 10 units. After changing the image, run `npm run generate:map -w @wowrs/shared`.
+- Every map is built from an image: the world from docs/map.png (800 x 800 pixels), the starter
+  town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
+  `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps.
 - Pixel colors:
 
   | Color | Meaning | Walkable |
@@ -69,6 +73,10 @@
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
   | #e879d6 | player spawn | yes |
   | #6a1b9a | wizard spawn (see Elemental spells) | yes (the Wizard stands on it) |
+  | #a0522d | house | no |
+  | #5d3a1a | wooden wall | no |
+  | #c19a6b | pier | yes |
+  | #6b4226 | ship | no |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -135,7 +143,22 @@
   round grey stone seen from above (lit from the upper left, with a shadow to the lower right), with the symbol
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
   nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
-- The map has exactly one player spawn.
+- Every map has exactly one player spawn and exactly one wizard spawn.
+- Houses, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen from
+  above, without textures: a house tile as a red-brown roof (#a0522d) with a darker ridge line along
+  the middle of every house (a group of house tiles), the wooden wall as a row of dark brown
+  (#5d3a1a) round posts, the pier as light brown planks (#c19a6b) with thin dark seams across, and a
+  ship tile as brown wood (#6b4226) with a lighter deck; on the middle tile of every ship (a group
+  of ship tiles) a round mast with a white sail seen from above.
+
+## Starter town
+- The starter town is a small settlement on the coast, on its own map (docs/town.png, about
+  100 x 100 tiles). A few houses stand inside a wooden wall, with an opening (gate) in the wall
+  towards the beach. From the beach a wooden pier goes into the sea, with 3 small ships along it.
+  Outside the wall there is a strip of land with some forest.
+- In the middle of the town is a square with the player spawn and a Wizard (4 tiles above the
+  player spawn, as on the world map).
+- There are no NPCs in the starter town (apart from its Wizard): it is safe.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -295,8 +318,8 @@
 ## Start of the game
 1. The player sees a screen where they enter their name and their PIN (see Characters and saving).
 2. After clicking Start they appear in the world.
-3. A new character starts with a random element, always on the player spawn (see Map), in the center
-   of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
+3. A new character starts with a random element, always in the starter town on its player spawn
+   (see Map), in the center of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
    to the Wizard. An existing character continues where it was saved (see Characters and saving).
 
 ## Elemental spells
@@ -313,6 +336,10 @@
   (center to center), all their spells are unlocked for as long as they stay there; walking away
   locks the spells they did not unlock at an altar again (the active element stays active).
   "Wizard" is not allowed as a player name.
+- Teleporting: while a player is within 50 units of a Wizard (center to center), pressing T
+  teleports them to the other map, on the player spawn of that map (center of the tile). There is
+  no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
+  the player lose it (as when the player left).
 - The Wizard is drawn seen from above: a purple robe, a wide dark blue pointed hat with a yellow
   star on top, hands, and a staff with a light blue orb held forward. Its label is just "Wizard"
   (no level), white with a dark border.
@@ -341,14 +368,17 @@
 - When a character with that name is already in the world, the join is refused with
   "This name is already taken.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
-  ones only available near the Wizard), the active element, the position and the current health.
+  ones only available near the Wizard), the active element, the map, the position and the current
+  health.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
-  terrain, e.g. after the map changed), the character starts on the player spawn.
+  terrain, e.g. after the map changed), the character starts on the player spawn of that map.
+  Characters saved before there were two maps are on the world map.
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
   when the server shuts down.
 - Dying: the character keeps its XP, its unlocked spells and its active element; there is no other
-  penalty. Its next join starts on the player spawn (center of the tile) with full health.
+  penalty. Its next join starts in the starter town on its player spawn (center of the tile) with
+  full health.
   This is saved right away when it dies.
 
 ## Stats
@@ -489,6 +519,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 
 ## Controls
 - Move with W, A, S, D.
+- T near a Wizard: teleport to the other map (see Elemental spells).
 - Movement speed is fixed: 200 units per second. Diagonal is as fast as straight.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
 - Your own ball responds to the movement keys right away (client-side prediction): the client
