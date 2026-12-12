@@ -7,14 +7,14 @@
   small for small creatures and large for large ones. Two balls touch when the distance between their
   centers is at most the sum of their radii. Characters are drawn as what they are (see Player or NPC),
   about as big as their ball, but for the game rules they are balls.
-- There are two maps: the world (8000 x 8000) and the starter town (see Starter town). Every ball
+- There are two maps: Frelyord (8000 x 8000) and the starter town (see Starter town). Every ball
   is on one map; a player only sees the balls on its own map. A ball cannot cross the edge of its
   map: it stops against it. Players go from one map to the other by teleporting at a Wizard (see
   Elemental spells).
 - The server runs at 20 ticks per second (50 ms per tick).
 
 ## Map
-- Every map is built from an image: the world from docs/map.png (800 x 800 pixels), the starter
+- Every map is built from an image: Frelyord from docs/frelyord.png (800 x 800 pixels), the starter
   town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
   `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps.
 - Pixel colors:
@@ -235,7 +235,7 @@
   above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
-  above the player spawn, as on the world map).
+  above the player spawn, as in Frelyord).
 - Every job has a job NPC with its deposit object next to it, and the cooking, smelting and
   brewing jobs also a supply object (see Jobs): the fisher and the fish basket on the beach just
   north of the pier; the woodcutter and the woodpile east of the woodcutter's hut; the miner and
@@ -244,17 +244,17 @@
   barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
-  NPCs). Around the town live a few low level NPCs (17 in all), each on terrain that suits it and
+  NPCs). Around the town live a few low level baby NPCs (17 in all, see NPCs), each on terrain that suits it and
   where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
   and the frozen lake, and at least 22 tiles from every work spot, job object and job NPC):
-  - 4 Goblins on the grass north of the town, between the wall and the forest;
-  - 4 Crows on the grass south of the town;
-  - 3 Mosquitoes on the grass by the shore, south-east of the town;
-  - 4 Crabs on the beach: three north of the pier, one south of it;
-  - 2 Snow Foxes on the snowy ground of the valley, west and east of the frozen lake.
+  - 4 Baby Goblins on the grass north of the town, between the wall and the forest;
+  - 4 Baby Crows on the grass south of the town;
+  - 3 Baby Mosquitoes on the grass by the shore, south-east of the town;
+  - 4 Baby Crabs on the beach: three north of the pier, one south of it;
+  - 2 Baby Snow Foxes on the snowy ground of the valley, west and east of the frozen lake.
   Because an NPC only walks on the terrain of its spawn tile (see NPC behaviour), the grass NPCs
-  cannot cross the streets or enter the town (light grass), the Crabs stay on the sand and the
-  Snow Foxes cannot walk onto the frozen lake.
+  cannot cross the streets or enter the town (light grass), the Baby Crabs stay on the sand and the
+  Baby Snow Foxes cannot walk onto the frozen lake.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -272,7 +272,7 @@
   Ent's: 0.7 x 0.75 = 52.5% of the speed). NPCs are not slowed by it.
 - Fire spitters: every fire spitter fires 15 fire bullets per second on average, at random moments
   and in random directions. A bullet flies at 400 units per second over all terrain and disappears
-  after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 50
+  after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 75
   damage (no elemental bonus) and the bullet is gone. This is damage like any other. A fire spitter
   is drawn as a yellow ball in the lava; bullets as small yellow balls with an orange edge.
   The server decides shots and hits; clients get only when and where each bullet was fired and
@@ -316,29 +316,47 @@
 ## NPCs
 | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Goblin | 8 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
-| Frog | 8 | 100 | 5% | 0 | 25 | 300 | 100 | 300 | water; water level 8, every other element level 1 | 14 |
-| Ent | 14 | 600 | 5% | 0 | 10 | 150 | 200 | 300 | nature; nature level 14, every other element level 1 | 20 |
-| Crow | 7 | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
-| Wolf | 10 | 150 | 5% | 0 | 15 | 300 | 150 | 400 | ice; ice level 10, every other element level 1 | 16 |
-| Gollum | 10 | 400 | 5% | 0 | 60 per hit | 120 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
-| Lava Gollum | 10 | 500 | 5% | 0 | 70 per hit | 120 | 100 | 300 | lava; lava level 25, every other element level 1 | 31 |
-| Baby Giant | 15 | 1500 | 5% | 0 | 30 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
+| Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
+| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 100 | 300 | water; water level 25, every other element level 1 | 31 |
+| Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
+| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 100 | 800 | steam; steam level 22, every other element level 1 | 28 |
+| Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 150 | 400 | ice; ice level 27, every other element level 1 | 33 |
+| Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
+| Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
+| Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 49, every other element level 1 | 55 |
 | Giant | 26 | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
-| Snow Fox | 8 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
-| Frost Wraith | 11 | 300 | 5% | 0 | 15 | 150 | 200 | 300 | ice; ice level 18, every other element level 1 | 24 |
-| Yeti | 14 | 700 | 5% | 0 | 80 per hit | 120 | 100 | 300 | ice; ice level 32, every other element level 1 | 38 |
-| Mammoth | 20 | 3000 | 5% | 0 | 40 | 110 | 30 | 450 | ice; ice level 50, every other element level 1 | 56 |
-| Crab | 6 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
-| Turtle | 14 | 1200 | 5% | 0 | 12 | 80 | 100 | 300 | earth; earth level 22, every other element level 1 | 28 |
-| Sea Lion | 12 | 400 | 5% | 0 | 20 | 220 | 120 | 350 | water; water level 20, every other element level 1 | 26 |
-| Water Spirit | 10 | 250 | 5% | 0 | 45 | 170 | 150 | 350 | water; water level 28, every other element level 1 | 34 |
-| Shark | 16 | 1500 | 5% | 0 | 60 | 260 | 180 | 500 | water; water level 45, every other element level 1 | 51 |
-| Mosquito | 4 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-| Leech | 6 | 120 | 5% | 0 | 6 | 100 | 60 | 300 | water; water level 8, every other element level 1 | 14 |
-| Swamp Toad | 11 | 250 | 5% | 0 | 10 | 150 | 100 | 300 | nature; nature level 16, every other element level 1 | 22 |
-| Bog Troll | 14 | 900 | 5% | 0 | 35 | 120 | 100 | 300 | earth; earth level 30, every other element level 1 | 36 |
-| Hydra | 20 | 4000 | 5% | 0 | 50 | 90 | 150 | 300 | nature; nature level 55, every other element level 1 | 61 |
+| Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 150 | 400 | ice; ice level 24, every other element level 1 | 30 |
+| Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice; ice level 33, every other element level 1 | 39 |
+| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 100 | 300 | ice; ice level 43, every other element level 1 | 49 |
+| Mammoth | 20 | 3,405 | 5% | 0 | 45 | 110 | 30 | 450 | ice; ice level 57, every other element level 1 | 63 |
+| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 80 | 300 | water; water level 22, every other element level 1 | 28 |
+| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 100 | 300 | earth; earth level 36, every other element level 1 | 42 |
+| Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 120 | 350 | water; water level 34, every other element level 1 | 40 |
+| Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 150 | 350 | water; water level 40, every other element level 1 | 46 |
+| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 180 | 500 | water; water level 53, every other element level 1 | 59 |
+| Mosquito | 4 | 150 | 5% | 0 | 11 | 280 | 120 | 400 | nature; nature level 21, every other element level 1 | 27 |
+| Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water; water level 25, every other element level 1 | 31 |
+| Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 100 | 300 | nature; nature level 31, every other element level 1 | 37 |
+| Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth; earth level 42, every other element level 1 | 48 |
+| Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 150 | 300 | nature; nature level 61, every other element level 1 | 67 |
+
+- The NPCs of Frelyord are meant for players with a total level of about 175 to 280 (on average
+  level 25 to 40 in every element). An NPC's level and stats were derived from the first, low
+  level version of the table: new level = 20 + (old level - 1) x 0.75 (rounded), and its max health
+  and attack were multiplied by how much a player's max health and attack grow from the old level
+  to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
+  and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same.
+- Baby NPCs live only around the starter town (see Starter town): weak, small versions of NPCs of
+  Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
+  swarms like the Mosquito) and are drawn the same, 25% smaller.
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
+  | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
+  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
+  | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
+  | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -368,7 +386,7 @@
   The time since the last hit keeps counting when the fight stops, so stepping away and back
   neither avoids a hit nor causes an extra one. A hit is split over their opponents like any attack,
   with the elemental bonus per target.
-- Lava Gollum: each hit also sets the target burning: 5 damage per second for 4 seconds, also after
+- Lava Gollum: each hit also sets the target burning: 7 damage per second for 4 seconds, also after
   the fight ends. A new hit restarts the 4 seconds; burns do not stack. Burning is damage like any
   other (it restarts the regeneration delay).
 - Yeti: hits like the Gollums: one hit of 80 every 3 seconds while fighting. Each hit also freezes
@@ -387,13 +405,13 @@
   Mosquitoes called this way do not call others in turn.
 - Leech: steals life like the Water Spirit, but heals by 100% of the damage it actually deals.
 - Swamp Toad: poisons. As soon as it starts fighting, and then every second while fighting, every
-  opponent gets a stack of poison: 2 damage per second for 5 seconds, also after the fight ends.
+  opponent gets a stack of poison: 3 damage per second for 5 seconds, also after the fight ends.
   The time since the last stack keeps counting when the fight stops, like the Gollum hits.
-  Unlike burning, stacks add up, to at most 5 (10 damage per second); a new stack then replaces
+  Unlike burning, stacks add up, to at most 5 (15 damage per second); a new stack then replaces
   the stack closest to running out. Poison is damage like any other (it restarts the regeneration delay).
 - Bog Troll: regenerates at all times. While its regeneration delay has not passed (so also while
-  fighting), it regenerates 3% of its max health per second (27); after the delay its normal 5%
-  applies. A player who deals less than 27 damage per second cannot kill it.
+  fighting), it regenerates 3% of its max health per second (37.2); after the delay its normal 5%
+  applies. A player who deals less than 37.2 damage per second cannot kill it.
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
 
@@ -425,8 +443,8 @@
 - A player unlocks a spell for good by touching the altar of its element (see Map): their ball
   touches the stone (distance at most their radius + 18 + the contact tolerance). Unlocked
   spells stay unlocked for good, also after dying (see Characters and saving).
-- The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; on the
-  world map 4 tiles above the player spawn). Every wizard spawn tile gets one.
+- The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; in
+  Frelyord 4 tiles above the player spawn). Every wizard spawn tile gets one.
   It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
   level. It blocks movement like any NPC (radius 10). While a player is within 50 units of it
   (center to center), all their spells are unlocked for as long as they stay there; walking away
@@ -469,7 +487,8 @@
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
-  Characters saved before there were two maps are on the world map. When the starter town grew
+  Characters saved before there were two maps are in Frelyord. Characters saved on the map by its old
+  name "world" are in Frelyord. When the starter town grew
   (60 tiles to the west, 150 to the north), positions saved in the old town moved with it to the
   same spot.
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
