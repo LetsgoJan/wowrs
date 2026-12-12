@@ -591,7 +591,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
 - Element info: every time the player switches element (not when joining), a panel appears in
-  the bottom left corner, in the same style as the stats panel. It shows the strengths and
+  the top left, just right of the stats panel (their tops level), in the same style as the stats panel. It shows the strengths and
   weaknesses of the new element (see Combat), with element names in their own colors, e.g. for fire:
   ```
   Fire
@@ -604,6 +604,23 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   ```
   "Weak against" lists the elements that get a bonus against yours.
   It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer.
+- Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
+  about 380 pixels wide, in the same style as the stats panel. It shows the last 8 lines, the
+  newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
+  name bold in the color of the sender's active element when it was sent. Messages that a player
+  joined or left the game ("Alice joined the game.", "Alice left the game.") are yellow.
+  - Enter opens a line to type in at the bottom of the chat box; Enter sends the message, Escape
+    closes the line without sending. An empty message is not sent. While typing, keys do nothing
+    in the game (moving, E, Tab, the spell keys, ...); the ball stops as when the keys are released.
+  - The server decides: a message is at most 120 characters (leading and trailing whitespace does
+    not count; longer messages are cut off), and a player can send at most one message per second.
+    Sending faster shows "You are sending messages too fast." for 3 seconds (like a job message)
+    and the message is not sent. The server adds the sender's name, so nobody can write as someone else.
+  - The server remembers the last 20 messages (until it restarts) and sends them to a player that
+    joins.
+  - A chat message also shows above the sender's ball for 6 seconds, as a speech bubble like those
+    of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
+  - A message of another player plays a soft tick (see Audio).
 
 ## Audio
 - Sound effects only (no music). Every sound is made in code (tones, noise and how loud they are
@@ -626,7 +643,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - an elemental spell becoming available (by an altar or the Wizard): a bell;
   - teleporting (the map changes): a whoosh;
   - dying: a low, falling tone;
-  - opening or closing the inventory screen: a soft click; dropping an item: a thud.
+  - opening or closing the inventory screen: a soft click; dropping an item: a thud;
+  - a chat message of another player: a soft tick.
 - Jobs (only the own player): starting an attempt: a short tick; a success: a bright chime; a fail
   (also when the attempt stops): a dull low tone; getting items (the inventory gets more of an item):
   a pop; coins from handing in: a jingle of coins; a job message (why it cannot start, ...): a low
@@ -645,6 +663,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
+- Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
