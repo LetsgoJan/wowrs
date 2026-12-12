@@ -1,4 +1,5 @@
 import {
+  type ItemType,
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
   JOBS,
@@ -46,6 +47,7 @@ import {
   type PlayerBaseStats,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
+import { buy, canDrop, coolDownPotions, useItem } from "./shop";
 import { burnDamage, fight, poisonDamage, thaw } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
@@ -210,6 +212,8 @@ export class World {
     for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
     ball.coins = progress?.coins ?? 0;
     ball.inventory = progress ? [...progress.inventory] : emptyInventory();
+    ball.teleportUnlocked = progress?.teleportUnlocked ?? false;
+    ball.scrollBought = progress?.scrollBought ?? false;
     updatePlayerStats(ball);
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -229,6 +233,8 @@ export class World {
       health: ball.health,
       coins: ball.coins ?? 0,
       inventory: [...(ball.inventory ?? emptyInventory())],
+      teleportUnlocked: ball.teleportUnlocked ?? false,
+      scrollBought: ball.scrollBought ?? false,
     };
   }
 
@@ -236,7 +242,12 @@ export class World {
   possessions(id: string): PlayerPossessions | undefined {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
-    return { coins: ball.coins ?? 0, inventory: [...(ball.inventory ?? emptyInventory())] };
+    return {
+      coins: ball.coins ?? 0,
+      inventory: [...(ball.inventory ?? emptyInventory())],
+      teleportUnlocked: ball.teleportUnlocked ?? false,
+      scrollBought: ball.scrollBought ?? false,
+    };
   }
 
   /** The action key of jobs (E) pressed or released by a player. */
@@ -248,7 +259,33 @@ export class World {
   /** Drops (throws away) the item in a slot of a player's inventory. */
   dropItem(id: string, slot: number): void {
     const ball = this.balls.get(id);
-    if (ball?.inventory && slot >= 0 && slot < ball.inventory.length) ball.inventory[slot] = null;
+    if (ball?.inventory && slot >= 0 && slot < ball.inventory.length && canDrop(ball, slot)) ball.inventory[slot] = null;
+  }
+
+  /** A player buys one of an article in the Wizard's shop (only near a Wizard). */
+  buy(id: string, item: ItemType): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc || !this.isNearWizard(id)) return;
+    const notice = buy(ball, item);
+    if (notice) this.tell(id, notice);
+  }
+
+  /** A player uses (clicks) the item in a slot of its inventory. */
+  useItem(id: string, slot: number): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    const notice = useItem(ball, slot);
+    if (notice) this.tell(id, notice);
+  }
+
+  /** Can this player teleport at a Wizard (it unlocked teleporting)? */
+  teleportUnlocked(id: string): boolean {
+    return this.balls.get(id)?.teleportUnlocked === true;
+  }
+
+  /** Shows a message to a player (like a job message). */
+  tell(id: string, text: string): void {
+    this.jobs.tell(id, { type: "notice", text });
   }
 
   /** What only this player is told: its coins and inventory, the job it is doing and job events since the last call. */
@@ -288,6 +325,7 @@ export class World {
       wizard.friendly = true;
       this.balls.set(id, wizard);
       this.wizards.push(wizard);
+      this.work.addWizard({ x: wizard.x, y: wizard.y, radius: wizard.radius });
       ids.push(id);
     }
     return ids;
@@ -507,6 +545,7 @@ export class World {
     this.runSteps(players, npcs, dtMs, frozen);
     // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
     this.work.tick(this.balls, dtMs);
+    coolDownPotions(players, dtMs);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
@@ -544,7 +583,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, potionCooldownMs: _potion, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

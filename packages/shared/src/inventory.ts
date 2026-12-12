@@ -4,7 +4,10 @@ export const INVENTORY_SLOTS = 28;
 /** The inventory screen shows the slots in this many columns (and 7 rows). */
 export const INVENTORY_COLUMNS = 4;
 
-/** The kinds of items: what the jobs give, and the raw items of the processing jobs (see Jobs in docs/DESIGN.md). */
+/**
+ * The kinds of items: what the jobs give, the raw items of the processing jobs (see Jobs in
+ * docs/DESIGN.md), and the articles of the Wizard's shop.
+ */
 export const ITEM_TYPES = [
   "fish",
   "log",
@@ -16,6 +19,8 @@ export const ITEM_TYPES = [
   "iceBlock",
   "malt",
   "barrelOfAle",
+  "healthPotion",
+  "teleportScroll",
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
@@ -31,6 +36,8 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   iceBlock: { name: "Ice block", plural: "ice blocks" },
   malt: { name: "Malt", plural: "malt" },
   barrelOfAle: { name: "Barrel of ale", plural: "barrels of ale" },
+  healthPotion: { name: "Health potion", plural: "health potions" },
+  teleportScroll: { name: "Teleport scroll", plural: "teleport scrolls" },
 };
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */
@@ -112,4 +119,8 @@ export function parseCoins(value: unknown): number {
 export interface PlayerPossessions {
   coins: number;
   inventory: Inventory;
+  /** Teleporting at a Wizard is unlocked (with a teleport scroll). */
+  teleportUnlocked: boolean;
+  /** The teleport scroll was bought (it can be bought only once). */
+  scrollBought: boolean;
 }

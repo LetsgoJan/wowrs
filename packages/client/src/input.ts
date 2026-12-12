@@ -29,6 +29,8 @@ export interface InputHandlers {
   onInventory(): void;
   /** Key Enter: open the line to type a chat message in. */
   onChatOpen(): void;
+  /** Key Escape: close what is open (the shop). */
+  onEscape(): void;
   /** Inspect key pressed / released. */
   onInspectStart(): void;
   onInspectEnd(): void;
@@ -68,6 +70,10 @@ export function listenToKeyboard(handlers: InputHandlers): () => void {
       e.preventDefault(); // the Enter must not land in the chat line that opens
       releaseAll();
       handlers.onChatOpen();
+      return;
+    }
+    if (e.code === "Escape") {
+      handlers.onEscape();
       return;
     }
     if (INSPECT_KEYS.has(e.code)) {

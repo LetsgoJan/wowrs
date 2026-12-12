@@ -16,6 +16,10 @@ export interface SavedProgress {
   /** The coins in the coin pouch. */
   coins: number;
   inventory: Inventory;
+  /** Teleporting at a Wizard is unlocked (with a teleport scroll). */
+  teleportUnlocked: boolean;
+  /** The teleport scroll was bought (it can be bought only once). */
+  scrollBought: boolean;
 }
 
 /**
@@ -86,5 +90,8 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     health: isFiniteNumber(raw.health) && raw.health > 0 ? raw.health : null,
     coins: parseCoins(raw.coins),
     inventory: parseInventory(raw.inventory),
+    // Saved before teleporting had to be unlocked: unlocked for free in Frelyord, so nobody is stuck there.
+    teleportUnlocked: typeof raw.teleportUnlocked === "boolean" ? raw.teleportUnlocked : mapId === "frelyord",
+    scrollBought: raw.scrollBought === true,
   };
 }

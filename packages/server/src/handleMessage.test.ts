@@ -114,6 +114,9 @@ describe("handleMessage: teleport", () => {
     const town = mapFromRows(["ggggg", "gxgPg", "ggggg"]);
     const game = new Game(Math.random, { frelyord: openMap(50), town });
     game.addPlayer("a", "Alice");
+    const progress = game.progress("a")!;
+    game.removePlayer("a");
+    game.addPlayer("a", "Alice", { progress: { ...progress, teleportUnlocked: true } });
     expect(handleMessage(game, "a", { type: "teleport" }, PROD)).toBeNull();
     expect(game.mapOf("a")).toBe("frelyord");
   });

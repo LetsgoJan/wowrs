@@ -121,6 +121,8 @@ describe("characters", () => {
       health: null,
       coins: 0,
       inventory: emptyInventory(),
+      teleportUnlocked: false,
+      scrollBought: false,
     });
     await characters.join("a", "Alice", "1234", IP);
     const back = world.progress("a")!;

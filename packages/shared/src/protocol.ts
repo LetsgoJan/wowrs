@@ -4,6 +4,7 @@ import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./maps";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
+import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
 
@@ -77,7 +78,11 @@ export type ClientMessage =
   /** Drop (throw away) the item in this inventory slot (Shift + click). */
   | { type: "dropItem"; slot: number }
   /** A message for the global chat (the server cleans it up and adds the sender). */
-  | { type: "chat"; text: string };
+  | { type: "chat"; text: string }
+  /** Buy one of this article in the Wizard's shop. */
+  | { type: "buy"; item: (typeof SHOP_ARTICLES)[number]["item"] }
+  /** Use the item in this inventory slot (click: drink a potion, read a teleport scroll). */
+  | { type: "useItem"; slot: number };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -98,6 +103,8 @@ export type ServerMessage =
   | { type: "jobReward"; job: JobId; xp: number }
   /** Only to the player itself: items were handed in for these coins. */
   | { type: "coins"; coins: number }
+  /** Only to the player itself: E at a Wizard opens its shop. */
+  | { type: "shop" }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Lines of the global chat: the last ones when joining, then every new one. */
@@ -145,6 +152,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof msg.pressed === "boolean" ? { type: "jobKey", pressed: msg.pressed } : null;
     case "chat":
       return typeof msg.text === "string" ? { type: "chat", text: msg.text } : null;
+    case "buy":
+      return SHOP_ARTICLES.some((a) => a.item === msg.item) ? { type: "buy", item: msg.item as (typeof SHOP_ARTICLES)[number]["item"] } : null;
+    case "useItem":
+      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
+        ? { type: "useItem", slot: msg.slot as number }
+        : null;
     case "dropItem":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }
@@ -167,7 +180,8 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "notice" ||
     msg.type === "coins" ||
     msg.type === "speech" ||
-    msg.type === "chat"
+    msg.type === "chat" ||
+    msg.type === "shop"
   ) {
     return msg as ServerMessage;
   }

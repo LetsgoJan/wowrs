@@ -7,6 +7,7 @@ import {
   type BulletHit,
   type BulletShot,
   type Inventory,
+  type PlayerPossessions,
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
@@ -85,6 +86,19 @@ export class BulletSounds {
 export function inventorySounds(before: Inventory | null, now: Inventory): SoundEvent[] {
   if (!before) return [];
   return ITEM_TYPES.some((item) => countItem(now, item) > countItem(before, item)) ? [{ sound: "pop" }] : [];
+}
+
+/**
+ * Sounds of the Wizard's shop: coins paid (the coin jingle), a health potion drunk (a gulp; not
+ * when the player dropped one since `before`), and teleporting unlocked with the scroll (a chime).
+ */
+export function shopSounds(before: PlayerPossessions | null, now: PlayerPossessions, dropped: boolean): SoundEvent[] {
+  if (!before) return [];
+  const events: SoundEvent[] = [];
+  if (now.coins < before.coins) events.push({ sound: "coins" });
+  if (!dropped && countItem(now.inventory, "healthPotion") < countItem(before.inventory, "healthPotion")) events.push({ sound: "gulp" });
+  if (now.teleportUnlocked && !before.teleportUnlocked) events.push({ sound: "chime" });
+  return events;
 }
 
 function sameAttempt(a: JobView, b: JobView): boolean {

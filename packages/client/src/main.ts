@@ -10,6 +10,8 @@ import {
   type PlayerPossessions,
   type BallState,
   CHAT_MAX_LENGTH,
+  USABLE_ITEMS,
+  UNDROPPABLE_ITEMS,
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
@@ -18,9 +20,10 @@ import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
 import { SoundPlayer } from "./audio/player";
-import { BulletSounds, ballSounds, inventorySounds, jobSounds, workSounds } from "./audio/soundEvents";
+import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
 import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
+import { ShopScreen, articleAt, insideShop, nearWizard, soldOut } from "./shopScreen";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
@@ -72,6 +75,17 @@ const bulletSounds = new BulletSounds();
 let lastBalls: BallState[] | null = null;
 /** The server said the own job attempt succeeded (it says so just before the job ends). */
 let jobRewarded = false;
+/** A dropped item since the last "you" message (so dropping a potion makes no gulp). */
+let droppedItem = false;
+
+// The Wizard's shop: opened by the server (E at a Wizard); E, Escape or walking away closes it.
+const shop = new ShopScreen();
+
+function closeShop(): void {
+  if (!shop.open) return;
+  shop.open = false;
+  sounds.add({ sound: "uiClick" });
+}
 
 // The global chat: the lines received, and the line to type a message in (opened with Enter).
 const chatLog = new ChatLog();
@@ -135,6 +149,8 @@ function showStartScreen(error: string): void {
   coinPopups.clear();
   speech.clear();
   chatLog.clear();
+  shop.reset();
+  droppedItem = false;
   closeChat();
   possessions = null;
   ownJob = null;
@@ -177,9 +193,15 @@ form.addEventListener("submit", (e) => {
       showStartScreen("You died.");
       ws.close();
     } else if (msg.type === "you") {
-      sounds.add(...inventorySounds(possessions?.inventory ?? null, msg.inventory), ...jobSounds(ownJob, msg.job, jobRewarded));
+      const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought };
+      sounds.add(
+        ...inventorySounds(possessions?.inventory ?? null, msg.inventory),
+        ...jobSounds(ownJob, msg.job, jobRewarded),
+        ...shopSounds(possessions, next, droppedItem),
+      );
       jobRewarded = false;
-      possessions = { coins: msg.coins, inventory: msg.inventory };
+      droppedItem = false;
+      possessions = next;
       if (msg.job && !sameJob(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
     } else if (msg.type === "notice") {
@@ -199,6 +221,10 @@ form.addEventListener("submit", (e) => {
         speech.show(line.senderId, line.text, performance.now());
         if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
       }
+    } else if (msg.type === "shop") {
+      shop.open = true;
+      inventoryScreen.open = true;
+      sounds.add({ sound: "uiClick" });
     } else if (msg.type === "jobReward") {
       jobRewarded = true;
     } else if (msg.type === "state") {
@@ -235,7 +261,15 @@ listenToKeyboard({
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
   onDebugLevel: (change) => send({ type: "debugLevel", change }),
-  onJobKey: (pressed) => send({ type: "jobKey", pressed }),
+  onJobKey: (pressed) => {
+    // E closes the open shop instead of acting in the game.
+    if (pressed && shop.open) {
+      closeShop();
+      return;
+    }
+    send({ type: "jobKey", pressed });
+  },
+  onEscape: () => closeShop(),
   onInventory: () => {
     inventoryScreen.toggle();
     sounds.add({ sound: "uiClick" });
@@ -247,13 +281,26 @@ listenToKeyboard({
   },
 });
 
-// Shift + click on an inventory slot drops its item.
+// A click on a shop article buys one; a click on an inventory slot uses its item, Shift + click drops it.
 canvas.addEventListener("mousedown", (e) => {
-  if (!e.shiftKey || !inventoryScreen.open || !possessions) return;
-  const slot = slotAt(canvas.clientWidth, canvas.clientHeight, e.offsetX, e.offsetY);
-  if (slot !== null && possessions.inventory[slot]) {
+  if (!possessions) return;
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
+    const article = articleAt(w, h, e.offsetX, e.offsetY);
+    if (article && !soldOut(article, possessions)) send({ type: "buy", item: article.item });
+    return;
+  }
+  if (!inventoryScreen.open) return;
+  const slot = slotAt(w, h, e.offsetX, e.offsetY);
+  const item = slot === null ? null : possessions.inventory[slot];
+  if (slot === null || !item) return;
+  if (e.shiftKey) {
+    if (UNDROPPABLE_ITEMS.includes(item)) return; // the teleport scroll cannot be dropped
     send({ type: "dropItem", slot });
+    droppedItem = true;
     sounds.add({ sound: "thud" });
+  } else if (USABLE_ITEMS.includes(item)) {
+    send({ type: "useItem", slot });
   }
 });
 
@@ -277,6 +324,7 @@ function frame() {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
       elementInfo.update(now, me.element);
+      if (shop.open && !nearWizard(me, balls)) closeShop();
     }
     render(
       canvas,
@@ -297,6 +345,7 @@ function frame() {
         coinPopups: coinPopups.visible(now),
         speech: speech.visible(now),
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
+        shop: shop.open ? possessions : null,
         work,
         job: ownJob,
         jobStartedAt: ownJobStartedAt,

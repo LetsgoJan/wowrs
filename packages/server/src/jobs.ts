@@ -63,7 +63,9 @@ export type JobEvent =
   /** Items were handed in for these coins. */
   | { type: "coins"; coins: number }
   /** A job NPC (ball id) says something, for this player only. */
-  | { type: "speech"; npcId: string; text: string };
+  | { type: "speech"; npcId: string; text: string }
+  /** E at a Wizard: open its shop. */
+  | { type: "shop" };
 
 /** Distance between the edge of a ball and the edge of a work spot (negative when they overlap). */
 export function distanceToSpot(ball: Ball, spot: { x: number; y: number; radius: number }): number {

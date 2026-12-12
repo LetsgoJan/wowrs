@@ -15,6 +15,8 @@ const PROGRESS: SavedProgress = {
   health: 77.5,
   coins: 448,
   inventory: emptyInventory(),
+  teleportUnlocked: false,
+  scrollBought: false,
 };
 
 const stores: [string, () => CharacterStore][] = [

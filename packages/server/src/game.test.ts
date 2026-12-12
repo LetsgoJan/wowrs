@@ -33,7 +33,7 @@ describe("Game", () => {
 
   it("near a Wizard a player teleports to the player spawn of the other map, and back", () => {
     const game = testGame();
-    game.addPlayer("a", "Alice");
+    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), teleportUnlocked: true } });
     game.damage("a", 30);
     game.unlockSpell("a", "fire");
     const before = game.progress("a")!;
@@ -49,15 +49,23 @@ describe("Game", () => {
     expect(game.mapOf("a")).toBe("frelyord");
   });
 
+  it("not before teleporting is unlocked: the player is told to use a teleport scroll", () => {
+    const game = testGame();
+    game.addPlayer("a", "Alice");
+    expect(game.teleport("a")).toBe(false);
+    expect(game.mapOf("a")).toBe("town");
+    expect(game.ownState("a")!.events).toEqual([{ type: "notice", text: "Use a teleport scroll to unlock teleporting." }]);
+  });
+
   it("only near a Wizard: from Frelyord next to its Wizard back to the town", () => {
     const town = mapFromRows(["gggggggggg", "gxgggggggP", "gggggggggg"]); // spawn far from the Wizard
     const world = mapFromRows(["ggggg", "gxgPg", "ggggg"]); // spawn next to the Wizard
     const game = new Game(() => 0, { frelyord: world, town });
-    game.addPlayer("a", "Alice");
+    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), teleportUnlocked: true } });
     expect(game.teleport("a")).toBe(false);
     expect(game.mapOf("a")).toBe("town");
 
-    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), mapId: "frelyord", position: null } });
+    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), mapId: "frelyord", position: null, teleportUnlocked: true } });
     expect(game.teleport("b")).toBe(true);
     expect(game.mapOf("b")).toBe("town");
     expect(game.progress("b")!.position).toEqual({ x: tileCenter(9), y: tileCenter(1) });
@@ -66,7 +74,7 @@ describe("Game", () => {
   it("an NPC that had aggro on a teleported player lets go of it", () => {
     const world = mapFromRows(["ggggggggggg", "gxgPggggggg", "ggggggggggg"]);
     const game = new Game(() => 0, { frelyord: world, town: TOWN });
-    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "frelyord", position: null } });
+    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "frelyord", position: null, teleportUnlocked: true } });
     const goblin = game.worlds.frelyord.spawnNpcAt(GOBLIN, tileCenter(3) + 60, tileCenter(1));
     game.tick(50);
     const chasing = () => game.worlds.frelyord.snapshot().find((b) => b.id === goblin)!;
@@ -104,5 +112,7 @@ function fakeProgress() {
     health: null,
     coins: 0,
     inventory: emptyInventory(),
+    teleportUnlocked: false,
+    scrollBought: false,
   };
 }

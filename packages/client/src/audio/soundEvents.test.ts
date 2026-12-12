@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { emptyInventory, type BallState, type JobView, type WorkState } from "@wowrs/shared";
-import { BulletSounds, ballSounds, inventorySounds, jobSounds, workSounds } from "./soundEvents";
+import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./soundEvents";
 
 const LEVELS = { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, steam: 1 };
 
@@ -148,5 +148,24 @@ describe("sounds of the own job", () => {
     expect(sounds(jobSounds(null, kettle(0, 0), false))).toEqual(["jobStart", "whistle"]);
     expect(sounds(jobSounds(kettle(0, 0), kettle(2, 1), false))).toEqual(["whistle", "hiss"]);
     expect(jobSounds(kettle(2, 1), kettle(2, 1), false)).toEqual([]);
+  });
+});
+
+describe("sounds of the Wizard's shop", () => {
+  const owned = (coins: number, potions: number, teleportUnlocked = false) => {
+    const inventory = emptyInventory();
+    for (let i = 0; i < potions; i++) inventory[i] = "healthPotion";
+    return { coins, inventory, teleportUnlocked, scrollBought: false };
+  };
+
+  it("the coin jingle when coins are paid, a gulp for a potion drunk, a chime when teleporting is unlocked", () => {
+    expect(sounds(shopSounds(owned(300, 0), owned(200, 1), false))).toEqual(["coins"]);
+    expect(sounds(shopSounds(owned(200, 2), owned(200, 1), false))).toEqual(["gulp"]);
+    expect(sounds(shopSounds(owned(200, 0), owned(200, 0, true), false))).toEqual(["chime"]);
+  });
+
+  it("no gulp for a dropped potion, and nothing on the first message", () => {
+    expect(shopSounds(owned(200, 2), owned(200, 1), true)).toEqual([]);
+    expect(shopSounds(null, owned(200, 1), false)).toEqual([]);
   });
 });

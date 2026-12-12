@@ -1,4 +1,5 @@
 import {
+  WIZARD_RANGE,
   JOB_NPCS,
   JOB_START_RANGE,
   mapStations,
@@ -37,6 +38,7 @@ export class JobSystems {
   private stations: Station[];
   /** The job NPCs on the map (their balls are in the World). */
   private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
+  private wizards: { x: number; y: number; radius: number }[] = [];
 
   constructor(map: GameMap, random: Random) {
     this.fishing = new FishingWaters(map, random);
@@ -57,6 +59,11 @@ export class JobSystems {
     });
   }
 
+  /** A Wizard was spawned: E within WIZARD_RANGE of it opens its shop. */
+  addWizard(wizard: { x: number; y: number; radius: number }): void {
+    this.wizards.push(wizard);
+  }
+
   /** The job NPCs were spawned: E near one makes it explain its job. */
   addJobNpc(npc: { id: string; job: JobId; x: number; y: number; radius: number }): void {
     this.jobNpcs.push(npc);
@@ -65,7 +72,8 @@ export class JobSystems {
   /**
    * The action key E: passed to the job the player is doing. Otherwise a press acts on the
    * nearest of the work spots, supply and deposit objects and job NPCs within JOB_START_RANGE of
-   * their edge: starting the job, using the object, or the NPC explaining its job.
+   * their edge, and Wizards within WIZARD_RANGE (center to center): starting the job, using the
+   * object, the NPC explaining its job, or opening the Wizard's shop.
    */
   key(player: Ball, pressed: boolean): void {
     if (this.jobs.isWorking(player.id)) {
@@ -90,6 +98,10 @@ export class JobSystems {
         distance: distanceToSpot(player, npc),
         act: () => this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech }),
       });
+    }
+    for (const wizard of this.wizards) {
+      if (Math.hypot(player.x - wizard.x, player.y - wizard.y) > WIZARD_RANGE) continue;
+      options.push({ distance: Math.min(distanceToSpot(player, wizard), JOB_START_RANGE), act: () => this.jobs.tell(player.id, { type: "shop" }) });
     }
     const nearest = options.filter((o) => o.distance <= JOB_START_RANGE).sort((a, b) => a.distance - b.distance)[0];
     nearest?.act();

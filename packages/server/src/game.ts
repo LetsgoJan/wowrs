@@ -8,6 +8,8 @@ import {
   type BulletHit,
   type BulletShot,
   type Element,
+  type ItemType,
+  SHOP_NOTICES,
   type GameMap,
   type MapId,
   type MoveInput,
@@ -105,9 +107,24 @@ export class Game {
     return this.worldOf(id)?.playerInfo(id);
   }
 
+  /** A player buys one of an article in the Wizard's shop. */
+  buy(id: string, item: ItemType): void {
+    this.worldOf(id)?.buy(id, item);
+  }
+
+  /** A player uses (clicks) the item in a slot of its inventory. */
+  useItem(id: string, slot: number): void {
+    this.worldOf(id)?.useItem(id, slot);
+  }
+
+  /** Teleporting needs a Wizard nearby and teleporting unlocked (with a teleport scroll). */
   teleport(id: string): boolean {
     const from = this.worldOf(id);
     if (!from || !from.isNearWizard(id)) return false;
+    if (!from.teleportUnlocked(id)) {
+      from.tell(id, SHOP_NOTICES.teleportLocked);
+      return false;
+    }
     const ball = from.takePlayer(id)!;
     this.worlds[otherMap(from.mapId)].putPlayerOnSpawn(ball);
     return true;

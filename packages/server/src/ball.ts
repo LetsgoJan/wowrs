@@ -39,6 +39,12 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   coins?: number;
   /** Only for players: the inventory (INVENTORY_SLOTS entries). */
   inventory?: Inventory;
+  /** Only for players: teleporting at a Wizard is unlocked (with a teleport scroll). */
+  teleportUnlocked?: boolean;
+  /** Only for players: the teleport scroll was bought (only once). */
+  scrollBought?: boolean;
+  /** Only for players: how long until the next health potion can be drunk (ms). */
+  potionCooldownMs?: number;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

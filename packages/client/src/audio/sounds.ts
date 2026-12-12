@@ -18,6 +18,8 @@ export const SOUND_IDS = [
   "uiClick",
   "thud",
   "chatTick",
+  "gulp",
+  "chime",
   // Jobs.
   "jobStart",
   "success",
@@ -79,6 +81,17 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
   thud: (o) => {
     o.tone({ freq: 90, freqEnd: 50, duration: 0.15, volume: 0.5 });
     o.noise({ duration: 0.06, volume: 0.2, filter: "lowpass", freq: 300 });
+  },
+  // Two low, bubbly swallows.
+  gulp: (o) => {
+    o.tone({ freq: 260, freqEnd: 140, duration: 0.12, volume: 0.35, wave: "sine" });
+    o.tone({ freq: 240, freqEnd: 120, at: 0.16, duration: 0.12, volume: 0.3, wave: "sine" });
+  },
+  // A bright rising chime.
+  chime: (o) => {
+    o.tone({ freq: 880, duration: 0.5, volume: 0.25, wave: "sine" });
+    o.tone({ freq: 1320, at: 0.12, duration: 0.5, volume: 0.2, wave: "sine" });
+    o.tone({ freq: 1760, at: 0.24, duration: 0.5, volume: 0.15, wave: "sine" });
   },
   // A soft high tick.
   chatTick: (o) => o.tone({ freq: 1600, duration: 0.03, volume: 0.1, wave: "triangle" }),

@@ -79,6 +79,21 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     for (const y of [-0.45, 0.45]) shape(ctx, () => ctx.rect(-0.5, y - 0.06, 1, 0.12), "#555");
     poly(ctx, [-0.12, -0.75, 0.12, -0.75, 0.08, -0.6, -0.08, -0.6], "#3b2a17");
   },
+  // A small round red flask with a cork.
+  healthPotion: (ctx) => {
+    shape(ctx, () => ctx.rect(-0.16, -0.62, 0.32, 0.3), "#cfe3ea");
+    shape(ctx, () => ctx.rect(-0.2, -0.82, 0.4, 0.22), "#a0703c");
+    circle(ctx, 0, 0.22, 0.58, "#d7263d");
+    circle(ctx, -0.2, 0.05, 0.12, "#f5a3ad");
+  },
+  // A rolled-up parchment with a purple ribbon.
+  teleportScroll: (ctx) => {
+    shape(ctx, () => ctx.rect(-0.55, -0.32, 1.1, 0.64), "#ecd9a8");
+    for (const x of [-0.6, 0.6]) ellipse(ctx, x, 0, 0.14, 0.4, "#d8c084");
+    shape(ctx, () => ctx.rect(-0.1, -0.34, 0.2, 0.68), "#7b3fa0");
+    poly(ctx, [-0.1, 0.3, -0.28, 0.72, -0.02, 0.5], "#7b3fa0");
+    poly(ctx, [0.1, 0.3, 0.28, 0.72, 0.02, 0.5], "#7b3fa0");
+  },
 };
 
 /** Draws the picture of an item centered on (x, y), `size` pixels big. */

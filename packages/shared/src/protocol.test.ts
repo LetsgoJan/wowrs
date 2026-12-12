@@ -61,6 +61,12 @@ describe("job messages", () => {
     expect(parseClientMessage('{"type":"jobKey","pressed":"yes"}')).toBeNull();
     expect(parseClientMessage('{"type":"dropItem","slot":27}')).toEqual({ type: "dropItem", slot: 27 });
     expect(parseClientMessage('{"type":"chat","text":"hi"}')).toEqual({ type: "chat", text: "hi" });
+    expect(parseClientMessage('{"type":"buy","item":"healthPotion"}')).toEqual({ type: "buy", item: "healthPotion" });
+    expect(parseClientMessage('{"type":"buy","item":"teleportScroll"}')).toEqual({ type: "buy", item: "teleportScroll" });
+    expect(parseClientMessage('{"type":"buy","item":"fish"}')).toBeNull(); // not sold in the shop
+    expect(parseClientMessage('{"type":"useItem","slot":3}')).toEqual({ type: "useItem", slot: 3 });
+    expect(parseClientMessage('{"type":"useItem","slot":28}')).toBeNull();
+    expect(parseServerMessage('{"type":"shop"}')).toEqual({ type: "shop" });
     expect(parseClientMessage('{"type":"chat","text":5}')).toBeNull();
     for (const slot of ["-1", "28", "1.5", '"3"']) expect(parseClientMessage(`{"type":"dropItem","slot":${slot}}`)).toBeNull();
   });

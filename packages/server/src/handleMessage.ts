@@ -26,6 +26,12 @@ export function handleMessage(
     case "input":
       world.setInput(id, msg, msg.seq);
       break;
+    case "buy":
+      world.buy(id, msg.item);
+      break;
+    case "useItem":
+      world.useItem(id, msg.slot);
+      break;
     case "teleport":
       world.teleport(id);
       break;

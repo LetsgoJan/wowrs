@@ -17,6 +17,8 @@ function saved(overrides: Partial<SavedProgress> = {}): SavedProgress {
     health: 80,
     coins: 1234,
     inventory: emptyInventory(),
+    teleportUnlocked: false,
+    scrollBought: false,
     ...overrides,
   };
 }
@@ -34,6 +36,8 @@ describe("saved progress in the world", () => {
       health: DEFAULT_PLAYER_STATS.maxHealth,
       coins: 0,
       inventory: emptyInventory(),
+      teleportUnlocked: false,
+      scrollBought: false,
     });
   });
 
@@ -92,7 +96,7 @@ describe("saved progress in the world", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved() });
     const id = world.spawnNpcAt(GOBLIN, 50, 50);
-    expect(world.possessions("a")).toEqual({ coins: 1234, inventory: emptyInventory() });
+    expect(world.possessions("a")).toEqual({ coins: 1234, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false });
     expect(world.possessions(id)).toBeUndefined();
     expect(world.possessions("nobody")).toBeUndefined();
     expect(world.snapshot().some((b) => "coins" in b)).toBe(false);
@@ -127,7 +131,7 @@ describe("parseProgress", () => {
   });
 
   it("gives a fresh start for corrupt or missing data", () => {
-    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory() };
+    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false };
     expect(parseProgress("not json", "water")).toEqual(fresh);
     expect(parseProgress("{}", "water")).toEqual(fresh);
     expect(parseProgress("[1,2]", "water")).toEqual(fresh);
@@ -152,6 +156,8 @@ describe("parseProgress", () => {
       health: null,
       coins: 0,
       inventory: emptyInventory(),
+      teleportUnlocked: false,
+      scrollBought: false,
     });
   });
 
