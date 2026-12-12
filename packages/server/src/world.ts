@@ -1,10 +1,8 @@
 import {
-  ALTAR_ELEMENTS,
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
   WIZARD_RANGE,
   touchesAltar,
-  ALTAR_RADIUS,
   DEBUG_FAST_FACTOR,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
@@ -14,6 +12,8 @@ import {
   TILE_SIZE,
   WORLD_MAP,
   isBlocked,
+  mapAltars,
+  movePlayer,
   worldSize,
   elementLevels,
   levelForXp,
@@ -38,7 +38,7 @@ import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
-import { movePlayer } from "./movement";
+
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
@@ -107,9 +107,7 @@ export class World {
       .filter((m) => m.type === "fireSpitter")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     this.fireSpitters = new FireSpitters(spitters, random);
-    this.altars = map.markers
-      .filter((m) => m.type.endsWith("Altar"))
-      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS, element: ALTAR_ELEMENTS[m.type]! }));
+    this.altars = mapAltars(map);
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. */

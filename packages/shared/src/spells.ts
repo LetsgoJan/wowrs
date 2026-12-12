@@ -1,6 +1,6 @@
 import { ALTAR_RADIUS } from "./constants";
 import type { Element } from "./elements";
-import type { Marker } from "./map";
+import { tileCenter, type GameMap, type Marker } from "./map";
 
 /**
  * Elemental spells: the elements a player can switch to. Every spell starts locked; a player
@@ -27,4 +27,11 @@ export const WIZARD_RANGE = 50;
 /** Does a ball of radius `radius` at (x, y) touch the altar at (altarX, altarY)? */
 export function touchesAltar(x: number, y: number, radius: number, altarX: number, altarY: number, tolerance: number): boolean {
   return Math.hypot(x - altarX, y - altarY) <= radius + ALTAR_RADIUS + tolerance;
+}
+
+/** The altars of a map: round stones in the center of their tiles, which nothing can move through. */
+export function mapAltars(map: GameMap): { x: number; y: number; radius: number; element: Element }[] {
+  return map.markers
+    .filter((m) => ALTAR_ELEMENTS[m.type] !== undefined)
+    .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: ALTAR_RADIUS, element: ALTAR_ELEMENTS[m.type]! }));
 }

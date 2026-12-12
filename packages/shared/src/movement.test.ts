@@ -1,7 +1,31 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, MOVE_SPEED, TILE_SIZE } from "@wowrs/shared";
-import { moveBy, movePlayer } from "./movement";
-import { mapFromRows, openMap, testGoblin, testPlayer, withInput } from "./testBalls";
+import { ALTAR_RADIUS, BALL_RADIUS, MOVE_SPEED, NO_INPUT, TILE_SIZE, mapAltars, parseMap, tileCenter, type GameMap, type MoveInput } from "./index";
+import { moveBy, movePlayer, type Mover } from "./movement";
+
+/** Map from rows of legend codes (see MAP_LEGEND), e.g. "g" = ground, "r" = rock, "P" = player spawn. */
+function mapFromRows(rows: string[]): GameMap {
+  return parseMap(rows[0].length, rows.length, rows.join(""));
+}
+
+/** Open ground of size x size tiles, with the player spawn on the middle tile. */
+function openMap(size: number): GameMap {
+  const middle = Math.floor(size / 2);
+  return mapFromRows(
+    Array.from({ length: size }, (_, y) => (y === middle ? "g".repeat(middle) + "P" + "g".repeat(size - middle - 1) : "g".repeat(size))),
+  );
+}
+
+function testPlayer(_id: string, x: number, y: number): Mover {
+  return { x, y, radius: BALL_RADIUS, input: { ...NO_INPUT } };
+}
+
+/** An obstacle the size of a player (as the server tests used for Goblins). */
+const testGoblin = testPlayer;
+
+function withInput(ball: Mover, keys: Partial<MoveInput>): Mover {
+  ball.input = { ...NO_INPUT, ...keys };
+  return ball;
+}
 
 const TOUCH = 2 * BALL_RADIUS;
 const MAP = openMap(200); // 2000 x 2000 units of open ground
@@ -163,5 +187,14 @@ describe("moveBy", () => {
     expect(big.x).toBeCloseTo(200 - 25 - BALL_RADIUS);
     moveBy(big, -500, -500, { map: MAP, obstacles: [], blocksTile: () => false });
     expect(big).toMatchObject({ x: 25, y: 25 });
+  });
+});
+
+describe("mapAltars", () => {
+  it("finds the altars in the centers of their tiles, with their element", () => {
+    expect(mapAltars(mapFromRows(["gggg", "gPgg", "gggg"]))).toEqual([]);
+    expect(mapAltars(mapFromRows(["gggg", "gPAg", "gggg"]))).toEqual([
+      { x: tileCenter(2), y: tileCenter(1), radius: ALTAR_RADIUS, element: "nature" },
+    ]);
   });
 });

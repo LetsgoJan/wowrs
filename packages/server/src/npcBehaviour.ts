@@ -7,7 +7,7 @@ import {
   type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { moveBy, type Circle, type TileBlocker } from "./movement";
+import { moveBy, type Circle, type TileBlocker } from "@wowrs/shared";
 
 /** What an NPC is doing. */
 export type NpcMode = "home" | "chasing" | "returning";

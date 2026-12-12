@@ -1,5 +1,6 @@
-import { MOVE_SPEED, TILE_SIZE, isBlocked, worldSize, type GameMap } from "@wowrs/shared";
-import type { Ball } from "./ball";
+import { MOVE_SPEED, TILE_SIZE } from "./constants";
+import { isBlocked, worldSize, type GameMap } from "./map";
+import type { MoveInput } from "./protocol";
 
 /**
  * Movement with sliding. A ball first moves, then is pushed out of everything it
@@ -18,6 +19,11 @@ export interface Circle {
   radius: number;
 }
 
+/** A ball that moves by its input (a player). The server and the client (prediction) both move players. */
+export interface Mover extends Circle {
+  input: MoveInput;
+}
+
 /** Which tiles block this ball. */
 export type TileBlocker = (tileX: number, tileY: number) => boolean;
 
@@ -33,7 +39,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Moves the ball by (dx, dy) as far as the surroundings allow, sliding along anything slanted. */
-export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings): void {
+export function moveBy(ball: Circle, dx: number, dy: number, around: Surroundings): void {
   const length = Math.hypot(dx, dy);
   if (length === 0) return;
   // Move at most half the radius at once, so a ball cannot pass through a thin wall.
@@ -53,7 +59,7 @@ export function moveBy(ball: Ball, dx: number, dy: number, around: Surroundings)
 }
 
 /** Pushes the ball out of overlapping balls. Returns whether it was pushed. */
-function pushOutOfBalls(ball: Ball, obstacles: readonly Circle[], dx: number, dy: number): boolean {
+function pushOutOfBalls(ball: Circle, obstacles: readonly Circle[], dx: number, dy: number): boolean {
   let pushed = false;
   for (const other of obstacles) {
     if (other === ball) continue;
@@ -80,7 +86,7 @@ function pushOutOfBalls(ball: Ball, obstacles: readonly Circle[], dx: number, dy
  * the deepest one is the face the ball ran into, so the corners of neighbouring wall
  * tiles do not push it sideways. Returns whether it was pushed.
  */
-function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
+function pushOutOfTiles(ball: Circle, blocksTile: TileBlocker): boolean {
   let best: { cx: number; cy: number; dist: number } | null = null;
   const x0 = Math.floor((ball.x - ball.radius) / TILE_SIZE);
   const x1 = Math.floor((ball.x + ball.radius) / TILE_SIZE);
@@ -107,7 +113,7 @@ function pushOutOfTiles(ball: Ball, blocksTile: TileBlocker): boolean {
  * Moves a player for `dtMs` according to its input, at MOVE_SPEED times `speedFactor` (slows).
  * Players are blocked by `obstacles` (NPCs and altars) and blocking terrain.
  */
-export function movePlayer(ball: Ball, dtMs: number, obstacles: readonly Circle[], map: GameMap, speedFactor = 1): void {
+export function movePlayer(ball: Mover, dtMs: number, obstacles: readonly Circle[], map: GameMap, speedFactor = 1): void {
   const dx = (ball.input.right ? 1 : 0) - (ball.input.left ? 1 : 0);
   const dy = (ball.input.down ? 1 : 0) - (ball.input.up ? 1 : 0);
   if (dx === 0 && dy === 0) return;

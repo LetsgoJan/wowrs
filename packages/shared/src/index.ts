@@ -2,6 +2,7 @@ export * from "./constants";
 export * from "./elements";
 export * from "./levels";
 export * from "./map";
+export * from "./movement";
 export * from "./names";
 export * from "./characters";
 export * from "./npcs";
