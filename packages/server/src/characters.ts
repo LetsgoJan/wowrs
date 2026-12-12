@@ -2,7 +2,7 @@ import { validatePin, type ServerMessage } from "@wowrs/shared";
 import { PinAttempts } from "./pinAttempts";
 import type { CharacterStore } from "./characterStore";
 import { scryptPins, type PinHasher } from "./pins";
-import type { World } from "./world";
+import type { Game } from "./game";
 
 /**
  * Characters: a name with a PIN. Joins a connection as its character (creating it the first
@@ -15,7 +15,7 @@ export class Characters {
   private attempts = new PinAttempts();
 
   constructor(
-    private world: World,
+    private world: Game,
     private store: CharacterStore,
     private pins: PinHasher = scryptPins,
     /** Current time (ms); injectable for tests. */

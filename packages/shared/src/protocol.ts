@@ -2,6 +2,7 @@ import { isElement, type Element } from "./elements";
 import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
+import type { MapId } from "./worldMap";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -55,6 +56,8 @@ export type ClientMessage =
   | ({ type: "input"; seq: number } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
+  /** Teleport to the other map (only near a Wizard). */
+  | { type: "teleport" }
   /** Debug: heal to max health. */
   | { type: "debugHeal" }
   /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
@@ -67,10 +70,11 @@ export type ServerMessage =
   | { type: "joined"; id: string }
   | { type: "joinError"; error: JoinError }
   /**
-   * The world after a tick: server time (ms), all balls, and the fire bullets fired and the
-   * bullets that hit something during this tick (clients draw the bullets themselves).
+   * The map of the player after a tick: which map, its server time (ms), all balls on it, and the
+   * fire bullets fired and the bullets that hit something during this tick (clients draw the
+   * bullets themselves).
    */
-  | { type: "state"; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
+  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
   | { type: "died" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -103,6 +107,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
     case "debugDamage":
       return { type: "debugDamage" };
+    case "teleport":
+      return { type: "teleport" };
     case "debugHeal":
       return { type: "debugHeal" };
     case "debugFast":

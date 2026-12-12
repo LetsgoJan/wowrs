@@ -1,4 +1,4 @@
-import { ELEMENTS, isElement, type Element, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, STARTER_MAP, isElement, isMapId, type Element, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
@@ -7,7 +7,9 @@ export interface SavedProgress {
   unlockedSpells: Element[];
   /** The active element. */
   element: Element;
-  /** Where the character was; null: start on the player spawn (e.g. after dying). */
+  /** The map the character is on. */
+  mapId: MapId;
+  /** Where the character was on that map; null: start on its player spawn (e.g. after dying). */
   position: { x: number; y: number } | null;
   /** Current health; null: start with full health (e.g. after dying). */
   health: number | null;
@@ -20,7 +22,8 @@ function isFiniteNumber(value: unknown): value is number {
 /**
  * Reads saved progress from JSON. Defensive: a field that is missing or invalid gets its
  * value for a fresh start (0 XP, no spells, the player spawn, full health); a missing or
- * invalid active element becomes `fallbackElement`.
+ * invalid active element becomes `fallbackElement`. Without a map, a saved position is on the
+ * world map (saved before there were two maps); no position at all means the starter town.
  */
 export function parseProgress(json: string, fallbackElement: Element): SavedProgress {
   let raw: Record<string, unknown> = {};
@@ -47,6 +50,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,
+    mapId: isMapId(raw.mapId) ? raw.mapId : position ? "world" : STARTER_MAP,
     position,
     health: isFiniteNumber(raw.health) && raw.health > 0 ? raw.health : null,
   };

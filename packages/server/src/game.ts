@@ -1,0 +1,133 @@
+import {
+  MAPS,
+  MAP_IDS,
+  STARTER_MAP,
+  otherMap,
+  validateName,
+  type BallState,
+  type BulletHit,
+  type BulletShot,
+  type Element,
+  type GameMap,
+  type MapId,
+  type MoveInput,
+  type NameResult,
+} from "@wowrs/shared";
+import type { SavedProgress } from "./progress";
+import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./world";
+
+/**
+ * The whole game: one World per map (the world and the starter town). Knows which map every
+ * player is on, passes player actions to that World, and moves players between maps when they
+ * teleport at a Wizard.
+ */
+export class Game {
+  readonly worlds: Record<MapId, World>;
+
+  constructor(random: Random = Math.random, maps: Record<MapId, GameMap> = MAPS) {
+    this.worlds = Object.fromEntries(MAP_IDS.map((id) => [id, new World(random, maps[id], id)])) as Record<MapId, World>;
+    for (const world of Object.values(this.worlds)) {
+      world.spawnNpcs();
+      world.spawnWizards();
+    }
+  }
+
+  /** The World a player is in, or undefined. */
+  worldOf(id: string): World | undefined {
+    return MAP_IDS.map((m) => this.worlds[m]).find((w) => w.hasBall(id));
+  }
+
+  /** The map a player is on, or undefined. */
+  mapOf(id: string): MapId | undefined {
+    return this.worldOf(id)?.mapId;
+  }
+
+  hasBall(id: string): boolean {
+    return this.worldOf(id) !== undefined;
+  }
+
+  /** Checks a player name against the rules and the names of the players on every map. */
+  validatePlayerName(rawName: string): NameResult {
+    return validateName(rawName, MAP_IDS.flatMap((m) => this.worlds[m].playerNames()));
+  }
+
+  randomElement(): Element {
+    return this.worlds[STARTER_MAP].randomElement();
+  }
+
+  /** Adds a player on the map of its saved progress; a new character starts in the starter town. */
+  addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
+    const name = this.validatePlayerName(rawName);
+    if (!name.ok) return name;
+    return this.worlds[options.progress?.mapId ?? STARTER_MAP].addPlayer(id, name.name, options);
+  }
+
+  removePlayer(id: string): void {
+    this.worldOf(id)?.removePlayer(id);
+  }
+
+  progress(id: string): SavedProgress | undefined {
+    return this.worldOf(id)?.progress(id);
+  }
+
+  playerName(id: string): string | undefined {
+    return this.worldOf(id)?.playerName(id);
+  }
+
+  /** A player near a Wizard goes to the other map, on its player spawn. Returns whether it did. */
+  teleport(id: string): boolean {
+    const from = this.worldOf(id);
+    if (!from || !from.isNearWizard(id)) return false;
+    const ball = from.takePlayer(id)!;
+    this.worlds[otherMap(from.mapId)].putPlayerOnSpawn(ball);
+    return true;
+  }
+
+  setInput(id: string, input: MoveInput, seq = 0): void {
+    this.worldOf(id)?.setInput(id, input, seq);
+  }
+
+  setElement(id: string, element: Element): void {
+    this.worldOf(id)?.setElement(id, element);
+  }
+
+  damage(id: string, amount: number): void {
+    this.worldOf(id)?.damage(id, amount);
+  }
+
+  heal(id: string): void {
+    this.worldOf(id)?.heal(id);
+  }
+
+  toggleFast(id: string): void {
+    this.worldOf(id)?.toggleFast(id);
+  }
+
+  changeLevel(id: string, change: 1 | -1): void {
+    this.worldOf(id)?.changeLevel(id, change);
+  }
+
+  unlockSpell(id: string, element: Element): void {
+    this.worldOf(id)?.unlockSpell(id, element);
+  }
+
+  tick(dtMs: number): void {
+    for (const m of MAP_IDS) this.worlds[m].tick(dtMs);
+  }
+
+  takeDeaths(): string[] {
+    return MAP_IDS.flatMap((m) => this.worlds[m].takeDeaths());
+  }
+
+  takePlayerDeaths(): PlayerDeath[] {
+    return MAP_IDS.flatMap((m) => this.worlds[m].takePlayerDeaths());
+  }
+
+  /** What happened on every map this tick: server time, all balls and the fire bullets. */
+  takeStates(): { mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }[] {
+    return MAP_IDS.map((m) => {
+      const world = this.worlds[m];
+      return { mapId: m, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents() };
+    });
+  }
+}

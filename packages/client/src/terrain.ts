@@ -13,6 +13,7 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
+import { drawTownDetails, housePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
   GROUND_COLOR,
@@ -160,6 +161,10 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "lava" ? lavaTilePainter
     : terrain === "inactiveVolcano" ? inactiveVolcanoTilePainter
     : terrain === "activeVolcano" ? activeVolcanoTilePainter
+    : terrain === "house" ? housePainter
+    : terrain === "woodenWall" ? woodenWallPainter
+    : terrain === "pier" ? pierPainter
+    : terrain === "ship" ? shipPainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };
@@ -200,7 +205,10 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   return canvas;
 }
 
-/** Draws the visible terrain, the altars, the crow nest and the fire spitters, in world coordinates. */
+/**
+ * Draws the visible terrain, the ridges of the houses and the masts of the ships, the altars, the
+ * crow nest and the fire spitters, in world coordinates.
+ */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
   map: GameMap,
@@ -236,6 +244,8 @@ export function drawTerrain(
     ctx.drawImage(chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   }
   while (chunks.size > MAX_CACHED_CHUNKS) chunks.delete(chunks.keys().next().value!);
+
+  drawTownDetails(ctx, map);
 
   for (const m of map.markers) {
     const x = tileCenter(m.tileX);

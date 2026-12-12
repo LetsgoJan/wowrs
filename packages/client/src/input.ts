@@ -13,11 +13,13 @@ const INSPECT_KEYS = new Set(["KeyI"]);
 export interface InputHandlers {
   onMove(input: MoveInput): void;
   onElement(element: Element): void;
+  /** Key T: teleport to the other map (the server only does it near a Wizard). */
+  onTeleport(): void;
   /** Debug key U: damage yourself. */
   onDebugDamage(): void;
   /** Debug key Y: heal to max health. */
   onDebugHeal(): void;
-  /** Debug key T: switch walking faster on or off. */
+  /** Debug key F: switch walking faster on or off. */
   onDebugFast(): void;
   /** Debug keys + and -: one level up or down for the active element. */
   onDebugLevel(change: 1 | -1): void;
@@ -71,6 +73,10 @@ export function listenToKeyboard(handlers: InputHandlers): void {
       return;
     }
     if (e.code === "KeyT") {
+      if (!e.repeat) handlers.onTeleport();
+      return;
+    }
+    if (e.code === "KeyF") {
       if (!e.repeat) handlers.onDebugFast();
       return;
     }

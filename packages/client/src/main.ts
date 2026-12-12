@@ -3,6 +3,8 @@ import {
   JOIN_ERROR_TEXT,
   MAX_NAME_LENGTH,
   MAX_PIN_LENGTH,
+  MAPS,
+  type MapId,
   parseServerMessage,
   type ClientMessage,
 } from "@wowrs/shared";
@@ -29,7 +31,9 @@ pinInput.maxLength = MAX_PIN_LENGTH;
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
-/** Predicts the own ball, so moving responds right away (new for every connection). */
+/** The map the player is on (from the server's state). */
+let mapId: MapId | null = null;
+/** Predicts the own ball, so moving responds right away (new for every connection and every map). */
 let predictor = new Predictor();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
@@ -82,7 +86,7 @@ form.addEventListener("submit", (e) => {
     if (!msg) return;
     if (msg.type === "joined") {
       myId = msg.id;
-      predictor = new Predictor();
+      mapId = null;
       form.hidden = true;
       canvas.hidden = false;
     } else if (msg.type === "joinError") {
@@ -93,6 +97,13 @@ form.addEventListener("submit", (e) => {
       ws.close();
     } else if (msg.type === "state") {
       const now = performance.now();
+      if (msg.mapId !== mapId) {
+        // Joined or teleported: start fresh on the new map.
+        mapId = msg.mapId;
+        snapshots.clear();
+        bullets.clear();
+        predictor = new Predictor(MAPS[mapId]);
+      }
       snapshots.push(now, msg.balls);
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
@@ -110,6 +121,7 @@ listenToKeyboard({
     send({ type: "input", seq: predictor.input(input, performance.now()), ...input });
   },
   onElement: (element) => send({ type: "setElement", element }),
+  onTeleport: () => send({ type: "teleport" }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
@@ -119,7 +131,7 @@ listenToKeyboard({
 });
 
 function frame() {
-  if (myId) {
+  if (myId && mapId) {
     const now = performance.now();
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
@@ -137,6 +149,7 @@ function frame() {
     }
     render(
       canvas,
+      MAPS[mapId],
       balls,
       bulletPositions,
       myId,

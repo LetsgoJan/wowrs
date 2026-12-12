@@ -1,5 +1,5 @@
 import { DEBUG_DAMAGE, type ClientMessage, type ServerMessage } from "@wowrs/shared";
-import type { World } from "./world";
+import type { Game } from "./game";
 
 export interface HandleOptions {
   /** Allow debug features (such as damaging yourself). Off in production. */
@@ -12,7 +12,7 @@ export interface HandleOptions {
  * Characters, because it checks the PIN asynchronously.
  */
 export function handleMessage(
-  world: World,
+  world: Game,
   id: string,
   msg: ClientMessage,
   options: HandleOptions,
@@ -25,6 +25,9 @@ export function handleMessage(
       break;
     case "input":
       world.setInput(id, msg, msg.seq);
+      break;
+    case "teleport":
+      world.teleport(id);
       break;
     case "setElement":
       world.setElement(id, msg.element);

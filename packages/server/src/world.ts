@@ -11,6 +11,7 @@ import {
   NPC_RESPAWN_MS,
   TILE_SIZE,
   WORLD_MAP,
+  STARTER_MAP,
   isBlocked,
   mapAltars,
   movePlayer,
@@ -27,6 +28,7 @@ import {
   type BulletShot,
   type Element,
   type GameMap,
+  type MapId,
   type MoveInput,
   type NameResult,
   type NpcType,
@@ -97,9 +99,13 @@ export class World {
   /** Dead NPCs waiting to respawn, with the server time at which they come back. */
   private respawns: (NpcSpawn & { atMs: number })[] = [];
 
-  constructor(random: Random = Math.random, map: GameMap = WORLD_MAP) {
+  /** Which map of the game this world is. */
+  readonly mapId: MapId;
+
+  constructor(random: Random = Math.random, map: GameMap = WORLD_MAP, mapId: MapId = "world") {
     this.random = random;
     this.map = map;
+    this.mapId = mapId;
     this.nests = map.markers
       .filter((m) => m.type === "crowNest")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
@@ -112,8 +118,34 @@ export class World {
 
   /** Checks a player name against the rules and the names of the players in the world now. */
   validatePlayerName(rawName: string): NameResult {
-    const playerNames = [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
-    return validateName(rawName, playerNames);
+    return validateName(rawName, this.playerNames());
+  }
+
+  /** Names of the players in this world. */
+  playerNames(): string[] {
+    return [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
+  }
+
+  /** Is this player within WIZARD_RANGE of a Wizard (where it can switch spells and teleport)? */
+  isNearWizard(id: string): boolean {
+    const ball = this.balls.get(id);
+    return !!ball && !ball.isNpc && this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
+  }
+
+  /** Takes a player out of this world as it is (to teleport it), or undefined. */
+  takePlayer(id: string): Ball | undefined {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return undefined;
+    this.balls.delete(id);
+    return ball;
+  }
+
+  /** Puts a player taken out of another world into this one, on the player spawn of this map. */
+  putPlayerOnSpawn(ball: Ball): void {
+    const spawn = playerSpawnPoint(this.map);
+    ball.x = spawn.x;
+    ball.y = spawn.y;
+    this.balls.set(ball.id, ball);
   }
 
   /** A random element, for a new character. */
@@ -162,6 +194,7 @@ export class World {
       elementXp: { ...ball.elementXp },
       unlockedSpells: ELEMENTS.filter((e) => ball.unlockedSpells.has(e)),
       element: ball.element,
+      mapId: this.mapId,
       position: { x: ball.x, y: ball.y },
       health: ball.health,
     };
@@ -322,7 +355,7 @@ export class World {
     if (ball.health === 0) {
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
-      if (progress) this.playerDeaths.push({ name: ball.name, progress: { ...progress, position: null, health: null } });
+      if (progress) this.playerDeaths.push({ name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
       const spawn = this.npcSpawns.get(id);

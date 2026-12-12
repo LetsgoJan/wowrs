@@ -4,7 +4,7 @@ import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
 import type { PinHasher } from "./pins";
 import { openMap } from "./testBalls";
-import { World } from "./world";
+import { Game } from "./game";
 
 /** Fast stand-in for scrypt; real hashing is tested in pins.test.ts. */
 const FAKE_PINS: PinHasher = {
@@ -12,12 +12,13 @@ const FAKE_PINS: PinHasher = {
   verify: async (pin, stored) => stored === `fake$${pin}`,
 };
 
+/** The starter town; the world map is bigger, so their player spawns differ. */
 const MAP = openMap(20);
 const IP = "203.0.113.1";
 const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
 
 function setup() {
-  const world = new World(() => 0, MAP);
+  const world = new Game(() => 0, { world: openMap(30), town: MAP });
   const store = new MemoryCharacterStore();
   const clock = { now: 0 };
   const characters = new Characters(world, store, FAKE_PINS, () => clock.now);
@@ -64,7 +65,7 @@ describe("characters", () => {
     expect(await characters.join("a", "Bob", "1234", IP)).toBeNull();
     await first;
     expect(await characters.join("a", "Bob", "1234", IP)).toBeNull();
-    expect(world.snapshot().map((b) => b.name)).toEqual(["Alice"]);
+    expect(world.worlds.town.snapshot().map((b) => b.name)).toEqual(["Alice"]);
   });
 
   it("does not add a connection that left while its PIN was checked", async () => {
@@ -115,13 +116,38 @@ describe("characters", () => {
       elementXp: { ...perElement(0), [progress.element]: xpForLevel(2) },
       unlockedSpells: ["fire"],
       element: progress.element,
+      mapId: "town",
       position: null,
       health: null,
     });
     await characters.join("a", "Alice", "1234", IP);
     const back = world.progress("a")!;
     expect(back.position).toEqual(SPAWN);
-    expect(back.health).toBe(world.snapshot().find((b) => b.id === "a")!.maxHealth);
+    expect(back.mapId).toBe("town");
+    expect(back.health).toBe(world.worlds.town.snapshot().find((b) => b.id === "a")!.maxHealth);
+  });
+
+  it("a new character starts in the starter town; a returning one on the map it was saved on", async () => {
+    const { world, store, characters } = setup();
+    await characters.join("a", "Alice", "1234", IP);
+    expect(world.mapOf("a")).toBe("town");
+    expect(world.progress("a")!.position).toEqual(SPAWN);
+    characters.leave("a");
+
+    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "world", position: { x: 55, y: 55 } } }]);
+    await characters.join("a", "Alice", "1234", IP);
+    expect(world.mapOf("a")).toBe("world");
+    expect(world.progress("a")).toMatchObject({ mapId: "world", position: { x: 55, y: 55 } });
+  });
+
+  it("names are unique over both maps", async () => {
+    const { world, store, characters } = setup();
+    await characters.join("a", "Alice", "1234", IP);
+    characters.leave("a");
+    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "world" } }]);
+    await characters.join("a", "Alice", "1234", IP);
+    expect(world.mapOf("a")).toBe("world");
+    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "taken" });
   });
 
   it("refuses an IP address after 10 wrong PINs in 5 minutes, also with the right PIN", async () => {

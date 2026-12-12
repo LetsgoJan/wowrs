@@ -1,8 +1,8 @@
 import {
+  type GameMap,
   BALL_RADIUS,
   BULLET_RADIUS,
   ELEMENT_COLORS,
-  WORLD_MAP,
   worldSize,
   type Element,
   type BallState,
@@ -38,6 +38,8 @@ const facing = new FacingTracker();
  */
 export function render(
   canvas: HTMLCanvasElement,
+  /** The map the player is on. */
+  map: GameMap,
   balls: BallState[],
   bullets: readonly { x: number; y: number }[],
   myId: string | null,
@@ -62,12 +64,12 @@ export function render(
   ctx.fillRect(0, 0, width, height);
 
   const me = balls.find((p) => p.id === myId);
-  const world = worldSize(WORLD_MAP);
+  const world = worldSize(map);
   const camX = me ? me.x : world.width / 2;
   const camY = me ? me.y : world.height / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
-  drawTerrain(ctx, WORLD_MAP, camX, camY, width, height);
+  drawTerrain(ctx, map, camX, camY, width, height);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);

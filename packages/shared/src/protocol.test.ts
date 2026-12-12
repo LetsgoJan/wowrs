@@ -21,6 +21,7 @@ describe("parseClientMessage", () => {
 
   it("parses debugHeal and debugFast", () => {
     expect(parseClientMessage('{"type":"debugHeal"}')).toEqual({ type: "debugHeal" });
+    expect(parseClientMessage('{"type":"teleport"}')).toEqual({ type: "teleport" });
     expect(parseClientMessage('{"type":"debugFast"}')).toEqual({ type: "debugFast" });
   });
 

@@ -438,8 +438,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   visible again immediately.
 - Debug feature: U deals 20 damage to yourself. This does not work when the server runs
   with NODE_ENV=production.
-- Debug feature: Y heals you to max health. T switches walking 5 times faster on (with every
-  slow still applied on top); pressing T again switches it off. Neither works when the server
+- Debug feature: Y heals you to max health. F switches walking 5 times faster on (with every
+  slow still applied on top); pressing F again switches it off. Neither works when the server
   runs with NODE_ENV=production.
 
 ## Combat

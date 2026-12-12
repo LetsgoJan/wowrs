@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ServerMessage } from "@wowrs/shared";
-import { World } from "./world";
+import { Game } from "./game";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
 import { clientIp } from "./clientIp";
@@ -22,9 +22,8 @@ const BEHIND_FLY_PROXY = process.env.FLY_APP_NAME !== undefined;
 /** Folder for the character database; on Fly.io a volume is mounted there (see docs/HOSTING.md). */
 const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../data");
 
-const world = new World();
-world.spawnNpcs();
-world.spawnWizards();
+/** Both maps, each with its NPCs and its Wizard. */
+const world = new Game();
 const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
 const characters = new Characters(world, store);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
@@ -115,10 +114,13 @@ setInterval(() => {
     console.log(`saving deaths failed: ${String(err)}`);
   }
 
-  const { shots, hits } = world.takeBulletEvents();
-  const state = JSON.stringify({ type: "state", time: world.time, balls: world.snapshot(), shots, hits } satisfies ServerMessage);
+  // Every player gets the state of the map it is on.
+  const states = new Map(
+    world.takeStates().map((s) => [s.mapId, JSON.stringify({ type: "state", ...s } satisfies ServerMessage)]),
+  );
   for (const [id, socket] of sockets) {
-    if (world.hasBall(id) && socket.readyState === WebSocket.OPEN) socket.send(state);
+    const mapId = world.mapOf(id);
+    if (mapId && socket.readyState === WebSocket.OPEN) socket.send(states.get(mapId)!);
   }
 }, TICK_MS);
 

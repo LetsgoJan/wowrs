@@ -12,6 +12,7 @@ function saved(overrides: Partial<SavedProgress> = {}): SavedProgress {
     elementXp: { ...perElement(0), fire: xpForLevel(10) },
     unlockedSpells: ["fire", "ice"],
     element: "fire",
+    mapId: "world",
     position: { x: 55, y: 65 },
     health: 80,
     ...overrides,
@@ -26,6 +27,7 @@ describe("saved progress in the world", () => {
       elementXp: perElement(0),
       unlockedSpells: [],
       element: ELEMENTS[0],
+      mapId: "world",
       position: SPAWN,
       health: DEFAULT_PLAYER_STATS.maxHealth,
     });
@@ -71,13 +73,13 @@ describe("saved progress in the world", () => {
     expect(world.progress("a")!.unlockedSpells).toEqual([]);
   });
 
-  it("a dying character keeps XP, spells and element, but loses its position and health", () => {
+  it("a dying character keeps XP, spells and element; it goes back to the starter town with full health", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved() });
     world.damage("a", 10_000);
     expect(world.progress("a")).toBeUndefined();
     expect(world.takePlayerDeaths()).toEqual([
-      { name: "Alice", progress: saved({ position: null, health: null }) },
+      { name: "Alice", progress: saved({ mapId: "town", position: null, health: null }) },
     ]);
     expect(world.takePlayerDeaths()).toEqual([]);
   });
@@ -97,7 +99,7 @@ describe("parseProgress", () => {
   });
 
   it("gives a fresh start for corrupt or missing data", () => {
-    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", position: null, health: null };
+    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null };
     expect(parseProgress("not json", "water")).toEqual(fresh);
     expect(parseProgress("{}", "water")).toEqual(fresh);
     expect(parseProgress("[1,2]", "water")).toEqual(fresh);
@@ -115,8 +117,17 @@ describe("parseProgress", () => {
       elementXp: { ...perElement(0), water: 100 },
       unlockedSpells: ["fire"],
       element: "nature",
+      mapId: "town",
       position: null,
       health: null,
     });
+  });
+
+  it("a save from before there were two maps is on the world map, unless it had no position", () => {
+    const { mapId: _, ...old } = saved();
+    expect(parseProgress(JSON.stringify(old), "water").mapId).toBe("world");
+    expect(parseProgress(JSON.stringify({ ...old, position: null }), "water").mapId).toBe("town");
+    expect(parseProgress(JSON.stringify({ ...old, mapId: "moon" }), "water").mapId).toBe("world");
+    expect(parseProgress(JSON.stringify(saved({ mapId: "town" })), "water").mapId).toBe("town");
   });
 });
