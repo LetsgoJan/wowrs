@@ -1,4 +1,6 @@
+import { BALL_RADIUS, TILE_SIZE } from "./constants";
 import { type Element } from "./elements";
+import { isBlocked, type GameMap } from "./map";
 
 /** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
 
@@ -122,8 +124,19 @@ export interface IceSawingView {
   msLeft: number;
 }
 
+/** Brewing: the valves around the kettle, which one whistles, the pressure (0 to 1: full) and the releases so far. */
+export interface BrewingView {
+  job: "brewing";
+  x: number;
+  y: number;
+  valves: { x: number; y: number }[];
+  whistling: number;
+  pressure: number;
+  releases: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView | CookingView | WoodcuttingView | MiningView | SmeltingView | IceSawingView;
+export type JobView = FishingView | CookingView | WoodcuttingView | MiningView | SmeltingView | IceSawingView | BrewingView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
@@ -184,6 +197,51 @@ export const ICE_SAWING = {
   /** The end is reached when this little (units) of the line is left. */
   endSlack: 5,
 } as const;
+
+/** Brewing (see Jobs in docs/DESIGN.md). */
+export const BREWING = {
+  valves: 3,
+  /** The pressure gauge is full this long after a valve starts whistling. */
+  fillMs: 2500,
+  /** Releases to fill a barrel. */
+  releases: 5,
+  /** A ball touches a valve when its center is within BALL_RADIUS + this of the valve. */
+  touchSlack: 8,
+  /** The server still accepts E this long after the gauge looks full, for the ping. */
+  graceMs: 200,
+} as const;
+
+/**
+ * Where the valves of a brewing kettle sit: on its rim, on sides where a ball can stand (not in a
+ * wall), as far apart as possible.
+ */
+export function brewingValves(map: GameMap, kettle: { x: number; y: number; radius: number }): { x: number; y: number }[] {
+  const candidates = 12;
+  const angle = (i: number) => (i / candidates) * Math.PI * 2 - Math.PI / 2;
+  const free = Array.from({ length: candidates }, (_, i) => i).filter((i) => {
+    const d = kettle.radius + BALL_RADIUS + 1;
+    const x = kettle.x + Math.cos(angle(i)) * d;
+    const y = kettle.y + Math.sin(angle(i)) * d;
+    return [[0, 0], [BALL_RADIUS - 1, 0], [1 - BALL_RADIUS, 0], [0, BALL_RADIUS - 1], [0, 1 - BALL_RADIUS]].every(
+      ([dx, dy]) => !isBlocked(map, Math.floor((x + dx) / TILE_SIZE), Math.floor((y + dy) / TILE_SIZE)),
+    );
+  });
+  const pool = free.length >= BREWING.valves ? free : [0, 4, 8];
+  // The three free sides with the largest smallest gap between them.
+  const gap = (a: number, b: number) => Math.min(Math.abs(a - b), candidates - Math.abs(a - b));
+  let best = [pool[0], pool[1], pool[2]];
+  let bestGap = -1;
+  for (let a = 0; a < pool.length; a++)
+    for (let b = a + 1; b < pool.length; b++)
+      for (let c = b + 1; c < pool.length; c++) {
+        const g = Math.min(gap(pool[a], pool[b]), gap(pool[b], pool[c]), gap(pool[a], pool[c]));
+        if (g > bestGap) {
+          bestGap = g;
+          best = [pool[a], pool[b], pool[c]];
+        }
+      }
+  return best.map((i) => ({ x: kettle.x + Math.cos(angle(i)) * (kettle.radius + 4), y: kettle.y + Math.sin(angle(i)) * (kettle.radius + 4) }));
+}
 
 /** Woodcutting (see Jobs in docs/DESIGN.md). */
 export const WOODCUTTING = {

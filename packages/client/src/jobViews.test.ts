@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GAUGE, sawnPoints, bubbleCircles, fishColor, gaugeX, ringInWindow } from "./jobViews";
+import { GAUGE, pressureColor, sawnPoints, bubbleCircles, fishColor, gaugeX, ringInWindow } from "./jobViews";
 
 describe("bubble spots", () => {
   it("are a few small bubbles close around the spot that grow and pop in turn", () => {
@@ -44,5 +44,13 @@ describe("ice sawing", () => {
     const line = [{ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 80 }];
     expect(sawnPoints(line, 40)).toEqual([{ x: 0, y: 0 }, { x: 40, y: 0 }]);
     expect(sawnPoints(line, 100)).toEqual([{ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 20 }]);
+  });
+});
+
+describe("brewing", () => {
+  it("the pressure gauge turns from green to orange to red", () => {
+    expect(pressureColor(0.2)).toBe("#51cf66");
+    expect(pressureColor(0.6)).toBe("#ffa94d");
+    expect(pressureColor(0.9)).toBe("#ff6b6b");
   });
 });

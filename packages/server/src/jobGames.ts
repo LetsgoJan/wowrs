@@ -1,5 +1,6 @@
 import { mapWorkObjects, type GameMap, type MoveInput, type WorkState } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import { brewingFactory } from "./brewing";
 import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
 import { Jobs, type WorkSpot } from "./jobs";
@@ -36,6 +37,7 @@ export class JobSystems {
       mining: this.quarry.factory,
       smelting: smeltingFactory,
       iceSawing: iceSawingFactory(map, random),
+      brewing: brewingFactory(map, random),
     });
   }
 

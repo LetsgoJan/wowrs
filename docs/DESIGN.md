@@ -712,7 +712,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Brewing: E at the brewing kettle in the brewery starts it. Three valves sit around the kettle.
   One valve at a time whistles (steam comes out) while a pressure gauge fills in 2.5 seconds:
   touching that valve and pressing E before the gauge is full releases it, and the next valve
-  whistles. 5 releases fill a barrel (success); a full gauge bursts it (fail).
+  whistles. 5 releases fill a barrel (success); a full gauge bursts it (fail). The valves sit on
+  the rim of the kettle, on sides where a ball can stand (not against a wall), as far apart as
+  possible. E elsewhere, or at a valve that does not whistle, does nothing. The brewer sees the
+  valves (the whistling one yellow, with steam puffs), a pressure gauge above their ball (green,
+  then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What are coins for, and which items will there be?
