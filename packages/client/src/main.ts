@@ -286,6 +286,15 @@ listenToKeyboard({
   },
 });
 
+// Where the mouse is over the game, for the tooltips of items.
+let mouse: { x: number; y: number } | null = null;
+canvas.addEventListener("mousemove", (e) => {
+  mouse = { x: e.offsetX, y: e.offsetY };
+});
+canvas.addEventListener("mouseleave", () => {
+  mouse = null;
+});
+
 // A click on a shop article buys one; a click on an inventory slot uses its item, Shift + click drops it.
 canvas.addEventListener("mousedown", (e) => {
   if (!possessions) return;
@@ -353,6 +362,7 @@ function frame() {
         speech: speech.visible(now),
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
+        mouse,
         work,
         job: ownJob,
         jobStartedAt: ownJobStartedAt,

@@ -18,6 +18,7 @@ import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawChatBox } from "./chatBox";
 import { drawShop } from "./shopScreen";
+import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
@@ -55,6 +56,8 @@ export interface OwnOverlay {
   speech?: readonly { npcId: string; text: string }[];
   /** The Wizard's shop, when it is open: drawn with the player's possessions. */
   shop?: PlayerPossessions | null;
+  /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
+  mouse?: { x: number; y: number } | null;
   /** The global chat: its lines, and whether the line to type in is open. */
   chat?: { lines: readonly ChatLine[]; typing: boolean };
   /** When (timeMs) the own job started, for minigames the client animates itself (the woodcutting ring). */
@@ -200,6 +203,10 @@ export function render(
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory);
   if (own.shop) drawShop(ctx, width, height, own.shop);
+  if (own.mouse) {
+    const text = tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);
+    if (text) drawTooltip(ctx, width, height, own.mouse, text);
+  }
 }
 
 /** Health bar below the ball: red = lost, green = remaining. */

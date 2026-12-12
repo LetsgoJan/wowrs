@@ -479,6 +479,10 @@
     scroll, never bought it before. Otherwise nothing happens and the player is told why (like a
     job message): "Not enough coins.", "Your inventory is full." or "You can only buy the teleport
     scroll once."
+  - Hovering over a row with the mouse shows a tooltip with what the article does (also when sold):
+    - Health potion: "Drink it to heal 20% of your max health. You can drink one every 3 seconds."
+    - Teleport scroll: "Use it to unlock teleporting for good: press T near a Wizard to go to the
+      other map."
   - Health potion: clicking it in the inventory (without Shift) drinks it: it heals 20% of the
     player's max health (not above the max) and is gone. After drinking, the next potion can be
     drunk 3 seconds later; clicking one sooner shows "You can drink another potion in a moment.".
@@ -788,7 +792,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Every player has an inventory of 28 slots (4 columns, 7 rows). One item per slot; items do not
   stack. The items come from the jobs (see Jobs) and the Wizard's shop (see Elemental spells).
   Shift + click on a slot drops its item (it is gone; not the teleport scroll). Clicking a slot
-  without Shift uses its item, if it can be used (health potion, teleport scroll). Every item is drawn in its slot as a small picture made of simple shapes.
+  without Shift uses its item, if it can be used (health potion, teleport scroll). Hovering over
+  such an item with the mouse shows a tooltip: "Click to drink" (health potion) or "Click to use"
+  (teleport scroll). Every item is drawn in its slot as a small picture made of simple shapes.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
