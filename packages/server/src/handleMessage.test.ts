@@ -1,3 +1,4 @@
+import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
 import { DEBUG_FAST_FACTOR, DEFAULT_PLAYER_STATS, NO_INPUT } from "@wowrs/shared";
 import type { GameMap } from "@wowrs/shared";
@@ -22,7 +23,7 @@ describe("handleMessage", () => {
   it("ignores input and element changes from a connection that has not joined", () => {
     const world = testGame();
     expect(
-      handleMessage(world, "a", { type: "input", seq: 1, prevMs: 0, up: true, down: false, left: false, right: false }, DEV),
+      handleMessage(world, "a", { type: "input", seq: 1, up: true, down: false, left: false, right: false }, DEV),
     ).toBeNull();
     expect(handleMessage(world, "a", { type: "setElement", element: "ice" }, DEV)).toBeNull();
     expect(world.hasBall("a")).toBe(false);
@@ -34,7 +35,7 @@ describe("handleMessage", () => {
     const before = me(world);
     world.unlockSpell("a", "water");
     handleMessage(world, "a", { type: "setElement", element: "water" }, DEV);
-    handleMessage(world, "a", { type: "input", seq: 1, prevMs: 0, up: false, down: false, left: false, right: true }, DEV);
+    handleMessage(world, "a", { type: "input", seq: 1, up: false, down: false, left: false, right: true }, DEV);
     world.tick(50);
     const after = me(world);
     expect(after.element).toBe("water");
@@ -66,13 +67,14 @@ describe("handleMessage", () => {
   });
 
   it("switches walking 5 times faster on and off with debugFast in development only", () => {
-    /** How far player "a" walks to the right in one second. */
+    /** How fast player "a" walks to the right after a second, then stops again. */
     const walk = (world: Game) => {
-      const x = me(world).x;
-      world.setInput("a", { ...NO_INPUT, right: true });
+      holdKeys(world, "a", { ...NO_INPUT, right: true });
       world.tick(1000);
-      world.setInput("a", NO_INPUT);
-      return me(world).x - x;
+      const speed = me(world).vx;
+      holdKeys(world, "a", NO_INPUT);
+      world.tick(1000);
+      return speed;
     };
     const world = testGame(openMap(400));
     world.addPlayer("a", "Alice");

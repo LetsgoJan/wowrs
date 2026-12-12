@@ -12,6 +12,12 @@ export const ALTAR_RADIUS = 18;
 
 /** Movement speed in units per second (diagonal too). */
 export const MOVE_SPEED = 200;
+/** Players move in fixed steps of this many ms (60 per second; 3 per server tick), on client and server alike. */
+export const MOVE_STEP_MS = TICK_MS / 3;
+/** From standing still to MOVE_SPEED (and from MOVE_SPEED to standing still) takes this long (ms). */
+export const ACCELERATION_MS = 500;
+/** The server runs at most this many steps of a player beyond the time that has passed (0.2 s). */
+export const MAX_LATE_STEPS = 12;
 
 /** Default NPC movement speed in units per second (it can differ per NPC type). */
 export const DEFAULT_NPC_SPEED = 150;
@@ -34,12 +40,6 @@ export const MAX_NAME_LENGTH = 16;
 /** Length limits of a PIN (in characters). */
 export const MIN_PIN_LENGTH = 4;
 export const MAX_PIN_LENGTH = 20;
-
-/**
- * A player's movement follows the input durations measured by its client, but the total may differ
- * from the time the server measured by at most this much (ms), so nobody can walk faster.
- */
-export const MAX_INPUT_TIME_DIFFERENCE_MS = 250;
 
 /** At most this many wrong PINs per name within PIN_ATTEMPT_WINDOW_MS. */
 export const MAX_WRONG_PINS = 10;

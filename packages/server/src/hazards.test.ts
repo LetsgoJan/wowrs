@@ -1,3 +1,4 @@
+import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
 import { NO_INPUT, tileCenter } from "@wowrs/shared";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
@@ -69,11 +70,12 @@ describe("floorSpeedFactor", () => {
 describe("World on snow", () => {
   it("moves a player on snow 30% slower", () => {
     // The player spawn is surrounded by snow, so it is snow too.
-    const world = new World(() => 0, mapFromRows(["nnnnnnn", "nnnPnnn", "nnnnnnn"]));
+    const world = new World(() => 0, mapFromRows(["n".repeat(61), "n".repeat(30) + "P" + "n".repeat(30), "n".repeat(61)]));
     world.addPlayer("a", "Alice");
     const x = world.snapshot()[0].x;
-    world.setInput("a", { ...NO_INPUT, right: true });
-    world.tick(50);
-    expect(world.snapshot()[0].x - x).toBeCloseTo(200 * 0.7 * 0.05);
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
+    world.tick(1000);
+    expect(world.snapshot()[0].x).toBeGreaterThan(x);
+    expect(world.snapshot()[0].vx).toBeCloseTo(200 * 0.7);
   });
 });

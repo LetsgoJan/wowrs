@@ -1,43 +1,54 @@
 import {
+  MOVE_STEP_MS,
   NO_INPUT,
-  TICK_MS,
   WORLD_MAP,
   mapAltars,
-  movePlayer,
+  stepPlayer,
   type BallState,
   type Circle,
   type GameMap,
   type MoveInput,
+  type Mover,
 } from "@wowrs/shared";
 
 /**
  * Client-side prediction of the own ball, so moving responds right away instead of after a
- * round trip to the server. The server stays in charge: every state it sends resets the
- * prediction to the server's position, after which the inputs the server has not fully applied
- * yet are replayed. A difference with what was shown is not jumped over but glides away.
+ * round trip to the server.
+ *
+ * Movement runs in fixed steps (MOVE_STEP_MS) with the same code as the server (stepPlayer).
+ * Every step is numbered and sent to the server, which runs each step exactly once. Every state
+ * from the server says which step it ran last; the prediction then starts again from the server's
+ * position and velocity and runs the steps the server has not run yet again. When nothing
+ * unexpected happened (an NPC in the way, a slow, freezing) that gives exactly the same position;
+ * otherwise the difference with what was shown is not jumped over but glides away.
  */
 
 /** A difference with the server fades out with this time constant (ms). */
 export const CORRECTION_MS = 100;
 /** A larger difference (e.g. after a respawn) is not glided over but jumped. */
 export const SNAP_DISTANCE = 60;
-/** At most this many inputs are remembered (a server that stops answering cannot fill memory). */
-const MAX_HISTORY = 200;
+/** At most this many steps are remembered (a server that stops answering cannot fill memory). */
+const MAX_HISTORY = 300;
+/** After a long pause (e.g. a hidden tab) at most this much time is caught up in steps (ms). */
+const MAX_CATCH_UP_MS = 250;
 
-interface InputRecord {
+/** A step to send to the server: its number and the keys held. */
+export interface Step {
   seq: number;
   input: MoveInput;
-  /** When the input started and (once there is a newer one) ended, in client time (ms). */
-  start: number;
-  end?: number;
 }
 
 export class Predictor {
-  private history: InputRecord[] = [];
   private seq = 0;
-  private ball: { x: number; y: number; radius: number; input: MoveInput } | null = null;
-  /** Client time (ms) up to which `ball` has been moved. */
+  /** Steps the server has not run yet, oldest first. */
+  private history: Step[] = [];
+  private keys: MoveInput = { ...NO_INPUT };
+  private ball: Mover | null = null;
+  /** Where the ball was before its last step: it is drawn between there and `ball`. */
+  private previous = { x: 0, y: 0 };
+  /** Client time (ms) up to which steps have been made, and the time not yet in a whole step. */
   private at = 0;
+  private rest = 0;
   private speedFactor = 1;
   private obstacles: Circle[] = [];
   private altars: Circle[];
@@ -53,22 +64,24 @@ export class Predictor {
   }
 
   /**
-   * The movement keys changed at `now`. Returns what to send with them: the sequence number, and
-   * how long the previous input lasted (the server moves exactly that long with it).
+   * Starts again on another map (after a teleport). The step numbers go on: the server ignores
+   * numbers it has already had.
    */
-  input(keys: MoveInput, now: number): { seq: number; prevMs: number } {
-    this.advance(now);
-    const last = this.history.at(-1);
-    if (last) last.end = now;
-    const prevMs = last ? now - last.start : 0;
+  changeMap(map: GameMap): void {
+    this.map = map;
+    this.altars = mapAltars(map);
+    this.ball = null;
+    this.history = [];
+    this.obstacles = [];
+    this.offset = { x: 0, y: 0 };
+  }
+
+  /** The movement keys held now. */
+  setKeys(keys: MoveInput): void {
+    this.keys = { ...keys };
     const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     const dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
     if (dx !== 0 || dy !== 0) this.lastFacing = Math.atan2(dy, dx);
-    this.seq++;
-    this.history.push({ seq: this.seq, input: { ...keys }, start: now });
-    if (this.history.length > MAX_HISTORY) this.history.shift();
-    if (this.ball) this.ball.input = { ...keys };
-    return { seq: this.seq, prevMs };
   }
 
   /** The direction the own character faces: of the movement keys pressed last (radians), or null. */
@@ -77,35 +90,56 @@ export class Predictor {
   }
 
   /**
+   * Makes the steps up to `now` with the keys held now, and returns them to send to the server.
+   * Nothing before the first server state.
+   */
+  update(now: number): Step[] {
+    if (!this.ball) return [];
+    this.rest += Math.min(now - this.at, MAX_CATCH_UP_MS);
+    this.at = now;
+    const made: Step[] = [];
+    while (this.rest >= MOVE_STEP_MS) {
+      this.rest -= MOVE_STEP_MS;
+      const step = { seq: ++this.seq, input: { ...this.keys } };
+      this.previous = { x: this.ball.x, y: this.ball.y };
+      stepPlayer(this.ball, step.input, this.obstacles, this.map, this.speedFactor);
+      this.history.push(step);
+      made.push(step);
+    }
+    if (this.history.length > MAX_HISTORY) this.history.splice(0, this.history.length - MAX_HISTORY);
+    return made;
+  }
+
+  /**
    * A state from the server arrived at `now`: `me` is the own ball in it, `balls` all balls.
-   * The prediction starts again from the server's position.
+   * The prediction starts again from the server's position and velocity.
    */
   serverState(me: BallState, balls: readonly BallState[], now: number): void {
     const shown = this.ball ? this.position(now) : null;
     this.speedFactor = me.speedFactor;
     this.obstacles = [...balls.filter((b) => b.isNpc), ...this.altars];
-    // The server has not received a newer input yet and moved longer with this one than it lasted
-    // here: it will move it again for exactly that long once the next input arrives (see
-    // World.setInput). Until then its position is ahead of the real one: keep the prediction.
-    const current = this.history.find((r) => r.seq === me.inputSeq);
-    if (this.ball && current?.end !== undefined && me.inputMs > current.end - current.start) return;
-    // Inputs before the one the server has now are fully applied: forget them.
-    this.history = this.history.filter((r) => r.seq >= me.inputSeq);
+    // Steps the server has run are done: forget them.
+    this.history = this.history.filter((s) => s.seq > me.inputSeq);
+    // A new ball (joined, teleported) has had no step yet: its steps start from here.
+    if (!this.ball) {
+      this.seq = Math.max(this.seq, me.inputSeq);
+      this.at = now;
+      this.rest = 0;
+    }
 
-    const ball = { x: me.x, y: me.y, radius: me.radius, input: { ...NO_INPUT } };
-    for (const r of this.history) {
-      let ms = (r.end ?? now) - r.start;
-      // The server already moved this long with its current input.
-      if (r.seq === me.inputSeq) ms -= me.inputMs;
-      ball.input = { ...r.input };
-      this.move(ball, ms);
+    const ball: Mover = { x: me.x, y: me.y, radius: me.radius, vx: me.vx, vy: me.vy };
+    let previous = { x: ball.x, y: ball.y };
+    for (const step of this.history) {
+      previous = { x: ball.x, y: ball.y };
+      stepPlayer(ball, step.input, this.obstacles, this.map, this.speedFactor);
     }
     this.ball = ball;
-    this.at = now;
+    this.previous = previous;
 
     if (shown) {
-      const dx = shown.x - ball.x;
-      const dy = shown.y - ball.y;
+      const drawn = this.drawn();
+      const dx = shown.x - drawn.x;
+      const dy = shown.y - drawn.y;
       const far = Math.hypot(dx, dy) > SNAP_DISTANCE;
       this.offset = far ? { x: 0, y: 0 } : { x: dx, y: dy };
       this.offsetAt = now;
@@ -115,24 +149,17 @@ export class Predictor {
   /** Where to draw the own ball at `now`, or null before the first server state. */
   position(now: number): { x: number; y: number } | null {
     if (!this.ball) return null;
-    this.advance(now);
     const fade = Math.exp(-Math.max(0, now - this.offsetAt) / CORRECTION_MS);
     this.offset = { x: this.offset.x * fade, y: this.offset.y * fade };
     this.offsetAt = now;
-    return { x: this.ball.x + this.offset.x, y: this.ball.y + this.offset.y };
+    const drawn = this.drawn();
+    return { x: drawn.x + this.offset.x, y: drawn.y + this.offset.y };
   }
 
-  /** Moves the predicted ball with its current input up to `now`. */
-  private advance(now: number): void {
-    if (!this.ball) return;
-    this.move(this.ball, now - this.at);
-    this.at = now;
-  }
-
-  /** Moves a ball with its input for `ms`, in steps of at most one tick (as the server does). */
-  private move(ball: { x: number; y: number; radius: number; input: MoveInput }, ms: number): void {
-    for (let left = ms; left > 0; left -= TICK_MS) {
-      movePlayer(ball, Math.min(TICK_MS, left), this.obstacles, this.map, this.speedFactor);
-    }
+  /** The ball between its last two steps, by the time since the last step (smooth at any frame rate). */
+  private drawn(): { x: number; y: number } {
+    const ball = this.ball!;
+    const t = Math.min(1, this.rest / MOVE_STEP_MS);
+    return { x: this.previous.x + (ball.x - this.previous.x) * t, y: this.previous.y + (ball.y - this.previous.y) * t };
   }
 }

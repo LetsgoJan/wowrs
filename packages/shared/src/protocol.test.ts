@@ -7,8 +7,8 @@ describe("parseClientMessage", () => {
   it("parses valid messages", () => {
     expect(parseClientMessage('{"type":"join","name":"Alice","pin":"1234"}')).toEqual({ type: "join", name: "Alice", pin: "1234" });
     expect(
-      parseClientMessage('{"type":"input","seq":3,"prevMs":120.5,"up":true,"down":false,"left":false,"right":true}'),
-    ).toEqual({ type: "input", seq: 3, prevMs: 120.5, up: true, down: false, left: false, right: true });
+      parseClientMessage('{"type":"input","seq":3,"up":true,"down":false,"left":false,"right":true}'),
+    ).toEqual({ type: "input", seq: 3, up: true, down: false, left: false, right: true });
     expect(parseClientMessage('{"type":"setElement","element":"ice"}')).toEqual({
       type: "setElement",
       element: "ice",
@@ -42,13 +42,8 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"input","up":true}')).toBeNull();
     // The sequence number must be a whole number of at least 0.
     for (const seq of ["\"1\"", "-1", "1.5", "null"]) {
-      expect(parseClientMessage(`{"type":"input","seq":${seq},"prevMs":0,"up":true,"down":false,"left":false,"right":false}`)).toBeNull();
+      expect(parseClientMessage(`{"type":"input","seq":${seq},"up":true,"down":false,"left":false,"right":false}`)).toBeNull();
     }
-    // The duration of the previous input must be a number of at least 0.
-    for (const prevMs of ["\"1\"", "-1", "null"]) {
-      expect(parseClientMessage(`{"type":"input","seq":1,"prevMs":${prevMs},"up":true,"down":false,"left":false,"right":false}`)).toBeNull();
-    }
-    expect(parseClientMessage('{"type":"input","seq":1,"up":true,"down":false,"left":false,"right":false}')).toBeNull();
     expect(parseClientMessage('{"type":"input","up":true,"down":false,"left":false,"right":false}')).toBeNull();
     expect(parseClientMessage('{"type":"setElement","element":"air"}')).toBeNull();
   });

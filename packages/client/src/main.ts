@@ -33,7 +33,7 @@ let socket: WebSocket | null = null;
 let myId: string | null = null;
 /** The map the player is on (from the server's state). */
 let mapId: MapId | null = null;
-/** Predicts the own ball, so moving responds right away (new for every connection and every map). */
+/** Predicts the own ball, so moving responds right away (new for every connection). */
 let predictor = new Predictor();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
@@ -87,6 +87,7 @@ form.addEventListener("submit", (e) => {
     if (msg.type === "joined") {
       myId = msg.id;
       mapId = null;
+      predictor = new Predictor(); // a new ball on the server: its steps start at 1
       form.hidden = true;
       canvas.hidden = false;
     } else if (msg.type === "joinError") {
@@ -102,7 +103,7 @@ form.addEventListener("submit", (e) => {
         mapId = msg.mapId;
         snapshots.clear();
         bullets.clear();
-        predictor = new Predictor(MAPS[mapId]);
+        predictor.changeMap(MAPS[mapId]);
       }
       snapshots.push(now, msg.balls);
       const me = msg.balls.find((b) => b.id === myId);
@@ -116,10 +117,7 @@ form.addEventListener("submit", (e) => {
 });
 
 listenToKeyboard({
-  onMove: (input) => {
-    if (!myId) return;
-    send({ type: "input", ...predictor.input(input, performance.now()), ...input });
-  },
+  onMove: (input) => predictor.setKeys(input),
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
   onDebugDamage: () => send({ type: "debugDamage" }),
@@ -133,6 +131,8 @@ listenToKeyboard({
 function frame() {
   if (myId && mapId) {
     const now = performance.now();
+    // Movement steps up to now, with the keys held: moved here right away and sent to the server.
+    for (const step of predictor.update(now)) send({ type: "input", seq: step.seq, ...step.input });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
     const balls = snapshots

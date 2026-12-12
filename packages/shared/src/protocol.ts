@@ -40,11 +40,13 @@ export interface BallState extends Stats {
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
   availableSpells: Element[];
   /**
-   * For client-side prediction: the sequence number of the last input the server received from
-   * this player (0: none yet), and how long (ms) it has moved the player with that input so far.
+   * For client-side prediction: the number of the last movement step the server ran for this
+   * player (0: none yet). Position and velocity are those after that step.
    */
   inputSeq: number;
-  inputMs: number;
+  /** Velocity in units per second (players accelerate; always 0 for NPCs). */
+  vx: number;
+  vy: number;
   /** For client-side prediction: the player's speed is MOVE_SPEED times this (slows; 0 while frozen). 1 for NPCs. */
   speedFactor: number;
 }
@@ -53,10 +55,10 @@ export interface BallState extends Stats {
 export type ClientMessage =
   | { type: "join"; name: string; pin: string }
   /**
-   * The movement keys changed; `seq` counts the inputs of this connection (1, 2, 3, ...) and
-   * `prevMs` is how long the previous input lasted, measured by the client.
+   * One movement step (MOVE_STEP_MS) with these keys held; `seq` counts the steps of this
+   * connection (1, 2, 3, ...). The client sends one for every step.
    */
-  | ({ type: "input"; seq: number; prevMs: number } & MoveInput)
+  | ({ type: "input"; seq: number } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
@@ -100,13 +102,9 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "join":
       return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: "join", name: msg.name, pin: msg.pin } : null;
     case "input": {
-      const { up, down, left, right, seq, prevMs } = msg;
-      if (
-        [up, down, left, right].every((v) => typeof v === "boolean") &&
-        Number.isSafeInteger(seq) && (seq as number) >= 0 &&
-        typeof prevMs === "number" && Number.isFinite(prevMs) && prevMs >= 0
-      ) {
-        return { type: "input", seq, prevMs, up, down, left, right } as ClientMessage;
+      const { up, down, left, right, seq } = msg;
+      if ([up, down, left, right].every((v) => typeof v === "boolean") && Number.isSafeInteger(seq) && (seq as number) >= 0) {
+        return { type: "input", seq, up, down, left, right } as ClientMessage;
       }
       return null;
     }

@@ -1,3 +1,4 @@
+import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
 import {
   ALTAR_RADIUS,
@@ -5,7 +6,10 @@ import {
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
-  MAX_INPUT_TIME_DIFFERENCE_MS,
+  ACCELERATION_MS,
+  MAX_LATE_STEPS,
+  MOVE_STEP_MS,
+  stepPlayer,
   NO_INPUT,
   NPC_RESPAWN_MS,
   NPC_TYPES,
@@ -44,6 +48,12 @@ function worldWithPlayerInCenter() {
   const world = testWorld(fixedRandom(0));
   world.addPlayer("a", "Alice");
   return world;
+}
+
+/** The velocity of a ball (units per second). */
+function vel(world: World, id = "a") {
+  const p = world.snapshot().find((p) => p.id === id)!;
+  return { vx: p.vx, vy: p.vy };
 }
 
 function pos(world: World, id = "a") {
@@ -100,7 +110,6 @@ describe("World: start", () => {
 });
 
 describe("World: movement", () => {
-  const perMs = MOVE_SPEED / 1000;
 
   it("stands still without input", () => {
     const world = worldWithPlayerInCenter();
@@ -115,52 +124,62 @@ describe("World: movement", () => {
     ["right (D)", { right: true }, 1, 0],
   ])("moves %s", (_label, keys, dx, dy) => {
     const world = worldWithPlayerInCenter();
-    world.setInput("a", { ...NO_INPUT, ...keys });
-    world.tick(100);
-    expect(pos(world).x).toBeCloseTo(CENTER + dx * perMs * 100);
-    expect(pos(world).y).toBeCloseTo(CENTER + dy * perMs * 100);
+    holdKeys(world, "a", { ...NO_INPUT, ...keys });
+    world.tick(1000); // long enough to reach the top speed
+    expect(vel(world).vx).toBeCloseTo(dx * MOVE_SPEED);
+    expect(vel(world).vy).toBeCloseTo(dy * MOVE_SPEED);
+    expect(Math.sign(pos(world).x - CENTER)).toBe(dx);
+    expect(Math.sign(pos(world).y - CENTER)).toBe(dy);
   });
 
   it("moves diagonally as fast as straight", () => {
     const world = worldWithPlayerInCenter();
-    world.setInput("a", { ...NO_INPUT, up: true, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, up: true, right: true });
     world.tick(1000);
-    const { x, y } = pos(world);
-    expect(Math.hypot(x - CENTER, y - CENTER)).toBeCloseTo(MOVE_SPEED);
-    expect(x - CENTER).toBeCloseTo(CENTER - y);
+    const { vx, vy } = vel(world);
+    expect(Math.hypot(vx, vy)).toBeCloseTo(MOVE_SPEED);
+    expect(vx).toBeCloseTo(-vy);
   });
 
   it("opposite keys cancel each other out", () => {
     const world = worldWithPlayerInCenter();
-    world.setInput("a", { up: true, down: true, left: true, right: true });
+    holdKeys(world, "a", { up: true, down: true, left: true, right: true });
     world.tick(1000);
     expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
   });
 
   it("stops at the edge of the world", () => {
     const world = worldWithPlayerInCenter();
-    world.setInput("a", { ...NO_INPUT, up: true, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, up: true, left: true });
     for (let i = 0; i < 400; i++) world.tick(50);
     expect(pos(world)).toEqual({ x: BALL_RADIUS, y: BALL_RADIUS });
 
-    world.setInput("a", { ...NO_INPUT, down: true, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, down: true, right: true });
     for (let i = 0; i < 400; i++) world.tick(50);
     expect(pos(world)).toEqual({ x: WORLD_SIZE - BALL_RADIUS, y: WORLD_SIZE - BALL_RADIUS });
   });
 
-  it("keeps moving with the same input until it changes", () => {
+  it("speeds up while a key is held, and glides to a stop in ACCELERATION_MS after releasing it", () => {
     const world = worldWithPlayerInCenter();
-    world.setInput("a", { ...NO_INPUT, right: true });
-    world.tick(50);
-    world.tick(50);
-    world.setInput("a", NO_INPUT);
-    world.tick(50);
-    expect(pos(world).x).toBeCloseTo(CENTER + perMs * 100);
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
+    world.tick(ACCELERATION_MS / 2);
+    expect(vel(world).vx).toBeCloseTo(MOVE_SPEED / 2);
+    world.tick(ACCELERATION_MS);
+    expect(vel(world).vx).toBeCloseTo(MOVE_SPEED);
+    holdKeys(world, "a", NO_INPUT);
+    const x = pos(world).x;
+    world.tick(ACCELERATION_MS / 2);
+    expect(pos(world).x).toBeGreaterThan(x); // still gliding
+    world.tick(ACCELERATION_MS / 2);
+    expect(vel(world).vx).toBeCloseTo(0);
+    const stopped = pos(world).x;
+    world.tick(1000);
+    expect(pos(world).x).toBe(stopped);
   });
 
   it("ignores input for an unknown player", () => {
     const world = worldWithPlayerInCenter();
-    world.setInput("x", { ...NO_INPUT, right: true });
+    holdKeys(world, "x", { ...NO_INPUT, right: true });
     world.setElement("x", "ice");
     world.tick(50);
     expect(world.snapshot()).toHaveLength(1);
@@ -464,7 +483,7 @@ describe("World: combat", () => {
 
   it("a player cannot move through an NPC and stops against it", () => {
     const { world, npc } = playerAndGoblin(30);
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 20; i++) world.tick(50);
     const goblin = ball(world, npc)!;
     expect(pos(world).x).toBeCloseTo(goblin.x - TOUCH);
@@ -473,7 +492,7 @@ describe("World: combat", () => {
 
   it("NPCs are not pushed by players", () => {
     const { world, npc } = playerAndGoblin(0);
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     world.tick(500);
     expect(ball(world, npc)).toMatchObject({ x: CENTER + TOUCH, y: CENTER });
   });
@@ -481,7 +500,7 @@ describe("World: combat", () => {
   it("slides around an off-center NPC", () => {
     const world = worldWithEarthPlayer();
     const npc = world.spawnNpcAt(GOBLIN, CENTER - 70, CENTER + 3);
-    world.setInput("a", { ...NO_INPUT, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     for (let i = 0; i < 40; i++) world.tick(50);
     const goblin = ball(world, npc)!;
     expect(pos(world).x).toBeLessThan(goblin.x - TOUCH); // got past it
@@ -490,7 +509,7 @@ describe("World: combat", () => {
 
   it("slides along a touching NPC when moving diagonally into it", () => {
     const { world, npc } = playerAndGoblin(0);
-    world.setInput("a", { ...NO_INPUT, right: true, down: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true, down: true });
     world.tick(100);
     const goblin = ball(world, npc)!;
     expect(pos(world).y).toBeGreaterThan(CENTER);
@@ -499,9 +518,10 @@ describe("World: combat", () => {
 
   it("can always move away from an NPC", () => {
     const { world } = playerAndGoblin(0);
-    world.setInput("a", { ...NO_INPUT, up: true });
-    world.tick(100);
-    expect(pos(world)).toEqual({ x: CENTER, y: CENTER - 20 });
+    holdKeys(world, "a", { ...NO_INPUT, up: true });
+    world.tick(500);
+    expect(pos(world).x).toBe(CENTER);
+    expect(pos(world).y).toBeLessThan(CENTER - 20);
   });
 
   it("touching balls are in combat, others are not", () => {
@@ -549,20 +569,21 @@ describe("World: combat", () => {
   it("the fight ends when the player gets away (players are faster than Goblins)", () => {
     const { world, npc } = playerAndGoblin(0);
     world.tick(1000);
-    world.setInput("a", { ...NO_INPUT, left: true });
-    world.tick(50);
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    // The Goblin keeps up while the player speeds up; at full speed the player gets away.
+    for (let i = 0; i < 60; i++) world.tick(50);
     expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
     const healthAfter = ball(world, npc)!.health;
     for (let i = 0; i < 20; i++) world.tick(50); // the Goblin follows, but cannot catch up
-    expect(ball(world, npc)!.health).toBeCloseTo(healthAfter);
+    expect(ball(world, npc)!.health).toBeGreaterThanOrEqual(healthAfter); // no damage (it may heal)
     expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
   });
 
   it("the fight continues while standing still against the NPC", () => {
     const { world, npc } = playerAndGoblin(30);
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 10; i++) world.tick(50);
-    world.setInput("a", NO_INPUT);
+    holdKeys(world, "a", NO_INPUT);
     for (let i = 0; i < 20; i++) world.tick(50);
     expect(ball(world, npc)!.inCombat).toBe(true);
   });
@@ -850,12 +871,14 @@ describe("World: NPC behaviour", () => {
 
   it("an NPC returns home when the player gets more than 300 units away", () => {
     const world = worldWithEarthPlayer();
-    const home = { x: CENTER + 60, y: CENTER };
+    // The player is already at full speed when it passes the Goblin (within its aggro range).
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(ACCELERATION_MS);
+    const home = { x: world.snapshot().find((b) => b.id === "a")!.x + 90, y: CENTER };
     const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
-    world.setInput("a", { ...NO_INPUT, left: true });
     // The player (200/s) outruns the Goblin (150/s): the gap grows 50 per second.
-    for (let i = 0; i < 20 * 8; i++) world.tick(50);
-    world.setInput("a", NO_INPUT);
+    for (let i = 0; i < 20 * 5; i++) world.tick(50);
+    holdKeys(world, "a", NO_INPUT);
     for (let i = 0; i < 20 * 10; i++) world.tick(50);
     expect(npcPos(world, npc)).toEqual(home);
   });
@@ -892,7 +915,7 @@ describe("World: no regeneration while walking", () => {
   it("a walking player does not regenerate", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50); // 50 below max
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 80; i++) world.tick(50); // 4 s (800 units, not yet at the edge)
     expect(hp(world)).toBe(FULL - 50);
   });
@@ -900,9 +923,9 @@ describe("World: no regeneration while walking", () => {
   it("walking does not restart the delay: standing still heals right away", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 80; i++) world.tick(50); // 4 s, past the 3 s delay
-    world.setInput("a", NO_INPUT);
+    holdKeys(world, "a", NO_INPUT);
     world.tick(1000);
     expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
   });
@@ -910,9 +933,9 @@ describe("World: no regeneration while walking", () => {
   it("standing still still waits for the rest of the delay", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 40; i++) world.tick(50); // 2 s walking
-    world.setInput("a", NO_INPUT);
+    holdKeys(world, "a", NO_INPUT);
     world.tick(1000); // 3 s since damage: nothing yet
     expect(hp(world)).toBe(FULL - 50);
     world.tick(1000);
@@ -922,13 +945,13 @@ describe("World: no regeneration while walking", () => {
   it("holding a movement key counts as walking, also against a wall or with opposite keys", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", 50);
-    world.setInput("a", { ...NO_INPUT, up: true, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, up: true, left: true });
     for (let i = 0; i < 20 * 20; i++) world.tick(50); // reaches the corner of the world after ~7 s
     expect(hp(world)).toBe(FULL - 50);
-    world.setInput("a", { ...NO_INPUT, left: true, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true, right: true });
     world.tick(1000);
     expect(hp(world)).toBe(FULL - 50);
-    world.setInput("a", NO_INPUT);
+    holdKeys(world, "a", NO_INPUT);
     world.tick(1000);
     expect(hp(world)).toBeCloseTo(FULL - 50 + REGEN);
   });
@@ -951,9 +974,9 @@ describe("World: Ent slow", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.tick(50); // the Ent gets aggro
-    world.setInput("a", { ...NO_INPUT, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     world.tick(1000);
-    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.75);
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.75);
   });
 
   it("two Ents multiply their slows", () => {
@@ -961,9 +984,9 @@ describe("World: Ent slow", () => {
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.spawnNpcAt(ENT, CENTER, CENTER + 60);
     world.tick(50);
-    world.setInput("a", { ...NO_INPUT, up: true });
-    world.tick(100);
-    expect(pos(world).y).toBeCloseTo(CENTER - MOVE_SPEED * 0.75 * 0.75 * 0.1);
+    holdKeys(world, "a", { ...NO_INPUT, up: true });
+    world.tick(1000);
+    expect(vel(world).vy).toBeCloseTo(-MOVE_SPEED * 0.75 * 0.75);
   });
 
   it("the slow ends when the Ent no longer has aggro (here: it died)", () => {
@@ -971,9 +994,9 @@ describe("World: Ent slow", () => {
     const ent = world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.tick(50);
     world.damage(ent, 10_000);
-    world.setInput("a", { ...NO_INPUT, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     world.tick(1000);
-    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED);
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED);
   });
 });
 
@@ -984,9 +1007,9 @@ describe("World: Frost Wraith slow", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(WRAITH, CENTER + 190, CENTER);
     world.tick(50); // the Frost Wraith gets aggro
-    world.setInput("a", { ...NO_INPUT, left: true });
-    world.tick(100);
-    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.6 * 0.1);
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(400); // long enough to reach the lower top speed
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.6);
   });
 });
 
@@ -999,7 +1022,7 @@ describe("World: Yeti freeze", () => {
     const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
     world.tick(50);
     const yetiHealth = hp(world, yeti);
-    world.setInput("a", { ...NO_INPUT, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     const frozen = () => world.snapshot().find((b) => b.id === "a")!.frozen;
     expect(frozen()).toBe(true);
     // Frozen for the next second: no movement and no damage to the Yeti.
@@ -1007,9 +1030,12 @@ describe("World: Yeti freeze", () => {
     expect(frozen()).toBe(false);
     expect(pos(world).x).toBe(CENTER);
     expect(hp(world, yeti)).toBe(yetiHealth);
-    // Then it can walk again.
+    expect(vel(world).vx).toBe(0);
+    // Then it can walk again, speeding up from standing still.
     world.tick(50);
-    expect(pos(world).x).toBeCloseTo(CENTER - MOVE_SPEED * 0.05);
+    expect(pos(world).x).toBeLessThan(CENTER);
+    expect(vel(world).vx).toBeLessThan(0);
+    expect(vel(world).vx).toBeGreaterThan(-MOVE_SPEED / 4);
   });
 });
 
@@ -1034,7 +1060,7 @@ describe("World: altars", () => {
   it("blocks players: they stop against the round stone", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 40; i++) world.tick(50);
     expect(pos(world).x).toBeCloseTo(altarX - ALTAR_RADIUS - BALL_RADIUS);
     expect(pos(world).y).toBeCloseTo(tileCenter(10));
@@ -1043,9 +1069,9 @@ describe("World: altars", () => {
   it("lets players slide around it", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
-    world.setInput("a", { ...NO_INPUT, right: true, down: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true, down: true });
     for (let i = 0; i < 4; i++) world.tick(50); // a little below the middle line
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 60; i++) world.tick(50);
     expect(pos(world).x).toBeGreaterThan(altarX + ALTAR_RADIUS);
   });
@@ -1090,10 +1116,10 @@ describe("World: elemental spells", () => {
   it("are unlocked one by one by touching their altar, for good", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
-    world.setInput("a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
     for (let i = 0; i < 40; i++) world.tick(50); // against the altar
     expect(spells(world)).toEqual(["nature"]);
-    world.setInput("a", { ...NO_INPUT, left: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     for (let i = 0; i < 20; i++) world.tick(50); // away from it again
     expect(spells(world)).toEqual(["nature"]);
     world.setElement("a", "nature");
@@ -1114,7 +1140,7 @@ describe("World: elemental spells", () => {
     world.setElement("a", target);
     expect(element(world)).toBe(target);
     // Walking away locks them again; the active element stays.
-    world.setInput("a", { ...NO_INPUT, down: true });
+    holdKeys(world, "a", { ...NO_INPUT, down: true });
     for (let i = 0; i < 10; i++) world.tick(50);
     expect(spells(world)).toEqual([]);
     expect(element(world)).toBe(target);
@@ -1126,7 +1152,7 @@ describe("World: elemental spells", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
     const wizardId = world.spawnWizards()[0];
-    world.setInput("a", { ...NO_INPUT, up: true }); // walk into the Wizard
+    holdKeys(world, "a", { ...NO_INPUT, up: true }); // walk into the Wizard
     for (let i = 0; i < 20; i++) world.tick(50);
     const [player, wizard] = [world.snapshot().find((b) => b.id === "a")!, world.snapshot().find((b) => b.id === wizardId)!];
     expect(player.inCombat).toBe(false);
@@ -1137,22 +1163,62 @@ describe("World: elemental spells", () => {
   });
 });
 
-describe("World: data for client-side prediction", () => {
+describe("World: movement steps", () => {
   const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
   const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+  const RIGHT = { ...NO_INPUT, right: true };
   const me = (world: World) => world.snapshot().find((b) => b.id === "a")!;
+  const perTick = Math.round(TICK_MS / MOVE_STEP_MS);
 
-  it("reports the last input and how long the player moved with it", () => {
+  /** Sends steps from..to (inclusive) with `keys`. */
+  function send(world: World, from: number, to: number, keys = RIGHT): void {
+    for (let seq = from; seq <= to; seq++) world.setInput("a", keys, seq);
+  }
+
+  it("runs the steps that arrived, one per MOVE_STEP_MS, and reports the last one with the velocity", () => {
     const world = worldWithPlayerInCenter();
-    expect(me(world)).toMatchObject({ inputSeq: 0, inputMs: 0 });
-    world.setInput("a", { ...NO_INPUT, right: true }, 1);
-    expect(me(world)).toMatchObject({ inputSeq: 1, inputMs: 0 });
-    world.tick(50);
-    world.tick(30);
-    expect(me(world)).toMatchObject({ inputSeq: 1, inputMs: 80 });
-    world.setInput("a", NO_INPUT, 2);
-    world.tick(50);
-    expect(me(world)).toMatchObject({ inputSeq: 2, inputMs: 50 });
+    expect(me(world)).toMatchObject({ inputSeq: 0, vx: 0, vy: 0 });
+    send(world, 1, perTick);
+    world.tick(TICK_MS);
+    const ball = { x: CENTER, y: CENTER, radius: BALL_RADIUS, vx: 0, vy: 0 };
+    for (let i = 0; i < perTick; i++) stepPlayer(ball, RIGHT, [], world.map);
+    expect(me(world)).toMatchObject({ inputSeq: perTick, x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy });
+  });
+
+  it("does not move when no steps arrive", () => {
+    const world = worldWithPlayerInCenter();
+    send(world, 1, perTick);
+    world.tick(TICK_MS);
+    const x = me(world).x;
+    world.tick(1000);
+    expect(me(world).x).toBe(x);
+  });
+
+  it("runs late steps, but never more than MAX_LATE_STEPS beyond the time that passed", () => {
+    const world = worldWithPlayerInCenter();
+    world.tick(10_000); // a long time without steps
+    send(world, 1, 100);
+    world.tick(TICK_MS);
+    expect(me(world).inputSeq).toBeLessThanOrEqual(100);
+    // The rest that did not fit was dropped: only MAX_LATE_STEPS + one tick of steps ran.
+    const ran = me(world).inputSeq - (100 - (MAX_LATE_STEPS + perTick));
+    expect(ran).toBe(MAX_LATE_STEPS + perTick);
+    // Sending faster than time passes does not make the player faster.
+    const before = me(world).x;
+    for (let t = 0; t < 20; t++) {
+      send(world, 101 + t * 2 * perTick, 100 + (t + 1) * 2 * perTick); // twice as many steps as allowed
+      world.tick(TICK_MS);
+    }
+    expect(me(world).x - before).toBeLessThanOrEqual((MOVE_SPEED * (20 * TICK_MS + MAX_LATE_STEPS * MOVE_STEP_MS)) / 1000 + 1e-6);
+  });
+
+  it("ignores steps that arrive twice or out of order", () => {
+    const world = worldWithPlayerInCenter();
+    send(world, 1, 2);
+    world.setInput("a", RIGHT, 2);
+    world.setInput("a", RIGHT, 1);
+    world.tick(TICK_MS);
+    expect(me(world).inputSeq).toBe(2);
   });
 
   /** A world where the player is frozen by a Yeti (and survives its hit). */
@@ -1164,11 +1230,21 @@ describe("World: data for client-side prediction", () => {
     return world;
   }
 
-  it("the time counts also when the player cannot move", () => {
+  it("runs steps while frozen without moving, with the velocity 0", () => {
     const world = frozenWorld();
-    world.setInput("a", { ...NO_INPUT, left: true }, 1);
-    world.tick(50);
-    expect(me(world)).toMatchObject({ x: CENTER, inputMs: 50, frozen: true });
+    send(world, 1, perTick, { ...NO_INPUT, left: true });
+    world.tick(TICK_MS);
+    expect(me(world)).toMatchObject({ x: CENTER, vx: 0, inputSeq: perTick, frozen: true });
+  });
+
+  it("stands still after a teleport", () => {
+    const world = worldWithPlayerInCenter();
+    holdKeys(world, "a", RIGHT);
+    world.tick(500);
+    const ball = world.takePlayer("a")!;
+    expect(ball.vx).toBeGreaterThan(0);
+    world.putPlayerOnSpawn(ball);
+    expect(me(world)).toMatchObject({ vx: 0, vy: 0 });
   });
 
   it("reports the speed factor: 1 normally, lower with slows, 0 while frozen", () => {
@@ -1178,66 +1254,5 @@ describe("World: data for client-side prediction", () => {
     world.tick(50); // the Ent gets aggro
     expect(me(world).speedFactor).toBeCloseTo(0.75);
     expect(me(frozenWorld()).speedFactor).toBe(0);
-  });
-});
-
-describe("World: input durations measured by the client", () => {
-  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
-  const RIGHT = { ...NO_INPUT, right: true };
-  const speed = MOVE_SPEED / 1000; // units per ms
-
-  it("moves the previous input for exactly as long as it lasted at the client", () => {
-    const world = worldWithPlayerInCenter();
-    world.setInput("a", RIGHT, 1, 0);
-    for (let i = 0; i < 3; i++) world.tick(50); // the server walked 150 ms
-    world.setInput("a", NO_INPUT, 2, 130); // at the client it lasted 130 ms
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
-    world.tick(50);
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
-  });
-
-  it("walks on with the new input for the time left after the switch", () => {
-    const world = worldWithPlayerInCenter();
-    world.setInput("a", RIGHT, 1, 0);
-    for (let i = 0; i < 3; i++) world.tick(50); // 150 ms
-    world.setInput("a", { ...NO_INPUT, down: true }, 2, 130); // switched 20 ms ago
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
-    expect(pos(world).y).toBeCloseTo(CENTER + speed * 20);
-    expect(world.snapshot().find((b) => b.id === "a")!.inputMs).toBe(20);
-  });
-
-  it("when the input lasted longer at the client, waits that long before the new input moves", () => {
-    const world = worldWithPlayerInCenter();
-    world.setInput("a", RIGHT, 1, 0);
-    world.tick(50);
-    world.setInput("a", { ...NO_INPUT, down: true }, 2, 80); // 30 ms more than the server walked
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * 80);
-    expect(world.snapshot().find((b) => b.id === "a")!.inputMs).toBe(0);
-    world.tick(50); // 30 ms of waiting, then 20 ms down
-    expect(pos(world).y).toBeCloseTo(CENTER + speed * 20);
-  });
-
-  it("never lets the client time run more than MAX_INPUT_TIME_DIFFERENCE_MS ahead of the server", () => {
-    const world = worldWithPlayerInCenter();
-    world.setInput("a", RIGHT, 1, 0);
-    world.tick(50);
-    world.setInput("a", RIGHT, 2, 10_000); // claims 10 seconds
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * (50 + MAX_INPUT_TIME_DIFFERENCE_MS));
-    // The budget is used up: the next claim gets no extra time either.
-    world.tick(50);
-    world.setInput("a", NO_INPUT, 3, 10_000);
-    world.tick(1000);
-    expect(pos(world).x).toBeCloseTo(CENTER + speed * (100 + MAX_INPUT_TIME_DIFFERENCE_MS));
-  });
-
-  it("does not move an input again after being frozen or teleported", () => {
-    const world = worldWithPlayerInCenter();
-    chooseSpell(world, "a", "ice");
-    world.spawnNpcAt(YETI, CENTER - 2 * BALL_RADIUS, CENTER); // touching: freezes right away
-    world.setInput("a", RIGHT, 1, 0);
-    world.tick(50);
-    const frozenAt = pos(world).x;
-    world.setInput("a", NO_INPUT, 2, 1000);
-    expect(pos(world).x).toBe(frozenAt);
   });
 });

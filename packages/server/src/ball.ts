@@ -16,7 +16,12 @@ import {
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
 export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor"> {
+  /** The keys held in the last movement step that ran (players). */
   input: MoveInput;
+  /** Only for players: movement steps that arrived and did not run yet, oldest first. */
+  steps?: { seq: number; input: MoveInput }[];
+  /** Only for players: how many steps may still run (grows with the time that passes, see World.tick). */
+  stepBudget?: number;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */
@@ -29,11 +34,6 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   frozenMs?: number;
   /** Only for players: the elemental spells unlocked at their altars (for good). */
   unlockedSpells: Set<Element>;
-  /**
-   * Only for players: where the current input started (to move it again for exactly the time the
-   * client measured, see World.setInput); null when that is not possible (frozen, teleported).
-   */
-  inputStart?: { x: number; y: number } | null;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }
@@ -63,7 +63,8 @@ export function createBall(
     friendly: false,
     unlockedSpells: new Set(),
     inputSeq: 0,
-    inputMs: 0,
+    vx: 0,
+    vy: 0,
     input: { ...NO_INPUT },
     msSinceDamage: REGEN_DELAY_MS,
   };

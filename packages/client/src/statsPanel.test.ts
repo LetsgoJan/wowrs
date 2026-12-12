@@ -21,7 +21,7 @@ function ball(extra: Partial<BallState> = {}): BallState {
     friendly: false,
     availableSpells: [],
     inputSeq: 0,
-    inputMs: 0,
+    vx: 0, vy: 0,
     speedFactor: 1,
     ...extra,
   };

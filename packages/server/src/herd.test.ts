@@ -1,3 +1,4 @@
+import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
 import { NPC_TYPES, tileCenter } from "@wowrs/shared";
 import { createBall } from "./ball";
@@ -70,9 +71,9 @@ describe("World: Mammoth herd", () => {
     expect(isChasing(w, first, CENTER + 31)).toBe(false); // 31 units away: no aggro
     w.spawnNpcAt(MAMMOTH, CENTER - 5000, CENTER); // unrelated, far away
     // The player steps to within 30 units.
-    w.setInput("a", { right: true, left: false, up: false, down: false });
-    w.tick(50);
-    w.setInput("a", { right: false, left: false, up: false, down: false });
+    holdKeys(w, "a", { right: true, left: false, up: false, down: false });
+    w.tick(150); // a few units, gliding a few more after releasing
+    holdKeys(w, "a", { right: false, left: false, up: false, down: false });
     w.tick(500);
     expect(isChasing(w, herd, CENTER + 31 + 390)).toBe(true);
     expect(isChasing(w, chained, CENTER + 31 + 390 + 390)).toBe(false);

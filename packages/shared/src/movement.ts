@@ -1,4 +1,4 @@
-import { MOVE_SPEED, TILE_SIZE } from "./constants";
+import { ACCELERATION_MS, MOVE_SPEED, MOVE_STEP_MS, TILE_SIZE } from "./constants";
 import { isBlocked, worldSize, type GameMap } from "./map";
 import type { MoveInput } from "./protocol";
 
@@ -19,9 +19,13 @@ export interface Circle {
   radius: number;
 }
 
-/** A ball that moves by its input (a player). The server and the client (prediction) both move players. */
+/**
+ * A ball that moves with a velocity (a player), in units per second. The server and the client
+ * (prediction) both move players, one step (MOVE_STEP_MS) at a time.
+ */
 export interface Mover extends Circle {
-  input: MoveInput;
+  vx: number;
+  vy: number;
 }
 
 /** Which tiles block this ball. */
@@ -110,17 +114,56 @@ function pushOutOfTiles(ball: Circle, blocksTile: TileBlocker): boolean {
 }
 
 /**
- * Moves a player for `dtMs` according to its input, at MOVE_SPEED times `speedFactor` (slows).
- * Players are blocked by `obstacles` (NPCs and altars) and blocking terrain.
+ * One movement step of a player (MOVE_STEP_MS) with the keys `input` held:
+ * - The velocity turns towards the top speed in the direction of the keys (none: standing still) at
+ *   a rate of MOVE_SPEED per ACCELERATION_MS, so from standing still to full speed takes
+ *   ACCELERATION_MS, and so does stopping. The top speed is MOVE_SPEED times `speedFactor` (slows);
+ *   diagonal is as fast as straight.
+ * - `speedFactor` 0 means frozen: the velocity is 0 right away and the ball does not move.
+ * - The ball moves by its velocity, blocked by `obstacles` (NPCs and altars) and blocking terrain.
+ *   What was blocked is taken off the velocity: running into a wall stops the velocity into it,
+ *   along a slanted wall the ball slides on.
  */
-export function movePlayer(ball: Mover, dtMs: number, obstacles: readonly Circle[], map: GameMap, speedFactor = 1): void {
-  const dx = (ball.input.right ? 1 : 0) - (ball.input.left ? 1 : 0);
-  const dy = (ball.input.down ? 1 : 0) - (ball.input.up ? 1 : 0);
-  if (dx === 0 && dy === 0) return;
-  const step = (MOVE_SPEED * speedFactor * dtMs) / 1000 / Math.hypot(dx, dy); // diagonal is as fast as straight
-  moveBy(ball, dx * step, dy * step, {
+export function stepPlayer(ball: Mover, input: MoveInput, obstacles: readonly Circle[], map: GameMap, speedFactor = 1): void {
+  if (speedFactor <= 0) {
+    ball.vx = 0;
+    ball.vy = 0;
+    return;
+  }
+  const dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  const dy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  const length = Math.hypot(dx, dy);
+  const top = MOVE_SPEED * speedFactor;
+  const targetX = length > 0 ? (dx / length) * top : 0;
+  const targetY = length > 0 ? (dy / length) * top : 0;
+  // Faster than normal (debug) also accelerates faster, so it still takes ACCELERATION_MS.
+  const maxChange = (Math.max(MOVE_SPEED, top) * MOVE_STEP_MS) / ACCELERATION_MS;
+  const changeX = targetX - ball.vx;
+  const changeY = targetY - ball.vy;
+  const change = Math.hypot(changeX, changeY);
+  if (change <= maxChange) {
+    ball.vx = targetX;
+    ball.vy = targetY;
+  } else {
+    ball.vx += (changeX / change) * maxChange;
+    ball.vy += (changeY / change) * maxChange;
+  }
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed === 0) return;
+
+  const seconds = MOVE_STEP_MS / 1000;
+  const fromX = ball.x;
+  const fromY = ball.y;
+  moveBy(ball, ball.vx * seconds, ball.vy * seconds, {
     map,
     obstacles,
     blocksTile: (tx, ty) => isBlocked(map, tx, ty),
   });
+  // The velocity is what the ball really moved, never faster than it was.
+  const movedX = (ball.x - fromX) / seconds;
+  const movedY = (ball.y - fromY) / seconds;
+  const moved = Math.hypot(movedX, movedY);
+  const scale = moved > speed ? speed / moved : 1;
+  ball.vx = movedX * scale;
+  ball.vy = movedY * scale;
 }

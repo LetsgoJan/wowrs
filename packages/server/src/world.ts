@@ -4,7 +4,9 @@ import {
   WIZARD_RANGE,
   touchesAltar,
   DEBUG_FAST_FACTOR,
-  MAX_INPUT_TIME_DIFFERENCE_MS,
+  MAX_LATE_STEPS,
+  MOVE_STEP_MS,
+  TICK_MS,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
@@ -15,7 +17,7 @@ import {
   STARTER_MAP,
   isBlocked,
   mapAltars,
-  movePlayer,
+  stepPlayer,
   worldSize,
   elementLevels,
   levelForXp,
@@ -85,7 +87,7 @@ export class World {
   private playerDeaths: PlayerDeath[] = [];
   private nextNpcId = 1;
   private random: Random;
-  private map: GameMap;
+  readonly map: GameMap;
   /** Centers of the crow nests. */
   private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
@@ -146,7 +148,8 @@ export class World {
     const spawn = playerSpawnPoint(this.map);
     ball.x = spawn.x;
     ball.y = spawn.y;
-    ball.inputStart = null; // the input from before the teleport cannot be moved again
+    ball.vx = 0; // stands still after a teleport
+    ball.vy = 0;
     this.balls.set(ball.id, ball);
   }
 
@@ -184,7 +187,6 @@ export class World {
     for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
     updatePlayerStats(ball);
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
-    ball.inputStart = { x: ball.x, y: ball.y };
     this.balls.set(id, ball);
     return result;
   }
@@ -290,46 +292,43 @@ export class World {
   }
 
   /**
-   * Sets the movement keys a player holds. `seq` numbers the inputs of a connection; the server
-   * reports it back with how long it moved with this input, for client-side prediction.
-   *
-   * `prevMs` is how long the previous input lasted at the client. The server moved the player
-   * with it for the time between the two inputs arriving (in whole ticks), which differs a little.
-   * So it moves the player again from where that input started, for exactly `prevMs`, and then
-   * with the new input for the time that is left. Client and server then agree on where the
-   * player is. `inputMs` carries the difference with the server's own time from input to input,
-   * so the client's time can never run more than MAX_INPUT_TIME_DIFFERENCE_MS ahead of the
-   * server's: nobody can walk faster.
+   * A movement step arrived for a player: the keys held in step `seq` at the client. Steps run in
+   * order in tick (one per MOVE_STEP_MS that passes); a step with a number that already arrived is
+   * ignored. At most MAX_LATE_STEPS + one tick of steps wait; older ones are dropped.
    */
-  setInput(id: string, input: MoveInput, seq = 0, prevMs?: number): void {
+  setInput(id: string, input: MoveInput, seq: number): void {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
+    const steps = (ball.steps ??= []);
+    const last = steps.at(-1)?.seq ?? ball.inputSeq;
+    if (seq <= last) return;
     const { up, down, left, right } = input;
-    const newInput = { up, down, left, right };
-    const serverMs = ball.inputMs;
-    let carried = 0;
-    if (prevMs !== undefined && ball.inputStart && ball.frozenMs === undefined) {
-      const lowest = Math.max(0, serverMs - MAX_INPUT_TIME_DIFFERENCE_MS);
-      const highest = Math.max(0, serverMs + MAX_INPUT_TIME_DIFFERENCE_MS);
-      const clientMs = Math.min(highest, Math.max(lowest, prevMs));
-      ball.x = ball.inputStart.x;
-      ball.y = ball.inputStart.y;
-      this.movePlayerFor(ball, clientMs);
-      // The new input started at the client `clientMs` after the previous one; the rest of the time
-      // that passed is for the new input (negative: the server still has to wait that long).
-      carried = serverMs - clientMs;
-    }
-    ball.input = newInput;
-    ball.inputSeq = seq;
-    ball.inputMs = carried;
-    ball.inputStart = { x: ball.x, y: ball.y };
-    if (carried > 0) this.movePlayerFor(ball, carried);
+    steps.push({ seq, input: { up, down, left, right } });
+    const max = MAX_LATE_STEPS + TICK_MS / MOVE_STEP_MS;
+    while (steps.length > max) ball.inputSeq = steps.shift()!.seq;
   }
 
-  /** Moves a player with its current input for `ms`, against the NPCs, altars and terrain of now. */
-  private movePlayerFor(ball: Ball, ms: number): void {
-    const npcs = [...this.balls.values()].filter((b) => b.isNpc);
-    movePlayer(ball, ms, [...npcs, ...this.altars], this.map, this.speedFactor(ball, npcs));
+  /**
+   * Runs the movement steps that arrived for the players, but never more than the time that has
+   * passed allows (plus MAX_LATE_STEPS that arrived late), so nobody can walk faster.
+   */
+  private runSteps(players: readonly Ball[], npcs: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>): void {
+    const perTick = dtMs / MOVE_STEP_MS;
+    for (const p of players) {
+      p.stepBudget = Math.min((p.stepBudget ?? 0) + perTick, MAX_LATE_STEPS + perTick);
+      const steps = p.steps ?? [];
+      // A tiny margin against rounding: 50 / (50 / 3) is not exactly 3.
+      const count = Math.min(steps.length, Math.floor(p.stepBudget + 1e-6));
+      if (count === 0) continue;
+      p.stepBudget = Math.max(0, p.stepBudget - count);
+      const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
+      const obstacles = [...npcs, ...this.altars];
+      for (const step of steps.splice(0, count)) {
+        stepPlayer(p, step.input, obstacles, this.map, factor);
+        p.input = step.input;
+        p.inputSeq = step.seq;
+      }
+    }
   }
 
   /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs and snow, debug fast; 0 while frozen. */
@@ -432,18 +431,8 @@ export class World {
     const frozen = thaw(all, dtMs);
     // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
-    for (const p of players) {
-      // The time counts for the current input even when the player cannot move. While it is
-      // negative (see setInput), the player does not move with this input yet.
-      const before = p.inputMs;
-      p.inputMs += dtMs;
-      const moveMs = Math.max(0, p.inputMs) - Math.max(0, before);
-      if (frozen.has(p.id)) {
-        p.inputStart = null; // the time frozen cannot be moved again
-        continue;
-      }
-      movePlayer(p, moveMs, [...npcs, ...this.altars], this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map) * (p.debugFast ? DEBUG_FAST_FACTOR : 1));
-    }
+    // Frozen players run their steps with speed 0: they stand still.
+    this.runSteps(players, npcs, dtMs, frozen);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
@@ -471,7 +460,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, inputStart: _start, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,
@@ -481,7 +470,6 @@ export class World {
         totalLevel: totalLevel(levels),
         frozen: _frozen !== undefined,
         speedFactor: full.isNpc ? 1 : this.speedFactor(full, npcs),
-        inputMs: Math.max(0, full.inputMs),
       };
     });
   }

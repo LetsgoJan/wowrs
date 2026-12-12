@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ALTAR_RADIUS, BALL_RADIUS, MOVE_SPEED, NO_INPUT, TILE_SIZE, mapAltars, parseMap, tileCenter, type GameMap, type MoveInput } from "./index";
-import { moveBy, movePlayer, type Mover } from "./movement";
+import { ACCELERATION_MS, ALTAR_RADIUS, BALL_RADIUS, MOVE_SPEED, MOVE_STEP_MS, NO_INPUT, TILE_SIZE, mapAltars, parseMap, tileCenter, type GameMap, type MoveInput } from "./index";
+import { moveBy, stepPlayer, type Circle, type Mover } from "./movement";
 
 /** Map from rows of legend codes (see MAP_LEGEND), e.g. "g" = ground, "r" = rock, "P" = player spawn. */
 function mapFromRows(rows: string[]): GameMap {
@@ -16,70 +16,124 @@ function openMap(size: number): GameMap {
 }
 
 function testPlayer(_id: string, x: number, y: number): Mover {
-  return { x, y, radius: BALL_RADIUS, input: { ...NO_INPUT } };
+  return { x, y, radius: BALL_RADIUS, vx: 0, vy: 0 };
 }
 
 /** An obstacle the size of a player (as the server tests used for Goblins). */
 const testGoblin = testPlayer;
 
-function withInput(ball: Mover, keys: Partial<MoveInput>): Mover {
-  ball.input = { ...NO_INPUT, ...keys };
+/** Steps per second, and steps for a time in ms. */
+const steps = (ms: number) => Math.round(ms / MOVE_STEP_MS);
+
+/** Holds `keys` for `ms` (in whole steps). */
+function walk(ball: Mover, keys: Partial<MoveInput>, ms: number, obstacles: Circle[] = [], map: GameMap = MAP, speedFactor = 1): Mover {
+  for (let i = 0; i < steps(ms); i++) stepPlayer(ball, { ...NO_INPUT, ...keys }, obstacles, map, speedFactor);
   return ball;
 }
 
+const speedOf = (b: Mover) => Math.hypot(b.vx, b.vy);
 const TOUCH = 2 * BALL_RADIUS;
 const MAP = openMap(200); // 2000 x 2000 units of open ground
 const WORLD_SIZE = 2000;
 
-describe("movePlayer", () => {
-  it("moves at MOVE_SPEED in the input direction", () => {
-    const p = withInput(testPlayer("a", 500, 500), { right: true });
-    movePlayer(p, 1000, [], MAP);
-    expect(p).toMatchObject({ x: 500 + MOVE_SPEED, y: 500 });
+describe("stepPlayer: velocity", () => {
+  it("accelerates from standing still to MOVE_SPEED in ACCELERATION_MS", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true }, ACCELERATION_MS / 2);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED / 2);
+    walk(p, { right: true }, ACCELERATION_MS / 2);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED);
+    // On average half the top speed while speeding up.
+    expect(p.x - 500).toBeCloseTo((MOVE_SPEED * ACCELERATION_MS) / 1000 / 2, -1);
+    walk(p, { right: true }, 1000);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED); // never faster
+    expect(p.vy).toBe(0);
   });
 
-  it("moves slower with a speed factor", () => {
-    const p = withInput(testPlayer("a", 500, 500), { right: true });
-    movePlayer(p, 1000, [], MAP, 0.75);
-    expect(p.x).toBeCloseTo(500 + MOVE_SPEED * 0.75);
+  it("slows down to standing still in ACCELERATION_MS when the keys are released", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000);
+    walk(p, {}, ACCELERATION_MS / 2);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED / 2);
+    walk(p, {}, ACCELERATION_MS / 2);
+    expect(speedOf(p)).toBe(0);
+    const x = p.x;
+    walk(p, {}, 1000);
+    expect(p.x).toBe(x);
   });
 
   it("does nothing without input", () => {
-    const p = testPlayer("a", 500, 500);
-    movePlayer(p, 1000, [], MAP);
-    expect(p).toMatchObject({ x: 500, y: 500 });
+    const p = walk(testPlayer("a", 500, 500), {}, 1000);
+    expect(p).toMatchObject({ x: 500, y: 500, vx: 0, vy: 0 });
   });
 
+  it("is as fast diagonally as straight", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true, down: true }, 1000);
+    expect(speedOf(p)).toBeCloseTo(MOVE_SPEED);
+    expect(p.vx).toBeCloseTo(p.vy);
+  });
+
+  it("turns at the same rate: going back first stops, then speeds up the other way", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000);
+    walk(p, { left: true }, ACCELERATION_MS);
+    expect(p.vx).toBeCloseTo(0);
+    walk(p, { left: true }, ACCELERATION_MS);
+    expect(p.vx).toBeCloseTo(-MOVE_SPEED);
+  });
+
+  it("has a lower top speed with a slow, and slows down to it at the same rate", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000);
+    walk(p, { right: true }, ACCELERATION_MS / 2, [], MAP, 0.5); // from 200 to 100: half of a full stop
+    expect(p.vx).toBeCloseTo(MOVE_SPEED / 2);
+    walk(p, { right: true }, 1000, [], MAP, 0.5);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED / 2);
+  });
+
+  it("stops right away when frozen (speed factor 0), and speeds up from 0 after thawing", () => {
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000);
+    const x = p.x;
+    walk(p, { right: true }, 100, [], MAP, 0);
+    expect(p).toMatchObject({ x, vx: 0, vy: 0 });
+    walk(p, { right: true }, ACCELERATION_MS / 2);
+    expect(p.vx).toBeCloseTo(MOVE_SPEED / 2);
+  });
+
+  it("is the same every time for the same steps (client and server agree)", () => {
+    const keys: Partial<MoveInput>[] = [{ right: true }, { right: true, up: true }, {}, { left: true }];
+    const run = () => {
+      const p = testPlayer("a", 500, 500);
+      for (let i = 0; i < 200; i++) stepPlayer(p, { ...NO_INPUT, ...keys[Math.floor(i / 50)] }, [testGoblin("n", 600, 450)], MAP);
+      return p;
+    };
+    expect(run()).toEqual(run());
+  });
+});
+
+describe("stepPlayer: collisions", () => {
   it("stays inside the world", () => {
-    const p = withInput(testPlayer("a", 15, 15), { up: true, left: true });
-    movePlayer(p, 1000, [], MAP);
-    expect(p).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS });
-    withInput(p, { down: true, right: true });
-    movePlayer(p, 100_000, [], MAP);
+    const p = walk(testPlayer("a", 15, 15), { up: true, left: true }, 1000);
+    expect(p).toMatchObject({ x: BALL_RADIUS, y: BALL_RADIUS, vx: 0, vy: 0 });
+    walk(p, { down: true, right: true }, 20_000);
     expect(p).toMatchObject({ x: WORLD_SIZE - BALL_RADIUS, y: WORLD_SIZE - BALL_RADIUS });
   });
 
-  it("stops against an obstacle without moving it", () => {
-    const p = withInput(testPlayer("a", 500, 500), { right: true });
+  it("stops against an obstacle without moving it, and loses its velocity into it", () => {
     const npc = testGoblin("n", 550, 500);
-    movePlayer(p, 1000, [npc], MAP);
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000, [npc]);
     expect(p.x).toBeCloseTo(550 - TOUCH);
+    expect(p.vx).toBeLessThan(MOVE_SPEED * 0.1);
     expect(npc).toMatchObject({ x: 550, y: 500 });
   });
 
   it("slides around an off-center obstacle", () => {
-    const p = withInput(testPlayer("a", 500, 500), { right: true });
     const npc = testGoblin("n", 540, 505);
-    movePlayer(p, 500, [npc], MAP); // 100 units: enough to get past
+    const p = walk(testPlayer("a", 500, 500), { right: true }, 1000, [npc]);
     expect(p.x).toBeGreaterThan(560); // past the obstacle
     expect(p.y).toBeLessThan(500); // pushed up around it
     expect(Math.hypot(p.x - npc.x, p.y - npc.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
   });
 
   it("slides along a touching obstacle when moving diagonally into it", () => {
-    const p = withInput(testPlayer("a", 500, 500), { right: true, down: true });
     const npc = testGoblin("n", 500 + TOUCH, 500);
-    movePlayer(p, 100, [npc], MAP);
+    const p = walk(testPlayer("a", 500, 500), { right: true, down: true }, 300, [npc]);
     expect(p.y).toBeGreaterThan(505);
     expect(Math.hypot(p.x - npc.x, p.y - npc.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
   });
@@ -87,16 +141,16 @@ describe("movePlayer", () => {
   it("never overlaps an obstacle", () => {
     const npc = testGoblin("n", 500, 500);
     for (const keys of [{ right: true }, { right: true, down: true }, { down: true }]) {
-      const p = withInput(testPlayer("a", 460, 470), keys);
-      for (let i = 0; i < 20; i++) {
-        movePlayer(p, 50, [npc], MAP);
+      const p = testPlayer("a", 460, 470);
+      for (let i = 0; i < 120; i++) {
+        walk(p, keys, MOVE_STEP_MS, [npc]);
         expect(Math.hypot(p.x - npc.x, p.y - npc.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
       }
     }
   });
 });
 
-describe("movePlayer: terrain", () => {
+describe("stepPlayer: terrain", () => {
   // Ground with a rock wall in column 10 (x 100..110) and a forest wall in row 10 (y 100..110),
   // except for an opening at the top of the rock wall.
   const rows = Array.from({ length: 30 }, (_, y) =>
@@ -107,60 +161,46 @@ describe("movePlayer: terrain", () => {
   const map = mapFromRows(rows);
   const wall = 10 * TILE_SIZE;
 
-  it("stops against blocking terrain", () => {
-    const p = withInput(testPlayer("a", 50, 200), { right: true });
-    movePlayer(p, 1000, [], map);
-    expect(p).toMatchObject({ x: wall - BALL_RADIUS, y: 200 });
+  it("stops against blocking terrain, with no velocity into it", () => {
+    const p = walk(testPlayer("a", 50, 200), { right: true }, 1000, [], map);
+    expect(p.x).toBeCloseTo(wall - BALL_RADIUS);
+    expect(p.y).toBe(200);
+    expect(p.vx).toBeLessThan(MOVE_SPEED * 0.1);
   });
 
   it("stops against water and forest too, but walks over other terrain", () => {
     const water = mapFromRows(["ggggwg", "ggggwP", "ggggwg"]);
-    const p = withInput(testPlayer("a", 15, 15), { right: true });
-    movePlayer(p, 1000, [], water);
-    expect(p.x).toBeCloseTo(4 * TILE_SIZE - BALL_RADIUS);
-
-    const forest = withInput(testPlayer("b", 200, 50), { down: true });
-    movePlayer(forest, 1000, [], map);
-    expect(forest.y).toBeCloseTo(wall - BALL_RADIUS);
-
+    expect(walk(testPlayer("a", 15, 15), { right: true }, 1000, [], water).x).toBeCloseTo(4 * TILE_SIZE - BALL_RADIUS);
+    expect(walk(testPlayer("b", 200, 50), { down: true }, 1000, [], map).y).toBeCloseTo(wall - BALL_RADIUS);
     const row = "gsdla" + "g".repeat(200);
     const open = mapFromRows([row, row.slice(0, -1) + "P", row]);
-    const q = withInput(testPlayer("c", 15, 15), { right: true });
-    movePlayer(q, 500, [], open);
-    expect(q.x).toBeCloseTo(15 + MOVE_SPEED / 2);
+    const q = walk(testPlayer("c", 15, 15), { right: true }, 1000, [], open);
+    expect(q.vx).toBeCloseTo(MOVE_SPEED);
   });
 
-  it("slides along a wall when moving diagonally into it", () => {
-    const p = withInput(testPlayer("a", wall - BALL_RADIUS, 200), { right: true, down: true });
-    movePlayer(p, 100, [], map);
-    expect(p.x).toBe(wall - BALL_RADIUS);
-    expect(p.y).toBeCloseTo(200 + MOVE_SPEED * 0.1 * Math.SQRT1_2);
-  });
-
-  it("moves along both axes until one of them hits the wall", () => {
-    const p = withInput(testPlayer("a", wall - BALL_RADIUS - 5, 200), { right: true, down: true });
-    movePlayer(p, 100, [], map);
+  it("slides along a wall when moving diagonally into it, keeping its speed along the wall", () => {
+    const p = walk(testPlayer("a", wall - BALL_RADIUS, 200), { right: true, down: true }, 1000, [], map);
     expect(p.x).toBeCloseTo(wall - BALL_RADIUS);
-    expect(p.y).toBeCloseTo(200 + MOVE_SPEED * 0.1 * Math.SQRT1_2);
+    expect(p.y).toBeGreaterThan(250);
+    expect(p.vy).toBeGreaterThan(MOVE_SPEED * Math.SQRT1_2 * 0.9);
+    expect(p.vy).toBeLessThanOrEqual(MOVE_SPEED * Math.SQRT1_2 + 1e-9);
   });
 
   it("can always move away from a wall", () => {
-    const p = withInput(testPlayer("a", wall - BALL_RADIUS, 200), { left: true });
-    movePlayer(p, 100, [], map);
-    expect(p.x).toBeCloseTo(wall - BALL_RADIUS - MOVE_SPEED * 0.1);
+    const p = walk(testPlayer("a", wall - BALL_RADIUS, 200), { left: true }, 300, [], map);
+    expect(p.x).toBeLessThan(wall - BALL_RADIUS - 5);
   });
 
   it("passes through an opening in a wall", () => {
-    const p = withInput(testPlayer("a", 50, 20), { right: true });
-    movePlayer(p, 1000, [], map);
-    expect(p.x).toBeCloseTo(250);
+    const p = walk(testPlayer("a", 50, 20), { right: true }, 2000, [], map);
+    expect(p.x).toBeCloseTo(300 - BALL_RADIUS); // through to the edge of the map
   });
 
   it("stops in a corner between a wall and an NPC", () => {
     const npc = testGoblin("n", wall - BALL_RADIUS, 200 + TOUCH);
-    const p = withInput(testPlayer("a", wall - BALL_RADIUS, 200), { right: true, down: true });
-    movePlayer(p, 100, [npc], map);
-    expect(p).toMatchObject({ x: wall - BALL_RADIUS, y: 200 });
+    const p = walk(testPlayer("a", wall - BALL_RADIUS, 200), { right: true, down: true }, 500, [npc], map);
+    expect(p.x).toBeCloseTo(wall - BALL_RADIUS);
+    expect(p.y).toBeCloseTo(200);
   });
 });
 

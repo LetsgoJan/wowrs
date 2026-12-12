@@ -1,14 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, MOVE_SPEED, NO_INPUT, parseMap, perElement, tileCenter, type BallState } from "@wowrs/shared";
+import {
+  DEFAULT_PLAYER_STATS,
+  MOVE_SPEED,
+  MOVE_STEP_MS,
+  NO_INPUT,
+  parseMap,
+  perElement,
+  stepPlayer,
+  tileCenter,
+  type BallState,
+  type MoveInput,
+  type Mover,
+} from "@wowrs/shared";
 import { CORRECTION_MS, Predictor, SNAP_DISTANCE } from "./prediction";
 
-/** Open ground of 100 x 100 tiles (1000 x 1000 units), with a rock column at tile x = 90. */
+/** Open ground of 100 x 100 tiles (1000 x 1000 units). */
 const MAP = parseMap(
   100,
   100,
-  Array.from({ length: 100 }, (_, y) =>
-    Array.from({ length: 100 }, (_, x) => (x === 90 ? "r" : x === 50 && y === 50 ? "P" : "g")).join(""),
-  ).join(""),
+  Array.from({ length: 100 }, (_, y) => Array.from({ length: 100 }, (_, x) => (x === 50 && y === 50 ? "P" : "g")).join("")).join(""),
 );
 const START = tileCenter(50);
 const RIGHT = { ...NO_INPUT, right: true };
@@ -17,7 +27,7 @@ function ball(extra: Partial<BallState> = {}): BallState {
   return {
     ...DEFAULT_PLAYER_STATS, id: "me", name: "me", x: START, y: START, radius: 10, element: "fire", isNpc: false,
     health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false, friendly: false,
-    availableSpells: [], inputSeq: 0, inputMs: 0, speedFactor: 1, ...extra,
+    availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...extra,
   };
 }
 
@@ -29,115 +39,122 @@ function started(): Predictor {
   return p;
 }
 
+/** Where the server would have the ball after these steps from START (the same code). */
+function serverAfter(inputs: MoveInput[]): Mover {
+  const b: Mover = { x: START, y: START, radius: 10, vx: 0, vy: 0 };
+  for (const input of inputs) stepPlayer(b, input, [], MAP);
+  return b;
+}
+
+const steps = (n: number, input: MoveInput = RIGHT) => Array.from({ length: n }, () => input);
+
 describe("Predictor", () => {
-  it("has no position before the first server state", () => {
-    expect(new Predictor(MAP).position(0)).toBeNull();
-  });
-
-  it("moves right away when a key is pressed, without waiting for the server", () => {
-    const p = started();
-    expect(p.input(RIGHT, 0)).toEqual({ seq: 1, prevMs: 0 });
-    expect(p.position(100)!.x).toBeCloseTo(START + MOVE_SPEED * 0.1);
-    expect(p.position(100)!.y).toBe(START);
-    expect(p.input(NO_INPUT, 200)).toEqual({ seq: 2, prevMs: 200 });
-    expect(p.position(1000)!.x).toBeCloseTo(START + MOVE_SPEED * 0.2);
-  });
-
-  it("replays what the server has not applied yet: a correct server state changes nothing", () => {
-    const p = started();
-    p.input(RIGHT, 0);
-    // At 120 ms the server has received the input and moved 40 ms with it.
-    const server = ball({ x: START + MOVE_SPEED * 0.04, inputSeq: 1, inputMs: 40 });
-    p.serverState(server, [server], 120);
-    expect(p.position(120)!.x).toBeCloseTo(START + MOVE_SPEED * 0.12);
-    expect(p.position(200)!.x).toBeCloseTo(START + MOVE_SPEED * 0.2);
-  });
-
-  it("replays newer inputs that the server has not received yet", () => {
-    const p = started();
-    p.input(RIGHT, 0);
-    p.input(NO_INPUT, 100);
-    p.input({ ...NO_INPUT, down: true }, 150);
-    // The server only knows input 1 and moved 60 ms with it.
-    const server = ball({ x: START + MOVE_SPEED * 0.06, inputSeq: 1, inputMs: 60 });
-    p.serverState(server, [server], 250);
-    const pos = p.position(250)!;
-    expect(pos.x).toBeCloseTo(START + MOVE_SPEED * 0.1);
-    expect(pos.y).toBeCloseTo(START + MOVE_SPEED * 0.1);
-  });
-
-  it("a different server position glides in instead of jumping", () => {
-    const p = started();
-    p.input(RIGHT, 0);
-    p.position(100);
-    // The server says the player did not move at all (e.g. something pushed it back).
-    const server = ball({ x: START, inputSeq: 1, inputMs: 100 });
-    p.serverState(server, [server], 100);
-    const predictedNow = START; // nothing left to replay
-    expect(p.position(100)!.x).toBeCloseTo(START + MOVE_SPEED * 0.1); // still where it was shown
-    const later = p.position(100 + 5 * CORRECTION_MS)!.x;
-    const moved = MOVE_SPEED * 0.5; // it keeps walking right meanwhile
-    expect(later).toBeCloseTo(predictedNow + moved + MOVE_SPEED * 0.1 * Math.exp(-5), 1);
-  });
-
-  it("jumps to a far away server position (e.g. a respawn)", () => {
-    const p = started();
-    const server = ball({ x: START + SNAP_DISTANCE + 50 });
-    p.serverState(server, [server], 50);
-    expect(p.position(50)!.x).toBe(START + SNAP_DISTANCE + 50);
-  });
-
-  it("uses the speed factor from the server (slows, 0 while frozen)", () => {
+  it("has no position and makes no steps before the first server state", () => {
     const p = new Predictor(MAP);
-    const slow = ball({ speedFactor: 0.5 });
-    p.serverState(slow, [slow], 0);
-    p.input(RIGHT, 0);
-    expect(p.position(1000)!.x).toBeCloseTo(START + MOVE_SPEED * 0.5);
-
-    const q = new Predictor(MAP);
-    const frozen = ball({ speedFactor: 0 });
-    q.serverState(frozen, [frozen], 0);
-    q.input(RIGHT, 0);
-    expect(q.position(1000)!.x).toBe(START);
+    expect(p.position(0)).toBeNull();
+    expect(p.update(100)).toEqual([]);
   });
 
-  it("is blocked by terrain, NPCs and altars like on the server", () => {
+  it("makes one numbered step per MOVE_STEP_MS with the keys held, and moves right away", () => {
     const p = started();
-    p.input(RIGHT, 0);
-    // The rock column starts at x = 900.
-    expect(p.position(10_000)!.x).toBeCloseTo(900 - 10);
-
-    const q = new Predictor(MAP);
-    const me = ball();
-    const npc = ball({ id: "npc", isNpc: true, x: START + 50 });
-    q.serverState(me, [me, npc], 0);
-    q.input(RIGHT, 0);
-    expect(q.position(1000)!.x).toBeCloseTo(START + 50 - 20);
+    p.setKeys(RIGHT);
+    const made = p.update(MOVE_STEP_MS * 6 + 1);
+    expect(made.map((s) => s.seq)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(made.every((s) => s.input.right && !s.input.left)).toBe(true);
+    // Drawn between the 5th and the 6th step.
+    const x = p.position(MOVE_STEP_MS * 6 + 1)!.x;
+    expect(x).toBeGreaterThanOrEqual(serverAfter(steps(5)).x);
+    expect(x).toBeLessThanOrEqual(serverAfter(steps(6)).x);
+    expect(x).toBeGreaterThan(START);
   });
 
-  it("keeps its prediction while the server still moves with an input that has ended here", () => {
+  it("does not move the shown ball when the server agrees", () => {
     const p = started();
-    p.input(RIGHT, 0);
-    p.input(NO_INPUT, 100); // walked 100 ms here
-    const shown = p.position(150)!.x;
-    // The server has not received the stop yet and walked 140 ms: 40 ms too far.
-    const ahead = ball({ x: START + MOVE_SPEED * 0.14, inputSeq: 1, inputMs: 140 });
-    p.serverState(ahead, [ahead], 150);
-    expect(p.position(150)!.x).toBe(shown);
-    // Once the server has the stop, it moved exactly 100 ms: the same as here.
-    const exact = ball({ x: START + MOVE_SPEED * 0.1, inputSeq: 2, inputMs: 60 });
-    p.serverState(exact, [exact], 200);
-    expect(p.position(200)!.x).toBeCloseTo(START + MOVE_SPEED * 0.1);
+    p.setKeys(RIGHT);
+    const now = MOVE_STEP_MS * 10 + 1;
+    p.update(now);
+    const shown = p.position(now)!;
+    // The server has run 4 of the 10 steps.
+    const server = serverAfter(steps(4));
+    const me = ball({ x: server.x, y: server.y, vx: server.vx, vy: server.vy, inputSeq: 4 });
+    p.serverState(me, [me], now);
+    expect(p.position(now)!.x).toBeCloseTo(shown.x, 9);
+  });
+
+  it("keeps gliding after the keys are released, to a stop", () => {
+    const p = started();
+    p.setKeys(RIGHT);
+    p.update(1000);
+    p.setKeys(NO_INPUT);
+    const released = p.position(1000)!.x;
+    p.update(1100);
+    expect(p.position(1100)!.x).toBeGreaterThan(released);
+    p.update(2000);
+    const stopped = p.position(2000)!.x;
+    p.update(3000);
+    expect(p.position(3000)!.x).toBeCloseTo(stopped, 9);
+  });
+
+  it("glides to the server's position when the server says otherwise", () => {
+    const p = started();
+    p.setKeys(RIGHT);
+    const now = MOVE_STEP_MS * 10 + 1;
+    p.update(now);
+    const shown = p.position(now)!;
+    // Something stopped the ball on the server after 4 steps: 20 units back, standing still.
+    const server = serverAfter(steps(4));
+    const me = ball({ x: server.x - 20, y: server.y, vx: 0, vy: 0, inputSeq: 4 });
+    p.serverState(me, [me], now);
+    expect(p.position(now)!.x).toBeCloseTo(shown.x, 9); // no jump
+    p.setKeys(NO_INPUT);
+    const later = now + CORRECTION_MS * 10;
+    p.update(later);
+    // Replayed from the server's state: 6 steps right from standing still, then gliding to a stop.
+    const replay: Mover = { x: me.x, y: me.y, radius: 10, vx: 0, vy: 0 };
+    for (let i = 0; i < 6; i++) stepPlayer(replay, RIGHT, [], MAP);
+    for (let i = 0; i < 100; i++) stepPlayer(replay, NO_INPUT, [], MAP);
+    expect(p.position(later)!.x).toBeCloseTo(replay.x, 1);
+  });
+
+  it("jumps instead of gliding when the server is far away", () => {
+    const p = started();
+    const me = ball({ x: START + SNAP_DISTANCE + 50 });
+    p.serverState(me, [me], 0);
+    expect(p.position(0)!.x).toBe(START + SNAP_DISTANCE + 50);
+  });
+
+  it("uses the velocity from the server", () => {
+    const p = started();
+    const me = ball({ vx: MOVE_SPEED });
+    p.serverState(me, [me], 0);
+    p.update(MOVE_STEP_MS * 3 + 1);
+    expect(p.position(MOVE_STEP_MS * 3 + 1)!.x).toBeGreaterThan(START + 5);
+  });
+
+  it("catches up at most a quarter second of steps after a long pause", () => {
+    const p = started();
+    expect(p.update(10_000).length).toBeLessThanOrEqual(Math.ceil(250 / MOVE_STEP_MS));
+  });
+
+  it("keeps numbering its steps on another map, and makes none until the server state there", () => {
+    const p = started();
+    p.setKeys(RIGHT);
+    expect(p.update(MOVE_STEP_MS * 3 + 1).at(-1)!.seq).toBe(3);
+    p.changeMap(MAP);
+    expect(p.update(1000)).toEqual([]);
+    const me = ball({ inputSeq: 3 });
+    p.serverState(me, [me], 1000);
+    expect(p.update(1000 + MOVE_STEP_MS + 1)[0].seq).toBe(4);
   });
 
   it("faces the way the movement keys point, and keeps that direction when they are released", () => {
     const p = started();
     expect(p.facing()).toBeNull();
-    p.input({ ...NO_INPUT, left: true }, 0);
+    p.setKeys({ ...NO_INPUT, left: true });
     expect(p.facing()).toBeCloseTo(Math.PI);
-    p.input({ ...NO_INPUT, down: true, right: true }, 100);
+    p.setKeys({ ...NO_INPUT, down: true, right: true });
     expect(p.facing()).toBeCloseTo(Math.PI / 4);
-    p.input(NO_INPUT, 200);
+    p.setKeys(NO_INPUT);
     expect(p.facing()).toBeCloseTo(Math.PI / 4);
   });
 });

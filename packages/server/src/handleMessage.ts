@@ -24,7 +24,7 @@ export function handleMessage(
     case "join":
       break;
     case "input":
-      world.setInput(id, msg, msg.seq, msg.prevMs);
+      world.setInput(id, msg, msg.seq);
       break;
     case "teleport":
       world.teleport(id);
