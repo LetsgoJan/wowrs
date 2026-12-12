@@ -14,6 +14,7 @@ import {
   type NameResult,
   type PlayerPossessions,
   type JobView,
+  type WorkState,
 } from "@wowrs/shared";
 import type { SavedProgress } from "./progress";
 import type { JobEvent } from "./jobs";
@@ -142,10 +143,10 @@ export class Game {
   }
 
   /** What happened on every map this tick: server time, all balls and the fire bullets. */
-  takeStates(): { mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }[] {
+  takeStates(): { mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }[] {
     return MAP_IDS.map((m) => {
       const world = this.worlds[m];
-      return { mapId: m, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents() };
+      return { mapId: m, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents(), work: world.workState() };
     });
   }
 }

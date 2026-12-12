@@ -1,13 +1,36 @@
-import { mapWorkObjects, type GameMap, type JobId } from "@wowrs/shared";
-import type { JobFactory, WorkSpot } from "./jobs";
+import { mapWorkObjects, type GameMap, type WorkState } from "@wowrs/shared";
+import type { Ball } from "./ball";
+import { FishingWaters } from "./fishing";
+import { Jobs, type WorkSpot } from "./jobs";
+import type { Random } from "./world";
 
 /**
- * The minigame of every job and where its work spots are on a map. Filled in job by job (see
- * Jobs in docs/DESIGN.md); a job without a factory cannot be started yet.
+ * The jobs of one map (see Jobs in docs/DESIGN.md): where their work spots are, their minigames,
+ * and what changes in the world because of them (bubble spots, ...). A job without a factory
+ * cannot be started yet.
  */
-export const JOB_FACTORIES: Partial<Record<JobId, JobFactory>> = {};
+export class JobSystems {
+  readonly jobs: Jobs;
+  private fishing: FishingWaters;
+  /** The work spots of the work objects on the map (choppable trees, ore rocks, ...). */
+  private fixedSpots: WorkSpot[];
 
-/** The work spots of a map: its work objects (choppable trees, ore rocks, ...). */
-export function workSpots(map: GameMap): WorkSpot[] {
-  return mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
+  constructor(map: GameMap, random: Random) {
+    this.fishing = new FishingWaters(map, random);
+    this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
+    this.jobs = new Jobs(() => [...this.fixedSpots, ...this.fishing.spots()], {
+      fishing: this.fishing.factory,
+    });
+  }
+
+  /** Advances the world of the jobs and every job being done. */
+  tick(players: ReadonlyMap<string, Ball>, dtMs: number): void {
+    this.fishing.tick(dtMs);
+    this.jobs.tick(players, dtMs);
+  }
+
+  /** What everybody on the map sees of the jobs. */
+  state(): WorkState {
+    return { bubbles: this.fishing.state() };
+  }
 }

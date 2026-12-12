@@ -1275,6 +1275,6 @@ describe("World: work objects", () => {
 
   it("every work object is a work spot of its job", () => {
     const world = testWorld(undefined, map);
-    expect(world.jobs.spots.map((s) => s.job).sort()).toEqual(["iceSawing", "woodcutting"]);
+    expect(world.jobs.spots().map((s) => s.job).sort()).toEqual(["iceSawing", "woodcutting"]);
   });
 });

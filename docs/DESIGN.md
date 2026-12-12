@@ -666,7 +666,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   at most 4 at once; each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8
   seconds: E during the dip catches the fish (success). E before the dip, or no E during it, and
-  the fish flees (fail). Either way the bubble spot is gone.
+  the fish flees (fail). Either way the bubble spot is gone. Only one player at a time fishes on a bubble
+  spot; while someone does, it does not run out, and walking away leaves it for someone else.
+  A bubble spot is drawn as a few small white bubbles that grow and pop in turn. The fisher sees a
+  thin line from their ball to a red and white bobber; while it dips, splash rings spread instead.
 - Woodcutting: choppable trees stand around the woodcutter's hut (round, blocking, radius 14).
   E while touching one starts chopping: a ring shrinks around the trunk from radius 50 to 0 in
   1.2 seconds, again and again. E when the ring is within 6 units of the trunk's edge is a good

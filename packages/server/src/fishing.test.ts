@@ -1,0 +1,125 @@
+import { describe, it, expect } from "vitest";
+import { FISHING, JOBS, tileCenter, xpForLevel } from "@wowrs/shared";
+import { mapFromRows, testPlayer } from "./testBalls";
+import { BUBBLE_SPOT_RADIUS, FishingGame, FishingWaters, fishingWaters } from "./fishing";
+import { JobSystems } from "./jobGames";
+
+// A pier ("=") into the water ("w"): row 2 is pier from x = 3; ground on the left with the spawn.
+const MAP = mapFromRows(["gggwwwwwww", "gggwwwwwww", "gPg=======", "gggwwwwwww", "gggwwwwwww", "gggwwwwwww", "gggwwwwwww"]);
+
+describe("fishing waters", () => {
+  it("are the water tiles within 40 units of the pier", () => {
+    const waters = fishingWaters(MAP);
+    // The pier is row 2 (y 20 to 30): the center of row 6 (y 65) is 35 units away, so all rows count.
+    const rows = new Set(waters.map((w) => (w.y - 5) / 10));
+    expect(rows).toEqual(new Set([0, 1, 3, 4, 5, 6]));
+    // Water tiles only: none on the ground.
+    expect(waters.every((w) => w.x > tileCenter(2))).toBe(true);
+  });
+});
+
+describe("bubble spots", () => {
+  it("appear one every 3 to 6 seconds, at most 4, and last 15 seconds", () => {
+    const waters = new FishingWaters(MAP, () => 0); // every 3 s, always the first water tile...
+    waters.tick(2999);
+    expect(waters.state()).toEqual([]);
+    waters.tick(1);
+    expect(waters.state()).toHaveLength(1);
+    // ...so the next ones would be too close to it and are skipped.
+    waters.tick(3000);
+    expect(waters.state()).toHaveLength(1);
+    waters.tick(FISHING.bubbleMs);
+    expect(waters.state().map((b) => b.id)).not.toContain(1);
+  });
+
+  it("never more than 4 at once", () => {
+    let n = 0;
+    const waters = new FishingWaters(MAP, () => (n++ * 0.37) % 1);
+    for (let i = 0; i < 40; i++) waters.tick(1000);
+    expect(waters.state().length).toBeLessThanOrEqual(FISHING.maxBubbles);
+  });
+});
+
+describe("a cast", () => {
+  const ends: string[] = [];
+  const cast = (biteAt = 3000) => new FishingGame({ x: 0, y: 0 }, biteAt, (o) => ends.push(o));
+
+  it("catches the fish with E while the bobber dips (and a little after, for the ping)", () => {
+    const g = cast();
+    expect(g.tick(2900)).toBeNull();
+    expect(g.view().dipping).toBe(false);
+    expect(g.tick(200)).toBeNull();
+    expect(g.view().dipping).toBe(true);
+    expect(g.key(true)).toBe("success");
+    const late = cast();
+    late.tick(3000 + FISHING.dipMs + FISHING.graceMs - 10);
+    expect(late.key(true)).toBe("success");
+  });
+
+  it("E too early, or no E during the dip: the fish flees", () => {
+    const early = cast();
+    early.tick(1000);
+    expect(early.key(true)).toBe("fail");
+    const missed = cast();
+    expect(missed.tick(3000 + FISHING.dipMs + FISHING.graceMs + 1)).toBe("fail");
+  });
+
+  it("releasing E does nothing", () => {
+    expect(cast().key(false)).toBeNull();
+  });
+});
+
+describe("fishing as a job", () => {
+  function setup() {
+    // Random 0: a bubble after 3 s on the first water tile, the bite after 2 s.
+    const systems = new JobSystems(MAP, () => 0);
+    systems.tick(new Map(), 3000);
+    const [bubble] = systems.state().bubbles;
+    const p = testPlayer("a", bubble.x, bubble.y - BUBBLE_SPOT_RADIUS - 10 - 20, "water");
+    p.elementXp.water = xpForLevel(5);
+    p.coins = 0;
+    return { systems, p, players: new Map([["a", p]]), bubble };
+  }
+
+  it("E near a bubble casts; E during the dip catches the fish: XP, coins, and the bubble is gone", () => {
+    const { systems, p, players } = setup();
+    systems.jobs.key(p, true);
+    expect(systems.jobs.view("a")).toMatchObject({ job: "fishing", dipping: false });
+    systems.tick(players, 2100);
+    expect(systems.jobs.view("a")).toMatchObject({ dipping: true });
+    systems.jobs.key(p, true);
+    expect(p.coins).toBe(JOBS.fishing.coins);
+    expect(systems.state().bubbles).toEqual([]);
+  });
+
+  it("a fail also takes the bubble; walking away keeps it", () => {
+    const failed = setup();
+    failed.systems.jobs.key(failed.p, true);
+    failed.systems.jobs.key(failed.p, true); // too early
+    expect(failed.systems.state().bubbles).toEqual([]);
+    expect(failed.p.coins).toBe(0);
+
+    const away = setup();
+    away.systems.jobs.key(away.p, true);
+    away.p.y -= 200;
+    away.systems.tick(away.players, 50);
+    expect(away.systems.jobs.isWorking("a")).toBe(false);
+    expect(away.systems.state().bubbles).toHaveLength(1);
+  });
+
+  it("only one player fishes on a bubble at a time", () => {
+    const { systems, p, bubble } = setup();
+    systems.jobs.key(p, true);
+    const other = testPlayer("b", bubble.x, bubble.y + BUBBLE_SPOT_RADIUS + 10 + 20, "water");
+    other.elementXp.water = xpForLevel(5);
+    systems.jobs.key(other, true);
+    expect(systems.jobs.isWorking("b")).toBe(false);
+  });
+
+  it("a busy bubble does not run out while someone fishes on it", () => {
+    const { systems, p, players } = setup();
+    systems.jobs.key(p, true);
+    systems.tick(players, 1000);
+    expect(systems.state().bubbles).toHaveLength(1);
+  });
+});

@@ -18,7 +18,7 @@ class FakeGame implements JobGame {
     return pressed ? this.outcome : null;
   }
   view(): JobView {
-    return { job: "fishing" };
+    return { job: "fishing", x: 0, y: 0, dipping: false };
   }
 }
 
@@ -32,7 +32,7 @@ function fisher(level = 5, element: Ball["element"] = "water"): Ball {
 
 function setup(outcome: JobOutcome = "success") {
   const games: FakeGame[] = [];
-  const jobs = new Jobs([SPOT], {
+  const jobs = new Jobs(() => [SPOT], {
     fishing: () => {
       const g = new FakeGame(outcome);
       games.push(g);
@@ -52,7 +52,7 @@ describe("jobs", () => {
     const p = fisher();
     jobs.key(p, true);
     expect(jobs.isWorking("a")).toBe(true);
-    expect(jobs.view("a")).toEqual({ job: "fishing" });
+    expect(jobs.view("a")).toEqual({ job: "fishing", x: 0, y: 0, dipping: false });
     jobs.key(p, false);
     jobs.key(p, true);
     expect(games).toHaveLength(1);

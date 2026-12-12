@@ -4,7 +4,7 @@ import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./worldMap";
 import type { PlayerPossessions } from "./inventory";
-import { JOB_IDS, type JobId, type JobView } from "./jobs";
+import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -83,7 +83,7 @@ export type ServerMessage =
    * fire bullets fired and the bullets that hit something during this tick (clients draw the
    * bullets themselves).
    */
-  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[] }
+  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }
   | { type: "died" }
   /** Only to the player itself, when they change: its coins, inventory and the job it is doing. */
   | ({ type: "you"; job: JobView | null } & PlayerPossessions)

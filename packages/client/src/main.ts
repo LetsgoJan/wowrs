@@ -8,6 +8,8 @@ import {
   parseServerMessage,
   type ClientMessage,
   type PlayerPossessions,
+  type JobView,
+  type WorkState,
 } from "@wowrs/shared";
 import { InventoryScreen } from "./inventoryScreen";
 import { CoinPopups, Notice } from "./jobFeedback";
@@ -49,6 +51,9 @@ const notice = new Notice();
 const coinPopups = new CoinPopups();
 /** The own coins and inventory (from the server; null until it told us). */
 let possessions: PlayerPossessions | null = null;
+/** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
+let ownJob: JobView | null = null;
+let work: WorkState | null = null;
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars, level up popups and the element info panel.
@@ -77,6 +82,8 @@ function showStartScreen(error: string): void {
   notice.clear();
   coinPopups.clear();
   possessions = null;
+  ownJob = null;
+  work = null;
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -110,6 +117,7 @@ form.addEventListener("submit", (e) => {
       ws.close();
     } else if (msg.type === "you") {
       possessions = { coins: msg.coins, inventory: msg.inventory };
+      ownJob = msg.job;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
     } else if (msg.type === "jobReward") {
@@ -127,6 +135,7 @@ form.addEventListener("submit", (e) => {
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
       bullets.receive(now, msg.time, msg.shots, msg.hits);
+      work = msg.work;
     }
   });
   ws.addEventListener("close", () => {
@@ -184,6 +193,8 @@ function frame() {
         inventory: inventoryScreen.open ? possessions : null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
+        work,
+        job: ownJob,
       },
     );
   }

@@ -7,9 +7,12 @@ import {
   type Element,
   type BallState,
   type PlayerPossessions,
+  type JobView,
+  type WorkState,
 } from "@wowrs/shared";
 import { drawInventory } from "./inventoryScreen";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
+import { drawOwnJob, drawWork } from "./jobViews";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
@@ -37,6 +40,10 @@ export interface OwnOverlay {
   /** A job message above the elemental spells. */
   notice?: { text: string; alpha: number } | null;
   coinPopups?: readonly VisibleCoinPopup[];
+  /** What everybody sees of the jobs on this map (bubble spots, ...). */
+  work?: WorkState | null;
+  /** The minigame of the job the own player is doing. */
+  job?: JobView | null;
 }
 
 /** The direction each character faces, from its moves. */
@@ -65,7 +72,7 @@ export function render(
   /** What only the own player sees: its inventory screen (when open), a job notice and coin popups. */
   own: OwnOverlay = {},
 ): void {
-  const { inventory = null, notice = null, coinPopups = [] } = own;
+  const { inventory = null, notice = null, coinPopups = [], work = null, job = null } = own;
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -86,6 +93,7 @@ export function render(
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
   drawTerrain(ctx, map, camX, camY, width, height);
+  if (work) drawWork(ctx, work, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);
@@ -138,6 +146,8 @@ export function render(
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
+
+  if (me && job) drawOwnJob(ctx, job, me, timeMs);
 
   // "+224 coins" after a job rises above the own ball.
   if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - 26, coinPopups);

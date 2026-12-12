@@ -62,7 +62,39 @@ export function jobBlocker(job: JobId, activeElement: Element, elementLevel: num
   return null;
 }
 
-/** What the player doing a job sees of its minigame (each job adds its own fields). */
-export interface JobView {
-  job: JobId;
+/** Fishing: the line is cast on the bubble spot at (x, y); `dipping` while the bobber is under. */
+export interface FishingView {
+  job: "fishing";
+  x: number;
+  y: number;
+  dipping: boolean;
 }
+
+/** What the player doing a job sees of its minigame. */
+export type JobView = FishingView;
+
+/** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
+export interface WorkState {
+  bubbles: { id: number; x: number; y: number }[];
+}
+
+export const NO_WORK: WorkState = { bubbles: [] };
+
+/** Fishing (see Jobs in docs/DESIGN.md). */
+export const FISHING = {
+  /** Bubble spots appear in the water within this distance (units) of the pier. */
+  pierReach: 40,
+  /** A new bubble spot every 3 to 6 seconds, at most 4 at once, each lasting 15 seconds. */
+  spawnMinMs: 3000,
+  spawnMaxMs: 6000,
+  maxBubbles: 4,
+  bubbleMs: 15000,
+  /** E casts the line within 50 units (center to center) of a bubble spot: its work spot radius makes the edge distance JOB_START_RANGE. */
+  castRange: 50,
+  /** The bobber dips 2 to 5 seconds after casting, for 0.8 seconds. */
+  biteMinMs: 2000,
+  biteMaxMs: 5000,
+  dipMs: 800,
+  /** The server still accepts E this long after the dip looks over, for the ping. */
+  graceMs: 200,
+} as const;

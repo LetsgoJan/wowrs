@@ -1,0 +1,140 @@
+import { BALL_RADIUS, FISHING, JOB_START_RANGE, TILE_SIZE, tileCenter, type FishingView, type GameMap } from "@wowrs/shared";
+import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
+import type { Random } from "./world";
+
+/** Fishing: bubble spots in the water along the pier, and the minigame (see Jobs in docs/DESIGN.md). */
+
+/** The work spot radius of a bubble: casting is possible within FISHING.castRange, center to center. */
+export const BUBBLE_SPOT_RADIUS = FISHING.castRange - BALL_RADIUS - JOB_START_RANGE;
+/** Bubble spots keep at least this distance (units) from each other. */
+const BUBBLE_SPACING = 30;
+
+/** Centers of the water tiles within FISHING.pierReach of a pier tile: where bubble spots can appear. */
+export function fishingWaters(map: GameMap): { x: number; y: number }[] {
+  const reachTiles = Math.ceil(FISHING.pierReach / TILE_SIZE) + 1;
+  const isPier = (x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height && map.terrain[y * map.width + x] === "pier";
+  const out: { x: number; y: number }[] = [];
+  map.terrain.forEach((t, i) => {
+    if (t !== "water" && t !== "shallowWater") return;
+    const tx = i % map.width;
+    const ty = Math.floor(i / map.width);
+    const cx = tileCenter(tx);
+    const cy = tileCenter(ty);
+    for (let dy = -reachTiles; dy <= reachTiles; dy++) {
+      for (let dx = -reachTiles; dx <= reachTiles; dx++) {
+        if (!isPier(tx + dx, ty + dy)) continue;
+        // Distance from the center of the water tile to the nearest point of the pier tile.
+        const px = (tx + dx) * TILE_SIZE;
+        const py = (ty + dy) * TILE_SIZE;
+        const ex = Math.max(px - cx, 0, cx - (px + TILE_SIZE));
+        const ey = Math.max(py - cy, 0, cy - (py + TILE_SIZE));
+        if (Math.hypot(ex, ey) <= FISHING.pierReach) {
+          out.push({ x: cx, y: cy });
+          return;
+        }
+      }
+    }
+  });
+  return out;
+}
+
+interface Bubble {
+  id: number;
+  x: number;
+  y: number;
+  msLeft: number;
+  /** Someone is fishing here: it stays until that attempt is over. */
+  busy: boolean;
+}
+
+/** One cast: the bobber dips after a random time; E during the dip catches the fish. */
+export class FishingGame implements JobGame {
+  private elapsed = 0;
+
+  constructor(
+    private bubble: { x: number; y: number },
+    /** When the bobber dips (ms after casting). */
+    private biteAt: number,
+    private onEnd: (outcome: "success" | "fail" | "stopped") => void,
+  ) {}
+
+  private get dipping(): boolean {
+    return this.elapsed >= this.biteAt && this.elapsed < this.biteAt + FISHING.dipMs;
+  }
+
+  tick(dtMs: number): JobOutcome {
+    this.elapsed += dtMs;
+    return this.elapsed > this.biteAt + FISHING.dipMs + FISHING.graceMs ? "fail" : null;
+  }
+
+  key(pressed: boolean): JobOutcome {
+    if (!pressed) return null;
+    return this.elapsed >= this.biteAt && this.elapsed <= this.biteAt + FISHING.dipMs + FISHING.graceMs ? "success" : "fail";
+  }
+
+  view(): FishingView {
+    return { job: "fishing", x: this.bubble.x, y: this.bubble.y, dipping: this.dipping };
+  }
+
+  end(outcome: "success" | "fail" | "stopped"): void {
+    this.onEnd(outcome);
+  }
+}
+
+/** The bubble spots of a map: they appear, last a while and are gone after a cast. */
+export class FishingWaters {
+  private bubbles: Bubble[] = [];
+  private nextId = 1;
+  private msToNext: number;
+  private waters: { x: number; y: number }[];
+
+  constructor(
+    map: GameMap,
+    private random: Random,
+  ) {
+    this.waters = fishingWaters(map);
+    this.msToNext = this.spawnDelay();
+  }
+
+  private spawnDelay(): number {
+    return FISHING.spawnMinMs + this.random() * (FISHING.spawnMaxMs - FISHING.spawnMinMs);
+  }
+
+  tick(dtMs: number): void {
+    for (const b of this.bubbles) if (!b.busy) b.msLeft -= dtMs;
+    this.bubbles = this.bubbles.filter((b) => b.busy || b.msLeft > 0);
+    this.msToNext -= dtMs;
+    if (this.msToNext > 0) return;
+    this.msToNext = this.spawnDelay();
+    if (this.bubbles.length >= FISHING.maxBubbles || this.waters.length === 0) return;
+    // A random water spot, not too close to another bubble (a few tries).
+    for (let i = 0; i < 10; i++) {
+      const w = this.waters[Math.floor(this.random() * this.waters.length)];
+      if (this.bubbles.some((b) => Math.hypot(b.x - w.x, b.y - w.y) < BUBBLE_SPACING)) continue;
+      this.bubbles.push({ id: this.nextId++, x: w.x, y: w.y, msLeft: FISHING.bubbleMs, busy: false });
+      return;
+    }
+  }
+
+  /** The bubble spots as work spots. */
+  spots(): WorkSpot[] {
+    return this.bubbles.map((b) => ({ job: "fishing", x: b.x, y: b.y, radius: BUBBLE_SPOT_RADIUS }));
+  }
+
+  /** What everybody sees: the bubble spots. */
+  state(): { id: number; x: number; y: number }[] {
+    return this.bubbles.map(({ id, x, y }) => ({ id, x, y }));
+  }
+
+  /** Casts on the bubble spot of a work spot, if it is free; it is gone after the attempt. */
+  readonly factory: JobFactory = (spot) => {
+    const bubble = this.bubbles.find((b) => b.x === spot.x && b.y === spot.y);
+    if (!bubble || bubble.busy) return null;
+    bubble.busy = true;
+    const biteAt = FISHING.biteMinMs + this.random() * (FISHING.biteMaxMs - FISHING.biteMinMs);
+    return new FishingGame(bubble, biteAt, (outcome) => {
+      if (outcome === "stopped") bubble.busy = false;
+      else this.bubbles = this.bubbles.filter((b) => b !== bubble);
+    });
+  };
+}

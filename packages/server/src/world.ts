@@ -30,6 +30,7 @@ import {
   emptyInventory,
   type PlayerPossessions,
   type JobView,
+  type WorkState,
   type BallState,
   type BulletHit,
   type BulletShot,
@@ -51,8 +52,8 @@ import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
-import { Jobs, type JobEvent } from "./jobs";
-import { JOB_FACTORIES, workSpots } from "./jobGames";
+import type { JobEvent, Jobs } from "./jobs";
+import { JobSystems } from "./jobGames";
 
 export interface AddPlayerOptions {
   /** Base stats of a new character (tests use this for other XP or regen). */
@@ -112,8 +113,8 @@ export class World {
 
   /** Which map of the game this world is. */
   readonly mapId: MapId;
-  /** The jobs on this map: work spots and who is doing what. */
-  readonly jobs: Jobs;
+  /** The jobs on this map: work spots, minigames and what they change in the world. */
+  private work: JobSystems;
 
   constructor(random: Random = Math.random, map: GameMap = WORLD_MAP, mapId: MapId = "world") {
     this.random = random;
@@ -128,7 +129,7 @@ export class World {
     this.fireSpitters = new FireSpitters(spitters, random);
     this.altars = mapAltars(map);
     this.obstacles = mapObstacles(map);
-    this.jobs = new Jobs(workSpots(map), JOB_FACTORIES);
+    this.work = new JobSystems(map, random);
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. */
@@ -471,7 +472,7 @@ export class World {
     // Frozen players run their steps with speed 0: they stand still.
     this.runSteps(players, npcs, dtMs, frozen);
     // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
-    this.jobs.tick(this.balls, dtMs);
+    this.work.tick(this.balls, dtMs);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
@@ -494,6 +495,16 @@ export class World {
     for (const b of this.balls.values()) updatePlayerStats(b);
     // Walking players (holding a movement key) do not heal, but the regeneration delay keeps counting.
     for (const b of this.balls.values()) regenerate(b, dtMs, !isWalking(b));
+  }
+
+  /** Who is doing which job on this map, and their work spots. */
+  get jobs(): Jobs {
+    return this.work.jobs;
+  }
+
+  /** What everybody on this map sees of the jobs (bubble spots, ...). */
+  workState(): WorkState {
+    return this.work.state();
   }
 
   snapshot(): BallState[] {

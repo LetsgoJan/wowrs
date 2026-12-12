@@ -31,6 +31,8 @@ export interface JobGame {
   key(pressed: boolean, player: Ball): JobOutcome;
   /** What the player sees of it. */
   view(): JobView;
+  /** Called once when the attempt is over: with its outcome, or "stopped" (the player walked away, ...). */
+  end?(outcome: "success" | "fail" | "stopped"): void;
 }
 
 /** Starts an attempt at a work spot; null when it cannot start there now (e.g. a tree that is a stump). */
@@ -64,7 +66,8 @@ export class Jobs {
   private events = new Map<string, JobEvent[]>();
 
   constructor(
-    readonly spots: readonly WorkSpot[],
+    /** The work spots now (some come and go, like the bubble spots of fishing). */
+    readonly spots: () => readonly WorkSpot[],
     private factories: Partial<Record<JobId, JobFactory>>,
   ) {}
 
@@ -79,7 +82,7 @@ export class Jobs {
       return;
     }
     if (!pressed) return;
-    const spot = this.spots
+    const spot = this.spots()
       .filter((s) => this.factories[s.job] && distanceToSpot(player, s) <= JOB_START_RANGE)
       .sort((a, b) => distanceToSpot(player, a) - distanceToSpot(player, b))[0];
     if (spot) this.start(player, spot);
@@ -109,12 +112,9 @@ export class Jobs {
   tick(players: ReadonlyMap<string, Ball>, dtMs: number): void {
     for (const [id, job] of this.active) {
       const player = players.get(id);
-      if (!player || player.isNpc) {
+      if (!player || player.isNpc || player.element !== job.element || distanceToSpot(player, job.spot) > JOB_LEAVE_RANGE) {
         this.active.delete(id);
-        continue;
-      }
-      if (player.element !== job.element || distanceToSpot(player, job.spot) > JOB_LEAVE_RANGE) {
-        this.active.delete(id);
+        job.game.end?.("stopped");
         continue;
       }
       this.finish(player, job.game.tick(dtMs, player));
@@ -148,6 +148,7 @@ export class Jobs {
     if (!outcome) return;
     const job = this.active.get(player.id);
     this.active.delete(player.id);
+    job?.game.end?.(outcome);
     if (outcome === "success" && job) {
       rewardJob(player, job.spot.job);
       const info = JOBS[job.spot.job];
