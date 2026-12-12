@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { debugLevelChange } from "./input";
+import { debugLevelChange, isTypingTarget } from "./input";
 
 describe("debugLevelChange", () => {
   it("+ (and = on the same key) is one level up, - is one level down", () => {
@@ -11,5 +11,15 @@ describe("debugLevelChange", () => {
   it("other keys do nothing", () => {
     expect(debugLevelChange("u")).toBeNull();
     expect(debugLevelChange("1")).toBeNull();
+  });
+});
+
+describe("typing in a text field", () => {
+  it("keys going to an input or textarea are not for the game", () => {
+    expect(isTypingTarget({ tagName: "INPUT" })).toBe(true);
+    expect(isTypingTarget({ tagName: "TEXTAREA" })).toBe(true);
+    expect(isTypingTarget({ tagName: "CANVAS" })).toBe(false);
+    expect(isTypingTarget({ tagName: "BODY" })).toBe(false);
+    expect(isTypingTarget(null)).toBe(false);
   });
 });

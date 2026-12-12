@@ -9,6 +9,7 @@ import {
   type ClientMessage,
   type PlayerPossessions,
   type BallState,
+  CHAT_MAX_LENGTH,
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
@@ -19,6 +20,7 @@ import { Synth } from "./audio/synth";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
+import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
@@ -71,6 +73,40 @@ let lastBalls: BallState[] | null = null;
 /** The server said the own job attempt succeeded (it says so just before the job ends). */
 let jobRewarded = false;
 
+// The global chat: the lines received, and the line to type a message in (opened with Enter).
+const chatLog = new ChatLog();
+const chatInput = document.querySelector<HTMLInputElement>("#chat-input")!;
+chatInput.maxLength = CHAT_MAX_LENGTH;
+
+function openChat(): void {
+  const layout = chatLayout(canvas.clientWidth, canvas.clientHeight);
+  Object.assign(chatInput.style, {
+    left: `${layout.left + 4}px`,
+    top: `${layout.inputTop}px`,
+    width: `${layout.width - 8}px`,
+    height: `${CHAT_INPUT_HEIGHT - 4}px`,
+  });
+  chatInput.hidden = false;
+  chatInput.focus();
+}
+
+function closeChat(): void {
+  chatInput.value = "";
+  chatInput.hidden = true;
+  chatInput.blur();
+}
+
+chatInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const text = chatInput.value.trim();
+    if (text) send({ type: "chat", text });
+    closeChat();
+  } else if (e.key === "Escape") {
+    closeChat();
+  }
+});
+chatInput.addEventListener("blur", () => closeChat());
+
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars, level up popups and the element info panel.
 const inspect = new InspectMode();
@@ -98,6 +134,8 @@ function showStartScreen(error: string): void {
   notice.clear();
   coinPopups.clear();
   speech.clear();
+  chatLog.clear();
+  closeChat();
   possessions = null;
   ownJob = null;
   work = null;
@@ -153,6 +191,14 @@ form.addEventListener("submit", (e) => {
     } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
       sounds.add({ sound: "coins" });
+    } else if (msg.type === "chat") {
+      chatLog.add(msg.lines);
+      // A new line (not the history sent when joining): a bubble above the sender, and a tick.
+      const [line] = msg.lines;
+      if (msg.lines.length === 1 && line.kind === "player") {
+        speech.show(line.senderId, line.text, performance.now());
+        if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
+      }
     } else if (msg.type === "jobReward") {
       jobRewarded = true;
     } else if (msg.type === "state") {
@@ -196,6 +242,9 @@ listenToKeyboard({
   },
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
+  onChatOpen: () => {
+    if (myId) openChat();
+  },
 });
 
 // Shift + click on an inventory slot drops its item.
@@ -247,6 +296,7 @@ function frame() {
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         speech: speech.visible(now),
+        chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         work,
         job: ownJob,
         jobStartedAt: ownJobStartedAt,

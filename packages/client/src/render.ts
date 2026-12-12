@@ -1,4 +1,5 @@
 import {
+  type ChatLine,
   type GameMap,
   BALL_RADIUS,
   BULLET_RADIUS,
@@ -15,6 +16,7 @@ import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback
 import { drawOwnJob, drawWork } from "./jobViews";
 import { drawElementBar } from "./elementBar";
 import { drawElementInfo } from "./elementInfo";
+import { drawChatBox } from "./chatBox";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawStatsPanel } from "./statsPanel";
@@ -47,6 +49,8 @@ export interface OwnOverlay {
   job?: JobView | null;
   /** Speech bubbles of job NPCs (by ball id), only for the own player. */
   speech?: readonly { npcId: string; text: string }[];
+  /** The global chat: its lines, and whether the line to type in is open. */
+  chat?: { lines: readonly ChatLine[]; typing: boolean };
   /** When (timeMs) the own job started, for minigames the client animates itself (the woodcutting ring). */
   jobStartedAt?: number;
 }
@@ -154,7 +158,7 @@ export function render(
 
   if (me && job) drawOwnJob(ctx, job, me, timeMs, jobStartedAt);
 
-  // What job NPCs say, above their name.
+  // What job NPCs say and what players write in the chat, above their name.
   for (const s of own.speech ?? []) {
     const npc = balls.find((b) => b.id === s.npcId);
     if (npc) drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - 26, s.text);
@@ -183,6 +187,7 @@ export function render(
   if (me) drawElementInfo(ctx, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (notice) drawNotice(ctx, width, height, notice);
+  if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory);
 }
 

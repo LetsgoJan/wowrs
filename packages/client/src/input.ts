@@ -27,6 +27,8 @@ export interface InputHandlers {
   onJobKey(pressed: boolean): void;
   /** Key Tab: open or close the inventory screen. */
   onInventory(): void;
+  /** Key Enter: open the line to type a chat message in. */
+  onChatOpen(): void;
   /** Inspect key pressed / released. */
   onInspectStart(): void;
   onInspectEnd(): void;
@@ -39,11 +41,17 @@ export function debugLevelChange(key: string): 1 | -1 | null {
   return null;
 }
 
+/** Is the key going to a text field (the chat line, the start screen)? Then it is not for the game. */
+export function isTypingTarget(target: { tagName?: string } | null): boolean {
+  return target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+}
+
 /**
  * Listens to the keyboard. Only sends the state of the keys when it changes;
- * the server computes the movement.
+ * the server computes the movement. Keys typed in a text field are not for the game.
+ * Returns a function that releases every held key (e.g. when the chat line opens).
  */
-export function listenToKeyboard(handlers: InputHandlers): void {
+export function listenToKeyboard(handlers: InputHandlers): () => void {
   let current: MoveInput = { ...NO_INPUT };
   let inspecting = false;
   let jobKeyHeld = false;
@@ -55,6 +63,13 @@ export function listenToKeyboard(handlers: InputHandlers): void {
   }
 
   window.addEventListener("keydown", (e) => {
+    if (isTypingTarget(e.target as HTMLElement | null)) return;
+    if (e.code === "Enter" || e.code === "NumpadEnter") {
+      e.preventDefault(); // the Enter must not land in the chat line that opens
+      releaseAll();
+      handlers.onChatOpen();
+      return;
+    }
     if (INSPECT_KEYS.has(e.code)) {
       if (!inspecting) {
         inspecting = true;
@@ -106,6 +121,7 @@ export function listenToKeyboard(handlers: InputHandlers): void {
   });
 
   window.addEventListener("keyup", (e) => {
+    if (isTypingTarget(e.target as HTMLElement | null)) return;
     if (INSPECT_KEYS.has(e.code)) {
       if (inspecting) {
         inspecting = false;
@@ -124,8 +140,8 @@ export function listenToKeyboard(handlers: InputHandlers): void {
     if (move) setKey(move, false);
   });
 
-  // Window lost focus? Then keyups are missed: release everything.
-  window.addEventListener("blur", () => {
+  /** Releases every held key, as if they were let go. */
+  function releaseAll() {
     if (Object.values(current).some(Boolean)) {
       current = { ...NO_INPUT };
       handlers.onMove(current);
@@ -138,5 +154,9 @@ export function listenToKeyboard(handlers: InputHandlers): void {
       jobKeyHeld = false;
       handlers.onJobKey(false);
     }
-  });
+  }
+
+  // Window lost focus? Then keyups are missed: release everything.
+  window.addEventListener("blur", releaseAll);
+  return releaseAll;
 }

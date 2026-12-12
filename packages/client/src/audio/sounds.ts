@@ -17,6 +17,7 @@ export const SOUND_IDS = [
   // The interface.
   "uiClick",
   "thud",
+  "chatTick",
   // Jobs.
   "jobStart",
   "success",
@@ -79,6 +80,8 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
     o.tone({ freq: 90, freqEnd: 50, duration: 0.15, volume: 0.5 });
     o.noise({ duration: 0.06, volume: 0.2, filter: "lowpass", freq: 300 });
   },
+  // A soft high tick.
+  chatTick: (o) => o.tone({ freq: 1600, duration: 0.03, volume: 0.1, wave: "triangle" }),
   // A short tick.
   jobStart: (o) => o.tone({ freq: 700, duration: 0.04, volume: 0.2 }),
   // A bright chime.
