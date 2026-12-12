@@ -11,7 +11,7 @@ import {
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
-import { InventoryScreen } from "./inventoryScreen";
+import { InventoryScreen, slotAt } from "./inventoryScreen";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
@@ -158,6 +158,13 @@ listenToKeyboard({
   onInventory: () => inventoryScreen.toggle(),
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
+});
+
+// Shift + click on an inventory slot drops its item.
+canvas.addEventListener("mousedown", (e) => {
+  if (!e.shiftKey || !inventoryScreen.open || !possessions) return;
+  const slot = slotAt(canvas.clientWidth, canvas.clientHeight, e.offsetX, e.offsetY);
+  if (slot !== null && possessions.inventory[slot]) send({ type: "dropItem", slot });
 });
 
 function frame() {

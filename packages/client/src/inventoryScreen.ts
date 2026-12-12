@@ -1,4 +1,5 @@
 import { INVENTORY_COLUMNS, INVENTORY_SLOTS, type PlayerPossessions } from "@wowrs/shared";
+import { drawItem } from "./itemIcons";
 
 /** The inventory screen (Tab): bottom right, the coin pouch on top and the 28 slots below it. */
 
@@ -61,6 +62,12 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   };
 }
 
+/** The slot under the point (x, y) of a screen of width x height, or null. */
+export function slotAt(width: number, height: number, x: number, y: number): number | null {
+  const i = inventoryLayout(width, height).slots.findIndex((s) => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height);
+  return i < 0 ? null : i;
+}
+
 /** The number of coins as shown in the pouch, e.g. "1,234". */
 export function coinsText(coins: number): string {
   return Math.floor(coins).toLocaleString("en-US");
@@ -107,13 +114,15 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
   ctx.fillStyle = COLORS.coinText;
   ctx.fillText(coinsText(possessions.coins), layout.coinText.x, layout.coinText.y);
 
-  // The slots (there are no items yet, so they are all empty).
-  ctx.lineWidth = 1;
-  for (const s of layout.slots) {
+  // The slots, each with the picture of its item.
+  layout.slots.forEach((s, i) => {
+    ctx.lineWidth = 1;
     ctx.fillStyle = COLORS.slot;
     ctx.fillRect(s.x, s.y, s.width, s.height);
     ctx.strokeStyle = COLORS.slotBorder;
     ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.width - 1, s.height - 1);
-  }
+    const item = possessions.inventory[i];
+    if (item) drawItem(ctx, item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
+  });
   ctx.restore();
 }

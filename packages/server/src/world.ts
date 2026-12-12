@@ -239,6 +239,12 @@ export class World {
     if (ball && !ball.isNpc) this.work.key(ball, pressed);
   }
 
+  /** Drops (throws away) the item in a slot of a player's inventory. */
+  dropItem(id: string, slot: number): void {
+    const ball = this.balls.get(id);
+    if (ball?.inventory && slot >= 0 && slot < ball.inventory.length) ball.inventory[slot] = null;
+  }
+
   /** What only this player is told: its coins and inventory, the job it is doing and job events since the last call. */
   ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; events: JobEvent[] } | undefined {
     const possessions = this.possessions(id);

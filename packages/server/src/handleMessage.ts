@@ -44,6 +44,9 @@ export function handleMessage(
     case "jobKey":
       world.jobKey(id, msg.pressed);
       break;
+    case "dropItem":
+      world.dropItem(id, msg.slot);
+      break;
     case "debugLevel":
       if (options.debug) world.changeLevel(id, msg.change);
       break;

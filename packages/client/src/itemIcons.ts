@@ -1,0 +1,92 @@
+import type { ItemType } from "@wowrs/shared";
+
+/**
+ * The pictures of the items in the inventory, made of simple shapes (see Jobs in docs/DESIGN.md).
+ * Each is drawn around (0, 0) in units of half the picture's size: -1 to 1 is the whole picture.
+ */
+
+type Ctx = CanvasRenderingContext2D;
+const OUTLINE = "#1e1a16";
+
+function shape(ctx: Ctx, path: () => void, fill: string, width = 0.08): void {
+  ctx.beginPath();
+  path();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = width;
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
+}
+
+const circle = (ctx: Ctx, x: number, y: number, r: number, fill: string) => shape(ctx, () => ctx.arc(x, y, r, 0, Math.PI * 2), fill);
+const ellipse = (ctx: Ctx, x: number, y: number, rx: number, ry: number, fill: string, rotation = 0) =>
+  shape(ctx, () => ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2), fill);
+const poly = (ctx: Ctx, points: number[], fill: string) =>
+  shape(
+    ctx,
+    () => {
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      ctx.closePath();
+    },
+    fill,
+  );
+
+function fishIcon(ctx: Ctx): void {
+  poly(ctx, [0.45, 0, 0.9, -0.4, 0.9, 0.4], "#7fa7c4");
+  ellipse(ctx, -0.1, 0, 0.62, 0.32, "#a9c8de");
+  circle(ctx, -0.48, -0.06, 0.07, "#111");
+}
+
+function lumpIcon(ctx: Ctx, fill: string, specks: string): void {
+  poly(ctx, [-0.7, 0.2, -0.45, -0.45, 0.1, -0.6, 0.65, -0.3, 0.7, 0.3, 0.2, 0.6, -0.4, 0.55], fill);
+  for (const [x, y] of [[-0.25, -0.15], [0.25, 0.1], [-0.05, 0.3], [0.35, -0.3]]) circle(ctx, x, y, 0.09, specks);
+}
+
+function steakIcon(ctx: Ctx, meat: string, fat: string): void {
+  shape(ctx, () => ctx.ellipse(0, 0.05, 0.75, 0.55, -0.3, 0, Math.PI * 2), fat);
+  ellipse(ctx, -0.02, 0.05, 0.6, 0.42, meat, -0.3);
+  circle(ctx, 0.25, -0.05, 0.12, "#f3e5d8");
+}
+
+const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
+  fish: fishIcon,
+  log: (ctx) => {
+    poly(ctx, [-0.8, -0.3, 0.55, -0.3, 0.55, 0.3, -0.8, 0.3], "#8d5a2b");
+    ellipse(ctx, 0.55, 0, 0.18, 0.3, "#d7a86e");
+    ellipse(ctx, 0.55, 0, 0.08, 0.14, "#b07f45");
+  },
+  copperOre: (ctx) => lumpIcon(ctx, "#8a7b6c", "#d9822b"),
+  ironOre: (ctx) => lumpIcon(ctx, "#4a4a4f", "#8c8c94"),
+  ironBar: (ctx) => {
+    poly(ctx, [-0.8, 0.35, -0.55, -0.3, 0.55, -0.3, 0.8, 0.35], "#9ea7ad");
+    poly(ctx, [-0.5, -0.3, -0.35, -0.5, 0.35, -0.5, 0.5, -0.3], "#c7cfd4");
+  },
+  rawMeat: (ctx) => steakIcon(ctx, "#c8423e", "#f0c8c0"),
+  cookedMeat: (ctx) => steakIcon(ctx, "#8a4b22", "#c99a62"),
+  iceBlock: (ctx) => {
+    poly(ctx, [-0.6, -0.25, 0.25, -0.25, 0.25, 0.65, -0.6, 0.65], "#b9e6f7");
+    poly(ctx, [-0.6, -0.25, -0.25, -0.6, 0.6, -0.6, 0.25, -0.25], "#e3f6fd");
+    poly(ctx, [0.25, -0.25, 0.6, -0.6, 0.6, 0.3, 0.25, 0.65], "#8fd0ea");
+  },
+  malt: (ctx) => {
+    ellipse(ctx, 0, 0.15, 0.6, 0.6, "#d9b97a");
+    poly(ctx, [-0.25, -0.4, 0.25, -0.4, 0.15, -0.75, -0.15, -0.75], "#d9b97a");
+    shape(ctx, () => ctx.rect(-0.28, -0.48, 0.56, 0.12), "#7a5a2a");
+  },
+  barrelOfAle: (ctx) => {
+    ellipse(ctx, 0, 0, 0.55, 0.75, "#9c6b3a");
+    for (const y of [-0.45, 0.45]) shape(ctx, () => ctx.rect(-0.5, y - 0.06, 1, 0.12), "#555");
+    poly(ctx, [-0.12, -0.75, 0.12, -0.75, 0.08, -0.6, -0.08, -0.6], "#3b2a17");
+  },
+};
+
+/** Draws the picture of an item centered on (x, y), `size` pixels big. */
+export function drawItem(ctx: CanvasRenderingContext2D, item: ItemType, x: number, y: number, size: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 2, size / 2);
+  ctx.lineJoin = "round";
+  ICONS[item](ctx);
+  ctx.restore();
+}

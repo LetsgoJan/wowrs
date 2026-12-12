@@ -80,6 +80,11 @@ export class Game {
     this.worldOf(id)?.jobKey(id, pressed);
   }
 
+  /** Drops the item in a slot of a player's inventory. */
+  dropItem(id: string, slot: number): void {
+    this.worldOf(id)?.dropItem(id, slot);
+  }
+
   /** What only this player is told: its coins and inventory, the job it is doing and job events. */
   ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; events: JobEvent[] } | undefined {
     return this.worldOf(id)?.ownState(id);

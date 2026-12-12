@@ -3,7 +3,7 @@ import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./worldMap";
-import type { PlayerPossessions } from "./inventory";
+import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 
 /** State of the movement keys. */
@@ -72,7 +72,9 @@ export type ClientMessage =
   /** Debug: one level up (1) or down (-1) for the active element. */
   | { type: "debugLevel"; change: 1 | -1 }
   /** The action key of jobs (E) was pressed or released. */
-  | { type: "jobKey"; pressed: boolean };
+  | { type: "jobKey"; pressed: boolean }
+  /** Drop (throw away) the item in this inventory slot (Shift + click). */
+  | { type: "dropItem"; slot: number };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -136,6 +138,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return msg.change === 1 || msg.change === -1 ? { type: "debugLevel", change: msg.change } : null;
     case "jobKey":
       return typeof msg.pressed === "boolean" ? { type: "jobKey", pressed: msg.pressed } : null;
+    case "dropItem":
+      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
+        ? { type: "dropItem", slot: msg.slot as number }
+        : null;
     default:
       return null;
   }

@@ -59,6 +59,8 @@ describe("job messages", () => {
     expect(parseClientMessage('{"type":"jobKey","pressed":true}')).toEqual({ type: "jobKey", pressed: true });
     expect(parseClientMessage('{"type":"jobKey","pressed":false}')).toEqual({ type: "jobKey", pressed: false });
     expect(parseClientMessage('{"type":"jobKey","pressed":"yes"}')).toBeNull();
+    expect(parseClientMessage('{"type":"dropItem","slot":27}')).toEqual({ type: "dropItem", slot: 27 });
+    for (const slot of ["-1", "28", "1.5", '"3"']) expect(parseClientMessage(`{"type":"dropItem","slot":${slot}}`)).toBeNull();
   });
 
   it("parses the server's own messages for a player: notice, jobReward and you", () => {

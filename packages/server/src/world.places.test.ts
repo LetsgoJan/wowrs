@@ -147,3 +147,17 @@ describe("World: work objects", () => {
     expect(world.jobs.spots().map((s) => s.job).sort()).toEqual(["iceSawing", "woodcutting"]);
   });
 });
+
+describe("World: dropping items", () => {
+  it("Shift + click on a slot throws its item away; other slots stay", () => {
+    const world = testWorld();
+    world.addPlayer("a", "Alice");
+    const ball = world.takePlayer("a")!;
+    ball.inventory![0] = "log";
+    ball.inventory![1] = "fish";
+    world.putPlayerOnSpawn(ball);
+    world.dropItem("a", 0);
+    world.dropItem("a", 99);
+    expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual([null, "fish"]);
+  });
+});
