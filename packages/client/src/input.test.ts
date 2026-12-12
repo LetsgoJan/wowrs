@@ -15,7 +15,8 @@ describe("debugLevelChange", () => {
 });
 
 describe("typing in a text field", () => {
-  it("keys going to an input or textarea are not for the game", () => {
+  it("keys going to an input, textarea or button are not for the game", () => {
+    expect(isTypingTarget({ tagName: "BUTTON" })).toBe(true);
     expect(isTypingTarget({ tagName: "INPUT" })).toBe(true);
     expect(isTypingTarget({ tagName: "TEXTAREA" })).toBe(true);
     expect(isTypingTarget({ tagName: "CANVAS" })).toBe(false);

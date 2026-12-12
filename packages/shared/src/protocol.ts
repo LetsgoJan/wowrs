@@ -57,7 +57,14 @@ export interface BallState extends Stats {
 
 // ---- client -> server ----
 export type ClientMessage =
-  | { type: "join"; name: string; pin: string }
+  /** Log in with an existing account. */
+  | { type: "login"; name: string; pin: string }
+  /** Create an account and start playing with it. */
+  | { type: "register"; name: string; pin: string }
+  /** Play as a guest: the one this token (from "joined") belongs to, or a new one. */
+  | { type: "guest"; token: string | null }
+  /** A guest chooses a name and a PIN: its character becomes an account. */
+  | { type: "claim"; name: string; pin: string }
   /**
    * One movement step (MOVE_STEP_MS) with these keys held; `seq` counts the steps of this
    * connection (1, 2, 3, ...). The client sends one for every step.
@@ -86,8 +93,14 @@ export type ClientMessage =
 
 // ---- server -> client ----
 export type ServerMessage =
-  | { type: "joined"; id: string }
+  /** In the game. Only for a guest: its name, its secret token, and whether it was asked to save already. */
+  | { type: "joined"; id: string; guest?: { name: string; token: string; prompted: boolean } }
   | { type: "joinError"; error: JoinError }
+  /** Only to a guest, once: it played GUEST_PROMPT_MS, ask it to choose a name and a PIN. */
+  | { type: "guestPrompt" }
+  /** Only to a guest: its character is an account with this name now, or why it is not. */
+  | { type: "claimed"; name: string }
+  | { type: "claimError"; error: JoinError }
   /**
    * The map of the player after a tick: which map, its server time (ms), all balls on it, and the
    * fire bullets fired and the bullets that hit something during this tick (clients draw the
@@ -129,8 +142,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   const msg = safeJson(raw);
   if (!isRecord(msg)) return null;
   switch (msg.type) {
-    case "join":
-      return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: "join", name: msg.name, pin: msg.pin } : null;
+    case "login":
+    case "register":
+    case "claim":
+      return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: msg.type, name: msg.name, pin: msg.pin } : null;
+    case "guest":
+      return typeof msg.token === "string" || msg.token === null ? { type: "guest", token: msg.token } : null;
     case "input": {
       const { up, down, left, right, seq } = msg;
       if ([up, down, left, right].every((v) => typeof v === "boolean") && Number.isSafeInteger(seq) && (seq as number) >= 0) {
@@ -176,6 +193,9 @@ export function parseServerMessage(raw: string): ServerMessage | null {
   if (
     msg.type === "joined" ||
     msg.type === "joinError" ||
+    msg.type === "guestPrompt" ||
+    msg.type === "claimed" ||
+    msg.type === "claimError" ||
     msg.type === "state" ||
     msg.type === "died" ||
     msg.type === "you" ||

@@ -31,6 +31,11 @@ export class Chat {
     return name === undefined ? null : this.add({ kind: "system", text: `${name} left the game.` });
   }
 
+  /** A guest chose a name: its leaving will be told with that name. */
+  rename(id: string, name: string): void {
+    if (this.members.has(id)) this.members.set(id, name);
+  }
+
   /** Is this connection a player in the game (so it gets the chat)? */
   isMember(id: string): boolean {
     return this.members.has(id);

@@ -5,6 +5,11 @@ export type NameError = "empty" | "too-long" | "forbidden" | "taken";
 
 export type NameResult = { ok: true; name: string } | { ok: false; error: NameError };
 
+/** Is this a name like the game gives to guests ("Guest 4821")? Accounts cannot have one. */
+export function isGuestName(name: string): boolean {
+  return /^guest\s*\d+$/i.test(name.trim());
+}
+
 /**
  * Validates a name. Leading and trailing whitespace is removed.
  * NPC names are forbidden (case-insensitive).

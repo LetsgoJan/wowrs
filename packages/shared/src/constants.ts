@@ -37,6 +37,11 @@ export const DEFAULT_NPC_LEASH_RANGE = 300;
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;
 
+/** A guest is asked once, after playing this long, to choose a name and a PIN (ms). */
+export const GUEST_PROMPT_MS = 15 * 60 * 1000;
+/** Guests that did not play for this long are removed (ms). */
+export const GUEST_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** Length limits of a PIN (in characters). */
 export const MIN_PIN_LENGTH = 4;
 export const MAX_PIN_LENGTH = 20;

@@ -20,6 +20,8 @@ describe("chat", () => {
     expect(c.leave("a")).toEqual({ kind: "system", text: "Alice left the game." });
     expect(c.leave("a")).toBe(null);
     expect(c.leave("never-joined")).toBe(null);
+    c.rename("b", "Bobby");
+    expect(c.leave("b")?.text).toBe("Bobby left the game.");
   });
 
   it("a message gets the sender's name and element, trimmed and cut off", () => {

@@ -16,6 +16,7 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@fontsource/pirata-one": "^5.3.1",
     "@wowrs/shared": "*"
   }
 }

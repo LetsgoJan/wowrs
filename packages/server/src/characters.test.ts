@@ -26,51 +26,61 @@ function setup() {
 }
 
 describe("characters", () => {
-  it("creates a character the first time a name is used", async () => {
+  it("registering creates a character and puts it in the game", async () => {
     const { world, store, characters } = setup();
-    expect(await characters.join("a", " Alice ", "1234", IP)).toEqual({ type: "joined", id: "a" });
+    expect(await characters.register("a", " Alice ", "1234")).toEqual({ type: "joined", id: "a" });
     expect(world.hasBall("a")).toBe(true);
     expect(store.load("Alice")).toEqual({ pinHash: "fake$1234", progress: world.progress("a") });
+    expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joinError", error: "taken" });
+    characters.leave("a");
+    expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joinError", error: "taken" });
+  });
+
+  it("logging in never creates a character", async () => {
+    const { world, store, characters } = setup();
+    expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
+    expect([world.hasBall("a"), store.load("Alice")]).toEqual([false, undefined]);
   });
 
   it("refuses an invalid name or PIN before touching the store", async () => {
     const { world, store, characters } = setup();
-    expect(await characters.join("a", "  ", "1234", IP)).toEqual({ type: "joinError", error: "empty" });
-    expect(await characters.join("a", "Goblin", "1234", IP)).toEqual({ type: "joinError", error: "forbidden" });
-    expect(await characters.join("a", "Alice", "123", IP)).toEqual({ type: "joinError", error: "pin-too-short" });
-    expect(await characters.join("a", "Alice", "x".repeat(21), IP)).toEqual({ type: "joinError", error: "pin-too-long" });
+    expect(await characters.register("a", "  ", "1234")).toEqual({ type: "joinError", error: "empty" });
+    expect(await characters.register("a", "Goblin", "1234")).toEqual({ type: "joinError", error: "forbidden" });
+    expect(await characters.register("a", "Guest 1234", "1234")).toEqual({ type: "joinError", error: "forbidden" });
+    expect(await characters.register("a", "Alice", "123")).toEqual({ type: "joinError", error: "pin-too-short" });
+    expect(await characters.register("a", "Alice", "x".repeat(21))).toEqual({ type: "joinError", error: "pin-too-long" });
     expect(world.hasBall("a")).toBe(false);
     expect(store.load("Alice")).toBeUndefined();
   });
 
   it("an existing name only gets in with its PIN", async () => {
     const { world, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     characters.leave("a");
-    expect(await characters.join("b", "Alice", "4321", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
+    expect(await characters.login("b", "Alice", "4321", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
     expect(world.hasBall("b")).toBe(false);
-    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
   });
 
   it("refuses a name that is in the world now, even with the right PIN", async () => {
     const { world, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
-    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "taken" });
+    await characters.register("a", "Alice", "1234");
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
     expect(world.hasBall("b")).toBe(false);
   });
 
   it("ignores a second join from a connection in the world or still joining", async () => {
     const { world, characters } = setup();
-    const first = characters.join("a", "Alice", "1234", IP);
-    expect(await characters.join("a", "Bob", "1234", IP)).toBeNull();
+    const first = characters.register("a", "Alice", "1234");
+    expect(await characters.register("a", "Bob", "1234")).toBeNull();
     await first;
-    expect(await characters.join("a", "Bob", "1234", IP)).toBeNull();
+    expect(await characters.register("a", "Bob", "1234")).toBeNull();
     expect(world.worlds.town.snapshot().map((b) => b.name)).toEqual(["Alice"]);
   });
 
   it("does not add a connection that left while its PIN was checked", async () => {
     const { world, store, characters } = setup();
-    const join = characters.join("a", "Alice", "1234", IP);
+    const join = characters.register("a", "Alice", "1234");
     characters.leave("a");
     expect(await join).toBeNull();
     expect(world.hasBall("a")).toBe(false);
@@ -79,7 +89,7 @@ describe("characters", () => {
 
   it("saves on leaving, and a returning character continues where it was", async () => {
     const { world, store, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     world.unlockSpell("a", "ice");
     world.setElement("a", "ice");
     world.damage("a", 30);
@@ -87,14 +97,14 @@ describe("characters", () => {
     expect(world.hasBall("a")).toBe(false);
     expect(store.load("Alice")!.progress).toMatchObject({ element: "ice", unlockedSpells: ["ice"], health: DEFAULT_PLAYER_STATS.maxHealth - 30 });
 
-    await characters.join("b", "Alice", "1234", IP);
+    await characters.login("b", "Alice", "1234", IP);
     expect(world.progress("b")).toEqual(store.load("Alice")!.progress);
   });
 
   it("saves every character in the world", async () => {
     const { world, store, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
-    await characters.join("b", "Bob", "1234", IP);
+    await characters.register("a", "Alice", "1234");
+    await characters.register("b", "Bob", "1234");
     world.damage("a", 10);
     world.damage("b", 20);
     characters.saveAll(["a", "b", "not-joined"]);
@@ -104,7 +114,7 @@ describe("characters", () => {
 
   it("a character that died keeps its levels and starts on the spawn with full health", async () => {
     const { world, store, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     world.changeLevel("a", 1);
     world.unlockSpell("a", "fire");
     world.damage("a", 10_000);
@@ -124,7 +134,7 @@ describe("characters", () => {
       teleportUnlocked: false,
       scrollBought: false,
     });
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.login("a", "Alice", "1234", IP);
     const back = world.progress("a")!;
     expect(back.position).toEqual(SPAWN);
     expect(back.mapId).toBe("town");
@@ -133,66 +143,158 @@ describe("characters", () => {
 
   it("a new character starts in the starter town; a returning one on the map it was saved on", async () => {
     const { world, store, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     expect(world.mapOf("a")).toBe("town");
     expect(world.progress("a")!.position).toEqual(SPAWN);
     characters.leave("a");
 
     store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "frelyord", position: { x: 55, y: 55 } } }]);
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.login("a", "Alice", "1234", IP);
     expect(world.mapOf("a")).toBe("frelyord");
     expect(world.progress("a")).toMatchObject({ mapId: "frelyord", position: { x: 55, y: 55 } });
   });
 
   it("names are unique over both maps", async () => {
     const { world, store, characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     characters.leave("a");
     store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "frelyord" } }]);
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.login("a", "Alice", "1234", IP);
     expect(world.mapOf("a")).toBe("frelyord");
-    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "taken" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
   });
 
   it("refuses an IP address after 10 wrong PINs in 5 minutes, also with the right PIN", async () => {
     const { world, characters, clock } = setup();
-    await characters.join("a", "Alice", "1234", IP);
-    await characters.join("c", "Carol", "1234", IP);
+    await characters.register("a", "Alice", "1234");
+    await characters.register("c", "Carol", "1234");
     characters.leave("a");
     characters.leave("c");
     for (let i = 0; i < 10; i++) {
       clock.now = i * 1000;
       // Wrong PINs for any names count for the address.
-      expect(await characters.join("b", i % 2 ? "Alice" : "Carol", "wrong", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
+      expect(await characters.login("b", i % 2 ? "Alice" : "Carol", "wrong", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
     }
-    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "too-many-attempts" });
-    expect(await characters.join("b", "Carol", "1234", IP)).toEqual({ type: "joinError", error: "too-many-attempts" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "too-many-attempts" });
+    expect(await characters.login("b", "Carol", "1234", IP)).toEqual({ type: "joinError", error: "too-many-attempts" });
     expect(world.hasBall("b")).toBe(false);
     // Creating a new character from that address is still possible.
-    expect(await characters.join("d", "Dave", "1234", IP)).toEqual({ type: "joined", id: "d" });
+    expect(await characters.register("d", "Dave", "1234")).toEqual({ type: "joined", id: "d" });
     // Other addresses are not affected.
-    expect(await characters.join("e", "Alice", "1234", "198.51.100.9")).toEqual({ type: "joined", id: "e" });
+    expect(await characters.login("e", "Alice", "1234", "198.51.100.9")).toEqual({ type: "joined", id: "e" });
     characters.leave("e");
     // Once the oldest wrong PIN is more than 5 minutes ago, the address may try again.
     clock.now = PIN_ATTEMPT_WINDOW_MS + 1;
-    expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
   });
 
   it("right PINs and creating a character do not count as wrong PINs", async () => {
     const { characters } = setup();
+    await characters.register("a", "Alice", "1234");
+    characters.leave("a");
     for (let i = 0; i < 15; i++) {
-      expect(await characters.join("a", "Alice", "1234", IP)).toEqual({ type: "joined", id: "a" });
+      expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joined", id: "a" });
       characters.leave("a");
     }
-    expect(await characters.join("a", "Alice", "wrong", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
+    expect(await characters.login("a", "Alice", "wrong", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
   });
 
   it("counts wrong PINs that are checked at the same time", async () => {
     const { characters } = setup();
-    await characters.join("a", "Alice", "1234", IP);
+    await characters.register("a", "Alice", "1234");
     characters.leave("a");
-    const replies = await Promise.all(Array.from({ length: 12 }, (_, i) => characters.join(`g${i}`, "Alice", "wrong", IP)));
+    const replies = await Promise.all(Array.from({ length: 12 }, (_, i) => characters.login(`g${i}`, "Alice", "wrong", IP)));
     expect(replies.filter((r) => r?.type === "joinError" && r.error === "wrong-pin")).toHaveLength(10);
     expect(replies.filter((r) => r?.type === "joinError" && r.error === "too-many-attempts")).toHaveLength(2);
+  });
+});
+
+describe("guests", () => {
+  const MINUTE = 60_000;
+
+  async function guestIn(characters: Characters, id: string, token: string | null = null) {
+    const reply = await characters.guest(id, token);
+    if (reply?.type !== "joined" || !reply.guest) throw new Error(`no guest: ${JSON.stringify(reply)}`);
+    return reply.guest;
+  }
+
+  it("a new guest gets a random free name and is saved without a PIN, so nobody can log in to it", async () => {
+    const { world, store, characters } = setup();
+    const a = await guestIn(characters, "a");
+    const b = await guestIn(characters, "b");
+    expect(a.name).toMatch(/^Guest \d{4}$/);
+    expect(b.name).not.toBe(a.name);
+    expect(world.playerName("a")).toBe(a.name);
+    expect(store.load(a.name)!.pinHash).toBeNull();
+    characters.leave("a");
+    expect(await characters.login("c", a.name, "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
+  });
+
+  it("goes on as the same guest with its token, also after dying; not twice at the same time", async () => {
+    const { world, characters } = setup();
+    const { name, token } = await guestIn(characters, "a");
+    world.changeLevel("a", 1);
+    const xp = world.progress("a")!.elementXp;
+    expect(await characters.guest("b", token)).toEqual({ type: "joinError", error: "playing" });
+    world.damage("a", 10_000);
+    characters.saveDeaths();
+    characters.leave("a");
+    expect(await guestIn(characters, "b", token)).toEqual({ name, token, prompted: false });
+    expect(world.progress("b")!.elementXp).toEqual(xp);
+  });
+
+  it("an unknown token gives a new guest with a new token", async () => {
+    const { characters } = setup();
+    expect((await guestIn(characters, "a", "stolen?")).token).not.toBe("stolen?");
+  });
+
+  it("is asked once to save, after 15 minutes of playing in total", async () => {
+    const { characters } = setup();
+    const { token } = await guestIn(characters, "a");
+    expect(characters.tick(10 * MINUTE)).toEqual([]);
+    characters.leave("a");
+    expect(characters.tick(10 * MINUTE)).toEqual([]); // not playing
+    await guestIn(characters, "b", token);
+    expect(characters.tick(4 * MINUTE)).toEqual([]);
+    expect(characters.tick(1 * MINUTE)).toEqual(["b"]);
+    expect(characters.tick(30 * MINUTE)).toEqual([]);
+    characters.leave("b");
+    expect((await guestIn(characters, "c", token)).prompted).toBe(true);
+  });
+
+  it("claiming gives the character its name and PIN while it plays on; the token stops working", async () => {
+    const { world, store, characters } = setup();
+    const { name, token } = await guestIn(characters, "a");
+    world.changeLevel("a", 1);
+    expect(await characters.claim("a", " Alice ", "1234")).toEqual({ type: "claimed", name: "Alice" });
+    expect(world.playerName("a")).toBe("Alice");
+    expect(store.load(name)).toBeUndefined();
+    const progress = world.progress("a")!;
+    expect(await characters.claim("a", "Bob", "1234")).toBeNull(); // no guest any more
+    characters.leave("a");
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(world.progress("b")!.elementXp).toEqual(progress.elementXp);
+    expect((await guestIn(characters, "c", token)).name).not.toBe("Alice");
+  });
+
+  it("refuses to claim a used or forbidden name or a bad PIN, and the guest stays a guest", async () => {
+    const { world, characters } = setup();
+    await characters.register("x", "Alice", "1234");
+    characters.leave("x");
+    const { name } = await guestIn(characters, "a");
+    const error = async (n: string, pin: string) => ((await characters.claim("a", n, pin)) as { error: string }).error;
+    expect([await error("Alice", "1234"), await error("Guest 5", "1234"), await error("Bob", "1")]).toEqual(["taken", "forbidden", "pin-too-short"]);
+    expect(world.playerName("a")).toBe(name);
+  });
+
+  it("a connection that was a guest and logged in to an account cannot claim with it", async () => {
+    const { world, characters } = setup();
+    await characters.register("x", "Alice", "1234");
+    characters.leave("x");
+    await guestIn(characters, "a");
+    world.damage("a", 10_000);
+    await characters.login("a", "Alice", "1234", IP);
+    expect(await characters.claim("a", "Bob", "1234")).toBeNull();
+    expect(world.playerName("a")).toBe("Alice");
   });
 });

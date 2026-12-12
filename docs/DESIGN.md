@@ -435,8 +435,16 @@
   for it (e.g. a Goblin on dark grass cannot walk on grass).
 
 ## Start of the game
-1. The player sees a screen where they enter their name and their PIN (see Characters and saving).
-2. After clicking Start they appear in the world.
+1. The player sees the title screen: the name of the game (WoWRS) big in the middle, with three buttons:
+   - Log in: a form for the name and the PIN of an existing account.
+   - Create account: a form for a new name and a new PIN, which must be typed twice.
+   - Play as guest: plays right away, without a name or a PIN (see Guests).
+   The forms have a Back button (Escape does the same). Why joining failed, "You died." and "Lost
+   connection to the server." show below the title. After playing with an account its form to log in
+   is shown, filled in; after playing as a guest the three buttons.
+   The title screen is dark and medieval: a castle at night with a moon, burning torches and embers,
+   drawn in code, with gold blackletter text and buttons like wooden planks with iron nails.
+2. After joining they appear in the world.
 3. A new character starts with a random element, always in the starter town on its player spawn
    (see Map), in the center of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
    to the Wizard. An existing character continues where it was saved (see Characters and saving).
@@ -507,19 +515,21 @@
   player at a time can be in the world with a name.
 
 ## Characters and saving
-- A name with a PIN is a character. The first time a name is used, the character is created
-  with the PIN that was entered. After that, the name only gets in with that PIN; with another PIN
-  the join is refused with "Wrong PIN.". A name stays claimed for good.
+- An account is a character with a name and a PIN. Creating an account makes a new character; with a
+  name that exists already it is refused with "This name is already taken.". Logging in needs the PIN
+  of that name: with another PIN it is refused with "Wrong PIN.", and with a name that has no account
+  with "There is no account with this name." (logging in never creates a character). The name of an
+  account stays claimed for good.
 - A PIN is 4 to 20 characters long; any characters are allowed (letters, digits, special
   characters). It is case-sensitive and is used exactly as typed (whitespace counts).
   A forgotten PIN cannot be recovered.
 - At most 10 wrong PINs per IP address in 5 minutes. After 10 wrong PINs from an IP address within
-  5 minutes (for any names), every join with an existing name from that address is refused with
+  5 minutes (for any names), logging in with an existing name from that address is refused with
   "Too many wrong PINs. Try again later.", also with the right PIN, until the oldest of those wrong
-  PINs is more than 5 minutes ago. Only joins with an existing name count; creating a character
-  and the right PIN do not count, and creating a character is still possible.
-- When a character with that name is already in the world, the join is refused with
-  "This name is already taken.".
+  PINs is more than 5 minutes ago. The right PIN does not count, and creating an account and playing
+  as a guest are still possible.
+- When the character is already in the world, logging in is refused with
+  "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
   health, the coins and the inventory.
@@ -537,6 +547,20 @@
   penalty. Its next join starts in the starter town on its player spawn (center of the tile) with
   full health.
   This is saved right away when it dies.
+
+### Guests
+- A guest gets a random free name, "Guest" and a number (e.g. "Guest 4821"), and a new character. It
+  can do everything other players can. Accounts cannot have a name like that.
+- The character of a guest is saved like any other, but without a PIN, so nobody can log in to it.
+  The browser keeps a secret code instead: "Play as guest" in the same browser goes on with the same
+  guest, also after dying. Guests that did not play for 30 days are removed.
+- After 15 minutes of playing (all visits together) a panel in the top right corner asks the guest
+  once to choose a name and a PIN. The game goes on meanwhile and keeps the keyboard until the
+  player clicks in the panel. Later (or Escape) closes it; from then on a "Save progress" button
+  in the same corner opens it again, also on next visits.
+- The rules for the name and the PIN are those of a new account. Once saved, the player plays on with
+  the same character under its new name, which is an account from then on ("Your progress is saved,
+  Merlin."). The browser forgets the guest: the next "Play as guest" starts a new one.
 
 ## Stats
 Every ball (player and NPC) has:
@@ -709,7 +733,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 
 ## Audio
 - Sound effects only (no music). Every sound is made in code (tones, noise and how loud they are
-  over time), there are no sound files. Sound starts with the click on Join (browsers only play
+  over time), there are no sound files. Sound starts with the click that starts the game on the title screen (browsers only play
   sound after a click). The volume cannot be changed yet.
 - Sounds of the own player play at full volume, in the middle. Sounds of other balls (players and
   NPCs) and of the world only play when they happen on the screen: the farther from the middle of

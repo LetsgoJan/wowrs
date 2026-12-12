@@ -3,19 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0c18" />
     <title>WoWRS</title>
   </head>
   <body>
-    <form id="start">
-      <label for="name">Name</label>
-      <input id="name" autocomplete="username" autofocus />
-      <label for="pin">PIN</label>
-      <input id="pin" type="password" autocomplete="current-password" />
-      <button type="submit">Start</button>
-      <p id="error"></p>
-    </form>
+    <main id="title">
+      <canvas id="title-scene" aria-hidden="true"></canvas>
+      <div class="title-content">
+        <h1>WoWRS</h1>
+        <canvas id="title-emblems" aria-hidden="true"></canvas>
+        <p id="title-message" class="message" role="alert"></p>
+
+        <nav data-view="menu">
+          <button type="button" class="plank" data-show="login">Log in</button>
+          <button type="button" class="plank" data-show="register">Create account</button>
+          <button type="button" class="plank" id="play-guest">Play as guest</button>
+          <p id="guest-note" class="note"></p>
+        </nav>
+
+        <form id="login" class="panel" data-view="login" hidden>
+          <h2>Log in</h2>
+          <label for="login-name">Name</label>
+          <input id="login-name" name="name" autocomplete="username" spellcheck="false" />
+          <label for="login-pin">PIN</label>
+          <input id="login-pin" name="pin" type="password" autocomplete="current-password" />
+          <div class="buttons">
+            <button type="button" class="plank small quiet" data-show="menu">Back</button>
+            <button type="submit" class="plank small">Log in</button>
+          </div>
+        </form>
+
+        <form id="register" class="panel" data-view="register" hidden>
+          <h2>Create account</h2>
+          <label for="register-name">Name</label>
+          <input id="register-name" name="name" autocomplete="username" spellcheck="false" />
+          <label for="register-pin">PIN</label>
+          <input id="register-pin" name="pin" type="password" autocomplete="new-password" />
+          <label for="register-repeat">Repeat PIN</label>
+          <input id="register-repeat" name="repeat" type="password" autocomplete="new-password" />
+          <p class="note">Remember your PIN well: it cannot be recovered.</p>
+          <div class="buttons">
+            <button type="button" class="plank small quiet" data-show="menu">Back</button>
+            <button type="submit" class="plank small">Create</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
     <canvas id="game" hidden></canvas>
     <input id="chat-input" maxlength="120" autocomplete="off" spellcheck="false" hidden />
+
+    <button type="button" id="guest-save" class="plank small" hidden>Save progress</button>
+    <form id="guest-panel" class="panel" hidden>
+      <h2>Save your progress?</h2>
+      <p class="note">Choose a name and a PIN, and play on with this character on any computer.</p>
+      <label for="guest-name">Name</label>
+      <input id="guest-name" name="name" autocomplete="username" spellcheck="false" />
+      <label for="guest-pin">PIN</label>
+      <input id="guest-pin" name="pin" type="password" autocomplete="new-password" />
+      <label for="guest-repeat">Repeat PIN</label>
+      <input id="guest-repeat" name="repeat" type="password" autocomplete="new-password" />
+      <p class="message" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="plank small quiet" id="guest-later">Later</button>
+        <button type="submit" class="plank small">Save</button>
+      </div>
+    </form>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

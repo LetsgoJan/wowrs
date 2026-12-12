@@ -43,17 +43,18 @@ export function debugLevelChange(key: string): 1 | -1 | null {
   return null;
 }
 
-/** Is the key going to a text field (the chat line, the start screen)? Then it is not for the game. */
+/** Is the key going to a text field or a button (the chat line, saving a guest)? Then it is not for the game. */
 export function isTypingTarget(target: { tagName?: string } | null): boolean {
-  return target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+  return ["INPUT", "TEXTAREA", "BUTTON"].includes(target?.tagName ?? "");
 }
 
 /**
  * Listens to the keyboard. Only sends the state of the keys when it changes;
- * the server computes the movement. Keys typed in a text field are not for the game.
+ * the server computes the movement. Keys typed in a text field are not for the game, and no key is
+ * while `inGame` is false (the title screen).
  * Returns a function that releases every held key (e.g. when the chat line opens).
  */
-export function listenToKeyboard(handlers: InputHandlers): () => void {
+export function listenToKeyboard(handlers: InputHandlers, inGame: () => boolean): () => void {
   let current: MoveInput = { ...NO_INPUT };
   let inspecting = false;
   let jobKeyHeld = false;
@@ -65,7 +66,7 @@ export function listenToKeyboard(handlers: InputHandlers): () => void {
   }
 
   window.addEventListener("keydown", (e) => {
-    if (isTypingTarget(e.target as HTMLElement | null)) return;
+    if (!inGame() || isTypingTarget(e.target as HTMLElement | null)) return;
     if (e.code === "Enter" || e.code === "NumpadEnter") {
       e.preventDefault(); // the Enter must not land in the chat line that opens
       releaseAll();

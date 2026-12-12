@@ -1,8 +1,6 @@
 import "./style.css";
 import {
   JOIN_ERROR_TEXT,
-  MAX_NAME_LENGTH,
-  MAX_PIN_LENGTH,
   MAPS,
   type MapId,
   parseServerMessage,
@@ -34,15 +32,38 @@ import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
 import { Predictor } from "./prediction";
+import { TitleScreen } from "./titleScreen";
+import { GuestPanel } from "./guestPanel";
+import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 
-const form = document.querySelector<HTMLFormElement>("#start")!;
-const nameInput = document.querySelector<HTMLInputElement>("#name")!;
-const pinInput = document.querySelector<HTMLInputElement>("#pin")!;
-const errorText = document.querySelector<HTMLParagraphElement>("#error")!;
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
-nameInput.maxLength = MAX_NAME_LENGTH;
-pinInput.maxLength = MAX_PIN_LENGTH;
+/** The guest of this browser, or null: "Play as guest" starts a new one. */
+let guest: SavedGuest | null = null;
+
+const title = new TitleScreen({
+  onLogin: (name, pin) => connect({ type: "login", name, pin }),
+  onRegister: (name, pin) => connect({ type: "register", name, pin }),
+  onGuest: () => connect({ type: "guest", token: guest?.token ?? null }),
+});
+
+function setGuest(next: SavedGuest | null): void {
+  guest = next;
+  saveGuest(() => localStorage, next);
+  title.setGuest(next?.name ?? null);
+}
+setGuest(loadGuest(() => localStorage));
+
+/** The PIN a guest chose last, to fill in the form to log in once it is saved. */
+let claimedPin = "";
+/** Asks a guest to choose a name and a PIN. */
+const guestPanel = new GuestPanel(
+  (name, pin) => {
+    claimedPin = pin;
+    send({ type: "claim", name, pin });
+  },
+  () => releaseKeys(),
+);
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
@@ -136,7 +157,8 @@ function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
 }
 
-function showStartScreen(error: string): void {
+/** Back to the title screen, with a message; on the view it was on or another one. */
+function showTitle(message: string, view?: "menu" | "login"): void {
   socket = null;
   myId = null;
   snapshots.clear();
@@ -161,22 +183,23 @@ function showStartScreen(error: string): void {
   lastBalls = null;
   jobRewarded = false;
   bulletSounds.clear();
+  guestPanel.reset();
   canvas.hidden = true;
-  form.hidden = false;
-  errorText.textContent = error;
-  nameInput.focus();
+  title.show(message, view);
 }
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
+/** Connects and joins: logs in, creates an account or plays as a guest. */
+function connect(join: Extract<ClientMessage, { type: "login" | "register" | "guest" }>): void {
   synth.start(); // browsers only play sound after a click
   if (socket) return; // already connecting
-  errorText.textContent = "";
+  title.setBusy(true);
+  /** Where to go back to after playing: a guest to the menu, an account to the form to log in. */
+  let backTo: "menu" | "login" = join.type === "guest" ? "menu" : "login";
 
   const ws = new WebSocket(serverUrl(location));
   socket = ws;
   ws.addEventListener("open", () => {
-    ws.send(JSON.stringify({ type: "join", name: nameInput.value, pin: pinInput.value } satisfies ClientMessage));
+    ws.send(JSON.stringify(join));
   });
   ws.addEventListener("message", (event) => {
     const msg = parseServerMessage(String(event.data));
@@ -185,15 +208,30 @@ form.addEventListener("submit", (e) => {
       myId = msg.id;
       mapId = null;
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
-      form.hidden = true;
+      if (msg.guest) {
+        setGuest(msg.guest);
+        if (msg.guest.prompted) guestPanel.close(); // asked before: only the button
+      }
+      if (join.type !== "guest") title.fillLogin(join.name, join.pin);
+      title.hide();
       canvas.hidden = false;
+    } else if (msg.type === "guestPrompt") {
+      guestPanel.ask();
+    } else if (msg.type === "claimError") {
+      guestPanel.fail(JOIN_ERROR_TEXT[msg.error]);
+    } else if (msg.type === "claimed") {
+      title.fillLogin(msg.name, claimedPin);
+      backTo = "login";
+      setGuest(null);
+      guestPanel.reset();
+      notice.show(`Your progress is saved, ${msg.name}.`, performance.now());
     } else if (msg.type === "joinError") {
       ws.close();
-      showStartScreen(JOIN_ERROR_TEXT[msg.error]);
+      showTitle(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
       sounds.add({ sound: "death" });
       sounds.flush({ x: 0, y: 0, width: 1, height: 1 }, performance.now()); // the game stops drawing
-      showStartScreen("You died.");
+      showTitle("You died.", backTo);
       ws.close();
     } else if (msg.type === "you") {
       const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought };
@@ -254,11 +292,13 @@ form.addEventListener("submit", (e) => {
     }
   });
   ws.addEventListener("close", () => {
-    if (socket === ws) showStartScreen(myId ? "Lost connection to the server." : "Cannot reach the server.");
+    if (socket !== ws) return;
+    if (myId) showTitle("Lost connection to the server.", backTo);
+    else showTitle("Cannot reach the server.");
   });
-});
+}
 
-listenToKeyboard({
+const releaseKeys = listenToKeyboard({
   onMove: (input) => predictor.setKeys(input),
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
@@ -281,10 +321,8 @@ listenToKeyboard({
   },
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
-  onChatOpen: () => {
-    if (myId) openChat();
-  },
-});
+  onChatOpen: () => openChat(),
+}, () => myId !== null);
 
 // Where the mouse is over the game, for the tooltips of items.
 let mouse: { x: number; y: number } | null = null;

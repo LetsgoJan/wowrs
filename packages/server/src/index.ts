@@ -3,7 +3,7 @@ import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ChatLine, type ServerMessage } from "@wowrs/shared";
+import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ChatLine, type ServerMessage } from "@wowrs/shared";
 import { Game } from "./game";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
@@ -14,6 +14,8 @@ import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
 /** No client message comes near this; it stops anyone from filling memory with huge messages. */
 const MAX_MESSAGE_BYTES = 4096;
+/** How often guests that did not play for GUEST_KEEP_MS are removed. */
+const GUEST_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 /** The built client (npm run build), served when present. In development Vite serves it instead. */
 const CLIENT_DIST = resolve(import.meta.dirname, "../../client/dist");
 /** Hosting platforms such as Fly.io pass the port to listen on in PORT. */
@@ -82,9 +84,24 @@ wss.on("connection", (socket, req) => {
   socket.on("message", (data) => {
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
-    if (msg.type === "join") {
+    if (msg.type === "claim") {
       characters
-        .join(id, msg.name, msg.pin, ip)
+        .claim(id, msg.name, msg.pin)
+        .then((reply) => {
+          if (reply?.type === "claimed") chat.rename(id, reply.name);
+          if (reply) send(socket, reply);
+        })
+        .catch((err: unknown) => console.log(`saving a guest failed: ${String(err)}`));
+      return;
+    }
+    if (msg.type === "login" || msg.type === "register" || msg.type === "guest") {
+      const joining =
+        msg.type === "login"
+          ? characters.login(id, msg.name, msg.pin, ip)
+          : msg.type === "register"
+            ? characters.register(id, msg.name, msg.pin)
+            : characters.guest(id, msg.token);
+      joining
         .then((reply) => {
           if (reply) send(socket, reply);
           if (reply?.type !== "joined") return;
@@ -133,6 +150,10 @@ let last = performance.now();
 setInterval(() => {
   const now = performance.now();
   world.tick(now - last);
+  for (const id of characters.tick(now - last)) {
+    const socket = sockets.get(id);
+    if (socket) send(socket, { type: "guestPrompt" });
+  }
   last = now;
 
   for (const id of world.takeDeaths()) {
@@ -179,6 +200,17 @@ setInterval(() => {
     console.log(`saving failed: ${String(err)}`);
   }
 }, SAVE_INTERVAL_MS);
+
+function removeOldGuests(): void {
+  try {
+    const removed = store.removeGuests(Date.now() - GUEST_KEEP_MS);
+    if (removed > 0) console.log(`removed ${removed} old guests`);
+  } catch (err) {
+    console.log(`removing old guests failed: ${String(err)}`);
+  }
+}
+removeOldGuests();
+setInterval(removeOldGuests, GUEST_CLEANUP_INTERVAL_MS);
 
 /** Fly.io stops the server with SIGINT on a deploy; save everyone first. */
 function shutdown(signal: string): void {

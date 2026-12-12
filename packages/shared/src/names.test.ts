@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  isGuestName,
   validateName,
   MAX_NAME_LENGTH,
 } from "./index";
@@ -28,6 +29,11 @@ describe("names", () => {
       expect(validateName(name, [])).toEqual({ ok: false, error: "forbidden" });
     }
     expect(validateName("Goblin2", []).ok).toBe(true);
+  });
+
+  it("knows the names of guests", () => {
+    expect(["Guest 4821", "guest 1", "GUEST12"].map(isGuestName)).toEqual([true, true, true]);
+    expect(["Guest", "Guesty 5", "My guest 5", "Guest 5x"].map(isGuestName)).toEqual([false, false, false, false]);
   });
 
   it("is case-sensitive for duplicate names", () => {

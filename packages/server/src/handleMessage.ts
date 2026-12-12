@@ -8,8 +8,8 @@ export interface HandleOptions {
 
 /**
  * Handles one message from connection `id`. Returns a direct reply for that
- * connection, or null if nothing needs to be sent back. Joining is not handled here but by
- * Characters, because it checks the PIN asynchronously.
+ * connection, or null if nothing needs to be sent back. Joining and saving a guest are not handled
+ * here but by Characters, because that checks or hashes the PIN asynchronously.
  */
 export function handleMessage(
   world: Game,
@@ -21,8 +21,7 @@ export function handleMessage(
   if (!world.hasBall(id)) return null;
 
   switch (msg.type) {
-    case "join":
-      break;
+
     case "input":
       world.setInput(id, msg, msg.seq);
       break;

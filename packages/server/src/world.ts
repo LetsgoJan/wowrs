@@ -148,6 +148,12 @@ export class World {
     return ball && !ball.isNpc ? { name: ball.name, element: ball.element } : undefined;
   }
 
+  /** Gives a player another name (a guest that chose one); the caller checks the name. */
+  renamePlayer(id: string, name: string): void {
+    const ball = this.balls.get(id);
+    if (ball && !ball.isNpc) ball.name = name;
+  }
+
   /** Names of the players in this world. */
   playerNames(): string[] {
     return [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);

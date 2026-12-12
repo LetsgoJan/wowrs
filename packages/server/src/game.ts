@@ -69,6 +69,10 @@ export class Game {
     return this.worlds[options.progress?.mapId ?? STARTER_MAP].addPlayer(id, name.name, options);
   }
 
+  renamePlayer(id: string, name: string): void {
+    this.worldOf(id)?.renamePlayer(id, name);
+  }
+
   removePlayer(id: string): void {
     this.worldOf(id)?.removePlayer(id);
   }
