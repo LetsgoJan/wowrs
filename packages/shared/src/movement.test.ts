@@ -179,9 +179,10 @@ describe("stepPlayer: terrain", () => {
   });
 
   it("slides along a wall when moving diagonally into it, keeping its speed along the wall", () => {
-    const p = walk(testPlayer("a", wall - BALL_RADIUS, 200), { right: true, down: true }, 1000, [], map);
+    const p = walk(testPlayer("a", wall - BALL_RADIUS, 150), { right: true, down: true }, 500, [], map);
     expect(p.x).toBeCloseTo(wall - BALL_RADIUS);
-    expect(p.y).toBeGreaterThan(250);
+    expect(p.y).toBeGreaterThan(180); // not yet at the bottom of the map (y 290)
+    expect(p.y).toBeLessThan(290);
     expect(p.vy).toBeGreaterThan(MOVE_SPEED * Math.SQRT1_2 * 0.9);
     expect(p.vy).toBeLessThanOrEqual(MOVE_SPEED * Math.SQRT1_2 + 1e-9);
   });

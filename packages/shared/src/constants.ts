@@ -15,7 +15,7 @@ export const MOVE_SPEED = 200;
 /** Players move in fixed steps of this many ms (60 per second; 3 per server tick), on client and server alike. */
 export const MOVE_STEP_MS = TICK_MS / 3;
 /** From standing still to MOVE_SPEED (and from MOVE_SPEED to standing still) takes this long (ms). */
-export const ACCELERATION_MS = 500;
+export const ACCELERATION_MS = 200;
 /** The server runs at most this many steps of a player beyond the time that has passed (0.2 s). */
 export const MAX_LATE_STEPS = 12;
 

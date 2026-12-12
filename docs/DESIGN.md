@@ -535,12 +535,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map (see Elemental spells).
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
-  in that direction: from standing still to the top speed takes 0.5 s. Releasing the keys slows it
-  down to standing still in 0.5 s. Changing direction turns the velocity at the same rate, so the
+  in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
+  down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
   ball glides a little before it goes the new way. The top speed is 200 units per second;
   diagonal is as fast as straight.
 - Slows (snow, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
-  speed at the same rate (0.5 s from full speed to standing still). Frozen: the velocity is 0 right
+  speed at the same rate (0.2 s from full speed to standing still). Frozen: the velocity is 0 right
   away, and after thawing the ball accelerates from 0 again. After a teleport the ball stands still.
 - Running into a wall or an NPC stops the velocity in that direction; along a slanted wall the ball
   slides on.
