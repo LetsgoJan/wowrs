@@ -103,8 +103,17 @@ export interface MiningView {
   hits: number;
 }
 
+/** Smelting: the temperature (0 to 100) and how far the bar is (0 to 1: time in the green zone). */
+export interface SmeltingView {
+  job: "smelting";
+  x: number;
+  y: number;
+  temperature: number;
+  progress: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView | CookingView | WoodcuttingView | MiningView;
+export type JobView = FishingView | CookingView | WoodcuttingView | MiningView | SmeltingView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
@@ -135,6 +144,19 @@ export const MINING = {
   emptyMs: 20000,
   /** A ball is touching a rock up to this far (units) from its edge, against rounding. */
   touchSlack: 1,
+} as const;
+
+/** Smelting (see Jobs in docs/DESIGN.md). */
+export const SMELTING = {
+  /** Holding E raises the temperature this much per second; otherwise it falls. */
+  heatPerSecond: 40,
+  coolPerSecond: 25,
+  /** The green zone, and how long (in total) the temperature must be in it. */
+  greenMin: 60,
+  greenMax: 80,
+  greenMs: 3000,
+  /** Above this the ore turns to slag. */
+  slag: 95,
 } as const;
 
 /** Woodcutting (see Jobs in docs/DESIGN.md). */

@@ -4,6 +4,7 @@ import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
 import { Jobs, type WorkSpot } from "./jobs";
 import { Quarry } from "./mining";
+import { smeltingFactory } from "./smelting";
 import type { Random } from "./world";
 import { Forest } from "./woodcutting";
 
@@ -32,6 +33,7 @@ export class JobSystems {
       cooking: cookingFactory(random),
       woodcutting: this.forest.factory,
       mining: this.quarry.factory,
+      smelting: smeltingFactory,
     });
   }
 

@@ -1,4 +1,4 @@
-import { MINING, WOODCUTTING, woodRingRadius, type BallState, type JobView, type WorkState } from "@wowrs/shared";
+import { MINING, SMELTING, WOODCUTTING, woodRingRadius, type BallState, type JobView, type WorkState } from "@wowrs/shared";
 
 /**
  * What the jobs look like in the world: what everybody sees (bubble spots, ...) and the minigame
@@ -42,6 +42,7 @@ export function drawOwnJob(ctx: CanvasRenderingContext2D, view: JobView, me: Bal
   if (view.job === "fishing") drawFishing(ctx, view, me, timeMs);
   else if (view.job === "cooking") drawCooking(ctx, view, timeMs);
   else if (view.job === "woodcutting") drawChopping(ctx, view, timeMs - startedAt);
+  else if (view.job === "smelting") drawSmelting(ctx, view, me);
   else if (view.job === "mining") drawProgressDots(ctx, view.x, view.y - view.radius - 22, view.hits, MINING.hits);
   ctx.restore();
 }
@@ -112,6 +113,46 @@ function drawChopping(ctx: CanvasRenderingContext2D, view: Extract<JobView, { jo
   ctx.stroke();
   // Good chops so far: filled dots above the tree.
   drawProgressDots(ctx, x, y - radius - 22, view.chops, WOODCUTTING.chops);
+}
+
+/** Where the temperature gauge of smelting is: above the own ball. */
+export const GAUGE = { width: 70, height: 10, above: 34 } as const;
+
+/** The x of a temperature (0 to 100) on the gauge, from its left edge. */
+export function gaugeX(left: number, temperature: number): number {
+  return left + (Math.max(0, Math.min(100, temperature)) / 100) * GAUGE.width;
+}
+
+/** A temperature gauge above the ball: the green zone, the slag zone, the temperature, and below it how far the bar is. */
+function drawSmelting(ctx: CanvasRenderingContext2D, view: Extract<JobView, { job: "smelting" }>, me: BallState): void {
+  const left = me.x - GAUGE.width / 2;
+  const top = me.y - me.radius - GAUGE.above;
+  ctx.fillStyle = "rgba(20, 20, 20, 0.75)";
+  ctx.fillRect(left - 2, top - 2, GAUGE.width + 4, GAUGE.height + 9);
+  // Cold to hot.
+  const g = ctx.createLinearGradient(left, 0, left + GAUGE.width, 0);
+  g.addColorStop(0, "#3b5bdb");
+  g.addColorStop(0.6, "#e8a33c");
+  g.addColorStop(1, "#e03131");
+  ctx.fillStyle = g;
+  ctx.globalAlpha = 0.55;
+  ctx.fillRect(left, top, GAUGE.width, GAUGE.height);
+  ctx.globalAlpha = 1;
+  const green0 = gaugeX(left, SMELTING.greenMin);
+  ctx.fillStyle = "rgba(81, 207, 102, 0.85)";
+  ctx.fillRect(green0, top, gaugeX(left, SMELTING.greenMax) - green0, GAUGE.height);
+  const slag = gaugeX(left, SMELTING.slag);
+  ctx.fillStyle = "#7a0d0d";
+  ctx.fillRect(slag, top, left + GAUGE.width - slag, GAUGE.height);
+  // The temperature: a white needle.
+  const t = gaugeX(left, view.temperature);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(t - 1.5, top - 3, 3, GAUGE.height + 6);
+  // How far the bar is.
+  ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+  ctx.fillRect(left, top + GAUGE.height + 3, GAUGE.width, 3);
+  ctx.fillStyle = "#ffd54f";
+  ctx.fillRect(left, top + GAUGE.height + 3, GAUGE.width * view.progress, 3);
 }
 
 /** A row of dots centered on (x, y): the first `done` of `total` filled. */

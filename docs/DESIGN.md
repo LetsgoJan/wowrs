@@ -691,7 +691,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Smelting: E at the furnace in the smithy starts it. A temperature gauge (0 to 100) appears
   above the player: holding E raises it by 40 per second, otherwise it falls by 25 per second.
   Keeping it in the green zone (60 to 80) for 3 seconds in total smelts a bar (success). Above 95
-  the ore turns to slag (fail).
+  the ore turns to slag (fail). The temperature starts at 0; the E that starts the furnace does not heat
+  yet. The gauge runs from cold (blue, left) to hot (red, right) with the green zone and a dark red
+  slag zone; a white needle shows the temperature and a thin yellow bar below it how far the bar is.
 - Cooking: E at the fireplace in the kitchen puts a fish on the fire. It slowly turns from grey
   (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
   3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E

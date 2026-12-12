@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bubbleCircles, fishColor, ringInWindow } from "./jobViews";
+import { GAUGE, bubbleCircles, fishColor, gaugeX, ringInWindow } from "./jobViews";
 
 describe("bubble spots", () => {
   it("are a few small bubbles close around the spot that grow and pop in turn", () => {
@@ -28,5 +28,13 @@ describe("woodcutting", () => {
     expect(ringInWindow(864 - 140, 14)).toBe(true);
     expect(ringInWindow(864 - 160, 14)).toBe(false);
     expect(ringInWindow(864 + 160, 14)).toBe(false);
+  });
+});
+
+describe("smelting", () => {
+  it("the temperature gauge runs from 0 on the left to 100 on the right", () => {
+    expect(gaugeX(10, 0)).toBe(10);
+    expect(gaugeX(10, 50)).toBe(10 + GAUGE.width / 2);
+    expect(gaugeX(10, 120)).toBe(10 + GAUGE.width);
   });
 });
