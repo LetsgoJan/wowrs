@@ -237,8 +237,8 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is about 100 x 100 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([100, 100]);
+  it("the starter town is 320 x 270 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([320, 270]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(TOWN_MAP.markers.filter((m) => m.type.endsWith("Spawn") && m.type !== "playerSpawn" && m.type !== "wizardSpawn")).toEqual([]);
     expect(STARTER_MAP).toBe("town");

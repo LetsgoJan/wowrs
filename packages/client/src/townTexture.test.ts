@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
-import { PIER_COLOR, ROOF_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups } from "./townTexture";
+import { PIER_COLOR, ROOF_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups, terrainRectangles } from "./townTexture";
 
 /** Map codes: "#" house, "|" wooden wall, "=" pier, "^" ship, "a" grass, "P" player spawn. */
 function map(rows: string[]) {
@@ -66,5 +66,19 @@ describe("town tiles", () => {
     const m = map(["aaaaa", "a^^^a", "a^^^a", "a^^^a", "aaPaa"]);
     expect(pixel(m, TILE_SIZE, 2 * TILE_SIZE + 5)).toEqual(hexToRgb(SHIP_HULL_COLOR));
     expect(pixel(m, 2 * TILE_SIZE + 5, 2 * TILE_SIZE + 5)).toEqual(hexToRgb(SHIP_DECK_COLOR));
+  });
+});
+
+describe("terrainRectangles", () => {
+  it("splits an L-shaped house into two rectangles", () => {
+    const m = map(["###a", "###a", "#aaa", "#aPa"]);
+    expect(terrainRectangles(m, "house")).toEqual([
+      { x0: 0, y0: 0, x1: 2, y1: 1 },
+      { x0: 0, y0: 2, x1: 0, y1: 3 },
+    ]);
+  });
+
+  it("keeps a rectangular house whole", () => {
+    expect(terrainRectangles(map(["##a", "##a", "aPa"]), "house")).toEqual([{ x0: 0, y0: 0, x1: 1, y1: 1 }]);
   });
 });

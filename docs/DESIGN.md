@@ -152,12 +152,19 @@
   of ship tiles) a round mast with a white sail seen from above.
 
 ## Starter town
-- The starter town is a small settlement on the coast, on its own map (docs/town.png, about
-  100 x 100 tiles). A few houses stand inside a wooden wall, with an opening (gate) in the wall
-  towards the beach. From the beach a wooden pier goes into the sea, with 3 small ships along it.
-  Outside the wall there is a strip of land with some forest.
-- In the middle of the town is a square with the player spawn and a Wizard (4 tiles above the
-  player spawn, as on the world map).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 320 x 270 tiles).
+  The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
+  outline of about 170 tiles across, with an opening (gate) in the east, where the main road leaves
+  towards the beach. Inside are about 16 big houses (roughly 12 to 30 tiles per side), many of them
+  not rectangular (L- and T-shapes), with free space around every house.
+- Roads: a main road west-east through the gate to the pier, a road north-south, and a ring road
+  around the square.
+- From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
+  (about 26 to 42 tiles long, with a pointed bow).
+- Outside the wall there is a strip of land with forest along the edges of the map.
+- In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
+  above the player spawn, as on the world map).
+- A house that is not rectangular gets a ridge on each rectangular part of its roof.
 - There are no NPCs in the starter town (apart from its Wizard): it is safe.
 
 ## Collisions

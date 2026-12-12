@@ -14,6 +14,8 @@ export const PIER_COLOR = "#c19a6b";
 export const SHIP_HULL_COLOR = "#6b4226";
 export const SHIP_DECK_COLOR = "#9a6a3e";
 const SEAM_SHADE = 0.7;
+/** Width (pixels) of the hull along the edge of a ship. */
+const HULL_WIDTH = 5;
 
 function shade([r, g, b]: [number, number, number], f: number): [number, number, number] {
   return [r * f, g * f, b * f];
@@ -86,7 +88,7 @@ export const shipPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => 
   const b = !same(map, tileX, tileY, 0, 1, "ship");
   for (let y = 0; y < TILE_SIZE; y++) {
     for (let x = 0; x < TILE_SIZE; x++) {
-      const onHull = (l && x < 2) || (r && x >= TILE_SIZE - 2) || (t && y < 2) || (b && y >= TILE_SIZE - 2);
+      const onHull = (l && x < HULL_WIDTH) || (r && x >= TILE_SIZE - HULL_WIDTH) || (t && y < HULL_WIDTH) || (b && y >= TILE_SIZE - HULL_WIDTH);
       const color = onHull ? hull : shade(deck, (tileY * TILE_SIZE + y) % 3 === 0 ? 0.85 : 1);
       setPixel(chunk, px0 + x, py0 + y, ...color);
     }
@@ -133,18 +135,44 @@ export function terrainGroups(map: GameMap, terrain: Terrain): TileGroup[] {
   return groups;
 }
 
+/**
+ * Splits all tiles of one terrain into rectangles (bounding boxes, inclusive), so a house that
+ * is not rectangular (an L or a T) becomes a few rectangular parts, each with its own ridge.
+ * Greedy: from the first uncovered tile (row by row), as wide as possible, then as high as the
+ * whole width allows.
+ */
+export function terrainRectangles(map: GameMap, terrain: Terrain): TileGroup[] {
+  const covered = new Uint8Array(map.width * map.height);
+  const free = (x: number, y: number) => x < map.width && y < map.height && !covered[y * map.width + x] && map.terrain[y * map.width + x] === terrain;
+  const rects: TileGroup[] = [];
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (!free(x, y)) continue;
+      let x1 = x;
+      while (free(x1 + 1, y)) x1++;
+      let y1 = y;
+      while (Array.from({ length: x1 - x + 1 }, (_, i) => x + i).every((xx) => free(xx, y1 + 1))) y1++;
+      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) covered[yy * map.width + xx] = 1;
+      rects.push({ x0: x, y0: y, x1, y1 });
+    }
+  }
+  return rects;
+}
+
 const groupCache = new WeakMap<GameMap, { houses: TileGroup[]; ships: TileGroup[] }>();
 
 function groupsOf(map: GameMap) {
   let groups = groupCache.get(map);
   if (!groups) {
-    groups = { houses: terrainGroups(map, "house"), ships: terrainGroups(map, "ship") };
+    // Ridges only on parts big enough to have a roof of their own.
+    const houses = terrainRectangles(map, "house").filter((r) => Math.min(r.x1 - r.x0, r.y1 - r.y0) >= 2);
+    groups = { houses, ships: terrainGroups(map, "ship") };
     groupCache.set(map, groups);
   }
   return groups;
 }
 
-/** Draws the ridge of every house and the mast and sail of every ship, in world coordinates. */
+/** Draws the ridges of every house (one per rectangular part) and the mast and sail of every ship, in world coordinates. */
 export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap): void {
   const { houses, ships } = groupsOf(map);
   ctx.lineCap = "round";
