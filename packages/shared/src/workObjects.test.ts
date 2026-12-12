@@ -26,6 +26,6 @@ describe("work objects", () => {
 
   it("names the smithy, kitchen and brewery, and the areas of the woodcutter, the quarry and the frozen lake", () => {
     const texts = mapPlaceLabels(TOWN_MAP).map((l) => l.text).sort();
-    expect(texts).toEqual(["Brewery", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Woodcutter's hut"]);
+    expect(texts).toEqual(["Brewery", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Woodcutter"]);
   });
 });

@@ -210,7 +210,7 @@
   fireplace as a ring of stones around a fire with a grate (radius 12) and the brewing kettle as a
   copper kettle with brew, foam and a paddle (radius 14). All but the ice spots block movement like
   altars. The places are named on the map in white italic text: "Smithy", "Kitchen" and "Brewery"
-  above their work spot, "Woodcutter's hut", "Quarry" and "Frozen lake" in the middle of their
+  above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as on the world map).

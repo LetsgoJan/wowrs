@@ -250,7 +250,8 @@ function drawBrewing(ctx: CanvasRenderingContext2D, view: Extract<JobView, { job
   ctx.fillRect(left - 2, top - 2, w + 4, GAUGE.height + 4);
   ctx.fillStyle = pressureColor(view.pressure);
   ctx.fillRect(left, top, w * view.pressure, GAUGE.height);
-  drawProgressDots(ctx, view.x, view.y - 14 - 22, view.releases, BREWING.releases);
+  const rim = Math.hypot(view.valves[0].x - view.x, view.valves[0].y - view.y);
+  drawProgressDots(ctx, view.x, view.y - rim - 22, view.releases, BREWING.releases);
 }
 
 /** A row of dots centered on (x, y): the first `done` of `total` filled. */

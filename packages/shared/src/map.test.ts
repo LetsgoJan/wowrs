@@ -245,8 +245,8 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is 380 x 420 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([380, 420]);
+  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 420]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(TOWN_MAP.markers.filter((m) => m.type.endsWith("Spawn") && m.type !== "playerSpawn" && m.type !== "wizardSpawn")).toEqual([]);
     expect(STARTER_MAP).toBe("town");
@@ -255,7 +255,7 @@ describe("the maps of the game", () => {
   it("the starter town has mountains with a quarry, a frozen lake and the work spots of the jobs", () => {
     for (const t of ["rock", "snowyMountain", "stone", "frozenLake", "snowyGround"] as const) expect(TOWN_MAP.terrain).toContain(t);
     const count = (type: string) => TOWN_MAP.markers.filter((m) => m.type === type).length;
-    expect(["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"].map(count)).toEqual([6, 6, 4, 1, 1, 1]);
+    expect(["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"].map(count)).toEqual([60, 24, 4, 1, 1, 1]);
     // Ore rocks lie on the stone of the quarry, ice spots on the frozen lake.
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "oreRock")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("stone");
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "iceSpot")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("frozenLake");

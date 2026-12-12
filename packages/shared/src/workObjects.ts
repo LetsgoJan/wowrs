@@ -16,7 +16,7 @@ export const WORK_OBJECTS: Record<WorkObjectType, { job: JobId; radius: number; 
   iceSpot: { job: "iceSawing", radius: 8, blocking: false, label: null },
   furnace: { job: "smelting", radius: 12, blocking: true, label: "Smithy" },
   fireplace: { job: "cooking", radius: 12, blocking: true, label: "Kitchen" },
-  brewingKettle: { job: "brewing", radius: 14, blocking: true, label: "Brewery" },
+  brewingKettle: { job: "brewing", radius: 40, blocking: true, label: "Brewery" },
 };
 
 export interface WorkObject {
@@ -53,7 +53,7 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
     return label ? [{ text: label, x: o.x, y: o.y - o.radius - 14 }] : [];
   });
   const areas: [JobId, string][] = [
-    ["woodcutting", "Woodcutter's hut"],
+    ["woodcutting", "Woodcutter"],
     ["mining", "Quarry"],
     ["iceSawing", "Frozen lake"],
   ];
