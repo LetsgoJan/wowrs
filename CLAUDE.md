@@ -1,7 +1,12 @@
 # WoWRS (working title)
 Multiplayer browser game with a top-down camera, like agar.io. Every character is a colored ball
 (drawn top-down as what it is with simple shapes, but a ball for the game rules).
-Focus is 100% functionality, not visuals. Use simple shapes and colors, no assets.
+
+## Priorities
+- Functionality comes first: things must work well, be logical and be well balanced.
+- Visuals come second. Keep them simple: build every visual by combining simple shapes, drawn in
+  code (e.g. a little man is a circle for the head and two circles for the arms on an oval body).
+  No image assets.
 
 ## Language
 - Everything is in English: code, comments, tests, in-game text and names, documentation
@@ -17,9 +22,27 @@ TypeScript everywhere. Monorepo with npm workspaces.
 ## Commands
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
-- npm run generate:map -w @wowrs/shared (after changing docs/map.png)
+- npm run generate:map -w @wowrs/shared (after changing docs/map.png or docs/town.png)
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
+
+## Where things are
+- shared/protocol.ts: the messages between client and server.
+- shared/mapData.ts, shared/townMapData.ts: generated from the map images; never edit or read them
+  (map.ts parses them).
+- server/index.ts: the WebSocket server; game.ts: both maps and moving between them;
+  world.ts: one map's balls (rules per tick in movement, combat, regeneration, ...);
+  handleMessage.ts: what a client message does.
+- server tests share setup from testBalls.ts, testKeys.ts and testWorld.ts (the World tests,
+  split by topic into world.<topic>.test.ts).
+- client/main.ts: connection and game loop; render.ts: draws a frame.
+
+## Recipe: adding a job
+1. shared/jobs.ts: the job's constants and its JobView (what the client sees of the minigame).
+2. server/<job>.ts + test: the minigame (server decides timing and success).
+3. server/jobGames.ts: register its factory.
+4. client/jobViews/<job>.ts + test: draw the minigame; call it from client/jobViews/index.ts.
+5. docs/DESIGN.md: the rules, and the job's row in the Jobs table.
 
 ## Architecture rules
 - The server is in charge: the client only sends input, the server decides the state.
@@ -27,7 +50,9 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - New game logic always gets tests (vitest). Keep logic separate from rendering so it can be tested headless.
 
 ## Game specification
-The full game rules are in docs/DESIGN.md. Read it before working on gameplay.
+The full game rules are in docs/DESIGN.md. Do not read it whole: list its table of contents
+(the `## ` and `### ` headings), then read the sections relevant to the task, and always the
+section "Open questions".
 Do not invent rules that are not in it. If something is listed as an open question, ask me.
 Update docs/DESIGN.md when a rule changes.
 
