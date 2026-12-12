@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
 import type { PinHasher } from "./pins";
@@ -18,8 +18,9 @@ const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
 function setup() {
   const world = new World(() => 0, MAP);
   const store = new MemoryCharacterStore();
-  const characters = new Characters(world, store, FAKE_PINS);
-  return { world, store, characters };
+  const clock = { now: 0 };
+  const characters = new Characters(world, store, FAKE_PINS, () => clock.now);
+  return { world, store, characters, clock };
 }
 
 describe("characters", () => {
@@ -120,5 +121,40 @@ describe("characters", () => {
     const back = world.progress("a")!;
     expect(back.position).toEqual(SPAWN);
     expect(back.health).toBe(world.snapshot().find((b) => b.id === "a")!.maxHealth);
+  });
+
+  it("refuses a name after 10 wrong PINs in 5 minutes, also with the right PIN", async () => {
+    const { world, characters, clock } = setup();
+    await characters.join("a", "Alice", "1234");
+    characters.leave("a");
+    for (let i = 0; i < 10; i++) {
+      clock.now = i * 1000;
+      expect(await characters.join("b", "Alice", "wrong")).toEqual({ type: "joinError", error: "wrong-pin" });
+    }
+    expect(await characters.join("b", "Alice", "1234")).toEqual({ type: "joinError", error: "too-many-attempts" });
+    expect(world.hasBall("b")).toBe(false);
+    // Other names are not affected.
+    expect(await characters.join("c", "Bob", "1234")).toEqual({ type: "joined", id: "c" });
+    // Once the oldest wrong PIN is more than 5 minutes ago, the right PIN works again.
+    clock.now = PIN_ATTEMPT_WINDOW_MS + 1;
+    expect(await characters.join("b", "Alice", "1234")).toEqual({ type: "joined", id: "b" });
+  });
+
+  it("right PINs and creating a character do not count as wrong PINs", async () => {
+    const { characters } = setup();
+    for (let i = 0; i < 15; i++) {
+      expect(await characters.join("a", "Alice", "1234")).toEqual({ type: "joined", id: "a" });
+      characters.leave("a");
+    }
+    expect(await characters.join("a", "Alice", "wrong")).toEqual({ type: "joinError", error: "wrong-pin" });
+  });
+
+  it("counts wrong PINs that are checked at the same time", async () => {
+    const { characters } = setup();
+    await characters.join("a", "Alice", "1234");
+    characters.leave("a");
+    const replies = await Promise.all(Array.from({ length: 12 }, (_, i) => characters.join(`g${i}`, "Alice", "wrong")));
+    expect(replies.filter((r) => r?.type === "joinError" && r.error === "wrong-pin")).toHaveLength(10);
+    expect(replies.filter((r) => r?.type === "joinError" && r.error === "too-many-attempts")).toHaveLength(2);
   });
 });

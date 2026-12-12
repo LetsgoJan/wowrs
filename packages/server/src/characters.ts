@@ -1,4 +1,5 @@
 import { validatePin, type ServerMessage } from "@wowrs/shared";
+import { PinAttempts } from "./pinAttempts";
 import type { CharacterStore } from "./characterStore";
 import { scryptPins, type PinHasher } from "./pins";
 import type { World } from "./world";
@@ -10,11 +11,15 @@ import type { World } from "./world";
 export class Characters {
   /** Connections busy joining (checking the PIN). */
   private joining = new Set<string>();
+  /** PIN checks per name, to limit guessing. */
+  private attempts = new PinAttempts();
 
   constructor(
     private world: World,
     private store: CharacterStore,
     private pins: PinHasher = scryptPins,
+    /** Current time (ms); injectable for tests. */
+    private now: () => number = Date.now,
   ) {}
 
   /**
@@ -29,8 +34,13 @@ export class Characters {
     const pinError = validatePin(pin);
     if (pinError) return { type: "joinError", error: pinError };
 
-    this.joining.add(id);
     const stored = this.store.load(name.name);
+    // Every check of an existing name's PIN counts until it turns out right; counting before the
+    // check also covers many connections guessing at the same time.
+    const attempt = stored ? this.attempts.start(name.name, this.now()) : null;
+    if (attempt === false) return { type: "joinError", error: "too-many-attempts" };
+
+    this.joining.add(id);
     let pinOk = true;
     let newHash = "";
     let stillHere: boolean;
@@ -41,6 +51,7 @@ export class Characters {
       // leave() removes it when the connection closed while waiting.
       stillHere = this.joining.delete(id);
     }
+    if (pinOk && attempt !== null) this.attempts.forget(name.name, attempt);
     if (!stillHere) return null;
     if (!pinOk) return { type: "joinError", error: "wrong-pin" };
 

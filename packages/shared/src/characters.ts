@@ -3,8 +3,11 @@ import { NAME_ERROR_TEXT, type NameError } from "./names";
 
 export type PinError = "pin-too-short" | "pin-too-long";
 
-/** Why a join was refused: a bad name, a bad PIN, or the wrong PIN for an existing character. */
-export type JoinError = NameError | PinError | "wrong-pin";
+/**
+ * Why a join was refused: a bad name, a bad PIN, the wrong PIN for an existing character, or too
+ * many wrong PINs for that name lately.
+ */
+export type JoinError = NameError | PinError | "wrong-pin" | "too-many-attempts";
 
 /**
  * Validates a PIN: MIN_PIN_LENGTH to MAX_PIN_LENGTH characters, any characters allowed.
@@ -22,4 +25,5 @@ export const JOIN_ERROR_TEXT: Record<JoinError, string> = {
   "pin-too-short": `A PIN must be at least ${MIN_PIN_LENGTH} characters.`,
   "pin-too-long": `A PIN can be at most ${MAX_PIN_LENGTH} characters.`,
   "wrong-pin": "Wrong PIN.",
+  "too-many-attempts": "Too many wrong PINs. Try again later.",
 };

@@ -33,5 +33,6 @@ describe("PINs", () => {
   it("has a text for every join error", () => {
     expect(JOIN_ERROR_TEXT["wrong-pin"]).toBe("Wrong PIN.");
     expect(JOIN_ERROR_TEXT.taken).toBe("This name is already taken.");
+    expect(JOIN_ERROR_TEXT["too-many-attempts"]).toBe("Too many wrong PINs. Try again later.");
   });
 });
