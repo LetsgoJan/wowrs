@@ -15,6 +15,8 @@ export interface InputHandlers {
   onElement(element: Element): void;
   /** Key T: teleport to the other map (the server only does it near a Wizard). */
   onTeleport(): void;
+  /** Key B: start a recall to the starter town. */
+  onRecall(): void;
   /** Debug key U: damage yourself. */
   onDebugDamage(): void;
   /** Debug key Y: heal to max health. */
@@ -113,6 +115,10 @@ export function listenToKeyboard(handlers: InputHandlers, inGame: () => boolean)
     }
     if (e.code === "KeyT") {
       if (!e.repeat) handlers.onTeleport();
+      return;
+    }
+    if (e.code === "KeyB") {
+      if (!e.repeat) handlers.onRecall();
       return;
     }
     if (e.code === "KeyF") {

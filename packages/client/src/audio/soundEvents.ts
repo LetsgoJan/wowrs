@@ -11,6 +11,8 @@ import {
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
+import { nearWizard } from "../shopScreen";
+import { SNAP_DISTANCE } from "../prediction";
 import type { SoundEvent } from "./player";
 
 /**
@@ -19,7 +21,7 @@ import type { SoundEvent } from "./player";
  * tested without a browser.
  */
 
-/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and spells becoming available to the own player. */
+/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and of the own player: spells unlocked (by an altar or the Wizard) and a recall that is done. */
 export function ballSounds(before: readonly BallState[] | null, now: readonly BallState[], myId: string | null): SoundEvent[] {
   if (!before) return [];
   const events: SoundEvent[] = [];
@@ -33,7 +35,10 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (b.isNpc) continue;
     if (b.element !== prev.element) events.push({ sound: "spellSwitch", ...at });
     if (ELEMENTS.some((e) => b.elementLevels[e] > prev.elementLevels[e])) events.push({ sound: "levelUp", ...at });
-    if (b.id === myId && b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: "spellAvailable" });
+    if (b.id !== myId) continue;
+    if (b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: nearWizard(b, now) ? "spellAvailable" : "spellUnlock" });
+    // A recall in the town itself: the map stays the same.
+    if (prev.recall !== undefined && b.recall === undefined && Math.hypot(b.x - prev.x, b.y - prev.y) > SNAP_DISTANCE) events.push({ sound: "teleport" });
   }
   const ids = new Set(now.map((b) => b.id));
   for (const b of before) {

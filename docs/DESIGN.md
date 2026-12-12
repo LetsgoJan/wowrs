@@ -471,6 +471,12 @@
   message). Characters that were in Frelyord when teleporting became locked got it unlocked for
   free, so nobody was stuck there. There is no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
   the player lose it (as when the player left).
+- Recall: a spell every player always has, on every map, on key B. The player stands still for 3 seconds and
+  slowly turns white (everybody sees it). Completely white, they are teleported to the player spawn of the
+  starter town, also from the town itself. Walking (holding a movement key) or taking any damage stops
+  it: the player has its own colors again and has to start over. Pressing B again during a recall does
+  nothing. There is no cooldown, and it needs no Wizard and no teleport scroll. As when teleporting,
+  health, XP, spells and the active element stay as they are, and NPCs lose their aggro.
 - Wizard's shop: E within 50 units of a Wizard (center to center) opens the shop (E picks the
   nearest of the Wizard and the job things in range, see Jobs). The shop is a panel in the middle of
   the screen, in the style of the stats panel, with one row per article: its picture, its name and
@@ -683,6 +689,11 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
   spells) is drawn darker, with a small yellow padlock in the ball above the key number.
+- Unlocking a spell at its altar: its padlock trembles and grows to 5 times its size in 1.3 seconds, over
+  the other spells, and then bursts into pieces with a flash. Only then the spell is drawn as unlocked
+  (it can be used right away). The spells the Wizard lends are unlocked without this animation.
+- Recall spell: right of the 7th elemental spell, a small grey-blue ball (radius 22) with a "B" in it, with the
+  same borders; its white border is wider during a recall.
 - Stats panel: top left, on a dark semi-transparent background. Normally it is compact and shows
   only lines 1, 3 and 4. In inspect mode it expands to all lines. From top to bottom:
   1. Health bar with the exact value inside in black, e.g. "50/100" (current rounded up).
@@ -785,8 +796,10 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - switching elemental spell (a player's active element changes): a soft click;
   - getting frozen (by a Yeti): a crack of ice.
 - Only the own player hears:
-  - an elemental spell becoming available (by an altar or the Wizard): a bell;
-  - teleporting (the map changes): a whoosh;
+  - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles
+    harder and higher, bursts, and then a few bright rising notes;
+  - elemental spells becoming available by the Wizard: a bell;
+  - teleporting (at a Wizard or with a recall): a whoosh;
   - dying: a low, falling tone;
   - opening or closing the inventory screen or the shop: a soft click; dropping an item: a thud;
   - buying in the shop: the coin jingle; drinking a potion: a gulp; using the teleport scroll: a chime;
@@ -806,6 +819,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Controls
 - Move with W, A, S, D.
 - T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
+- B: recall to the starter town (see Elemental spells).
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
 - Click on an inventory slot: use its item (health potion, teleport scroll).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).

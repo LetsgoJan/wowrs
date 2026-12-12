@@ -8,6 +8,7 @@ import {
   WIZARD_RANGE,
   touchesAltar,
   DEBUG_FAST_FACTOR,
+  RECALL_MS,
   MAX_LATE_STEPS,
   MOVE_STEP_MS,
   TICK_MS,
@@ -180,7 +181,22 @@ export class World {
     ball.y = spawn.y;
     ball.vx = 0; // stands still after a teleport
     ball.vy = 0;
+    delete ball.recalling;
     this.balls.set(ball.id, ball);
+  }
+
+  /** A player starts a recall. Walking (in a movement step after this) or damage stops it. */
+  startRecall(id: string): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc || ball.recalling) return;
+    ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq };
+  }
+
+  /** Takes the players whose recall is done out of this world. */
+  takeRecalled(): Ball[] {
+    const done = [...this.balls.values()].filter((b) => b.recalling && b.recalling.ms >= RECALL_MS);
+    for (const b of done) this.balls.delete(b.id);
+    return done;
   }
 
   /** A random element, for a new character. */
@@ -447,6 +463,7 @@ export class World {
         this.work.moved(p, step.input);
         p.input = step.input;
         p.inputSeq = step.seq;
+        if (p.recalling && step.seq > p.recalling.fromSeq && isWalking(p)) delete p.recalling;
       }
     }
   }
@@ -510,6 +527,7 @@ export class World {
     if (!ball || amount <= 0) return;
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
+    delete ball.recalling;
     if (ball.health === 0) {
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
@@ -578,6 +596,7 @@ export class World {
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
+    for (const p of players) if (p.recalling) p.recalling.ms += dtMs;
     // Dead NPCs whose time has come are back from the end of this tick.
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
@@ -599,7 +618,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, potionCooldownMs: _potion, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, potionCooldownMs: _potion, recalling, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,
@@ -608,6 +627,7 @@ export class World {
         elementLevels: levels,
         totalLevel: totalLevel(levels),
         frozen: _frozen !== undefined,
+        ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
         speedFactor: full.isNpc ? 1 : this.speedFactor(full, npcs),
       };
     });

@@ -14,7 +14,8 @@ import {
 import { drawInventory } from "./inventoryScreen";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
-import { drawElementBar } from "./elementBar";
+import { drawElementBar, drawRecallSpell } from "./elementBar";
+import type { UnlockPhase } from "./spellUnlock";
 import { drawElementInfo } from "./elementInfo";
 import { drawChatBox } from "./chatBox";
 import { drawShop } from "./shopScreen";
@@ -60,6 +61,8 @@ export interface OwnOverlay {
   mouse?: { x: number; y: number } | null;
   /** The global chat: its lines, and whether the line to type in is open. */
   chat?: { lines: readonly ChatLine[]; typing: boolean };
+  /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
+  unlocking?: (element: Element) => UnlockPhase | null;
   /** When (timeMs) the own job started, for minigames the client animates itself (the woodcutting ring). */
   jobStartedAt?: number;
 }
@@ -129,7 +132,7 @@ export function render(
     const angle = p.id === myId && myFacing !== null ? myFacing : tracked;
     const x = p.x + shake.x;
     const y = p.y + shake.y;
-    if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE);
+    if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
     else if (!drawNpc(ctx, p.name, x, y, angle, p.radius)) {
       // Unknown type: a plain ball.
       ctx.beginPath();
@@ -195,7 +198,8 @@ export function render(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
-  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null);
+  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs);
+  drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (me) drawElementInfo(ctx, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);

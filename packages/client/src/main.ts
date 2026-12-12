@@ -25,6 +25,7 @@ import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
 import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
+import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
 import { ShopScreen, articleAt, insideShop, nearWizard, soldOut } from "./shopScreen";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -97,6 +98,7 @@ const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
+const spellUnlocks = new SpellUnlocks();
 const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
 const notice = new Notice();
@@ -213,6 +215,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   xpBars.clear();
   levelUps.clear();
   elementInfo.clear();
+  spellUnlocks.clear();
   bullets.clear();
   inspect.reset();
   inventoryScreen.reset();
@@ -352,6 +355,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
       bullets.receive(now, msg.time, msg.shots, msg.hits);
+      for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
       sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
       lastBalls = msg.balls;
       work = msg.work;
@@ -368,6 +372,7 @@ const releaseKeys = listenToKeyboard({
   onMove: (input) => predictor.setKeys(input),
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
+  onRecall: () => send({ type: "recall" }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
@@ -467,6 +472,7 @@ function frame() {
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
         mouse,
+        unlocking: (element) => spellUnlocks.phase(element, now),
         work,
         job: ownJob,
         jobStartedAt: ownJobStartedAt,

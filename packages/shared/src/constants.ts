@@ -62,6 +62,9 @@ export const WS_PATH = "/ws";
 /** Regeneration starts after this long without taking damage. */
 export const REGEN_DELAY_MS = 3000;
 
+/** A recall takes this long; then the player is on the player spawn of the starter town. */
+export const RECALL_MS = 3000;
+
 /** A dead NPC comes back on its spawn position after this long. */
 export const NPC_RESPAWN_MS = 15000;
 

@@ -25,7 +25,7 @@ import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./w
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
  * player is on, passes player actions to that World, and moves players between maps when they
- * teleport at a Wizard.
+ * teleport at a Wizard or recall.
  */
 export class Game {
   readonly worlds: Record<MapId, World>;
@@ -134,6 +134,11 @@ export class Game {
     return true;
   }
 
+  /** A player starts a recall: after RECALL_MS it is in the starter town (see tick). */
+  startRecall(id: string): void {
+    this.worldOf(id)?.startRecall(id);
+  }
+
   setInput(id: string, input: MoveInput, seq: number): void {
     this.worldOf(id)?.setInput(id, input, seq);
   }
@@ -168,6 +173,9 @@ export class Game {
 
   tick(dtMs: number): void {
     for (const m of MAP_IDS) this.worlds[m].tick(dtMs);
+    for (const m of MAP_IDS) {
+      for (const ball of this.worlds[m].takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball);
+    }
   }
 
   takeDeaths(): string[] {

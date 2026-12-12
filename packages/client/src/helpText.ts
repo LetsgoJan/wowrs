@@ -1,4 +1,4 @@
-import { ELEMENTS, ELEMENT_ADVANTAGES, JOBS, POTION_HEAL_PERCENT, REGEN_DELAY_MS, type Element } from "@wowrs/shared";
+import { ELEMENTS, ELEMENT_ADVANTAGES, JOBS, POTION_HEAL_PERCENT, RECALL_MS, REGEN_DELAY_MS, type Element } from "@wowrs/shared";
 
 /** The basics of the game, for the help window (see Menu in docs/DESIGN.md). Numbers come from the game rules. */
 
@@ -49,6 +49,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     lines: [
       `The Wizard in the middle of the town sells health potions (they heal ${POTION_HEAL_PERCENT}%) and a teleport scroll.`,
       "With the scroll you can travel to Frelyord, a much bigger and more dangerous land.",
+      `To get back to the town from anywhere, press B and stand still for ${RECALL_MS / 1000} seconds. Damage stops it.`,
     ],
   },
 ];
@@ -58,6 +59,7 @@ export const HELP_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "1 - 7", does: "Switch element" },
   { keys: "E", does: "Talk, work, trade" },
   { keys: "T", does: "Teleport, near a Wizard" },
+  { keys: "B", does: "Recall to the town" },
   { keys: "Tab", does: "Inventory and coins" },
   { keys: "Click", does: "Use an item" },
   { keys: "Shift + click", does: "Throw an item away" },

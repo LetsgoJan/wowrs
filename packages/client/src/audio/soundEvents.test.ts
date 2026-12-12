@@ -58,10 +58,18 @@ describe("sounds of the balls", () => {
     expect(ballSounds([ball("a")], [ball("a", { health: 60 })], "a")).toEqual([]);
   });
 
-  it("a spell becoming available is heard by the own player only, without a place", () => {
-    expect(ballSounds([ball("a"), ball("b")], [ball("a", { availableSpells: ["fire"] }), ball("b", { availableSpells: ["fire"] })], "a")).toEqual([
-      { sound: "spellAvailable" },
-    ]);
+  it("a spell unlocked at an altar or lent by the Wizard is heard by the own player only, without a place", () => {
+    const before = [ball("a"), ball("b")];
+    const now = [ball("a", { availableSpells: ["fire"] }), ball("b", { availableSpells: ["fire"] })];
+    expect(ballSounds(before, now, "a")).toEqual([{ sound: "spellUnlock" }]);
+    const wizard = ball("w", { name: "Wizard", isNpc: true, friendly: true });
+    expect(ballSounds([...before, wizard], [...now, wizard], "a")).toEqual([{ sound: "spellAvailable" }]);
+  });
+
+  it("a recall in the town itself ends with the sound of teleporting; one that was stopped is silent", () => {
+    const before = [ball("a", { recall: 0.98 })];
+    expect(ballSounds(before, [ball("a", { x: 500 })], "a")).toEqual([{ sound: "teleport" }]);
+    expect(ballSounds(before, [ball("a", { x: 101 })], "a")).toEqual([]);
   });
 
   it("an NPC that disappears was defeated; players and friendly NPCs that leave make no sound", () => {

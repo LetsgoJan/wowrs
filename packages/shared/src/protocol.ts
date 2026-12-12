@@ -39,6 +39,8 @@ export interface BallState extends Stats {
   inCombat: boolean;
   /** Is this ball frozen (hit by a Yeti: it cannot move or attack)? */
   frozen: boolean;
+  /** Only while this player is doing a recall: how far it is, from 0 to 1 (it turns white). */
+  recall?: number;
   /** A friendly NPC (the Wizard): it cannot be fought. */
   friendly: boolean;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
@@ -78,6 +80,8 @@ export type ClientMessage =
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
   | { type: "teleport" }
+  /** Start a recall: after RECALL_MS without walking or damage to the spawn of the starter town. */
+  | { type: "recall" }
   /** Debug: heal to max health. */
   | { type: "debugHeal" }
   /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
@@ -178,6 +182,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "debugDamage" };
     case "teleport":
       return { type: "teleport" };
+    case "recall":
+      return { type: "recall" };
     case "debugHeal":
       return { type: "debugHeal" };
     case "debugCoins":

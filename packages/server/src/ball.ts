@@ -16,7 +16,7 @@ import {
 } from "@wowrs/shared";
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor"> {
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall"> {
   /** The keys held in the last movement step that ran (players). */
   input: MoveInput;
   /** Only for players: movement steps that arrived and did not run yet, oldest first. */
@@ -45,6 +45,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   scrollBought?: boolean;
   /** Only for players: how long until the next health potion can be drunk (ms). */
   potionCooldownMs?: number;
+  /** Only for players doing a recall: how long it has lasted (ms), and the last movement step that arrived before it. */
+  recalling?: { ms: number; fromSeq: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

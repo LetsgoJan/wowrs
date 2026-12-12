@@ -34,6 +34,9 @@ export function handleMessage(
     case "teleport":
       world.teleport(id);
       break;
+    case "recall":
+      world.startRecall(id);
+      break;
     case "setElement":
       world.setElement(id, msg.element);
       break;

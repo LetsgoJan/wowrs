@@ -9,8 +9,11 @@ import { BALL_RADIUS } from "@wowrs/shared";
  */
 
 /** Outline of a player figure and of an NPC figure. */
-export const PLAYER_OUTLINE = "#000";
+export const PLAYER_OUTLINE = "#000000";
 export const NPC_OUTLINE = "#888";
+/** A player doing a recall turns white; its outline this light, so it can still be seen on snow. */
+const WHITE = "#ffffff";
+const WHITE_OUTLINE = "#b0bec5";
 /** Skin color of the head and the hands. */
 export const SKIN_COLOR = "#f1c27d";
 /** Half the width of the shoulders, and half their depth (front to back). */
@@ -63,7 +66,16 @@ export function handPositions(angle: number): { x: number; y: number }[] {
   return [-1, 1].map((s) => ({ x: forward * cos - s * side * sin, y: forward * sin + s * side * cos }));
 }
 
-/** Draws the figure at (x, y) facing `angle`, with shoulders in `color` and the given outline. */
+/** The color `t` (0 to 1) of the way from `from` to `to`; both written as #rrggbb. */
+export function mixColors(from: string, to: string, t: number): string {
+  const channel = (color: string, i: number) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(channel(from, i) + (channel(to, i) - channel(from, i)) * t)).join(", ")})`;
+}
+
+/**
+ * Draws the figure at (x, y) facing `angle`, with shoulders in `color` and the given outline (both
+ * #rrggbb), `white` (0 to 1) of the way to completely white.
+ */
 export function drawFigure(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -71,12 +83,14 @@ export function drawFigure(
   angle: number,
   color: string,
   outline: string,
+  white = 0,
 ): void {
+  const skin = mixColors(SKIN_COLOR, WHITE, white);
   ctx.save();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = outline;
+  ctx.strokeStyle = mixColors(outline, WHITE_OUTLINE, white);
 
-  ctx.fillStyle = SKIN_COLOR;
+  ctx.fillStyle = skin;
   for (const h of handPositions(angle)) {
     ctx.beginPath();
     ctx.arc(x + h.x, y + h.y, HAND_RADIUS, 0, Math.PI * 2);
@@ -87,13 +101,13 @@ export function drawFigure(
   ctx.beginPath();
   // The ellipse lies across the facing direction: its long axis is sideways.
   ctx.ellipse(x, y, SHOULDER_HALF_DEPTH, SHOULDER_HALF_WIDTH, angle, 0, Math.PI * 2);
-  ctx.fillStyle = color;
+  ctx.fillStyle = mixColors(color, WHITE, white);
   ctx.fill();
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(x, y, HEAD_RADIUS, 0, Math.PI * 2);
-  ctx.fillStyle = SKIN_COLOR;
+  ctx.fillStyle = skin;
   ctx.fill();
   ctx.stroke();
   ctx.restore();

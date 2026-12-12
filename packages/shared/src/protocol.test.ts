@@ -16,6 +16,10 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("parses recall", () => {
+    expect(parseClientMessage('{"type":"recall"}')).toEqual({ type: "recall" });
+  });
+
   it("parses debugDamage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });

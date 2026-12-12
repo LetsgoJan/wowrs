@@ -1,6 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS } from "@wowrs/shared";
-import { DEFAULT_FACING, FacingTracker, HAND_RADIUS, handPositions } from "./figure";
+import { DEFAULT_FACING, FacingTracker, HAND_RADIUS, handPositions, mixColors } from "./figure";
+
+describe("mixColors", () => {
+  it("goes from one color to the other", () => {
+    expect(mixColors("#102030", "#ffffff", 0)).toBe("rgb(16, 32, 48)");
+    expect(mixColors("#000000", "#ffffff", 0.5)).toBe("rgb(128, 128, 128)");
+    expect(mixColors("#102030", "#ffffff", 1)).toBe("rgb(255, 255, 255)");
+  });
+});
 
 describe("FacingTracker", () => {
   it("faces down before the player has moved", () => {

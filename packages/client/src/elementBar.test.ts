@@ -1,6 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, spellLocked } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, recallSpellPosition, spellLocked } from "./elementBar";
+
+describe("the recall spell", () => {
+  it("is small, right of the last elemental spell without touching it", () => {
+    const last = elementBarLayout(1600, 900)[6];
+    const recall = recallSpellPosition(1600, 900);
+    expect(recall.y).toBe(last.y);
+    expect(recall.x - RECALL_RADIUS).toBeGreaterThan(last.x + ELEMENT_BAR_RADIUS);
+    expect(RECALL_RADIUS).toBeLessThan(ELEMENT_BAR_RADIUS / 2);
+  });
+});
 
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);

@@ -1,5 +1,6 @@
 import { ELEMENTS, ELEMENT_COLORS, levelProgress, type Element, type PerElement } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
+import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
 import { xpBarText } from "./xpBar";
 
 export const ELEMENT_BAR_RADIUS = 50;
@@ -42,6 +43,53 @@ export function elementBarLayout(screenWidth: number, screenHeight: number): Ele
   return ELEMENTS.map((element, i) => ({ element, key: i + 1, x: left + i * step, y, levelY, xpBarY }));
 }
 
+/** The recall spell: a small ball right of the last elemental spell, with its key in it. */
+export const RECALL_RADIUS = 22;
+const RECALL_COLOR = "#78909c";
+
+export function recallSpellPosition(screenWidth: number, screenHeight: number): { x: number; y: number } {
+  const last = elementBarLayout(screenWidth, screenHeight)[ELEMENTS.length - 1];
+  return { x: last.x + ELEMENT_BAR_RADIUS + GAP + RECALL_RADIUS, y: last.y };
+}
+
+/** Draws the recall spell; `active` while the own player is doing a recall. Expects a context in screen coordinates. */
+export function drawRecallSpell(ctx: CanvasRenderingContext2D, screenWidth: number, screenHeight: number, active: boolean): void {
+  const { x, y } = recallSpellPosition(screenWidth, screenHeight);
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  drawSpellBall(ctx, x, y, RECALL_RADIUS, RECALL_COLOR, active ? 6 : BORDER);
+  drawKey(ctx, "B", x, y + 1);
+  ctx.restore();
+}
+
+/** A ball with a white border and a thin black outline around that. */
+function drawSpellBall(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string, border: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = border;
+  ctx.strokeStyle = "#fff";
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x, y, radius + border / 2 + OUTLINE / 2, 0, Math.PI * 2);
+  ctx.lineWidth = OUTLINE;
+  ctx.strokeStyle = "#000";
+  ctx.stroke();
+}
+
+/** A key in white with a black outline: readable on every color. */
+function drawKey(ctx: CanvasRenderingContext2D, key: string, x: number, y: number): void {
+  ctx.font = `bold ${SPELL_PARTS.key.size}px system-ui, sans-serif`;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#000";
+  ctx.strokeText(key, x, y);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(key, x, y);
+}
+
 /**
  * Inside each spell ball, from top to bottom: the symbol of the element on a small stone, a lock
  * if the spell is locked, and the key number. Offsets from the center of the ball.
@@ -63,7 +111,8 @@ export function spellLocked(element: Element, available: readonly Element[] | nu
 /**
  * Draws the elemental spells. Expects a context in screen coordinates.
  * `xp` is the own player's XP per element; `xpBarAlpha` how visible each XP bar is;
- * `available` the spells the own player can switch to (the others are drawn locked).
+ * `available` the spells the own player can switch to (the others are drawn locked);
+ * `unlocking` where the unlock animation of a spell is, if it has one now.
  */
 export function drawElementBar(
   ctx: CanvasRenderingContext2D,
@@ -73,47 +122,80 @@ export function drawElementBar(
   xp: PerElement | null,
   xpBarAlpha: (element: Element) => number,
   available: readonly Element[] | null,
+  unlocking: (element: Element) => UnlockPhase | null = () => null,
+  timeMs = 0,
 ): void {
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const slot of elementBarLayout(screenWidth, screenHeight)) {
-    ctx.beginPath();
-    ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
-    ctx.fillStyle = ELEMENT_COLORS[slot.element];
-    ctx.fill();
-    const border = slot.element === active ? ACTIVE_BORDER : BORDER;
-    ctx.lineWidth = border;
-    ctx.strokeStyle = "#fff";
-    ctx.stroke();
-
-    // Thin black outline around the white border.
-    ctx.beginPath();
-    ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS + border / 2 + OUTLINE / 2, 0, Math.PI * 2);
-    ctx.lineWidth = OUTLINE;
-    ctx.strokeStyle = "#000";
-    ctx.stroke();
-
+  const slots = elementBarLayout(screenWidth, screenHeight);
+  for (const slot of slots) {
+    drawSpellBall(ctx, slot.x, slot.y, ELEMENT_BAR_RADIUS, ELEMENT_COLORS[slot.element], slot.element === active ? ACTIVE_BORDER : BORDER);
     drawSymbolStone(ctx, slot.element, slot.x, slot.y + SPELL_PARTS.symbol.dy, SPELL_PARTS.symbol.radius);
-    const locked = spellLocked(slot.element, available);
-    if (locked) {
+    const growing = unlocking(slot.element)?.phase === "grow";
+    if (growing || spellLocked(slot.element, available)) {
       // Darker: the ball and its symbol under a layer of black.
       ctx.beginPath();
       ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(0, 0, 0, ${LOCKED_SHADE})`;
       ctx.fill();
-      drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
+      if (!growing) drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
     }
 
-    // White digit with black outline: readable on every element color.
-    ctx.font = `bold ${SPELL_PARTS.key.size}px system-ui, sans-serif`;
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#000";
-    ctx.strokeText(String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
-    ctx.fillStyle = "#fff";
-    ctx.fillText(String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
+    drawKey(ctx, String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
 
     if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element));
+  }
+  // Locks that are being unlocked get bigger than their ball: over all the balls.
+  for (const slot of slots) {
+    const unlock = unlocking(slot.element);
+    if (unlock) drawUnlocking(ctx, slot, unlock, timeMs);
+  }
+  ctx.restore();
+}
+
+/** The lock of a spell trembling and growing, or bursting into pieces with a flash. */
+function drawUnlocking(ctx: CanvasRenderingContext2D, slot: ElementSlot, { phase, progress }: UnlockPhase, timeMs: number): void {
+  ctx.save();
+  if (phase === "grow") {
+    const pose = lockPose(progress, timeMs);
+    // It grows from its own place towards the middle of the ball.
+    ctx.translate(slot.x + pose.dx, slot.y + SPELL_PARTS.lock.dy * (1 - progress) + pose.dy);
+    ctx.rotate(pose.angle);
+    ctx.scale(pose.scale, pose.scale);
+    drawLock(ctx, 0, 0);
+    ctx.restore();
+    return;
+  }
+  ctx.translate(slot.x, slot.y);
+  // A white flash on the ball, and a ring that runs outwards.
+  ctx.globalAlpha = (1 - progress) ** 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, ELEMENT_BAR_RADIUS * (1 + progress), 0, Math.PI * 2);
+  ctx.lineWidth = 6 * (1 - progress) + 1;
+  ctx.strokeStyle = LOCK_COLOR;
+  ctx.stroke();
+
+  ctx.globalAlpha = Math.min(1, 2 * (1 - progress));
+  ctx.fillStyle = LOCK_COLOR;
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 1.5;
+  for (const s of lockShards(progress)) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.angle);
+    ctx.beginPath();
+    ctx.moveTo(s.size, 0);
+    ctx.lineTo(-s.size * 0.6, s.size * 0.7);
+    ctx.lineTo(-s.size * 0.5, -s.size * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }
