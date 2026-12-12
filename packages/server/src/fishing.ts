@@ -126,6 +126,11 @@ export class FishingWaters {
     return this.bubbles.map(({ id, x, y }) => ({ id, x, y }));
   }
 
+  /** Can a player cast on the bubble spot of a work spot (nobody is fishing there)? */
+  isFree(spot: WorkSpot): boolean {
+    return this.bubbles.some((b) => b.x === spot.x && b.y === spot.y && !b.busy);
+  }
+
   /** Casts on the bubble spot of a work spot, if it is free; it is gone after the attempt. */
   readonly factory: JobFactory = (spot) => {
     const bubble = this.bubbles.find((b) => b.x === spot.x && b.y === spot.y);

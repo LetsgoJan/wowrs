@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { JOB_NPCS, emptyInventory, tileCenter } from "@wowrs/shared";
+import { JOB_NPCS, emptyInventory, tileCenter, xpForLevel } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { JobSystems } from "./jobGames";
 import { World } from "./world";
@@ -55,6 +55,30 @@ describe("E near the stations and job NPCs of the jobs", () => {
   });
 });
 
+describe("the hint that tells what E does", () => {
+  it("names the nearest thing E acts on, and is null out of range", () => {
+    const systems = new JobSystems(MAP, () => 0);
+    systems.addJobNpc({ id: "npc-7", job: "smelting", x: tileCenter(16), y: ROW, radius: 10 });
+    expect(systems.hint(player(tileCenter(5)))).toBe("Press E to take iron ore");
+    expect(systems.hint(player(tileCenter(11)))).toBe("Press E to hand in iron bars");
+    expect(systems.hint(player(tileCenter(16)))).toBe("Press E to talk");
+    expect(systems.hint(player(tileCenter(5), ROW + 200))).toBe(null);
+  });
+
+  it("at a tree: gone for the one chopping it, and for others while it is taken", () => {
+    // A choppable tree at tile 5 of the middle row.
+    const systems = new JobSystems(mapFromRows(["gggggggg", "gPggg%gg", "gggggggg"]), () => 0);
+    const [x, y] = [tileCenter(5), ROW + 30];
+    const chopper = testPlayer("a", x, y, "nature");
+    chopper.elementXp.nature = xpForLevel(5);
+    const other = testPlayer("b", x, y, "nature");
+    expect([systems.hint(chopper), systems.hint(other)]).toEqual(["Press E to chop trees", "Press E to chop trees"]);
+    systems.key(chopper, true);
+    expect(systems.jobs.isWorking("a")).toBe(true);
+    expect([systems.hint(chopper), systems.hint(other)]).toEqual([null, null]);
+  });
+});
+
 describe("World: job NPCs", () => {
   // The Smith's marker ("δ") two tiles from the player spawn, and a bar rack (".").
   const map = mapFromRows(["ggggggg.", "gPgδgggg", "gggggggg"]);
@@ -70,6 +94,7 @@ describe("World: job NPCs", () => {
     const world = new World(() => 0, map);
     const [id] = world.spawnJobNpcs();
     world.addPlayer("a", "Alice");
+    expect(world.ownState("a")!.hint).toBe("Press E to talk");
     world.jobKey("a", true);
     expect(world.ownState("a")!.events).toEqual([{ type: "speech", npcId: id, text: JOB_NPCS.smelting.speech }]);
   });

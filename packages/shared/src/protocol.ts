@@ -97,6 +97,8 @@ export type ServerMessage =
   | { type: "died" }
   /** Only to the player itself, when they change: its coins, inventory and the job it is doing. */
   | ({ type: "you"; job: JobView | null } & PlayerPossessions)
+  /** Only to the player itself, when it changes: what E does here ("Press E to talk"), or null. */
+  | { type: "hint"; text: string | null }
   /** Only to the player itself: a message to show for a few seconds (e.g. why a job cannot start). */
   | { type: "notice"; text: string }
   /** Only to the player itself: a job attempt succeeded and gave this XP (and the job's item). */
@@ -178,6 +180,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "died" ||
     msg.type === "you" ||
     msg.type === "notice" ||
+    msg.type === "hint" ||
     msg.type === "coins" ||
     msg.type === "speech" ||
     msg.type === "chat" ||

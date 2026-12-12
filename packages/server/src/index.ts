@@ -40,6 +40,8 @@ function sendChat(line: ChatLine): void {
 
 /** The last coins-and-inventory message sent to each player, so it is only sent again when it changed. */
 const sentPossessions = new Map<string, string>();
+/** The last hint (what E does) sent to each player, so it is only sent again when it changed. */
+const sentHints = new Map<string, string | null>();
 
 function send(socket: WebSocket, msg: ServerMessage): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
@@ -115,6 +117,7 @@ wss.on("connection", (socket, req) => {
   socket.on("close", () => {
     sockets.delete(id);
     sentPossessions.delete(id);
+    sentHints.delete(id);
     const left = chat.leave(id);
     if (left) sendChat(left);
     try {
@@ -157,6 +160,10 @@ setInterval(() => {
     if (!own || socket.readyState !== WebSocket.OPEN) continue;
     for (const event of own.events) {
       send(socket, event.type === "reward" ? { type: "jobReward", job: event.job, xp: event.xp } : event);
+    }
+    if (own.hint !== (sentHints.get(id) ?? null)) {
+      sentHints.set(id, own.hint);
+      send(socket, { type: "hint", text: own.hint });
     }
     const message = JSON.stringify({ type: "you", ...own.possessions, job: own.job } satisfies ServerMessage);
     if (sentPossessions.get(id) === message) continue;

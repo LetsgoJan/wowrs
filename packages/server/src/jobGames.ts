@@ -2,8 +2,12 @@ import {
   WIZARD_RANGE,
   JOB_NPCS,
   JOB_START_RANGE,
+  SHOP_HINT,
+  TALK_HINT,
+  jobHint,
   mapStations,
   mapWorkObjects,
+  stationHint,
   type GameMap,
   type JobId,
   type MoveInput,
@@ -21,6 +25,13 @@ import { smeltingFactory } from "./smelting";
 import { useStation } from "./stations";
 import type { Random } from "./world";
 import { Forest } from "./woodcutting";
+
+/** Something E can do for a player: how near it is, the hint that tells so (null: nothing happens now), and doing it. */
+interface KeyAction {
+  distance: number;
+  hint: string | null;
+  act: () => void;
+}
 
 /**
  * The jobs of one map (see Jobs in docs/DESIGN.md): where their work spots are, their minigames,
@@ -69,24 +80,43 @@ export class JobSystems {
     this.jobNpcs.push(npc);
   }
 
-  /**
-   * The action key E: passed to the job the player is doing. Otherwise a press acts on the
-   * nearest of the work spots, supply and deposit objects and job NPCs within JOB_START_RANGE of
-   * their edge, and Wizards within WIZARD_RANGE (center to center): starting the job, using the
-   * object, the NPC explaining its job, or opening the Wizard's shop.
-   */
+  /** The action key E: passed to the job the player is doing. Otherwise a press does the nearest action. */
   key(player: Ball, pressed: boolean): void {
-    if (this.jobs.isWorking(player.id)) {
-      this.jobs.key(player, pressed);
-      return;
-    }
-    if (!pressed) return;
-    const options: { distance: number; act: () => void }[] = [];
+    if (this.jobs.isWorking(player.id)) this.jobs.key(player, pressed);
+    else if (pressed) this.nearestAction(player)?.act();
+  }
+
+  /** What E does for a player here ("Press E to talk"), or null: nothing, or it is doing a job. */
+  hint(player: Ball): string | null {
+    return this.jobs.isWorking(player.id) ? null : (this.nearestAction(player)?.hint ?? null);
+  }
+
+  /** Can the job of a work spot start now (no stump, nobody else busy there)? */
+  private isFree(spot: WorkSpot): boolean {
+    if (spot.job === "fishing") return this.fishing.isFree(spot);
+    return spot.job !== "woodcutting" || this.forest.isFree(spot);
+  }
+
+  /**
+   * What E does for a player that is not doing a job. It acts on the nearest of the work spots,
+   * supply and deposit objects and job NPCs within JOB_START_RANGE of their edge, and Wizards
+   * within WIZARD_RANGE (center to center): starting the job, using the object, the NPC
+   * explaining its job, or opening the Wizard's shop.
+   */
+  private nearestAction(player: Ball): KeyAction | undefined {
+    const options: KeyAction[] = [];
     const spot = this.jobs.nearestSpot(player);
-    if (spot) options.push({ distance: distanceToSpot(player, spot), act: () => this.jobs.start(player, spot) });
+    if (spot) {
+      options.push({
+        distance: distanceToSpot(player, spot),
+        hint: this.isFree(spot) ? jobHint(spot.job) : null,
+        act: () => this.jobs.start(player, spot),
+      });
+    }
     for (const station of this.stations) {
       options.push({
         distance: distanceToSpot(player, station),
+        hint: stationHint(station),
         act: () => {
           const event = useStation(player, station);
           if (event) this.jobs.tell(player.id, event);
@@ -96,15 +126,19 @@ export class JobSystems {
     for (const npc of this.jobNpcs) {
       options.push({
         distance: distanceToSpot(player, npc),
+        hint: TALK_HINT,
         act: () => this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech }),
       });
     }
     for (const wizard of this.wizards) {
       if (Math.hypot(player.x - wizard.x, player.y - wizard.y) > WIZARD_RANGE) continue;
-      options.push({ distance: Math.min(distanceToSpot(player, wizard), JOB_START_RANGE), act: () => this.jobs.tell(player.id, { type: "shop" }) });
+      options.push({
+        distance: Math.min(distanceToSpot(player, wizard), JOB_START_RANGE),
+        hint: SHOP_HINT,
+        act: () => this.jobs.tell(player.id, { type: "shop" }),
+      });
     }
-    const nearest = options.filter((o) => o.distance <= JOB_START_RANGE).sort((a, b) => a.distance - b.distance)[0];
-    nearest?.act();
+    return options.filter((o) => o.distance <= JOB_START_RANGE).sort((a, b) => a.distance - b.distance)[0];
   }
 
   /** Advances the world of the jobs and every job being done. */

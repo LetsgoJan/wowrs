@@ -67,6 +67,8 @@ let ownJob: JobView | null = null;
 /** When (performance.now()) the own job started. */
 let ownJobStartedAt = 0;
 let work: WorkState | null = null;
+/** What E does here (from the server), e.g. "Press E to talk", or null. */
+let actionHint: string | null = null;
 
 // Sound effects (see Audio in docs/DESIGN.md), found by comparing each new state with the last one.
 const synth = new Synth();
@@ -154,6 +156,7 @@ function showStartScreen(error: string): void {
   closeChat();
   possessions = null;
   ownJob = null;
+  actionHint = null;
   work = null;
   lastBalls = null;
   jobRewarded = false;
@@ -204,6 +207,8 @@ form.addEventListener("submit", (e) => {
       possessions = next;
       if (msg.job && !sameJob(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
+    } else if (msg.type === "hint") {
+      actionHint = msg.text;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "buzz" });
@@ -343,6 +348,8 @@ function frame() {
         inventory: inventoryScreen.open ? possessions : null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
+        // With the shop open E closes it, and while typing E is a letter.
+        hint: shop.open || !chatInput.hidden ? null : actionHint,
         speech: speech.visible(now),
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,

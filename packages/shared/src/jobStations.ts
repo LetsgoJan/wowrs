@@ -1,4 +1,4 @@
-import { JOB_IDS, JOB_ITEMS, type JobId } from "./jobs";
+import { JOBS, JOB_IDS, JOB_ITEMS, type JobId } from "./jobs";
 import { ITEMS } from "./inventory";
 import { tileCenter, type GameMap, type Marker } from "./map";
 
@@ -76,6 +76,21 @@ export function rawItemMissing(job: JobId): string | null {
 /** What a deposit object says when the player has none of its items: "You have no logs." */
 export function nothingToHandIn(job: JobId): string {
   return `You have no ${ITEMS[JOB_ITEMS[job].item].plural}.`;
+}
+
+/** The hints above the own name: what E does here (see Interface in docs/DESIGN.md). */
+export const TALK_HINT = "Press E to talk";
+export const SHOP_HINT = "Press E to shop";
+
+/** The hint at the work spot of a job: "Press E to fish". */
+export function jobHint(job: JobId): string {
+  return `Press E to ${JOBS[job].verb}`;
+}
+
+/** The hint at a supply object ("Press E to take malt") or deposit object ("Press E to hand in logs"). */
+export function stationHint(station: Pick<Station, "job" | "kind">): string {
+  const { item, raw } = JOB_ITEMS[station.job];
+  return station.kind === "supply" && raw ? `Press E to take ${ITEMS[raw].plural}` : `Press E to hand in ${ITEMS[item].plural}`;
 }
 
 /** The job NPCs: their names, the marker of the tile they stand on and what they say (see Jobs in docs/DESIGN.md). */

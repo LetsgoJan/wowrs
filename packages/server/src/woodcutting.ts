@@ -61,9 +61,14 @@ export class Forest {
     return [...this.stumps.values()].map(({ x, y }) => ({ x, y }));
   }
 
+  /** Can a player start chopping this tree (no stump, and nobody is chopping it)? */
+  isFree(spot: WorkSpot): boolean {
+    return !this.stumps.has(key(spot)) && !this.busy.has(key(spot));
+  }
+
   readonly factory: JobFactory = (spot) => {
     const k = key(spot);
-    if (this.stumps.has(k) || this.busy.has(k)) return null;
+    if (!this.isFree(spot)) return null;
     this.busy.add(k);
     return new ChoppingGame(spot, (outcome) => {
       this.busy.delete(k);

@@ -3,7 +3,7 @@ import { parseMap, tileCenter } from "./map";
 import { isNpcName } from "./npcs";
 import { mapObstacles } from "./workObjects";
 import { JOB_IDS, JOB_ITEMS, itemValue, jobOfItem, JOBS } from "./jobs";
-import { JOB_NPCS, mapJobNpcs, mapStations, nothingToHandIn, rawItemMissing, STATIONS, STATION_TYPES, supplyOf } from "./jobStations";
+import { JOB_NPCS, jobHint, mapJobNpcs, mapStations, nothingToHandIn, rawItemMissing, stationHint, STATIONS, STATION_TYPES, supplyOf } from "./jobStations";
 
 const map = (rows: string[]) => parseMap(rows[0].length, rows.length, rows.join(""));
 
@@ -53,6 +53,14 @@ describe("supply and deposit objects", () => {
     expect(rawItemMissing("brewing")).toBe("You need malt. Take some from the sacks.");
     expect(rawItemMissing("fishing")).toBe(null);
     expect(nothingToHandIn("woodcutting")).toBe("You have no logs.");
+  });
+});
+
+describe("hints", () => {
+  it("tell what E does at a work spot, a supply object and a deposit object", () => {
+    expect(jobHint("woodcutting")).toBe("Press E to chop trees");
+    expect(stationHint(STATIONS.maltSacks)).toBe("Press E to take malt");
+    expect(stationHint(STATIONS.woodpile)).toBe("Press E to hand in logs");
   });
 });
 

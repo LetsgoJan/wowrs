@@ -288,11 +288,15 @@ export class World {
     this.jobs.tell(id, { type: "notice", text });
   }
 
-  /** What only this player is told: its coins and inventory, the job it is doing and job events since the last call. */
-  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; events: JobEvent[] } | undefined {
+  /**
+   * What only this player is told: its coins and inventory, the job it is doing, what E does here
+   * (or null) and job events since the last call.
+   */
+  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; hint: string | null; events: JobEvent[] } | undefined {
+    const ball = this.balls.get(id);
     const possessions = this.possessions(id);
-    if (!possessions) return undefined;
-    return { possessions, job: this.jobs.view(id), events: this.jobs.takeEvents(id) };
+    if (!ball || !possessions) return undefined;
+    return { possessions, job: this.jobs.view(id), hint: this.work.hint(ball), events: this.jobs.takeEvents(id) };
   }
 
   /** Name of a player in the world, or undefined. */

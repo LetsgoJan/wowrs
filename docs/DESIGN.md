@@ -629,6 +629,22 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   element in parentheses, e.g. "Goblin (1)" or "Alice (12)". A player's label is black. An NPC's label is
   in the color of its element (that is how its element shows), with a dark border so it can be read
   on any terrain.
+- Action hint: when E does something where the player stands, a small tooltip above the player's own
+  name tells what (only that player sees it): white text on a dark semi-transparent background. It
+  names what E acts on, the nearest one when there are several:
+
+  | Near | Hint |
+  |---|---|
+  | a job NPC | "Press E to talk" |
+  | a Wizard | "Press E to shop" |
+  | a work spot | "Press E to fish", "... chop trees", "... smelt", "... cook", "... saw ice", "... brew" |
+  | a supply object | e.g. "Press E to take malt" |
+  | a deposit object | e.g. "Press E to hand in logs" |
+
+  It also shows when E would only tell what is missing (a level, an item, ...). There is no hint
+  while doing a job, while the shop or the line to type a chat message in is open, at a stump or a
+  work spot someone else is using, and at ore rocks (mining starts by running into them, not with E).
+  Coin popups and speech bubbles above the player's own ball go above the hint.
 - Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
   with a radius of 50, in the color of their element. Inside each ball, from top to bottom: the
   symbol of its element (the same as on its altar) on a small round grey stone, and its key number.

@@ -114,6 +114,7 @@ describe("World: the Wizard's shop", () => {
 
   it("E near the Wizard opens its shop", () => {
     const world = shopWorld(0);
+    expect(world.ownState("a")!.hint).toBe("Press E to shop");
     world.jobKey("a", true);
     expect(world.ownState("a")!.events).toEqual([{ type: "shop" }]);
   });
