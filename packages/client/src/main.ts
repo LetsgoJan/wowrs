@@ -118,7 +118,7 @@ form.addEventListener("submit", (e) => {
 listenToKeyboard({
   onMove: (input) => {
     if (!myId) return;
-    send({ type: "input", seq: predictor.input(input, performance.now()), ...input });
+    send({ type: "input", ...predictor.input(input, performance.now()), ...input });
   },
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
@@ -159,6 +159,7 @@ function frame() {
       elementInfo.alpha(now),
       inspect.active,
       now,
+      predictor.facing(),
     );
   }
   requestAnimationFrame(frame);

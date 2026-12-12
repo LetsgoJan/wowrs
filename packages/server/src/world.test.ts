@@ -5,6 +5,7 @@ import {
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
+  MAX_INPUT_TIME_DIFFERENCE_MS,
   NO_INPUT,
   NPC_RESPAWN_MS,
   NPC_TYPES,
@@ -1177,5 +1178,66 @@ describe("World: data for client-side prediction", () => {
     world.tick(50); // the Ent gets aggro
     expect(me(world).speedFactor).toBeCloseTo(0.75);
     expect(me(frozenWorld()).speedFactor).toBe(0);
+  });
+});
+
+describe("World: input durations measured by the client", () => {
+  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+  const RIGHT = { ...NO_INPUT, right: true };
+  const speed = MOVE_SPEED / 1000; // units per ms
+
+  it("moves the previous input for exactly as long as it lasted at the client", () => {
+    const world = worldWithPlayerInCenter();
+    world.setInput("a", RIGHT, 1, 0);
+    for (let i = 0; i < 3; i++) world.tick(50); // the server walked 150 ms
+    world.setInput("a", NO_INPUT, 2, 130); // at the client it lasted 130 ms
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
+    world.tick(50);
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
+  });
+
+  it("walks on with the new input for the time left after the switch", () => {
+    const world = worldWithPlayerInCenter();
+    world.setInput("a", RIGHT, 1, 0);
+    for (let i = 0; i < 3; i++) world.tick(50); // 150 ms
+    world.setInput("a", { ...NO_INPUT, down: true }, 2, 130); // switched 20 ms ago
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * 130);
+    expect(pos(world).y).toBeCloseTo(CENTER + speed * 20);
+    expect(world.snapshot().find((b) => b.id === "a")!.inputMs).toBe(20);
+  });
+
+  it("when the input lasted longer at the client, waits that long before the new input moves", () => {
+    const world = worldWithPlayerInCenter();
+    world.setInput("a", RIGHT, 1, 0);
+    world.tick(50);
+    world.setInput("a", { ...NO_INPUT, down: true }, 2, 80); // 30 ms more than the server walked
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * 80);
+    expect(world.snapshot().find((b) => b.id === "a")!.inputMs).toBe(0);
+    world.tick(50); // 30 ms of waiting, then 20 ms down
+    expect(pos(world).y).toBeCloseTo(CENTER + speed * 20);
+  });
+
+  it("never lets the client time run more than MAX_INPUT_TIME_DIFFERENCE_MS ahead of the server", () => {
+    const world = worldWithPlayerInCenter();
+    world.setInput("a", RIGHT, 1, 0);
+    world.tick(50);
+    world.setInput("a", RIGHT, 2, 10_000); // claims 10 seconds
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * (50 + MAX_INPUT_TIME_DIFFERENCE_MS));
+    // The budget is used up: the next claim gets no extra time either.
+    world.tick(50);
+    world.setInput("a", NO_INPUT, 3, 10_000);
+    world.tick(1000);
+    expect(pos(world).x).toBeCloseTo(CENTER + speed * (100 + MAX_INPUT_TIME_DIFFERENCE_MS));
+  });
+
+  it("does not move an input again after being frozen or teleported", () => {
+    const world = worldWithPlayerInCenter();
+    chooseSpell(world, "a", "ice");
+    world.spawnNpcAt(YETI, CENTER - 2 * BALL_RADIUS, CENTER); // touching: freezes right away
+    world.setInput("a", RIGHT, 1, 0);
+    world.tick(50);
+    const frozenAt = pos(world).x;
+    world.setInput("a", NO_INPUT, 2, 1000);
+    expect(pos(world).x).toBe(frozenAt);
   });
 });

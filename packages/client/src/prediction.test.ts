@@ -36,10 +36,10 @@ describe("Predictor", () => {
 
   it("moves right away when a key is pressed, without waiting for the server", () => {
     const p = started();
-    expect(p.input(RIGHT, 0)).toBe(1);
+    expect(p.input(RIGHT, 0)).toEqual({ seq: 1, prevMs: 0 });
     expect(p.position(100)!.x).toBeCloseTo(START + MOVE_SPEED * 0.1);
     expect(p.position(100)!.y).toBe(START);
-    expect(p.input(NO_INPUT, 200)).toBe(2);
+    expect(p.input(NO_INPUT, 200)).toEqual({ seq: 2, prevMs: 200 });
     expect(p.position(1000)!.x).toBeCloseTo(START + MOVE_SPEED * 0.2);
   });
 
@@ -113,5 +113,31 @@ describe("Predictor", () => {
     q.serverState(me, [me, npc], 0);
     q.input(RIGHT, 0);
     expect(q.position(1000)!.x).toBeCloseTo(START + 50 - 20);
+  });
+
+  it("keeps its prediction while the server still moves with an input that has ended here", () => {
+    const p = started();
+    p.input(RIGHT, 0);
+    p.input(NO_INPUT, 100); // walked 100 ms here
+    const shown = p.position(150)!.x;
+    // The server has not received the stop yet and walked 140 ms: 40 ms too far.
+    const ahead = ball({ x: START + MOVE_SPEED * 0.14, inputSeq: 1, inputMs: 140 });
+    p.serverState(ahead, [ahead], 150);
+    expect(p.position(150)!.x).toBe(shown);
+    // Once the server has the stop, it moved exactly 100 ms: the same as here.
+    const exact = ball({ x: START + MOVE_SPEED * 0.1, inputSeq: 2, inputMs: 60 });
+    p.serverState(exact, [exact], 200);
+    expect(p.position(200)!.x).toBeCloseTo(START + MOVE_SPEED * 0.1);
+  });
+
+  it("faces the way the movement keys point, and keeps that direction when they are released", () => {
+    const p = started();
+    expect(p.facing()).toBeNull();
+    p.input({ ...NO_INPUT, left: true }, 0);
+    expect(p.facing()).toBeCloseTo(Math.PI);
+    p.input({ ...NO_INPUT, down: true, right: true }, 100);
+    expect(p.facing()).toBeCloseTo(Math.PI / 4);
+    p.input(NO_INPUT, 200);
+    expect(p.facing()).toBeCloseTo(Math.PI / 4);
   });
 });

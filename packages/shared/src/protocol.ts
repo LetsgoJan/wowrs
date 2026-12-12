@@ -52,8 +52,11 @@ export interface BallState extends Stats {
 // ---- client -> server ----
 export type ClientMessage =
   | { type: "join"; name: string; pin: string }
-  /** The movement keys changed; `seq` counts the inputs of this connection (1, 2, 3, ...). */
-  | ({ type: "input"; seq: number } & MoveInput)
+  /**
+   * The movement keys changed; `seq` counts the inputs of this connection (1, 2, 3, ...) and
+   * `prevMs` is how long the previous input lasted, measured by the client.
+   */
+  | ({ type: "input"; seq: number; prevMs: number } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
@@ -97,9 +100,13 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "join":
       return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: "join", name: msg.name, pin: msg.pin } : null;
     case "input": {
-      const { up, down, left, right, seq } = msg;
-      if ([up, down, left, right].every((v) => typeof v === "boolean") && Number.isSafeInteger(seq) && (seq as number) >= 0) {
-        return { type: "input", seq, up, down, left, right } as ClientMessage;
+      const { up, down, left, right, seq, prevMs } = msg;
+      if (
+        [up, down, left, right].every((v) => typeof v === "boolean") &&
+        Number.isSafeInteger(seq) && (seq as number) >= 0 &&
+        typeof prevMs === "number" && Number.isFinite(prevMs) && prevMs >= 0
+      ) {
+        return { type: "input", seq, prevMs, up, down, left, right } as ClientMessage;
       }
       return null;
     }

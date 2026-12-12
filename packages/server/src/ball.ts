@@ -29,6 +29,11 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   frozenMs?: number;
   /** Only for players: the elemental spells unlocked at their altars (for good). */
   unlockedSpells: Set<Element>;
+  /**
+   * Only for players: where the current input started (to move it again for exactly the time the
+   * client measured, see World.setInput); null when that is not possible (frozen, teleported).
+   */
+  inputStart?: { x: number; y: number } | null;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

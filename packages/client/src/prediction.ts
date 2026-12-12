@@ -44,22 +44,36 @@ export class Predictor {
   private map: GameMap;
   private offset = { x: 0, y: 0 };
   private offsetAt = 0;
+  /** The direction of the last movement keys that moved somewhere (radians), or null. */
+  private lastFacing: number | null = null;
 
   constructor(map: GameMap = WORLD_MAP) {
     this.map = map;
     this.altars = mapAltars(map);
   }
 
-  /** The movement keys changed at `now`. Returns the sequence number to send with them. */
-  input(keys: MoveInput, now: number): number {
+  /**
+   * The movement keys changed at `now`. Returns what to send with them: the sequence number, and
+   * how long the previous input lasted (the server moves exactly that long with it).
+   */
+  input(keys: MoveInput, now: number): { seq: number; prevMs: number } {
     this.advance(now);
     const last = this.history.at(-1);
     if (last) last.end = now;
+    const prevMs = last ? now - last.start : 0;
+    const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    const dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    if (dx !== 0 || dy !== 0) this.lastFacing = Math.atan2(dy, dx);
     this.seq++;
     this.history.push({ seq: this.seq, input: { ...keys }, start: now });
     if (this.history.length > MAX_HISTORY) this.history.shift();
     if (this.ball) this.ball.input = { ...keys };
-    return this.seq;
+    return { seq: this.seq, prevMs };
+  }
+
+  /** The direction the own character faces: of the movement keys pressed last (radians), or null. */
+  facing(): number | null {
+    return this.lastFacing;
   }
 
   /**
@@ -70,6 +84,11 @@ export class Predictor {
     const shown = this.ball ? this.position(now) : null;
     this.speedFactor = me.speedFactor;
     this.obstacles = [...balls.filter((b) => b.isNpc), ...this.altars];
+    // The server has not received a newer input yet and moved longer with this one than it lasted
+    // here: it will move it again for exactly that long once the next input arrives (see
+    // World.setInput). Until then its position is ahead of the real one: keep the prediction.
+    const current = this.history.find((r) => r.seq === me.inputSeq);
+    if (this.ball && current?.end !== undefined && me.inputMs > current.end - current.start) return;
     // Inputs before the one the server has now are fully applied: forget them.
     this.history = this.history.filter((r) => r.seq >= me.inputSeq);
 

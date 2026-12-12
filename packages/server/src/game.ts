@@ -83,8 +83,8 @@ export class Game {
     return true;
   }
 
-  setInput(id: string, input: MoveInput, seq = 0): void {
-    this.worldOf(id)?.setInput(id, input, seq);
+  setInput(id: string, input: MoveInput, seq = 0, prevMs?: number): void {
+    this.worldOf(id)?.setInput(id, input, seq, prevMs);
   }
 
   setElement(id: string, element: Element): void {

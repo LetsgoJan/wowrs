@@ -35,6 +35,12 @@ export const MAX_NAME_LENGTH = 16;
 export const MIN_PIN_LENGTH = 4;
 export const MAX_PIN_LENGTH = 20;
 
+/**
+ * A player's movement follows the input durations measured by its client, but the total may differ
+ * from the time the server measured by at most this much (ms), so nobody can walk faster.
+ */
+export const MAX_INPUT_TIME_DIFFERENCE_MS = 250;
+
 /** At most this many wrong PINs per name within PIN_ATTEMPT_WINDOW_MS. */
 export const MAX_WRONG_PINS = 10;
 export const PIN_ATTEMPT_WINDOW_MS = 5 * 60 * 1000;

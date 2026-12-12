@@ -541,6 +541,13 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   and corrects it when the server says otherwise; a small difference glides away in about 0.1 s,
   a large one (more than 60 units) jumps. The server still decides where every ball really is.
   Other balls are shown 0.1 s in the past, so they move smoothly between server updates.
+- With every change of the movement keys the client sends how long the previous keys were held,
+  measured by the client. The server moves the player with them for exactly that long (from where
+  they started), so client and server agree and stopping does not pull the ball back. The client's
+  time may run at most 250 ms ahead of or behind the time the server measured, so nobody can walk
+  faster. Time spent frozen, and keys from before a teleport, are not moved again.
+- Your own character faces the direction of the movement keys pressed last (also when standing
+  still), not the direction it was drawn moving in. Other characters face the way they last moved.
 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.

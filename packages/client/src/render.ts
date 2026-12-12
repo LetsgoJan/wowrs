@@ -49,6 +49,8 @@ export function render(
   elementInfoAlpha: number,
   inspecting: boolean,
   timeMs: number,
+  /** The direction the own character faces (from its movement keys), or null: as it last moved. */
+  myFacing: number | null = null,
 ): void {
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
@@ -81,7 +83,10 @@ export function render(
   facing.keepOnly(balls.map((p) => p.id));
   for (const p of balls) {
     const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
-    const angle = facing.update(p.id, p.x, p.y);
+    const tracked = facing.update(p.id, p.x, p.y);
+    // The own character faces the way its keys point, so a correction from the server that
+    // moves it back a little does not turn it around.
+    const angle = p.id === myId && myFacing !== null ? myFacing : tracked;
     const x = p.x + shake.x;
     const y = p.y + shake.y;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE);
