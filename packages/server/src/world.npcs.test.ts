@@ -1,0 +1,282 @@
+import { describe, it, expect } from "vitest";
+import {
+  BALL_RADIUS,
+  MOVE_SPEED,
+  ACCELERATION_MS,
+  NO_INPUT,
+  NPC_RESPAWN_MS,
+  NPC_TYPES,
+  TICK_MS,
+  tileCenter,
+} from "@wowrs/shared";
+import { holdKeys } from "./testKeys";
+import { mapFromRows } from "./testBalls";
+import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp } from "./testWorld";
+import { World } from "./world";
+
+describe("World: NPCs", () => {
+  const npcs = (world: World) => world.snapshot().filter((p) => p.isNpc);
+
+  /** Two Goblin spawns, a Frog spawn and an Ent spawn on dark grass. */
+  const NPC_MAP = mapFromRows(["dBddd", "dddFd", "BdEdP"]);
+
+  it("spawns one NPC on every spawn tile, in the center of the tile", () => {
+    const world = testWorld(undefined, NPC_MAP);
+    world.spawnNpcs();
+    const spawned = npcs(world).map((n) => ({ name: n.name, x: n.x, y: n.y }));
+    expect(spawned).toHaveLength(4);
+    expect(spawned).toEqual(
+      expect.arrayContaining([
+        { name: "Goblin", x: tileCenter(1), y: tileCenter(0) },
+        { name: "Goblin", x: tileCenter(0), y: tileCenter(2) },
+        { name: "Frog", x: tileCenter(3), y: tileCenter(1) },
+        { name: "Ent", x: tileCenter(2), y: tileCenter(2) },
+      ]),
+    );
+    expect(new Set(npcs(world).map((g) => g.id)).size).toBe(4);
+  });
+
+  it("gives every NPC the health and element of its type", () => {
+    const world = testWorld(undefined, NPC_MAP);
+    world.spawnNpcs();
+    for (const n of npcs(world)) {
+      const type = NPC_TYPES.find((t) => t.name === n.name)!;
+      expect(n).toMatchObject({ isNpc: true, element: type.element, health: type.stats.maxHealth });
+    }
+  });
+
+  it("spawns no NPCs on a map without spawn tiles", () => {
+    const world = testWorld();
+    world.spawnNpcs();
+    expect(npcs(world)).toEqual([]);
+  });
+
+  it("spawns the NPCs of the real map", () => {
+    const world = new World();
+    world.spawnNpcs();
+    const count = (name: string) => npcs(world).filter((n) => n.name === name).length;
+    expect([count("Goblin"), count("Frog"), count("Ent")]).toEqual([21, 4, 11]);
+    expect([count("Crow"), count("Wolf"), count("Gollum"), count("Lava Gollum"), count("Baby Giant"), count("Giant")]).toEqual([
+      42, 5, 6, 8, 1, 1,
+    ]);
+    expect([count("Crab"), count("Turtle"), count("Sea Lion"), count("Water Spirit"), count("Shark")]).toEqual([13, 10, 7, 8, 20]);
+    expect([count("Mosquito"), count("Leech"), count("Swamp Toad"), count("Bog Troll"), count("Hydra")]).toEqual([64, 20, 14, 4, 1]);
+  });
+
+  it("NPCs do not move on their own", () => {
+    const world = testWorld(undefined, NPC_MAP);
+    world.spawnNpcs();
+    const before = npcs(world);
+    world.tick(1000);
+    expect(npcs(world)).toEqual(before);
+  });
+});
+
+describe("World: NPC respawn", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const npcs = (world: World) => world.snapshot().filter((b) => b.isNpc);
+
+  it("brings a dead NPC back after NPC_RESPAWN_MS, as a new NPC on its spawn position with full health", () => {
+    const world = testWorld();
+    const id = world.spawnNpcAt(GOBLIN, 500, 600);
+    world.damage(id, GOBLIN.stats.maxHealth);
+    expect(world.takeDeaths()).toEqual([id]);
+
+    world.tick(NPC_RESPAWN_MS - TICK_MS);
+    expect(npcs(world)).toEqual([]);
+
+    world.tick(TICK_MS);
+    const [back] = npcs(world);
+    expect(back).toMatchObject({ name: "Goblin", x: 500, y: 600, health: GOBLIN.stats.maxHealth });
+    expect(back.id).not.toBe(id);
+  });
+
+  it("respawns on the spawn position, not where the NPC died", () => {
+    const world = worldWithPlayerInCenter();
+    const spawnX = CENTER + 80; // within the Goblin's aggro range of the player
+    const id = world.spawnNpcAt(GOBLIN, spawnX, CENTER);
+    world.tick(200); // the Goblin runs towards the player
+    expect(pos(world, id).x).toBeLessThan(spawnX);
+
+    world.damage(id, GOBLIN.stats.maxHealth);
+    world.removePlayer("a"); // so the new Goblin stays at home
+    world.tick(NPC_RESPAWN_MS);
+    expect(npcs(world).map((n) => ({ x: n.x, y: n.y }))).toEqual([{ x: spawnX, y: CENTER }]);
+  });
+
+  it("respawns NPCs that die again", () => {
+    const world = testWorld();
+    world.damage(world.spawnNpcAt(GOBLIN, 500, 500), GOBLIN.stats.maxHealth);
+    world.tick(NPC_RESPAWN_MS);
+    world.damage(npcs(world)[0].id, GOBLIN.stats.maxHealth);
+    world.tick(NPC_RESPAWN_MS);
+    expect(npcs(world)).toHaveLength(1);
+  });
+
+  it("does not bring back dead players", () => {
+    const world = worldWithPlayerInCenter();
+    world.damage("a", FULL);
+    world.tick(NPC_RESPAWN_MS * 2);
+    expect(world.snapshot()).toEqual([]);
+  });
+});
+
+describe("World: NPC behaviour", () => {
+  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
+  const npcPos = (world: World, id: string) => {
+    const n = world.snapshot().find((p) => p.id === id)!;
+    return { x: n.x, y: n.y };
+  };
+
+  it("an NPC stays home while no player is within 100 units", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + 101, CENTER);
+    world.tick(1000);
+    expect(npcPos(world, npc)).toEqual({ x: CENTER + 101, y: CENTER });
+  });
+
+  it("an NPC runs to a player within 100 units and starts fighting", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + 100, CENTER);
+    world.tick(100); // 15 units at 150 per second
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 85);
+    world.tick(1000);
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + TOUCH);
+    world.tick(50);
+    expect(world.snapshot().every((p) => p.inCombat)).toBe(true);
+  });
+
+  it("an NPC returns home when the player gets more than 300 units away", () => {
+    const world = worldWithEarthPlayer();
+    // The player is already at full speed when it passes the Goblin (within its aggro range).
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(ACCELERATION_MS);
+    const home = { x: world.snapshot().find((b) => b.id === "a")!.x + 90, y: CENTER };
+    const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
+    // The player (200/s) outruns the Goblin (150/s): the gap grows 50 per second.
+    for (let i = 0; i < 20 * 5; i++) world.tick(50);
+    holdKeys(world, "a", NO_INPUT);
+    for (let i = 0; i < 20 * 10; i++) world.tick(50);
+    expect(npcPos(world, npc)).toEqual(home);
+  });
+
+  it("NPCs block each other", () => {
+    const world = worldWithEarthPlayer();
+    const a = world.spawnNpcAt(GOBLIN, CENTER + 60, CENTER);
+    const b = world.spawnNpcAt(GOBLIN, CENTER + 90, CENTER);
+    for (let i = 0; i < 40; i++) world.tick(50);
+    const pa = npcPos(world, a);
+    const pb = npcPos(world, b);
+    expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeGreaterThanOrEqual(2 * GOBLIN.radius - 1e-9);
+  });
+
+  it("NPC types can have their own speed", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt({ ...GOBLIN, speed: 50 }, CENTER + 100, CENTER);
+    world.tick(1000);
+    expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 50);
+  });
+
+  it("a dead player is no longer chased", () => {
+    const world = worldWithEarthPlayer();
+    const home = { x: CENTER + 60, y: CENTER };
+    const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
+    world.tick(1000);
+    world.damage("a", 1000);
+    world.tick(2000);
+    expect(npcPos(world, npc)).toEqual(home);
+  });
+});
+
+describe("World: Ent slow", () => {
+  const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
+
+  it("Ents get aggro from 200 units, Goblins only from 100", () => {
+    const world = worldWithPlayerInCenter();
+    const ent = world.spawnNpcAt(ENT, CENTER + 200, CENTER);
+    const goblin = world.spawnNpcAt(NPC_TYPES[0], CENTER - 150, CENTER);
+    world.tick(100);
+    const x = (id: string) => world.snapshot().find((p) => p.id === id)!.x;
+    expect(x(ent)).toBeLessThan(CENTER + 200); // running to the player
+    expect(x(goblin)).toBe(CENTER - 150); // still at home
+  });
+
+  it("a player an Ent has aggro on moves 25% slower", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.tick(50); // the Ent gets aggro
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(1000);
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.75);
+  });
+
+  it("two Ents multiply their slows", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.spawnNpcAt(ENT, CENTER, CENTER + 60);
+    world.tick(50);
+    holdKeys(world, "a", { ...NO_INPUT, up: true });
+    world.tick(1000);
+    expect(vel(world).vy).toBeCloseTo(-MOVE_SPEED * 0.75 * 0.75);
+  });
+
+  it("the slow ends when the Ent no longer has aggro (here: it died)", () => {
+    const world = worldWithPlayerInCenter();
+    const ent = world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.tick(50);
+    world.damage(ent, 10_000);
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(1000);
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED);
+  });
+});
+
+describe("World: Frost Wraith slow", () => {
+  const WRAITH = NPC_TYPES.find((t) => t.name === "Frost Wraith")!;
+
+  it("a player a Frost Wraith has aggro on (from 200 units) moves 40% slower", () => {
+    const world = worldWithPlayerInCenter();
+    world.spawnNpcAt(WRAITH, CENTER + 190, CENTER);
+    world.tick(50); // the Frost Wraith gets aggro
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(400); // long enough to reach the lower top speed
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.6);
+  });
+});
+
+describe("World: Yeti freeze", () => {
+  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+
+  it("a player hit by a Yeti cannot move or attack for 1 second", () => {
+    const world = worldWithPlayerInCenter();
+    chooseSpell(world, "a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
+    const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
+    world.tick(50);
+    const yetiHealth = hp(world, yeti);
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    const frozen = () => world.snapshot().find((b) => b.id === "a")!.frozen;
+    expect(frozen()).toBe(true);
+    // Frozen for the next second: no movement and no damage to the Yeti.
+    for (let i = 0; i < 20; i++) world.tick(50);
+    expect(frozen()).toBe(false);
+    expect(pos(world).x).toBe(CENTER);
+    expect(hp(world, yeti)).toBe(yetiHealth);
+    expect(vel(world).vx).toBe(0);
+    // Then it can walk again, speeding up from standing still.
+    world.tick(50);
+    expect(pos(world).x).toBeLessThan(CENTER);
+    expect(vel(world).vx).toBeLessThan(0);
+    expect(vel(world).vx).toBeGreaterThan(-MOVE_SPEED / 4);
+  });
+});
+
+describe("World: the Giant", () => {
+  it("never chases a player, however close", () => {
+    const giant = NPC_TYPES.find((t) => t.name === "Giant")!;
+    const world = worldWithPlayerInCenter();
+    const id = world.spawnNpcAt(giant, CENTER + 40, CENTER);
+    world.tick(1000);
+    expect(pos(world, id)).toEqual({ x: CENTER + 40, y: CENTER });
+  });
+});
