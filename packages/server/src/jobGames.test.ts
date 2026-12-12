@@ -56,10 +56,10 @@ describe("E near the stations and job NPCs of the jobs", () => {
 });
 
 describe("World: job NPCs", () => {
-  // A job NPC ("?") two tiles from the player spawn; the nearest deposit object is a bar rack (".").
-  const map = mapFromRows(["ggggggg.", "gPg?gggg", "gggggggg"]);
+  // The Smith's marker ("δ") two tiles from the player spawn, and a bar rack (".").
+  const map = mapFromRows(["ggggggg.", "gPgδgggg", "gggggggg"]);
 
-  it("stand friendly on their tiles, named after the job of the nearest deposit object", () => {
+  it("stand friendly on the tiles of their marker, with the name of their job", () => {
     const world = new World(() => 0, map);
     const [id] = world.spawnJobNpcs();
     const npc = world.snapshot().find((b) => b.id === id)!;

@@ -12,6 +12,7 @@ import {
   otherMap,
   isMapId,
   decodeRle,
+  isValidMapCode,
   encodeRle,
   isBlocked,
   parseMap,
@@ -104,14 +105,27 @@ describe("map legend", () => {
       iceSled: "#b0e0ff",
       maltSacks: "#e6c98a",
       aleCart: "#7a4b2a",
-      jobNpc: "#f5a3c7",
+      fisherSpawn: "#f5a3c7",
+      woodcutterSpawn: "#f7b2d0",
+      minerSpawn: "#e89ac0",
+      smithSpawn: "#f0a0b8",
+      cookSpawn: "#fbc0d8",
+      iceSawyerSpawn: "#e6a8d8",
+      brewerSpawn: "#f2b8c8",
     });
   });
 
-  it("has unique single-character, non-digit codes", () => {
+  it("has unique, valid codes and unique colors", () => {
     const codes = MAP_LEGEND.map((l) => l.code);
     expect(new Set(codes).size).toBe(codes.length);
-    for (const c of codes) expect(c).toMatch(/^\D$/);
+    for (const c of codes) expect(isValidMapCode(c), c).toBe(true);
+    const colors = MAP_LEGEND.map((l) => l.color.toLowerCase());
+    expect(new Set(colors).size).toBe(colors.length);
+  });
+
+  it("accepts any single Unicode character as a code, except digits, quotes, backslashes, whitespace and control characters", () => {
+    for (const c of ["g", "%", "α", "Ä", "ж", "★"]) expect(isValidMapCode(c), c).toBe(true);
+    for (const c of ["7", '"', "'", "`", "\\", " ", "\n", "\u2028", "😀", "", "ab"]) expect(isValidMapCode(c), JSON.stringify(c)).toBe(false);
   });
 });
 
@@ -121,6 +135,16 @@ describe("run-length encoding", () => {
     expect(encodeRle(codes)).toBe("w5g2rw12P");
     expect(decodeRle(encodeRle(codes))).toBe(codes);
     expect(decodeRle("")).toBe("");
+  });
+
+  it("round-trips Unicode codes, also in a parsed map", () => {
+    const codes = "ggααααβgggP";
+    expect(encodeRle(codes)).toBe("g2α4βg3P");
+    expect(decodeRle(encodeRle(codes))).toBe(codes);
+    const map = parseMap(codes.length, 1, decodeRle(encodeRle(codes)));
+    expect(map.markers.map((m) => [m.type, m.tileX])).toEqual([
+      ["fisherSpawn", 2], ["fisherSpawn", 3], ["fisherSpawn", 4], ["fisherSpawn", 5], ["woodcutterSpawn", 6], ["playerSpawn", 10],
+    ]);
   });
 });
 
@@ -256,10 +280,11 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
+  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships, and no hostile NPC spawns", () => {
     expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 420]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
-    expect(TOWN_MAP.markers.filter((m) => m.type.endsWith("Spawn") && m.type !== "playerSpawn" && m.type !== "wizardSpawn")).toEqual([]);
+    const hostile: string[] = NPC_TYPES.map((t) => t.spawnMarker);
+    expect(TOWN_MAP.markers.filter((m) => hostile.includes(m.type))).toEqual([]);
     expect(STARTER_MAP).toBe("town");
   });
 

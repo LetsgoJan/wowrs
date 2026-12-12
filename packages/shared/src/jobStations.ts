@@ -78,37 +78,44 @@ export function nothingToHandIn(job: JobId): string {
   return `You have no ${ITEMS[JOB_ITEMS[job].item].plural}.`;
 }
 
-/** The job NPCs: their names and what they say (see Jobs in docs/DESIGN.md). */
-export const JOB_NPCS: Record<JobId, { name: string; speech: string }> = {
+/** The job NPCs: their names, the marker of the tile they stand on and what they say (see Jobs in docs/DESIGN.md). */
+export const JOB_NPCS: Record<JobId, { name: string; marker: Marker; speech: string }> = {
   fishing: {
     name: "Fisher",
+    marker: "fisherSpawn",
     speech:
       "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins.",
   },
   woodcutting: {
     name: "Woodcutter",
+    marker: "woodcutterSpawn",
     speech:
       "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins.",
   },
   mining: {
     name: "Miner",
+    marker: "minerSpawn",
     speech: "Run into an ore rock on the side of its glowing crack. Three hits and the ore is yours. Tip your copper ore into my cart for coins.",
   },
   smelting: {
     name: "Smith",
+    marker: "smithSpawn",
     speech:
       "Take iron ore from the crate. At the furnace, hold E to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins.",
   },
   cooking: {
     name: "Cook",
+    marker: "cookSpawn",
     speech: "Take raw meat from the barrel. Press E at the fire, then E again when the meat is golden brown. Put the cooked meat on my table for coins.",
   },
   iceSawing: {
     name: "Ice Sawyer",
+    marker: "iceSawyerSpawn",
     speech: "Press E at a saw mark on the ice and follow the dotted line to its end within 12 seconds. Load your ice blocks on my sled for coins.",
   },
   brewing: {
     name: "Brewer",
+    marker: "brewerSpawn",
     speech:
       "Take malt from the sacks. Press E at the kettle, then release each whistling valve with E before the gauge is full. Load your barrels of ale on my cart for coins.",
   },
@@ -119,14 +126,10 @@ export const JOB_NPC_NAMES: readonly string[] = JOB_IDS.map((job) => JOB_NPCS[jo
 /** How long the speech bubble of a job NPC shows (ms). */
 export const SPEECH_MS = 6000;
 
-/** Where the job NPCs of a map stand: on the job NPC tiles, each belonging to the job of the nearest deposit object. */
+/** Where the job NPCs of a map stand: in the center of the tiles with their marker (fisher spawn, ...). */
 export function mapJobNpcs(map: GameMap): { job: JobId; x: number; y: number }[] {
-  const deposits = mapStations(map).filter((s) => s.kind === "deposit");
   return map.markers.flatMap((m) => {
-    if (m.type !== "jobNpc" || deposits.length === 0) return [];
-    const x = tileCenter(m.tileX);
-    const y = tileCenter(m.tileY);
-    const nearest = deposits.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a));
-    return [{ job: nearest.job, x, y }];
+    const job = JOB_IDS.find((j) => JOB_NPCS[j].marker === m.type);
+    return job ? [{ job, x: tileCenter(m.tileX), y: tileCenter(m.tileY) }] : [];
   });
 }

@@ -6,7 +6,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
-import { MAP_LEGEND, encodeRle, parseMap } from "../src/map";
+import { MAP_LEGEND, encodeRle, isValidMapCode, parseMap } from "../src/map";
+
+// Every tile code must be one valid character (any Unicode character, see isValidMapCode), used once.
+for (const { item, code } of MAP_LEGEND) {
+  if (!isValidMapCode(code)) throw new Error(`MAP_LEGEND: invalid code ${JSON.stringify(code)} for ${item}`);
+  if (MAP_LEGEND.filter((l) => l.code === code).length > 1) throw new Error(`MAP_LEGEND: code ${JSON.stringify(code)} is used twice`);
+}
 
 const MAPS = [
   { image: "map.png", output: "mapData.ts" },

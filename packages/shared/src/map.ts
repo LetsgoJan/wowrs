@@ -86,7 +86,13 @@ export const MARKERS = [
   "iceSled",
   "maltSacks",
   "aleCart",
-  "jobNpc",
+  "fisherSpawn",
+  "woodcutterSpawn",
+  "minerSpawn",
+  "smithSpawn",
+  "cookSpawn",
+  "iceSawyerSpawn",
+  "brewerSpawn",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -107,7 +113,20 @@ export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
   "door",
 ]);
 
-/** Legend of the map image: pixel color -> item, and the one-character code used in the map data. */
+/**
+ * Whether a character can be a tile code in the map data: one character that is a single UTF-16
+ * unit (so string indexes and lengths count tiles), not a digit (digits are the counts of the
+ * run-length encoding), and not a quote, backslash, control or whitespace character (they would
+ * need escaping in the generated source). Any other Unicode character works, e.g. "α" or "Ä".
+ */
+export function isValidMapCode(code: string): boolean {
+  if (code.length !== 1) return false;
+  const unit = code.charCodeAt(0);
+  if (unit >= 0xd800 && unit <= 0xdfff) return false; // half of a surrogate pair
+  return !/[\d"'`\\\s\p{C}]/u.test(code);
+}
+
+/** Legend of the map image: pixel color -> item, and the one-character code used in the map data (see isValidMapCode). */
 export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }[] = [
   { item: "water", color: "#0072ff", code: "w" },
   { item: "ground", color: "#745e24", code: "g" },
@@ -183,7 +202,13 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "iceSled", color: "#b0e0ff", code: ";" },
   { item: "maltSacks", color: "#e6c98a", code: "<" },
   { item: "aleCart", color: "#7a4b2a", code: ">" },
-  { item: "jobNpc", color: "#f5a3c7", code: "?" },
+  { item: "fisherSpawn", color: "#f5a3c7", code: "α" },
+  { item: "woodcutterSpawn", color: "#f7b2d0", code: "β" },
+  { item: "minerSpawn", color: "#e89ac0", code: "γ" },
+  { item: "smithSpawn", color: "#f0a0b8", code: "δ" },
+  { item: "cookSpawn", color: "#fbc0d8", code: "ε" },
+  { item: "iceSawyerSpawn", color: "#e6a8d8", code: "ζ" },
+  { item: "brewerSpawn", color: "#f2b8c8", code: "η" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

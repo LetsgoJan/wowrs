@@ -57,12 +57,17 @@ describe("supply and deposit objects", () => {
 });
 
 describe("job NPCs", () => {
-  it("belong to the job of the nearest deposit object", () => {
-    const m = map(["?g(gggggg)", "gPggggggg?"]);
+  it("stand on the tiles of their own marker, wherever that is", () => {
+    // The Woodcutter's marker (β) next to the fish basket, the Fisher's (α) on the far side.
+    const m = map(["β(gggggggα", "gPgggggggg"]);
     expect(mapJobNpcs(m)).toEqual([
-      { job: "fishing", x: tileCenter(0), y: tileCenter(0) },
-      { job: "woodcutting", x: tileCenter(9), y: tileCenter(1) },
+      { job: "woodcutting", x: tileCenter(0), y: tileCenter(0) },
+      { job: "fishing", x: tileCenter(9), y: tileCenter(0) },
     ]);
+  });
+
+  it("every job NPC has its own marker", () => {
+    expect(new Set(JOB_IDS.map((j) => JOB_NPCS[j].marker)).size).toBe(JOB_IDS.length);
   });
 
   it("their names are not allowed as player names", () => {

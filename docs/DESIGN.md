@@ -95,7 +95,13 @@
   | #b0e0ff | ice sled (see Jobs) | no |
   | #e6c98a | malt sacks (see Jobs) | no |
   | #7a4b2a | ale cart (see Jobs) | no |
-  | #f5a3c7 | job NPC (see Jobs) | yes (the NPC stands on it) |
+  | #f5a3c7 | Fisher spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #f7b2d0 | Woodcutter spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #e89ac0 | Miner spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #f0a0b8 | Smith spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #fbc0d8 | Cook spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #e6a8d8 | Ice Sawyer spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #f2b8c8 | Brewer spawn (see Jobs) | yes (the job NPC stands on it) |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -712,8 +718,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   It takes nothing else; without any of its items it shows e.g. "You have no logs."
 - Job NPCs: every job has a friendly NPC (a person, radius 10) next to its deposit object: the
   Fisher, the Woodcutter, the Miner, the Smith, the Cook, the Ice Sawyer and the Brewer. Like the
-  Wizard it does not move and cannot be fought. A job NPC belongs to the job of the nearest
-  deposit object. E near one shows a speech bubble above it for 6 seconds, only to that player,
+  Wizard it does not move and cannot be fought. Each stands in the center of its own spawn tile
+  (see Map). E near one shows a speech bubble above it for 6 seconds, only to that player,
   explaining the job in a few sentences:
 
   | NPC | Speech |
