@@ -31,6 +31,9 @@ export interface CharacterStore {
   saveGuestTime(name: string, playedMs: number): void;
   /** Turns a guest into an account: a new name and a PIN, and its token no longer works. False when the name exists. */
   claimGuest(name: string, newName: string, pinHash: string): boolean;
+  /** Gives an account another name; false when that name exists (nothing changes then). Its old name is free again. */
+  rename(name: string, newName: string): boolean;
+  setPin(name: string, pinHash: string): void;
   /** Removes the guests last saved before this time (ms); returns how many. */
   removeGuests(savedBefore: number): number;
   close(): void;
@@ -85,6 +88,19 @@ export class MemoryCharacterStore implements CharacterStore {
     this.characters.delete(name);
     this.characters.set(newName, { ...c, pinHash, tokenHash: null });
     return true;
+  }
+
+  rename(name: string, newName: string): boolean {
+    const c = this.characters.get(name);
+    if (!c || c.tokenHash || this.characters.has(newName)) return false;
+    this.characters.delete(name);
+    this.characters.set(newName, c);
+    return true;
+  }
+
+  setPin(name: string, pinHash: string): void {
+    const c = this.characters.get(name);
+    if (c && !c.tokenHash) c.pinHash = pinHash;
   }
 
   removeGuests(savedBefore: number): number {
@@ -166,6 +182,17 @@ export class SqliteCharacterStore implements CharacterStore {
       .prepare("UPDATE OR IGNORE characters SET name = ?, pin_hash = ?, guest_token_hash = NULL WHERE name = ? AND guest_token_hash IS NOT NULL")
       .run(newName, pinHash, name);
     return result.changes === 1;
+  }
+
+  rename(name: string, newName: string): boolean {
+    const result = this.db
+      .prepare("UPDATE OR IGNORE characters SET name = ? WHERE name = ? AND guest_token_hash IS NULL")
+      .run(newName, name);
+    return result.changes === 1;
+  }
+
+  setPin(name: string, pinHash: string): void {
+    this.db.prepare("UPDATE characters SET pin_hash = ? WHERE name = ? AND guest_token_hash IS NULL").run(pinHash, name);
   }
 
   removeGuests(savedBefore: number): number {

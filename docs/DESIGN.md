@@ -519,7 +519,11 @@
   name that exists already it is refused with "This name is already taken.". Logging in needs the PIN
   of that name: with another PIN it is refused with "Wrong PIN.", and with a name that has no account
   with "There is no account with this name." (logging in never creates a character). The name of an
-  account stays claimed for good.
+  account stays claimed for good, until the account gets another name.
+- Changing the name: while playing, to any name a new account could get. The character plays on under its
+  new name right away, and logs in with it from then on. Its old name is free for others.
+- Changing the PIN: while playing; it needs the current PIN, and the new one twice. A wrong current PIN
+  is refused with "Wrong PIN." and counts as a wrong PIN (see below).
 - A PIN is 4 to 20 characters long; any characters are allowed (letters, digits, special
   characters). It is case-sensitive and is used exactly as typed (whitespace counts).
   A forgotten PIN cannot be recovered.
@@ -738,9 +742,16 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Each of the two opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
-- Settings: a slider from 0% to 100% for the volume of the music, the ambient sound and the sound effects
-  (see Audio). They work right away, start at 100% and are remembered by the browser (not by the
-  account). Letting go of the sound effects slider plays a sound to hear how loud it is.
+- Settings has three tabs:
+  - Sound: a slider from 0% to 100% for the volume of the music, the ambient sound and the sound effects
+    (see Audio). They work right away, start at 100% and are remembered by the browser (not by the
+    account). Letting go of the sound effects slider plays a sound to hear how loud it is.
+  - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
+    that asks for it (see Guests). An account can change its name and its PIN here (see Characters
+    and saving). On the title screen it only says to log in first.
+  - Debug: a button for every debug feature: get 10,000 coins (it has no key), walk fast on or off, a level
+    up or down, full health and take 20 damage. This tab is only there in the game, and not when the
+    server runs with NODE_ENV=production (the debug features do not work there).
 - How to play: the keys, and the basics of fighting, elements, jobs and the Wizard, in short.
 
 ## Audio

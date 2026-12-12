@@ -148,7 +148,7 @@ export class World {
     return ball && !ball.isNpc ? { name: ball.name, element: ball.element } : undefined;
   }
 
-  /** Gives a player another name (a guest that chose one); the caller checks the name. */
+  /** Gives a player another name; the caller checks the name. */
   renamePlayer(id: string, name: string): void {
     const ball = this.balls.get(id);
     if (ball && !ball.isNpc) ball.name = name;
@@ -486,6 +486,12 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     ball.health = ball.maxHealth;
+  }
+
+  /** Debug: gives a player coins. */
+  giveCoins(id: string, coins: number): void {
+    const ball = this.balls.get(id);
+    if (ball && !ball.isNpc) ball.coins = (ball.coins ?? 0) + coins;
   }
 
   /** Debug: switches walking DEBUG_FAST_FACTOR times faster on or off for a player. */

@@ -1,4 +1,4 @@
-import { DEBUG_DAMAGE, type ClientMessage, type ServerMessage } from "@wowrs/shared";
+import { DEBUG_COINS, DEBUG_DAMAGE, type ClientMessage, type ServerMessage } from "@wowrs/shared";
 import type { Game } from "./game";
 
 export interface HandleOptions {
@@ -42,6 +42,9 @@ export function handleMessage(
       break;
     case "debugHeal":
       if (options.debug) world.heal(id);
+      break;
+    case "debugCoins":
+      if (options.debug) world.giveCoins(id, DEBUG_COINS);
       break;
     case "debugFast":
       if (options.debug) world.toggleFast(id);

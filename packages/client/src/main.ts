@@ -38,6 +38,7 @@ import { BulletView } from "./bullets";
 import { Predictor } from "./prediction";
 import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
+import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
@@ -58,16 +59,32 @@ function setGuest(next: SavedGuest | null): void {
 }
 setGuest(loadGuest(() => localStorage));
 
-/** The PIN a guest chose last, to fill in the form to log in once it is saved. */
-let claimedPin = "";
-/** Asks a guest to choose a name and a PIN. */
-const guestPanel = new GuestPanel(
-  (name, pin) => {
-    claimedPin = pin;
-    send({ type: "claim", name, pin });
+/** The name and PIN of the account being played, to fill in the form to log in. */
+let account = { name: "", pin: "" };
+/** The PIN asked for last (saving a guest, changing the PIN): that of the account once the server agrees. */
+let newPin = "";
+
+function setAccount(name: string, pin: string): void {
+  account = { name, pin };
+  title.fillLogin(name, pin);
+}
+
+function claim(name: string, pin: string): void {
+  newPin = pin;
+  send({ type: "claim", name, pin });
+}
+
+/** The account tab of the settings. */
+const accountTab = new AccountTab({
+  onClaim: claim,
+  onChangeName: (name) => send({ type: "changeName", name }),
+  onChangePin: (pin, next) => {
+    newPin = next;
+    send({ type: "changePin", pin, newPin: next });
   },
-  () => releaseKeys(),
-);
+});
+/** Asks a guest to choose a name and a PIN. */
+const guestPanel = new GuestPanel(claim, () => releaseKeys());
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
@@ -127,6 +144,7 @@ const menu = new Menu(volumes, {
     synth.start(); // browsers only play sound after a click
     synth.play(SOUNDS.uiClick);
   },
+  onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
 });
 
@@ -213,6 +231,9 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   jobRewarded = false;
   bulletSounds.clear();
   guestPanel.reset();
+  accountTab.show(null);
+  menu.allowDebug(false);
+  menu.close();
   canvas.hidden = true;
   title.show(message, view);
 }
@@ -238,23 +259,38 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       mapId = null;
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
       if (msg.guest) {
-        setGuest(msg.guest);
+        setGuest({ name: msg.name, token: msg.guest.token });
         if (msg.guest.prompted) guestPanel.close(); // asked before: only the button
       }
-      if (join.type !== "guest") title.fillLogin(join.name, join.pin);
+      if (join.type !== "guest") setAccount(msg.name, join.pin);
+      accountTab.show({ name: msg.name, guest: msg.guest !== undefined });
+      menu.allowDebug(msg.debug ?? false);
       title.hide();
       menu.close();
       canvas.hidden = false;
     } else if (msg.type === "guestPrompt") {
       guestPanel.ask();
     } else if (msg.type === "claimError") {
+      // It was asked in the panel or in the settings.
       guestPanel.fail(JOIN_ERROR_TEXT[msg.error]);
+      accountTab.fail(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "claimed") {
-      title.fillLogin(msg.name, claimedPin);
+      setAccount(msg.name, newPin);
       backTo = "login";
       setGuest(null);
       guestPanel.reset();
+      accountTab.show({ name: msg.name, guest: false });
+      accountTab.done("Your progress is saved.");
       notice.show(`Your progress is saved, ${msg.name}.`, performance.now());
+    } else if (msg.type === "nameChanged") {
+      setAccount(msg.name, account.pin);
+      accountTab.show({ name: msg.name, guest: false });
+      accountTab.done("Your name is changed. Use it the next time you log in.");
+    } else if (msg.type === "pinChanged") {
+      setAccount(account.name, newPin);
+      accountTab.done("Your PIN is changed.");
+    } else if (msg.type === "accountError") {
+      accountTab.fail(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "joinError") {
       ws.close();
       showTitle(JOIN_ERROR_TEXT[msg.error]);

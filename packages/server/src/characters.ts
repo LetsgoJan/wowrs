@@ -65,12 +65,14 @@ export class Characters {
     if (!checked.here) return null;
     if (!checked.result) return refuse("wrong-pin");
 
-    // Load again: the character may have been saved while the PIN was checked.
-    const current = this.store.load(name) ?? stored;
+    // Load again: the character may have been saved while the PIN was checked. Or it got another
+    // name or PIN: then this PIN does not count any more.
+    const current = this.store.load(name);
+    if (current?.pinHash !== pinHash) return refuse("wrong-pin");
     const added = this.world.addPlayer(id, name, { progress: current.progress });
     if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
     this.guests.delete(id); // it may have died as a guest on this connection
-    return { type: "joined", id };
+    return { type: "joined", id, name };
   }
 
   /** Creates the account `rawName` with this PIN and joins connection `id` as its new character. */
@@ -88,7 +90,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.create(name, hashed.result, this.world.progress(id)!);
     this.guests.delete(id);
-    return { type: "joined", id };
+    return { type: "joined", id, name };
   }
 
   /**
@@ -102,7 +104,7 @@ export class Characters {
       const added = this.world.addPlayer(id, stored.name, { progress: stored.progress });
       if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
       this.guests.set(id, { name: stored.name, playedMs: stored.playedMs });
-      return { type: "joined", id, guest: { name: stored.name, token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
+      return { type: "joined", id, name: stored.name, guest: { token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
     }
     const name = this.freeGuestName();
     const newToken = randomBytes(32).toString("hex");
@@ -110,7 +112,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.createGuest(name, hashToken(newToken), this.world.progress(id)!);
     this.guests.set(id, { name, playedMs: 0 });
-    return { type: "joined", id, guest: { name, token: newToken, prompted: false } };
+    return { type: "joined", id, name, guest: { token: newToken, prompted: false } };
   }
 
   /** The guest of connection `id` chooses a name and a PIN: its character goes on as that account. */
@@ -128,6 +130,35 @@ export class Characters {
     this.world.renamePlayer(id, name);
     this.saveAll([id]);
     return { type: "claimed", name };
+  }
+
+  /** The account that connection `id` plays with gets another name. Its old name is free for others then. */
+  changeName(id: string, rawName: string): ServerMessage | null {
+    const name = this.accountOf(id);
+    if (name === null) return null;
+    const checked = this.checkNewName(rawName);
+    if ("error" in checked) return { type: "accountError", error: checked.error };
+    if (!this.store.rename(name, checked.name)) return { type: "accountError", error: "taken" };
+    this.world.renamePlayer(id, checked.name);
+    return { type: "nameChanged", name: checked.name };
+  }
+
+  /** The account that connection `id` (from IP address `ip`) plays with gets another PIN, if the current one is right. */
+  async changePin(id: string, pin: string, newPin: string, ip: string): Promise<ServerMessage | null> {
+    const name = this.accountOf(id);
+    const pinHash = name === null ? null : this.store.load(name)?.pinHash;
+    if (name === null || !pinHash) return null;
+    const pinError = validatePin(newPin);
+    if (pinError) return { type: "accountError", error: pinError };
+    // Guessing the current PIN counts like guessing it when logging in.
+    const attempt = this.attempts.start(ip, this.now());
+    if (attempt === false) return { type: "accountError", error: "too-many-attempts" };
+    const changed = await this.whileHere(id, async () => ((await this.pins.verify(pin, pinHash)) ? this.pins.hash(newPin) : null));
+    if (changed.result !== null) this.attempts.forget(ip, attempt);
+    if (!changed.here) return null;
+    if (changed.result === null) return { type: "accountError", error: "wrong-pin" };
+    this.store.setPin(name, changed.result);
+    return { type: "pinChanged" };
   }
 
   /** Time passes for the guests in the game; returns those to ask now to choose a name and a PIN. */
@@ -168,14 +199,24 @@ export class Characters {
     this.store.save(this.world.takePlayerDeaths());
   }
 
-  /** Can an account get this name and PIN? Its trimmed name, or why not. */
-  private checkNewAccount(rawName: string, pin: string): { name: string } | { error: JoinError } {
+  /** The name of the account that connection `id` plays with; null for a guest, outside the game or while it is busy. */
+  private accountOf(id: string): string | null {
+    return this.guests.has(id) || this.busy.has(id) ? null : (this.world.playerName(id) ?? null);
+  }
+
+  /** Can an account get this name? The trimmed name, or why not. */
+  private checkNewName(rawName: string): { name: string } | { error: JoinError } {
     const valid = this.world.validatePlayerName(rawName);
     if (!valid.ok) return { error: valid.error };
     if (isGuestName(valid.name)) return { error: "forbidden" };
-    if (this.store.load(valid.name)) return { error: "taken" };
+    return this.store.load(valid.name) ? { error: "taken" } : { name: valid.name };
+  }
+
+  /** Can an account get this name and PIN? Its trimmed name, or why not. */
+  private checkNewAccount(rawName: string, pin: string): { name: string } | { error: JoinError } {
+    const checked = this.checkNewName(rawName);
     const pinError = validatePin(pin);
-    return pinError ? { error: pinError } : { name: valid.name };
+    return "name" in checked && pinError ? { error: pinError } : checked;
   }
 
   private freeGuestName(): string {

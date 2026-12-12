@@ -38,6 +38,7 @@ export class GuestPanel {
     this.form.hidden = false;
     this.button.hidden = true;
     this.submit.disabled = false;
+    this.message.textContent = "";
   }
 
   /** Closes the panel; the button to open it again stays. */

@@ -26,6 +26,14 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"debugFast"}')).toEqual({ type: "debugFast" });
   });
 
+  it("parses debugCoins, and changing the name or the PIN of an account", () => {
+    expect(parseClientMessage('{"type":"debugCoins"}')).toEqual({ type: "debugCoins" });
+    expect(parseClientMessage('{"type":"changeName","name":"Bob"}')).toEqual({ type: "changeName", name: "Bob" });
+    expect(parseClientMessage('{"type":"changeName"}')).toBeNull();
+    expect(parseClientMessage('{"type":"changePin","pin":"1234","newPin":"5678"}')).toEqual({ type: "changePin", pin: "1234", newPin: "5678" });
+    expect(parseClientMessage('{"type":"changePin","newPin":"5678"}')).toBeNull();
+  });
+
   it("parses debugLevel with a change of 1 or -1 only", () => {
     expect(parseClientMessage('{"type":"debugLevel","change":1}')).toEqual({ type: "debugLevel", change: 1 });
     expect(parseClientMessage('{"type":"debugLevel","change":-1}')).toEqual({ type: "debugLevel", change: -1 });

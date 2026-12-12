@@ -56,6 +56,16 @@ describe("handleMessage", () => {
     expect(me(world).health).toBe(DEFAULT_PLAYER_STATS.maxHealth);
   });
 
+  it("gives 10,000 coins with debugCoins in development only", () => {
+    const world = testGame();
+    world.addPlayer("a", "Alice");
+    handleMessage(world, "a", { type: "debugCoins" }, PROD);
+    expect(world.possessions("a")!.coins).toBe(0);
+    handleMessage(world, "a", { type: "debugCoins" }, DEV);
+    handleMessage(world, "a", { type: "debugCoins" }, DEV);
+    expect(world.possessions("a")!.coins).toBe(20_000);
+  });
+
   it("heals to max health with debugHeal in development only", () => {
     for (const [options, expected] of [[DEV, DEFAULT_PLAYER_STATS.maxHealth], [PROD, DEFAULT_PLAYER_STATS.maxHealth - 20]] as const) {
       const world = testGame();

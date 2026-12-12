@@ -1,3 +1,4 @@
+import { DEBUG_COINS, DEBUG_DAMAGE, type ClientMessage } from "@wowrs/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
 import { HELP_KEYS, HELP_SECTIONS } from "./helpText";
 
@@ -7,6 +8,17 @@ import { HELP_KEYS, HELP_SECTIONS } from "./helpText";
  */
 
 type WindowName = "settings" | "help";
+type TabName = "sound" | "account" | "debug";
+
+/** The debug features, each with the key that does the same (if there is one). */
+export const DEBUG_BUTTONS: readonly { text: string; key?: string; message: ClientMessage }[] = [
+  { text: `Get ${DEBUG_COINS.toLocaleString("en-US")} coins`, message: { type: "debugCoins" } },
+  { text: "Walk fast on/off", key: "F", message: { type: "debugFast" } },
+  { text: "Level up", key: "+", message: { type: "debugLevel", change: 1 } },
+  { text: "Level down", key: "-", message: { type: "debugLevel", change: -1 } },
+  { text: "Full health", key: "Y", message: { type: "debugHeal" } },
+  { text: `Take ${DEBUG_DAMAGE} damage`, key: "U", message: { type: "debugDamage" } },
+];
 
 const CHANNEL_NAMES: Record<SoundChannel, string> = { music: "Music", ambient: "Ambient", effects: "Sound effects" };
 
@@ -17,6 +29,8 @@ export interface MenuHandlers {
   onVolumeSet(channel: SoundChannel): void;
   /** A button was clicked. */
   onClick(): void;
+  /** A debug button was clicked. */
+  onDebug(message: ClientMessage): void;
   /** The keyboard goes to a window, so keys held for the game must be released. */
   onFocus(): void;
 }
@@ -29,21 +43,34 @@ export class Menu {
     settings: document.querySelector<HTMLElement>("#settings")!,
     help: document.querySelector<HTMLElement>("#help")!,
   };
+  private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+  private panels = [...this.windows.settings.querySelectorAll<HTMLElement>("[data-panel]")];
 
   constructor(volumes: Volumes, handlers: MenuHandlers) {
     fillSettings(document.querySelector("#volumes")!, volumes, handlers);
     fillHelp(document.querySelector("#help-text")!);
+    fillDebug(document.querySelector("#debug-buttons")!, handlers);
 
-    this.onClick(this.toggle, handlers, () => {
+    for (const el of [this.root, ...Object.values(this.windows)]) {
+      el.addEventListener("click", (e) => {
+        const button = (e.target as Element).closest("button");
+        if (!button) return;
+        handlers.onClick();
+        // A click gives the keyboard back to the game; with the keyboard the button stays selected.
+        if (e.detail > 0) button.blur();
+      });
+    }
+    this.toggle.addEventListener("click", () => {
       this.items.hidden = !this.items.hidden;
       this.toggle.setAttribute("aria-expanded", String(!this.items.hidden));
     });
     for (const button of this.root.querySelectorAll<HTMLButtonElement>("[data-window]")) {
       const name = button.dataset.window as WindowName;
-      this.onClick(button, handlers, () => this.show(this.windows[name].hidden ? name : null));
+      button.addEventListener("click", () => this.show(this.windows[name].hidden ? name : null));
     }
+    for (const tab of this.tabs) tab.addEventListener("click", () => this.showTab(tab.dataset.tab as TabName));
     for (const el of Object.values(this.windows)) {
-      this.onClick(el.querySelector<HTMLButtonElement>(".close")!, handlers, () => this.show(null));
+      el.querySelector(".close")!.addEventListener("click", () => this.show(null));
       el.addEventListener("focusin", () => handlers.onFocus());
     }
     // Before the game sees it: Escape closes the window first, not also the shop behind it.
@@ -63,6 +90,18 @@ export class Menu {
     this.show(null);
   }
 
+  /** The debug tab is only there in the game, on a server that allows debug features. */
+  allowDebug(allowed: boolean): void {
+    const tab = this.tabs.find((t) => t.dataset.tab === "debug")!;
+    tab.hidden = !allowed;
+    if (!allowed && tab.ariaSelected === "true") this.showTab("sound");
+  }
+
+  private showTab(name: TabName): void {
+    for (const tab of this.tabs) tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
+    for (const panel of this.panels) panel.hidden = panel.dataset.panel !== name;
+  }
+
   private isOpen(): boolean {
     return Object.values(this.windows).some((el) => !el.hidden);
   }
@@ -73,15 +112,6 @@ export class Menu {
       if (n !== name && el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       el.hidden = n !== name;
     }
-  }
-
-  /** A click acts and gives the keyboard back to the game; with the keyboard the button stays selected. */
-  private onClick(button: HTMLButtonElement, handlers: MenuHandlers, act: () => void): void {
-    button.addEventListener("click", (e) => {
-      handlers.onClick();
-      act();
-      if (e.detail > 0) button.blur();
-    });
   }
 }
 
@@ -115,6 +145,15 @@ function fillSettings(parent: Element, volumes: Volumes, handlers: MenuHandlers)
     slider.addEventListener("pointerup", () => slider.blur());
     row.append(element("span", CHANNEL_NAMES[channel]), value, slider);
     parent.append(row);
+  }
+}
+
+function fillDebug(parent: Element, handlers: MenuHandlers): void {
+  for (const { text, key, message } of DEBUG_BUTTONS) {
+    const button = element("button", key ? `${text} (${key})` : text, "plank small");
+    button.type = "button";
+    button.addEventListener("click", () => handlers.onDebug(message));
+    parent.append(button);
   }
 }
 

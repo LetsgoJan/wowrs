@@ -65,6 +65,10 @@ export type ClientMessage =
   | { type: "guest"; token: string | null }
   /** A guest chooses a name and a PIN: its character becomes an account. */
   | { type: "claim"; name: string; pin: string }
+  /** An account gets another name. */
+  | { type: "changeName"; name: string }
+  /** An account gets another PIN; `pin` is the current one. */
+  | { type: "changePin"; pin: string; newPin: string }
   /**
    * One movement step (MOVE_STEP_MS) with these keys held; `seq` counts the steps of this
    * connection (1, 2, 3, ...). The client sends one for every step.
@@ -78,6 +82,8 @@ export type ClientMessage =
   | { type: "debugHeal" }
   /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
   | { type: "debugFast" }
+  /** Debug: get DEBUG_COINS coins. */
+  | { type: "debugCoins" }
   /** Debug: one level up (1) or down (-1) for the active element. */
   | { type: "debugLevel"; change: 1 | -1 }
   /** The action key of jobs (E) was pressed or released. */
@@ -93,14 +99,21 @@ export type ClientMessage =
 
 // ---- server -> client ----
 export type ServerMessage =
-  /** In the game. Only for a guest: its name, its secret token, and whether it was asked to save already. */
-  | { type: "joined"; id: string; guest?: { name: string; token: string; prompted: boolean } }
+  /**
+   * In the game, as the character with this name. Only for a guest: its secret token, and whether it
+   * was asked to save already. `debug`: this server allows the debug features.
+   */
+  | { type: "joined"; id: string; name: string; guest?: { token: string; prompted: boolean }; debug?: boolean }
   | { type: "joinError"; error: JoinError }
   /** Only to a guest, once: it played GUEST_PROMPT_MS, ask it to choose a name and a PIN. */
   | { type: "guestPrompt" }
   /** Only to a guest: its character is an account with this name now, or why it is not. */
   | { type: "claimed"; name: string }
   | { type: "claimError"; error: JoinError }
+  /** Only to the player itself: its account has another name or PIN now, or why not. */
+  | { type: "nameChanged"; name: string }
+  | { type: "pinChanged" }
+  | { type: "accountError"; error: JoinError }
   /**
    * The map of the player after a tick: which map, its server time (ms), all balls on it, and the
    * fire bullets fired and the bullets that hit something during this tick (clients draw the
@@ -146,6 +159,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "register":
     case "claim":
       return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: msg.type, name: msg.name, pin: msg.pin } : null;
+    case "changeName":
+      return typeof msg.name === "string" ? { type: "changeName", name: msg.name } : null;
+    case "changePin":
+      return typeof msg.pin === "string" && typeof msg.newPin === "string" ? { type: "changePin", pin: msg.pin, newPin: msg.newPin } : null;
     case "guest":
       return typeof msg.token === "string" || msg.token === null ? { type: "guest", token: msg.token } : null;
     case "input": {
@@ -163,6 +180,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "teleport" };
     case "debugHeal":
       return { type: "debugHeal" };
+    case "debugCoins":
+      return { type: "debugCoins" };
     case "debugFast":
       return { type: "debugFast" };
     case "debugLevel":
@@ -196,6 +215,9 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "guestPrompt" ||
     msg.type === "claimed" ||
     msg.type === "claimError" ||
+    msg.type === "nameChanged" ||
+    msg.type === "pinChanged" ||
+    msg.type === "accountError" ||
     msg.type === "state" ||
     msg.type === "died" ||
     msg.type === "you" ||

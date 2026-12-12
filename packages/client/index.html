@@ -96,7 +96,44 @@
     <section id="settings" class="panel window" role="dialog" aria-label="Settings" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <h2>Settings</h2>
-      <div id="volumes"></div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="sound" aria-selected="true">Sound</button>
+        <button type="button" role="tab" data-tab="account" aria-selected="false">Account</button>
+        <button type="button" role="tab" data-tab="debug" aria-selected="false" hidden>Debug</button>
+      </div>
+      <div class="tab-panel" data-panel="sound" id="volumes"></div>
+
+      <div class="tab-panel" data-panel="account" hidden>
+        <p id="account-intro"></p>
+        <p id="account-message" class="message" role="status"></p>
+        <form id="account-claim">
+          <label for="claim-name">Name</label>
+          <input id="claim-name" name="name" autocomplete="username" spellcheck="false" />
+          <label for="claim-pin">PIN</label>
+          <input id="claim-pin" name="pin" type="password" autocomplete="new-password" />
+          <label for="claim-repeat">Repeat PIN</label>
+          <input id="claim-repeat" name="repeat" type="password" autocomplete="new-password" />
+          <button type="submit" class="plank small">Save</button>
+        </form>
+        <form id="account-name">
+          <h3>Change name</h3>
+          <label for="new-name">New name</label>
+          <input id="new-name" name="name" autocomplete="off" spellcheck="false" />
+          <button type="submit" class="plank small">Change name</button>
+        </form>
+        <form id="account-pin">
+          <h3>Change PIN</h3>
+          <label for="current-pin">Current PIN</label>
+          <input id="current-pin" name="pin" type="password" autocomplete="current-password" />
+          <label for="new-pin">New PIN</label>
+          <input id="new-pin" name="newPin" type="password" autocomplete="new-password" />
+          <label for="new-pin-repeat">Repeat new PIN</label>
+          <input id="new-pin-repeat" name="repeat" type="password" autocomplete="new-password" />
+          <button type="submit" class="plank small">Change PIN</button>
+        </form>
+      </div>
+
+      <div class="tab-panel" data-panel="debug" id="debug-buttons" hidden></div>
     </section>
 
     <section id="help" class="panel window" role="dialog" aria-label="How to play" hidden>

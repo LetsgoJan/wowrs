@@ -313,6 +313,81 @@ body {
   scrollbar-color: var(--gold-dark) transparent;
 }
 
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--gold-dark);
+}
+
+.tabs button {
+  flex: 1;
+  padding: 5px 8px 6px;
+  border: 1px solid #4a3820;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  background: rgba(0, 0, 0, 0.35);
+  color: #a8946a;
+  font: 400 20px/1.1 var(--medieval);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.tabs button:hover,
+.tabs button:focus-visible {
+  color: #fff4d8;
+  outline: none;
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--gold-dark);
+  background: linear-gradient(#6d4525, #38200e);
+  color: var(--gold);
+}
+
+.tab-panel {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--gold-dark) transparent;
+}
+
+.tab-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 2px 6px;
+}
+
+.tab-panel form .plank {
+  align-self: flex-end;
+  margin: 4px 4px 4px 0;
+}
+
+.tab-panel .message {
+  margin: 0;
+  font-size: 15px;
+}
+
+.tab-panel .message:empty {
+  display: none;
+}
+
+.message.good {
+  color: #a5d66f;
+}
+
+#debug-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 4px;
+}
+
+#debug-buttons .plank {
+  padding: 8px 10px 10px;
+  font-size: 19px;
+}
+
 .window h3 {
   margin: 14px 0 4px;
   color: var(--gold);

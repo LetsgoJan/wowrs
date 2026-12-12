@@ -150,6 +150,10 @@ export class Game {
     this.worldOf(id)?.heal(id);
   }
 
+  giveCoins(id: string, coins: number): void {
+    this.worldOf(id)?.giveCoins(id, coins);
+  }
+
   toggleFast(id: string): void {
     this.worldOf(id)?.toggleFast(id);
   }

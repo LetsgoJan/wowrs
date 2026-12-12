@@ -28,7 +28,7 @@ function setup() {
 describe("characters", () => {
   it("registering creates a character and puts it in the game", async () => {
     const { world, store, characters } = setup();
-    expect(await characters.register("a", " Alice ", "1234")).toEqual({ type: "joined", id: "a" });
+    expect(await characters.register("a", " Alice ", "1234")).toEqual({ type: "joined", id: "a", name: "Alice" });
     expect(world.hasBall("a")).toBe(true);
     expect(store.load("Alice")).toEqual({ pinHash: "fake$1234", progress: world.progress("a") });
     expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joinError", error: "taken" });
@@ -59,7 +59,7 @@ describe("characters", () => {
     characters.leave("a");
     expect(await characters.login("b", "Alice", "4321", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
     expect(world.hasBall("b")).toBe(false);
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
   });
 
   it("refuses a name that is in the world now, even with the right PIN", async () => {
@@ -179,13 +179,13 @@ describe("characters", () => {
     expect(await characters.login("b", "Carol", "1234", IP)).toEqual({ type: "joinError", error: "too-many-attempts" });
     expect(world.hasBall("b")).toBe(false);
     // Creating a new character from that address is still possible.
-    expect(await characters.register("d", "Dave", "1234")).toEqual({ type: "joined", id: "d" });
+    expect(await characters.register("d", "Dave", "1234")).toEqual({ type: "joined", id: "d", name: "Dave" });
     // Other addresses are not affected.
-    expect(await characters.login("e", "Alice", "1234", "198.51.100.9")).toEqual({ type: "joined", id: "e" });
+    expect(await characters.login("e", "Alice", "1234", "198.51.100.9")).toEqual({ type: "joined", id: "e", name: "Alice" });
     characters.leave("e");
     // Once the oldest wrong PIN is more than 5 minutes ago, the address may try again.
     clock.now = PIN_ATTEMPT_WINDOW_MS + 1;
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
   });
 
   it("right PINs and creating a character do not count as wrong PINs", async () => {
@@ -193,7 +193,7 @@ describe("characters", () => {
     await characters.register("a", "Alice", "1234");
     characters.leave("a");
     for (let i = 0; i < 15; i++) {
-      expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joined", id: "a" });
+      expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joined", id: "a", name: "Alice" });
       characters.leave("a");
     }
     expect(await characters.login("a", "Alice", "wrong", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
@@ -215,7 +215,7 @@ describe("guests", () => {
   async function guestIn(characters: Characters, id: string, token: string | null = null) {
     const reply = await characters.guest(id, token);
     if (reply?.type !== "joined" || !reply.guest) throw new Error(`no guest: ${JSON.stringify(reply)}`);
-    return reply.guest;
+    return { name: reply.name, ...reply.guest };
   }
 
   it("a new guest gets a random free name and is saved without a PIN, so nobody can log in to it", async () => {
@@ -272,7 +272,7 @@ describe("guests", () => {
     const progress = world.progress("a")!;
     expect(await characters.claim("a", "Bob", "1234")).toBeNull(); // no guest any more
     characters.leave("a");
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
     expect(world.progress("b")!.elementXp).toEqual(progress.elementXp);
     expect((await guestIn(characters, "c", token)).name).not.toBe("Alice");
   });
@@ -296,5 +296,68 @@ describe("guests", () => {
     await characters.login("a", "Alice", "1234", IP);
     expect(await characters.claim("a", "Bob", "1234")).toBeNull();
     expect(world.playerName("a")).toBe("Alice");
+  });
+});
+
+describe("changing an account", () => {
+  async function aliceIn() {
+    const all = setup();
+    await all.characters.register("a", "Alice", "1234");
+    return all;
+  }
+
+  it("gets another name while it plays on; the old name is free then", async () => {
+    const { world, store, characters } = await aliceIn();
+    world.changeLevel("a", 1);
+    const xp = world.progress("a")!.elementXp;
+    expect(characters.changeName("a", " Bob ")).toEqual({ type: "nameChanged", name: "Bob" });
+    expect(world.playerName("a")).toBe("Bob");
+    characters.leave("a");
+    expect(store.load("Bob")!.progress.elementXp).toEqual(xp);
+    expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
+    expect(await characters.login("a", "Bob", "1234", IP)).toEqual({ type: "joined", id: "a", name: "Bob" });
+    expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joined", id: "b", name: "Alice" });
+  });
+
+  it("refuses a name that is used, not allowed or empty", async () => {
+    const { world, characters } = await aliceIn();
+    await characters.register("x", "Bob", "1234");
+    characters.leave("x");
+    const errors = ["Bob", "Goblin", "Guest 12", " "].map((n) => (characters.changeName("a", n) as { error: string }).error);
+    expect(errors).toEqual(["taken", "forbidden", "forbidden", "empty"]);
+    expect(world.playerName("a")).toBe("Alice");
+  });
+
+  it("gets another PIN with its current one only", async () => {
+    const { characters } = await aliceIn();
+    expect(await characters.changePin("a", "0000", "5678", IP)).toEqual({ type: "accountError", error: "wrong-pin" });
+    expect(await characters.changePin("a", "1234", "5", IP)).toEqual({ type: "accountError", error: "pin-too-short" });
+    expect(await characters.changePin("a", "1234", "5678", IP)).toEqual({ type: "pinChanged" });
+    characters.leave("a");
+    expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
+    expect(await characters.login("a", "Alice", "5678", IP)).toEqual({ type: "joined", id: "a", name: "Alice" });
+  });
+
+  it("guessing the current PIN counts as wrong PINs of the address", async () => {
+    const { characters } = await aliceIn();
+    for (let i = 0; i < 10; i++) await characters.changePin("a", "0000", "5678", IP);
+    expect(await characters.changePin("a", "1234", "5678", IP)).toEqual({ type: "accountError", error: "too-many-attempts" });
+  });
+
+  it("does nothing for guests and outside the game", async () => {
+    const { characters } = setup();
+    await characters.guest("g", null);
+    expect([characters.changeName("g", "Bob"), characters.changeName("nobody", "Bob")]).toEqual([null, null]);
+    expect(await characters.changePin("g", "", "5678", IP)).toBeNull();
+  });
+
+  it("a PIN being checked while the name or PIN changes does not get in any more", async () => {
+    const { characters } = await aliceIn();
+    characters.leave("a");
+    const slow = characters.login("b", "Alice", "1234", IP);
+    const store = (characters as unknown as { store: MemoryCharacterStore }).store;
+    store.rename("Alice", "Bob");
+    store.create("Alice", "fake$other", store.load("Bob")!.progress);
+    expect(await slow).toEqual({ type: "joinError", error: "wrong-pin" });
   });
 });

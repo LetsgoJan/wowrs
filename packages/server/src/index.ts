@@ -94,6 +94,21 @@ wss.on("connection", (socket, req) => {
         .catch((err: unknown) => console.log(`saving a guest failed: ${String(err)}`));
       return;
     }
+    if (msg.type === "changeName") {
+      const reply = characters.changeName(id, msg.name);
+      if (reply?.type === "nameChanged") chat.rename(id, reply.name);
+      if (reply) send(socket, reply);
+      return;
+    }
+    if (msg.type === "changePin") {
+      characters
+        .changePin(id, msg.pin, msg.newPin, ip)
+        .then((reply) => {
+          if (reply) send(socket, reply);
+        })
+        .catch((err: unknown) => console.log(`changing a PIN failed: ${String(err)}`));
+      return;
+    }
     if (msg.type === "login" || msg.type === "register" || msg.type === "guest") {
       const joining =
         msg.type === "login"
@@ -103,7 +118,7 @@ wss.on("connection", (socket, req) => {
             : characters.guest(id, msg.token);
       joining
         .then((reply) => {
-          if (reply) send(socket, reply);
+          if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug } : reply);
           if (reply?.type !== "joined") return;
           console.log(`player joined (${sockets.size} connections)`);
           const name = world.playerName(id);

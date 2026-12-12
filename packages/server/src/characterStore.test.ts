@@ -68,6 +68,21 @@ describe.each(stores)("character store (%s)", (_, makeStore) => {
     expect(store.load("Alice")!.pinHash).toBe("hash");
   });
 
+  it("gives an account another free name or another PIN, never a guest", () => {
+    const store = makeStore();
+    store.create("Alice", "hash", PROGRESS);
+    store.create("Bob", "bob", PROGRESS);
+    store.createGuest("Guest 1", "t1", PROGRESS);
+    expect([store.rename("Alice", "Bob"), store.rename("Nobody", "Carol"), store.rename("Guest 1", "Carol")]).toEqual([false, false, false]);
+    expect(store.load("Bob")!.pinHash).toBe("bob");
+    expect(store.rename("Alice", "Carol")).toBe(true);
+    expect(store.load("Alice")).toBeUndefined();
+    store.setPin("Carol", "new");
+    store.setPin("Guest 1", "new");
+    expect(store.load("Carol")).toEqual({ pinHash: "new", progress: PROGRESS });
+    expect(store.load("Guest 1")!.pinHash).toBeNull();
+  });
+
   it("removes guests that were not saved for long, never accounts", () => {
     const clock = { now: 1000 };
     const store = makeStore(() => clock.now);

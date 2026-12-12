@@ -71,6 +71,9 @@ export const NPC_RESPAWN_MS = 15000;
  */
 export const COMBAT_CONTACT_TOLERANCE = 0.5;
 
+/** Coins the debug button gives. */
+export const DEBUG_COINS = 10_000;
+
 /** Damage the debug key (U) deals to yourself. */
 export const DEBUG_DAMAGE = 20;
 
