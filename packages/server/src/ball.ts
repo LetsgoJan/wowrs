@@ -15,7 +15,7 @@ import {
 } from "@wowrs/shared";
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells"> {
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor"> {
   input: MoveInput;
   /** Time since the last damage (ms). */
   msSinceDamage: number;
@@ -57,6 +57,8 @@ export function createBall(
     inCombat: false,
     friendly: false,
     unlockedSpells: new Set(),
+    inputSeq: 0,
+    inputMs: 0,
     input: { ...NO_INPUT },
     msSinceDamage: REGEN_DELAY_MS,
   };

@@ -38,12 +38,21 @@ export interface BallState extends Stats {
   friendly: boolean;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
   availableSpells: Element[];
+  /**
+   * For client-side prediction: the sequence number of the last input the server received from
+   * this player (0: none yet), and how long (ms) it has moved the player with that input so far.
+   */
+  inputSeq: number;
+  inputMs: number;
+  /** For client-side prediction: the player's speed is MOVE_SPEED times this (slows; 0 while frozen). 1 for NPCs. */
+  speedFactor: number;
 }
 
 // ---- client -> server ----
 export type ClientMessage =
   | { type: "join"; name: string; pin: string }
-  | ({ type: "input" } & MoveInput)
+  /** The movement keys changed; `seq` counts the inputs of this connection (1, 2, 3, ...). */
+  | ({ type: "input"; seq: number } & MoveInput)
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
   /** Debug: heal to max health. */
@@ -84,9 +93,9 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "join":
       return typeof msg.name === "string" && typeof msg.pin === "string" ? { type: "join", name: msg.name, pin: msg.pin } : null;
     case "input": {
-      const { up, down, left, right } = msg;
-      if ([up, down, left, right].every((v) => typeof v === "boolean")) {
-        return { type: "input", up, down, left, right } as ClientMessage;
+      const { up, down, left, right, seq } = msg;
+      if ([up, down, left, right].every((v) => typeof v === "boolean") && Number.isSafeInteger(seq) && (seq as number) >= 0) {
+        return { type: "input", seq, up, down, left, right } as ClientMessage;
       }
       return null;
     }

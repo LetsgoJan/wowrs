@@ -20,6 +20,9 @@ function ball(extra: Partial<BallState> = {}): BallState {
     frozen: false,
     friendly: false,
     availableSpells: [],
+    inputSeq: 0,
+    inputMs: 0,
+    speedFactor: 1,
     ...extra,
   };
 }

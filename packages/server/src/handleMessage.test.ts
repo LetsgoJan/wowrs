@@ -11,7 +11,7 @@ describe("handleMessage", () => {
   it("ignores input and element changes from a connection that has not joined", () => {
     const world = new World();
     expect(
-      handleMessage(world, "a", { type: "input", up: true, down: false, left: false, right: false }, DEV),
+      handleMessage(world, "a", { type: "input", seq: 1, up: true, down: false, left: false, right: false }, DEV),
     ).toBeNull();
     expect(handleMessage(world, "a", { type: "setElement", element: "ice" }, DEV)).toBeNull();
     expect(world.snapshot()).toEqual([]);
@@ -23,7 +23,7 @@ describe("handleMessage", () => {
     const before = world.snapshot()[0];
     world.unlockSpell("a", "water");
     handleMessage(world, "a", { type: "setElement", element: "water" }, DEV);
-    handleMessage(world, "a", { type: "input", up: false, down: false, left: false, right: true }, DEV);
+    handleMessage(world, "a", { type: "input", seq: 1, up: false, down: false, left: false, right: true }, DEV);
     world.tick(50);
     const after = world.snapshot()[0];
     expect(after.element).toBe("water");

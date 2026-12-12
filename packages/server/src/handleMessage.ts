@@ -24,7 +24,7 @@ export function handleMessage(
     case "join":
       break;
     case "input":
-      world.setInput(id, msg);
+      world.setInput(id, msg, msg.seq);
       break;
     case "setElement":
       world.setElement(id, msg.element);

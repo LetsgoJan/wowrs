@@ -253,11 +253,23 @@ export class World {
     return this.balls.has(id);
   }
 
-  setInput(id: string, input: MoveInput): void {
+  /**
+   * Sets the movement keys a player holds. `seq` numbers the inputs of a connection; the server
+   * reports it back with how long it moved with this input, for client-side prediction.
+   */
+  setInput(id: string, input: MoveInput, seq = 0): void {
     const ball = this.balls.get(id);
     if (!ball) return;
     const { up, down, left, right } = input;
     ball.input = { up, down, left, right };
+    ball.inputSeq = seq;
+    ball.inputMs = 0;
+  }
+
+  /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs and snow, debug fast; 0 while frozen. */
+  private speedFactor(player: Ball, npcs: readonly Ball[]): number {
+    if (player.frozenMs !== undefined) return 0;
+    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * (player.debugFast ? DEBUG_FAST_FACTOR : 1);
   }
 
   /**
@@ -355,6 +367,8 @@ export class World {
     // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     for (const p of players) {
+      // The time counts for the current input even when the player cannot move.
+      p.inputMs += dtMs;
       if (frozen.has(p.id)) continue;
       movePlayer(p, dtMs, [...npcs, ...this.altars], this.map, playerSpeedFactor(p.id, npcs) * floorSpeedFactor(p, this.map) * (p.debugFast ? DEBUG_FAST_FACTOR : 1));
     }
@@ -383,6 +397,7 @@ export class World {
   }
 
   snapshot(): BallState[] {
+    const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
       const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
@@ -393,6 +408,7 @@ export class World {
         elementLevels: levels,
         totalLevel: totalLevel(levels),
         frozen: _frozen !== undefined,
+        speedFactor: full.isNpc ? 1 : this.speedFactor(full, npcs),
       };
     });
   }

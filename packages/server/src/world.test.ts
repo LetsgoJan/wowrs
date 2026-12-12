@@ -1135,3 +1135,47 @@ describe("World: elemental spells", () => {
     expect(player.y).toBeCloseTo(wizard.y + 2 * BALL_RADIUS); // blocked by it
   });
 });
+
+describe("World: data for client-side prediction", () => {
+  const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
+  const YETI = NPC_TYPES.find((t) => t.name === "Yeti")!;
+  const me = (world: World) => world.snapshot().find((b) => b.id === "a")!;
+
+  it("reports the last input and how long the player moved with it", () => {
+    const world = worldWithPlayerInCenter();
+    expect(me(world)).toMatchObject({ inputSeq: 0, inputMs: 0 });
+    world.setInput("a", { ...NO_INPUT, right: true }, 1);
+    expect(me(world)).toMatchObject({ inputSeq: 1, inputMs: 0 });
+    world.tick(50);
+    world.tick(30);
+    expect(me(world)).toMatchObject({ inputSeq: 1, inputMs: 80 });
+    world.setInput("a", NO_INPUT, 2);
+    world.tick(50);
+    expect(me(world)).toMatchObject({ inputSeq: 2, inputMs: 50 });
+  });
+
+  /** A world where the player is frozen by a Yeti (and survives its hit). */
+  function frozenWorld(): World {
+    const world = worldWithPlayerInCenter();
+    chooseSpell(world, "a", "ice");
+    world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
+    world.tick(50);
+    return world;
+  }
+
+  it("the time counts also when the player cannot move", () => {
+    const world = frozenWorld();
+    world.setInput("a", { ...NO_INPUT, left: true }, 1);
+    world.tick(50);
+    expect(me(world)).toMatchObject({ x: CENTER, inputMs: 50, frozen: true });
+  });
+
+  it("reports the speed factor: 1 normally, lower with slows, 0 while frozen", () => {
+    const world = worldWithPlayerInCenter();
+    expect(me(world).speedFactor).toBe(1);
+    world.spawnNpcAt(ENT, CENTER + 60, CENTER);
+    world.tick(50); // the Ent gets aggro
+    expect(me(world).speedFactor).toBeCloseTo(0.75);
+    expect(me(frozenWorld()).speedFactor).toBe(0);
+  });
+});

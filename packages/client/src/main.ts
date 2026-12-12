@@ -28,6 +28,8 @@ pinInput.maxLength = MAX_PIN_LENGTH;
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
+/** Counts the inputs sent on this connection (see the input message). */
+let inputSeq = 0;
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
@@ -99,7 +101,7 @@ form.addEventListener("submit", (e) => {
 });
 
 listenToKeyboard({
-  onMove: (input) => send({ type: "input", ...input }),
+  onMove: (input) => send({ type: "input", seq: ++inputSeq, ...input }),
   onElement: (element) => send({ type: "setElement", element }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
