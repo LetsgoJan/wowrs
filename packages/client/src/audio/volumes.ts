@@ -8,11 +8,14 @@ export type Volumes = Record<SoundChannel, number>;
 
 export const MAX_VOLUME = 100;
 
+/** The volumes until the player moves the sliders. */
+export const DEFAULT_VOLUMES: Readonly<Volumes> = { music: 55, ambient: 30, effects: 60 };
+
 const KEY = "wowrs-volumes";
 
 type VolumeStorage = Pick<Storage, "getItem" | "setItem">;
 
-/** The volumes kept in this browser; full volume for what is missing or not valid. */
+/** The volumes kept in this browser; the default for what is missing or not valid. */
 export function loadVolumes(storage: () => VolumeStorage): Volumes {
   let saved: Partial<Record<SoundChannel, unknown>> | null = null;
   try {
@@ -22,7 +25,7 @@ export function loadVolumes(storage: () => VolumeStorage): Volumes {
   }
   const volume = (channel: SoundChannel) => {
     const v = saved?.[channel];
-    return typeof v === "number" && v >= 0 && v <= MAX_VOLUME ? Math.round(v) : MAX_VOLUME;
+    return typeof v === "number" && v >= 0 && v <= MAX_VOLUME ? Math.round(v) : DEFAULT_VOLUMES[channel];
   };
   return { music: volume("music"), ambient: volume("ambient"), effects: volume("effects") };
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loadVolumes, saveVolumes, volumeGain } from "./volumes";
+import { DEFAULT_VOLUMES, loadVolumes, saveVolumes, volumeGain } from "./volumes";
 
 function fakeStorage(value: string | null = null) {
   const storage = {
@@ -10,24 +10,22 @@ function fakeStorage(value: string | null = null) {
   return storage;
 }
 
-const FULL = { music: 100, ambient: 100, effects: 100 };
-
 describe("the volumes", () => {
-  it("are at full volume at first, and are remembered", () => {
+  it("start at 55% music, 30% ambient and 60% effects, and are remembered", () => {
     const storage = fakeStorage();
-    expect(loadVolumes(() => storage)).toEqual(FULL);
+    expect(loadVolumes(() => storage)).toEqual({ music: 55, ambient: 30, effects: 60 });
     saveVolumes(() => storage, { music: 0, ambient: 35, effects: 80 });
     expect(loadVolumes(() => storage)).toEqual({ music: 0, ambient: 35, effects: 80 });
   });
 
-  it("use full volume for what is missing or not valid", () => {
-    expect(loadVolumes(() => fakeStorage('{"music":-5,"ambient":"loud","effects":20}'))).toEqual({ ...FULL, effects: 20 });
-    expect(loadVolumes(() => fakeStorage("{oops"))).toEqual(FULL);
+  it("use the default for what is missing or not valid", () => {
+    expect(loadVolumes(() => fakeStorage('{"music":-5,"ambient":"loud","effects":20}'))).toEqual({ ...DEFAULT_VOLUMES, effects: 20 });
+    expect(loadVolumes(() => fakeStorage("{oops"))).toEqual(DEFAULT_VOLUMES);
     const blocked = () => {
       throw new Error("blocked");
     };
-    expect(loadVolumes(blocked)).toEqual(FULL);
-    expect(() => saveVolumes(blocked, FULL)).not.toThrow();
+    expect(loadVolumes(blocked)).toEqual(DEFAULT_VOLUMES);
+    expect(() => saveVolumes(blocked, DEFAULT_VOLUMES)).not.toThrow();
   });
 
   it("0 is silent, 100 is as loud as the sounds were made, and more is always louder", () => {

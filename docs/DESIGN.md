@@ -755,7 +755,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   while a slider is used.
 - Settings has three tabs:
   - Sound: a slider from 0% to 100% for the volume of the music, the ambient sound and the sound effects
-    (see Audio). They work right away, start at 100% and are remembered by the browser (not by the
+    (see Audio). They work right away, start at 55% (music), 30% (ambient) and 60% (sound effects) and are remembered by the browser (not by the
     account). Letting go of the sound effects slider plays a sound to hear how loud it is.
   - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
     that asks for it (see Guests). An account can change its name and its PIN here (see Characters
