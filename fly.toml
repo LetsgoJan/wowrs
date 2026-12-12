@@ -1,10 +1,22 @@
 # Fly.io configuration (see docs/HOSTING.md).
 app = "wowrs"
-primary_region = "ams"
+# Fly no longer offers new volumes in Amsterdam (ams); Frankfurt is the closest region that does.
+primary_region = "fra"
+
+# The server saves characters on SIGINT before stopping; give it time to do so.
+kill_signal = "SIGINT"
+kill_timeout = 10
 
 [env]
   NODE_ENV = "production"
   PORT = "8080"
+  # Where the character database lives: on the volume below, so it survives deploys.
+  DATA_DIR = "/data"
+
+# The volume with the character database (create it once, see docs/HOSTING.md).
+[mounts]
+  source = "wowrs_data"
+  destination = "/data"
 
 [http_service]
   internal_port = 8080

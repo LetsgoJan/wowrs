@@ -16,4 +16,6 @@ RUN npm run build && npm prune --omit=dev
 ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080
-CMD ["npm", "start"]
+# Node itself is the main process (not npm), so the SIGINT of a deploy reaches the server
+# directly and it can save the characters before stopping.
+CMD ["node", "--import", "tsx", "packages/server/src/index.ts"]
