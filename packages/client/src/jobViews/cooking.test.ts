@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { fishColor } from "./cooking";
+import { meatColor } from "./cooking";
 
 describe("cooking", () => {
-  it("the fish turns from grey to golden brown", () => {
-    const at = (stage: "raw" | "golden", progress: number) => fishColor({ job: "cooking", x: 0, y: 0, stage, progress });
-    expect(at("raw", 0)).toBe("rgb(158, 158, 158)");
-    expect(at("raw", 0.5)).toBe("rgb(185, 159, 91)");
-    expect(at("golden", 1)).toBe("rgb(212, 160, 23)");
+  it("the meat turns from red to golden brown", () => {
+    const at = (stage: "raw" | "golden", progress: number) => meatColor({ job: "cooking", x: 0, y: 0, stage, progress });
+    expect(at("raw", 0)).toBe("rgb(200, 66, 60)");
+    expect(at("raw", 0.5)).toBe("rgb(188, 87, 50)");
+    expect(at("golden", 1)).toBe("rgb(176, 108, 40)");
   });
 });
