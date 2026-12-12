@@ -8,12 +8,16 @@ import {
   parseServerMessage,
   type ClientMessage,
   type PlayerPossessions,
+  type BallState,
   type JobView,
   type WorkState,
 } from "@wowrs/shared";
 import { InventoryScreen, slotAt } from "./inventoryScreen";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
+import { Synth } from "./audio/synth";
+import { SoundPlayer } from "./audio/player";
+import { BulletSounds, ballSounds, inventorySounds, jobSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -59,6 +63,14 @@ let ownJob: JobView | null = null;
 let ownJobStartedAt = 0;
 let work: WorkState | null = null;
 
+// Sound effects (see Audio in docs/DESIGN.md), found by comparing each new state with the last one.
+const synth = new Synth();
+const sounds = new SoundPlayer(synth);
+const bulletSounds = new BulletSounds();
+let lastBalls: BallState[] | null = null;
+/** The server said the own job attempt succeeded (it says so just before the job ends). */
+let jobRewarded = false;
+
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars, level up popups and the element info panel.
 const inspect = new InspectMode();
@@ -89,6 +101,9 @@ function showStartScreen(error: string): void {
   possessions = null;
   ownJob = null;
   work = null;
+  lastBalls = null;
+  jobRewarded = false;
+  bulletSounds.clear();
   canvas.hidden = true;
   form.hidden = false;
   errorText.textContent = error;
@@ -97,6 +112,7 @@ function showStartScreen(error: string): void {
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
+  synth.start(); // browsers only play sound after a click
   if (socket) return; // already connecting
   errorText.textContent = "";
 
@@ -118,22 +134,34 @@ form.addEventListener("submit", (e) => {
       ws.close();
       showStartScreen(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
+      sounds.add({ sound: "death" });
+      sounds.flush({ x: 0, y: 0, width: 1, height: 1 }, performance.now()); // the game stops drawing
       showStartScreen("You died.");
       ws.close();
     } else if (msg.type === "you") {
+      sounds.add(...inventorySounds(possessions?.inventory ?? null, msg.inventory), ...jobSounds(ownJob, msg.job, jobRewarded));
+      jobRewarded = false;
       possessions = { coins: msg.coins, inventory: msg.inventory };
       if (msg.job && !sameJob(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
+      sounds.add({ sound: "buzz" });
     } else if (msg.type === "speech") {
       speech.show(msg.npcId, msg.text, performance.now());
+      sounds.add({ sound: "murmur" });
     } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
+      sounds.add({ sound: "coins" });
+    } else if (msg.type === "jobReward") {
+      jobRewarded = true;
     } else if (msg.type === "state") {
       const now = performance.now();
       if (msg.mapId !== mapId) {
         // Joined or teleported: start fresh on the new map.
+        if (mapId !== null) sounds.add({ sound: "teleport" });
+        lastBalls = null;
+        bulletSounds.clear();
         mapId = msg.mapId;
         snapshots.clear();
         bullets.clear();
@@ -143,6 +171,8 @@ form.addEventListener("submit", (e) => {
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
       bullets.receive(now, msg.time, msg.shots, msg.hits);
+      sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
+      lastBalls = msg.balls;
       work = msg.work;
     }
   });
@@ -160,7 +190,10 @@ listenToKeyboard({
   onDebugFast: () => send({ type: "debugFast" }),
   onDebugLevel: (change) => send({ type: "debugLevel", change }),
   onJobKey: (pressed) => send({ type: "jobKey", pressed }),
-  onInventory: () => inventoryScreen.toggle(),
+  onInventory: () => {
+    inventoryScreen.toggle();
+    sounds.add({ sound: "uiClick" });
+  },
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
 });
@@ -169,7 +202,10 @@ listenToKeyboard({
 canvas.addEventListener("mousedown", (e) => {
   if (!e.shiftKey || !inventoryScreen.open || !possessions) return;
   const slot = slotAt(canvas.clientWidth, canvas.clientHeight, e.offsetX, e.offsetY);
-  if (slot !== null && possessions.inventory[slot]) send({ type: "dropItem", slot });
+  if (slot !== null && possessions.inventory[slot]) {
+    send({ type: "dropItem", slot });
+    sounds.add({ sound: "thud" });
+  }
 });
 
 function frame() {
@@ -186,6 +222,8 @@ function frame() {
     const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId);
+    // Sounds are heard around the own ball, which is the middle of the screen.
+    if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);

@@ -1,0 +1,130 @@
+import {
+  ELEMENTS,
+  ITEM_TYPES,
+  bulletPosition,
+  countItem,
+  type BallState,
+  type BulletHit,
+  type BulletShot,
+  type Inventory,
+  type JobView,
+  type WorkState,
+} from "@wowrs/shared";
+import type { SoundEvent } from "./player";
+
+/**
+ * Which sounds to play, found by comparing what the client knew before with what it knows now
+ * (see Audio in docs/DESIGN.md). Nothing here plays sound: these are plain functions that can be
+ * tested without a browser.
+ */
+
+/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and spells becoming available to the own player. */
+export function ballSounds(before: readonly BallState[] | null, now: readonly BallState[], myId: string | null): SoundEvent[] {
+  if (!before) return [];
+  const events: SoundEvent[] = [];
+  const old = new Map(before.map((b) => [b.id, b]));
+  for (const b of now) {
+    const prev = old.get(b.id);
+    if (!prev) continue;
+    const at = { x: b.x, y: b.y, source: b.id };
+    if (b.health < prev.health) events.push({ sound: "hit", ...at });
+    if (b.frozen && !prev.frozen) events.push({ sound: "freeze", ...at });
+    if (b.isNpc) continue;
+    if (b.element !== prev.element) events.push({ sound: "spellSwitch", ...at });
+    if (ELEMENTS.some((e) => b.elementLevels[e] > prev.elementLevels[e])) events.push({ sound: "levelUp", ...at });
+    if (b.id === myId && b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: "spellAvailable" });
+  }
+  const ids = new Set(now.map((b) => b.id));
+  for (const b of before) {
+    if (!ids.has(b.id) && b.isNpc && !b.friendly) events.push({ sound: "npcDefeated", x: b.x, y: b.y, source: b.id });
+  }
+  return events;
+}
+
+/** Sounds of the world: trees that fall (become a stump) and ore rocks that are mined (become empty). */
+export function workSounds(before: WorkState | null, now: WorkState): SoundEvent[] {
+  if (!before) return [];
+  const events: SoundEvent[] = [];
+  for (const s of now.stumps) {
+    if (!before.stumps.some((o) => o.x === s.x && o.y === s.y)) events.push({ sound: "treeFall", x: s.x, y: s.y });
+  }
+  for (const r of now.rocks) {
+    const prev = before.rocks.find((o) => o.x === r.x && o.y === r.y);
+    if (prev && prev.crack !== null && r.crack === null) events.push({ sound: "rockCrumble", x: r.x, y: r.y });
+  }
+  return events;
+}
+
+/** Sounds of fire bullets: where they are fired, and where they hit something (from the shots seen before). */
+export class BulletSounds {
+  private shots = new Map<number, BulletShot>();
+
+  receive(shots: readonly BulletShot[], hits: readonly BulletHit[]): SoundEvent[] {
+    const events: SoundEvent[] = [];
+    for (const s of shots) {
+      this.shots.set(s.id, s);
+      events.push({ sound: "shot", x: s.x, y: s.y });
+    }
+    for (const h of hits) {
+      const shot = this.shots.get(h.id);
+      if (!shot) continue;
+      this.shots.delete(h.id);
+      events.push({ sound: "bulletHit", ...bulletPosition(shot, h.time) });
+    }
+    // Bullets that never hit anything fly away: forget the oldest.
+    while (this.shots.size > 200) this.shots.delete(this.shots.keys().next().value!);
+    return events;
+  }
+
+  clear(): void {
+    this.shots.clear();
+  }
+}
+
+/** The inventory got more of some item (a job success, a supply object): one pop. */
+export function inventorySounds(before: Inventory | null, now: Inventory): SoundEvent[] {
+  if (!before) return [];
+  return ITEM_TYPES.some((item) => countItem(now, item) > countItem(before, item)) ? [{ sound: "pop" }] : [];
+}
+
+function sameAttempt(a: JobView, b: JobView): boolean {
+  return a.job === b.job && a.x === b.x && a.y === b.y;
+}
+
+/**
+ * Sounds of the own job: starting an attempt, how it ended (`rewarded`: the server said it
+ * succeeded), and the minigame (the bobber dipping, a good chop, ...).
+ */
+export function jobSounds(before: JobView | null, now: JobView | null, rewarded: boolean): SoundEvent[] {
+  if (!now) return before ? [{ sound: rewarded ? "success" : "fail" }] : [];
+  const fresh = !before || !sameAttempt(before, now);
+  const prev = fresh ? null : before;
+  const events: SoundEvent[] = fresh ? [{ sound: "jobStart" }] : [];
+  const push = (sound: SoundEvent["sound"]) => events.push({ sound });
+  switch (now.job) {
+    case "fishing":
+      if (now.dipping && !(prev?.job === "fishing" && prev.dipping)) push("splash");
+      break;
+    case "woodcutting":
+      if (now.chops > (prev?.job === "woodcutting" ? prev.chops : 0)) push("chop");
+      break;
+    case "mining":
+      if (now.hits > (prev?.job === "mining" ? prev.hits : 0)) push("clink");
+      break;
+    case "smelting":
+      if (prev?.job === "smelting" && now.temperature > prev.temperature) push("roar");
+      break;
+    case "cooking":
+      if (now.stage === "raw") push("sizzle");
+      else if (prev?.job === "cooking" && prev.stage === "raw") push("ding");
+      break;
+    case "iceSawing":
+      if (prev?.job === "iceSawing" && now.sawn > prev.sawn) push("scrape");
+      break;
+    case "brewing":
+      if (!prev || (prev.job === "brewing" && prev.whistling !== now.whistling)) push("whistle");
+      if (prev?.job === "brewing" && now.releases > prev.releases) push("hiss");
+      break;
+  }
+  return events;
+}
