@@ -53,6 +53,8 @@ const coinPopups = new CoinPopups();
 let possessions: PlayerPossessions | null = null;
 /** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
 let ownJob: JobView | null = null;
+/** When (performance.now()) the own job started. */
+let ownJobStartedAt = 0;
 let work: WorkState | null = null;
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
@@ -117,6 +119,7 @@ form.addEventListener("submit", (e) => {
       ws.close();
     } else if (msg.type === "you") {
       possessions = { coins: msg.coins, inventory: msg.inventory };
+      if (msg.job && !sameJob(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
@@ -195,9 +198,15 @@ function frame() {
         coinPopups: coinPopups.visible(now),
         work,
         job: ownJob,
+        jobStartedAt: ownJobStartedAt,
       },
     );
   }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/** Whether two job views are the same attempt: the same job at the same place. */
+function sameJob(a: JobView | null, b: JobView): boolean {
+  return a !== null && a.job === b.job && a.x === b.x && a.y === b.y;
+}

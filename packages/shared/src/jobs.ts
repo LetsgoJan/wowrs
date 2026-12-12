@@ -82,15 +82,51 @@ export interface CookingView {
   progress: number;
 }
 
+/**
+ * Woodcutting: chopping the tree at (x, y) with trunk radius `radius`; `chops` good chops so far.
+ * The shrinking ring is not sent: the client runs it from the moment chopping started (see woodRingRadius).
+ */
+export interface WoodcuttingView {
+  job: "woodcutting";
+  x: number;
+  y: number;
+  radius: number;
+  chops: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView | CookingView;
+export type JobView = FishingView | CookingView | WoodcuttingView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
   bubbles: { id: number; x: number; y: number }[];
+  /** Choppable trees that were felled and are a stump for now. */
+  stumps: { x: number; y: number }[];
 }
 
-export const NO_WORK: WorkState = { bubbles: [] };
+export const NO_WORK: WorkState = { bubbles: [], stumps: [] };
+
+/** Woodcutting (see Jobs in docs/DESIGN.md). */
+export const WOODCUTTING = {
+  /** The ring around the trunk shrinks from this radius to 0 ... */
+  ringStart: 50,
+  /** ... in this time, again and again. */
+  cycleMs: 1200,
+  /** E is a good chop when the ring is within this distance of the trunk's edge. */
+  window: 6,
+  /** Good chops to fell the tree. */
+  chops: 3,
+  /** A felled tree is a stump this long. */
+  stumpMs: 30000,
+  /** The server also accepts E when the ring was in the window up to this long ago, for the ping. */
+  graceMs: 200,
+} as const;
+
+/** The radius of the shrinking ring of woodcutting, msSinceStart after chopping started. */
+export function woodRingRadius(msSinceStart: number): number {
+  const t = ((msSinceStart % WOODCUTTING.cycleMs) + WOODCUTTING.cycleMs) % WOODCUTTING.cycleMs;
+  return WOODCUTTING.ringStart * (1 - t / WOODCUTTING.cycleMs);
+}
 
 /** Cooking (see Jobs in docs/DESIGN.md). */
 export const COOKING = {

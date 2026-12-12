@@ -674,7 +674,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   E while touching one starts chopping: a ring shrinks around the trunk from radius 50 to 0 in
   1.2 seconds, again and again. E when the ring is within 6 units of the trunk's edge is a good
   chop; E at another moment does nothing. 3 good chops and the tree falls (success): it is a
-  stump for 30 seconds and cannot be chopped.
+  stump for 30 seconds and cannot be chopped (it still blocks). One player at a time chops a tree;
+  walking away loses the chops so far. The chopper sees the ring (green while a chop would be good),
+  a light band around the trunk's edge where it has to be, and 3 dots above the tree that fill up
+  with the good chops. A stump is drawn with year rings and a few wood chips; everybody sees it.
 - Mining: ore rocks lie in the quarry (round, blocking, radius 16). Each has a glowing crack on one
   of its 4 sides (north, east, south or west). Running into the rock on the side of the crack
   (the point of contact within 45 degrees of the crack, moving towards the rock) is a hit; then

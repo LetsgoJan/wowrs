@@ -4,6 +4,7 @@ import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
 import { Jobs, type WorkSpot } from "./jobs";
 import type { Random } from "./world";
+import { Forest } from "./woodcutting";
 
 /**
  * The jobs of one map (see Jobs in docs/DESIGN.md): where their work spots are, their minigames,
@@ -13,6 +14,7 @@ import type { Random } from "./world";
 export class JobSystems {
   readonly jobs: Jobs;
   private fishing: FishingWaters;
+  private forest = new Forest();
   /** The work spots of the work objects on the map (choppable trees, ore rocks, ...). */
   private fixedSpots: WorkSpot[];
 
@@ -22,17 +24,19 @@ export class JobSystems {
     this.jobs = new Jobs(() => [...this.fixedSpots, ...this.fishing.spots()], {
       fishing: this.fishing.factory,
       cooking: cookingFactory(random),
+      woodcutting: this.forest.factory,
     });
   }
 
   /** Advances the world of the jobs and every job being done. */
   tick(players: ReadonlyMap<string, Ball>, dtMs: number): void {
     this.fishing.tick(dtMs);
+    this.forest.tick(dtMs);
     this.jobs.tick(players, dtMs);
   }
 
   /** What everybody on the map sees of the jobs. */
   state(): WorkState {
-    return { bubbles: this.fishing.state() };
+    return { bubbles: this.fishing.state(), stumps: this.forest.state() };
   }
 }

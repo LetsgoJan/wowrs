@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bubbleCircles, fishColor } from "./jobViews";
+import { bubbleCircles, fishColor, ringInWindow } from "./jobViews";
 
 describe("bubble spots", () => {
   it("are a few small bubbles close around the spot that grow and pop in turn", () => {
@@ -18,5 +18,15 @@ describe("cooking", () => {
     expect(at("raw", 0)).toBe("rgb(158, 158, 158)");
     expect(at("raw", 0.5)).toBe("rgb(185, 159, 91)");
     expect(at("golden", 1)).toBe("rgb(212, 160, 23)");
+  });
+});
+
+describe("woodcutting", () => {
+  it("the ring is green while it is within 6 units of the trunk's edge", () => {
+    // The ring is at 14 after 1.2 s * (1 - 14 / 50) = 864 ms; 6 units take 144 ms.
+    expect(ringInWindow(864, 14)).toBe(true);
+    expect(ringInWindow(864 - 140, 14)).toBe(true);
+    expect(ringInWindow(864 - 160, 14)).toBe(false);
+    expect(ringInWindow(864 + 160, 14)).toBe(false);
   });
 });

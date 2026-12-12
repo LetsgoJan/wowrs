@@ -180,10 +180,31 @@ const DRAWERS: Record<WorkObject["type"], (ctx: CanvasRenderingContext2D, o: Wor
   brewingKettle: drawKettle,
 };
 
-/** Draws a work object in world coordinates. */
-export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+/** A felled tree: a stump with year rings and a few chips around it. */
+function drawStump(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const r = o.radius * 0.6;
+  circle(ctx, o.x + 2, o.y + 2, r, SHADOW);
+  circle(ctx, o.x, o.y, r, "#d9b27c", "#5d3a1a", 3);
+  for (const k of [0.65, 0.35]) {
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, r * k, 0, Math.PI * 2);
+    ctx.strokeStyle = "#a97c46";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.7 + 0.4;
+    const d = o.radius + 2 + (i % 2) * 4;
+    ctx.fillStyle = "#c9a06a";
+    ctx.fillRect(o.x + Math.cos(a) * d - 1.5, o.y + Math.sin(a) * d - 1, 3, 2);
+  }
+}
+
+/** Draws a work object in world coordinates; a felled tree as a stump. */
+export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject, felled = false): void {
   ctx.save();
-  DRAWERS[o.type](ctx, o);
+  if (felled) drawStump(ctx, o);
+  else DRAWERS[o.type](ctx, o);
   ctx.restore();
 }
 

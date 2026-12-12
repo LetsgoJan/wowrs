@@ -44,6 +44,8 @@ export interface OwnOverlay {
   work?: WorkState | null;
   /** The minigame of the job the own player is doing. */
   job?: JobView | null;
+  /** When (timeMs) the own job started, for minigames the client animates itself (the woodcutting ring). */
+  jobStartedAt?: number;
 }
 
 /** The direction each character faces, from its moves. */
@@ -72,7 +74,7 @@ export function render(
   /** What only the own player sees: its inventory screen (when open), a job notice and coin popups. */
   own: OwnOverlay = {},
 ): void {
-  const { inventory = null, notice = null, coinPopups = [], work = null, job = null } = own;
+  const { inventory = null, notice = null, coinPopups = [], work = null, job = null, jobStartedAt = 0 } = own;
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -92,7 +94,7 @@ export function render(
   const camY = me ? me.y : world.height / 2;
   ctx.translate(width / 2 - camX, height / 2 - camY);
 
-  drawTerrain(ctx, map, camX, camY, width, height);
+  drawTerrain(ctx, map, camX, camY, width, height, work?.stumps);
   if (work) drawWork(ctx, work, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
@@ -147,7 +149,7 @@ export function render(
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
 
-  if (me && job) drawOwnJob(ctx, job, me, timeMs);
+  if (me && job) drawOwnJob(ctx, job, me, timeMs, jobStartedAt);
 
   // "+224 coins" after a job rises above the own ball.
   if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - 26, coinPopups);

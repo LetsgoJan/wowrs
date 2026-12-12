@@ -224,6 +224,8 @@ export function drawTerrain(
   camY: number,
   width: number,
   height: number,
+  /** Choppable trees that are a stump for now. */
+  stumps: readonly { x: number; y: number }[] = [],
 ): void {
   // Low-detail map first, for chunks that are not rendered yet.
   const v = visibleTiles(map, camX, camY, width, height);
@@ -278,7 +280,10 @@ export function drawTerrain(
     }
   }
 
-  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o);
+  for (const o of workObjectsOf(map)) {
+    const felled = o.type === "choppableTree" && stumps.some((s) => s.x === o.x && s.y === o.y);
+    drawWorkObject(ctx, o, felled);
+  }
   drawPlaceLabels(ctx, map);
 }
 
