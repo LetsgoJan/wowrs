@@ -31,6 +31,8 @@ export interface JobGame {
   key(pressed: boolean, player: Ball): JobOutcome;
   /** What the player sees of it. */
   view(): JobView;
+  /** The player walks away from the work spot for this job (ice sawing): it has its own rule for that. */
+  readonly roams?: boolean;
   /** The player ran into the work spot: `angle` is the direction from its center to the point of contact. */
   bump?(angle: number, player: Ball): JobOutcome;
   /** Called once when the attempt is over: with its outcome, or "stopped" (the player walked away, ...). */
@@ -117,7 +119,8 @@ export class Jobs {
   tick(players: ReadonlyMap<string, Ball>, dtMs: number): void {
     for (const [id, job] of this.active) {
       const player = players.get(id);
-      if (!player || player.isNpc || player.element !== job.element || distanceToSpot(player, job.spot) > JOB_LEAVE_RANGE) {
+      const walkedAway = !job.game.roams && player !== undefined && distanceToSpot(player, job.spot) > JOB_LEAVE_RANGE;
+      if (!player || player.isNpc || player.element !== job.element || walkedAway) {
         this.active.delete(id);
         job.game.end?.("stopped");
         continue;

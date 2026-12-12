@@ -703,6 +703,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   on the ice, starting at the player: 3 straight pieces at angles, 240 units in total. Follow it:
   the part already sawn turns white. Getting more than 20 units away from the line fails;
   reaching its end within 12 seconds is a success. The spot can be used again right away.
+  The pieces turn 30 to 90 degrees left or right from each other, and the line is chosen so it
+  stays on the frozen lake (with room for the ball) when it can. Sawing on only counts close to
+  what is sawn already, so cutting a corner does not skip part of the line. Walking far from the
+  ice spot itself does not stop this job; only the distance to the line counts. The sawer sees a
+  faint band of 20 units around the line, the line dotted in dark blue with a ring at its end, the
+  sawn part in white, and the seconds left above their ball (red in the last 3 seconds).
 - Brewing: E at the brewing kettle in the brewery starts it. Three valves sit around the kettle.
   One valve at a time whistles (steam comes out) while a pressure gauge fills in 2.5 seconds:
   touching that valve and pressing E before the gauge is full releases it, and the next valve

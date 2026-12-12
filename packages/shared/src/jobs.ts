@@ -112,8 +112,18 @@ export interface SmeltingView {
   progress: number;
 }
 
+/** Ice sawing: the dotted line to follow (its corner points), how much is sawn (units along it) and the time left. */
+export interface IceSawingView {
+  job: "iceSawing";
+  x: number;
+  y: number;
+  points: { x: number; y: number }[];
+  sawn: number;
+  msLeft: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView | CookingView | WoodcuttingView | MiningView | SmeltingView;
+export type JobView = FishingView | CookingView | WoodcuttingView | MiningView | SmeltingView | IceSawingView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
@@ -157,6 +167,22 @@ export const SMELTING = {
   greenMs: 3000,
   /** Above this the ore turns to slag. */
   slag: 95,
+} as const;
+
+/** Ice sawing (see Jobs in docs/DESIGN.md). */
+export const ICE_SAWING = {
+  /** The line: this many straight pieces, this long in total. */
+  pieces: 3,
+  length: 240,
+  /** Each piece turns this much (degrees, left or right) from the one before. */
+  turnMin: 30,
+  turnMax: 90,
+  /** Getting farther than this (units) from the line fails. */
+  maxDistance: 20,
+  /** The end must be reached within this time. */
+  timeMs: 12000,
+  /** The end is reached when this little (units) of the line is left. */
+  endSlack: 5,
 } as const;
 
 /** Woodcutting (see Jobs in docs/DESIGN.md). */

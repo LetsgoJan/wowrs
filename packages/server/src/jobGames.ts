@@ -3,6 +3,7 @@ import type { Ball } from "./ball";
 import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
 import { Jobs, type WorkSpot } from "./jobs";
+import { iceSawingFactory } from "./iceSawing";
 import { Quarry } from "./mining";
 import { smeltingFactory } from "./smelting";
 import type { Random } from "./world";
@@ -34,6 +35,7 @@ export class JobSystems {
       woodcutting: this.forest.factory,
       mining: this.quarry.factory,
       smelting: smeltingFactory,
+      iceSawing: iceSawingFactory(map, random),
     });
   }
 

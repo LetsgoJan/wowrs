@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GAUGE, bubbleCircles, fishColor, gaugeX, ringInWindow } from "./jobViews";
+import { GAUGE, sawnPoints, bubbleCircles, fishColor, gaugeX, ringInWindow } from "./jobViews";
 
 describe("bubble spots", () => {
   it("are a few small bubbles close around the spot that grow and pop in turn", () => {
@@ -36,5 +36,13 @@ describe("smelting", () => {
     expect(gaugeX(10, 0)).toBe(10);
     expect(gaugeX(10, 50)).toBe(10 + GAUGE.width / 2);
     expect(gaugeX(10, 120)).toBe(10 + GAUGE.width);
+  });
+});
+
+describe("ice sawing", () => {
+  it("the sawn part runs from the start to how far it is sawn", () => {
+    const line = [{ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 80 }];
+    expect(sawnPoints(line, 40)).toEqual([{ x: 0, y: 0 }, { x: 40, y: 0 }]);
+    expect(sawnPoints(line, 100)).toEqual([{ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 20 }]);
   });
 });
