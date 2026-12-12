@@ -1,0 +1,70 @@
+import { tileCenter, type GameMap, type Marker } from "./map";
+import { mapAltars } from "./spells";
+import type { JobId } from "./jobs";
+
+/**
+ * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
+ * in the center of it. Most are round and nothing can move through them, like altars.
+ */
+
+export const WORK_OBJECT_TYPES = ["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"] as const;
+export type WorkObjectType = (typeof WORK_OBJECT_TYPES)[number];
+
+export const WORK_OBJECTS: Record<WorkObjectType, { job: JobId; radius: number; blocking: boolean; label: string | null }> = {
+  choppableTree: { job: "woodcutting", radius: 14, blocking: true, label: null },
+  oreRock: { job: "mining", radius: 16, blocking: true, label: null },
+  iceSpot: { job: "iceSawing", radius: 8, blocking: false, label: null },
+  furnace: { job: "smelting", radius: 12, blocking: true, label: "Smithy" },
+  fireplace: { job: "cooking", radius: 12, blocking: true, label: "Kitchen" },
+  brewingKettle: { job: "brewing", radius: 14, blocking: true, label: "Brewery" },
+};
+
+export interface WorkObject {
+  type: WorkObjectType;
+  job: JobId;
+  x: number;
+  y: number;
+  radius: number;
+  blocking: boolean;
+}
+
+export function isWorkObjectType(marker: Marker): marker is WorkObjectType {
+  return (WORK_OBJECT_TYPES as readonly string[]).includes(marker);
+}
+
+/** The work objects of a map, in the order of the map (row by row). */
+export function mapWorkObjects(map: GameMap): WorkObject[] {
+  return map.markers.flatMap((m) =>
+    isWorkObjectType(m.type) ? [{ type: m.type, ...WORK_OBJECTS[m.type], x: tileCenter(m.tileX), y: tileCenter(m.tileY) }] : [],
+  );
+}
+
+/** Everything round on a map that balls cannot move through: the altars and the blocking work objects. */
+export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
+  const work = mapWorkObjects(map).filter((o) => o.blocking);
+  return [...mapAltars(map).map(({ x, y, radius }) => ({ x, y, radius })), ...work.map(({ x, y, radius }) => ({ x, y, radius }))];
+}
+
+/** Names of places shown on the map: above the work spots of the houses, and in the middle of the areas of the jobs. */
+export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: number }[] {
+  const objects = mapWorkObjects(map);
+  const labels = objects.flatMap((o) => {
+    const label = WORK_OBJECTS[o.type].label;
+    return label ? [{ text: label, x: o.x, y: o.y - o.radius - 14 }] : [];
+  });
+  const areas: [JobId, string][] = [
+    ["woodcutting", "Woodcutter's hut"],
+    ["mining", "Quarry"],
+    ["iceSawing", "Frozen lake"],
+  ];
+  for (const [job, text] of areas) {
+    const group = objects.filter((o) => o.job === job);
+    if (group.length === 0) continue;
+    labels.push({
+      text,
+      x: group.reduce((s, o) => s + o.x, 0) / group.length,
+      y: group.reduce((s, o) => s + o.y, 0) / group.length,
+    });
+  }
+  return labels;
+}

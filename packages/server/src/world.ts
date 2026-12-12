@@ -17,6 +17,7 @@ import {
   STARTER_MAP,
   isBlocked,
   mapAltars,
+  mapObstacles,
   stepPlayer,
   worldSize,
   elementLevels,
@@ -98,6 +99,8 @@ export class World {
   private fireSpitters: FireSpitters;
   /** The altars: round stones nothing can move through. */
   private altars: { x: number; y: number; radius: number; element: Element }[];
+  /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
+  private obstacles: { x: number; y: number; radius: number }[];
   /** The Wizards, once spawned (they never die). */
   private wizards: Ball[] = [];
   /** Server time: the sum of all ticks (ms). */
@@ -124,6 +127,7 @@ export class World {
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     this.fireSpitters = new FireSpitters(spitters, random);
     this.altars = mapAltars(map);
+    this.obstacles = mapObstacles(map);
     this.jobs = new Jobs(workSpots(map), JOB_FACTORIES);
   }
 
@@ -355,7 +359,7 @@ export class World {
       if (count === 0) continue;
       p.stepBudget = Math.max(0, p.stepBudget - count);
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
-      const obstacles = [...npcs, ...this.altars];
+      const obstacles = [...npcs, ...this.obstacles];
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
         p.input = step.input;
@@ -474,7 +478,7 @@ export class World {
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, players));
     callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
-    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, [...all, ...this.altars], this.map);
+    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, [...all, ...this.obstacles], this.map);
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.

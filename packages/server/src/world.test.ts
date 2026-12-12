@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   ALTAR_RADIUS,
   BALL_RADIUS,
+  WORK_OBJECTS,
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   MOVE_SPEED,
@@ -1254,5 +1255,26 @@ describe("World: movement steps", () => {
     world.tick(50); // the Ent gets aggro
     expect(me(world).speedFactor).toBeCloseTo(0.75);
     expect(me(frozenWorld()).speedFactor).toBe(0);
+  });
+});
+
+describe("World: work objects", () => {
+  // The player spawn at tile (10, 10), a choppable tree at (30, 10) and an ice spot at (20, 10).
+  const rows = Array.from({ length: 21 }, (_, y) =>
+    Array.from({ length: 60 }, (_, x) => (y === 10 && x === 10 ? "P" : y === 10 && x === 30 ? "%" : y === 10 && x === 20 ? "@" : "g")).join(""),
+  );
+  const map = mapFromRows(rows);
+
+  it("a choppable tree blocks players like an altar; an ice spot does not", () => {
+    const world = testWorld(undefined, map);
+    world.addPlayer("a", "Alice");
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
+    for (let i = 0; i < 60; i++) world.tick(50);
+    expect(pos(world).x).toBeCloseTo(tileCenter(30) - WORK_OBJECTS.choppableTree.radius - BALL_RADIUS);
+  });
+
+  it("every work object is a work spot of its job", () => {
+    const world = testWorld(undefined, map);
+    expect(world.jobs.spots.map((s) => s.job).sort()).toEqual(["iceSawing", "woodcutting"]);
   });
 });

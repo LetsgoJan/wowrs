@@ -1,0 +1,213 @@
+import { mapPlaceLabels, type GameMap, type WorkObject } from "@wowrs/shared";
+import { hash2 } from "./grassTexture";
+
+/**
+ * The work objects of the jobs, seen from above with simple shapes, as big as the circle the
+ * server uses for them: a choppable tree, an ore rock, an ice spot (a small saw on the ice), a
+ * furnace, a fireplace and a brewing kettle. Also the names of the places of the jobs.
+ */
+
+const OUTLINE = "#2b2118";
+const SHADOW = "rgba(0, 0, 0, 0.3)";
+
+function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, stroke?: string, width = 1.5): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+}
+
+/** A broad oak: a crown of round lobes, lit from the upper left, with a shadow to the lower right. */
+function drawTree(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const r = o.radius + 6;
+  circle(ctx, o.x + 4, o.y + 4, r, SHADOW);
+  const lobes = 7;
+  for (let i = 0; i < lobes; i++) {
+    const a = (i / lobes) * Math.PI * 2;
+    circle(ctx, o.x + Math.cos(a) * r * 0.55, o.y + Math.sin(a) * r * 0.55, r * 0.5, "#356b25", "#1f4216");
+  }
+  circle(ctx, o.x, o.y, r * 0.62, "#3f7d2a");
+  // Highlights on the upper left of the crown.
+  circle(ctx, o.x - r * 0.25, o.y - r * 0.28, r * 0.32, "#5a9e3c");
+  circle(ctx, o.x - r * 0.38, o.y - r * 0.05, r * 0.18, "#6db347");
+  circle(ctx, o.x + r * 0.05, o.y - r * 0.45, r * 0.15, "#6db347");
+}
+
+/** A grey boulder with copper-orange ore in it. */
+function drawOreRock(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const r = o.radius;
+  const corners = 9;
+  const points = Array.from({ length: corners }, (_, i) => {
+    const a = (i / corners) * Math.PI * 2;
+    const k = 0.85 + hash2(Math.round(o.x), i, 61) * 0.25;
+    return [o.x + Math.cos(a) * r * k, o.y + Math.sin(a) * r * k] as const;
+  });
+  const path = (dx: number, dy: number) => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x + dx, y + dy) : ctx.lineTo(x + dx, y + dy)));
+    ctx.closePath();
+  };
+  path(4, 4);
+  ctx.fillStyle = SHADOW;
+  ctx.fill();
+  path(0, 0);
+  ctx.fillStyle = "#7d746a";
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#3d3832";
+  ctx.stroke();
+  // The lit top.
+  circle(ctx, o.x - r * 0.25, o.y - r * 0.25, r * 0.45, "#958b80");
+  // Ore: a few copper specks.
+  for (let i = 0; i < 6; i++) {
+    const a = hash2(Math.round(o.y), i, 62) * Math.PI * 2;
+    const d = (0.2 + hash2(Math.round(o.x), i, 63) * 0.5) * r;
+    circle(ctx, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 2.2, "#c87533", "#7a4012", 1);
+  }
+}
+
+/** A small saw lying on the ice, over a darker round mark. */
+function drawIceSpot(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  circle(ctx, o.x, o.y, o.radius + 3, "rgba(70, 120, 150, 0.35)");
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  ctx.rotate(-Math.PI / 6);
+  ctx.scale(1.5, 1.5);
+  // The blade with teeth along its lower edge.
+  ctx.beginPath();
+  ctx.moveTo(-9, -2);
+  ctx.lineTo(6, -2);
+  for (let x = 6; x > -9; x -= 3) {
+    ctx.lineTo(x, 2);
+    ctx.lineTo(x - 1.5, 3.5);
+  }
+  ctx.lineTo(-9, 2);
+  ctx.closePath();
+  ctx.fillStyle = "#c9d1d8";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#4b555e";
+  ctx.stroke();
+  // The wooden handle.
+  ctx.fillStyle = "#8b5a2b";
+  ctx.fillRect(6, -3.5, 6, 6);
+  ctx.strokeStyle = OUTLINE;
+  ctx.strokeRect(6, -3.5, 6, 6);
+  ctx.restore();
+}
+
+/** A square stone furnace; its top is open and glows with the fire inside. */
+function drawFurnace(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const half = o.radius + 1;
+  ctx.fillStyle = SHADOW;
+  ctx.fillRect(o.x - half + 4, o.y - half + 4, half * 2, half * 2);
+  ctx.fillStyle = "#6e6861";
+  ctx.fillRect(o.x - half, o.y - half, half * 2, half * 2);
+  // Stone blocks.
+  ctx.strokeStyle = "#4a4540";
+  ctx.lineWidth = 1;
+  for (let row = 0; row < 3; row++) {
+    const y = o.y - half + (row * half * 2) / 3;
+    ctx.beginPath();
+    ctx.moveTo(o.x - half, y);
+    ctx.lineTo(o.x + half, y);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = OUTLINE;
+  ctx.strokeRect(o.x - half, o.y - half, half * 2, half * 2);
+  // The glowing opening.
+  circle(ctx, o.x, o.y, half * 0.6, "#3a1a0a");
+  circle(ctx, o.x, o.y, half * 0.45, "#ff6d00");
+  circle(ctx, o.x, o.y, half * 0.25, "#ffd54f");
+}
+
+/** A ring of stones around a fire, with an iron grate over it. */
+function drawFireplace(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const r = o.radius;
+  circle(ctx, o.x + 3, o.y + 3, r + 2, SHADOW);
+  circle(ctx, o.x, o.y, r - 2, "#2b1a10");
+  // Flames.
+  circle(ctx, o.x, o.y, r * 0.55, "#ff6d00");
+  circle(ctx, o.x - 1, o.y - 1, r * 0.3, "#ffd54f");
+  const stones = 9;
+  for (let i = 0; i < stones; i++) {
+    const a = (i / stones) * Math.PI * 2;
+    circle(ctx, o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 3.5, "#8e8a84", "#4a4540", 1);
+  }
+  // The grate.
+  ctx.strokeStyle = "#2f2f2f";
+  ctx.lineWidth = 1.5;
+  for (const dx of [-4, 0, 4]) {
+    ctx.beginPath();
+    ctx.moveTo(o.x + dx, o.y - r * 0.6);
+    ctx.lineTo(o.x + dx, o.y + r * 0.6);
+    ctx.stroke();
+  }
+}
+
+/** A big copper kettle with brown brew and foam inside, and a wooden paddle. */
+function drawKettle(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  const r = o.radius;
+  circle(ctx, o.x + 4, o.y + 4, r, SHADOW);
+  circle(ctx, o.x, o.y, r, "#b87333", "#5e3511", 2);
+  circle(ctx, o.x, o.y, r - 3, "#6b3f1a");
+  circle(ctx, o.x, o.y, r - 5, "#8a5a2b");
+  for (const [dx, dy, br] of [[-4, -2, 2.5], [3, 3, 2], [2, -5, 1.6], [-2, 5, 1.8]] as const) {
+    circle(ctx, o.x + dx, o.y + dy, br, "#e8d9b5");
+  }
+  // The paddle.
+  ctx.strokeStyle = "#8b5a2b";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(o.x - 2, o.y + 2);
+  ctx.lineTo(o.x + r + 4, o.y - r - 2);
+  ctx.stroke();
+}
+
+const DRAWERS: Record<WorkObject["type"], (ctx: CanvasRenderingContext2D, o: WorkObject) => void> = {
+  choppableTree: drawTree,
+  oreRock: drawOreRock,
+  iceSpot: drawIceSpot,
+  furnace: drawFurnace,
+  fireplace: drawFireplace,
+  brewingKettle: drawKettle,
+};
+
+/** Draws a work object in world coordinates. */
+export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject): void {
+  ctx.save();
+  DRAWERS[o.type](ctx, o);
+  ctx.restore();
+}
+
+const LABEL_FONT = "italic bold 15px Georgia, serif";
+const labelCache = new WeakMap<GameMap, { text: string; x: number; y: number }[]>();
+
+/** Draws the names of the places of the jobs, in world coordinates. */
+export function drawPlaceLabels(ctx: CanvasRenderingContext2D, map: GameMap): void {
+  let labels = labelCache.get(map);
+  if (!labels) {
+    labels = mapPlaceLabels(map);
+    labelCache.set(map, labels);
+  }
+  ctx.save();
+  ctx.font = LABEL_FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  for (const l of labels) {
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+    ctx.strokeText(l.text, l.x, l.y);
+    ctx.fillStyle = "#fff3d6";
+    ctx.fillText(l.text, l.x, l.y);
+  }
+  ctx.restore();
+}

@@ -2,7 +2,7 @@ import {
   MOVE_STEP_MS,
   NO_INPUT,
   WORLD_MAP,
-  mapAltars,
+  mapObstacles,
   stepPlayer,
   type BallState,
   type Circle,
@@ -51,7 +51,8 @@ export class Predictor {
   private rest = 0;
   private speedFactor = 1;
   private obstacles: Circle[] = [];
-  private altars: Circle[];
+  /** Altars and blocking work objects. */
+  private fixedObstacles: Circle[];
   private map: GameMap;
   private offset = { x: 0, y: 0 };
   private offsetAt = 0;
@@ -60,7 +61,7 @@ export class Predictor {
 
   constructor(map: GameMap = WORLD_MAP) {
     this.map = map;
-    this.altars = mapAltars(map);
+    this.fixedObstacles = mapObstacles(map);
   }
 
   /**
@@ -69,7 +70,7 @@ export class Predictor {
    */
   changeMap(map: GameMap): void {
     this.map = map;
-    this.altars = mapAltars(map);
+    this.fixedObstacles = mapObstacles(map);
     this.ball = null;
     this.history = [];
     this.obstacles = [];
@@ -117,7 +118,7 @@ export class Predictor {
   serverState(me: BallState, balls: readonly BallState[], now: number): void {
     const shown = this.ball ? this.position(now) : null;
     this.speedFactor = me.speedFactor;
-    this.obstacles = [...balls.filter((b) => b.isNpc), ...this.altars];
+    this.obstacles = [...balls.filter((b) => b.isNpc), ...this.fixedObstacles];
     // Steps the server has run are done: forget them.
     this.history = this.history.filter((s) => s.seq > me.inputSeq);
     // A new ball (joined, teleported) has had no step yet: its steps start from here.

@@ -1,4 +1,4 @@
-import type { GameMap, JobId } from "@wowrs/shared";
+import { mapWorkObjects, type GameMap, type JobId } from "@wowrs/shared";
 import type { JobFactory, WorkSpot } from "./jobs";
 
 /**
@@ -7,7 +7,7 @@ import type { JobFactory, WorkSpot } from "./jobs";
  */
 export const JOB_FACTORIES: Partial<Record<JobId, JobFactory>> = {};
 
-/** The work spots of a map. */
-export function workSpots(_map: GameMap): WorkSpot[] {
-  return [];
+/** The work spots of a map: its work objects (choppable trees, ore rocks, ...). */
+export function workSpots(map: GameMap): WorkSpot[] {
+  return mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
 }

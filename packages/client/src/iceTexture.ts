@@ -15,7 +15,7 @@ const FROST_COLOR = hexToRgb("#f4fbff");
 const CRACK_COLOR = hexToRgb("#5a8aa3");
 
 /** Width of the cracks, as a band of the noise around 0. */
-const CRACK_WIDTH = 0.025;
+const CRACK_WIDTH = 0.012;
 
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t) as [number, number, number];
 

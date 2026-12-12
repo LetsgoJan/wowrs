@@ -14,6 +14,7 @@ import {
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
+import { drawPlaceLabels, drawWorkObject } from "./workObjectSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
@@ -47,6 +48,8 @@ import {
   TILE_SIZE,
   terrainAt,
   tileCenter,
+  mapWorkObjects,
+  type WorkObject,
   type GameMap,
   type Terrain,
 } from "@wowrs/shared";
@@ -274,4 +277,18 @@ export function drawTerrain(
       ctx.stroke();
     }
   }
+
+  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o);
+  drawPlaceLabels(ctx, map);
+}
+
+const workObjectCache = new WeakMap<GameMap, WorkObject[]>();
+
+function workObjectsOf(map: GameMap): WorkObject[] {
+  let objects = workObjectCache.get(map);
+  if (!objects) {
+    objects = mapWorkObjects(map);
+    workObjectCache.set(map, objects);
+  }
+  return objects;
 }

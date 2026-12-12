@@ -203,6 +203,15 @@
   brewery (brewing kettle). Their work spot stands against the wall of the house, next to its door.
 - The frozen lake is pale blue ice with darker patches of clear ice, white frosty streaks and thin
   wandering cracks.
+- The work objects of the jobs stand in the center of their marker tile and are drawn from above:
+  a choppable tree as a broad oak crown (radius 14 for the game rules), an ore rock as a grey
+  boulder with copper specks (radius 16), an ice spot as a small saw on a darker round mark (radius
+  8, walkable), the furnace as a square stone block with a glowing open top (radius 12), the
+  fireplace as a ring of stones around a fire with a grate (radius 12) and the brewing kettle as a
+  copper kettle with brew, foam and a paddle (radius 14). All but the ice spots block movement like
+  altars. The places are named on the map in white italic text: "Smithy", "Kitchen" and "Brewery"
+  above their work spot, "Woodcutter's hut", "Quarry" and "Frozen lake" in the middle of their
+  work objects.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as on the world map).
 - There are no NPCs in the starter town (apart from its Wizard): it is safe.
