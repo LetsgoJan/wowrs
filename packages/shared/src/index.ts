@@ -14,6 +14,6 @@ export * from "./characters";
 export * from "./npcs";
 export * from "./protocol";
 export * from "./stats";
-export * from "./worldMap";
+export * from "./maps";
 export * from "./bullets";
 export * from "./spells";

@@ -21,7 +21,7 @@ import type { JobEvent } from "./jobs";
 import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./world";
 
 /**
- * The whole game: one World per map (the world and the starter town). Knows which map every
+ * The whole game: one World per map (Frelyord and the starter town). Knows which map every
  * player is on, passes player actions to that World, and moves players between maps when they
  * teleport at a Wizard.
  */

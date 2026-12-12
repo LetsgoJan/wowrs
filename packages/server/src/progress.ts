@@ -64,7 +64,9 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
 
   const pos = raw.position as Record<string, unknown> | null | undefined;
   const position = pos && isFiniteNumber(pos.x) && isFiniteNumber(pos.y) ? { x: pos.x, y: pos.y } : null;
-  const mapId = isMapId(raw.mapId) ? raw.mapId : position ? "world" : STARTER_MAP;
+  // "world" is the old name of Frelyord.
+  const savedMap = raw.mapId === "world" ? "frelyord" : raw.mapId;
+  const mapId = isMapId(savedMap) ? savedMap : position ? "frelyord" : STARTER_MAP;
   // Saved in the starter town before it grew: the same spot in the bigger town.
   if (position && mapId === "town" && raw.townLayout !== TOWN_LAYOUT) {
     if (raw.townLayout !== 2) {

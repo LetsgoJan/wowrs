@@ -79,7 +79,7 @@ describe("job NPCs", () => {
 
 describe("the starter town", () => {
   it("has a job NPC and a deposit object for every job, and a supply object for every processing job", async () => {
-    const { TOWN_MAP } = await import("./worldMap");
+    const { TOWN_MAP } = await import("./maps");
     const npcs = mapJobNpcs(TOWN_MAP).map((n) => n.job).sort();
     expect(npcs).toEqual([...JOB_IDS].sort());
     const stations = mapStations(TOWN_MAP).map((s) => s.type).sort();

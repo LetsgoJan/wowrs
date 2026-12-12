@@ -16,7 +16,7 @@ import {
   MAX_LEVEL,
   NPC_RESPAWN_MS,
   TILE_SIZE,
-  WORLD_MAP,
+  FRELYORD_MAP,
   STARTER_MAP,
   isBlocked,
   mapAltars,
@@ -119,7 +119,7 @@ export class World {
   /** The jobs on this map: work spots, minigames and what they change in the world. */
   private work: JobSystems;
 
-  constructor(random: Random = Math.random, map: GameMap = WORLD_MAP, mapId: MapId = "world") {
+  constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord") {
     this.random = random;
     this.map = map;
     this.mapId = mapId;

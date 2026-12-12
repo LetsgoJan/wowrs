@@ -1,4 +1,4 @@
-// Generated from docs/map.png by scripts/generateMap.ts. Do not edit by hand.
+// Generated from docs/frelyord.png by scripts/generateMap.ts. Do not edit by hand.
 export const MAP_WIDTH = 800;
 export const MAP_HEIGHT = 800;
 export const MAP_RLE =

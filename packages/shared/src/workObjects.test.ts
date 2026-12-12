@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseMap, tileCenter } from "./map";
-import { TOWN_MAP } from "./worldMap";
+import { TOWN_MAP } from "./maps";
 import { mapObstacles, mapPlaceLabels, mapWorkObjects } from "./workObjects";
 
 const map = (rows: string[]) => parseMap(rows[0].length, rows.length, rows.join(""));

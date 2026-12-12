@@ -3,7 +3,7 @@ import {
   MAP_LEGEND,
   NPC_TYPES,
   TILE_SIZE,
-  WORLD_MAP,
+  FRELYORD_MAP,
   TOWN_MAP,
   MAPS,
   MAP_IDS,
@@ -210,12 +210,12 @@ describe("map geometry", () => {
   });
 });
 
-describe("WORLD_MAP", () => {
-  const count = (type: string) => WORLD_MAP.markers.filter((m) => m.type === type).length;
+describe("FRELYORD_MAP", () => {
+  const count = (type: string) => FRELYORD_MAP.markers.filter((m) => m.type === type).length;
 
-  it("is generated from docs/map.png: 800 x 800 tiles", () => {
-    expect(WORLD_MAP.width).toBe(800);
-    expect(WORLD_MAP.height).toBe(800);
+  it("is generated from docs/frelyord.png: 800 x 800 tiles", () => {
+    expect(FRELYORD_MAP.width).toBe(800);
+    expect(FRELYORD_MAP.height).toBe(800);
   });
 
   it("has the spawns, altars and other markers of the map image", () => {
@@ -245,29 +245,29 @@ describe("WORLD_MAP", () => {
 
   it("puts the snow biome NPCs on snow, and some Snow Foxes on snowy ground", () => {
     const floors = (type: string) =>
-      new Set(WORLD_MAP.markers.filter((m) => m.type === type).map((m) => terrainAt(WORLD_MAP, m.tileX, m.tileY)));
+      new Set(FRELYORD_MAP.markers.filter((m) => m.type === type).map((m) => terrainAt(FRELYORD_MAP, m.tileX, m.tileY)));
     expect(floors("snowFoxSpawn")).toEqual(new Set(["snow", "snowyGround"]));
     for (const type of ["frostWraithSpawn", "yetiSpawn", "mammothSpawn"]) expect(floors(type)).toEqual(new Set(["snow"]));
   });
 
   it("does not put the player spawn on blocking terrain", () => {
-    const spawn = WORLD_MAP.markers.find((m) => m.type === "playerSpawn")!;
-    expect(isBlocked(WORLD_MAP, spawn.tileX, spawn.tileY)).toBe(false);
+    const spawn = FRELYORD_MAP.markers.find((m) => m.type === "playerSpawn")!;
+    expect(isBlocked(FRELYORD_MAP, spawn.tileX, spawn.tileY)).toBe(false);
   });
 });
 
 describe("fire spitters", () => {
   it("stand in lava (their tile takes the lava around them)", () => {
-    for (const m of WORLD_MAP.markers.filter((m) => m.type === "fireSpitter")) {
-      expect(terrainAt(WORLD_MAP, m.tileX, m.tileY)).toBe("lava");
+    for (const m of FRELYORD_MAP.markers.filter((m) => m.type === "fireSpitter")) {
+      expect(terrainAt(FRELYORD_MAP, m.tileX, m.tileY)).toBe("lava");
     }
   });
 });
 
-describe("the world map", () => {
+describe("Frelyord", () => {
   it("has the wizard spawn 4 tiles above the player spawn", () => {
-    const player = WORLD_MAP.markers.find((m) => m.type === "playerSpawn")!;
-    const wizards = WORLD_MAP.markers.filter((m) => m.type === "wizardSpawn");
+    const player = FRELYORD_MAP.markers.find((m) => m.type === "playerSpawn")!;
+    const wizards = FRELYORD_MAP.markers.filter((m) => m.type === "wizardSpawn");
     expect(wizards).toEqual([{ type: "wizardSpawn", tileX: player.tileX, tileY: player.tileY - 4 }]);
   });
 });
@@ -328,8 +328,8 @@ describe("the maps of the game", () => {
   });
 
   it("teleporting goes to the other map", () => {
-    expect(otherMap("world")).toBe("town");
-    expect(otherMap("town")).toBe("world");
+    expect(otherMap("frelyord")).toBe("town");
+    expect(otherMap("town")).toBe("frelyord");
     expect(isMapId("town")).toBe(true);
     expect(isMapId("moon")).toBe(false);
   });

@@ -2,7 +2,7 @@ import { isElement, type Element } from "./elements";
 import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
-import type { MapId } from "./worldMap";
+import type { MapId } from "./maps";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";

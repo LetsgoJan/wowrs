@@ -12,7 +12,7 @@ function saved(overrides: Partial<SavedProgress> = {}): SavedProgress {
     elementXp: { ...perElement(0), fire: xpForLevel(10) },
     unlockedSpells: ["fire", "ice"],
     element: "fire",
-    mapId: "world",
+    mapId: "frelyord",
     position: { x: 55, y: 65 },
     health: 80,
     coins: 1234,
@@ -29,7 +29,7 @@ describe("saved progress in the world", () => {
       elementXp: perElement(0),
       unlockedSpells: [],
       element: ELEMENTS[0],
-      mapId: "world",
+      mapId: "frelyord",
       position: SPAWN,
       health: DEFAULT_PLAYER_STATS.maxHealth,
       coins: 0,
@@ -118,8 +118,11 @@ describe("parseProgress", () => {
     expect(parseProgress(old, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_2_SHIFT.x + TOWN_LAYOUT_3_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y });
     const layout2 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 2 });
     expect(parseProgress(layout2, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_3_SHIFT.x, y: 200 });
-    // Not on the world map, and not without a position.
-    expect(parseProgress(JSON.stringify(saved({ mapId: "world", position: { x: 100, y: 200 } })), "water").position).toEqual({ x: 100, y: 200 });
+    // Not in Frelyord, and not without a position.
+    expect(parseProgress(JSON.stringify(saved({ mapId: "frelyord", position: { x: 100, y: 200 } })), "water").position).toEqual({ x: 100, y: 200 });
+    // Saved on the map by its old name: the same spot in Frelyord.
+    const renamed = parseProgress(JSON.stringify({ ...saved({ position: { x: 100, y: 200 } }), mapId: "world" }), "water");
+    expect([renamed.mapId, renamed.position]).toEqual(["frelyord", { x: 100, y: 200 }]);
     expect(parseProgress(JSON.stringify(saved({ mapId: "town", position: null })), "water").position).toBeNull();
   });
 
@@ -154,9 +157,9 @@ describe("parseProgress", () => {
 
   it("a save from before there were two maps is on the world map, unless it had no position", () => {
     const { mapId: _, ...old } = saved();
-    expect(parseProgress(JSON.stringify(old), "water").mapId).toBe("world");
+    expect(parseProgress(JSON.stringify(old), "water").mapId).toBe("frelyord");
     expect(parseProgress(JSON.stringify({ ...old, position: null }), "water").mapId).toBe("town");
-    expect(parseProgress(JSON.stringify({ ...old, mapId: "moon" }), "water").mapId).toBe("world");
+    expect(parseProgress(JSON.stringify({ ...old, mapId: "moon" }), "water").mapId).toBe("frelyord");
     expect(parseProgress(JSON.stringify(saved({ mapId: "town" })), "water").mapId).toBe("town");
   });
 });

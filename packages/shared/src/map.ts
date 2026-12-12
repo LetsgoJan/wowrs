@@ -1,7 +1,7 @@
 import { TILE_SIZE } from "./constants";
 
 /**
- * A map is a grid of tiles. Every map is drawn as an image (docs/map.png for the world,
+ * A map is a grid of tiles. Every map is drawn as an image (docs/frelyord.png for Frelyord,
  * docs/town.png for the starter town; one pixel per tile) and converted to tile codes by
  * scripts/generateMap.ts.
  */

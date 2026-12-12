@@ -13,15 +13,15 @@ const WORLD = mapFromRows(
 );
 
 function testGame(): Game {
-  return new Game(() => 0, { world: WORLD, town: TOWN });
+  return new Game(() => 0, { frelyord: WORLD, town: TOWN });
 }
 
 describe("Game", () => {
   it("has one World per map, each with its own Wizard", () => {
     const game = testGame();
-    expect(game.worlds.world.mapId).toBe("world");
+    expect(game.worlds.frelyord.mapId).toBe("frelyord");
     expect(game.worlds.town.mapId).toBe("town");
-    for (const w of [game.worlds.world, game.worlds.town]) expect(w.snapshot().filter((b) => b.name === "Wizard")).toHaveLength(1);
+    for (const w of [game.worlds.frelyord, game.worlds.town]) expect(w.snapshot().filter((b) => b.name === "Wizard")).toHaveLength(1);
   });
 
   it("a new player starts in the starter town", () => {
@@ -39,25 +39,25 @@ describe("Game", () => {
     const before = game.progress("a")!;
 
     expect(game.teleport("a")).toBe(true);
-    expect(game.mapOf("a")).toBe("world");
+    expect(game.mapOf("a")).toBe("frelyord");
     expect(game.worlds.town.hasBall("a")).toBe(false);
     // Everything stays as it was, except the map and the position.
-    expect(game.progress("a")).toEqual({ ...before, mapId: "world", position: { x: tileCenter(15), y: tileCenter(15) } });
+    expect(game.progress("a")).toEqual({ ...before, mapId: "frelyord", position: { x: tileCenter(15), y: tileCenter(15) } });
 
-    // On the world map the player spawn is far from the Wizard: no teleporting from there.
+    // In Frelyord the player spawn is far from the Wizard: no teleporting from there.
     expect(game.teleport("a")).toBe(false);
-    expect(game.mapOf("a")).toBe("world");
+    expect(game.mapOf("a")).toBe("frelyord");
   });
 
-  it("only near a Wizard: from the world map next to its Wizard back to the town", () => {
+  it("only near a Wizard: from Frelyord next to its Wizard back to the town", () => {
     const town = mapFromRows(["gggggggggg", "gxgggggggP", "gggggggggg"]); // spawn far from the Wizard
     const world = mapFromRows(["ggggg", "gxgPg", "ggggg"]); // spawn next to the Wizard
-    const game = new Game(() => 0, { world, town });
+    const game = new Game(() => 0, { frelyord: world, town });
     game.addPlayer("a", "Alice");
     expect(game.teleport("a")).toBe(false);
     expect(game.mapOf("a")).toBe("town");
 
-    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), mapId: "world", position: null } });
+    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), mapId: "frelyord", position: null } });
     expect(game.teleport("b")).toBe(true);
     expect(game.mapOf("b")).toBe("town");
     expect(game.progress("b")!.position).toEqual({ x: tileCenter(9), y: tileCenter(1) });
@@ -65,11 +65,11 @@ describe("Game", () => {
 
   it("an NPC that had aggro on a teleported player lets go of it", () => {
     const world = mapFromRows(["ggggggggggg", "gxgPggggggg", "ggggggggggg"]);
-    const game = new Game(() => 0, { world, town: TOWN });
-    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "world", position: null } });
-    const goblin = game.worlds.world.spawnNpcAt(GOBLIN, tileCenter(3) + 60, tileCenter(1));
+    const game = new Game(() => 0, { frelyord: world, town: TOWN });
+    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "frelyord", position: null } });
+    const goblin = game.worlds.frelyord.spawnNpcAt(GOBLIN, tileCenter(3) + 60, tileCenter(1));
     game.tick(50);
-    const chasing = () => game.worlds.world.snapshot().find((b) => b.id === goblin)!;
+    const chasing = () => game.worlds.frelyord.snapshot().find((b) => b.id === goblin)!;
     const home = tileCenter(3) + 60;
     expect(chasing().x).toBeLessThan(home);
     expect(game.teleport("a")).toBe(true);
@@ -79,7 +79,7 @@ describe("Game", () => {
 
   it("names are unique over both maps", () => {
     const game = testGame();
-    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "world", position: null } });
+    game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "frelyord", position: null } });
     expect(game.addPlayer("b", "Alice")).toEqual({ ok: false, error: "taken" });
     expect(game.validatePlayerName("Alice")).toEqual({ ok: false, error: "taken" });
   });
@@ -88,7 +88,7 @@ describe("Game", () => {
     const game = testGame();
     game.addPlayer("a", "Alice");
     const states = game.takeStates();
-    expect(states.map((s) => s.mapId)).toEqual(["world", "town"]);
+    expect(states.map((s) => s.mapId)).toEqual(["frelyord", "town"]);
     expect(states[1].balls.some((b) => b.id === "a")).toBe(true);
     expect(states[0].balls.some((b) => b.id === "a")).toBe(false);
   });

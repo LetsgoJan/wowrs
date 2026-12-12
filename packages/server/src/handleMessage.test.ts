@@ -11,7 +11,7 @@ const PROD = { debug: false };
 
 /** A game where both maps are open ground (no NPCs, no Wizards). */
 function testGame(map: GameMap = openMap(50)): Game {
-  return new Game(Math.random, { world: map, town: map });
+  return new Game(Math.random, { frelyord: map, town: map });
 }
 
 /** Player "a" as the server sends it. */
@@ -112,9 +112,9 @@ describe("handleMessage", () => {
 describe("handleMessage: teleport", () => {
   it("teleports a player near a Wizard to the other map", () => {
     const town = mapFromRows(["ggggg", "gxgPg", "ggggg"]);
-    const game = new Game(Math.random, { world: openMap(50), town });
+    const game = new Game(Math.random, { frelyord: openMap(50), town });
     game.addPlayer("a", "Alice");
     expect(handleMessage(game, "a", { type: "teleport" }, PROD)).toBeNull();
-    expect(game.mapOf("a")).toBe("world");
+    expect(game.mapOf("a")).toBe("frelyord");
   });
 });

@@ -12,13 +12,13 @@ const FAKE_PINS: PinHasher = {
   verify: async (pin, stored) => stored === `fake$${pin}`,
 };
 
-/** The starter town; the world map is bigger, so their player spawns differ. */
+/** The starter town; Frelyord is bigger, so their player spawns differ. */
 const MAP = openMap(20);
 const IP = "203.0.113.1";
 const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
 
 function setup() {
-  const world = new Game(() => 0, { world: openMap(30), town: MAP });
+  const world = new Game(() => 0, { frelyord: openMap(30), town: MAP });
   const store = new MemoryCharacterStore();
   const clock = { now: 0 };
   const characters = new Characters(world, store, FAKE_PINS, () => clock.now);
@@ -136,19 +136,19 @@ describe("characters", () => {
     expect(world.progress("a")!.position).toEqual(SPAWN);
     characters.leave("a");
 
-    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "world", position: { x: 55, y: 55 } } }]);
+    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "frelyord", position: { x: 55, y: 55 } } }]);
     await characters.join("a", "Alice", "1234", IP);
-    expect(world.mapOf("a")).toBe("world");
-    expect(world.progress("a")).toMatchObject({ mapId: "world", position: { x: 55, y: 55 } });
+    expect(world.mapOf("a")).toBe("frelyord");
+    expect(world.progress("a")).toMatchObject({ mapId: "frelyord", position: { x: 55, y: 55 } });
   });
 
   it("names are unique over both maps", async () => {
     const { world, store, characters } = setup();
     await characters.join("a", "Alice", "1234", IP);
     characters.leave("a");
-    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "world" } }]);
+    store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "frelyord" } }]);
     await characters.join("a", "Alice", "1234", IP);
-    expect(world.mapOf("a")).toBe("world");
+    expect(world.mapOf("a")).toBe("frelyord");
     expect(await characters.join("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "taken" });
   });
 

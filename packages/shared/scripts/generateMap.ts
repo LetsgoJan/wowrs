@@ -1,6 +1,6 @@
 /**
  * Converts the map images (one pixel per tile) into source files:
- * docs/map.png -> src/mapData.ts (the world), docs/town.png -> src/townMapData.ts (the starter town).
+ * docs/frelyord.png -> src/frelyordMapData.ts (Frelyord), docs/town.png -> src/townMapData.ts (the starter town).
  * Run with: npm run generate:map -w @wowrs/shared
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -15,7 +15,7 @@ for (const { item, code } of MAP_LEGEND) {
 }
 
 const MAPS = [
-  { image: "map.png", output: "mapData.ts" },
+  { image: "frelyord.png", output: "frelyordMapData.ts" },
   { image: "town.png", output: "townMapData.ts" },
 ];
 

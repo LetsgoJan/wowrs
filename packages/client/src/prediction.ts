@@ -1,7 +1,7 @@
 import {
   MOVE_STEP_MS,
   NO_INPUT,
-  WORLD_MAP,
+  FRELYORD_MAP,
   mapObstacles,
   stepPlayer,
   type BallState,
@@ -59,7 +59,7 @@ export class Predictor {
   /** The direction of the last movement keys that moved somewhere (radians), or null. */
   private lastFacing: number | null = null;
 
-  constructor(map: GameMap = WORLD_MAP) {
+  constructor(map: GameMap = FRELYORD_MAP) {
     this.map = map;
     this.fixedObstacles = mapObstacles(map);
   }

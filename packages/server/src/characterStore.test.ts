@@ -10,7 +10,7 @@ const PROGRESS: SavedProgress = {
   elementXp: { ...perElement(0), ice: 1234.5 },
   unlockedSpells: ["ice"],
   element: "ice",
-  mapId: "world",
+  mapId: "frelyord",
   position: { x: 10.25, y: 20 },
   health: 77.5,
   coins: 448,

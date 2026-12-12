@@ -22,13 +22,13 @@ TypeScript everywhere. Monorepo with npm workspaces.
 ## Commands
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
-- npm run generate:map -w @wowrs/shared (after changing docs/map.png or docs/town.png)
+- npm run generate:map -w @wowrs/shared (after changing docs/frelyord.png or docs/town.png)
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
 
 ## Where things are
 - shared/protocol.ts: the messages between client and server.
-- shared/mapData.ts, shared/townMapData.ts: generated from the map images; never edit or read them
+- shared/frelyordMapData.ts, shared/townMapData.ts: generated from the map images; never edit or read them
   (map.ts parses them).
 - server/index.ts: the WebSocket server; game.ts: both maps and moving between them;
   world.ts: one map's balls (rules per tick in movement, combat, regeneration, ...);
