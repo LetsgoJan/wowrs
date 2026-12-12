@@ -78,6 +78,13 @@
   | #c19a6b | pier | yes |
   | #6b4226 | ship | no |
   | #7b3f00 | door (closed) | no |
+  | #a5f2f3 | frozen lake | yes |
+  | #2e7d32 | choppable tree (see Jobs) | no (a round tree stands on it) |
+  | #8c6239 | ore rock (see Jobs) | no (a round rock lies on it) |
+  | #66d9ff | ice spot (see Jobs) | yes |
+  | #ff5a00 | furnace (see Jobs) | no |
+  | #ff9a3c | fireplace (see Jobs) | no |
+  | #b87333 | brewing kettle (see Jobs) | no |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -170,7 +177,7 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 320 x 270 tiles).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 380 x 420 tiles).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -186,6 +193,16 @@
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
 - Outside the wall there is a strip of land with forest along the edges of the map.
+- West of the town, in the forest, a clearing with the woodcutter's hut (a small house with a
+  door) and 6 choppable trees; the west-east street ends there.
+- North of the town, behind a strip of forest, a mountain range of rock fills the map from west
+  to the coast. The north-south street goes on north into it, to the quarry: a stone clearing with
+  6 ore rocks. Further north the mountains are snowy; the street ends in a snowy valley with the
+  frozen lake (4 ice spots on it), with snowy ground and patches of snow around it.
+- Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
+  brewery (brewing kettle). Their work spot stands against the wall of the house, next to its door.
+- The frozen lake is pale blue ice with darker patches of clear ice, white frosty streaks and thin
+  wandering cracks.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as on the world map).
 - There are no NPCs in the starter town (apart from its Wizard): it is safe.
@@ -403,7 +420,9 @@
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
-  Characters saved before there were two maps are on the world map.
+  Characters saved before there were two maps are on the world map. When the starter town grew
+  (60 tiles to the west, 150 to the north), positions saved in the old town moved with it to the
+  same spot.
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
   when the server shuts down.
 - Dying: the character keeps its XP, its unlocked spells, its active element, its coins and its

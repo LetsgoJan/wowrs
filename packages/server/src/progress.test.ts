@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { DEFAULT_PLAYER_STATS, ELEMENTS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
-import { parseProgress, type SavedProgress } from "./progress";
+import { TOWN_LAYOUT_2_SHIFT, parseProgress, serializeProgress, type SavedProgress } from "./progress";
 
 const MAP = openMap(20);
 const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
@@ -109,7 +109,16 @@ describe("saved progress in the world", () => {
 
 describe("parseProgress", () => {
   it("reads back what was saved", () => {
-    expect(parseProgress(JSON.stringify(saved()), "water")).toEqual(saved());
+    expect(parseProgress(serializeProgress(saved()), "water")).toEqual(saved());
+    expect(parseProgress(serializeProgress(saved({ mapId: "town" })), "water")).toEqual(saved({ mapId: "town" }));
+  });
+
+  it("moves a position in the starter town saved before it grew to the same spot in the new town", () => {
+    const old = JSON.stringify(saved({ mapId: "town", position: { x: 100, y: 200 } }));
+    expect(parseProgress(old, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_2_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y });
+    // Not on the world map, and not without a position.
+    expect(parseProgress(JSON.stringify(saved({ mapId: "world", position: { x: 100, y: 200 } })), "water").position).toEqual({ x: 100, y: 200 });
+    expect(parseProgress(JSON.stringify(saved({ mapId: "town", position: null })), "water").position).toBeNull();
   });
 
   it("gives a fresh start for corrupt or missing data", () => {

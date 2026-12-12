@@ -53,6 +53,7 @@ describe("map legend", () => {
       pier: "#c19a6b",
       ship: "#6b4226",
       door: "#7b3f00",
+      frozenLake: "#a5f2f3",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
@@ -87,6 +88,12 @@ describe("map legend", () => {
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
       wizardSpawn: "#6a1b9a",
+      choppableTree: "#2e7d32",
+      oreRock: "#8c6239",
+      iceSpot: "#66d9ff",
+      furnace: "#ff5a00",
+      fireplace: "#ff9a3c",
+      brewingKettle: "#b87333",
     });
   });
 
@@ -144,8 +151,8 @@ describe("parseMap", () => {
   });
 
   it("rejects wrong sizes, unknown codes and a missing or double player spawn", () => {
-    expect(() => parseMap(2, 2, "gggP!")).toThrow();
-    expect(() => parseMap(2, 1, "g!")).toThrow(/unknown/);
+    expect(() => parseMap(2, 2, "gggP?")).toThrow();
+    expect(() => parseMap(2, 1, "g?")).toThrow(/unknown/);
     expect(() => mapFromRows(["gg"])).toThrow(/player spawn/);
     expect(() => mapFromRows(["PP"])).toThrow(/player spawn/);
   });
@@ -238,11 +245,21 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is 320 x 270 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([320, 270]);
+  it("the starter town is 380 x 420 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([380, 420]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(TOWN_MAP.markers.filter((m) => m.type.endsWith("Spawn") && m.type !== "playerSpawn" && m.type !== "wizardSpawn")).toEqual([]);
     expect(STARTER_MAP).toBe("town");
+  });
+
+  it("the starter town has mountains with a quarry, a frozen lake and the work spots of the jobs", () => {
+    for (const t of ["rock", "snowyMountain", "stone", "frozenLake", "snowyGround"] as const) expect(TOWN_MAP.terrain).toContain(t);
+    const count = (type: string) => TOWN_MAP.markers.filter((m) => m.type === type).length;
+    expect(["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"].map(count)).toEqual([6, 6, 4, 1, 1, 1]);
+    // Ore rocks lie on the stone of the quarry, ice spots on the frozen lake.
+    for (const m of TOWN_MAP.markers.filter((m) => m.type === "oreRock")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("stone");
+    for (const m of TOWN_MAP.markers.filter((m) => m.type === "iceSpot")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("frozenLake");
+    expect(BLOCKING_TERRAINS.has("frozenLake")).toBe(false);
   });
 
   it("houses, the wooden wall and ships block; the pier does not", () => {

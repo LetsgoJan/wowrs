@@ -18,6 +18,18 @@ export interface SavedProgress {
   inventory: Inventory;
 }
 
+/**
+ * Version of the layout of the starter town, saved with every character. Layout 2 (the town map
+ * grew west and north) moved everything in the old town by TOWN_LAYOUT_2_SHIFT units.
+ */
+export const TOWN_LAYOUT = 2;
+export const TOWN_LAYOUT_2_SHIFT = { x: 600, y: 1500 };
+
+/** Saved progress as JSON, with the layout of the starter town it was saved in. */
+export function serializeProgress(progress: SavedProgress): string {
+  return JSON.stringify({ ...progress, townLayout: TOWN_LAYOUT });
+}
+
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
@@ -27,7 +39,8 @@ function isFiniteNumber(value: unknown): value is number {
  * value for a fresh start (0 XP, no spells, the player spawn, full health, no coins, an empty
  * inventory); a missing or
  * invalid active element becomes `fallbackElement`. Without a map, a saved position is on the
- * world map (saved before there were two maps); no position at all means the starter town.
+ * world map (saved before there were two maps); no position at all means the starter town. A
+ * position in the starter town saved before TOWN_LAYOUT is moved to the same spot in the new town.
  */
 export function parseProgress(json: string, fallbackElement: Element): SavedProgress {
   let raw: Record<string, unknown> = {};
@@ -49,12 +62,18 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
 
   const pos = raw.position as Record<string, unknown> | null | undefined;
   const position = pos && isFiniteNumber(pos.x) && isFiniteNumber(pos.y) ? { x: pos.x, y: pos.y } : null;
+  const mapId = isMapId(raw.mapId) ? raw.mapId : position ? "world" : STARTER_MAP;
+  // Saved in the starter town before it grew: the same spot in the bigger town.
+  if (position && mapId === "town" && raw.townLayout !== TOWN_LAYOUT) {
+    position.x += TOWN_LAYOUT_2_SHIFT.x;
+    position.y += TOWN_LAYOUT_2_SHIFT.y;
+  }
 
   return {
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,
-    mapId: isMapId(raw.mapId) ? raw.mapId : position ? "world" : STARTER_MAP,
+    mapId,
     position,
     health: isFiniteNumber(raw.health) && raw.health > 0 ? raw.health : null,
     coins: parseCoins(raw.coins),

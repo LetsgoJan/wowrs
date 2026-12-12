@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Element } from "@wowrs/shared";
-import { parseProgress, type SavedProgress } from "./progress";
+import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 
 export interface StoredCharacter {
   /** Made by hashPin; the PIN itself is never stored. */
@@ -79,7 +79,7 @@ export class SqliteCharacterStore implements CharacterStore {
     const now = Date.now();
     const result = this.db
       .prepare("INSERT OR IGNORE INTO characters (name, pin_hash, progress, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
-      .run(name, pinHash, JSON.stringify(progress), now, now);
+      .run(name, pinHash, serializeProgress(progress), now, now);
     return result.changes === 1;
   }
 
@@ -89,7 +89,7 @@ export class SqliteCharacterStore implements CharacterStore {
     const now = Date.now();
     this.db.exec("BEGIN");
     try {
-      for (const { name, progress } of entries) update.run(JSON.stringify(progress), now, name);
+      for (const { name, progress } of entries) update.run(serializeProgress(progress), now, name);
       this.db.exec("COMMIT");
     } catch (err) {
       this.db.exec("ROLLBACK");

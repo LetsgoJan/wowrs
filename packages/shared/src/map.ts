@@ -30,6 +30,7 @@ export const TERRAINS = [
   "pier",
   "ship",
   "door",
+  "frozenLake",
 ] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
@@ -69,6 +70,12 @@ export const MARKERS = [
   "crowNest",
   "fireSpitter",
   "playerSpawn",
+  "choppableTree",
+  "oreRock",
+  "iceSpot",
+  "furnace",
+  "fireplace",
+  "brewingKettle",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -114,6 +121,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "pier", color: "#c19a6b", code: "=" },
   { item: "ship", color: "#6b4226", code: "^" },
   { item: "door", color: "#7b3f00", code: "+" },
+  { item: "frozenLake", color: "#a5f2f3", code: "~" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
   { item: "steamAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },
@@ -148,6 +156,12 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "fireSpitter", color: "#f1e311", code: "X" },
   { item: "playerSpawn", color: "#e879d6", code: "P" },
   { item: "wizardSpawn", color: "#6a1b9a", code: "x" },
+  { item: "choppableTree", color: "#2e7d32", code: "%" },
+  { item: "oreRock", color: "#8c6239", code: "*" },
+  { item: "iceSpot", color: "#66d9ff", code: "@" },
+  { item: "furnace", color: "#ff5a00", code: "&" },
+  { item: "fireplace", color: "#ff9a3c", code: "!" },
+  { item: "brewingKettle", color: "#b87333", code: "$" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

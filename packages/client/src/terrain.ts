@@ -13,6 +13,7 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
+import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
@@ -86,6 +87,7 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   lava: LAVA_COLOR,
   inactiveVolcano: INACTIVE_VOLCANO_COLOR,
   activeVolcano: ACTIVE_VOLCANO_COLOR,
+  frozenLake: ICE_COLOR,
 };
 
 /** RGBA pixels of the map, one pixel per tile, in the terrain draw colors. */
@@ -167,6 +169,7 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "pier" ? pierPainter
     : terrain === "ship" ? shipPainter
     : terrain === "door" ? doorPainter
+    : terrain === "frozenLake" ? frozenLakePainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };
