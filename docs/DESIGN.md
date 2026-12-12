@@ -243,7 +243,18 @@
   ore crate north of the furnace; the cook and the serving table north of the kitchen, the meat
   barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
-- There are no hostile NPCs in the starter town (only its Wizard and the job NPCs): it is safe.
+- Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
+  NPCs). Around the town live a few low level NPCs (17 in all), each on terrain that suits it and
+  where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
+  and the frozen lake, and at least 22 tiles from every work spot, job object and job NPC):
+  - 4 Goblins on the grass north of the town, between the wall and the forest;
+  - 4 Crows on the grass south of the town;
+  - 3 Mosquitoes on the grass by the shore, south-east of the town;
+  - 4 Crabs on the beach: three north of the pier, one south of it;
+  - 2 Snow Foxes on the snowy ground of the valley, west and east of the frozen lake.
+  Because an NPC only walks on the terrain of its spawn tile (see NPC behaviour), the grass NPCs
+  cannot cross the streets or enter the town (light grass), the Crabs stay on the sand and the
+  Snow Foxes cannot walk onto the frozen lake.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball

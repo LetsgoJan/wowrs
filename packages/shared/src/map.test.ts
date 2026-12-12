@@ -280,12 +280,36 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships, and no hostile NPC spawns", () => {
+  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships", () => {
     expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 420]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
-    const hostile: string[] = NPC_TYPES.map((t) => t.spawnMarker);
-    expect(TOWN_MAP.markers.filter((m) => hostile.includes(m.type))).toEqual([]);
     expect(STARTER_MAP).toBe("town");
+  });
+
+  it("the starter town has a few low level hostile NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
+    const hostile = TOWN_MAP.markers.filter((m) => NPC_TYPES.some((t) => t.spawnMarker === m.type));
+    const count = (type: string) => hostile.filter((m) => m.type === type).length;
+    expect(["goblinSpawn", "crowSpawn", "mosquitoSpawn", "crabSpawn", "snowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
+    expect(hostile).toHaveLength(17);
+    const floor = { goblinSpawn: "grass", crowSpawn: "grass", mosquitoSpawn: "grass", crabSpawn: "sand", snowFoxSpawn: "snowyGround" } as Record<string, string>;
+    for (const m of hostile) expect([m.type, TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.type, floor[m.type]]);
+    // Inside the wall: a wall tile in all four diagonal directions (straight lines run out through the gates).
+    const isWall = (x: number, y: number) => TOWN_MAP.terrain[y * TOWN_MAP.width + x] === "woodenWall";
+    const wallTowards = (x: number, y: number, dx: number, dy: number) => {
+      for (let i = 1; x + dx * i >= 0 && y + dy * i >= 0 && x + dx * i < TOWN_MAP.width && y + dy * i < TOWN_MAP.height; i++) if (isWall(x + dx * i, y + dy * i)) return true;
+      return false;
+    };
+    const directions = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    for (const m of hostile) expect([m.type, m.tileX, m.tileY, directions.every(([dx, dy]) => wallTowards(m.tileX, m.tileY, dx, dy))]).toEqual([m.type, m.tileX, m.tileY, false]);
+    // The test sees the player spawn as inside.
+    const spawn = TOWN_MAP.markers.find((m) => m.type === "playerSpawn")!;
+    expect(directions.every(([dx, dy]) => wallTowards(spawn.tileX, spawn.tileY, dx, dy))).toBe(true);
+    // Far enough from every work spot, job object and job NPC that their aggro does not reach a job.
+    const others = TOWN_MAP.markers.filter((m) => !hostile.includes(m));
+    for (const m of hostile) {
+      const nearest = Math.min(...others.map((o) => Math.hypot(o.tileX - m.tileX, o.tileY - m.tileY)));
+      expect(nearest).toBeGreaterThanOrEqual(22);
+    }
   });
 
   it("the starter town has mountains with a quarry, a frozen lake and the work spots of the jobs", () => {
