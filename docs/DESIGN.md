@@ -177,7 +177,7 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 380 x 420 tiles).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 490 x 420 tiles).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -193,14 +193,19 @@
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
 - Outside the wall there is a strip of land with forest along the edges of the map.
-- West of the town, in the forest, a clearing with the woodcutter's hut (a small house with a
-  door) and 6 choppable trees; the west-east street ends there.
-- North of the town, behind a strip of forest, a mountain range of rock fills the map from west
-  to the coast. The north-south street goes on north into it, to the quarry: a stone clearing with
-  6 ore rocks. Further north the mountains are snowy; the street ends in a snowy valley with the
-  frozen lake (4 ice spots on it), with snowy ground and patches of snow around it.
+- West of the town, in the forest, a big clearing (about 130 x 140 tiles) with the woodcutter's
+  hut (a small house with a door) in the middle and 60 choppable trees around it; the west-east
+  street ends at the hut.
+- North of the town, behind a strip of forest, a mountain range fills the map from west to the
+  coast: snowy mountains on the left (west), rock on the right (east). The north-south street
+  bends a little in the forest and enters the mountains halfway between two places, where it
+  splits: to the left a snowy valley with the frozen lake (4 ice spots on it), with snowy ground
+  and patches of snow around it; to the right the quarry, a large stone clearing (about 96 x 74
+  tiles) with 24 ore rocks.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
-  brewery (brewing kettle). Their work spot stands against the wall of the house, next to its door.
+  brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
+  to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
+  can walk all around it.
 - The frozen lake is pale blue ice with darker patches of clear ice, white frosty streaks and thin
   wandering cracks.
 - The work objects of the jobs stand in the center of their marker tile and are drawn from above:
@@ -208,7 +213,7 @@
   boulder with copper specks (radius 16), an ice spot as a small saw on a darker round mark (radius
   8, walkable), the furnace as a square stone block with a glowing open top (radius 12), the
   fireplace as a ring of stones around a fire with a grate (radius 12) and the brewing kettle as a
-  copper kettle with brew, foam and a paddle (radius 14). All but the ice spots block movement like
+  copper kettle with brew, foam and a paddle (radius 40). All but the ice spots block movement like
   altars. The places are named on the map in white italic text: "Smithy", "Kitchen" and "Brewery"
   above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
