@@ -70,8 +70,20 @@ export interface FishingView {
   dipping: boolean;
 }
 
+/**
+ * Cooking: the fish on the fire at (x, y). `stage` is raw (turning from grey to golden brown,
+ * `progress` 0 to 1), golden (cooked: press E now) or burnt.
+ */
+export interface CookingView {
+  job: "cooking";
+  x: number;
+  y: number;
+  stage: "raw" | "golden";
+  progress: number;
+}
+
 /** What the player doing a job sees of its minigame. */
-export type JobView = FishingView;
+export type JobView = FishingView | CookingView;
 
 /** What everybody on a map sees of the jobs: the bubble spots in the water, ... */
 export interface WorkState {
@@ -79,6 +91,16 @@ export interface WorkState {
 }
 
 export const NO_WORK: WorkState = { bubbles: [] };
+
+/** Cooking (see Jobs in docs/DESIGN.md). */
+export const COOKING = {
+  /** The fish is golden brown from 3.5 to 5 seconds (random) after it went on the fire, for 1.5 seconds. */
+  goldenMinMs: 3500,
+  goldenMaxMs: 5000,
+  goldenMs: 1500,
+  /** The server still accepts E this long after it looks burnt, for the ping. */
+  graceMs: 200,
+} as const;
 
 /** Fishing (see Jobs in docs/DESIGN.md). */
 export const FISHING = {

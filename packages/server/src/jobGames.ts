@@ -1,5 +1,6 @@
 import { mapWorkObjects, type GameMap, type WorkState } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import { cookingFactory } from "./cooking";
 import { FishingWaters } from "./fishing";
 import { Jobs, type WorkSpot } from "./jobs";
 import type { Random } from "./world";
@@ -20,6 +21,7 @@ export class JobSystems {
     this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
     this.jobs = new Jobs(() => [...this.fixedSpots, ...this.fishing.spots()], {
       fishing: this.fishing.factory,
+      cooking: cookingFactory(random),
     });
   }
 

@@ -1,0 +1,41 @@
+import { COOKING, type CookingView } from "@wowrs/shared";
+import type { JobFactory, JobGame, JobOutcome } from "./jobs";
+import type { Random } from "./world";
+
+/** Cooking: a fish on the fire turns golden brown for a moment; E then cooks it (see Jobs in docs/DESIGN.md). */
+export class CookingGame implements JobGame {
+  private elapsed = 0;
+
+  constructor(
+    private fire: { x: number; y: number },
+    /** When the fish turns golden brown (ms after it went on the fire). */
+    private goldenAt: number,
+  ) {}
+
+  tick(dtMs: number): JobOutcome {
+    this.elapsed += dtMs;
+    // No E before it is black: it burns.
+    return this.elapsed > this.goldenAt + COOKING.goldenMs + COOKING.graceMs ? "fail" : null;
+  }
+
+  key(pressed: boolean): JobOutcome {
+    if (!pressed) return null;
+    return this.elapsed >= this.goldenAt && this.elapsed <= this.goldenAt + COOKING.goldenMs + COOKING.graceMs ? "success" : "fail";
+  }
+
+  view(): CookingView {
+    const golden = this.elapsed >= this.goldenAt;
+    return {
+      job: "cooking",
+      x: this.fire.x,
+      y: this.fire.y,
+      stage: golden ? "golden" : "raw",
+      progress: golden ? 1 : this.elapsed / this.goldenAt,
+    };
+  }
+}
+
+/** Puts a fish on the fire of a fireplace: golden brown after a random time. */
+export function cookingFactory(random: Random): JobFactory {
+  return (spot) => new CookingGame(spot, COOKING.goldenMinMs + random() * (COOKING.goldenMaxMs - COOKING.goldenMinMs));
+}

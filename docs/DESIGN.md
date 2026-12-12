@@ -687,7 +687,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Cooking: E at the fireplace in the kitchen puts a fish on the fire. It slowly turns from grey
   (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
   3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E
-  earlier, or no E before it is black: it burns (fail).
+  earlier, or no E before it is black: it burns (fail). The cook sees the fish lying over the fire; while
+  it is golden brown a yellow glow pulses around it.
 - Ice sawing: spots on the frozen lake are marked with a small saw. E at one shows a dotted line
   on the ice, starting at the player: 3 straight pieces at angles, 240 units in total. Follow it:
   the part already sawn turns white. Getting more than 20 units away from the line fails;

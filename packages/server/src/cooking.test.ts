@@ -1,0 +1,53 @@
+import { describe, it, expect } from "vitest";
+import { COOKING, JOBS, tileCenter, xpForLevel } from "@wowrs/shared";
+import { mapFromRows, testPlayer } from "./testBalls";
+import { CookingGame } from "./cooking";
+import { JobSystems } from "./jobGames";
+
+describe("cooking a fish", () => {
+  const cook = () => new CookingGame({ x: 0, y: 0 }, 4000);
+
+  it("turns from raw to golden brown", () => {
+    const g = cook();
+    g.tick(2000);
+    expect(g.view()).toEqual({ job: "cooking", x: 0, y: 0, stage: "raw", progress: 0.5 });
+    g.tick(2000);
+    expect(g.view()).toMatchObject({ stage: "golden", progress: 1 });
+  });
+
+  it("E while it is golden brown cooks it (also a little after, for the ping)", () => {
+    const g = cook();
+    g.tick(4100);
+    expect(g.key(true)).toBe("success");
+    const late = cook();
+    late.tick(4000 + COOKING.goldenMs + COOKING.graceMs - 10);
+    expect(late.key(true)).toBe("success");
+  });
+
+  it("E too early, or no E before it is black: it burns", () => {
+    const early = cook();
+    early.tick(3900);
+    expect(early.key(true)).toBe("fail");
+    const burnt = cook();
+    expect(burnt.tick(4000 + COOKING.goldenMs + COOKING.graceMs + 1)).toBe("fail");
+    expect(cook().key(false)).toBeNull();
+  });
+});
+
+describe("cooking as a job", () => {
+  it("at the fireplace, with fire active and level 8: E, wait for golden brown, E", () => {
+    // A fireplace ("!") next to the spawn.
+    const map = mapFromRows(["ggggg", "gPg!g", "ggggg"]);
+    const systems = new JobSystems(map, () => 0); // golden after 3.5 s
+    const p = testPlayer("a", tileCenter(1), tileCenter(1), "fire");
+    p.elementXp.fire = xpForLevel(8);
+    p.coins = 0;
+    const players = new Map([["a", p]]);
+    systems.jobs.key(p, true);
+    expect(systems.jobs.view("a")).toMatchObject({ job: "cooking", stage: "raw" });
+    systems.tick(players, COOKING.goldenMinMs + 100);
+    systems.jobs.key(p, true);
+    expect(p.coins).toBe(JOBS.cooking.coins);
+    expect(p.elementXp.fire).toBe(xpForLevel(8) + JOBS.cooking.xp);
+  });
+});
