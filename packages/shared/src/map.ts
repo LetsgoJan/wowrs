@@ -1,8 +1,9 @@
 import { TILE_SIZE } from "./constants";
 
 /**
- * The world map is a grid of tiles. It is drawn as an image (docs/map.png, one pixel
- * per tile) and converted to tile codes by scripts/generateMap.ts.
+ * A map is a grid of tiles. Every map is drawn as an image (docs/map.png for the world,
+ * docs/town.png for the starter town; one pixel per tile) and converted to tile codes by
+ * scripts/generateMap.ts.
  */
 
 export const TERRAINS = [
@@ -24,6 +25,10 @@ export const TERRAINS = [
   "snowyGround",
   "sand",
   "shallowWater",
+  "house",
+  "woodenWall",
+  "pier",
+  "ship",
 ] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
@@ -77,6 +82,9 @@ export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
   "activeVolcano",
   "lava",
   "snowyMountain",
+  "house",
+  "woodenWall",
+  "ship",
 ]);
 
 /** Legend of the map image: pixel color -> item, and the one-character code used in the map data. */
@@ -99,6 +107,10 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "snowyGround", color: "#e0e0e0", code: "o" },
   { item: "sand", color: "#fffb00", code: "b" },
   { item: "shallowWater", color: "#4cc8b5", code: "c" },
+  { item: "house", color: "#a0522d", code: "#" },
+  { item: "woodenWall", color: "#5d3a1a", code: "|" },
+  { item: "pier", color: "#c19a6b", code: "=" },
+  { item: "ship", color: "#6b4226", code: "^" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
   { item: "steamAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },

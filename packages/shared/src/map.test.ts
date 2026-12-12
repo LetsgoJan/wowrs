@@ -4,6 +4,13 @@ import {
   NPC_TYPES,
   TILE_SIZE,
   WORLD_MAP,
+  TOWN_MAP,
+  MAPS,
+  MAP_IDS,
+  STARTER_MAP,
+  BLOCKING_TERRAINS,
+  otherMap,
+  isMapId,
   decodeRle,
   encodeRle,
   isBlocked,
@@ -41,6 +48,10 @@ describe("map legend", () => {
       snowyGround: "#e0e0e0",
       sand: "#fffb00",
       shallowWater: "#4cc8b5",
+      house: "#a0522d",
+      woodenWall: "#5d3a1a",
+      pier: "#c19a6b",
+      ship: "#6b4226",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
@@ -215,5 +226,33 @@ describe("the world map", () => {
     const player = WORLD_MAP.markers.find((m) => m.type === "playerSpawn")!;
     const wizards = WORLD_MAP.markers.filter((m) => m.type === "wizardSpawn");
     expect(wizards).toEqual([{ type: "wizardSpawn", tileX: player.tileX, tileY: player.tileY - 4 }]);
+  });
+});
+
+describe("the maps of the game", () => {
+  it("every map has exactly one player spawn and one wizard spawn", () => {
+    for (const id of MAP_IDS) {
+      const count = (type: string) => MAPS[id].markers.filter((m) => m.type === type).length;
+      expect([id, count("playerSpawn"), count("wizardSpawn")]).toEqual([id, 1, 1]);
+    }
+  });
+
+  it("the starter town is about 100 x 100 tiles, with houses, a wooden wall, a pier and ships, and no NPC spawns", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([100, 100]);
+    for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
+    expect(TOWN_MAP.markers.filter((m) => m.type.endsWith("Spawn") && m.type !== "playerSpawn" && m.type !== "wizardSpawn")).toEqual([]);
+    expect(STARTER_MAP).toBe("town");
+  });
+
+  it("houses, the wooden wall and ships block; the pier does not", () => {
+    for (const t of ["house", "woodenWall", "ship"] as const) expect(BLOCKING_TERRAINS.has(t)).toBe(true);
+    expect(BLOCKING_TERRAINS.has("pier")).toBe(false);
+  });
+
+  it("teleporting goes to the other map", () => {
+    expect(otherMap("world")).toBe("town");
+    expect(otherMap("town")).toBe("world");
+    expect(isMapId("town")).toBe(true);
+    expect(isMapId("moon")).toBe(false);
   });
 });
