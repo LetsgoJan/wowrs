@@ -358,6 +358,14 @@ export function canvasShapes(ctx: CanvasRenderingContext2D, outlineWidth: number
   };
 }
 
+/**
+ * The drawing of an NPC type. A baby NPC looks like the grown-up version (its smaller radius makes
+ * it smaller), unless it has a drawing of its own (the Baby Giant).
+ */
+export function npcDrawing(name: string): NpcDrawing | undefined {
+  return NPC_DRAWINGS[name] ?? NPC_DRAWINGS[name.replace(/^Baby /, "")];
+}
+
 /** Outline width in pixels; thinner for very small NPCs. */
 const OUTLINE_PX = 1.5;
 
@@ -366,7 +374,7 @@ const OUTLINE_PX = 1.5;
  * 0 = right). Returns false (and draws nothing) for an unknown type.
  */
 export function drawNpc(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, angle: number, radius: number): boolean {
-  const drawing = NPC_DRAWINGS[name];
+  const drawing = npcDrawing(name);
   if (!drawing) return false;
   ctx.save();
   ctx.translate(x, y);

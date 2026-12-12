@@ -60,6 +60,24 @@ describe("stats", () => {
     expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(7);
   });
 
+  it("baby NPCs: the weak first stats, 25% smaller, with the speed, ranges and specials of the grown-up version", () => {
+    const type = (name: string) => NPC_TYPES.find((t) => t.name === name)!;
+    const row = (name: string) => {
+      const t = type(name);
+      return [t.stats.maxHealth, t.stats.attack, elementLevels(t.stats.elementXp)[t.element], t.radius, t.spawnMarker];
+    };
+    expect(row("Baby Goblin")).toEqual([50, 5, 1, 6, "babyGoblinSpawn"]);
+    expect(row("Baby Mosquito")).toEqual([25, 4, 2, 3, "babyMosquitoSpawn"]);
+    expect(row("Baby Crow")).toEqual([70, 7, 3, 5.25, "babyCrowSpawn"]);
+    expect(row("Baby Crab")).toEqual([60, 8, 4, 4.5, "babyCrabSpawn"]);
+    expect(row("Baby Snow Fox")).toEqual([80, 12, 6, 6, "babySnowFoxSpawn"]);
+    for (const name of ["Goblin", "Mosquito", "Crow", "Crab", "Snow Fox"]) {
+      const { name: _a, radius: _b, stats: _c, spawnMarker: _d, ...rest } = type(name);
+      const { name: _e, radius: _f, stats: _g, spawnMarker: _h, ...babyRest } = type(`Baby ${name}`);
+      expect(babyRest, name).toEqual(rest);
+    }
+  });
+
   it("NPC speeds: Frogs run at 300, the others at the default of 150", () => {
     const speed = (name: string) => NPC_TYPES.find((t) => t.name === name)!.speed;
     expect([speed("Goblin"), speed("Frog"), speed("Ent")]).toEqual([150, 300, 150]);
@@ -96,6 +114,11 @@ describe("stats", () => {
       "Swamp Toad": 300,
       "Bog Troll": 300,
       Hydra: 300,
+      "Baby Goblin": 300,
+      "Baby Mosquito": 400,
+      "Baby Crow": 800,
+      "Baby Crab": 300,
+      "Baby Snow Fox": 400,
     });
   });
 
@@ -178,7 +201,7 @@ describe("stats", () => {
   });
 
   it("Mammoths have a herd of 400 units, Mosquitoes a swarm of 300", () => {
-    const herd: Record<string, number> = { Mammoth: 400, Mosquito: 300 };
+    const herd: Record<string, number> = { Mammoth: 400, Mosquito: 300, "Baby Mosquito": 300 };
     for (const t of NPC_TYPES) expect(t.herdRange).toBe(herd[t.name]);
   });
 

@@ -102,6 +102,11 @@
   | #fbc0d8 | Cook spawn (see Jobs) | yes (the job NPC stands on it) |
   | #e6a8d8 | Ice Sawyer spawn (see Jobs) | yes (the job NPC stands on it) |
   | #f2b8c8 | Brewer spawn (see Jobs) | yes (the job NPC stands on it) |
+  | #66561a | Baby Goblin spawn (see NPCs) | yes |
+  | #c9b3cd | Baby Crow spawn | yes |
+  | #d6eef6 | Baby Snow Fox spawn | yes |
+  | #b83fc4 | Baby Crab spawn | yes |
+  | #9a32cf | Baby Mosquito spawn | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color

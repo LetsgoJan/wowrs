@@ -112,6 +112,11 @@ describe("map legend", () => {
       cookSpawn: "#fbc0d8",
       iceSawyerSpawn: "#e6a8d8",
       brewerSpawn: "#f2b8c8",
+      babyGoblinSpawn: "#66561a",
+      babyCrowSpawn: "#c9b3cd",
+      babySnowFoxSpawn: "#d6eef6",
+      babyCrabSpawn: "#b83fc4",
+      babyMosquitoSpawn: "#9a32cf",
     });
   });
 
@@ -239,8 +244,8 @@ describe("FRELYORD_MAP", () => {
     for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar", "earthAltar"]) expect(count(altar)).toBe(1);
   });
 
-  it("has a spawn marker for every NPC type", () => {
-    for (const t of NPC_TYPES) expect(count(t.spawnMarker)).toBeGreaterThan(0);
+  it("has a spawn marker for every grown-up NPC type (baby NPCs live around the starter town)", () => {
+    for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !t.name.startsWith("Baby ") || t.name === "Baby Giant"]);
   });
 
   it("puts the snow biome NPCs on snow, and some Snow Foxes on snowy ground", () => {
@@ -286,12 +291,12 @@ describe("the maps of the game", () => {
     expect(STARTER_MAP).toBe("town");
   });
 
-  it("the starter town has a few low level hostile NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
+  it("the starter town has a few baby NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
     const hostile = TOWN_MAP.markers.filter((m) => NPC_TYPES.some((t) => t.spawnMarker === m.type));
     const count = (type: string) => hostile.filter((m) => m.type === type).length;
-    expect(["goblinSpawn", "crowSpawn", "mosquitoSpawn", "crabSpawn", "snowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
+    expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
     expect(hostile).toHaveLength(17);
-    const floor = { goblinSpawn: "grass", crowSpawn: "grass", mosquitoSpawn: "grass", crabSpawn: "sand", snowFoxSpawn: "snowyGround" } as Record<string, string>;
+    const floor = { babyGoblinSpawn: "grass", babyCrowSpawn: "grass", babyMosquitoSpawn: "grass", babyCrabSpawn: "sand", babySnowFoxSpawn: "snowyGround" } as Record<string, string>;
     for (const m of hostile) expect([m.type, TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.type, floor[m.type]]);
     // Inside the wall: a wall tile in all four diagonal directions (straight lines run out through the gates).
     const isWall = (x: number, y: number) => TOWN_MAP.terrain[y * TOWN_MAP.width + x] === "woodenWall";

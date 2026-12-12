@@ -73,8 +73,8 @@ function npcStats(maxHealth: number, attack: number, elementXp: Stats["elementXp
   return { maxHealth, regenPercent: DEFAULT_REGEN_PERCENT, armour: 0, attack, elementXp };
 }
 
-/** All NPC types. Their names are forbidden as player names. */
-export const NPC_TYPES: readonly NpcType[] = [
+/** The grown-up NPC types (in Frelyord). */
+const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
   {
     name: "Goblin",
     radius: 8,
@@ -341,6 +341,28 @@ export const NPC_TYPES: readonly NpcType[] = [
     fullAttackOnEach: true, // many heads
     spawnMarker: "hydraSpawn",
   },
+];
+
+/** How much smaller a baby NPC is than the grown-up version. */
+export const BABY_SIZE = 0.75;
+
+/**
+ * A baby NPC (around the starter town): a weak, smaller version of a grown-up NPC of Frelyord,
+ * with its own stats but the same speed, ranges and specials.
+ */
+function baby(grownUp: string, stats: Stats, spawnMarker: Marker): NpcType {
+  const type = GROWN_UP_NPC_TYPES.find((t) => t.name === grownUp)!;
+  return { ...type, name: `Baby ${grownUp}`, radius: type.radius * BABY_SIZE, stats, spawnMarker };
+}
+
+/** All NPC types. Their names are forbidden as player names. */
+export const NPC_TYPES: readonly NpcType[] = [
+  ...GROWN_UP_NPC_TYPES,
+  baby("Goblin", npcStats(50, 5, perElement(0)), "babyGoblinSpawn"),
+  baby("Mosquito", npcStats(25, 4, xpWithLevel("nature", 2)), "babyMosquitoSpawn"),
+  baby("Crow", npcStats(70, 7, xpWithLevel("steam", 3)), "babyCrowSpawn"),
+  baby("Crab", npcStats(60, 8, xpWithLevel("water", 4)), "babyCrabSpawn"),
+  baby("Snow Fox", npcStats(80, 12, xpWithLevel("ice", 6)), "babySnowFoxSpawn"),
 ];
 
 /** Is this an NPC name? Case-insensitive. */

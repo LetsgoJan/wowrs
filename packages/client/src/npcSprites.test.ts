@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { JOB_NPC_NAMES, NPC_TYPES, WIZARD_NAME } from "@wowrs/shared";
-import { NPC_DRAWINGS, type Shapes } from "./npcSprites";
+import { NPC_DRAWINGS, npcDrawing, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
 function record(name: string) {
@@ -32,7 +32,7 @@ function record(name: string) {
       translucent = false;
     },
   };
-  NPC_DRAWINGS[name](s);
+  npcDrawing(name)!(s);
   return { points, shapes, endsOpaque: !translucent };
 }
 
@@ -41,7 +41,14 @@ const DRAWN = [...NPC_TYPES.map((t) => ({ name: t.name })), { name: WIZARD_NAME 
 
 describe("NPC_DRAWINGS", () => {
   it("has a drawing for every NPC type, the Wizard and the job NPCs", () => {
-    for (const type of DRAWN) expect(NPC_DRAWINGS[type.name], type.name).toBeDefined();
+    for (const type of DRAWN) expect(npcDrawing(type.name), type.name).toBeDefined();
+  });
+
+  it("draws a baby NPC like its grown-up version, but the Baby Giant has its own drawing", () => {
+    expect(npcDrawing("Baby Goblin")).toBe(NPC_DRAWINGS.Goblin);
+    expect(npcDrawing("Baby Snow Fox")).toBe(NPC_DRAWINGS["Snow Fox"]);
+    expect(npcDrawing("Baby Giant")).toBe(NPC_DRAWINGS["Baby Giant"]);
+    expect(npcDrawing("Baby Nobody")).toBeUndefined();
   });
 
   it("draws every NPC with a few simple shapes, about as big as its ball", () => {
