@@ -180,7 +180,7 @@ export function render(
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
   drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null);
   if (me) drawStatsPanel(ctx, me, inspecting);
-  if (me) drawElementInfo(ctx, width, height, me.element, inspecting ? 1 : elementInfoAlpha);
+  if (me) drawElementInfo(ctx, me.element, inspecting ? 1 : elementInfoAlpha);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (notice) drawNotice(ctx, width, height, notice);
   if (inventory) drawInventory(ctx, width, height, inventory);

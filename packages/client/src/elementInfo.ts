@@ -1,3 +1,4 @@
+import { STATS_PANEL } from "./statsPanel";
 import {
   ELEMENT_COLORS,
   ELEMENT_INFO_FADE_MS,
@@ -73,19 +74,17 @@ const PADDING = 10;
 const WIDTH = 220;
 const LINE_HEIGHT = 22;
 
-/** Draws the panel in the bottom left corner. Expects a context in screen coordinates. */
-export function drawElementInfo(
-  ctx: CanvasRenderingContext2D,
-  _screenWidth: number,
-  screenHeight: number,
-  element: Element,
-  alpha: number,
-): void {
+/** Where the panel is: top left, just right of the stats panel, their tops level. */
+export function elementInfoPosition(): { left: number; top: number } {
+  return { left: STATS_PANEL.left + STATS_PANEL.width + MARGIN, top: STATS_PANEL.top };
+}
+
+/** Draws the panel next to the stats panel. Expects a context in screen coordinates. */
+export function drawElementInfo(ctx: CanvasRenderingContext2D, element: Element, alpha: number): void {
   if (alpha <= 0) return;
   const lines = elementInfoLines(element);
   const height = PADDING * 2 + lines.length * LINE_HEIGHT;
-  const left = MARGIN;
-  const top = screenHeight - MARGIN - height;
+  const { left, top } = elementInfoPosition();
 
   ctx.save();
   ctx.globalAlpha = alpha;

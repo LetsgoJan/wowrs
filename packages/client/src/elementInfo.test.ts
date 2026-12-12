@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENT_COLORS, ELEMENT_INFO_FADE_MS, ELEMENT_INFO_SHOW_MS } from "@wowrs/shared";
-import { ElementInfoPopup, elementInfoLines } from "./elementInfo";
+import { ElementInfoPopup, elementInfoLines, elementInfoPosition } from "./elementInfo";
+import { STATS_PANEL } from "./statsPanel";
 
 describe("ElementInfoPopup", () => {
   it("does not show when joining", () => {
@@ -59,5 +60,14 @@ describe("elementInfoLines", () => {
     ]);
     const water = elementInfoLines("fire")[2].find((s) => s.text === "Water")!;
     expect(water.color).toBe(ELEMENT_COLORS.water);
+  });
+});
+
+describe("element info position", () => {
+  it("is top left, just right of the stats panel, with their tops level", () => {
+    const { left, top } = elementInfoPosition();
+    expect(top).toBe(STATS_PANEL.top);
+    expect(left).toBeGreaterThan(STATS_PANEL.left + STATS_PANEL.width);
+    expect(left - (STATS_PANEL.left + STATS_PANEL.width)).toBeLessThanOrEqual(20);
   });
 });
