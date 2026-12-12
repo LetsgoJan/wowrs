@@ -29,6 +29,7 @@ export const TERRAINS = [
   "woodenWall",
   "pier",
   "ship",
+  "door",
 ] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
@@ -85,6 +86,7 @@ export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
   "house",
   "woodenWall",
   "ship",
+  "door",
 ]);
 
 /** Legend of the map image: pixel color -> item, and the one-character code used in the map data. */
@@ -111,6 +113,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "woodenWall", color: "#5d3a1a", code: "|" },
   { item: "pier", color: "#c19a6b", code: "=" },
   { item: "ship", color: "#6b4226", code: "^" },
+  { item: "door", color: "#7b3f00", code: "+" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
   { item: "steamAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },

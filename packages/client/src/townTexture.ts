@@ -27,15 +27,67 @@ function same(map: GameMap, tileX: number, tileY: number, dx: number, dy: number
   return t === null || t === terrain;
 }
 
-/** Roof: red-brown with rows of shingles and a darker line along the edge of the house. */
+/** Roof shingles: rows this high (pixels), each shingle this wide; every other row shifted by half a shingle. */
+export const SHINGLE_HEIGHT = 5;
+export const SHINGLE_WIDTH = 8;
+/** Width (pixels) of the dark line along the edge of a house. */
+const ROOF_EDGE = 2;
+
+/**
+ * Roof: red-brown shingles in rows, big enough to see: a dark line under every row and between
+ * the shingles, every other row shifted, each shingle slightly lighter at its top. A dark line
+ * runs along the edge of the house.
+ */
 export const housePainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
   const base = hexToRgb(ROOF_COLOR);
   const edge = { l: !same(map, tileX, tileY, -1, 0, "house"), r: !same(map, tileX, tileY, 1, 0, "house"), t: !same(map, tileX, tileY, 0, -1, "house"), b: !same(map, tileX, tileY, 0, 1, "house") };
   for (let y = 0; y < TILE_SIZE; y++) {
     for (let x = 0; x < TILE_SIZE; x++) {
-      const onEdge = (edge.l && x === 0) || (edge.r && x === TILE_SIZE - 1) || (edge.t && y === 0) || (edge.b && y === TILE_SIZE - 1);
-      const f = onEdge ? 0.6 : (tileY * TILE_SIZE + y) % 3 === 0 ? 0.88 : 1;
+      const onEdge = (edge.l && x < ROOF_EDGE) || (edge.r && x >= TILE_SIZE - ROOF_EDGE) || (edge.t && y < ROOF_EDGE) || (edge.b && y >= TILE_SIZE - ROOF_EDGE);
+      const wy = tileY * TILE_SIZE + y;
+      const wx = tileX * TILE_SIZE + x;
+      const row = Math.floor(wy / SHINGLE_HEIGHT);
+      const inRow = wy % SHINGLE_HEIGHT;
+      const shifted = (wx + (row % 2) * (SHINGLE_WIDTH / 2)) % SHINGLE_WIDTH;
+      const f =
+        onEdge ? 0.55
+        : inRow === SHINGLE_HEIGHT - 1 || shifted === 0 ? 0.68 // the joints
+        : 1.08 - 0.05 * inRow; // lighter at the top of a shingle
       setPixel(chunk, px0 + x, py0 + y, ...shade(base, f));
+    }
+  }
+};
+
+export const DOOR_COLOR = "#7b3f00";
+const DOOR_FRAME_COLOR = "#3b1f0a";
+const DOOR_KNOB_COLOR = "#e0b84a";
+
+/**
+ * A door (a few tiles wide, closed): a dark frame around wooden planks, with a brass knob in the
+ * middle of the door (on the middle tile, or where the two halves of a door of 2 tiles meet).
+ */
+export const doorPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
+  const wood = hexToRgb(DOOR_COLOR);
+  const frame = hexToRgb(DOOR_FRAME_COLOR);
+  const knob = hexToRgb(DOOR_KNOB_COLOR);
+  const isDoor = (dx: number, dy: number) => terrainAt(map, tileX + dx, tileY + dy) === "door";
+  // The door runs left-right when it continues to the left or right, otherwise up-down.
+  const leftRight = isDoor(-1, 0) || isDoor(1, 0);
+  const before = leftRight ? isDoor(-1, 0) : isDoor(0, -1); // more door before this tile
+  const after = leftRight ? isDoor(1, 0) : isDoor(0, 1); // more door after this tile
+  // Where the knob goes along this tile, if anywhere.
+  // A door of 2 tiles has its knob where the halves meet; a longer one on its middle tile.
+  const beyond = (n: number) => (leftRight ? isDoor(n, 0) : isDoor(0, n));
+  const twoTiles = (after && !before && !beyond(2)) || (before && !after && !beyond(-2));
+  const knobAlong = before && after ? TILE_SIZE / 2 : twoTiles ? (after ? TILE_SIZE : 0) : -99;
+  for (let y = 0; y < TILE_SIZE; y++) {
+    for (let x = 0; x < TILE_SIZE; x++) {
+      const along = leftRight ? x : y;
+      const across = leftRight ? y : x;
+      const onFrame = (!before && along < 2) || (!after && along >= TILE_SIZE - 2) || across < 2 || across >= TILE_SIZE - 2;
+      let color: [number, number, number] = onFrame ? frame : shade(wood, along % 3 === 0 ? 0.75 : 1);
+      if (Math.hypot(along + 0.5 - knobAlong, across + 0.5 - TILE_SIZE / 2) < 1.6) color = knob;
+      setPixel(chunk, px0 + x, py0 + y, ...color);
     }
   }
 };

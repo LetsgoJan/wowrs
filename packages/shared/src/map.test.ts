@@ -52,6 +52,7 @@ describe("map legend", () => {
       woodenWall: "#5d3a1a",
       pier: "#c19a6b",
       ship: "#6b4226",
+      door: "#7b3f00",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
@@ -245,7 +246,7 @@ describe("the maps of the game", () => {
   });
 
   it("houses, the wooden wall and ships block; the pier does not", () => {
-    for (const t of ["house", "woodenWall", "ship"] as const) expect(BLOCKING_TERRAINS.has(t)).toBe(true);
+    for (const t of ["house", "woodenWall", "ship", "door"] as const) expect(BLOCKING_TERRAINS.has(t)).toBe(true);
     expect(BLOCKING_TERRAINS.has("pier")).toBe(false);
   });
 

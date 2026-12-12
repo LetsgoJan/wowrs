@@ -13,7 +13,7 @@ import {
   snowyGroundPainter,
 } from "./snowTexture";
 import { stonePainter } from "./stoneTexture";
-import { drawTownDetails, housePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
+import { doorPainter, drawTownDetails, housePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
   GROUND_COLOR,
@@ -165,6 +165,7 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "woodenWall" ? woodenWallPainter
     : terrain === "pier" ? pierPainter
     : terrain === "ship" ? shipPainter
+    : terrain === "door" ? doorPainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };

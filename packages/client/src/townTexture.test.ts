@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
-import { PIER_COLOR, ROOF_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups, terrainRectangles } from "./townTexture";
+import { DOOR_COLOR, PIER_COLOR, ROOF_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups, terrainRectangles } from "./townTexture";
 
 /** Map codes: "#" house, "|" wooden wall, "=" pier, "^" ship, "a" grass, "P" player spawn. */
 function map(rows: string[]) {
@@ -33,14 +33,31 @@ describe("terrainGroups", () => {
   });
 });
 
+/** Red channel the dark door frame stays below. */
+const frameMax = 80;
+
 describe("town tiles", () => {
-  it("draws a roof with a darker edge around the house", () => {
-    const m = map(["aaaa", "a##a", "a##P"]);
+  it("draws a roof of coarse shingles with dark joints, and a darker edge around the house", () => {
+    const m = map(["aaaaa", "a###a", "a###a", "a###a", "aaaPa"]);
     const roof = hexToRgb(ROOF_COLOR);
-    const inner = pixel(m, TILE_SIZE + 5, TILE_SIZE + 4); // not on a shingle line
-    expect(inner).toEqual(roof);
-    const edge = pixel(m, TILE_SIZE, TILE_SIZE + 4);
-    expect(edge[0]).toBeLessThan(roof[0] * 0.7);
+    // Row 2 of the shingles starting at y = 15 (world): x = 21 is inside a shingle, y = 19 is the joint under it.
+    const shingle = pixel(m, 21, 16);
+    expect(Math.abs(shingle[0] - roof[0])).toBeLessThan(roof[0] * 0.1);
+    expect(pixel(m, 21, 19)[0]).toBeLessThan(roof[0] * 0.75);
+    // Joints between shingles every SHINGLE_WIDTH, shifted by half in every other row.
+    expect(pixel(m, 16, 12)[0]).toBeLessThan(roof[0] * 0.75); // row 2 (y 10..14): joints at x = 0, 8, 16, ...
+    expect(pixel(m, 20, 16)[0]).toBeLessThan(roof[0] * 0.75); // row 3 (y 15..19): shifted, joints at x = 4, 12, 20, ...
+    expect(pixel(m, TILE_SIZE, TILE_SIZE + 6)[0]).toBeLessThan(roof[0] * 0.6); // the edge
+  });
+
+  it("draws a door with a frame, planks and one knob in the middle", () => {
+    const m = map(["aaaaa", "a###a", "a+++a", "aPaaa"]);
+    const wood = hexToRgb(DOOR_COLOR);
+    expect(pixel(m, TILE_SIZE + 5, 2 * TILE_SIZE)[0]).toBeLessThan(wood[0] * 0.6); // the frame along the house
+    expect(pixel(m, TILE_SIZE, 2 * TILE_SIZE + 5)[0]).toBeLessThan(wood[0] * 0.6); // the frame at the left end
+    // No frame where two tiles of the door meet.
+    expect(pixel(m, 2 * TILE_SIZE, 2 * TILE_SIZE + 5)[0]).toBeGreaterThan(frameMax);
+    expect(pixel(m, 2 * TILE_SIZE + 5, 2 * TILE_SIZE + 5)[0]).toBeGreaterThan(200); // the brass knob in the middle
   });
 
   it("draws the wooden wall as posts along the wall with dark gaps between them", () => {

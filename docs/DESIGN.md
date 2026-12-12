@@ -77,6 +77,7 @@
   | #5d3a1a | wooden wall | no |
   | #c19a6b | pier | yes |
   | #6b4226 | ship | no |
+  | #7b3f00 | door (closed) | no |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -144,9 +145,11 @@
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
   nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
 - Every map has exactly one player spawn and exactly one wizard spawn.
-- Houses, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen from
-  above, without textures: a house tile as a red-brown roof (#a0522d) with a darker ridge line along
-  the middle of every house (a group of house tiles), the wooden wall as a row of dark brown
+- Houses, doors, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen
+  from above: a house tile as a red-brown roof (#a0522d) of coarse shingles (rows of 5 units high,
+  shingles 8 units wide, every other row shifted by half a shingle, with dark joints) with a dark
+  edge, and a darker ridge line along the middle of every rectangular part of a house; a door as
+  wooden planks (#7b3f00) in a dark frame with a brass knob in its middle; the wooden wall as a row of dark brown
   (#5d3a1a) round posts, the pier as light brown planks (#c19a6b) with thin dark seams across, and a
   ship tile as brown wood (#6b4226) with a lighter deck; on the middle tile of every ship (a group
   of ship tiles) a round mast with a white sail seen from above.
@@ -154,17 +157,21 @@
 ## Starter town
 - The starter town is a settlement on the coast, on its own map (docs/town.png, 320 x 270 tiles).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
-  outline of about 170 tiles across, with an opening (gate) in the east, where the main road leaves
-  towards the beach. Inside are about 16 big houses (roughly 12 to 30 tiles per side), many of them
-  not rectangular (L- and T-shapes), with free space around every house.
-- Roads: a main road west-east through the gate to the pier, a road north-south, and a ring road
-  around the square.
+  outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
+  side), many of them not rectangular (L- and T-shapes), with free space around every house.
+- Streets: two long, straight streets (7 tiles wide) cross the whole town, west-east and
+  north-south, and a ring road runs around the square. Each end of the two long streets is a gate
+  in the wall (4 gates), an opening with a square tower of posts (5 x 5 tiles) on both sides.
+  Outside the gates the streets go on: west, north and south through the forest to the edge of the
+  map, east to the beach and the pier.
+- Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
+  with a narrow path (3 tiles wide) from the door to the nearest street. The doors do nothing yet:
+  they cannot be opened and block like the house.
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
 - Outside the wall there is a strip of land with forest along the edges of the map.
 - In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as on the world map).
-- A house that is not rectangular gets a ridge on each rectangular part of its roof.
 - There are no NPCs in the starter town (apart from its Wizard): it is safe.
 
 ## Collisions
