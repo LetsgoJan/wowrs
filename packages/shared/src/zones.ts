@@ -12,7 +12,7 @@ export interface Zone {
   y1: number;
 }
 
-export const ZONES: readonly Zone[] = [{ name: "Driftmoor Coast", mapId: "town", x0: 0, y0: 432, x1: 900, y1: 830 }];
+export const ZONES: readonly Zone[] = [{ name: "Driftmoor Coast", mapId: "town", x0: 0, y0: 432, x1: 490, y1: 850 }];
 
 /** The zone at a place (in units) on a map, or null. */
 export function zoneAt(mapId: MapId, x: number, y: number): Zone | null {

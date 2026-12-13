@@ -199,9 +199,9 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 900 x 830 tiles). The
-  town and everything that belongs to it (described here) lie in the top left 490 x 420 tiles; south of
-  it is the Driftmoor Coast (see there), and east of it open sea.
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 490 x 850 tiles). The
+  town and everything that belongs to it (described here) lie in the top 420 rows of tiles; south of
+  it is the Driftmoor Coast (see there).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -272,24 +272,27 @@
 ### Driftmoor Coast
 - The land south of the town, on the same map (from tile row 432 down): about 400 x 400 tiles of land,
   meant for a quest story later. Its places are only scenery for now.
-- The beach of the town goes on to the south, and winds in wide bays and headlands to the east, to a
-  cape with sea on three sides. The strip of shallow water is wider in some places. In the sea lie five small
-  islands; a sandbank of shallow water leads to one of them, the others cannot be reached.
+- The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
+  the west edge of the map. Halfway a cape sticks out to the south, with sea on three sides. The strip of
+  shallow water is wider in some places. In the sea lie five small islands; a sandbank of shallow water
+  leads to one of them, the others cannot be reached.
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
-  village, over the moor and onto the cape, where it ends.
+  village and along the moor to the beach in the far west. A side road goes onto the cape.
 - The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
-  shallow pools. In the south lies the moor (dark grass). Forest closes the west and south side.
+  shallow pools. In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
   - the abandoned fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea;
-  - the stranded ship: a wreck broken in two on the beach of the next big bay;
-  - the hidden cove: a small beach behind a wall of rock, with one narrow way in on the land side;
+  - the stranded ship: a wreck broken in two on the beach of the bay east of the cape;
+  - the hidden cove, in the bay west of the cape: a small beach behind a wall of rock, with one narrow
+    way in on the land side;
   - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
     end of a path.
-- NPCs (56 in all). Near the town, up to the second bay: 6 Baby Goblins, 4 Baby Crows and 5 Baby
-  Mosquitoes on the grass and 7 Baby Crabs on the beach. Further to the east the NPCs of
-  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass before
-  it. Those stay off the coast road: a player on it does not come within their aggro range.
+- NPCs (56 in all). Near the town, around the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+  Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
+  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass in the
+  west. They live away from the roads: a player on the coast road or the road to the cape does not come
+  within their aggro range.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball

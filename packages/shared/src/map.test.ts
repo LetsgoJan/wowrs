@@ -285,8 +285,8 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the map of the starter town is 900 x 830 tiles, with houses, a wooden wall, a pier and ships", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([900, 830]);
+  it("the map of the starter town is 490 x 850 tiles, with houses, a wooden wall, a pier and ships", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 850]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(STARTER_MAP).toBe("town");
   });
