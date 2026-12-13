@@ -1,6 +1,7 @@
 import {
   ELEMENTS,
   ITEM_TYPES,
+  TIDE_WARDEN,
   bulletPosition,
   countItem,
   type BallState,
@@ -28,8 +29,11 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
   const old = new Map(before.map((b) => [b.id, b]));
   for (const b of now) {
     const prev = old.get(b.id);
-    if (!prev) continue;
     const at = { x: b.x, y: b.y, source: b.id };
+    // The bell on the cape: the Tide Warden comes, or his shield breaks.
+    if (b.isNpc && b.name === TIDE_WARDEN && (!prev || (prev.shielded && !b.shielded))) events.push({ sound: "toll", ...at });
+    if (!prev) continue;
+    if (b.shielded && !prev.shielded) events.push({ sound: "splash", ...at });
     if (b.health < prev.health) events.push({ sound: "hit", ...at });
     if (b.frozen && !prev.frozen) events.push({ sound: "freeze", ...at });
     if (b.isNpc) continue;

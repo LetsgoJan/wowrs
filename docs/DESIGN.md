@@ -284,7 +284,7 @@
 
 ### Driftmoor Coast
 - The land south of the town, on the same map (from tile row 832 down, tile column 490 to 980): about 400 x 400 tiles of land,
-  meant for a quest story later. Its places are only scenery for now.
+  where the quest The Drowned Bell takes place (see Quests).
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
   Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
   shallow water is wider in some places. In the sea lie five small islands; a sandbank of shallow water
@@ -662,7 +662,7 @@
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins and the inventory.
+  health, the coins, the inventory and how far it is in its quests.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -933,6 +933,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   roar of fire; cooking, while the meat is on the fire: sizzling, and a ding when it turns golden
   brown; ice sawing, while sawing on: scraping; brewing, a valve starting to whistle: a whistle,
   and a hiss for every release.
+- Quests: news and a stone that glows: a chime and a ding (only the own player); the bell on the cape, when the
+  Tide Warden comes and when his shield breaks: a deep toll (for everybody, on the screen).
 - The world (for everybody, on the screen): a tree falling (it becomes a stump): a creak and a crash;
   an ore rock mined (it becomes empty): a crumble of stones.
 
@@ -941,7 +943,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
 - B: recall to the starter town (see Elemental spells).
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
-- Click on an inventory slot: use its item (health potion, teleport scroll).
+- Click on an inventory slot: use its item (health potion, teleport scroll, Driftmoor Shell).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
@@ -1152,7 +1154,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   kept when dying. The server decides everything.
 - E at a place or a person of a quest (within 30 units, like the jobs) does what the step asks. The
   hint above the own name tells so ("Press E to knock"). Only places of the player's own step do something.
-- Dialog: a panel above the elemental spells with who speaks, the text and the answers. Click an
+- Dialog: a panel at the top of the screen with who speaks, the text and the answers. Click an
   answer or press its number (a number then does not switch element). With one answer E goes on.
   Escape, the cross or walking more than 60 units away closes it; nothing is lost by that. The game goes on behind it.
 - Quest log (Q): a window with the step, what to do, what is done already, the clues found (the
@@ -1187,8 +1189,28 @@ them). Thirty years ago the whole village disappeared in one night. The steps:
    them go dark: the player begins again.
 8. The Truth: Maren confesses. She sold the bell to save the village from hunger, and did not know that it
    kept the Tide Warden asleep in the sea. He took everybody.
+9. The Bell Rings: E at the frame at the end of the cape hangs the bell and its clapper in it (they leave the
+   inventory). E again rings the bell: the Tide Warden comes out of the sea (see below). When he is defeated,
+   every player within 700 units of him that hung the bell goes on to the next step.
+10. The Choice: what to tell the world about Maren. It is final.
+   - The truth: Maren rings the bell herself and takes the place of the dead (she is a ghost from then on, for
+     this player). The player gets 10,000 XP in an element of choice.
+   - Keep her secret: Maren lives on, but the bell keeps ringing at night. The player gets 3,000 coins.
+   - Both give the Driftmoor Shell. It needs a free slot; without one Maren waits.
 
-- Quest items (the pieces of the clapper, the bell and the clapper) take a slot and cannot be dropped.
+- The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the square of the
+  fishing village instead of in the town. It works from every map, is not used up and cannot be dropped.
+- The Tide Warden (radius 24, water, level 35, 1,400 health, speed 150, aggro range 400, leash range 700) has
+  three phases, each a third of his health. His attack is 14, then 17, then 20, and in the last phase the
+  player he chases walks 25% slower. After the first and the second phase he puts up a shield of water: he takes
+  no damage (and does not regenerate) until somebody rings the bell again. With each shield 2 Drowned Sailors come
+  out of the sea (radius 9, water, level 15, 90 health, attack 5, speed 130).
+  - Only a player that hung the bell can call him. Everybody can fight him and ring the bell to break his shield.
+  - He and the sailors walk on all terrain players can walk on. They do not respawn. When there is no player within
+    700 units for 15 seconds he goes back into the sea, and has to be called again.
+  - Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every
+    element wins with fire (+50%), but only just, and loses without elemental bonus. Two players win easily.
+- Quest items (the pieces of the clapper, the bell, the clapper and the shell) take a slot and cannot be dropped.
 - Everybody sees the chest, the frame for the bell at the end of the cape and the carvings in the stones,
   also without the quest. The chest and the frame are round (radius 12) and nothing can move through them.
 

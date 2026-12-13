@@ -6,10 +6,12 @@ import {
   MAPS,
   MAREN_PLACE,
   NPC_TYPES,
+  RECALL_MS,
   STONE_CARVINGS,
   STONE_PLACES,
   TILE_SIZE,
   VILLAGE_DOORS,
+  VILLAGE_SQUARE,
   countItem,
   emptyInventory,
   isBlocked,
@@ -18,7 +20,8 @@ import {
   type Inventory,
   type ItemType,
 } from "@wowrs/shared";
-import { AMBUSH, STEP, startDrownedBell, type DrownedBellState } from "./drownedBell";
+import { AMBUSH, SECRET_COINS, STEP, TRUTH_XP, parseDrownedBell, startDrownedBell, type DrownedBellState } from "./drownedBell";
+import { Game } from "./game";
 import { beside, questPlayer, questWorld, type QuestPlayer } from "./testQuest";
 import type { World } from "./world";
 
@@ -296,5 +299,68 @@ describe("The Drowned Bell: the truth", () => {
     p.act();
     expect(p.read()).toContain("I sold it");
     expect(p.state()!.step).toBe(STEP.bell);
+  });
+});
+
+describe("The Drowned Bell: the choice", () => {
+  const choosing = (world: World, inventory = emptyInventory()) => {
+    const p = questPlayer(world, nearMaren, { state: at(STEP.choice, { hung: true }), inventory, coins: 10 });
+    p.act();
+    p.read();
+    return p;
+  };
+
+  it("the truth gives XP in an element of choice, and the shell", () => {
+    const world = questWorld();
+    const p = choosing(world);
+    const before = world.progress("a")!.elementXp;
+    p.choose("The truth");
+    expect(p.dialog()!.options).toHaveLength(7);
+    expect(p.state()!.step).toBe(STEP.choice); // not before the element is chosen
+    p.choose("Ice");
+    const after = world.progress("a")!;
+    expect(after.elementXp).toEqual({ ...before, ice: before.ice + TRUTH_XP });
+    expect([after.coins, p.inventory()[0]]).toEqual([10, "driftmoorShell"]);
+    expect(p.view()).toMatchObject({ done: true, ending: "truth", step: 11, steps: 10 });
+    expect(parseDrownedBell(p.state())).toEqual(p.state());
+  });
+
+  it("the secret gives coins and the shell, and neither can be had twice", () => {
+    const world = questWorld();
+    const p = choosing(world);
+    p.choose("Nothing");
+    p.read();
+    expect([world.progress("a")!.coins, p.view()!.ending]).toEqual([10 + SECRET_COINS, "secret"]);
+    p.act();
+    expect(p.dialog()!.options).toHaveLength(1);
+    p.read();
+    expect(world.progress("a")!.coins).toBe(10 + SECRET_COINS);
+    expect(countItem(p.inventory(), "driftmoorShell")).toBe(1);
+  });
+
+  it("waits when there is no room for the shell", () => {
+    const world = questWorld();
+    const p = choosing(world, FULL_OF_FISH);
+    p.choose("Nothing");
+    expect(p.dialog()!.text).toContain("Make some room");
+    expect([p.state()!.step, world.progress("a")!.coins]).toEqual([STEP.choice, 10]);
+  });
+});
+
+describe("the Driftmoor Shell", () => {
+  it("brings the player to the fishing village from any map, like a recall, and is not used up", () => {
+    const game = new Game(() => 0.5);
+    for (const mapId of ["frelyord", "town"] as const) {
+      game.removePlayer("a");
+      const town = questWorld();
+      questPlayer(town, MAREN_PLACE, { inventory: holding("driftmoorShell") });
+      game.addPlayer("a", "Alice", { progress: { ...town.progress("a")!, mapId, position: null } });
+      game.useItem("a", 0);
+      for (let t = 0; t < RECALL_MS + 100; t += 50) game.tick(50);
+      expect(game.mapOf("a")).toBe("town");
+      const me = game.worldOf("a")!.snapshot().find((b) => b.id === "a")!;
+      expect({ x: me.x, y: me.y }).toEqual(VILLAGE_SQUARE);
+      expect(game.possessions("a")!.inventory[0]).toBe("driftmoorShell");
+    }
   });
 });

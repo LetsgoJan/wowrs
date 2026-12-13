@@ -1,6 +1,7 @@
 import {
   BLOCKING_TERRAINS,
   TILE_SIZE,
+  isBlocked,
   terrainAt,
   type GameMap,
   type NpcType,
@@ -50,6 +51,8 @@ export interface NpcBrain {
   homeY: number;
   /** Terrain of the spawn tile. Every other terrain is a wall for this NPC. */
   floor: Terrain | null;
+  /** It walks on every terrain that does not block players instead. */
+  walksAnywhere?: boolean;
   mode: NpcMode;
   /** The player being chased. */
   targetId: string | null;
@@ -60,7 +63,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "walksAnywhere">,
   x: number,
   y: number,
   map: GameMap,
@@ -88,6 +91,7 @@ export function createNpcBrain(
     homeX: x,
     homeY: y,
     floor,
+    walksAnywhere: type.walksAnywhere,
     mode: "home",
     targetId: null,
   };
@@ -178,7 +182,7 @@ export function moveNpc(
     moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {
       map,
       obstacles,
-      blocksTile: npcBlocksTile(map, brain.floor),
+      blocksTile: brain.walksAnywhere ? (tileX, tileY) => isBlocked(map, tileX, tileY) : npcBlocksTile(map, brain.floor),
     });
   }
 

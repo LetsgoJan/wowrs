@@ -43,6 +43,7 @@ export const SOUND_IDS = [
   // The world.
   "treeFall",
   "rockCrumble",
+  "toll",
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
@@ -52,6 +53,12 @@ const LOCK_BURSTS = UNLOCK_GROW_MS / 1000;
 const RATTLES = 13;
 
 export const SOUNDS: Record<SoundId, SoundRecipe> = {
+  // A big, old bell.
+  toll: (o) => {
+    for (const [freq, volume, duration] of [[147, 0.4, 3], [294, 0.25, 2.4], [352, 0.16, 1.8], [441, 0.1, 1.2], [784, 0.07, 0.7]]) {
+      o.tone({ freq, duration, volume });
+    }
+  },
   // A dull thump.
   hit: (o) => {
     o.tone({ freq: 120, freqEnd: 60, duration: 0.12, volume: 0.6 });

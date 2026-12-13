@@ -18,6 +18,7 @@ import {
   MAX_LEVEL,
   NPC_RESPAWN_MS,
   TILE_SIZE,
+  VILLAGE_SQUARE,
   FRELYORD_MAP,
   STARTER_MAP,
   isBlocked,
@@ -204,9 +205,9 @@ export class World {
     return ball;
   }
 
-  /** Puts a player taken out of another world into this one, on the player spawn of this map. */
-  putPlayerOnSpawn(ball: Ball): void {
-    const spawn = playerSpawnPoint(this.map);
+  /** Puts a player taken out of another world into this one: at `place` if it can stand there, otherwise on the player spawn of this map. */
+  putPlayerOnSpawn(ball: Ball, place?: { x: number; y: number }): void {
+    const spawn = place && this.isValidPlayerPosition(place.x, place.y) ? place : playerSpawnPoint(this.map);
     ball.x = spawn.x;
     ball.y = spawn.y;
     ball.vx = 0; // stands still after a teleport
@@ -215,11 +216,11 @@ export class World {
     this.balls.set(ball.id, ball);
   }
 
-  /** A player starts a recall. Walking (in a movement step after this) or damage stops it. */
-  startRecall(id: string): void {
+  /** A player starts a recall, to a place in the starter town (otherwise its player spawn). Walking (in a movement step after this) or damage stops it. */
+  startRecall(id: string, to?: { x: number; y: number }): void {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc || ball.recalling) return;
-    ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq };
+    ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq, ...(to ? { to } : {}) };
   }
 
   /** Takes the players whose recall is done out of this world. */
@@ -337,6 +338,10 @@ export class World {
   useItem(id: string, slot: number): void {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
+    if (ball.inventory?.[slot] === "driftmoorShell") {
+      this.startRecall(id, VILLAGE_SQUARE);
+      return;
+    }
     const notice = useItem(ball, slot);
     if (notice) this.tell(id, notice);
   }

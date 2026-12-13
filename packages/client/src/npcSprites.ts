@@ -107,6 +107,31 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0, 0, 0.3, "#567874");
     s.opaque();
   },
+  "Drowned Sailor": (s) => {
+    // A pale blue sailor with seaweed on his shoulders and arms that reach out.
+    bothSides((side) => {
+      s.line([0.1, side * 0.75, 0.8, side * 0.45], 0.22, "#4b6f87");
+      s.circle(0.85, side * 0.42, 0.18, "#a9c9d3");
+    });
+    s.ellipse(-0.05, 0, 0.5, 0.92, "#3c5a70");
+    bothSides((side) => s.line([-0.3, side * 0.7, 0.05, side * 0.5, 0.2, side * 0.75], 0.1, "#3f7a4b"));
+    s.circle(0, 0, 0.46, "#a9c9d3");
+    bothSides((side) => s.circle(0.28, side * 0.16, 0.08, "#e0ffff"));
+  },
+  "Tide Warden": (s) => {
+    // A giant of sea water: a wave behind him, claws, a crown of coral and glowing eyes.
+    s.translucent();
+    s.ellipse(-0.3, 0, 0.75, 1, "#1b5e8c");
+    s.ellipse(-0.15, 0, 0.68, 0.85, "#2a7fb5");
+    s.opaque();
+    bothSides((side) => {
+      s.line([0.1, side * 0.75, 0.65, side * 0.62], 0.26, "#1f6f9f");
+      s.poly([0.6, side * 0.45, 1.05, side * 0.38, 0.8, side * 0.6, 1.08, side * 0.72, 0.6, side * 0.82], "#d7ccc8");
+    });
+    s.circle(0.05, 0, 0.48, "#17486b");
+    for (const a of [-2, -1, 0, 1, 2]) s.line([-0.12, a * 0.16, -0.5, a * 0.28], 0.09, "#ff8a65");
+    bothSides((side) => s.circle(0.32, side * 0.17, 0.1, "#b2ff59"));
+  },
   // The job NPCs (see Jobs in docs/DESIGN.md): people with the clothes and the tool of their job,
   // the tool held forward in the right hand.
   Fisher: (s) => {

@@ -50,8 +50,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   quests?: QuestStates;
   /** Only for players: how long until the next health potion can be drunk (ms). */
   potionCooldownMs?: number;
-  /** Only for players doing a recall: how long it has lasted (ms), and the last movement step that arrived before it. */
-  recalling?: { ms: number; fromSeq: number };
+  /** Only for players doing a recall: how long it has lasted (ms), the last movement step that arrived before it, and where in the starter town it goes (undefined: the player spawn). */
+  recalling?: { ms: number; fromSeq: number; to?: { x: number; y: number } };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

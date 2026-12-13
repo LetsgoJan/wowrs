@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CORVIN, JOB_NPC_NAMES, MAREN, NPC_TYPES, WIZARD_NAME } from "@wowrs/shared";
+import { JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@wowrs/shared";
 import { NPC_DRAWINGS, npcDrawing, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
@@ -37,7 +37,7 @@ function record(name: string) {
 }
 
 /** Every NPC type, the Wizard, the job NPCs and the people of the quests. */
-const DRAWN = [...NPC_TYPES.map((t) => t.name), WIZARD_NAME, ...JOB_NPC_NAMES, MAREN, CORVIN].map((name) => ({ name }));
+const DRAWN = [...NPC_TYPES.map((t) => t.name), WIZARD_NAME, ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES].map((name) => ({ name }));
 
 describe("NPC_DRAWINGS", () => {
   it("has a drawing for every NPC type, the Wizard and the job NPCs", () => {

@@ -24,6 +24,7 @@ export const ITEM_TYPES = [
   "clapperPiece",
   "drownedBell",
   "bellClapper",
+  "driftmoorShell",
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
@@ -44,6 +45,7 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   clapperPiece: { name: "Piece of a clapper", plural: "pieces of a clapper" },
   drownedBell: { name: "The drowned bell", plural: "drowned bells" },
   bellClapper: { name: "Bell clapper", plural: "bell clappers" },
+  driftmoorShell: { name: "Driftmoor Shell", plural: "Driftmoor Shells" },
 };
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */

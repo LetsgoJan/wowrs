@@ -532,13 +532,13 @@ body {
   display: none !important;
 }
 
-/* What somebody says, with the answers: above the elemental spells. */
+/* What somebody says, with the answers: at the top, so the player in the middle stays visible. */
 #dialog {
   position: fixed;
-  bottom: 178px;
+  top: 12px;
   left: 50%;
   width: min(620px, calc(100vw - 24px));
-  max-height: calc(100vh - 200px);
+  max-height: calc(100vh - 24px);
   overflow-y: auto;
   transform: translateX(-50%);
 }
@@ -578,6 +578,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+/* Many answers (the elements): in two columns. */
+.answers:has(.answer:nth-child(5)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .answer {

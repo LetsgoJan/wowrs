@@ -104,6 +104,13 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     shape(ctx, () => ctx.rect(-0.09, -0.5, 0.18, 0.8), "#8f9ba3");
     circle(ctx, 0, 0.45, 0.33, "#b0bec5");
   },
+  // A pink spiral shell with its point up.
+  driftmoorShell: (ctx) => {
+    poly(ctx, [0, -0.85, 0.32, -0.3, -0.32, -0.3], "#f8bbd0");
+    ellipse(ctx, 0, -0.12, 0.5, 0.3, "#f4a6bd");
+    ellipse(ctx, 0, 0.32, 0.7, 0.42, "#f8bbd0");
+    ellipse(ctx, 0.2, 0.36, 0.32, 0.2, "#8e4a63", -0.4);
+  },
   // Green with age.
   drownedBell: (ctx) => bellIcon(ctx, "#5f9c84", "#3f6f5f"),
   // A rolled-up parchment with a purple ribbon.

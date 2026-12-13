@@ -4,6 +4,7 @@ import {
   BALL_RADIUS,
   BULLET_RADIUS,
   ELEMENT_COLORS,
+  MAREN,
   worldSize,
   type Element,
   type BallState,
@@ -15,7 +16,7 @@ import {
 import { drawInventory } from "./inventoryScreen";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
-import { drawQuestPlaces } from "./questPlaces";
+import { drawQuestPlaces, drawShield } from "./questPlaces";
 import { drawElementBar, drawRecallSpell } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
 import { drawElementInfo } from "./elementInfo";
@@ -124,7 +125,7 @@ export function render(
 
   drawTerrain(ctx, map, camX, camY, width, height, work);
   if (work) drawWork(ctx, work, timeMs);
-  drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
+  drawQuestPlaces(ctx, map, own.quest ?? null, balls, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);
@@ -142,6 +143,8 @@ export function render(
     const angle = p.id === myId && myFacing !== null ? myFacing : tracked;
     const x = p.x + shake.x;
     const y = p.y + shake.y;
+    // After the truth is told Maren is a ghost, for who told it.
+    if (p.isNpc && p.name === MAREN && own.quest?.ending === "truth") ctx.globalAlpha = 0.45;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
     else if (!drawNpc(ctx, p.name, x, y, angle, p.radius)) {
       // Unknown type: a plain ball.
@@ -153,6 +156,9 @@ export function render(
       ctx.strokeStyle = NPC_OUTLINE;
       ctx.stroke();
     }
+
+    ctx.globalAlpha = 1;
+    if (p.shielded) drawShield(ctx, x, y, p.radius, timeMs);
 
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.

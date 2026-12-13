@@ -60,6 +60,8 @@ export interface NpcType {
   herdRange?: number;
   /** Special: answers a crow nest (see crowNest.ts on the server). */
   answersNest?: boolean;
+  /** Special: walks on every terrain a player can walk on, not only on that of its spawn tile. */
+  walksAnywhere?: boolean;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }

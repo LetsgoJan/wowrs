@@ -1,5 +1,6 @@
 import {
   BALL_RADIUS,
+  BELL_PLACE,
   CHEST_PLACE,
   CHEST_SYMBOLS,
   INVENTORY_FULL,
@@ -17,23 +18,32 @@ import {
   zoneAt,
   CORVIN,
   CORVIN_PLACE,
+  ELEMENTS,
   MAREN,
   MAREN_PLACE,
   TALK_HINT,
   VILLAGE_DOORS,
+  type Element,
   type QuestClue,
+  type QuestEnding,
   type QuestPlace,
   type QuestView,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { isSelection, logbookPages, shuffled, verseText } from "./bellPuzzles";
 import { inventoryOf } from "./jobs";
+import { TideWarden } from "./tideWarden";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 
 /** The quest "The Drowned Bell" (see Quests in docs/DESIGN.md). */
 
 /** The places of the steps in STEPS. */
-export const STEP = { light: 0, doors: 1, corvin: 2, thieves: 3, chest: 4, smith: 5, stones: 6, truth: 7, bell: 8 } as const;
+export const STEP = { light: 0, doors: 1, corvin: 2, thieves: 3, chest: 4, smith: 5, stones: 6, truth: 7, bell: 8, choice: 9, done: 10 } as const;
+
+/** The reward for telling the truth: this much XP in an element of choice. */
+export const TRUTH_XP = 10_000;
+/** The reward for keeping the secret. */
+export const SECRET_COINS = 3000;
 
 /** What the Smith needs to forge the clapper. */
 export const CLAPPER_COST = { clapperPiece: 3, ironBar: 5 } as const;
@@ -68,6 +78,10 @@ export interface DrownedBellState {
   verse: number[];
   /** How many stones the player touched in the right order. */
   stones: number;
+  /** The bell and its clapper hang in the frame on the cape. */
+  hung: boolean;
+  /** What the player chose in the end. */
+  ending: QuestEnding | null;
 }
 
 export function startDrownedBell(random: () => number): DrownedBellState {
@@ -79,6 +93,8 @@ export function startDrownedBell(random: () => number): DrownedBellState {
     pieces: [],
     verse: shuffled(STONE_CARVINGS.length, random),
     stones: 0,
+    hung: false,
+    ending: null,
   };
 }
 
@@ -91,8 +107,10 @@ export function parseDrownedBell(raw: unknown): DrownedBellState | undefined {
   if (!Array.isArray(s.doors) || !isSelection(s.doors, VILLAGE_DOORS.length, s.doors.length)) return undefined;
   if (!Array.isArray(s.pieces) || !isSelection(s.pieces, THIEVES.length, s.pieces.length)) return undefined;
   if (!isSelection(s.verse, STONE_CARVINGS.length, STONE_CARVINGS.length)) return undefined;
+  const ending = s.ending === "truth" || s.ending === "secret" ? s.ending : null;
+  if ((s.step === STEP.done) !== (ending !== null)) return undefined;
   if (!Number.isInteger(s.stones) || s.stones! < 0 || s.stones! > STONE_CARVINGS.length) return undefined;
-  return { step: s.step!, doors: s.doors, lock: s.lock, pieces: s.pieces, verse: s.verse, stones: s.stones! };
+  return { step: s.step!, doors: s.doors, lock: s.lock, pieces: s.pieces, verse: s.verse, stones: s.stones!, hung: s.hung === true, ending };
 }
 
 /** What is behind each door: the page of the logbook there (an index in logbookPages), and what the player sees. */
@@ -181,10 +199,25 @@ const STEPS: readonly Step[] = [
   },
   {
     title: "The Bell Rings",
-    objective: "Hang the bell in its frame at the end of the cape and ring it. Something in the sea will hear it.",
-    actions: () => [],
+    objective: "Hang the bell in its frame at the end of the cape and ring it. The Tide Warden will come. When he hides behind a shield of water, ring the bell again. He is of water, so fire hurts him most, and others may help you.",
+    tasks: (s) => [
+      { text: "Hang the bell in its frame", done: s.hung },
+      { text: "Ring it and defeat the Tide Warden", done: false },
+    ],
+    actions: (quest, player, s) => (s.hung ? [] : [{ place: BELL_PLACE, hint: "Press E to hang the bell", act: () => quest.hangBell(player, s) }]),
+  },
+  {
+    title: "The Choice",
+    objective: "The Tide Warden is gone. Go back to Maren in the fishing village, and decide what the world will know. You cannot change it afterwards.",
+    actions: (quest, player, s) => [{ place: MAREN_PLACE, hint: TALK_HINT, act: () => quest.marenAwaitsChoice(player, s) }],
   },
 ];
+
+/** What the quest log tells when the quest is done. */
+const ENDINGS: Record<QuestEnding, string> = {
+  truth: "You told the truth. Maren rings the bell herself now, in the place of the dead, and the village is free.",
+  secret: "You kept Maren's secret. She lives on in her village, and at night the bell still rings.",
+};
 
 /** Where the Smith stands in the town. */
 function smithPlace(): QuestPlace {
@@ -208,20 +241,22 @@ export function drownedBellView(s: DrownedBellState): QuestView {
     step: s.step + 1,
     steps: STEPS.length,
     stepTitle: step?.title ?? "Done",
-    objective: step?.objective ?? "",
+    objective: step?.objective ?? (s.ending ? ENDINGS[s.ending] : ""),
     tasks: step?.tasks?.(s) ?? [],
     clues: clues(s),
     done: !step,
     finished: STEPS.slice(0, s.step).map((x) => x.title),
     glowing: s.verse.slice(0, s.stones),
-    bellHangs: false,
-    ending: null,
+    bellHangs: s.hung,
+    ending: s.ending,
   };
 }
 
 /** What Corvin says when he does not need anything. */
 function corvinTalks(s: DrownedBellState | undefined): Dialog {
   if (!s || s.step < STEP.corvin) return say(CORVIN, "The ghost of a sailor looks right through you, at the sea. He does not seem to hear you.", "Leave him");
+  if (s.ending === "truth") return say(CORVIN, "Do you hear that? She rings it for us. Every one of us. I think I can go now. Just one more look at the sea.");
+  if (s.ending === "secret") return say(CORVIN, "You beat the old devil, and you said nothing about her. You keep your word like a sailor. The bell still rings at night, though. Somebody down there wants to be heard.");
   if (s.step > STEP.smith) return say(CORVIN, "So now you know whose seal it is. I kept my word, did I not? Do not be too hard on her. We were all hungry that winter.");
   return say(CORVIN, "The pieces of the clapper: Goblins on the moor, Crabs on the beaches, Crows on the cape. And the chest is in the hidden cove, west of the cape. Good ale, that was.");
 }
@@ -229,8 +264,13 @@ function corvinTalks(s: DrownedBellState | undefined): Dialog {
 export class DrownedBell implements Quest {
   /** The Crabs of ambushes that are still there. */
   private ambushers: string[] = [];
+  private warden: TideWarden;
+  private world: QuestWorld;
 
-  constructor(private world: QuestWorld) {}
+  constructor(world: QuestWorld) {
+    this.world = world;
+    this.warden = new TideWarden(world);
+  }
 
   spawnNpcs(): void {
     this.world.spawnFriendly(MAREN, MAREN_PLACE.x, MAREN_PLACE.y);
@@ -242,13 +282,45 @@ export class DrownedBell implements Quest {
     const step = state && (STEPS[state.step] as Step | undefined);
     return [
       ...(state && step ? step.actions(this, player, state) : []),
-      { place: MAREN_PLACE, hint: TALK_HINT, act: () => (state ? this.marenWaits() : this.marenAsks(player)) },
+      ...(this.canRing(state) ? [{ place: BELL_PLACE, hint: "Press E to ring the bell", act: () => this.ringBell(player) }] : []),
+      { place: MAREN_PLACE, hint: TALK_HINT, act: () => (state ? this.marenWaits(state) : this.marenAsks(player)) },
       { place: CORVIN_PLACE, hint: TALK_HINT, act: () => corvinTalks(state) },
     ];
   }
 
+  /** Calling the Tide Warden is for who hung the bell; breaking his shield for everybody. */
+  private canRing(s: DrownedBellState | undefined): boolean {
+    return this.warden.isHere() ? this.warden.isShielded() : s?.step === STEP.bell && s.hung;
+  }
+
+  private ringBell(player: Ball): null {
+    if (this.canRing(player.quests?.drownedBell)) this.warden.ring();
+    return null;
+  }
+
+  hangBell(player: Ball, s: DrownedBellState): null {
+    const inventory = inventoryOf(player);
+    if (countItem(inventory, "drownedBell") === 0 || countItem(inventory, "bellClapper") === 0) return null;
+    removeItem(inventory, "drownedBell");
+    removeItem(inventory, "bellClapper");
+    s.hung = true;
+    this.world.tell(player.id, { type: "questNews", text: "The bell hangs where it belongs. Ring it when you are ready." });
+    return null;
+  }
+
+  /** The Tide Warden is defeated: everybody near him that hung the bell goes on to the choice. */
+  private wardenDefeated(): void {
+    for (const player of this.warden.playersNear()) {
+      const s = player.quests?.drownedBell;
+      if (s?.step === STEP.bell && s.hung) s.step = STEP.choice;
+      this.world.tell(player.id, { type: "questNews", text: "The Tide Warden falls apart into salt water. It is quiet." });
+    }
+    this.warden.leave();
+  }
+
   /** A thief that is defeated can have its piece of the clapper with it, for every player that fought it. */
   defeated(npc: Ball, players: readonly Ball[]): void {
+    if (this.warden.is(npc)) this.wardenDefeated();
     const thief = THIEVES.findIndex((t) => t.name === npc.name);
     if (thief < 0 || zoneAt("town", npc.x, npc.y)?.name !== "Driftmoor Coast") return;
     for (const player of players) {
@@ -268,7 +340,8 @@ export class DrownedBell implements Quest {
     }
   }
 
-  tick(_dtMs: number): void {
+  tick(dtMs: number): void {
+    this.warden.tick(dtMs);
     this.ambushers = this.ambushers.filter((id) => {
       const crab = this.world.ball(id);
       if (crab && this.world.playersNear(crab, AMBUSH_RANGE).length === 0) this.world.remove(id);
@@ -411,7 +484,56 @@ export class DrownedBell implements Quest {
     return say("The stone circle", "All nine stones glow, and then the light runs into the bell. It is warm now. Very softly, without anybody touching it, it rings. Somewhere far away something turns over in its sleep.", "Back to Maren");
   }
 
-  private marenWaits(): Dialog {
+  /** The end: tell the truth about Maren, or keep her secret. */
+  marenAwaitsChoice(player: Ball, s: DrownedBellState): Dialog {
+    return say(MAREN, "It is quiet. Thirty years, and now it is quiet. You did it. I do not know how to thank you, and I do not think I should be the one you thank.", "Go on", () => ({
+      speaker: MAREN,
+      text: "So. You know what I did, and nobody else alive does. What will you tell them, in the town?",
+      options: [
+        { text: "The truth. The dead deserve it.", choose: () => this.tellTruth(player, s) },
+        { text: "Nothing. Your secret is safe with me.", choose: () => this.keepSecret(player, s) },
+        { text: "I have to think about it." },
+      ],
+    }));
+  }
+
+  private tellTruth(player: Ball, s: DrownedBellState): Dialog {
+    return {
+      speaker: MAREN,
+      text: `Yes. I am glad, I think. A bell needs somebody to ring it, and the dead need somebody to take their place. I will do both. Take what the sea has taught me: it is yours. (Choose the element that gets ${TRUTH_XP.toLocaleString("en-US")} XP.)`,
+      options: ELEMENTS.map((element) => ({
+        text: element.charAt(0).toUpperCase() + element.slice(1),
+        choose: () => this.finish(player, s, "truth", element),
+      })),
+    };
+  }
+
+  private keepSecret(player: Ball, s: DrownedBellState): Dialog | null {
+    return this.finish(player, s, "secret");
+  }
+
+  /** Ends the quest with its reward, and the Driftmoor Shell. */
+  private finish(player: Ball, s: DrownedBellState, ending: QuestEnding, element?: Element): Dialog | null {
+    if (s.step !== STEP.choice) return null;
+    if (!addItem(inventoryOf(player), "driftmoorShell")) {
+      return say(MAREN, "Wait, I have something for you, and you have no hand free. Make some room in your inventory, and come back.");
+    }
+    s.step = STEP.done;
+    s.ending = ending;
+    const shell = "And take this shell. Blow on it, wherever you are, and it brings you back here. (Click it in your inventory.)";
+    if (ending === "truth" && element) {
+      player.elementXp[element] += TRUTH_XP;
+      return say(MAREN, `Listen. Do you hear them? They are going home. ${shell}`, "Goodbye, Maren");
+    }
+    player.coins = (player.coins ?? 0) + SECRET_COINS;
+    this.world.tell(player.id, { type: "coins", coins: SECRET_COINS });
+    return say(MAREN, `Then it stays between you, me and the bell. It will ring at night, and I will know why. Here are my savings, all those years of them. It was never mine to keep. ${shell}`, "Goodbye, Maren");
+  }
+
+  private marenWaits(s: DrownedBellState): Dialog {
+    if (s.ending === "truth") return say(MAREN, "You can look right through her now, and she smiles. 'The baker waved at me last night. Imagine that. Go on, I have a bell to ring.'");
+    if (s.ending === "secret") return say(MAREN, "It rang again last night. Nobody was there, of course. Come in, sit down, I made soup. I always make too much.");
+    if (s.step === STEP.bell) return say(MAREN, "The cape, at the end of the road. Hang the bell and ring it. I will be listening.");
     return say(MAREN, "Have you found it? No. I would have heard it. Go on, please. The fog is coming in again.");
   }
 

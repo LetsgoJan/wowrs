@@ -26,6 +26,9 @@ export const QUEST_NPC_NAMES: readonly string[] = [MAREN, CORVIN, TIDE_WARDEN, D
 export const MAREN_PLACE = place(852, 965, 10);
 export const CORVIN_PLACE = place(786, 1078, 10);
 
+/** Where the Driftmoor Shell brings a player: the square of the village, south of Maren. */
+export const VILLAGE_SQUARE = { x: tileCenter(854), y: tileCenter(970) };
+
 /** The doors of the five houses of the fishing village. */
 export const VILLAGE_DOORS: readonly QuestPlace[] = [
   place(838, 953, 15),

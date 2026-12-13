@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { STONE_CARVINGS } from "@wowrs/shared";
-import { CARVING_LINES } from "./questPlaces";
+import { CARVING_LINES, bellHangs } from "./questPlaces";
+
+describe("the frame on the cape", () => {
+  it("has the bell for who hung it, and for everybody while the Tide Warden is there", () => {
+    expect(bellHangs(null, [])).toBe(false);
+    expect(bellHangs(null, [{ name: "Tide Warden", isNpc: true }])).toBe(true);
+  });
+});
 
 describe("the carvings in the stone circle", () => {
   it("are all different lines that fit on their stone", () => {

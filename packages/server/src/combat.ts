@@ -55,6 +55,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
+      if (target.shielded) continue; // the Tide Warden behind his shield of water
       const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);

@@ -178,7 +178,7 @@ export class Game {
   tick(dtMs: number): void {
     for (const m of MAP_IDS) this.worlds[m].tick(dtMs);
     for (const m of MAP_IDS) {
-      for (const ball of this.worlds[m].takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball);
+      for (const ball of this.worlds[m].takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
     }
   }
 

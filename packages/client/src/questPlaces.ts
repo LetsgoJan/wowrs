@@ -1,4 +1,4 @@
-import { BELL_PLACE, CHEST_PLACE, MAPS, STONE_CARVINGS, STONE_PLACES, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BELL_PLACE, CHEST_PLACE, MAPS, STONE_CARVINGS, STONE_PLACES, TIDE_WARDEN, type BallState, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
  * The places of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md), made of simple shapes
@@ -78,12 +78,35 @@ function drawCarving(ctx: Ctx, index: number, glows: boolean, timeMs: number): v
   }
 }
 
+/** The bell that the Tide Warden came for hangs there for everybody. */
+export function bellHangs(quest: QuestView | null, balls: readonly Pick<BallState, "name" | "isNpc">[]): boolean {
+  return quest?.bellHangs === true || balls.some((b) => b.isNpc && b.name === TIDE_WARDEN);
+}
+
+/** The shield of water around the Tide Warden: rings that swell and turn. */
+export function drawShield(ctx: Ctx, x: number, y: number, radius: number, timeMs: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 12, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(79, 195, 247, 0.3)";
+  ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const start = timeMs / (500 + i * 170) + i * 2.1;
+    ctx.beginPath();
+    ctx.arc(x, y, radius + 7 + i * 4 + Math.sin(timeMs / 200 + i), start, start + Math.PI * 1.4);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = i === 1 ? "rgba(255, 255, 255, 0.85)" : "rgba(41, 182, 246, 0.9)";
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Draws the places of the quest on the town map; `quest` is how far the own player is. */
-export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
+export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, balls: readonly BallState[], timeMs: number): void {
   if (map !== MAPS.town) return;
   ctx.save();
   drawChest(ctx, CHEST_PLACE);
-  drawBellFrame(ctx, BELL_PLACE, quest?.bellHangs ?? false);
+  drawBellFrame(ctx, BELL_PLACE, bellHangs(quest, balls));
   STONE_PLACES.forEach((_, i) => drawCarving(ctx, i, quest?.glowing.includes(i) ?? false, timeMs));
   ctx.restore();
 }

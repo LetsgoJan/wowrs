@@ -16,12 +16,14 @@ function parts(id: (typeof SOUND_IDS)[number]) {
 /** The spell unlock goes on as long as its animation, so it has more and longer parts than the others. */
 const LIMITS = { parts: 5, seconds: 1 };
 const UNLOCK_LIMITS = { parts: 60, seconds: 3 };
+/** The bell on the cape rings on for a while. */
+const TOLL_LIMITS = { parts: 5, seconds: 3 };
 
 describe("sound recipes", () => {
   it("every sound is a few short, audible parts that are not too loud", () => {
     for (const id of SOUND_IDS) {
       const p = parts(id);
-      const limits = id === "spellUnlock" ? UNLOCK_LIMITS : LIMITS;
+      const limits = id === "spellUnlock" ? UNLOCK_LIMITS : id === "toll" ? TOLL_LIMITS : LIMITS;
       expect(p.length, id).toBeGreaterThanOrEqual(1);
       expect(p.length, id).toBeLessThanOrEqual(limits.parts);
       for (const part of p) {
