@@ -199,9 +199,9 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 490 x 850 tiles). The
-  town and everything that belongs to it (described here) lie in the top 420 rows of tiles; south of
-  it is the Driftmoor Coast (see there).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 980 x 850 tiles). The
+  town and everything that belongs to it (described here) lie in the top right 490 x 420 tiles; south of
+  it is the Driftmoor Coast and west of both is Eldergrove (see Zones).
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -209,8 +209,8 @@
 - Streets: two long, straight streets (7 tiles wide) cross the whole town, west-east and
   north-south, and a ring road runs around the square. Each end of the two long streets is a gate
   in the wall (4 gates), an opening with a square tower of posts (5 x 5 tiles) on both sides.
-  Outside the gates the streets go on: west, north and south through the forest to the edge of the
-  map, east to the beach and the pier.
+  Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
+  mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
   with a narrow path (3 tiles wide) from the door to the nearest street. The doors do nothing yet:
   they cannot be opened and block like the house.
@@ -219,7 +219,7 @@
 - Outside the wall there is a strip of land with forest along the edges of the map.
 - West of the town, in the forest, a big clearing (about 130 x 140 tiles) with the woodcutter's
   hut (a small house with a door) in the middle and 60 choppable trees around it; the west-east
-  street ends at the hut.
+  street passes the hut and goes on between the trees into Eldergrove.
 - North of the town, behind a strip of forest, a mountain range fills the map from west to the
   coast: snowy mountains on the left (west), rock on the right (east). The north-south street
   bends a little in the forest and enters the mountains halfway between two places, where it
@@ -270,14 +270,14 @@
 - There is one zone now: the Driftmoor Coast.
 
 ### Driftmoor Coast
-- The land south of the town, on the same map (from tile row 432 down): about 400 x 400 tiles of land,
+- The land south of the town, on the same map (from tile row 432 down, tile column 490 to 980): about 400 x 400 tiles of land,
   meant for a quest story later. Its places are only scenery for now.
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
-  the west edge of the map. Halfway a cape sticks out to the south, with sea on three sides. The strip of
+  Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
   shallow water is wider in some places. In the sea lie five small islands; a sandbank of shallow water
   leads to one of them, the others cannot be reached.
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
-  village and along the moor to the beach in the far west. A side road goes onto the cape.
+  village and along the moor to the far west, and from there into Eldergrove. A side road goes onto the cape.
 - The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
   shallow pools. In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
@@ -293,6 +293,26 @@
   Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass in the
   west. They live away from the roads: a player on the coast road or the road to the cape does not come
   within their aggro range.
+
+### Eldergrove
+- The great forest west of the town and the Driftmoor Coast, on the same map (tile column 0 to 490):
+  as large as both together, meant for a quest story later. Its places are only scenery for now.
+- Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
+  dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
+  the west it is dark grass.
+- There are two ways in: the west road of the town, past the woodcutter, and the coast road of the
+  Driftmoor Coast. Both lead to the main path (ground, about 5 tiles wide), a large loop through
+  the forest. Narrower paths of ground lead from the loop to the places and to the beach.
+- In the north the forest ends at the snowy mountains, in the south at a beach with quiet bays, which
+  goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.
+- Places:
+  - the ancient tree: one giant tree (a crown of about 19 tiles across, drawn by the client on a round
+    block of forest) in the middle of a large light glade, at the heart of the loop;
+  - the forest lake, in the north, with a small island that can be reached through a ford of
+    shallow water;
+  - the abandoned lumber camp: three huts around a bare yard, in the north-east;
+  - the ruin: broken stone walls around a floor of stones, in the north-west;
+  - the swamp: dark grass with shallow pools and clumps of trees, deep in the west.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball

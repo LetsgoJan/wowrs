@@ -1,4 +1,5 @@
 import { ALTAR_ELEMENTS, drawAltar } from "./altars";
+import { drawAncientTree } from "./ancientTree";
 import { SAND_COLOR, SHALLOW_WATER_COLOR, sandPainter, shallowWaterPainter } from "./beachTexture";
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassBorders, drawGrassTufts, grassPainter } from "./grassTexture";
@@ -275,6 +276,8 @@ export function drawTerrain(
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#5d1a00";
       ctx.stroke();
+    } else if (m.type === "ancientTree") {
+      drawAncientTree(ctx, x, y);
     } else if (m.type === "crowNest") {
       ctx.beginPath();
       ctx.arc(x, y, CROW_NEST_RADIUS, 0, Math.PI * 2);

@@ -98,6 +98,7 @@ export const MARKERS = [
   "babySnowFoxSpawn",
   "babyCrabSpawn",
   "babyMosquitoSpawn",
+  "ancientTree",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -219,6 +220,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "babySnowFoxSpawn", color: "#d6eef6", code: "κ" },
   { item: "babyCrabSpawn", color: "#b83fc4", code: "λ" },
   { item: "babyMosquitoSpawn", color: "#9a32cf", code: "μ" },
+  { item: "ancientTree", color: "#1e5b2a", code: "ν" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

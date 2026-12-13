@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { DEFAULT_PLAYER_STATS, ELEMENTS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
-import { TOWN_LAYOUT_2_SHIFT, TOWN_LAYOUT_3_SHIFT, parseProgress, serializeProgress, type SavedProgress } from "./progress";
+import { TOWN_LAYOUT_2_SHIFT, TOWN_LAYOUT_3_SHIFT, TOWN_LAYOUT_4_SHIFT, parseProgress, serializeProgress, type SavedProgress } from "./progress";
 
 const MAP = openMap(20);
 const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
@@ -119,9 +119,11 @@ describe("parseProgress", () => {
 
   it("moves a position in the starter town saved before it grew to the same spot in the new town", () => {
     const old = JSON.stringify(saved({ mapId: "town", position: { x: 100, y: 200 } }));
-    expect(parseProgress(old, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_2_SHIFT.x + TOWN_LAYOUT_3_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y });
+    expect(parseProgress(old, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_2_SHIFT.x + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y });
     const layout2 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 2 });
-    expect(parseProgress(layout2, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_3_SHIFT.x, y: 200 });
+    expect(parseProgress(layout2, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 });
+    const layout3 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 3 });
+    expect(parseProgress(layout3, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_4_SHIFT.x, y: 200 });
     // Not in Frelyord, and not without a position.
     expect(parseProgress(JSON.stringify(saved({ mapId: "frelyord", position: { x: 100, y: 200 } })), "water").position).toEqual({ x: 100, y: 200 });
     // Saved on the map by its old name: the same spot in Frelyord.

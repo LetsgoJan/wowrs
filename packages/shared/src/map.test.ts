@@ -117,6 +117,7 @@ describe("map legend", () => {
       babySnowFoxSpawn: "#d6eef6",
       babyCrabSpawn: "#b83fc4",
       babyMosquitoSpawn: "#9a32cf",
+      ancientTree: "#1e5b2a",
     });
   });
 
@@ -285,15 +286,15 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the map of the starter town is 490 x 850 tiles, with houses, a wooden wall, a pier and ships", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 850]);
+  it("the map of the starter town is 980 x 850 tiles, with houses, a wooden wall, a pier and ships", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([980, 850]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(STARTER_MAP).toBe("town");
   });
 
   it("the starter town has a few baby NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
-    // North of the Driftmoor Coast (see zones.test.ts).
-    const hostile = TOWN_MAP.markers.filter((m) => m.tileY < 432 && NPC_TYPES.some((t) => t.spawnMarker === m.type));
+    // Without the Driftmoor Coast and Eldergrove (see zones.test.ts).
+    const hostile = TOWN_MAP.markers.filter((m) => m.tileX >= 490 && m.tileY < 432 && NPC_TYPES.some((t) => t.spawnMarker === m.type));
     const count = (type: string) => hostile.filter((m) => m.type === type).length;
     expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
     expect(hostile).toHaveLength(17);

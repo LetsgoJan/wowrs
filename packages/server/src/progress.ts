@@ -25,11 +25,19 @@ export interface SavedProgress {
 /**
  * Version of the layout of the starter town, saved with every character. Layout 2 (the town map
  * grew west and north) moved everything in the old town by TOWN_LAYOUT_2_SHIFT units; layout 3
- * (110 tiles more to the west) by TOWN_LAYOUT_3_SHIFT.
+ * (110 tiles more to the west) by TOWN_LAYOUT_3_SHIFT; layout 4 (490 tiles more to the west, for
+ * Eldergrove) by TOWN_LAYOUT_4_SHIFT.
  */
-export const TOWN_LAYOUT = 3;
+export const TOWN_LAYOUT = 4;
 export const TOWN_LAYOUT_2_SHIFT = { x: 600, y: 1500 };
 export const TOWN_LAYOUT_3_SHIFT = { x: 1100, y: 0 };
+export const TOWN_LAYOUT_4_SHIFT = { x: 4900, y: 0 };
+/** The layouts that moved the town, with how far. Layout 1 was saved without a number. */
+const TOWN_LAYOUT_SHIFTS = [
+  { layout: 2, shift: TOWN_LAYOUT_2_SHIFT },
+  { layout: 3, shift: TOWN_LAYOUT_3_SHIFT },
+  { layout: 4, shift: TOWN_LAYOUT_4_SHIFT },
+];
 
 /** Saved progress as JSON, with the layout of the starter town it was saved in. */
 export function serializeProgress(progress: SavedProgress): string {
@@ -72,13 +80,13 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const savedMap = raw.mapId === "world" ? "frelyord" : raw.mapId;
   const mapId = isMapId(savedMap) ? savedMap : position ? "frelyord" : STARTER_MAP;
   // Saved in the starter town before it grew: the same spot in the bigger town.
-  if (position && mapId === "town" && raw.townLayout !== TOWN_LAYOUT) {
-    if (raw.townLayout !== 2) {
-      position.x += TOWN_LAYOUT_2_SHIFT.x;
-      position.y += TOWN_LAYOUT_2_SHIFT.y;
+  if (position && mapId === "town") {
+    const savedLayout = isFiniteNumber(raw.townLayout) ? raw.townLayout : 1;
+    for (const { layout, shift } of TOWN_LAYOUT_SHIFTS) {
+      if (savedLayout >= layout) continue;
+      position.x += shift.x;
+      position.y += shift.y;
     }
-    position.x += TOWN_LAYOUT_3_SHIFT.x;
-    position.y += TOWN_LAYOUT_3_SHIFT.y;
   }
 
   return {
