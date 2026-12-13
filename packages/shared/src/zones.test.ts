@@ -84,6 +84,13 @@ describe("Eldergrove", () => {
   const reach = reachable();
   const canReach = (x: number, y: number) => reach[y * TOWN_MAP.width + x] === 1;
 
+  it("is everything west of the town and the Driftmoor Coast", () => {
+    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(285))?.name).toBe("Eldergrove"); // the west road
+    expect(zoneAt("town", tileCenter(EAST), tileCenter(285))).toBeNull(); // the woodcutter's clearing
+    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(740))?.name).toBe("Eldergrove"); // the coast road
+    expect(zoneAt("town", tileCenter(EAST), tileCenter(740))?.name).toBe("Driftmoor Coast");
+  });
+
   it("can be walked to the ancient tree, the lake and its island, the lumber camp, the ruin, the swamp and the beach", () => {
     for (const [x, y] of [[300, 430], [308, 222], [334, 186], [438, 190], [52, 256], [76, 510], [168, 780], [312, 766], [20, 764]]) {
       expect([x, y, canReach(x, y)]).toEqual([x, y, true]);

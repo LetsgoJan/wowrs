@@ -267,7 +267,7 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- There is one zone now: the Driftmoor Coast.
+- There are two zones now: the Driftmoor Coast and Eldergrove.
 
 ### Driftmoor Coast
 - The land south of the town, on the same map (from tile row 432 down, tile column 490 to 980): about 400 x 400 tiles of land,
