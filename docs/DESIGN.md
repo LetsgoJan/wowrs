@@ -110,6 +110,14 @@
   | #d6eef6 | Baby Snow Fox spawn | yes |
   | #b83fc4 | Baby Crab spawn | yes |
   | #9a32cf | Baby Mosquito spawn | yes |
+  | #1e5b2a | ancient tree (see Eldergrove) | no (as the forest around it) |
+  | #cdb89a | Mountain Goat spawn | yes |
+  | #a04a7d | Harpy spawn | yes |
+  | #8fa3c4 | Snow Leopard spawn | yes |
+  | #5a4fd0 | Storm Spirit spawn | yes |
+  | #3f7052 | Mountain Troll spawn | yes |
+  | #93877a | Stone Golem spawn | yes |
+  | #c1121f | Dragon spawn | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -444,6 +452,24 @@
   | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
   | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
+- The NPCs of Stonecrown (see Zones) live only there. They are meant for players with an average
+  level of 40 to 55 in every element:
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 80 | 300 | earth; earth level 40, every other element level 1 | 46 |
+  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 140 | 450 | steam; steam level 44, every other element level 1 | 50 |
+  | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 150 | 450 | ice; ice level 48, every other element level 1 | 54 |
+  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 150 | 350 | steam; steam level 52, every other element level 1 | 58 |
+  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 120 | 300 | nature; nature level 56, every other element level 1 | 62 |
+  | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 200 | 400 | fire; fire level 78, every other element level 1 | 84 |
+
+  Balance (a test plays out these fights, with players of that level in every element): from level 40
+  a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus (the Snow Leopard
+  takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
+  needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
+  52, or 5 around level 47, with the 50% bonus (ice) wins.
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
@@ -498,6 +524,15 @@
 - Bog Troll: regenerates at all times. While its regeneration delay has not passed (so also while
   fighting), it regenerates 3% of its max health per second (37.2); after the delay its normal 5%
   applies. A player who deals less than 37.2 damage per second cannot kill it.
+- Mountain Goat: a herd like the Mammoths: a Mountain Goat that gets aggro by itself calls the
+  Mountain Goats within 150 units. They live in pairs.
+- Snow Leopard: bloodlust like the Shark (50% more damage below half health).
+- Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.
+- Mountain Troll: regenerates at all times like the Bog Troll, but 1% of its max health per second (20).
+- Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
+- Dragon: its breath hits everybody who fights it: every 2 seconds each of them takes the full 120 (not split, like
+  the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
+  (a new hit restarts the burn).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
 

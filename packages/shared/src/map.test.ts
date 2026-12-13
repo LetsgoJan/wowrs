@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   MAP_LEGEND,
   NPC_TYPES,
+  STONECROWN_NPCS,
   TILE_SIZE,
   FRELYORD_MAP,
   TOWN_MAP,
@@ -118,6 +119,13 @@ describe("map legend", () => {
       babyCrabSpawn: "#b83fc4",
       babyMosquitoSpawn: "#9a32cf",
       ancientTree: "#1e5b2a",
+      mountainGoatSpawn: "#cdb89a",
+      harpySpawn: "#a04a7d",
+      snowLeopardSpawn: "#8fa3c4",
+      stormSpiritSpawn: "#5a4fd0",
+      mountainTrollSpawn: "#3f7052",
+      stoneGolemSpawn: "#93877a",
+      dragonSpawn: "#c1121f",
     });
   });
 
@@ -245,8 +253,9 @@ describe("FRELYORD_MAP", () => {
     for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar", "earthAltar"]) expect(count(altar)).toBe(1);
   });
 
-  it("has a spawn marker for every grown-up NPC type (baby NPCs live around the starter town)", () => {
-    for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !t.name.startsWith("Baby ") || t.name === "Baby Giant"]);
+  it("has a spawn marker for every NPC type, except the baby NPCs and the NPCs of Stonecrown", () => {
+    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || STONECROWN_NPCS.includes(name);
+    for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !elsewhere(t.name)]);
   });
 
   it("puts the snow biome NPCs on snow, and some Snow Foxes on snowy ground", () => {

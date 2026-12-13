@@ -341,7 +341,89 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     fullAttackOnEach: true, // many heads
     spawnMarker: "hydraSpawn",
   },
+  // The NPCs of Stonecrown, for players with an average level of 40 to 55 (see stonecrown.test.ts on the server).
+  {
+    name: "Mountain Goat",
+    radius: 9,
+    element: "earth",
+    stats: npcStats(650, 30, xpWithLevel("earth", 40)),
+    speed: 220,
+    aggroRange: 80,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    herdRange: 150,
+    spawnMarker: "mountainGoatSpawn",
+  },
+  {
+    name: "Harpy",
+    radius: 10,
+    element: "steam",
+    stats: npcStats(800, 45, xpWithLevel("steam", 44)),
+    speed: 280,
+    aggroRange: 140,
+    leashRange: 450,
+    spawnMarker: "harpySpawn",
+  },
+  {
+    name: "Snow Leopard",
+    radius: 11,
+    element: "ice",
+    stats: npcStats(950, 50, xpWithLevel("ice", 48)),
+    speed: 310,
+    aggroRange: 150,
+    leashRange: 450,
+    bloodlust: { belowHealthPercent: 50, bonusPercent: 50 },
+    spawnMarker: "snowLeopardSpawn",
+  },
+  {
+    name: "Storm Spirit",
+    radius: 11,
+    element: "steam",
+    stats: npcStats(1100, 60, xpWithLevel("steam", 52)),
+    speed: 190,
+    aggroRange: 150,
+    leashRange: 350,
+    lifeStealPercent: 25,
+    spawnMarker: "stormSpiritSpawn",
+  },
+  {
+    name: "Mountain Troll",
+    radius: 16,
+    element: "nature",
+    stats: npcStats(2000, 45, xpWithLevel("nature", 56)),
+    speed: 130,
+    aggroRange: 120,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    constantRegenPercent: 1,
+    spawnMarker: "mountainTrollSpawn",
+  },
+  {
+    name: "Stone Golem",
+    radius: 17,
+    element: "earth",
+    stats: npcStats(2800, 110, xpWithLevel("earth", 60)),
+    speed: 90,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    spawnMarker: "stoneGolemSpawn",
+  },
+  {
+    name: "Dragon",
+    radius: 28,
+    element: "fire",
+    stats: npcStats(9000, 120, xpWithLevel("fire", 78)),
+    speed: 140,
+    aggroRange: 200,
+    leashRange: 400,
+    hitIntervalMs: 2000,
+    burn: { damagePerSecond: 10, durationMs: 4000 },
+    fullAttackOnEach: true, // its breath reaches everybody around it
+    spawnMarker: "dragonSpawn",
+  },
 ];
+
+/** The names of the NPC types that live only in Stonecrown. */
+export const STONECROWN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
 
 /** How much smaller a baby NPC is than the grown-up version. */
 export const BABY_SIZE = 0.75;

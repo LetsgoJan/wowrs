@@ -1,0 +1,82 @@
+import { describe, it, expect } from "vitest";
+import { NPC_TYPES, STONECROWN_NPCS, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
+import { CENTER, TEST_MAP } from "./testWorld";
+import { World } from "./world";
+
+/**
+ * The balance of Stonecrown, by playing out whole fights: players with this level in every
+ * element, standing still against one NPC until one side is gone.
+ */
+const npcType = (name: string): NpcType => NPC_TYPES.find((t) => t.name === name)!;
+
+/** The element with the +50% bonus against this NPC. */
+const bestAgainst = (type: NpcType): Element => ELEMENTS.find((e) => elementDamageMultiplier(e, type.element) === 1.5)!;
+
+/** Fights `name` and returns who won, how long it took and the part of its health the player lost. */
+function fight(name: string, level: number, element: Element, players = 1) {
+  const type = npcType(name);
+  const world = new World(Math.random, TEST_MAP);
+  const near = type.radius + 10;
+  const ids = Array.from({ length: players }, (_, i) => `p${i}`);
+  ids.forEach((id, i) => {
+    const angle = (i / players) * Math.PI * 2;
+    world.addPlayer(id, `Player ${i}`, {
+      progress: {
+        elementXp: perElement(xpForLevel(level)),
+        unlockedSpells: [...ELEMENTS],
+        element,
+        mapId: "frelyord",
+        position: { x: CENTER + Math.cos(angle) * near, y: CENTER + Math.sin(angle) * near },
+        health: null,
+        coins: 0,
+        inventory: emptyInventory(),
+        teleportUnlocked: true,
+        scrollBought: false,
+      },
+    });
+  });
+  const npc = world.spawnNpcAt(type, CENTER, CENTER);
+  let lost = 0;
+  let ms = 0;
+  while (world.hasBall(npc) && ids.some((id) => world.hasBall(id)) && ms < 300_000) {
+    world.tick(TICK_MS);
+    ms += TICK_MS;
+    for (const b of world.snapshot()) if (b.id === "p0") lost = 1 - b.health / b.maxHealth;
+  }
+  const alive = ids.filter((id) => world.hasBall(id)).length;
+  return { won: !world.hasBall(npc), alive, seconds: ms / 1000, lost: alive ? lost : 1 };
+}
+
+describe("the NPCs of Stonecrown", () => {
+  it("near the pass can be beaten one at a time from an average level of 40, with any element that has no disadvantage", () => {
+    for (const name of ["Mountain Goat", "Harpy", "Snow Leopard"]) {
+      const r = fight(name, 40, npcType(name).element);
+      expect([name, r.won, r.lost < 0.8]).toEqual([name, true, true]);
+      expect(r.lost).toBeGreaterThan(0.2); // and they are not harmless
+    }
+  });
+
+  it("deeper in need the right element at an average level of 47, and are dangerous without it", () => {
+    for (const name of ["Storm Spirit", "Mountain Troll", "Stone Golem"]) {
+      const type = npcType(name);
+      const right = fight(name, 47, bestAgainst(type));
+      expect([name, right.won, right.lost < 0.85]).toEqual([name, true, true]);
+      expect(fight(name, 47, type.element).lost).toBeGreaterThan(0.85);
+    }
+  });
+
+  it("are still a fight at an average level of 55", () => {
+    for (const name of STONECROWN_NPCS) expect([name, fight(name, 55, npcType(name).element).lost > 0.15]).toEqual([name, true]);
+  });
+
+  it("are too strong for players that just start in Frelyord", () => {
+    for (const name of STONECROWN_NPCS.filter((n) => n !== "Mountain Goat")) expect([name, fight(name, 25, npcType(name).element).won]).toEqual([name, false]);
+  });
+
+  it("the Dragon is for a group: one player loses, four with the right element win", () => {
+    expect(fight("Dragon", 55, "ice").won).toBe(false);
+    expect(fight("Dragon", 50, "ice", 2).won).toBe(false);
+    const group = fight("Dragon", 52, "ice", 4);
+    expect([group.won, group.alive]).toEqual([true, 4]);
+  });
+});

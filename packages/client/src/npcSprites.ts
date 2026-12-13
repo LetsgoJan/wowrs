@@ -310,6 +310,87 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     }
     s.circle(-0.35, 0, 0.6, "#2e7d5b");
   },
+  "Mountain Goat": (s) => {
+    // A cream, woolly body, a short tail, and a narrow head with horns curling back.
+    s.ellipse(-0.8, 0, 0.18, 0.12, "#f5efe0");
+    bothSides((side) => {
+      s.ellipse(0.3, side * 0.36, 0.16, 0.1, "#b8a88a");
+      s.ellipse(-0.5, side * 0.36, 0.16, 0.1, "#b8a88a");
+    });
+    s.ellipse(-0.15, 0, 0.65, 0.42, "#e9dfc8");
+    s.ellipse(0.65, 0, 0.28, 0.17, "#f5efe0");
+    bothSides((side) => s.line([0.6, side * 0.1, 0.45, side * 0.36, 0.15, side * 0.5, -0.05, side * 0.4], 0.11, "#5d4a36"));
+    s.circle(0.92, 0, 0.06, "#4a3b2c");
+  },
+  Harpy: (s) => {
+    // Broad feathered wings, a tail, a woman's head with dark hair and two claws in front.
+    bothSides((side) => {
+      s.poly([0.3, side * 0.1, 0.05, side * 1.15, -0.2, side * 1.05, -0.3, side * 0.8, -0.5, side * 0.7, -0.35, side * 0.1], "#8e5a7a");
+      s.poly([0.2, side * 0.1, 0, side * 0.75, -0.25, side * 0.6, -0.25, side * 0.1], "#b07a9a");
+      s.line([0.2, side * 0.2, 0.75, side * 0.3], 0.08, "#c9a227");
+    });
+    s.poly([-0.35, 0, -1, -0.3, -0.85, 0, -1, 0.3], "#8e5a7a");
+    s.ellipse(0, 0, 0.45, 0.28, "#b07a9a");
+    s.circle(0.25, 0, 0.32, "#3b2430");
+    s.circle(0.36, 0, 0.23, "#e8b996");
+  },
+  "Snow Leopard": (s) => {
+    // A long pale body with dark spots, a very long thick tail and round ears.
+    s.line([-0.65, 0, -1.2, 0], 0.2, "#d5dbe3");
+    bothSides((side) => {
+      s.ellipse(0.35, side * 0.34, 0.2, 0.11, "#cfd6df");
+      s.ellipse(-0.45, side * 0.34, 0.2, 0.11, "#cfd6df");
+    });
+    s.ellipse(-0.1, 0, 0.72, 0.36, "#e3e8ee");
+    for (const [x, y] of [[-0.5, 0.12], [-0.5, -0.12], [-0.25, 0], [-0.05, 0.2], [-0.05, -0.2], [0.18, 0]]) s.circle(x, y, 0.07, "#5f6b7a");
+    bothSides((side) => s.circle(0.5, side * 0.22, 0.1, "#b9c3cf"));
+    s.circle(0.66, 0, 0.27, "#edf1f5");
+    s.circle(0.93, 0, 0.05, "#111");
+  },
+  "Storm Spirit": (s) => {
+    // A dark, swirling cloud with two glowing eyes and lightning on both sides.
+    s.translucent();
+    for (let i = 0; i < 6; i++) s.circle(Math.cos((i / 6) * Math.PI * 2) * 0.5, Math.sin((i / 6) * Math.PI * 2) * 0.5, 0.45, i % 2 ? "#5c6bc0" : "#7986cb");
+    s.circle(0, 0, 0.5, "#3f4a9a");
+    s.opaque();
+    bothSides((side) => {
+      s.line([-0.3, side * 0.2, 0, side * 0.55, 0.15, side * 0.45, 0.5, side * 0.85], 0.07, "#fff59d");
+      s.circle(0.4, side * 0.17, 0.09, "#fffde7");
+    });
+  },
+  "Mountain Troll": (s) => {
+    // A huge green-grey man in furs, with big hands, small horns and a bald head.
+    humanoid(s, "#6b5b45", "#7d9a78", { head: 0.4, hand: 0.3 });
+    bothSides((side) => {
+      s.ellipse(-0.1, side * 0.62, 0.35, 0.25, "#8a765a");
+      s.poly([0.1, side * 0.28, 0.3, side * 0.6, 0.28, side * 0.22], "#e8e0c8");
+    });
+    s.ellipse(0.4, 0, 0.16, 0.1, "#6b8766");
+  },
+  "Stone Golem": (s) => {
+    // Blocks of grey stone: two heavy fists, broad shoulders and a small head with glowing eyes.
+    bothSides((side) => {
+      s.poly([0.4, side * 0.5, 0.8, side * 0.5, 0.95, side * 0.75, 0.75, side * 0.98, 0.4, side * 0.95, 0.3, side * 0.7], "#8d8a86");
+      s.poly([-0.4, side * 0.4, 0.25, side * 0.45, 0.3, side * 0.95, -0.1, side * 1.1, -0.45, side * 0.85], "#75726e");
+    });
+    s.poly([-0.6, -0.4, -0.2, -0.62, 0.35, -0.5, 0.5, 0, 0.35, 0.5, -0.2, 0.62, -0.6, 0.4], "#9a9792");
+    s.poly([0, -0.25, 0.4, -0.25, 0.5, 0, 0.4, 0.25, 0, 0.25], "#b3b0aa");
+    bothSides((side) => s.circle(0.36, side * 0.12, 0.06, "#ffb74d"));
+  },
+  Dragon: (s) => {
+    // Great red wings with fingers, a long body with a tail and spikes, and a horned head.
+    bothSides((side) => {
+      s.poly([0.3, side * 0.15, 0.35, side * 1.2, 0, side * 0.95, -0.2, side * 1.15, -0.4, side * 0.8, -0.65, side * 0.85, -0.4, side * 0.15], "#b23a2e");
+      for (const [x, y] of [[0.35, 1.2], [-0.2, 1.15], [-0.65, 0.85]]) s.line([0.1, side * 0.2, x, side * y], 0.05, "#7f1d1d");
+    });
+    s.poly([-0.4, -0.2, -1.05, -0.05, -1.25, -0.16, -1.2, 0, -1.25, 0.16, -1.05, 0.05, -0.4, 0.2], "#8e2420");
+    s.ellipse(-0.05, 0, 0.6, 0.3, "#c0392b");
+    for (const x of [-0.45, -0.2, 0.05]) s.poly([x, -0.07, x - 0.18, 0, x, 0.07], "#f0b27a");
+    s.ellipse(0.55, 0, 0.25, 0.16, "#c0392b");
+    bothSides((side) => s.line([0.75, side * 0.1, 0.5, side * 0.34], 0.08, "#f5e6c8"));
+    s.ellipse(0.85, 0, 0.27, 0.17, "#d64a3a");
+    bothSides((side) => s.circle(0.85, side * 0.09, 0.05, "#ffeb3b"));
+  },
 };
 
 /** Shapes that draw on a canvas whose transform is already set to the drawing's units. */

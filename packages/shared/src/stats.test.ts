@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
+  STONECROWN_NPCS,
   cloneStats,
   elementLevels,
   perElement,
@@ -10,6 +11,9 @@ import {
   regenPerSecond,
   totalLevel,
 } from "./index";
+
+/** Every NPC type but those of Stonecrown, which have a test of their own below. */
+const ELSEWHERE = NPC_TYPES.filter((t) => !STONECROWN_NPCS.includes(t.name));
 
 describe("stats", () => {
   it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
@@ -89,7 +93,7 @@ describe("stats", () => {
   });
 
   it("leash ranges: Crows 800, Wolves 400, the others the default of 300", () => {
-    const leash = Object.fromEntries(NPC_TYPES.map((t) => [t.name, t.leashRange]));
+    const leash = Object.fromEntries(ELSEWHERE.map((t) => [t.name, t.leashRange]));
     expect(leash).toEqual({
       Goblin: 300,
       Frog: 300,
@@ -170,22 +174,22 @@ describe("stats", () => {
   it("Yetis hit every 3 seconds and each hit freezes for 1 second; no other NPC freezes", () => {
     const yeti = NPC_TYPES.find((t) => t.name === "Yeti")!;
     expect([yeti.hitIntervalMs, yeti.freezeMs, yeti.burn]).toEqual([3000, 1000, undefined]);
-    for (const t of NPC_TYPES) if (t !== yeti) expect(t.freezeMs).toBeUndefined();
+    for (const t of ELSEWHERE) if (t !== yeti) expect(t.freezeMs).toBeUndefined();
   });
 
   it("Water Spirits steal 50% of the damage they deal as life, Leeches 100%", () => {
     const steal: Record<string, number> = { "Water Spirit": 50, Leech: 100 };
-    for (const t of NPC_TYPES) expect(t.lifeStealPercent).toBe(steal[t.name]);
+    for (const t of ELSEWHERE) expect(t.lifeStealPercent).toBe(steal[t.name]);
   });
 
   it("only Sharks have bloodlust: 50% more damage below half health", () => {
-    for (const t of NPC_TYPES) {
+    for (const t of ELSEWHERE) {
       expect(t.bloodlust).toEqual(t.name === "Shark" ? { belowHealthPercent: 50, bonusPercent: 50 } : undefined);
     }
   });
 
   it("only Swamp Toads poison: a stack of 3 per second for 5 seconds every second, at most 5", () => {
-    for (const t of NPC_TYPES) {
+    for (const t of ELSEWHERE) {
       expect(t.poison).toEqual(
         t.name === "Swamp Toad" ? { damagePerSecond: 3, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } : undefined,
       );
@@ -193,16 +197,16 @@ describe("stats", () => {
   });
 
   it("only Bog Trolls regenerate at all times: 3% per second", () => {
-    for (const t of NPC_TYPES) expect(t.constantRegenPercent).toBe(t.name === "Bog Troll" ? 3 : undefined);
+    for (const t of ELSEWHERE) expect(t.constantRegenPercent).toBe(t.name === "Bog Troll" ? 3 : undefined);
   });
 
   it("only Hydras give every opponent their full attack", () => {
-    for (const t of NPC_TYPES) expect(t.fullAttackOnEach).toBe(t.name === "Hydra" ? true : undefined);
+    for (const t of ELSEWHERE) expect(t.fullAttackOnEach).toBe(t.name === "Hydra" ? true : undefined);
   });
 
   it("Mammoths have a herd of 400 units, Mosquitoes a swarm of 300", () => {
     const herd: Record<string, number> = { Mammoth: 400, Mosquito: 300, "Baby Mosquito": 300 };
-    for (const t of NPC_TYPES) expect(t.herdRange).toBe(herd[t.name]);
+    for (const t of ELSEWHERE) expect(t.herdRange).toBe(herd[t.name]);
   });
 
   it("Ents and Frost Wraiths slow the player they have aggro on by 25% and 40%", () => {
@@ -264,5 +268,23 @@ describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)"
     const levels = sorted.map((t) => elementLevels(t.stats.elementXp)[t.element]);
     expect(levels).toEqual([...levels].sort((a, b) => a - b));
     expect([levels[0], levels[levels.length - 1]]).toEqual([20, 61]);
+  });
+});
+
+describe("the NPCs of Stonecrown", () => {
+  it("have the agreed stats and specials", () => {
+    const rows = STONECROWN_NPCS.map((name) => {
+      const { stats, speed, aggroRange, leashRange, element, name: _name, radius: _radius, spawnMarker: _marker, ...specials } = NPC_TYPES.find((t) => t.name === name)!;
+      return [name, element, elementLevels(stats.elementXp)[element], stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials];
+    });
+    expect(rows).toEqual([
+      ["Mountain Goat", "earth", 40, 650, 30, 220, 80, 300, { herdRange: 150 }],
+      ["Harpy", "steam", 44, 800, 45, 280, 140, 450, {}],
+      ["Snow Leopard", "ice", 48, 950, 50, 310, 150, 450, { bloodlust: { belowHealthPercent: 50, bonusPercent: 50 } }],
+      ["Storm Spirit", "steam", 52, 1100, 60, 190, 150, 350, { lifeStealPercent: 25 }],
+      ["Mountain Troll", "nature", 56, 2000, 45, 130, 120, 300, { constantRegenPercent: 1 }],
+      ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
+      ["Dragon", "fire", 78, 9000, 120, 140, 200, 400, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true }],
+    ]);
   });
 });
