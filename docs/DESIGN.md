@@ -313,6 +313,10 @@
   - the abandoned lumber camp: three huts around a bare yard, in the north-east;
   - the ruin: broken stone walls around a floor of stones, in the north-west;
   - the swamp: dark grass with shallow pools and clumps of trees, deep in the west.
+- NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
+  Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
+  All but the baby NPCs live away from the main path: a player on it does not come within their aggro
+  range. There are none near the ancient tree or on the island in the lake.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -404,7 +408,7 @@
   and attack were multiplied by how much a player's max health and attack grow from the old level
   to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
   and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same.
-- Baby NPCs live only around the starter town and on the near part of the Driftmoor Coast (see Zones): weak, small versions of NPCs of
+- Baby NPCs live only around the starter town and on the near parts of the Driftmoor Coast and Eldergrove (see Zones): weak, small versions of NPCs of
   Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
   swarms like the Mosquito) and are drawn the same, 25% smaller.
 

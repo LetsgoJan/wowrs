@@ -80,6 +80,13 @@ describe("the Driftmoor Coast", () => {
   });
 });
 
+/** Places all along the main path of Eldergrove: the west road, the loop and the coast road. */
+const MAIN_PATH = [
+  [470, 290], [439, 310], [405, 330], [380, 315], [317, 278], [277, 262], [227, 275], [169, 313], [140, 371], [110, 427],
+  [102, 472], [147, 527], [191, 577], [259, 596], [309, 599], [367, 581], [420, 548], [425, 476], [435, 418], [400, 353],
+  [474, 736], [441, 721], [428, 692], [394, 640], [399, 587],
+];
+
 describe("Eldergrove", () => {
   const reach = reachable();
   const canReach = (x: number, y: number) => reach[y * TOWN_MAP.width + x] === 1;
@@ -109,5 +116,26 @@ describe("Eldergrove", () => {
     let closed = 0;
     for (let y = 0; y < 805; y++) for (let x = 0; x < EAST; x++) if (!isBlocked(TOWN_MAP, x, y) && !canReach(x, y)) closed++;
     expect(closed).toBe(0);
+  });
+
+  const spawns = TOWN_MAP.markers
+    .filter((m) => m.tileX < EAST && m.type !== "ancientTree")
+    .map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! }));
+
+  it("has NPCs that players can reach: weak ones in the east, stronger ones in the middle, wolves and ents deep in the west", () => {
+    expect(spawns).toHaveLength(59);
+    for (const { npc, tileX, tileY } of spawns) {
+      expect([tileX, tileY, canReach(tileX, tileY)]).toEqual([tileX, tileY, true]);
+      const part = tileX > 400 ? "east" : tileX > 180 ? "middle" : "west";
+      expect([npc.name, part]).toEqual([npc.name, npc.name.startsWith("Baby ") ? "east" : ["Wolf", "Ent"].includes(npc.name) ? "west" : "middle"]);
+    }
+  });
+
+  it("keeps the strong NPCs away from the main path: the whole loop can be walked without aggro", () => {
+    const strong = spawns.filter((m) => !m.npc.name.startsWith("Baby "));
+    for (const [x, y] of MAIN_PATH) {
+      expect([x, y, terrainAt(TOWN_MAP, x, y)]).toEqual([x, y, "ground"]);
+      for (const m of strong) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
+    }
   });
 });
