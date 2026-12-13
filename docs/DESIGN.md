@@ -202,9 +202,11 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 980 x 850 tiles). The
-  town and everything that belongs to it (described here) lie in the top right 490 x 420 tiles; south of
-  it is the Driftmoor Coast and west of both is Eldergrove (see Zones).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
+  town and everything that belongs to it (described here) lie in 490 x 420 tiles on the right, from tile
+  row 400 down; south of it is the Driftmoor Coast, west of both is Eldergrove, and north of all is
+  Stonecrown (see Zones). The beach of the town goes on to the north and then bends to the east,
+  where the sea leaves the map.
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -228,7 +230,7 @@
   bends a little in the forest and enters the mountains halfway between two places, where it
   splits: to the left a snowy valley with the frozen lake (4 ice spots on it), with snowy ground
   and patches of snow around it; to the right the quarry, a large stone clearing (about 96 x 74
-  tiles) with 24 ore rocks.
+  tiles) with 24 ore rocks. Between the two a pass goes on to the north, into Stonecrown.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
   to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -273,7 +275,7 @@
 - There are two zones now: the Driftmoor Coast and Eldergrove.
 
 ### Driftmoor Coast
-- The land south of the town, on the same map (from tile row 432 down, tile column 490 to 980): about 400 x 400 tiles of land,
+- The land south of the town, on the same map (from tile row 832 down, tile column 490 to 980): about 400 x 400 tiles of land,
   meant for a quest story later. Its places are only scenery for now.
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
   Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
@@ -298,7 +300,7 @@
   within their aggro range.
 
 ### Eldergrove
-- The great forest west of the town and the Driftmoor Coast, on the same map (tile column 0 to 490):
+- The great forest west of the town and the Driftmoor Coast, on the same map (tile column 0 to 490, from tile row 400 down):
   as large as both together, meant for a quest story later. Its places are only scenery for now.
 - Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
   dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
@@ -316,10 +318,29 @@
   - the abandoned lumber camp: three huts around a bare yard, in the north-east;
   - the ruin: broken stone walls around a floor of stones, in the north-west;
   - the swamp: dark grass with shallow pools and clumps of trees, deep in the west.
+
 - NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
   Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
   All but the baby NPCs live away from the main path: a player on it does not come within their aggro
   range. There are none near the ancient tree or on the island in the lake.
+
+### Stonecrown
+- The high mountains in the north, over the whole width of the map (tile row 0 to 400): a zone for
+  players with an average level of 40 to 55 in every element (total level 280 to 385).
+- There is one way in: the pass between the frozen lake and the quarry, from the end of the north
+  street of the town.
+- Between the rocks is a network of valleys, ravines (some are dead ends) and glades. The low valleys in the
+  south have grass, dark grass and stone; the high ones in the north have snowy ground, with drifts of
+  snow (which slow players, see Hazards) along the sides. A road makes a loop through the main
+  valleys: ground in the low part, stone in the high part. Narrower roads lead to the places.
+- Places (only scenery for now):
+  - the mountain lake, in the middle of the low valleys;
+  - the abandoned mine, in the south-west: a tunnel into the rock with wooden frames and planks;
+  - the glacier, in the north-west: a large field of ice;
+  - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
+    gates in the north and the south;
+  - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
+    rock with one way in.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball

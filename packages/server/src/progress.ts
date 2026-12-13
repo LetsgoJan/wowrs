@@ -26,17 +26,20 @@ export interface SavedProgress {
  * Version of the layout of the starter town, saved with every character. Layout 2 (the town map
  * grew west and north) moved everything in the old town by TOWN_LAYOUT_2_SHIFT units; layout 3
  * (110 tiles more to the west) by TOWN_LAYOUT_3_SHIFT; layout 4 (490 tiles more to the west, for
- * Eldergrove) by TOWN_LAYOUT_4_SHIFT.
+ * Eldergrove) by TOWN_LAYOUT_4_SHIFT; layout 5 (400 tiles more to the north, for Stonecrown) by
+ * TOWN_LAYOUT_5_SHIFT.
  */
-export const TOWN_LAYOUT = 4;
+export const TOWN_LAYOUT = 5;
 export const TOWN_LAYOUT_2_SHIFT = { x: 600, y: 1500 };
 export const TOWN_LAYOUT_3_SHIFT = { x: 1100, y: 0 };
 export const TOWN_LAYOUT_4_SHIFT = { x: 4900, y: 0 };
+export const TOWN_LAYOUT_5_SHIFT = { x: 0, y: 4000 };
 /** The layouts that moved the town, with how far. Layout 1 was saved without a number. */
 const TOWN_LAYOUT_SHIFTS = [
   { layout: 2, shift: TOWN_LAYOUT_2_SHIFT },
   { layout: 3, shift: TOWN_LAYOUT_3_SHIFT },
   { layout: 4, shift: TOWN_LAYOUT_4_SHIFT },
+  { layout: 5, shift: TOWN_LAYOUT_5_SHIFT },
 ];
 
 /** Saved progress as JSON, with the layout of the starter town it was saved in. */

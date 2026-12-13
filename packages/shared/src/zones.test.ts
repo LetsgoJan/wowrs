@@ -6,6 +6,10 @@ import { ZONES, zoneAt } from "./zones";
 
 /** The town and the Driftmoor Coast start at this tile column; west of it is Eldergrove. */
 const EAST = 490;
+/** North of this tile row is Stonecrown; tile rows in these tests count from here. */
+const NORTH = 400;
+/** The index of a tile in what reachable() returns. */
+const tileAt = (x: number, y: number) => (NORTH + y) * TOWN_MAP.width + x;
 
 /** The tiles a player can walk to from the player spawn of the town, without stepping on `closed` tiles. */
 function reachable(closed: (x: number, y: number) => boolean = () => false): Uint8Array {
@@ -37,17 +41,17 @@ describe("zones", () => {
   });
 
   it("the Driftmoor Coast is south of the town, only on that map", () => {
-    expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(600))?.name).toBe("Driftmoor Coast");
-    expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(287))).toBeNull(); // the town square
-    expect(zoneAt("frelyord", tileCenter(EAST + 276), tileCenter(600))).toBeNull();
+    expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 600))?.name).toBe("Driftmoor Coast");
+    expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 287))).toBeNull(); // the town square
+    expect(zoneAt("frelyord", tileCenter(EAST + 276), tileCenter(NORTH + 600))).toBeNull();
   });
 });
 
 describe("the Driftmoor Coast", () => {
   const reach = reachable();
   // Tile columns here count from the west edge of the Driftmoor Coast.
-  const canReach = (x: number, y: number) => reach[y * TOWN_MAP.width + EAST + x] === 1;
-  const spawns = TOWN_MAP.markers.filter((m) => m.tileX >= EAST && m.tileY >= 432).map((m) => ({ ...m, tileX: m.tileX - EAST }));
+  const canReach = (x: number, y: number) => reach[tileAt(EAST + x, y)] === 1;
+  const spawns = TOWN_MAP.markers.filter((m) => m.tileX >= EAST && m.tileY >= NORTH + 432).map((m) => ({ ...m, tileX: m.tileX - EAST, tileY: m.tileY - NORTH }));
 
   it("can be walked from the town to the cape, the village, the cove, the stone circle, the island, the west end and the beach", () => {
     for (const [x, y] of [[218, 790], [366, 570], [86, 746], [98, 560], [334, 756], [36, 748], [400, 430], [276, 440]]) {
@@ -56,9 +60,9 @@ describe("the Driftmoor Coast", () => {
   });
 
   it("has only one way into the hidden cove", () => {
-    const closed = reachable((x, y) => Math.hypot(x - EAST - 68, y - 743) < 6);
-    expect(closed[748 * TOWN_MAP.width + EAST + 36]).toBe(1); // the road goes on
-    expect(closed[746 * TOWN_MAP.width + EAST + 86]).toBe(0);
+    const closed = reachable((x, y) => Math.hypot(x - EAST - 68, y - NORTH - 743) < 6);
+    expect(closed[tileAt(EAST + 36, 748)]).toBe(1); // the road goes on
+    expect(closed[tileAt(EAST + 86, 746)]).toBe(0);
   });
 
   it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
@@ -74,7 +78,7 @@ describe("the Driftmoor Coast", () => {
   it("keeps the strong NPCs away from the road: it can be walked to the west end and the cape without aggro", () => {
     const strong = spawns.map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! })).filter((m) => !m.npc.name.startsWith("Baby "));
     for (const [x, y] of [[326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [150, 674], [112, 680], [78, 704], [54, 730], [36, 748], [222, 694], [212, 728], [220, 762], [218, 790]]) {
-      expect(terrainAt(TOWN_MAP, EAST + x, y)).toBe("ground");
+      expect(terrainAt(TOWN_MAP, EAST + x, NORTH + y)).toBe("ground");
       for (const m of strong) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }
   });
@@ -89,13 +93,13 @@ const MAIN_PATH = [
 
 describe("Eldergrove", () => {
   const reach = reachable();
-  const canReach = (x: number, y: number) => reach[y * TOWN_MAP.width + x] === 1;
+  const canReach = (x: number, y: number) => reach[tileAt(x, y)] === 1;
 
   it("is everything west of the town and the Driftmoor Coast", () => {
-    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(285))?.name).toBe("Eldergrove"); // the west road
-    expect(zoneAt("town", tileCenter(EAST), tileCenter(285))).toBeNull(); // the woodcutter's clearing
-    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(740))?.name).toBe("Eldergrove"); // the coast road
-    expect(zoneAt("town", tileCenter(EAST), tileCenter(740))?.name).toBe("Driftmoor Coast");
+    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(NORTH + 285))?.name).toBe("Eldergrove"); // the west road
+    expect(zoneAt("town", tileCenter(EAST), tileCenter(NORTH + 285))).toBeNull(); // the woodcutter's clearing
+    expect(zoneAt("town", tileCenter(EAST - 1), tileCenter(NORTH + 740))?.name).toBe("Eldergrove"); // the coast road
+    expect(zoneAt("town", tileCenter(EAST), tileCenter(NORTH + 740))?.name).toBe("Driftmoor Coast");
   });
 
   it("can be walked to the ancient tree, the lake and its island, the lumber camp, the ruin, the swamp and the beach", () => {
@@ -105,8 +109,8 @@ describe("Eldergrove", () => {
   });
 
   it("has two ways in: the west road of the town and the coast road", () => {
-    const seam = (from: number, to: number) => (x: number, y: number) => x === EAST && y >= from && y < to;
-    const at = 430 * TOWN_MAP.width + 300; // the ancient tree
+    const seam = (from: number, to: number) => (x: number, y: number) => x === EAST && y >= NORTH + from && y < NORTH + to;
+    const at = tileAt(300, 430); // the ancient tree
     expect(reachable(seam(432, 850))[at]).toBe(1); // only the west road
     expect(reachable(seam(0, 432))[at]).toBe(1); // only the coast
     expect(reachable(seam(0, 850))[at]).toBe(0);
@@ -114,13 +118,13 @@ describe("Eldergrove", () => {
 
   it("has no places that are closed off, except its island in the sea", () => {
     let closed = 0;
-    for (let y = 0; y < 805; y++) for (let x = 0; x < EAST; x++) if (!isBlocked(TOWN_MAP, x, y) && !canReach(x, y)) closed++;
+    for (let y = 0; y < 805; y++) for (let x = 0; x < EAST; x++) if (!isBlocked(TOWN_MAP, x, NORTH + y) && !canReach(x, y)) closed++;
     expect(closed).toBe(0);
   });
 
   const spawns = TOWN_MAP.markers
-    .filter((m) => m.tileX < EAST && m.type !== "ancientTree")
-    .map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! }));
+    .filter((m) => m.tileX < EAST && m.tileY >= NORTH && m.type !== "ancientTree")
+    .map((m) => ({ ...m, tileY: m.tileY - NORTH, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! }));
 
   it("has NPCs that players can reach: weak ones in the east, stronger ones in the middle, wolves and ents deep in the west", () => {
     expect(spawns).toHaveLength(59);
@@ -134,8 +138,32 @@ describe("Eldergrove", () => {
   it("keeps the strong NPCs away from the main path: the whole loop can be walked without aggro", () => {
     const strong = spawns.filter((m) => !m.npc.name.startsWith("Baby "));
     for (const [x, y] of MAIN_PATH) {
-      expect([x, y, terrainAt(TOWN_MAP, x, y)]).toEqual([x, y, "ground"]);
+      expect([x, y, terrainAt(TOWN_MAP, x, NORTH + y)]).toEqual([x, y, "ground"]);
       for (const m of strong) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }
+  });
+});
+
+describe("Stonecrown", () => {
+  // Tile rows here count from the top of the map.
+  const reach = reachable();
+
+  it("can be walked to the lake, the mine, the glacier, the fortress and the dragon's nest", () => {
+    for (const [x, y] of [[420, 262], [96, 310], [52, 309], [148, 112], [540, 162], [862, 84]]) {
+      expect([x, y, reach[y * TOWN_MAP.width + x]]).toEqual([x, y, 1]);
+    }
+  });
+
+  it("has one way in: the pass north of the town", () => {
+    const closed = reachable((x, y) => y === NORTH && Math.abs(x - 755) < 12);
+    expect(closed[84 * TOWN_MAP.width + 862]).toBe(0);
+    expect(closed[310 * TOWN_MAP.width + 96]).toBe(0);
+    expect(closed[291 * TOWN_MAP.width + 975]).toBe(1); // the beach is not part of it
+  });
+
+  it("has no places that are closed off", () => {
+    let closed = 0;
+    for (let y = 0; y < NORTH; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (!isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
+    expect(closed).toBe(0);
   });
 });

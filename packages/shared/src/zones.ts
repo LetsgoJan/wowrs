@@ -13,8 +13,8 @@ export interface Zone {
 }
 
 export const ZONES: readonly Zone[] = [
-  { name: "Driftmoor Coast", mapId: "town", x0: 490, y0: 432, x1: 980, y1: 850 },
-  { name: "Eldergrove", mapId: "town", x0: 0, y0: 0, x1: 490, y1: 850 },
+  { name: "Driftmoor Coast", mapId: "town", x0: 490, y0: 832, x1: 980, y1: 1250 },
+  { name: "Eldergrove", mapId: "town", x0: 0, y0: 400, x1: 490, y1: 1250 },
 ];
 
 /** The zone at a place (in units) on a map, or null. */
