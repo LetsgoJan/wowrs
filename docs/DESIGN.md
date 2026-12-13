@@ -11,7 +11,10 @@
   is on one map; a player only sees the balls on its own map. A ball cannot cross the edge of its
   map: it stops against it. Players go from one map to the other by teleporting at a Wizard (see
   Elemental spells).
-- The server runs at 20 ticks per second (50 ms per tick).
+- The server runs at 20 ticks per second (50 ms per tick). After every tick it sends each player only
+  what is near it: the balls on its screen and up to 300 units outside it (on every side), and the
+  fire bullets that can fly into that. A dead player gets what is near the place where it died. The
+  client tells how large its screen is (1920 x 1080 until then, at most 5120 x 2880).
 
 ## Map
 - Every map is built from an image: Frelyord from docs/frelyord.png (800 x 800 pixels), the starter
@@ -681,7 +684,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds.
 - Walking makes no difference: players regenerate while walking as while standing still.
-- Health bar: below the ball. When health has been at max for 3 seconds, the bar fades
+- Health bar: below the ball. A ball that comes into view with full health has none. When health has been at max for 3 seconds, the bar fades
   out in 0.5 seconds and is then invisible. As soon as health drops below max, it is
   visible again immediately.
 - Debug feature: U deals 20 damage to yourself. This does not work when the server runs

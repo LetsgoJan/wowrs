@@ -149,12 +149,12 @@ describe("characters", () => {
     const xp = world.progress("a")!.elementXp;
     world.damage("a", 10_000);
     characters.saveDeaths(new Set(["a"]));
-    expect(characters.deadOn("a")).toBe("town");
+    expect(characters.diedAt("a")).toEqual({ mapId: "town", ...SPAWN });
     expect(characters.playerInfo("a")!.name).toBe("Alice");
 
     expect(characters.respawn("a")).toEqual({ type: "respawned" });
     expect(world.progress("a")).toMatchObject({ elementXp: xp, mapId: "town", position: SPAWN });
-    expect(characters.deadOn("a")).toBeUndefined();
+    expect(characters.diedAt("a")).toBeUndefined();
     expect(characters.respawn("a")).toBeNull();
   });
 

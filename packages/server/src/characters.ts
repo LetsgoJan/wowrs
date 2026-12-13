@@ -129,9 +129,10 @@ export class Characters {
     return added.ok ? { type: "respawned" } : refuse(added.error);
   }
 
-  /** The map a dead player still looks at: the one it died on. */
-  deadOn(id: string): MapId | undefined {
-    return this.dead.get(id)?.mapId;
+  /** What a dead player still looks at: where it died. */
+  diedAt(id: string): { mapId: MapId; x: number; y: number } | undefined {
+    const death = this.dead.get(id);
+    return death && { mapId: death.mapId, x: death.x, y: death.y };
   }
 
   /** The name and element of a player, dead or alive (for the chat). */

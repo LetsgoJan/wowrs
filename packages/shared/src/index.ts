@@ -17,5 +17,6 @@ export * from "./protocol";
 export * from "./stats";
 export * from "./maps";
 export * from "./zones";
+export * from "./view";
 export * from "./bullets";
 export * from "./spells";

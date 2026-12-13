@@ -235,6 +235,12 @@ function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
 }
 
+/** Tells the server how large the screen is: it sends only what is near it. */
+function sendView(): void {
+  if (canvas.clientWidth > 0 && canvas.clientHeight > 0) send({ type: "view", width: canvas.clientWidth, height: canvas.clientHeight });
+}
+window.addEventListener("resize", sendView);
+
 /** Back to the title screen, with a message; on the view it was on or another one. */
 function showTitle(message: string, view?: "menu" | "login"): void {
   socket = null;
@@ -302,6 +308,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       title.hide();
       menu.close();
       canvas.hidden = false;
+      sendView();
     } else if (msg.type === "guestPrompt") {
       guestPanel.ask();
     } else if (msg.type === "claimError") {

@@ -21,6 +21,7 @@ describe("HealthBarFader", () => {
 
   it("stays visible for 3 seconds at full, then fades and disappears", () => {
     const f = new HealthBarFader();
+    f.update(-1, [ball(90)]);
     f.update(0, [ball(100)]);
     expect(f.alpha("a", HEALTHBAR_FADE_DELAY_MS)).toBe(1);
     expect(f.alpha("a", HEALTHBAR_FADE_DELAY_MS + HEALTHBAR_FADE_MS / 2)).toBeCloseTo(0.5);
@@ -44,11 +45,13 @@ describe("HealthBarFader", () => {
     expect(f.alpha("a", 10_000)).toBe(1);
   });
 
-  it("forgets balls that are gone", () => {
+  it("is not there for a ball that comes into view with full health", () => {
     const f = new HealthBarFader();
     f.update(0, [ball(100)]);
-    f.update(10_000, []);
-    f.update(10_000, [ball(100)]); // back: the 3 seconds start over
-    expect(f.alpha("a", 12_000)).toBe(1);
+    expect(f.alpha("a", 0)).toBe(0);
+    f.update(1000, [ball(80)]);
+    f.update(2000, []); // out of view
+    f.update(3000, [ball(100)]); // and back, healed
+    expect(f.alpha("a", 3000)).toBe(0);
   });
 });

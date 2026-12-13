@@ -6,13 +6,16 @@ import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@wow
  */
 export class HealthBarFader {
   private fullSince = new Map<string, number>();
+  /** The balls of the last update. */
+  private known = new Set<string>();
 
   update(now: number, balls: BallState[]): void {
     const present = new Set<string>();
     for (const p of balls) {
       present.add(p.id);
       if (p.health >= p.maxHealth) {
-        if (!this.fullSince.has(p.id)) this.fullSince.set(p.id, now);
+        // A ball that comes into view with full health has no bar.
+        if (!this.fullSince.has(p.id)) this.fullSince.set(p.id, this.known.has(p.id) ? now : -Infinity);
       } else {
         this.fullSince.delete(p.id);
       }
@@ -20,6 +23,7 @@ export class HealthBarFader {
     for (const id of this.fullSince.keys()) {
       if (!present.has(id)) this.fullSince.delete(id);
     }
+    this.known = present;
   }
 
   alpha(id: string, now: number): number {
@@ -32,5 +36,6 @@ export class HealthBarFader {
 
   clear(): void {
     this.fullSince.clear();
+    this.known.clear();
   }
 }

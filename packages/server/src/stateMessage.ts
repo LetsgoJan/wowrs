@@ -1,0 +1,51 @@
+import { BULLET_RANGE, VIEW_MARGIN, inView, type BallState, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+
+/** Everything on one map after a tick. */
+export interface MapState {
+  mapId: MapId;
+  time: number;
+  balls: BallState[];
+  shots: BulletShot[];
+  hits: BulletHit[];
+  work: WorkState;
+}
+
+/**
+ * Makes the state messages of one map for one tick. Every player gets only the balls near its
+ * screen. A ball is turned into JSON at most once, however many players see it.
+ */
+export class StateMessages {
+  private json = new Map<BallState, string>();
+  private byId: Map<string, BallState>;
+
+  constructor(private state: MapState) {
+    this.byId = new Map(state.balls.map((b) => [b.id, b]));
+  }
+
+  /** Where the ball with this id is. */
+  placeOf(id: string): { x: number; y: number } | undefined {
+    return this.byId.get(id);
+  }
+
+  /** The state message for a player that looks at `center` on a screen of size `view`. */
+  messageFor(center: { x: number; y: number }, view: ViewSize): string {
+    const { balls, shots, ...rest } = this.state;
+    const near = balls.filter((b) => inView(center, view, b)).map((b) => this.ballJson(b));
+    const head = {
+      type: "state",
+      ...rest,
+      // A bullet fired outside the view can fly into it.
+      shots: shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE)),
+    } satisfies Omit<Extract<ServerMessage, { type: "state" }>, "balls">;
+    return `${JSON.stringify(head).slice(0, -1)},"balls":[${near.join(",")}]}`;
+  }
+
+  private ballJson(ball: BallState): string {
+    let json = this.json.get(ball);
+    if (json === undefined) {
+      json = JSON.stringify(ball);
+      this.json.set(ball, json);
+    }
+    return json;
+  }
+}

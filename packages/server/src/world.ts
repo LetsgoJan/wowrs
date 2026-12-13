@@ -68,10 +68,12 @@ export interface AddPlayerOptions {
   progress?: SavedProgress;
 }
 
-/** A player that died, on which map, with the progress to save and to respawn with. */
+/** A player that died, where, with the progress to save and to respawn with. */
 export interface PlayerDeath {
   id: string;
   mapId: MapId;
+  x: number;
+  y: number;
   name: string;
   progress: SavedProgress;
 }
@@ -533,7 +535,7 @@ export class World {
     if (ball.health === 0) {
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
-      if (progress) this.playerDeaths.push({ id, mapId: this.mapId, name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
+      if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
       const spawn = this.npcSpawns.get(id);

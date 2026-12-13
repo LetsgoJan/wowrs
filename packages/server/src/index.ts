@@ -3,13 +3,14 @@ import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, parseClientMessage, type ChatLine, type ServerMessage } from "@wowrs/shared";
+import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
 import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
 import { Chat } from "./chat";
+import { StateMessages } from "./stateMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
 /** No client message comes near this; it stops anyone from filling memory with huge messages. */
@@ -32,6 +33,8 @@ const characters = new Characters(world, store);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
+/** The screen size of every connection that told it. */
+const views = new Map<string, ViewSize>();
 /** The global chat: every line goes to every player in the game. */
 const chat = new Chat();
 
@@ -130,6 +133,10 @@ wss.on("connection", (socket, req) => {
         .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
       return;
     }
+    if (msg.type === "view") {
+      views.set(id, clampView(msg));
+      return;
+    }
     if (msg.type === "respawn") {
       const reply = characters.respawn(id);
       if (reply) send(socket, reply);
@@ -153,6 +160,7 @@ wss.on("connection", (socket, req) => {
 
   socket.on("close", () => {
     sockets.delete(id);
+    views.delete(id);
     sentPossessions.delete(id);
     sentHints.delete(id);
     const left = chat.leave(id);
@@ -189,13 +197,16 @@ setInterval(() => {
     console.log(`saving deaths failed: ${String(err)}`);
   }
 
-  // Every player gets the state of the map it is on; a dead one that of the map it died on.
-  const states = new Map(
-    world.takeStates().map((s) => [s.mapId, JSON.stringify({ type: "state", ...s } satisfies ServerMessage)]),
-  );
+  // Every player gets what is near it on its map; a dead one what is near the place where it died.
+  const states = new Map(world.takeStates().map((s) => [s.mapId, new StateMessages(s)]));
   for (const [id, socket] of sockets) {
-    const mapId = world.mapOf(id) ?? characters.deadOn(id);
-    if (mapId && socket.readyState === WebSocket.OPEN) socket.send(states.get(mapId)!);
+    if (socket.readyState !== WebSocket.OPEN) continue;
+    const died = characters.diedAt(id);
+    const mapId = world.mapOf(id) ?? died?.mapId;
+    const state = mapId && states.get(mapId);
+    if (!state) continue; // not in the game yet
+    const center = state.placeOf(id) ?? died;
+    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW));
   }
 
   // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).

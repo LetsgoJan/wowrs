@@ -65,6 +65,8 @@ export type ClientMessage =
   | { type: "register"; name: string; pin: string }
   /** Play as a guest: the one this token (from "joined") belongs to, or a new one. */
   | { type: "guest"; token: string | null }
+  /** The size of the screen: the server sends only what is near it. Sent when joined and when it changes. */
+  | { type: "view"; width: number; height: number }
   /** A player that died comes back, in the starter town. */
   | { type: "respawn" }
   /** A guest chooses a name and a PIN: its character becomes an account. */
@@ -121,8 +123,9 @@ export type ServerMessage =
   | { type: "pinChanged" }
   | { type: "accountError"; error: JoinError }
   /**
-   * The map of the player after a tick: which map, its server time (ms), all balls on it, and the
-   * fire bullets fired and the bullets that hit something during this tick (clients draw the
+   * The map of the player after a tick: which map, its server time (ms), the balls near the player's
+   * screen (see view.ts), and the
+   * fire bullets fired near it and the bullets that hit something during this tick (clients draw the
    * bullets themselves).
    */
   | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }
@@ -183,6 +186,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     case "setElement":
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
+    case "view": {
+      const { width, height } = msg;
+      return typeof width === "number" && typeof height === "number" && width > 0 && height > 0 ? { type: "view", width, height } : null;
+    }
     case "debugDamage":
       return { type: "debugDamage" };
     case "teleport":

@@ -18,6 +18,9 @@ describe("parseClientMessage", () => {
 
   it("parses respawn and respawned", () => {
     expect(parseClientMessage('{"type":"respawn"}')).toEqual({ type: "respawn" });
+    expect(parseClientMessage('{"type":"view","width":800,"height":600}')).toEqual({ type: "view", width: 800, height: 600 });
+    expect(parseClientMessage('{"type":"view","width":0,"height":600}')).toBeNull();
+    expect(parseClientMessage('{"type":"view","width":"800","height":600}')).toBeNull();
     expect(parseServerMessage('{"type":"respawned"}')).toEqual({ type: "respawned" });
   });
 
