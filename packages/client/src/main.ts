@@ -120,9 +120,11 @@ const synth = new Synth(volumes);
 const sounds = new SoundPlayer(synth);
 // Browsers only play sound after a click or a key: the first one, anywhere, starts the music.
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
+/** The own ball as it was when the player died, until it respawns: the view stays there. */
+let fallen: BallState | null = null;
 /** Plays the music and the ambient sound, by where the own ball is. */
 new Soundscape(synth, () => {
-  const me = lastBalls?.find((b) => b.id === myId);
+  const me = lastBalls?.find((b) => b.id === myId) ?? fallen;
   return me && mapId ? { mapId, map: MAPS[mapId], x: me.x, y: me.y } : null;
 });
 const bulletSounds = new BulletSounds();
@@ -149,6 +151,30 @@ const menu = new Menu(volumes, {
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
 });
+
+// What shows over the game when the player died: a button to respawn.
+const deathScreen = document.querySelector<HTMLElement>("#death")!;
+const respawnButton = document.querySelector<HTMLButtonElement>("#respawn")!;
+respawnButton.addEventListener("click", () => {
+  respawnButton.disabled = true; // until the server answers
+  synth.play(SOUNDS.uiClick);
+  send({ type: "respawn" });
+});
+
+function showDeath(): void {
+  const me = lastBalls?.find((b) => b.id === myId);
+  fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, inCombat: false, recall: undefined } : null;
+  shop.open = false;
+  ownJob = null;
+  actionHint = null;
+  respawnButton.disabled = false;
+  deathScreen.hidden = false;
+}
+
+function hideDeath(): void {
+  fallen = null;
+  deathScreen.hidden = true;
+}
 
 // The Wizard's shop: opened by the server (E at a Wizard); E, Escape or walking away closes it.
 const shop = new ShopScreen();
@@ -233,6 +259,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   lastBalls = null;
   jobRewarded = false;
   bulletSounds.clear();
+  hideDeath();
   guestPanel.reset();
   accountTab.show(null);
   menu.allowDebug(false);
@@ -299,9 +326,12 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       showTitle(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
       sounds.add({ sound: "death" });
-      sounds.flush({ x: 0, y: 0, width: 1, height: 1 }, performance.now()); // the game stops drawing
-      showTitle("You died.", backTo);
-      ws.close();
+      showDeath();
+    } else if (msg.type === "respawned") {
+      hideDeath();
+      mapId = null; // start fresh, also on the same map
+      predictor = new Predictor(); // a new ball on the server: its steps start at 1
+      releaseKeys(); // a key that is still held comes back by itself
     } else if (msg.type === "you") {
       const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought };
       sounds.add(
@@ -406,7 +436,7 @@ canvas.addEventListener("mouseleave", () => {
 
 // A click on a shop article buys one; a click on an inventory slot uses its item, Shift + click drops it.
 canvas.addEventListener("mousedown", (e) => {
-  if (!possessions) return;
+  if (!possessions || fallen) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
     const article = articleAt(w, h, e.offsetX, e.offsetY);
@@ -431,7 +461,7 @@ function frame() {
   if (myId && mapId) {
     const now = performance.now();
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
-    for (const step of predictor.update(now)) send({ type: "input", seq: step.seq, ...step.input });
+    if (!fallen) for (const step of predictor.update(now)) send({ type: "input", seq: step.seq, ...step.input });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
     const balls = snapshots
@@ -440,7 +470,7 @@ function frame() {
     // Bullets are drawn with the same delay as the balls, so a bullet reaches a player on screen.
     const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, balls);
-    const me = balls.find((p) => p.id === myId);
+    const me = balls.find((p) => p.id === myId) ?? fallen;
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
@@ -472,6 +502,7 @@ function frame() {
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
         mouse,
+        fallen,
         unlocking: (element) => spellUnlocks.phase(element, now),
         work,
         job: ownJob,

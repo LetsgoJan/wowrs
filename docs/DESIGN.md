@@ -368,7 +368,7 @@
   in the center of the tile.
 - Respawn: 15 seconds after an NPC dies, a new NPC of the same type spawns on the same spawn
   position (not where it died), with full health and at home, as at the start. This applies to
-  every NPC type. The Wizard never dies, and dead players do not respawn by themselves (they return to the start screen).
+  every NPC type. The Wizard never dies, and dead players do not respawn by themselves (see Health).
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
@@ -439,7 +439,7 @@
    - Log in: a form for the name and the PIN of an existing account.
    - Create account: a form for a new name and a new PIN, which must be typed twice.
    - Play as guest: plays right away, without a name or a PIN (see Guests).
-   The forms have a Back button (Escape does the same). Why joining failed, "You died." and "Lost
+   The forms have a Back button (Escape does the same). Why joining failed and "Lost
    connection to the server." show below the title. After playing with an account its form to log in
    is shown, filled in; after playing as a guest the three buttons.
    The title screen is dark and medieval: a castle at night with a moon, burning torches and embers,
@@ -554,7 +554,7 @@
   when the server shuts down.
 - Dying: the character keeps its XP, its unlocked spells, its active element, its coins and its
   inventory; there is no other
-  penalty. Its next join starts in the starter town on its player spawn (center of the tile) with
+  penalty. Its respawn (or next join) starts in the starter town on its player spawn (center of the tile) with
   full health.
   This is saved right away when it dies.
 
@@ -615,9 +615,11 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Health
 - Every ball has health and a max health. You start with full health.
 - A player's max health depends on their total level (see Stats).
-- Health 0: the player dies, is removed from the world and returns to the start screen
-  with the message "You died.". They may start again right away with the same character, keeping
-  their levels (see Characters and saving).
+- Health 0: the player dies and is removed from the world. Their view stays where they died, and the world
+  there goes on; over it "You died." and a Respawn button show. The button puts them back in the
+  game right away with the same character, in the starter town with full health, keeping their levels
+  (see Characters and saving). There is no time limit. A dead player is still in the game: they can
+  use the chat and the menu, and nobody else can log in to their character.
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds.

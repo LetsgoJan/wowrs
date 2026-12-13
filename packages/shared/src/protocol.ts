@@ -65,6 +65,8 @@ export type ClientMessage =
   | { type: "register"; name: string; pin: string }
   /** Play as a guest: the one this token (from "joined") belongs to, or a new one. */
   | { type: "guest"; token: string | null }
+  /** A player that died comes back, in the starter town. */
+  | { type: "respawn" }
   /** A guest chooses a name and a PIN: its character becomes an account. */
   | { type: "claim"; name: string; pin: string }
   /** An account gets another name. */
@@ -124,7 +126,10 @@ export type ServerMessage =
    * bullets themselves).
    */
   | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }
+  /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
+  /** The player is back in the game, with a new ball with the same id. */
+  | { type: "respawned" }
   /** Only to the player itself, when they change: its coins, inventory and the job it is doing. */
   | ({ type: "you"; job: JobView | null } & PlayerPossessions)
   /** Only to the player itself, when it changes: what E does here ("Press E to talk"), or null. */
@@ -184,6 +189,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "teleport" };
     case "recall":
       return { type: "recall" };
+    case "respawn":
+      return { type: "respawn" };
     case "debugHeal":
       return { type: "debugHeal" };
     case "debugCoins":
@@ -226,6 +233,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "accountError" ||
     msg.type === "state" ||
     msg.type === "died" ||
+    msg.type === "respawned" ||
     msg.type === "you" ||
     msg.type === "notice" ||
     msg.type === "hint" ||

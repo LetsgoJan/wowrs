@@ -235,6 +235,42 @@ body {
 }
 
 /* Saving a guest: in the top right corner, so the game stays visible while it asks. */
+/* Over the place where the player died; the game behind it can still be clicked. */
+#death {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: radial-gradient(rgba(20, 0, 0, 0.25), rgba(20, 0, 0, 0.7));
+  pointer-events: none;
+  animation: death 0.8s;
+}
+
+#death[hidden] {
+  display: none;
+}
+
+#death h2 {
+  margin: 0;
+  color: #e5533d;
+  font: 400 76px/1 var(--medieval);
+  letter-spacing: 0.03em;
+  text-shadow: 0 3px 4px #000, 0 0 22px #000;
+}
+
+#death button {
+  pointer-events: auto;
+}
+
+@keyframes death {
+  from {
+    opacity: 0;
+  }
+}
+
 #guest-save,
 #guest-panel {
   position: fixed;

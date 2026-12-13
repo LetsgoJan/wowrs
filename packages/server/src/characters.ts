@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, isGuestName, validatePin, type JoinError, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, isGuestName, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
 import { PinAttempts } from "./pinAttempts";
 import type { CharacterStore } from "./characterStore";
 import { scryptPins, type PinHasher } from "./pins";
 import type { Game } from "./game";
+import type { PlayerDeath } from "./world";
 
 /** Tries to find a free guest name with 4 digits; after that the numbers get longer. */
 const SHORT_GUEST_NAME_TRIES = 10;
@@ -27,6 +28,8 @@ export class Characters {
   private busy = new Set<string>();
   /** The guests in the game, by connection: how long they have played. */
   private guests = new Map<string, { name: string; playedMs: number }>();
+  /** The players that died and did not respawn yet, by connection. They are still in the game: nobody else can play them. */
+  private dead = new Map<string, PlayerDeath>();
   /** PIN checks per IP address, to limit guessing. */
   private attempts = new PinAttempts();
 
@@ -45,7 +48,7 @@ export class Characters {
    * be ignored (already in the world, already joining, or it left while joining).
    */
   async login(id: string, rawName: string, pin: string, ip: string): Promise<ServerMessage | null> {
-    if (this.world.hasBall(id) || this.busy.has(id)) return null;
+    if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const valid = this.world.validatePlayerName(rawName);
     if (!valid.ok) return refuse(valid.error === "taken" ? "playing" : valid.error);
     const name = valid.name;
@@ -69,15 +72,16 @@ export class Characters {
     // name or PIN: then this PIN does not count any more.
     const current = this.store.load(name);
     if (current?.pinHash !== pinHash) return refuse("wrong-pin");
+    if (this.isDead(name)) return refuse("playing");
     const added = this.world.addPlayer(id, name, { progress: current.progress });
     if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
-    this.guests.delete(id); // it may have died as a guest on this connection
+    this.guests.delete(id);
     return { type: "joined", id, name };
   }
 
   /** Creates the account `rawName` with this PIN and joins connection `id` as its new character. */
   async register(id: string, rawName: string, pin: string): Promise<ServerMessage | null> {
-    if (this.world.hasBall(id) || this.busy.has(id)) return null;
+    if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const checked = this.checkNewAccount(rawName, pin);
     if ("error" in checked) return refuse(checked.error);
     const { name } = checked;
@@ -98,9 +102,10 @@ export class Characters {
    * when there is none (no token, or the guest was removed or became an account).
    */
   async guest(id: string, token: string | null): Promise<ServerMessage | null> {
-    if (this.world.hasBall(id) || this.busy.has(id)) return null;
+    if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const stored = token ? this.store.loadGuest(hashToken(token)) : undefined;
     if (token && stored) {
+      if (this.isDead(stored.name)) return refuse("playing");
       const added = this.world.addPlayer(id, stored.name, { progress: stored.progress });
       if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
       this.guests.set(id, { name: stored.name, playedMs: stored.playedMs });
@@ -115,19 +120,39 @@ export class Characters {
     return { type: "joined", id, name, guest: { token: newToken, prompted: false } };
   }
 
+  /** The player of connection `id` died and comes back with what it kept; null when it did not die. */
+  respawn(id: string): ServerMessage | null {
+    const death = this.dead.get(id);
+    if (!death) return null;
+    this.dead.delete(id);
+    const added = this.world.addPlayer(id, death.name, { progress: death.progress });
+    return added.ok ? { type: "respawned" } : refuse(added.error);
+  }
+
+  /** The map a dead player still looks at: the one it died on. */
+  deadOn(id: string): MapId | undefined {
+    return this.dead.get(id)?.mapId;
+  }
+
+  /** The name and element of a player, dead or alive (for the chat). */
+  playerInfo(id: string): { name: string; element: Element } | undefined {
+    const death = this.dead.get(id);
+    return death ? { name: death.name, element: death.progress.element } : this.world.playerInfo(id);
+  }
+
   /** The guest of connection `id` chooses a name and a PIN: its character goes on as that account. */
   async claim(id: string, rawName: string, pin: string): Promise<ServerMessage | null> {
     const guest = this.guests.get(id);
-    if (!guest || !this.world.hasBall(id) || this.busy.has(id)) return null;
+    if (!guest || this.nameOf(id) === undefined || this.busy.has(id)) return null;
     const checked = this.checkNewAccount(rawName, pin);
     if ("error" in checked) return { type: "claimError", error: checked.error };
     const { name } = checked;
 
     const hashed = await this.whileHere(id, () => this.pins.hash(pin));
-    if (!hashed.here || !this.world.hasBall(id)) return null; // it left or died: it is still a guest
+    if (!hashed.here) return null; // it left: it is still a guest
     if (!this.store.claimGuest(guest.name, name, hashed.result)) return { type: "claimError", error: "taken" };
     this.guests.delete(id);
-    this.world.renamePlayer(id, name);
+    this.rename(id, name);
     this.saveAll([id]);
     return { type: "claimed", name };
   }
@@ -139,7 +164,7 @@ export class Characters {
     const checked = this.checkNewName(rawName);
     if ("error" in checked) return { type: "accountError", error: checked.error };
     if (!this.store.rename(name, checked.name)) return { type: "accountError", error: "taken" };
-    this.world.renamePlayer(id, checked.name);
+    this.rename(id, checked.name);
     return { type: "nameChanged", name: checked.name };
   }
 
@@ -176,6 +201,7 @@ export class Characters {
   /** Connection `id` disconnects: its character is saved and leaves the world. */
   leave(id: string): void {
     this.busy.delete(id);
+    this.dead.delete(id);
     this.saveAll([id]);
     this.guests.delete(id);
     this.world.removePlayer(id);
@@ -194,14 +220,34 @@ export class Characters {
     this.store.save(entries);
   }
 
-  /** Saves the characters that died: they keep their progress and start on the player spawn next time. */
-  saveDeaths(): void {
-    this.store.save(this.world.takePlayerDeaths());
+  /**
+   * Saves the characters that died: they keep their progress and start on the player spawn next time.
+   * Those in `connected` can respawn.
+   */
+  saveDeaths(connected: { has(id: string): boolean }): void {
+    const deaths = this.world.takePlayerDeaths();
+    for (const death of deaths) if (connected.has(death.id)) this.dead.set(death.id, death);
+    this.store.save(deaths.map(({ name, progress }) => ({ name, progress })));
+  }
+
+  /** The name of the character that connection `id` plays, dead or alive. */
+  private nameOf(id: string): string | undefined {
+    return this.dead.get(id)?.name ?? this.world.playerName(id);
+  }
+
+  private isDead(name: string): boolean {
+    return [...this.dead.values()].some((d) => d.name === name);
+  }
+
+  private rename(id: string, name: string): void {
+    const death = this.dead.get(id);
+    if (death) death.name = name;
+    this.world.renamePlayer(id, name);
   }
 
   /** The name of the account that connection `id` plays with; null for a guest, outside the game or while it is busy. */
   private accountOf(id: string): string | null {
-    return this.guests.has(id) || this.busy.has(id) ? null : (this.world.playerName(id) ?? null);
+    return this.guests.has(id) || this.busy.has(id) ? null : (this.nameOf(id) ?? null);
   }
 
   /** Can an account get this name? The trimmed name, or why not. */

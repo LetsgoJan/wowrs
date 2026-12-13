@@ -130,8 +130,13 @@ wss.on("connection", (socket, req) => {
         .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
       return;
     }
+    if (msg.type === "respawn") {
+      const reply = characters.respawn(id);
+      if (reply) send(socket, reply);
+      return;
+    }
     if (msg.type === "chat") {
-      const sender = world.playerInfo(id);
+      const sender = characters.playerInfo(id);
       if (!sender) return;
       const { line, notice } = chat.say({ id, ...sender }, msg.text);
       if (notice) send(socket, { type: "notice", text: notice });
@@ -174,19 +179,22 @@ setInterval(() => {
   for (const id of world.takeDeaths()) {
     const socket = sockets.get(id);
     if (socket) send(socket, { type: "died" });
+    // After a respawn it is told everything again.
+    sentPossessions.delete(id);
+    sentHints.delete(id);
   }
   try {
-    characters.saveDeaths();
+    characters.saveDeaths(sockets);
   } catch (err) {
     console.log(`saving deaths failed: ${String(err)}`);
   }
 
-  // Every player gets the state of the map it is on.
+  // Every player gets the state of the map it is on; a dead one that of the map it died on.
   const states = new Map(
     world.takeStates().map((s) => [s.mapId, JSON.stringify({ type: "state", ...s } satisfies ServerMessage)]),
   );
   for (const [id, socket] of sockets) {
-    const mapId = world.mapOf(id);
+    const mapId = world.mapOf(id) ?? characters.deadOn(id);
     if (mapId && socket.readyState === WebSocket.OPEN) socket.send(states.get(mapId)!);
   }
 
@@ -232,7 +240,7 @@ function shutdown(signal: string): void {
   console.log(`${signal}: saving characters and stopping`);
   try {
     characters.saveAll(sockets.keys());
-    characters.saveDeaths();
+    characters.saveDeaths(sockets);
     store.close();
   } finally {
     process.exit(0);

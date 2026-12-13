@@ -16,6 +16,11 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("parses respawn and respawned", () => {
+    expect(parseClientMessage('{"type":"respawn"}')).toEqual({ type: "respawn" });
+    expect(parseServerMessage('{"type":"respawned"}')).toEqual({ type: "respawned" });
+  });
+
   it("parses recall", () => {
     expect(parseClientMessage('{"type":"recall"}')).toEqual({ type: "recall" });
   });

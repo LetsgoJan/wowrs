@@ -118,7 +118,7 @@ describe("characters", () => {
     world.changeLevel("a", 1);
     world.unlockSpell("a", "fire");
     world.damage("a", 10_000);
-    characters.saveDeaths();
+    characters.saveDeaths(new Set(["a"]));
     characters.leave("a"); // nothing left in the world to save
 
     const progress = store.load("Alice")!.progress;
@@ -139,6 +139,54 @@ describe("characters", () => {
     expect(back.position).toEqual(SPAWN);
     expect(back.mapId).toBe("town");
     expect(back.health).toBe(world.worlds.town.snapshot().find((b) => b.id === "a")!.maxHealth);
+  });
+
+  it("a player that died respawns on the same connection, with what it kept, in the starter town", async () => {
+    const { world, characters } = setup();
+    await characters.register("a", "Alice", "1234");
+    expect(characters.respawn("a")).toBeNull(); // not dead
+    world.changeLevel("a", 1);
+    const xp = world.progress("a")!.elementXp;
+    world.damage("a", 10_000);
+    characters.saveDeaths(new Set(["a"]));
+    expect(characters.deadOn("a")).toBe("town");
+    expect(characters.playerInfo("a")!.name).toBe("Alice");
+
+    expect(characters.respawn("a")).toEqual({ type: "respawned" });
+    expect(world.progress("a")).toMatchObject({ elementXp: xp, mapId: "town", position: SPAWN });
+    expect(characters.deadOn("a")).toBeUndefined();
+    expect(characters.respawn("a")).toBeNull();
+  });
+
+  it("a dead player is still in the game: nobody else can play it, until it leaves", async () => {
+    const { world, characters } = setup();
+    await characters.register("a", "Alice", "1234");
+    world.damage("a", 10_000);
+    characters.saveDeaths(new Set(["a"]));
+    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
+    expect(await characters.login("a", "Alice", "1234", IP)).toBeNull();
+    characters.leave("a");
+    expect(await characters.login("b", "Alice", "1234", IP)).toMatchObject({ type: "joined" });
+  });
+
+  it("a player that died and disconnected at the same time does not stay in the game", async () => {
+    const { world, characters } = setup();
+    await characters.register("a", "Alice", "1234");
+    world.damage("a", 10_000);
+    characters.leave("a");
+    characters.saveDeaths(new Set());
+    expect(await characters.login("b", "Alice", "1234", IP)).toMatchObject({ type: "joined" });
+  });
+
+  it("a dead guest can choose a name and respawns with it", async () => {
+    const { world, store, characters } = setup();
+    await characters.guest("g", null);
+    world.damage("g", 10_000);
+    characters.saveDeaths(new Set(["g"]));
+    expect(await characters.claim("g", "Merlin", "1234")).toEqual({ type: "claimed", name: "Merlin" });
+    characters.respawn("g");
+    expect(world.playerName("g")).toBe("Merlin");
+    expect(store.load("Merlin")!.pinHash).toBe("fake$1234");
   });
 
   it("a new character starts in the starter town; a returning one on the map it was saved on", async () => {
@@ -237,7 +285,7 @@ describe("guests", () => {
     const xp = world.progress("a")!.elementXp;
     expect(await characters.guest("b", token)).toEqual({ type: "joinError", error: "playing" });
     world.damage("a", 10_000);
-    characters.saveDeaths();
+    characters.saveDeaths(new Set(["a"]));
     characters.leave("a");
     expect(await guestIn(characters, "b", token)).toEqual({ name, token, prompted: false });
     expect(world.progress("b")!.elementXp).toEqual(xp);

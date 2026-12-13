@@ -42,6 +42,8 @@ const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
 
 export interface OwnOverlay {
+  /** The own ball as it was when the player died, until it respawns: the camera stays there. It is not drawn. */
+  fallen?: BallState | null;
   /** The own coins and inventory, when the inventory screen is open. */
   inventory?: PlayerPossessions | null;
   /** A job message above the elemental spells. */
@@ -107,7 +109,7 @@ export function render(
   ctx.fillStyle = "#ddd"; // outside the world
   ctx.fillRect(0, 0, width, height);
 
-  const me = balls.find((p) => p.id === myId);
+  const me = balls.find((p) => p.id === myId) ?? own.fallen;
   const world = worldSize(map);
   const camX = me ? me.x : world.width / 2;
   const camY = me ? me.y : world.height / 2;
