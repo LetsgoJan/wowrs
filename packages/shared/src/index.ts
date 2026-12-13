@@ -20,3 +20,5 @@ export * from "./zones";
 export * from "./view";
 export * from "./bullets";
 export * from "./spells";
+export * from "./quests";
+export * from "./drownedBell";

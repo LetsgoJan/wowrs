@@ -29,6 +29,10 @@ export interface InputHandlers {
   onJobKey(pressed: boolean): void;
   /** Key Tab: open or close the inventory screen. */
   onInventory(): void;
+  /** Key Q: open or close the quest log. */
+  onQuestLog(): void;
+  /** A number key: returns whether it chose an answer in a dialog (then it does not switch element). */
+  onAnswer(number: number): boolean;
   /** Key Enter: open the line to type a chat message in. */
   onChatOpen(): void;
   /** Key Escape: close what is open (the shop). */
@@ -105,6 +109,11 @@ export function listenToKeyboard(handlers: InputHandlers, inGame: () => boolean)
       if (!e.repeat) handlers.onInventory();
       return;
     }
+    if (e.code === "KeyQ") {
+      if (!e.repeat) handlers.onQuestLog();
+      return;
+    }
+    if (digit !== "" && !e.repeat && handlers.onAnswer(Number(digit))) return;
     if (e.code === "KeyU") {
       if (!e.repeat) handlers.onDebugDamage();
       return;

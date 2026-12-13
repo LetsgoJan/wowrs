@@ -1,0 +1,125 @@
+import { JOB_LEAVE_RANGE, MAPS, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import type { Ball } from "./ball";
+import { DrownedBell, drownedBellView, parseDrownedBell, type DrownedBellState } from "./drownedBell";
+import type { KeyAction } from "./jobGames";
+import { distanceToSpot, type JobEvent } from "./jobs";
+
+/**
+ * Quests (see Quests in docs/DESIGN.md): stories with steps. This part is the same for every quest:
+ * what E does at the places of the quests, the dialogs and what is saved. The steps of a quest are
+ * in its own file. How far a player is, is kept on its ball, so it goes along to the other map.
+ */
+
+/** How far a player is in each quest it has. */
+export interface QuestStates {
+  drownedBell?: DrownedBellState;
+}
+
+/** A page of a dialog: a text and the answers to choose from. */
+export interface Dialog {
+  speaker: string;
+  text: string;
+  options: DialogOption[];
+}
+
+export interface DialogOption {
+  text: string;
+  /** What the answer does; returns the next page, or nothing to close the dialog. */
+  choose?: () => Dialog | null | void;
+}
+
+/** What E does for a player at a place of a quest: the dialog it opens, or nothing. */
+export interface QuestAction {
+  place: QuestPlace;
+  hint: string;
+  act: () => Dialog | null | void;
+}
+
+/** What quests can do in the world they are in. */
+export interface QuestWorld {
+  random: () => number;
+  tell(id: string, event: JobEvent): void;
+  /** Spawns a person that cannot be fought; returns its id. */
+  spawnFriendly(name: string, x: number, y: number): string;
+}
+
+/** The part of a quest that is in the world. */
+export interface Quest {
+  spawnNpcs(): void;
+  /** What E can do for a player now, with the places where. What is first goes before others at the same place. */
+  actions(player: Ball): QuestAction[];
+}
+
+/** A page with only a button to go on (to the next page) or to close it. */
+export function say(speaker: string, text: string, button = "Goodbye", next?: DialogOption["choose"]): Dialog {
+  return { speaker, text, options: [{ text: button, choose: next }] };
+}
+
+/** The quests a player has, as its quest log shows them. */
+export function questViews(player: Ball): QuestView[] {
+  const state = player.quests?.drownedBell;
+  return state ? [drownedBellView(state)] : [];
+}
+
+/** Reads saved quests defensively: what is not right is left out. Undefined when there are none. */
+export function parseQuests(raw: unknown): QuestStates | undefined {
+  if (typeof raw !== "object" || raw === null) return undefined;
+  const drownedBell = parseDrownedBell((raw as Record<string, unknown>).drownedBell);
+  return drownedBell ? { drownedBell } : undefined;
+}
+
+/** The quests on one map, and the dialogs the players there are in. */
+export class Quests {
+  private quests: Quest[];
+  private dialogs = new Map<string, { dialog: Dialog; place: QuestPlace }>();
+
+  constructor(map: GameMap, world: QuestWorld) {
+    // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
+    this.quests = map === MAPS.town ? [new DrownedBell(world)] : [];
+  }
+
+  spawnNpcs(): void {
+    for (const quest of this.quests) quest.spawnNpcs();
+  }
+
+  /** What E can do for a player. */
+  actions(player: Ball): KeyAction[] {
+    return this.quests.flatMap((quest) =>
+      quest.actions(player).map(({ place, hint, act }) => ({
+        distance: distanceToSpot(player, place),
+        hint,
+        act: () => this.open(player, act() ?? null, place),
+      })),
+    );
+  }
+
+  dialogOf(id: string): DialogView | null {
+    const open = this.dialogs.get(id);
+    if (!open) return null;
+    const { speaker, text, options } = open.dialog;
+    return { speaker, text, options: options.map((o) => o.text) };
+  }
+
+  /** A player chooses an answer, or closes the dialog (null). */
+  answer(player: Ball, option: number | null): void {
+    const open = this.dialogs.get(player.id);
+    if (!open) return;
+    const chosen = option === null ? undefined : open.dialog.options[option];
+    if (option !== null && !chosen) return;
+    this.dialogs.delete(player.id);
+    this.open(player, chosen?.choose?.() ?? null, open.place);
+  }
+
+  /** A dialog closes when its player walks away from the place, or is gone. */
+  tick(balls: ReadonlyMap<string, Ball>): void {
+    for (const [id, { place }] of this.dialogs) {
+      const player = balls.get(id);
+      if (!player || distanceToSpot(player, place) > JOB_LEAVE_RANGE) this.dialogs.delete(id);
+    }
+  }
+
+  private open(player: Ball, dialog: Dialog | null, place: QuestPlace): void {
+    if (dialog) this.dialogs.set(player.id, { dialog, place });
+    else this.dialogs.delete(player.id);
+  }
+}

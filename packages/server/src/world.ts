@@ -46,6 +46,8 @@ import {
   type NameResult,
   type NpcType,
   type PlayerBaseStats,
+  type DialogView,
+  type QuestView,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { buy, canDrop, coolDownPotions, useItem } from "./shop";
@@ -60,6 +62,7 @@ import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import type { JobEvent, Jobs } from "./jobs";
 import { JobSystems } from "./jobGames";
+import { Quests, questViews } from "./quests";
 
 export interface AddPlayerOptions {
   /** Base stats of a new character (tests use this for other XP or regen). */
@@ -82,6 +85,16 @@ export interface PlayerDeath {
 function isWalking(ball: Ball): boolean {
   const { up, down, left, right } = ball.input;
   return up || down || left || right;
+}
+
+/** What only the player itself is told. */
+export interface OwnState {
+  possessions: PlayerPossessions;
+  job: JobView | null;
+  hint: string | null;
+  quests: QuestView[];
+  dialog: DialogView | null;
+  events: JobEvent[];
 }
 
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
@@ -125,6 +138,8 @@ export class World {
   readonly mapId: MapId;
   /** The jobs on this map: work spots, minigames and what they change in the world. */
   private work: JobSystems;
+  /** The quests with places on this map. */
+  private quests: Quests;
 
   constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord") {
     this.random = random;
@@ -140,6 +155,12 @@ export class World {
     this.altars = mapAltars(map);
     this.obstacles = mapObstacles(map);
     this.work = new JobSystems(map, random);
+    this.quests = new Quests(map, {
+      random,
+      tell: (id, event) => this.jobs.tell(id, event),
+      spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
+    });
+    this.work.extraActions = (player) => this.quests.actions(player);
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. */
@@ -240,6 +261,7 @@ export class World {
     ball.inventory = progress ? [...progress.inventory] : emptyInventory();
     ball.teleportUnlocked = progress?.teleportUnlocked ?? false;
     ball.scrollBought = progress?.scrollBought ?? false;
+    ball.quests = structuredClone(progress?.quests ?? {});
     updatePlayerStats(ball);
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -261,6 +283,7 @@ export class World {
       inventory: [...(ball.inventory ?? emptyInventory())],
       teleportUnlocked: ball.teleportUnlocked ?? false,
       scrollBought: ball.scrollBought ?? false,
+      ...(ball.quests && Object.keys(ball.quests).length > 0 ? { quests: structuredClone(ball.quests) } : {}),
     };
   }
 
@@ -279,7 +302,16 @@ export class World {
   /** The action key of jobs (E) pressed or released by a player. */
   jobKey(id: string, pressed: boolean): void {
     const ball = this.balls.get(id);
-    if (ball && !ball.isNpc) this.work.key(ball, pressed);
+    if (!ball || ball.isNpc) return;
+    // In a dialog E does not act in the world (it would start the dialog again).
+    if (pressed && this.quests.dialogOf(id)) return;
+    this.work.key(ball, pressed);
+  }
+
+  /** A player chooses an answer in its dialog, or closes it (null). */
+  answer(id: string, option: number | null): void {
+    const ball = this.balls.get(id);
+    if (ball && !ball.isNpc) this.quests.answer(ball, option);
   }
 
   /** Drops (throws away) the item in a slot of a player's inventory. */
@@ -316,13 +348,21 @@ export class World {
 
   /**
    * What only this player is told: its coins and inventory, the job it is doing, what E does here
-   * (or null) and job events since the last call.
+   * (or null), its quests and the dialog it is in, and job events since the last call.
    */
-  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; hint: string | null; events: JobEvent[] } | undefined {
+  ownState(id: string): OwnState | undefined {
     const ball = this.balls.get(id);
     const possessions = this.possessions(id);
     if (!ball || !possessions) return undefined;
-    return { possessions, job: this.jobs.view(id), hint: this.work.hint(ball), events: this.jobs.takeEvents(id) };
+    const dialog = this.quests.dialogOf(id);
+    return {
+      possessions,
+      job: this.jobs.view(id),
+      hint: dialog ? null : this.work.hint(ball),
+      quests: questViews(ball),
+      dialog,
+      events: this.jobs.takeEvents(id),
+    };
   }
 
   /** Name of a player in the world, or undefined. */
@@ -376,6 +416,20 @@ export class World {
       this.work.addJobNpc({ id, job, x, y, radius: npc.radius });
       return id;
     });
+  }
+
+  /** Spawns the people of the quests on this map. Like the job NPCs they are friendly. */
+  spawnQuestNpcs(): void {
+    this.quests.spawnNpcs();
+  }
+
+  /** Spawns a friendly NPC: it does nothing and cannot be fought. Its element and stats play no role. */
+  private spawnFriendly(name: string, x: number, y: number): string {
+    const id = `npc-${this.nextNpcId++}`;
+    const npc = createBall(id, name, x, y, "nature", true, DEFAULT_PLAYER_STATS);
+    npc.friendly = true;
+    this.balls.set(id, npc);
+    return id;
   }
 
   /** The elemental spells a player can switch to now. Empty for NPCs. */
@@ -583,6 +637,7 @@ export class World {
     this.runSteps(players, npcs, dtMs, frozen);
     // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
     this.work.tick(this.balls, dtMs);
+    this.quests.tick(this.balls);
     coolDownPotions(players, dtMs);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
@@ -621,7 +676,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, potionCooldownMs: _potion, recalling, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, potionCooldownMs: _potion, recalling, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

@@ -55,6 +55,9 @@ export function handleMessage(
     case "jobKey":
       world.jobKey(id, msg.pressed);
       break;
+    case "answer":
+      world.answer(id, msg.option);
+      break;
     case "dropItem":
       world.dropItem(id, msg.slot);
       break;

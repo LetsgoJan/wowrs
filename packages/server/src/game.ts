@@ -15,12 +15,10 @@ import {
   type MoveInput,
   type NameResult,
   type PlayerPossessions,
-  type JobView,
   type WorkState,
 } from "@wowrs/shared";
 import type { SavedProgress } from "./progress";
-import type { JobEvent } from "./jobs";
-import { World, type AddPlayerOptions, type PlayerDeath, type Random } from "./world";
+import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
@@ -36,6 +34,7 @@ export class Game {
       world.spawnNpcs();
       world.spawnWizards();
       world.spawnJobNpcs();
+      world.spawnQuestNpcs();
     }
   }
 
@@ -91,8 +90,13 @@ export class Game {
     this.worldOf(id)?.dropItem(id, slot);
   }
 
-  /** What only this player is told: its coins and inventory, the job it is doing and job events. */
-  ownState(id: string): { possessions: PlayerPossessions; job: JobView | null; hint: string | null; events: JobEvent[] } | undefined {
+  /** A player chooses an answer in its dialog, or closes it (null). */
+  answer(id: string, option: number | null): void {
+    this.worldOf(id)?.answer(id, option);
+  }
+
+  /** What only this player is told: its coins and inventory, the job it is doing, its quests and job events. */
+  ownState(id: string): OwnState | undefined {
     return this.worldOf(id)?.ownState(id);
   }
 

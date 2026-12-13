@@ -47,6 +47,22 @@ function sendChat(line: ChatLine): void {
 const sentPossessions = new Map<string, string>();
 /** The last hint (what E does) sent to each player, so it is only sent again when it changed. */
 const sentHints = new Map<string, string | null>();
+/** The last quests and dialog message sent to each player, so they are only sent again when they changed. */
+const sentQuests = new Map<string, string>();
+const sentDialogs = new Map<string, string>();
+
+/** Forgets what a player was told, so it is told everything again. */
+function forgetSent(id: string): void {
+  for (const sent of [sentPossessions, sentHints, sentQuests, sentDialogs]) sent.delete(id);
+}
+
+/** Sends a message to a player when it is not the same as the last one in `sent`. */
+function sendChanged(sent: Map<string, string>, id: string, socket: WebSocket, msg: ServerMessage): void {
+  const message = JSON.stringify(msg);
+  if (sent.get(id) === message) return;
+  sent.set(id, message);
+  socket.send(message);
+}
 
 function send(socket: WebSocket, msg: ServerMessage): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
@@ -150,6 +166,8 @@ wss.on("connection", (socket, req) => {
       if (line) sendChat(line);
       return;
     }
+    // The client hides its dialog until it hears what comes next, also when that is the same page again.
+    if (msg.type === "answer") sentDialogs.delete(id);
     const reply = handleMessage(world, id, msg, options);
     if (reply) send(socket, reply);
   });
@@ -161,8 +179,7 @@ wss.on("connection", (socket, req) => {
   socket.on("close", () => {
     sockets.delete(id);
     views.delete(id);
-    sentPossessions.delete(id);
-    sentHints.delete(id);
+    forgetSent(id);
     const left = chat.leave(id);
     if (left) sendChat(left);
     try {
@@ -188,8 +205,7 @@ setInterval(() => {
     const socket = sockets.get(id);
     if (socket) send(socket, { type: "died" });
     // After a respawn it is told everything again.
-    sentPossessions.delete(id);
-    sentHints.delete(id);
+    forgetSent(id);
   }
   try {
     characters.saveDeaths(sockets);
@@ -220,10 +236,9 @@ setInterval(() => {
       sentHints.set(id, own.hint);
       send(socket, { type: "hint", text: own.hint });
     }
-    const message = JSON.stringify({ type: "you", ...own.possessions, job: own.job } satisfies ServerMessage);
-    if (sentPossessions.get(id) === message) continue;
-    sentPossessions.set(id, message);
-    socket.send(message);
+    sendChanged(sentPossessions, id, socket, { type: "you", ...own.possessions, job: own.job });
+    sendChanged(sentQuests, id, socket, { type: "quests", quests: own.quests });
+    sendChanged(sentDialogs, id, socket, { type: "dialog", dialog: own.dialog });
   }
 }, TICK_MS);
 

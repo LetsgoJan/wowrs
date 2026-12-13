@@ -7,6 +7,7 @@ import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
+import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -103,7 +104,9 @@ export type ClientMessage =
   /** Buy one of this article in the Wizard's shop. */
   | { type: "buy"; item: (typeof SHOP_ARTICLES)[number]["item"] }
   /** Use the item in this inventory slot (click: drink a potion, read a teleport scroll). */
-  | { type: "useItem"; slot: number };
+  | { type: "useItem"; slot: number }
+  /** The answer chosen in the open dialog (its place in the list), or null: close it. */
+  | { type: "answer"; option: number | null };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -147,6 +150,10 @@ export type ServerMessage =
   | { type: "shop" }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
+  /** Only to the player itself, when they change: the quests it has. */
+  | { type: "quests"; quests: QuestView[] }
+  /** Only to the player itself, when it changes: the dialog it is in, or null. */
+  | { type: "dialog"; dialog: DialogView | null }
   /** Lines of the global chat: the last ones when joining, then every new one. */
   | { type: "chat"; lines: ChatLine[] };
 
@@ -212,6 +219,11 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof msg.text === "string" ? { type: "chat", text: msg.text } : null;
     case "buy":
       return SHOP_ARTICLES.some((a) => a.item === msg.item) ? { type: "buy", item: msg.item as (typeof SHOP_ARTICLES)[number]["item"] } : null;
+    case "answer":
+      return msg.option === null ||
+        (Number.isInteger(msg.option) && (msg.option as number) >= 0 && (msg.option as number) < MAX_DIALOG_OPTIONS)
+        ? { type: "answer", option: msg.option as number | null }
+        : null;
     case "useItem":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "useItem", slot: msg.slot as number }
@@ -247,6 +259,8 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "coins" ||
     msg.type === "speech" ||
     msg.type === "chat" ||
+    msg.type === "quests" ||
+    msg.type === "dialog" ||
     msg.type === "shop"
   ) {
     return msg as ServerMessage;

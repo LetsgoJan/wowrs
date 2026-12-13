@@ -531,3 +531,106 @@ body {
 [hidden] {
   display: none !important;
 }
+
+/* What somebody says, with the answers: above the elemental spells. */
+#dialog {
+  position: fixed;
+  bottom: 178px;
+  left: 50%;
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  transform: translateX(-50%);
+}
+
+#dialog[hidden],
+#quest-log[hidden] {
+  display: none;
+}
+
+#dialog h2 {
+  font-size: 27px;
+  text-align: left;
+}
+
+#dialog p {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+#dialog .close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gold);
+  font: 28px/1 var(--book);
+  cursor: pointer;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.answer {
+  padding: 7px 12px;
+  border: 1px solid #6b5230;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff4d8;
+  font: 16px var(--book);
+  text-align: left;
+  cursor: pointer;
+}
+
+.answer:hover,
+.answer:focus-visible {
+  border-color: var(--gold);
+  background: rgba(240, 207, 122, 0.16);
+  outline: none;
+}
+
+#quest-log {
+  width: min(560px, calc(100vw - 24px));
+}
+
+#quest-log-text {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-color: var(--gold-dark) transparent;
+}
+
+#quest-log h4 {
+  margin: 10px 0 4px;
+  color: var(--gold);
+  font: bold 16px var(--book);
+}
+
+#quest-log .clue {
+  padding: 6px 10px;
+  border-left: 3px solid var(--gold-dark);
+  background: rgba(0, 0, 0, 0.3);
+  font-style: italic;
+  white-space: pre-line;
+}
+
+#quest-log .task::before {
+  content: "\2610\00a0\00a0";
+}
+
+#quest-log .doneTask::before {
+  content: "\2611\00a0\00a0";
+}
+
+#quest-log .doneTask,
+#quest-log .finished {
+  opacity: 0.65;
+}

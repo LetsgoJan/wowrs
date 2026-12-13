@@ -43,6 +43,7 @@ import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
 import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
+import { DialogPanel, QuestLog } from "./questPanels";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -168,6 +169,7 @@ function showDeath(): void {
   const me = lastBalls?.find((b) => b.id === myId);
   fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, inCombat: false, recall: undefined } : null;
   shop.open = false;
+  dialog.show(null);
   ownJob = null;
   actionHint = null;
   respawnButton.disabled = false;
@@ -187,6 +189,13 @@ function closeShop(): void {
   shop.open = false;
   sounds.add({ sound: "uiClick" });
 }
+
+// Quests: the conversation the player is in (the server decides), and the quest log (Q).
+const dialog = new DialogPanel((option) => {
+  send({ type: "answer", option });
+  sounds.add({ sound: "uiClick" });
+});
+const questLog = new QuestLog(() => sounds.add({ sound: "uiClick" }));
 
 // The global chat: the lines received, and the line to type a message in (opened with Enter).
 const chatLog = new ChatLog();
@@ -260,6 +269,8 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   speech.clear();
   chatLog.clear();
   shop.reset();
+  dialog.show(null);
+  questLog.reset();
   droppedItem = false;
   closeChat();
   possessions = null;
@@ -363,6 +374,11 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     } else if (msg.type === "speech") {
       speech.show(msg.npcId, msg.text, performance.now());
       sounds.add({ sound: "murmur" });
+    } else if (msg.type === "quests") {
+      questLog.update(msg.quests);
+    } else if (msg.type === "dialog") {
+      if (msg.dialog) sounds.add({ sound: "murmur" });
+      dialog.show(msg.dialog);
     } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
       sounds.add({ sound: "coins" });
@@ -424,9 +440,20 @@ const releaseKeys = listenToKeyboard({
       closeShop();
       return;
     }
+    // In a dialog E goes on when there is nothing to choose.
+    if (pressed && dialog.isOpen()) {
+      dialog.goOn();
+      return;
+    }
     send({ type: "jobKey", pressed });
   },
-  onEscape: () => closeShop(),
+  onEscape: () => {
+    if (dialog.isOpen()) dialog.choose(null);
+    else if (questLog.isOpen()) questLog.toggle();
+    else closeShop();
+  },
+  onQuestLog: () => questLog.toggle(),
+  onAnswer: (number) => dialog.isOpen() && dialog.choose(number - 1),
   onInventory: () => {
     inventoryScreen.toggle();
     sounds.add({ sound: "uiClick" });

@@ -27,7 +27,7 @@ import type { Random } from "./world";
 import { Forest } from "./woodcutting";
 
 /** Something E can do for a player: how near it is, the hint that tells so (null: nothing happens now), and doing it. */
-interface KeyAction {
+export interface KeyAction {
   distance: number;
   hint: string | null;
   act: () => void;
@@ -50,6 +50,8 @@ export class JobSystems {
   /** The job NPCs on the map (their balls are in the World). */
   private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
   private wizards: { x: number; y: number; radius: number }[] = [];
+  /** What else E can do for a player (quests). It goes before a job NPC at the same distance. */
+  extraActions: (player: Ball) => KeyAction[] = () => [];
 
   constructor(map: GameMap, random: Random) {
     this.fishing = new FishingWaters(map, random);
@@ -104,7 +106,7 @@ export class JobSystems {
    * explaining its job, or opening the Wizard's shop.
    */
   private nearestAction(player: Ball): KeyAction | undefined {
-    const options: KeyAction[] = [];
+    const options: KeyAction[] = this.extraActions(player);
     const spot = this.jobs.nearestSpot(player);
     if (spot) {
       options.push({

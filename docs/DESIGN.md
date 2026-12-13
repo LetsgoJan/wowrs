@@ -945,6 +945,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
+- Q: open or close the quest log (see Quests).
+- 1 to 9 in a dialog: choose an answer. E goes on when there is only one answer, Escape closes the dialog.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
@@ -1144,6 +1146,28 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   possible. E elsewhere, or at a valve that does not whistle, does nothing. The brewer sees the
   valves (the whistling one yellow, with steam puffs), a pressure gauge above their ball (green,
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
+
+## Quests
+- A quest is a story with steps. How far a player is, is its own: it is saved with the character and
+  kept when dying. The server decides everything.
+- E at a place or a person of a quest (within 30 units, like the jobs) does what the step asks. The
+  hint above the own name tells so ("Press E to knock"). Only places of the player's own step do something.
+- Dialog: a panel above the elemental spells with who speaks, the text and the answers. Click an
+  answer or press its number (a number then does not switch element). With one answer E goes on.
+  Escape, the cross or walking more than 60 units away closes it; nothing is lost by that. The game goes on behind it.
+- Quest log (Q): a window with the step, what to do, what is done already, the clues found (the
+  pages and papers, with their text) and the steps that are finished.
+- The people of a quest are friendly NPCs like the job NPCs: they cannot be fought, and their names are
+  not allowed as player names.
+
+### The Drowned Bell
+In Driftmoor Coast, for players with an average level of 20 to 25 (a younger player may begin, Maren warns
+them). Thirty years ago the whole village disappeared in one night. The steps:
+1. A Light in the Window: talk to Maren, on the square of the fishing village. The quest begins when the
+   player promises to find the bell.
+2. Five Doors: knock on the doors of the five houses, in any order. Three hide a page of a child's logbook.
+   Together the pages give the order of the four symbols on the chest of step 5; no two of them are enough.
+   The order is different for every player.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What else are coins for (besides the Wizard's shop), and which other items will there be?

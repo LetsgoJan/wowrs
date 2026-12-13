@@ -45,6 +45,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     ],
   },
   {
+    title: "Quests",
+    lines: ["Somebody in the fishing village on the Driftmoor Coast, south of the town, needs help. Your quest log (Q) tells what to do next. Come with an average level of 20 or more."],
+  },
+  {
     title: "The Wizard",
     lines: [
       `The Wizard in the middle of the town sells health potions (they heal ${POTION_HEAL_PERCENT}%) and a teleport scroll.`,
@@ -63,6 +67,7 @@ export const HELP_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "Tab", does: "Inventory and coins" },
   { keys: "Click", does: "Use an item" },
   { keys: "Shift + click", does: "Throw an item away" },
+  { keys: "Q", does: "Quest log" },
   { keys: "I (hold)", does: "See all your levels" },
   { keys: "Enter", does: "Chat" },
 ];

@@ -4,6 +4,7 @@ import { WIZARD_NAME } from "./spells";
 import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
+import { QUEST_NPC_NAMES } from "./drownedBell";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 export interface NpcType {
@@ -453,6 +454,7 @@ export function isNpcName(name: string): boolean {
   return (
     lower === WIZARD_NAME.toLowerCase() ||
     NPC_TYPES.some((t) => t.name.toLowerCase() === lower) ||
-    JOB_NPC_NAMES.some((n) => n.toLowerCase() === lower)
+    JOB_NPC_NAMES.some((n) => n.toLowerCase() === lower) ||
+    QUEST_NPC_NAMES.some((n) => n.toLowerCase() === lower)
   );
 }

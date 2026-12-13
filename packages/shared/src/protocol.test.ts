@@ -28,6 +28,14 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"recall"}')).toEqual({ type: "recall" });
   });
 
+  it("parses an answer in a dialog: its place in the list, or null to close it", () => {
+    expect(parseClientMessage('{"type":"answer","option":2}')).toEqual({ type: "answer", option: 2 });
+    expect(parseClientMessage('{"type":"answer","option":null}')).toEqual({ type: "answer", option: null });
+    for (const bad of ["-1", "9", "0.5", '"0"']) expect(parseClientMessage(`{"type":"answer","option":${bad}}`)).toBeNull();
+    expect(parseClientMessage('{"type":"answer"}')).toBeNull();
+    expect(parseServerMessage('{"type":"dialog","dialog":null}')).toEqual({ type: "dialog", dialog: null });
+  });
+
   it("parses debugDamage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });

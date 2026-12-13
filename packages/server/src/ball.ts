@@ -1,4 +1,5 @@
 import type { NpcBrain } from "./npcBehaviour";
+import type { QuestStates } from "./quests";
 import {
   BALL_RADIUS,
   REGEN_DELAY_MS,
@@ -43,6 +44,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   teleportUnlocked?: boolean;
   /** Only for players: the teleport scroll was bought (only once). */
   scrollBought?: boolean;
+  /** Only for players: how far it is in its quests. */
+  quests?: QuestStates;
   /** Only for players: how long until the next health potion can be drunk (ms). */
   potionCooldownMs?: number;
   /** Only for players doing a recall: how long it has lasted (ms), and the last movement step that arrived before it. */

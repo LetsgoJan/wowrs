@@ -86,6 +86,27 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0.05, 0, 0.35, "#3949ab");
     s.poly([0.05, -0.16, 0.1, -0.05, 0.21, -0.05, 0.12, 0.03, 0.15, 0.14, 0.05, 0.07, -0.05, 0.14, -0.02, 0.03, -0.11, -0.05, 0, -0.05], "#ffeb3b");
   },
+  // The people of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md).
+  Maren: (s) => {
+    // An old woman: a dark blue shawl over a grey dress, white hair in a bun, and a lantern.
+    s.circle(0.85, 0.72, 0.2, "#ffd54f");
+    s.circle(0.85, 0.72, 0.09, "#fff8e1");
+    humanoid(s, "#78716c", SKIN);
+    s.ellipse(-0.15, 0, 0.42, 0.92, "#27406b");
+    s.circle(0, 0, 0.5, "#e8e6e1");
+    s.circle(0.14, 0, 0.36, SKIN);
+    s.circle(-0.42, 0, 0.2, "#e8e6e1");
+  },
+  Corvin: (s) => {
+    // The ghost of a sailor: pale green, with a torn hat and an empty mug held out.
+    s.translucent();
+    s.circle(0.88, 0.7, 0.18, "#b7a98a");
+    humanoid(s, "#7fa99b", "#cfe8dc");
+    s.line([-0.35, -0.5, -0.35, 0.5], 0.08, "#4f7468");
+    s.poly([-0.5, -0.5, 0.3, -0.42, 0.45, 0, 0.3, 0.42, -0.5, 0.5], "#3f5b58");
+    s.circle(0, 0, 0.3, "#567874");
+    s.opaque();
+  },
   // The job NPCs (see Jobs in docs/DESIGN.md): people with the clothes and the tool of their job,
   // the tool held forward in the right hand.
   Fisher: (s) => {

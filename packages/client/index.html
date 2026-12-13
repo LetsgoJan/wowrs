@@ -53,6 +53,19 @@
     <canvas id="game" hidden></canvas>
     <input id="chat-input" maxlength="120" autocomplete="off" spellcheck="false" hidden />
 
+    <section id="dialog" class="panel" aria-label="Conversation" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2></h2>
+      <p aria-live="polite"></p>
+      <div class="answers"></div>
+    </section>
+
+    <section id="quest-log" class="panel window" role="dialog" aria-label="Quest log" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Quest log</h2>
+      <div id="quest-log-text"></div>
+    </section>
+
     <section id="death" aria-label="You died" hidden>
       <h2>You died.</h2>
       <button type="button" class="plank" id="respawn">Respawn</button>

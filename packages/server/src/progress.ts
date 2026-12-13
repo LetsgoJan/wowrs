@@ -1,3 +1,4 @@
+import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseCoins, parseInventory, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
@@ -20,6 +21,8 @@ export interface SavedProgress {
   teleportUnlocked: boolean;
   /** The teleport scroll was bought (it can be bought only once). */
   scrollBought: boolean;
+  /** How far it is in its quests (nothing: no quests yet). */
+  quests?: QuestStates;
 }
 
 /**
@@ -92,7 +95,9 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     }
   }
 
+  const quests = parseQuests(raw.quests);
   return {
+    ...(quests ? { quests } : {}),
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,
