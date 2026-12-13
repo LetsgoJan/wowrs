@@ -3,11 +3,17 @@ import {
   CHEST_PLACE,
   CHEST_SYMBOLS,
   CORVIN_PLACE,
+  MAPS,
   MAREN_PLACE,
   NPC_TYPES,
+  STONE_CARVINGS,
+  STONE_PLACES,
+  TILE_SIZE,
   VILLAGE_DOORS,
   countItem,
   emptyInventory,
+  isBlocked,
+  mapJobNpcs,
   tileCenter,
   type Inventory,
   type ItemType,
@@ -208,5 +214,87 @@ describe("The Drowned Bell: the smugglers' chest", () => {
     const p = questPlayer(questWorld(), nearChest, { state: at(STEP.chest), inventory: FULL_OF_FISH });
     p.act();
     expect(p.dialog()).toBeNull();
+  });
+});
+
+describe("The Drowned Bell: the Smith", () => {
+  const smith = mapJobNpcs(MAPS.town).find((n) => n.job === "smelting")!;
+  /** A free spot next to the Smith. */
+  const nearSmith = [[25, 0], [-25, 0], [0, 25], [0, -25]]
+    .map(([dx, dy]) => beside(smith, dx, dy))
+    .find((p) => !isBlocked(MAPS.town, Math.floor(p.x / TILE_SIZE), Math.floor(p.y / TILE_SIZE)))!;
+  const PIECES: ItemType[] = ["clapperPiece", "clapperPiece", "clapperPiece"];
+
+  it("asks for iron bars, and tells how to make them", () => {
+    const p = questPlayer(questWorld(), nearSmith, { state: at(STEP.smith), inventory: holding(...PIECES, "ironBar", "drownedBell") });
+    p.act();
+    expect(p.dialog()!.text).toContain("You have 1.");
+    expect(p.dialog()!.options).toEqual(["How do I make iron bars?", "Later."]);
+    p.choose(0);
+    expect(p.dialog()!.text).toContain("hold E to heat it");
+  });
+
+  it("forges the clapper for 3 pieces and 5 iron bars, and knows the seal", () => {
+    const p = questPlayer(questWorld(), nearSmith, {
+      state: at(STEP.smith),
+      inventory: holding(...PIECES, "drownedBell", ...Array.from({ length: 6 }, () => "ironBar" as const)),
+    });
+    p.act();
+    p.choose("Give him");
+    expect(p.read()).toContain("It was for Maren");
+    expect(p.inventory().filter(Boolean).sort()).toEqual(["bellClapper", "drownedBell", "ironBar"]);
+    expect(p.state()!.step).toBe(STEP.stones);
+  });
+
+  it("only explains his job to players in another step", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearSmith, { state: at(STEP.doors) });
+    p.act();
+    expect(world.ownState("a")).toMatchObject({ dialog: null, events: [{ type: "speech" }] });
+  });
+});
+
+describe("The Drowned Bell: nine stones", () => {
+  /** Walks to a stone (from the middle of the circle) and touches it. */
+  function touch(world: World, stone: number) {
+    const { x, y } = STONE_PLACES[stone];
+    const [dx, dy] = [tileCenter(588) - x, tileCenter(960) - y];
+    const d = Math.hypot(dx, dy);
+    const p = questPlayer(world, beside(STONE_PLACES[stone], (dx / d) * 35, (dy / d) * 35));
+    expect(p.hint()).toBe(`Press E to touch the ${STONE_CARVINGS[stone]} stone`);
+    p.act();
+    return p;
+  }
+
+  it("glow in the order of the verse, and all nine wake the bell", () => {
+    const world = questWorld();
+    let p = questPlayer(world, MAREN_PLACE, { state: at(STEP.stones) });
+    const { verse } = p.state()!;
+    verse.forEach((stone, i) => {
+      p = touch(world, stone);
+      expect(p.view()!.glowing).toEqual(verse.slice(0, i + 1));
+    });
+    expect(p.read()).toContain("All nine stones glow");
+    expect(p.state()!.step).toBe(STEP.truth);
+  });
+
+  it("go dark after a mistake; touching a glowing stone again is no mistake", () => {
+    const world = questWorld();
+    const { verse } = questPlayer(world, MAREN_PLACE, { state: at(STEP.stones) }).state()!;
+    touch(world, verse[0]);
+    touch(world, verse[1]);
+    expect(touch(world, verse[0]).state()!.stones).toBe(2);
+    const p = touch(world, verse[5]);
+    expect(p.state()!.stones).toBe(0);
+    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "The stones go dark. You have to begin again." });
+  });
+});
+
+describe("The Drowned Bell: the truth", () => {
+  it("Maren confesses, and sends the player to the cape", () => {
+    const p = questPlayer(questWorld(), nearMaren, { state: at(STEP.truth) });
+    p.act();
+    expect(p.read()).toContain("I sold it");
+    expect(p.state()!.step).toBe(STEP.bell);
   });
 });

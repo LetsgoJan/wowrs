@@ -1179,7 +1179,16 @@ them). Thirty years ago the whole village disappeared in one night. The steps:
    needs a free slot and holds the bell and the contract of the sale, with a scratched seal and a verse
    on the back (about step 7).
 
-- Quest items (the pieces of the clapper and the bell) take a slot and cannot be dropped.
+6. The Smith: the Smith in the town (see Jobs) forges a new clapper for the 3 pieces and 5 iron bars. He
+   knows the seal on the contract: it is Maren's. During this step he explains smelting in the dialog.
+7. Nine Stones: the nine stones of the stone circle each have a carving (Moon, Anchor, Gull, Sun, Fish, Bell,
+   Star, Crab, Wave; the action hint names it). The verse describes them in the order to touch them, which
+   is different for every player. A touched stone glows (only for that player). A wrong one makes all of
+   them go dark: the player begins again.
+8. The Truth: Maren confesses. She sold the bell to save the village from hunger, and did not know that it
+   kept the Tide Warden asleep in the sea. He took everybody.
+
+- Quest items (the pieces of the clapper, the bell and the clapper) take a slot and cannot be dropped.
 - Everybody sees the chest, the frame for the bell at the end of the cape and the carvings in the stones,
   also without the quest. The chest and the frame are round (radius 12) and nothing can move through them.
 

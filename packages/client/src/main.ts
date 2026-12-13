@@ -382,6 +382,8 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "chime" });
     } else if (msg.type === "quests") {
+      // A stone of the circle that glows.
+      if ((msg.quests[0]?.glowing.length ?? 0) > (quests[0]?.glowing.length ?? 0) && quests.length > 0) sounds.add({ sound: "ding" });
       quests = msg.quests;
       questLog.update(quests);
     } else if (msg.type === "dialog") {

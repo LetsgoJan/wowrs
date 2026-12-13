@@ -98,6 +98,12 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     poly(ctx, [-0.65, 0.5, -0.4, -0.05, 0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.35, 0.2, -0.3, 0.65], "#5f6b73");
     poly(ctx, [0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.42, 0.05, 0.1, -0.15], "#cfd8dc");
   },
+  // An iron rod with an eye above and a ball below.
+  bellClapper: (ctx) => {
+    circle(ctx, 0, -0.62, 0.2, "#8f9ba3");
+    shape(ctx, () => ctx.rect(-0.09, -0.5, 0.18, 0.8), "#8f9ba3");
+    circle(ctx, 0, 0.45, 0.33, "#b0bec5");
+  },
   // Green with age.
   drownedBell: (ctx) => bellIcon(ctx, "#5f9c84", "#3f6f5f"),
   // A rolled-up parchment with a purple ribbon.

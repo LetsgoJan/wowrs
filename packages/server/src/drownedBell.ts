@@ -1,12 +1,18 @@
 import {
+  BALL_RADIUS,
   CHEST_PLACE,
   CHEST_SYMBOLS,
   INVENTORY_FULL,
+  ITEMS,
+  JOB_NPCS,
+  MAPS,
   NPC_TYPES,
   STONE_CARVINGS,
+  STONE_PLACES,
   addItem,
   countItem,
   freeSlots,
+  mapJobNpcs,
   removeItem,
   zoneAt,
   CORVIN,
@@ -16,6 +22,7 @@ import {
   TALK_HINT,
   VILLAGE_DOORS,
   type QuestClue,
+  type QuestPlace,
   type QuestView,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
@@ -26,7 +33,10 @@ import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from 
 /** The quest "The Drowned Bell" (see Quests in docs/DESIGN.md). */
 
 /** The places of the steps in STEPS. */
-export const STEP = { light: 0, doors: 1, corvin: 2, thieves: 3, chest: 4, smith: 5 } as const;
+export const STEP = { light: 0, doors: 1, corvin: 2, thieves: 3, chest: 4, smith: 5, stones: 6, truth: 7, bell: 8 } as const;
+
+/** What the Smith needs to forge the clapper. */
+export const CLAPPER_COST = { clapperPiece: 3, ironBar: 5 } as const;
 
 /** The creatures that each have a piece of the clapper, and where they live. */
 export const THIEVES = [
@@ -56,6 +66,8 @@ export interface DrownedBellState {
   pieces: number[];
   /** The order to touch the stones in (indexes in STONE_CARVINGS). */
   verse: number[];
+  /** How many stones the player touched in the right order. */
+  stones: number;
 }
 
 export function startDrownedBell(random: () => number): DrownedBellState {
@@ -66,6 +78,7 @@ export function startDrownedBell(random: () => number): DrownedBellState {
     lock: shuffled(CHEST_SYMBOLS.length, random),
     pieces: [],
     verse: shuffled(STONE_CARVINGS.length, random),
+    stones: 0,
   };
 }
 
@@ -78,7 +91,8 @@ export function parseDrownedBell(raw: unknown): DrownedBellState | undefined {
   if (!Array.isArray(s.doors) || !isSelection(s.doors, VILLAGE_DOORS.length, s.doors.length)) return undefined;
   if (!Array.isArray(s.pieces) || !isSelection(s.pieces, THIEVES.length, s.pieces.length)) return undefined;
   if (!isSelection(s.verse, STONE_CARVINGS.length, STONE_CARVINGS.length)) return undefined;
-  return { step: s.step!, doors: s.doors, lock: s.lock, pieces: s.pieces, verse: s.verse };
+  if (!Number.isInteger(s.stones) || s.stones! < 0 || s.stones! > STONE_CARVINGS.length) return undefined;
+  return { step: s.step!, doors: s.doors, lock: s.lock, pieces: s.pieces, verse: s.verse, stones: s.stones! };
 }
 
 /** What is behind each door: the page of the logbook there (an index in logbookPages), and what the player sees. */
@@ -149,15 +163,40 @@ const STEPS: readonly Step[] = [
   },
   {
     title: "The Smith",
-    objective: "The Smith in the town can forge the clapper again.",
+    objective: "The Smith in the town can forge the clapper again, and knows every seal of the coast.",
+    tasks: () => [{ text: `Bring the Smith the ${CLAPPER_COST.clapperPiece} pieces and ${CLAPPER_COST.ironBar} iron bars (he teaches how to smelt them)`, done: false }],
+    actions: (quest, player, s) => [{ place: smithPlace(), hint: TALK_HINT, act: () => quest.smithForges(player, s) }],
+  },
+  {
+    title: "Nine Stones",
+    objective: "The bell does not ring yet: it sleeps. Touch the nine stones of the stone circle in the order of the verse. It lies in the forest in the north-west of the Driftmoor Coast. One mistake, and you begin again.",
+    tasks: (s) => [{ text: `${s.stones} of ${STONE_CARVINGS.length} stones touched`, done: false }],
+    actions: (quest, player, s) =>
+      STONE_PLACES.map((place, i) => ({ place, hint: `Press E to touch the ${STONE_CARVINGS[i]} stone`, act: () => quest.touchStone(player, s, i) })),
+  },
+  {
+    title: "The Truth",
+    objective: "The seal on the contract is Maren's. Ask her about it.",
+    actions: (quest, _player, s) => [{ place: MAREN_PLACE, hint: TALK_HINT, act: () => quest.marenConfesses(s) }],
+  },
+  {
+    title: "The Bell Rings",
+    objective: "Hang the bell in its frame at the end of the cape and ring it. Something in the sea will hear it.",
     actions: () => [],
   },
 ];
+
+/** Where the Smith stands in the town. */
+function smithPlace(): QuestPlace {
+  const smith = mapJobNpcs(MAPS.town).find((n) => n.job === "smelting")!;
+  return { x: smith.x, y: smith.y, radius: BALL_RADIUS };
+}
 
 function clues(s: DrownedBellState): QuestClue[] {
   const pages = logbookPages(s.lock);
   const found = HOUSES.flatMap((h, i) => (h.page !== null && s.doors.includes(i) ? [{ title: `Logbook page: ${h.name}`, text: pages[h.page] }] : []));
   if (s.step > STEP.chest) found.push({ title: "The contract: a verse on the back", text: verseText(s.verse) });
+  if (s.step > STEP.smith) found.push({ title: "The seal on the contract", text: "A lantern and a wave. The Smith cut it himself, thirty years ago. For Maren." });
   return found;
 }
 
@@ -174,7 +213,7 @@ export function drownedBellView(s: DrownedBellState): QuestView {
     clues: clues(s),
     done: !step,
     finished: STEPS.slice(0, s.step).map((x) => x.title),
-    glowing: [],
+    glowing: s.verse.slice(0, s.stones),
     bellHangs: false,
     ending: null,
   };
@@ -183,6 +222,7 @@ export function drownedBellView(s: DrownedBellState): QuestView {
 /** What Corvin says when he does not need anything. */
 function corvinTalks(s: DrownedBellState | undefined): Dialog {
   if (!s || s.step < STEP.corvin) return say(CORVIN, "The ghost of a sailor looks right through you, at the sea. He does not seem to hear you.", "Leave him");
+  if (s.step > STEP.smith) return say(CORVIN, "So now you know whose seal it is. I kept my word, did I not? Do not be too hard on her. We were all hungry that winter.");
   return say(CORVIN, "The pieces of the clapper: Goblins on the moor, Crabs on the beaches, Crows on the cape. And the chest is in the hidden cove, west of the cape. Good ale, that was.");
 }
 
@@ -312,6 +352,63 @@ export class DrownedBell implements Quest {
         ],
       })),
     );
+  }
+
+  /** Maren tells the truth when she sees the seal. */
+  marenConfesses(s: DrownedBellState): Dialog {
+    return say(MAREN, "You have it. I can hear it from here. ...Why do you look at me like that?", "Show her the seal", () =>
+      say(MAREN, "So the sea gave that back too. Yes. I sold it. Ninety-one days without fish. The children ate candle wax. Two hundred coins was bread until spring. It was only a bell, I thought.", "It was not only a bell", () =>
+        say(MAREN, "No. Our grandmothers rang it every night, and nobody remembered why. It kept something asleep down there: the Tide Warden. The first night without the bell he came up and took them all, house by house. He left me. I think he meant it as a thank-you.", "How do we stop him?", () => {
+          if (s.step === STEP.truth) s.step = STEP.bell;
+          return say(MAREN, "Hang the bell in its frame on the cape and ring it. He will come, and he will be angry. When he hides behind the water, ring it again: he cannot bear the sound. Take friends with you, if you have them. And fire.", "I will end this");
+        }),
+      ),
+    );
+  }
+
+  /** The Smith forges the clapper, and knows the seal. */
+  smithForges(player: Ball, s: DrownedBellState): Dialog {
+    const smith = JOB_NPCS.smelting.name;
+    const inventory = inventoryOf(player);
+    const cost = Object.entries(CLAPPER_COST) as [keyof typeof CLAPPER_COST, number][];
+    const enough = () => cost.every(([item, count]) => countItem(inventoryOf(player), item) >= count);
+    const forge = () => {
+      if (s.step !== STEP.smith || !enough()) return null;
+      for (const [item, count] of cost) for (let i = 0; i < count; i++) removeItem(inventoryOf(player), item);
+      addItem(inventoryOf(player), "bellClapper");
+      s.step = STEP.stones;
+      return say(smith, "There. Good as new, and it will outlive us both. But wait, that contract... let me see that seal.", "Do you know it?", () =>
+        say(smith, "Know it? I cut it, when I was an apprentice. A lantern and a wave. It was for Maren, in the fishing village. Where did you get this?", "Say nothing", () =>
+          say(smith, "As you like. One more thing: your bell is dead. Hear that? No ring in it at all. My grandfather said a bell like that must be woken by the stones, the old circle in the forest west of the moor. I never knew what he meant.", "Thank you"),
+        ),
+      );
+    };
+    const explain = () => say(smith, JOB_NPCS.smelting.speech);
+    return {
+      speaker: smith,
+      text: enough()
+        ? "That was a clapper once, and a fine one. And you brought the iron too. Give me an hour. Well, a moment."
+        : `That was a clapper once, and a fine one. I can forge it again, but not from this alone: I need ${CLAPPER_COST.ironBar} iron bars with it. You have ${countItem(inventory, "ironBar")}.`,
+      options: [
+        ...(enough() ? [{ text: `Give him the pieces and ${CLAPPER_COST.ironBar} ${ITEMS.ironBar.plural}.`, choose: forge }] : []),
+        { text: "How do I make iron bars?", choose: explain },
+        { text: "Later." },
+      ],
+    };
+  }
+
+  /** Touches a stone of the circle: the next one of the verse glows, another one ends all the light. */
+  touchStone(player: Ball, s: DrownedBellState, stone: number): Dialog | null {
+    if (s.step !== STEP.stones || s.verse.slice(0, s.stones).includes(stone)) return null;
+    if (s.verse[s.stones] !== stone) {
+      s.stones = 0;
+      this.world.tell(player.id, { type: "notice", text: "The stones go dark. You have to begin again." });
+      return null;
+    }
+    s.stones++;
+    if (s.stones < STONE_CARVINGS.length) return null;
+    s.step = STEP.truth;
+    return say("The stone circle", "All nine stones glow, and then the light runs into the bell. It is warm now. Very softly, without anybody touching it, it rings. Somewhere far away something turns over in its sleep.", "Back to Maren");
   }
 
   private marenWaits(): Dialog {
