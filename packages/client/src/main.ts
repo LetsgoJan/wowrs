@@ -2,6 +2,7 @@ import "./style.css";
 import {
   JOIN_ERROR_TEXT,
   MAPS,
+  zoneAt,
   type MapId,
   parseServerMessage,
   type ClientMessage,
@@ -33,6 +34,7 @@ import { LevelUpPopups } from "./levelUpPopups";
 import { InspectMode } from "./inspect";
 import { serverUrl } from "./serverUrl";
 import { ElementInfoPopup } from "./elementInfo";
+import { ZoneTitle } from "./zoneTitle";
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
@@ -99,6 +101,7 @@ const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
 const elementInfo = new ElementInfoPopup();
 const spellUnlocks = new SpellUnlocks();
+const zoneTitle = new ZoneTitle();
 const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
 const notice = new Notice();
@@ -241,6 +244,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   xpBars.clear();
   levelUps.clear();
   elementInfo.clear();
+  zoneTitle.clear();
   spellUnlocks.clear();
   bullets.clear();
   inspect.reset();
@@ -477,6 +481,7 @@ function frame() {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
       elementInfo.update(now, me.element);
+      zoneTitle.update(now, zoneAt(mapId, me.x, me.y)?.name ?? null);
       if (shop.open && !nearWizard(me, balls)) closeShop();
     }
     render(
@@ -494,6 +499,7 @@ function frame() {
       predictor.facing(),
       {
         inventory: inventoryScreen.open ? possessions : null,
+        zoneTitle: zoneTitle.visible(now),
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E is a letter.

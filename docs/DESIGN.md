@@ -199,7 +199,9 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 490 x 420 tiles).
+- The starter town is a settlement on the coast, on its own map (docs/town.png, 900 x 830 tiles). The
+  town and everything that belongs to it (described here) lie in the top left 490 x 420 tiles; south of
+  it is the Driftmoor Coast (see there), and east of it open sea.
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -249,7 +251,7 @@
   barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
-  NPCs). Around the town live a few low level baby NPCs (17 in all, see NPCs), each on terrain that suits it and
+  NPCs). Around the town live a few low level baby NPCs (17 in all, without those of the Driftmoor Coast; see NPCs), each on terrain that suits it and
   where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
   and the frozen lake, and at least 22 tiles from every work spot, job object and job NPC):
   - 4 Baby Goblins on the grass north of the town, between the wall and the forest;
@@ -260,6 +262,34 @@
   Because an NPC only walks on the terrain of its spawn tile (see NPC behaviour), the grass NPCs
   cannot cross the streets or enter the town (light grass), the Baby Crabs stay on the sand and the
   Baby Snow Foxes cannot walk onto the frozen lake.
+
+## Zones
+- A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
+  middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
+  seconds. Walking out and back in within 20 seconds does not show it again.
+- There is one zone now: the Driftmoor Coast.
+
+### Driftmoor Coast
+- The land south of the town, on the same map (from tile row 432 down): about 400 x 400 tiles of land,
+  meant for a quest story later. Its places are only scenery for now.
+- The beach of the town goes on to the south, and winds in wide bays and headlands to the east, to a
+  cape with sea on three sides. The strip of shallow water is wider in some places. In the sea lie five small
+  islands; a sandbank of shallow water leads to one of them, the others cannot be reached.
+- The south street of the town goes on as the old coast road: through the forest, past the fishing
+  village, over the moor and onto the cape, where it ends.
+- The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
+  shallow pools. In the south lies the moor (dark grass). Forest closes the west and south side.
+- Places:
+  - the abandoned fishing village: five houses around a small square, with a pier of which the far
+    end is broken off in the sea;
+  - the stranded ship: a wreck broken in two on the beach of the next big bay;
+  - the hidden cove: a small beach behind a wall of rock, with one narrow way in on the land side;
+  - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
+    end of a path.
+- NPCs (56 in all). Near the town, up to the second bay: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+  Mosquitoes on the grass and 7 Baby Crabs on the beach. Further to the east the NPCs of
+  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass before
+  it. Those stay off the coast road: a player on it does not come within their aggro range.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -351,7 +381,7 @@
   and attack were multiplied by how much a player's max health and attack grow from the old level
   to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
   and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same.
-- Baby NPCs live only around the starter town (see Starter town): weak, small versions of NPCs of
+- Baby NPCs live only around the starter town and on the near part of the Driftmoor Coast (see Zones): weak, small versions of NPCs of
   Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
   swarms like the Mosquito) and are drawn the same, 25% smaller.
 

@@ -96,7 +96,8 @@ describe("housePlan of the starter town", () => {
 
   it("gives every house a roof, and every house and door tile its house", () => {
     expect(plan.roofs.length).toBeGreaterThan(10);
-    TOWN_MAP.terrain.forEach((t, i) => expect(plan.labels[i] >= 0).toBe(t === "house" || t === "door"));
+    const wrong = TOWN_MAP.terrain.filter((t, i) => plan.labels[i] >= 0 !== (t === "house" || t === "door"));
+    expect(wrong).toEqual([]);
   });
 
   it("varies the shapes, materials and details of the roofs", () => {
@@ -166,7 +167,7 @@ describe("entrances", () => {
 
   it("gives every door in the starter town an entrance on its house", () => {
     const { roofs } = housePlan(TOWN_MAP);
-    const doorGroups = 17; // 16 town houses and the woodcutter's hut
+    const doorGroups = 22; // 16 town houses, the woodcutter's hut and 5 houses in the fishing village
     expect(roofs.reduce((n, r) => n + r.entrances.length, 0)).toBe(doorGroups);
     expect(roofs.every((r) => r.shape === "hip" || r.shape === "gable")).toBe(true);
   });

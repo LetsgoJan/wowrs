@@ -285,14 +285,15 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the starter town is 490 x 420 tiles, with houses, a wooden wall, a pier and ships", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([490, 420]);
+  it("the map of the starter town is 900 x 830 tiles, with houses, a wooden wall, a pier and ships", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([900, 830]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(STARTER_MAP).toBe("town");
   });
 
   it("the starter town has a few baby NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
-    const hostile = TOWN_MAP.markers.filter((m) => NPC_TYPES.some((t) => t.spawnMarker === m.type));
+    // North of the Driftmoor Coast (see zones.test.ts).
+    const hostile = TOWN_MAP.markers.filter((m) => m.tileY < 432 && NPC_TYPES.some((t) => t.spawnMarker === m.type));
     const count = (type: string) => hostile.filter((m) => m.type === type).length;
     expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
     expect(hostile).toHaveLength(17);

@@ -22,6 +22,7 @@ import { drawShop } from "./shopScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
+import { drawZoneTitle } from "./zoneTitle";
 import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
@@ -46,6 +47,8 @@ export interface OwnOverlay {
   fallen?: BallState | null;
   /** The own coins and inventory, when the inventory screen is open. */
   inventory?: PlayerPossessions | null;
+  /** The name of the zone the player just walked into. */
+  zoneTitle?: { text: string; alpha: number } | null;
   /** A job message above the elemental spells. */
   notice?: { text: string; alpha: number } | null;
   coinPopups?: readonly VisibleCoinPopup[];
@@ -204,6 +207,7 @@ export function render(
   drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (me) drawElementInfo(ctx, me.element, inspecting ? 1 : elementInfoAlpha);
+  if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (notice) drawNotice(ctx, width, height, notice);
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
