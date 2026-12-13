@@ -1,4 +1,4 @@
-import { JOB_LEAVE_RANGE, MAPS, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { DrownedBell, drownedBellView, parseDrownedBell, type DrownedBellState } from "./drownedBell";
 import type { KeyAction } from "./jobGames";
@@ -41,6 +41,14 @@ export interface QuestWorld {
   tell(id: string, event: JobEvent): void;
   /** Spawns a person that cannot be fought; returns its id. */
   spawnFriendly(name: string, x: number, y: number): string;
+  /** Spawns an NPC that does not come back when it is defeated; returns its id. */
+  callNpc(type: CalledNpcType, x: number, y: number): string;
+  /** The ball with this id, while it is in the world. */
+  ball(id: string): Ball | undefined;
+  /** Takes an NPC out of the world. */
+  remove(id: string): void;
+  /** The players within this distance (center to center). */
+  playersNear(at: { x: number; y: number }, range: number): Ball[];
 }
 
 /** The part of a quest that is in the world. */
@@ -48,6 +56,9 @@ export interface Quest {
   spawnNpcs(): void;
   /** What E can do for a player now, with the places where. What is first goes before others at the same place. */
   actions(player: Ball): QuestAction[];
+  /** An NPC on this map was defeated by these players. */
+  defeated(npc: Ball, players: readonly Ball[]): void;
+  tick(dtMs: number): void;
 }
 
 /** A page with only a button to go on (to the next page) or to close it. */
@@ -110,8 +121,14 @@ export class Quests {
     this.open(player, chosen?.choose?.() ?? null, open.place);
   }
 
-  /** A dialog closes when its player walks away from the place, or is gone. */
-  tick(balls: ReadonlyMap<string, Ball>): void {
+  /** An NPC on this map was defeated by these players. */
+  defeated(npc: Ball, players: readonly Ball[]): void {
+    for (const quest of this.quests) quest.defeated(npc, players);
+  }
+
+  /** The quests go on. A dialog closes when its player walks away from the place, or is gone. */
+  tick(balls: ReadonlyMap<string, Ball>, dtMs: number): void {
+    for (const quest of this.quests) quest.tick(dtMs);
     for (const [id, { place }] of this.dialogs) {
       const player = balls.get(id);
       if (!player || distanceToSpot(player, place) > JOB_LEAVE_RANGE) this.dialogs.delete(id);

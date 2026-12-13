@@ -1,6 +1,30 @@
-import { CHEST_SYMBOLS } from "@wowrs/shared";
+import { CHEST_SYMBOLS, STONE_CARVINGS } from "@wowrs/shared";
 
 /** The puzzles of "The Drowned Bell" (see Quests in docs/DESIGN.md): each player gets its own answers. */
+
+/** The verse in the contract: a line for each carving of STONE_CARVINGS. */
+const VERSE_LINES: Record<(typeof STONE_CARVINGS)[number], string> = {
+  Moon: "what pulls the sea and never gets wet",
+  Anchor: "what holds a ship that longs to go",
+  Gull: "what laughs above the harbour and never smiles",
+  Sun: "what drowns every evening and rises dry",
+  Fish: "what breathes where no sailor can",
+  Bell: "what calls out loud with a tongue of iron",
+  Star: "what shows the lost their way, but only in the dark",
+  Crab: "what walks away sideways from every quarrel",
+  Wave: "what breaks on the shore and is never broken",
+};
+
+/** The verse about the nine stones, in the order to touch them (indexes in STONE_CARVINGS). */
+export function verseText(order: readonly number[]): string {
+  const lines = order.map((i) => VERSE_LINES[STONE_CARVINGS[i]]);
+  return [
+    "To wake a bell that slept below, nine stones must feel your hand:",
+    `first ${lines[0]},`,
+    ...lines.slice(1, -1).map((l) => `then ${l},`),
+    `and last ${lines[lines.length - 1]}.`,
+  ].join("\n");
+}
 
 /** A random order of the numbers 0 to count - 1. */
 export function shuffled(count: number, random: () => number): number[] {

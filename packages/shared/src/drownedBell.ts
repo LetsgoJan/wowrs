@@ -1,4 +1,5 @@
-import { tileCenter } from "./map";
+import { tileCenter, type GameMap } from "./map";
+import { TOWN_MAP } from "./maps";
 
 /**
  * The quest "The Drowned Bell" in Driftmoor Coast (see Quests in docs/DESIGN.md): its places on the
@@ -39,6 +40,11 @@ export const CHEST_PLACE = place(578, 1136, 12);
 
 /** The frame for the bell, at the end of the road on the cape. */
 export const BELL_PLACE = place(708, 1200, 12);
+
+/** The chest and the frame of the bell: nothing can move through them. */
+export function questObstacles(map: GameMap): QuestPlace[] {
+  return map === TOWN_MAP ? [CHEST_PLACE, BELL_PLACE] : [];
+}
 
 /** Where the Tide Warden comes out of the sea. */
 export const WARDEN_PLACE = place(711, 1221, 24);

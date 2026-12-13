@@ -150,6 +150,8 @@ export type ServerMessage =
   | { type: "shop" }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
+  /** Only to the player itself: something happened in a quest (a short message). */
+  | { type: "questNews"; text: string }
   /** Only to the player itself, when they change: the quests it has. */
   | { type: "quests"; quests: QuestView[] }
   /** Only to the player itself, when it changes: the dialog it is in, or null. */
@@ -260,6 +262,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "speech" ||
     msg.type === "chat" ||
     msg.type === "quests" ||
+    msg.type === "questNews" ||
     msg.type === "dialog" ||
     msg.type === "shop"
   ) {

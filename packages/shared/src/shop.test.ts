@@ -19,7 +19,8 @@ describe("the Wizard's shop", () => {
 
   it("its articles are used by clicking them, the scroll cannot be dropped, and they are worth nothing at deposits", () => {
     expect(USABLE_ITEMS).toEqual(["healthPotion", "teleportScroll"]);
-    expect(UNDROPPABLE_ITEMS).toEqual(["teleportScroll"]);
+    expect(UNDROPPABLE_ITEMS).toContain("teleportScroll");
+    expect(UNDROPPABLE_ITEMS).not.toContain("healthPotion");
     for (const a of SHOP_ARTICLES) expect(itemValue(a.item)).toBe(0);
   });
 });

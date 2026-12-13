@@ -1168,6 +1168,20 @@ them). Thirty years ago the whole village disappeared in one night. The steps:
 2. Five Doors: knock on the doors of the five houses, in any order. Three hide a page of a child's logbook.
    Together the pages give the order of the four symbols on the chest of step 5; no two of them are enough.
    The order is different for every player.
+3. The Thirsty Dead: the ghost of Corvin, first mate of the stranded ship (he stands on the beach next to
+   it), only talks for a barrel of ale (see Jobs: Brewing). His ship took the bell. Somebody from the
+   village sold it, but he does not say who.
+4. Three Thieves: the clapper broke into three pieces. The Goblins, the Crabs and the Crows of the Driftmoor
+   Coast each have one: a defeated one has it with a chance of 1 in 3, for every player that damaged it.
+   The baby NPCs do not have one. With a full inventory the piece is not taken (a message tells so).
+5. The Smugglers' Chest: in the hidden cove, with four dials to turn in the right order. A wrong order calls
+   2 Crabs that attack; they do not respawn, and are gone when no player is within 600 units. The chest
+   needs a free slot and holds the bell and the contract of the sale, with a scratched seal and a verse
+   on the back (about step 7).
+
+- Quest items (the pieces of the clapper and the bell) take a slot and cannot be dropped.
+- Everybody sees the chest, the frame for the bell at the end of the cape and the carvings in the stones,
+  also without the quest. The chest and the frame are round (radius 12) and nothing can move through them.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What else are coins for (besides the Wizard's shop), and which other items will there be?

@@ -64,6 +64,9 @@ export interface NpcType {
   spawnMarker: Marker;
 }
 
+/** An NPC that does not live on a spawn tile: something calls it (a quest), and it does not respawn. */
+export type CalledNpcType = Omit<NpcType, "spawnMarker">;
+
 /** Every element at level 1, except `element` at `level`. */
 function xpWithLevel(element: Element, level: number) {
   return { ...perElement(0), [element]: xpForLevel(level) };

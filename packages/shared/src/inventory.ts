@@ -6,7 +6,7 @@ export const INVENTORY_COLUMNS = 4;
 
 /**
  * The kinds of items: what the jobs give, the raw items of the processing jobs (see Jobs in
- * docs/DESIGN.md), and the articles of the Wizard's shop.
+ * docs/DESIGN.md), the articles of the Wizard's shop, and the items of the quests.
  */
 export const ITEM_TYPES = [
   "fish",
@@ -21,6 +21,8 @@ export const ITEM_TYPES = [
   "barrelOfAle",
   "healthPotion",
   "teleportScroll",
+  "clapperPiece",
+  "drownedBell",
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
@@ -38,6 +40,8 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   barrelOfAle: { name: "Barrel of ale", plural: "barrels of ale" },
   healthPotion: { name: "Health potion", plural: "health potions" },
   teleportScroll: { name: "Teleport scroll", plural: "teleport scrolls" },
+  clapperPiece: { name: "Piece of a clapper", plural: "pieces of a clapper" },
+  drownedBell: { name: "The drowned bell", plural: "drowned bells" },
 };
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */

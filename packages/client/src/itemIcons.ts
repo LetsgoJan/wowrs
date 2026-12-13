@@ -49,6 +49,13 @@ function steakIcon(ctx: Ctx, meat: string, fat: string): void {
   circle(ctx, 0.25, -0.05, 0.12, "#f3e5d8");
 }
 
+/** A bell with its mouth down. */
+function bellIcon(ctx: Ctx, fill: string, band: string): void {
+  poly(ctx, [-0.25, -0.55, 0.25, -0.55, 0.42, 0.1, 0.68, 0.5, -0.68, 0.5, -0.42, 0.1], fill);
+  shape(ctx, () => ctx.rect(-0.12, -0.78, 0.24, 0.22), "#6d4c41");
+  shape(ctx, () => ctx.rect(-0.42, 0.08, 0.84, 0.1), band);
+}
+
 const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
   fish: fishIcon,
   log: (ctx) => {
@@ -86,6 +93,13 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.22, 0.58, "#d7263d");
     circle(ctx, -0.2, 0.05, 0.12, "#f5a3ad");
   },
+  // Broken iron with a bright, jagged edge.
+  clapperPiece: (ctx) => {
+    poly(ctx, [-0.65, 0.5, -0.4, -0.05, 0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.35, 0.2, -0.3, 0.65], "#5f6b73");
+    poly(ctx, [0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.42, 0.05, 0.1, -0.15], "#cfd8dc");
+  },
+  // Green with age.
+  drownedBell: (ctx) => bellIcon(ctx, "#5f9c84", "#3f6f5f"),
   // A rolled-up parchment with a purple ribbon.
   teleportScroll: (ctx) => {
     shape(ctx, () => ctx.rect(-0.55, -0.32, 1.1, 0.64), "#ecd9a8");

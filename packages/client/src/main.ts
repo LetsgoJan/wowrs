@@ -12,6 +12,7 @@ import {
   USABLE_ITEMS,
   UNDROPPABLE_ITEMS,
   type JobView,
+  type QuestView,
   type WorkState,
 } from "@wowrs/shared";
 import { InventoryScreen, slotAt } from "./inventoryScreen";
@@ -112,6 +113,8 @@ const speech = new SpeechBubbles();
 let possessions: PlayerPossessions | null = null;
 /** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
 let ownJob: JobView | null = null;
+/** The quests of the own player (from the server). */
+let quests: QuestView[] = [];
 /** When (performance.now()) the own job started. */
 let ownJobStartedAt = 0;
 let work: WorkState | null = null;
@@ -271,6 +274,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   shop.reset();
   dialog.show(null);
   questLog.reset();
+  quests = [];
   droppedItem = false;
   closeChat();
   possessions = null;
@@ -374,8 +378,12 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     } else if (msg.type === "speech") {
       speech.show(msg.npcId, msg.text, performance.now());
       sounds.add({ sound: "murmur" });
+    } else if (msg.type === "questNews") {
+      notice.show(msg.text, performance.now());
+      sounds.add({ sound: "chime" });
     } else if (msg.type === "quests") {
-      questLog.update(msg.quests);
+      quests = msg.quests;
+      questLog.update(quests);
     } else if (msg.type === "dialog") {
       if (msg.dialog) sounds.add({ sound: "murmur" });
       dialog.show(msg.dialog);
@@ -534,6 +542,7 @@ function frame() {
       {
         inventory: inventoryScreen.open ? possessions : null,
         zoneTitle: zoneTitle.visible(now),
+        quest: quests.find((q) => q.id === "drownedBell") ?? null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E is a letter.

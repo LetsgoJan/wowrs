@@ -9,11 +9,13 @@ import {
   type BallState,
   type PlayerPossessions,
   type JobView,
+  type QuestView,
   type WorkState,
 } from "@wowrs/shared";
 import { drawInventory } from "./inventoryScreen";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
+import { drawQuestPlaces } from "./questPlaces";
 import { drawElementBar, drawRecallSpell } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
 import { drawElementInfo } from "./elementInfo";
@@ -49,6 +51,8 @@ export interface OwnOverlay {
   inventory?: PlayerPossessions | null;
   /** The name of the zone the player just walked into. */
   zoneTitle?: { text: string; alpha: number } | null;
+  /** The quest "The Drowned Bell" of the own player: it changes how its places look. */
+  quest?: QuestView | null;
   /** A job message above the elemental spells. */
   notice?: { text: string; alpha: number } | null;
   coinPopups?: readonly VisibleCoinPopup[];
@@ -120,6 +124,7 @@ export function render(
 
   drawTerrain(ctx, map, camX, camY, width, height, work);
   if (work) drawWork(ctx, work, timeMs);
+  drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);

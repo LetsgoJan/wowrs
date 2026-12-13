@@ -1,7 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { CORVIN_PLACE, MAREN_PLACE, VILLAGE_DOORS } from "@wowrs/shared";
-import { STEP, startDrownedBell } from "./drownedBell";
-import { beside, questPlayer, questWorld } from "./testQuest";
+import {
+  CHEST_PLACE,
+  CHEST_SYMBOLS,
+  CORVIN_PLACE,
+  MAREN_PLACE,
+  NPC_TYPES,
+  VILLAGE_DOORS,
+  countItem,
+  emptyInventory,
+  tileCenter,
+  type Inventory,
+  type ItemType,
+} from "@wowrs/shared";
+import { AMBUSH, STEP, startDrownedBell, type DrownedBellState } from "./drownedBell";
+import { beside, questPlayer, questWorld, type QuestPlayer } from "./testQuest";
+import type { World } from "./world";
 
 const nearMaren = beside(MAREN_PLACE, 30, 0);
 /** In front of each door, where a player can stand. */
@@ -55,5 +68,145 @@ describe("The Drowned Bell: five doors", () => {
     const p = questPlayer(questWorld(), beside(CORVIN_PLACE, 30, 0), { state: startDrownedBell(() => 0.3) });
     p.act();
     expect(p.dialog()!.text).toContain("does not seem to hear you");
+  });
+});
+
+/** The state of a player at a step, with everything before it done. */
+function at(step: number, changes: Partial<DrownedBellState> = {}): DrownedBellState {
+  return { ...startDrownedBell(() => 0.3), doors: [0, 1, 2, 3, 4], pieces: step > STEP.thieves ? [0, 1, 2] : [], step, ...changes };
+}
+
+function holding(...items: (ItemType | null)[]): Inventory {
+  return emptyInventory().map((_, i) => items[i] ?? null);
+}
+const FULL_OF_FISH: Inventory = emptyInventory().map(() => "fish");
+
+describe("The Drowned Bell: the thirsty dead", () => {
+  const nearCorvin = beside(CORVIN_PLACE, 30, 0);
+
+  it("Corvin only talks for a barrel of ale, and takes one", () => {
+    const world = questWorld();
+    let p = questPlayer(world, nearCorvin, { state: at(STEP.corvin) });
+    p.act();
+    expect(p.dialog()!.options).toEqual(["I will find you some."]);
+    p.choose(0);
+    expect(p.state()!.step).toBe(STEP.corvin);
+    p = questPlayer(world, nearCorvin, { inventory: holding("barrelOfAle", "barrelOfAle") });
+    p.act();
+    p.choose("Give him");
+    expect(p.read()).toContain("sold to us");
+    expect(p.inventory()).toEqual(holding(null, "barrelOfAle"));
+    expect(p.state()!.step).toBe(STEP.thieves);
+  });
+
+  it("does not talk when the ale is gone by the time the player answers", () => {
+    const p = questPlayer(questWorld(), nearCorvin, { state: at(STEP.corvin), inventory: holding("barrelOfAle") });
+    p.act();
+    p.world.dropItem("a", 0);
+    p.choose("Give him");
+    expect(p.state()!.step).toBe(STEP.corvin);
+  });
+});
+
+describe("The Drowned Bell: three thieves", () => {
+  const moor = { x: tileCenter(660), y: tileCenter(1049) };
+  /** The players at this place defeat an NPC of this type. */
+  function defeat(world: World, name: string, place = moor) {
+    const type = NPC_TYPES.find((t) => t.name === name)!;
+    const npc = world.spawnNpcAt({ ...type, stats: { ...type.stats, maxHealth: 1, attack: 0 } }, place.x + 15, place.y);
+    for (let i = 0; i < 20 && world.hasBall(npc); i++) world.tick(50);
+    expect(world.hasBall(npc)).toBe(false);
+  }
+
+  it("each kind has one piece, with a chance of one in three; all three end the step", () => {
+    let roll = 0.9;
+    const world = questWorld(() => roll);
+    const p = questPlayer(world, moor, { state: at(STEP.thieves) });
+    defeat(world, "Goblin");
+    expect(p.state()!.pieces).toEqual([]);
+    roll = 0.1;
+    defeat(world, "Goblin");
+    defeat(world, "Goblin"); // there is no second one
+    defeat(world, "Wolf");
+    expect([p.state()!.pieces, countItem(p.inventory(), "clapperPiece")]).toEqual([[0], 1]);
+    defeat(world, "Crab");
+    defeat(world, "Crow");
+    expect([p.state()!.step, countItem(p.inventory(), "clapperPiece")]).toEqual([STEP.chest, 3]);
+    world.dropItem("a", 0);
+    expect(countItem(p.inventory(), "clapperPiece")).toBe(3); // it cannot be dropped
+  });
+
+  it("only on the Driftmoor Coast, only in this step, and not with a full inventory", () => {
+    const world = questWorld(() => 0.1);
+    const eldergrove = { x: tileCenter(300), y: tileCenter(830) };
+    let p = questPlayer(world, eldergrove, { state: at(STEP.thieves) });
+    defeat(world, "Goblin", eldergrove);
+    expect(p.state()!.pieces).toEqual([]);
+    p = questPlayer(world, moor, { inventory: FULL_OF_FISH });
+    defeat(world, "Goblin");
+    expect(p.state()!.pieces).toEqual([]);
+    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "The Goblin had a piece of the clapper, but your inventory is full." });
+    p = questPlayer(world, moor, { state: at(STEP.doors), inventory: emptyInventory() });
+    defeat(world, "Goblin");
+    expect(p.state()!.pieces).toEqual([]);
+  });
+
+  it("everybody who fought it can find a piece, not those who only watched", () => {
+    const world = questWorld(() => 0.1);
+    const a = questPlayer(world, moor, { state: at(STEP.thieves) });
+    const b = questPlayer(world, { x: moor.x + 30, y: moor.y }, { id: "b", state: at(STEP.thieves) });
+    const c = questPlayer(world, { x: moor.x, y: moor.y + 60 }, { id: "c", state: at(STEP.thieves) });
+    defeat(world, "Goblin");
+    expect([a, b, c].map((p) => p.state()!.pieces)).toEqual([[0], [0], []]);
+  });
+});
+
+describe("The Drowned Bell: the smugglers' chest", () => {
+  const nearChest = beside(CHEST_PLACE, 0, 30);
+  const turn = (p: QuestPlayer, order: readonly number[]) => {
+    p.act();
+    for (const i of order) p.choose(CHEST_SYMBOLS[i]);
+  };
+  const wrong = (p: QuestPlayer) => [...p.state()!.lock].reverse();
+
+  it("opens with the order of the pages: the bell and the verse", () => {
+    const p = questPlayer(questWorld(), nearChest, { state: at(STEP.chest) });
+    expect(p.hint()).toBe("Press E to turn the dials");
+    turn(p, p.state()!.lock);
+    expect(p.read()).toContain("first what");
+    expect(p.inventory()).toContain("drownedBell");
+    expect(p.state()!.step).toBe(STEP.smith);
+    expect(p.view()!.clues.at(-1)!.title).toContain("verse");
+  });
+
+  it("a wrong order calls Crabs that attack; they go away when there are no players", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearChest, { state: at(STEP.chest) });
+    const crabs = () => world.snapshot().filter((b) => b.name === "Crab");
+    const health = () => world.snapshot().find((b) => b.id === "a")!.health;
+    turn(p, wrong(p));
+    expect(p.dialog()).toBeNull();
+    expect([p.state()!.step, crabs().length]).toEqual([STEP.chest, AMBUSH.length]);
+    const before = health();
+    for (let i = 0; i < 60; i++) world.tick(50);
+    expect(health()).toBeLessThan(before);
+    questPlayer(world, MAREN_PLACE);
+    world.tick(50);
+    expect(crabs()).toEqual([]);
+  });
+
+  it("the ambush can be survived at an average level of 20, without elemental bonus", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearChest, { state: at(STEP.chest), level: 20, element: "water" });
+    turn(p, wrong(p));
+    for (let i = 0; i < 20 * 60; i++) world.tick(50);
+    expect(world.hasBall("a")).toBe(true);
+    expect(world.snapshot().some((b) => b.name === "Crab")).toBe(false);
+  });
+
+  it("needs a free slot", () => {
+    const p = questPlayer(questWorld(), nearChest, { state: at(STEP.chest), inventory: FULL_OF_FISH });
+    p.act();
+    expect(p.dialog()).toBeNull();
   });
 });

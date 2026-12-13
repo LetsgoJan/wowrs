@@ -28,6 +28,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */
   brain?: NpcBrain;
+  /** Only for NPCs: the players that damaged it. */
+  foughtBy?: Set<string>;
   /** Burning (from a Lava Gollum hit): damage per second and how long it still lasts. */
   burn?: { damagePerSecond: number; msLeft: number };
   /** Poisoned (by Swamp Toads): one entry per stack, each with its damage per second and time left. */

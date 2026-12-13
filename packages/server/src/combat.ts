@@ -71,7 +71,10 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   for (const { attacker, target, amount } of hits) {
     const incoming = damageTaken.get(target.id)!;
     const dealt = amount * Math.min(1, target.health / incoming);
-    if (!attacker.isNpc) attacker.elementXp[attacker.element] += dealt;
+    if (!attacker.isNpc) {
+      attacker.elementXp[attacker.element] += dealt;
+      if (dealt > 0) (target.foughtBy ??= new Set()).add(attacker.id);
+    }
     const lifeSteal = attacker.brain?.lifeStealPercent;
     if (lifeSteal) attacker.health = Math.min(attacker.maxHealth, attacker.health + (dealt * lifeSteal) / 100);
   }

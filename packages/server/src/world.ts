@@ -45,6 +45,7 @@ import {
   type MoveInput,
   type NameResult,
   type NpcType,
+  type CalledNpcType,
   type PlayerBaseStats,
   type DialogView,
   type QuestView,
@@ -159,6 +160,10 @@ export class World {
       random,
       tell: (id, event) => this.jobs.tell(id, event),
       spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
+      callNpc: (type, x, y) => this.callNpc(type, x, y),
+      ball: (id) => this.balls.get(id),
+      remove: (id) => void this.balls.delete(id),
+      playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     });
     this.work.extraActions = (player) => this.quests.actions(player);
   }
@@ -456,11 +461,17 @@ export class World {
 
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
+    const id = this.callNpc(type, x, y);
+    this.npcSpawns.set(id, { type, x, y });
+    return id;
+  }
+
+  /** Spawns an NPC that does not respawn after it died (for a quest), and returns its id. */
+  private callNpc(type: CalledNpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
     npc.brain = createNpcBrain(type, x, y, this.map);
     this.balls.set(id, npc);
-    this.npcSpawns.set(id, { type, x, y });
     return id;
   }
 
@@ -592,6 +603,7 @@ export class World {
       if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
+      if (ball.isNpc) this.quests.defeated(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p) ?? []));
       const spawn = this.npcSpawns.get(id);
       if (spawn) {
         this.npcSpawns.delete(id);
@@ -637,7 +649,7 @@ export class World {
     this.runSteps(players, npcs, dtMs, frozen);
     // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
     this.work.tick(this.balls, dtMs);
-    this.quests.tick(this.balls);
+    this.quests.tick(this.balls, dtMs);
     coolDownPotions(players, dtMs);
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
@@ -676,7 +688,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, potionCooldownMs: _potion, recalling, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, potionCooldownMs: _potion, recalling, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

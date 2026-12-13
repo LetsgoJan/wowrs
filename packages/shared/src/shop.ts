@@ -45,8 +45,8 @@ export function useHint(item: ItemType): string | null {
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
-/** Items that cannot be dropped. */
-export const UNDROPPABLE_ITEMS: readonly ItemType[] = ["teleportScroll"];
+/** Items that cannot be dropped: the teleport scroll and the items of the quests. */
+export const UNDROPPABLE_ITEMS: readonly ItemType[] = ["teleportScroll", "clapperPiece", "drownedBell"];
 
 export const SHOP_NOTICES = {
   notEnoughCoins: "Not enough coins.",

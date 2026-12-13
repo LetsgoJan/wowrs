@@ -64,6 +64,8 @@ export type JobEvent =
   | { type: "coins"; coins: number }
   /** A job NPC (ball id) says something, for this player only. */
   | { type: "speech"; npcId: string; text: string }
+  /** Something happened in a quest. */
+  | { type: "questNews"; text: string }
   /** E at a Wizard: open its shop. */
   | { type: "shop" };
 
