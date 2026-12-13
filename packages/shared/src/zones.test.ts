@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isBlocked, terrainAt, tileCenter } from "./map";
 import { MAPS, TOWN_MAP } from "./maps";
-import { NPC_TYPES } from "./npcs";
+import { NPC_TYPES, STONECROWN_NPCS } from "./npcs";
 import { ZONES, zoneAt } from "./zones";
 
 /** The town and the Driftmoor Coast start at this tile column; west of it is Eldergrove. */
@@ -147,6 +147,30 @@ describe("Eldergrove", () => {
 describe("Stonecrown", () => {
   // Tile rows here count from the top of the map.
   const reach = reachable();
+
+  const spawns = TOWN_MAP.markers.filter((m) => m.tileY < NORTH).map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! }));
+
+  it("has only its own NPCs, where players can reach them", () => {
+    const count = (name: string) => spawns.filter((m) => m.npc.name === name).length;
+    expect(STONECROWN_NPCS.map((name) => [name, count(name)])).toEqual([
+      ["Mountain Goat", 18], ["Harpy", 14], ["Snow Leopard", 12], ["Storm Spirit", 14], ["Mountain Troll", 12], ["Stone Golem", 13], ["Dragon", 1],
+    ]);
+    expect(spawns).toHaveLength(84);
+    for (const m of spawns) expect([m.tileX, m.tileY, reach[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.tileX, m.tileY, 1]);
+  });
+
+  it("has a safe pass: no NPC has aggro on a player in it", () => {
+    for (const [x, y] of [[755, 399], [758, 370], [753, 338]]) {
+      expect(terrainAt(TOWN_MAP, x, y)).toBe("ground");
+      for (const m of spawns) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
+    }
+  });
+
+  it("has the weaker NPCs in the low valleys near the pass", () => {
+    for (const m of spawns.filter((s) => Math.hypot(s.tileX - 746, s.tileY - 300) < 100)) {
+      expect(["Mountain Goat", "Harpy", "Snow Leopard"]).toContain(m.npc.name);
+    }
+  });
 
   it("starts in the pass, and does not include the beach", () => {
     expect(zoneAt("town", tileCenter(755), tileCenter(NORTH - 1))?.name).toBe("Stonecrown");

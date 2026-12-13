@@ -349,6 +349,10 @@
     gates in the north and the south;
   - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
     rock with one way in.
+- NPCs (84 in all): 18 Mountain Goats (in pairs), 14 Harpies and 12 Snow Leopards, mostly in the low valleys;
+  14 Storm Spirits on the glacier and the high snow, 12 Mountain Trolls high up and in the far west,
+  13 Stone Golems in the fortress, by the mine and in stony glades, and the Dragon in its nest. Only the pass is safe: no
+  NPC comes near it. On the roads inside Stonecrown players do come within the aggro range of NPCs.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
