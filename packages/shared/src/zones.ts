@@ -15,6 +15,9 @@ export interface Zone {
 export const ZONES: readonly Zone[] = [
   { name: "Driftmoor Coast", mapId: "town", x0: 490, y0: 832, x1: 980, y1: 1250 },
   { name: "Eldergrove", mapId: "town", x0: 0, y0: 400, x1: 490, y1: 1250 },
+  // Two parts with one name: the beach in the corner between them does not belong to it.
+  { name: "Stonecrown", mapId: "town", x0: 0, y0: 0, x1: 980, y1: 270 },
+  { name: "Stonecrown", mapId: "town", x0: 0, y0: 270, x1: 870, y1: 400 },
 ];
 
 /** The zone at a place (in units) on a map, or null. */

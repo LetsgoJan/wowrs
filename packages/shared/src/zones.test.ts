@@ -148,6 +148,17 @@ describe("Stonecrown", () => {
   // Tile rows here count from the top of the map.
   const reach = reachable();
 
+  it("starts in the pass, and does not include the beach", () => {
+    expect(zoneAt("town", tileCenter(755), tileCenter(NORTH - 1))?.name).toBe("Stonecrown");
+    expect(zoneAt("town", tileCenter(755), tileCenter(NORTH))).toBeNull();
+    expect(zoneAt("town", tileCenter(862), tileCenter(84))?.name).toBe("Stonecrown");
+    for (let y = 0; y < NORTH; y++) {
+      for (let x = 0; x < TOWN_MAP.width; x++) {
+        if (terrainAt(TOWN_MAP, x, y) === "sand") expect([x, y, zoneAt("town", tileCenter(x), tileCenter(y))]).toEqual([x, y, null]);
+      }
+    }
+  });
+
   it("can be walked to the lake, the mine, the glacier, the fortress and the dragon's nest", () => {
     for (const [x, y] of [[420, 262], [96, 310], [52, 309], [148, 112], [540, 162], [862, 84]]) {
       expect([x, y, reach[y * TOWN_MAP.width + x]]).toEqual([x, y, 1]);
