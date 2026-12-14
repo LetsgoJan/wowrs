@@ -17,6 +17,7 @@
   client tells how large its screen is (1920 x 1080 until then, at most 5120 x 2880).
 
 ## Map
+- No passage on the town map is narrower than a ball (2 tiles): a ball can walk to every NPC, job and place.
 - Every map is built from an image: Frelyord from docs/frelyord.png (800 x 800 pixels), the starter
   town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
   `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps.
@@ -318,11 +319,11 @@
   as large as both together, meant for a quest story later. Its places are only scenery for now.
 - Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
   dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
-  the west it is dark grass.
+  the west it is dark grass; in between they run into each other.
 - There are two roads in: the west road of the town, past the woodcutter, and the coast road of the
   Driftmoor Coast. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: two
   to the grass around the town, north and south of the woodcutter's clearing, and from the southern one a
-  branch to the Driftmoor Coast. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
+  branch to the Driftmoor Coast. Two more passages go to the Driftmoor Coast further south. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
 - Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.

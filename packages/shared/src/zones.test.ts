@@ -70,6 +70,29 @@ describe("zones", () => {
   });
 });
 
+describe("the town map", () => {
+  it("has room for a ball on the way to every NPC, job and place: no passage is narrower than a ball", () => {
+    const { width, height, markers } = TOWN_MAP;
+    // A ball is 2 tiles wide: it fits with its center on the corner between 4 free tiles.
+    const fits = (x: number, y: number) => x >= 0 && y >= 0 && x < width - 1 && y < height - 1 && ![[0, 0], [1, 0], [0, 1], [1, 1]].some(([dx, dy]) => isBlocked(TOWN_MAP, x + dx, y + dy));
+    const seen = new Uint8Array(width * height);
+    const spawn = markers.find((m) => m.type === "playerSpawn")!;
+    const queue = [[spawn.tileX, spawn.tileY]];
+    while (queue.length > 0) {
+      const [x, y] = queue.pop()!;
+      if (!fits(x, y) || seen[y * width + x]) continue;
+      seen[y * width + x] = 1;
+      queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    const reached = (x: number, y: number) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => seen[(y + dy) * width + x + dx] === 1);
+    for (const m of markers.filter((m) => !isBlocked(TOWN_MAP, m.tileX, m.tileY))) expect([m.type, m.tileX, m.tileY, reached(m.tileX, m.tileY)]).toEqual([m.type, m.tileX, m.tileY, true]);
+    // The ancient tree, the lake and its island, the lumber camp, the ruin, the swamp, the stone circle, the cape, the cove, the mine and the glacier.
+    for (const [x, y] of [[300, 830], [308, 622], [334, 586], [438, 590], [52, 656], [71, 918], [588, 960], [708, 1190], [576, 1146], [52, 309], [148, 112]]) {
+      expect([x, y, reached(x, y)]).toEqual([x, y, true]);
+    }
+  });
+});
+
 describe("the mountains north of the town", () => {
   it("have the quarry west of the street and the frozen lake east of it, both within reach of a ball", () => {
     const { width } = TOWN_MAP;
@@ -125,9 +148,9 @@ describe("the Driftmoor Coast", () => {
 
 /** Places all along the main path of Eldergrove: the west road, the loop and the coast road. */
 const MAIN_PATH = [
-  [470, 290], [439, 310], [405, 330], [380, 315], [317, 278], [277, 262], [227, 275], [169, 313], [140, 371], [110, 427],
-  [102, 472], [147, 527], [191, 577], [259, 596], [309, 599], [367, 581], [420, 548], [425, 476], [435, 418], [400, 353],
-  [474, 736], [441, 721], [428, 692], [394, 640], [399, 587],
+  [470, 290], [431, 315], [411, 340], [374, 305], [317, 274], [278, 259], [226, 274], [160, 308], [136, 362], [119, 434],
+  [100, 480], [152, 521], [197, 585], [258, 601], [314, 600], [368, 581], [410, 554], [430, 477], [440, 412], [407, 362],
+  [474, 736], [437, 720], [426, 689], [389, 640], [390, 586],
 ];
 
 /** The two passes between Eldergrove and Stonecrown (tiles). */
@@ -140,6 +163,8 @@ const ELDERGROVE_WAYS: [number, number][] = [
   [650, 605], // the narrow passages to the town ...
   [654, 789],
   [594, 852], // ... and to the Driftmoor Coast
+  [485, 918],
+  [477, 1047],
   ...ELDERGROVE_PASSES,
 ];
 const STONECROWN_WAYS: [number, number][] = [[755, 401], ...ELDERGROVE_PASSES];
@@ -163,7 +188,7 @@ describe("Eldergrove", () => {
   });
 
   it("can be walked to the ancient tree, the lake and its island, the lumber camp, the ruin, the swamp and the beach", () => {
-    for (const [x, y] of [[300, 430], [308, 222], [334, 186], [438, 190], [52, 256], [76, 510], [168, 780], [312, 766], [20, 764]]) {
+    for (const [x, y] of [[300, 430], [308, 222], [334, 186], [438, 190], [52, 256], [71, 518], [168, 780], [312, 766], [20, 764]]) {
       expect([x, y, canReach(x, y)]).toEqual([x, y, true]);
     }
   });
@@ -185,7 +210,7 @@ describe("Eldergrove", () => {
     expect(spawns).toHaveLength(59);
     for (const { npc, tileX, tileY } of spawns) {
       expect([tileX, tileY, canReach(tileX, tileY)]).toEqual([tileX, tileY, true]);
-      const part = tileX > 400 ? "east" : tileX > 180 ? "middle" : "west";
+      const part = tileX > 390 ? "east" : tileX > 180 ? "middle" : "west";
       expect([npc.name, part]).toEqual([npc.name, npc.name.startsWith("Baby ") ? "east" : ["Wolf", "Ent"].includes(npc.name) ? "west" : "middle"]);
     }
   });
