@@ -32,6 +32,19 @@ function reachable(closed: (x: number, y: number) => boolean = () => false): Uin
 /** The name of the zone a tile is in, or undefined. */
 const zoneOf = (tileX: number, tileY: number) => zoneAt("town", tileCenter(tileX), tileCenter(tileY))?.name;
 
+/** Per zone of the town map: 1 for each of its tiles at the edge (next to a tile outside the zone). Worked out once, as it takes a while. */
+const borders = new Map<string, Uint8Array>();
+function borderOf(zone: string): Uint8Array {
+  const known = borders.get(zone);
+  if (known) return known;
+  const { width, height } = TOWN_MAP;
+  const { outline } = ZONES.find((z) => z.name === zone)!;
+  const inside = Uint8Array.from({ length: width * height }, (_, i) => Number(insideOutline(outline, (i % width) + 0.5, Math.floor(i / width) + 0.5)));
+  const border = inside.map((v, i) => Number(v === 1 && [i - 1, i + 1, i - width, i + width].some((j) => inside[j] === 0)));
+  borders.set(zone, border);
+  return border;
+}
+
 /** The NPC spawns of a zone, with their NPC. */
 const spawnsOf = (zone: string) =>
   TOWN_MAP.markers
@@ -117,6 +130,9 @@ const MAIN_PATH = [
   [474, 736], [441, 721], [428, 692], [394, 640], [399, 587],
 ];
 
+/** The two passes between Eldergrove and Stonecrown (tiles). */
+const ELDERGROVE_PASSES: [number, number][] = [[68, 467], [304, 456]];
+
 /** The places where players can walk into Eldergrove (tiles). */
 const ELDERGROVE_WAYS: [number, number][] = [
   [483, 692], // the west road of the town
@@ -124,12 +140,14 @@ const ELDERGROVE_WAYS: [number, number][] = [
   [650, 605], // the narrow passages to the town ...
   [654, 789],
   [594, 852], // ... and to the Driftmoor Coast
+  ...ELDERGROVE_PASSES,
 ];
+const STONECROWN_WAYS: [number, number][] = [[755, 401], ...ELDERGROVE_PASSES];
 
 /** What can be reached when a zone can only be entered at these places. */
 function onlyThrough(zone: string, ways: [number, number][]): Uint8Array {
-  const border = (x: number, y: number) => zoneOf(x, y) === zone && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => zoneOf(x + dx, y + dy) !== zone);
-  return reachable((x, y) => border(x, y) && !ways.some(([wx, wy]) => Math.hypot(wx - x, wy - y) < 14));
+  const border = borderOf(zone);
+  return reachable((x, y) => border[y * TOWN_MAP.width + x] === 1 && !ways.some(([wx, wy]) => Math.hypot(wx - x, wy - y) < 14));
 }
 
 describe("Eldergrove", () => {
@@ -150,7 +168,7 @@ describe("Eldergrove", () => {
     }
   });
 
-  it("has roads to the town and the coast, and narrow passages to both: each of them leads in", () => {
+  it("has roads and narrow passages to the town and the coast, and passes to Stonecrown: each of them leads in", () => {
     for (const way of ELDERGROVE_WAYS) expect([way, onlyThrough("Eldergrove", [way])[tileAt(300, 430)]]).toEqual([way, 1]); // to the ancient tree
     expect(onlyThrough("Eldergrove", [])[tileAt(300, 430)]).toBe(0);
   });
@@ -190,21 +208,21 @@ describe("Stonecrown", () => {
   it("has only its own NPCs, where players can reach them", () => {
     const count = (name: string) => spawns.filter((m) => m.npc.name === name).length;
     expect(STONECROWN_NPCS.map((name) => [name, count(name)])).toEqual([
-      ["Mountain Goat", 18], ["Harpy", 14], ["Snow Leopard", 12], ["Storm Spirit", 14], ["Mountain Troll", 12], ["Stone Golem", 13], ["Dragon", 1],
+      ["Mountain Goat", 25], ["Harpy", 20], ["Snow Leopard", 17], ["Storm Spirit", 14], ["Mountain Troll", 15], ["Stone Golem", 17], ["Dragon", 1],
     ]);
-    expect(spawns).toHaveLength(84);
+    expect(spawns).toHaveLength(109);
     for (const m of spawns) expect([m.tileX, m.tileY, reach[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.tileX, m.tileY, 1]);
   });
 
-  it("has a safe pass: no NPC has aggro on a player in it", () => {
-    for (const [x, y] of [[755, 399], [758, 370], [753, 338]]) {
-      expect(terrainAt(TOWN_MAP, x, y)).toBe("ground");
+  it("has safe passes: no NPC has aggro on a player in them", () => {
+    for (const [x, y] of [[755, 399], [758, 370], [753, 338], [322, 490], [306, 456], [300, 436], [290, 418], [81, 495], [66, 462], [60, 438], [70, 414]]) {
+      expect([x, y, reach[y * TOWN_MAP.width + x]]).toEqual([x, y, 1]);
       for (const m of spawns) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }
   });
 
-  it("has the weaker NPCs in the low valleys near the pass", () => {
-    for (const m of spawns.filter((s) => Math.hypot(s.tileX - 746, s.tileY - 300) < 100)) {
+  it("has the weaker NPCs in the low valleys near the north street and the road from Eldergrove", () => {
+    for (const m of spawns.filter((s) => [[746, 300], [300, 430]].some(([x, y]) => Math.hypot(s.tileX - x, s.tileY - y) < 100))) {
       expect(["Mountain Goat", "Harpy", "Snow Leopard"]).toContain(m.npc.name);
     }
   });
@@ -213,7 +231,7 @@ describe("Stonecrown", () => {
     expect(zoneAt("town", tileCenter(755), tileCenter(NORTH - 1))?.name).toBe("Stonecrown");
     expect(zoneAt("town", tileCenter(755), tileCenter(NORTH + 1))).toBeNull();
     expect(zoneAt("town", tileCenter(862), tileCenter(84))?.name).toBe("Stonecrown");
-    for (let y = 0; y < NORTH; y++) {
+    for (let y = 0; y < NORTH + 20; y++) {
       for (let x = 0; x < TOWN_MAP.width; x++) {
         if (terrainAt(TOWN_MAP, x, y) === "sand") expect([x, y, zoneAt("town", tileCenter(x), tileCenter(y))]).toEqual([x, y, null]);
       }
@@ -226,16 +244,18 @@ describe("Stonecrown", () => {
     }
   });
 
-  it("has one way in: the pass north of the town", () => {
-    const closed = reachable((x, y) => y === NORTH && Math.abs(x - 755) < 12);
-    expect(closed[84 * TOWN_MAP.width + 862]).toBe(0);
+  it("has three ways in: the pass north of the town and two passes from Eldergrove", () => {
+    const nest = 84 * TOWN_MAP.width + 862;
+    for (const way of STONECROWN_WAYS) expect([way, onlyThrough("Stonecrown", [way])[nest]]).toEqual([way, 1]);
+    const closed = onlyThrough("Stonecrown", []);
+    expect(closed[nest]).toBe(0);
     expect(closed[310 * TOWN_MAP.width + 96]).toBe(0);
     expect(closed[291 * TOWN_MAP.width + 975]).toBe(1); // the beach is not part of it
   });
 
   it("has no places that are closed off", () => {
     let closed = 0;
-    for (let y = 0; y < NORTH; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (!isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
+    for (let y = 0; y < 590; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (zoneOf(x, y) === "Stonecrown" && !isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
     expect(closed).toBe(0);
   });
 });

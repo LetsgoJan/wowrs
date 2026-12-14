@@ -324,7 +324,7 @@
   to the grass around the town, north and south of the woodcutter's clearing, and from the southern one a
   branch to the Driftmoor Coast. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
-- In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
+- Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.
 - Places:
   - the ancient tree: one giant tree (a crown of about 19 tiles across, drawn by the client on a round
@@ -341,10 +341,11 @@
   range. There are none near the ancient tree or on the island in the lake.
 
 ### Stonecrown
-- The high mountains in the north, over the whole width of the map (tile row 0 to 400): a zone for
+- The high mountains in the north, over the whole width of the map (tile row 0 to about 400, and in the
+  west and the middle to about 510, down to Eldergrove): a zone for
   players with an average level of 40 to 55 in every element (total level 280 to 385).
-- There is one way in: the pass between the quarry and the frozen lake, from the end of the north
-  street of the town.
+- There are three ways in: the pass between the quarry and the frozen lake, from the end of the north
+  street of the town, and two passes from Eldergrove: a road north of the forest lake, and a trail deep in the west.
 - Between the rocks is a network of valleys, ravines (some are dead ends) and glades. The low valleys in the
   south have grass, dark grass and stone (but snowy ground in the east, in the branch of snowy mountains
   that goes down to the frozen lake); the high ones in the north have snowy ground, with drifts of
@@ -358,10 +359,12 @@
     gates in the north and the south;
   - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
     rock with one way in.
-- NPCs (84 in all): 18 Mountain Goats (in pairs), 14 Harpies and 12 Snow Leopards, mostly in the low valleys;
-  14 Storm Spirits on the glacier and the high snow, 12 Mountain Trolls high up and in the far west,
-  13 Stone Golems in the fortress, by the mine and in stony glades, and the Dragon in its nest. Only the pass is safe: no
-  NPC comes near it. On the roads inside Stonecrown players do come within the aggro range of NPCs.
+- The southern valleys, between the main valleys and Eldergrove: winding ravines between glades of grass, dark
+  grass and stone, with several dead ends and six connections to the valleys north of them.
+- NPCs (109 in all): 25 Mountain Goats (mostly in pairs), 20 Harpies and 17 Snow Leopards, mostly in the low valleys;
+  14 Storm Spirits on the glacier and the high snow, 15 Mountain Trolls high up and in the far west,
+  17 Stone Golems in the fortress, by the mine and in stony glades, and the Dragon in its nest. Only the three passes are safe: no
+  NPC comes near them. On the roads inside Stonecrown players do come within the aggro range of NPCs.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
