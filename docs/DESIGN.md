@@ -219,8 +219,9 @@
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
   corners and a house around a courtyard), with free space around every house.
-- Streets: two long, straight streets (7 tiles wide) cross the whole town, west-east and
-  north-south, and a ring road runs around the square. Each end of the two long streets is a gate
+- Streets: two long streets (about 7 tiles wide) cross the whole town, west-east and north-south, and
+  a ring road runs around the square. Inside the wall they are almost straight and the ring is almost
+  round, never perfectly so; outside the town roads wind. Each end of the two long streets is a gate
   in the wall (4 gates), an opening with a square tower of posts (5 x 5 tiles) on both sides.
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
   mountains, south to the Driftmoor Coast, east to the beach and the pier.
@@ -229,10 +230,11 @@
   they cannot be opened and block like the house.
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
-- Outside the wall there is a strip of land with forest along the edges of the map.
-- West of the town, in the forest, a big clearing (about 130 x 140 tiles) with the woodcutter's
-  hut (a small house with a door) in the middle and 60 choppable trees around it; the west-east
-  street passes the hut and goes on between the trees into Eldergrove.
+- Outside the wall lies grass of very different widths, with bays, tongues of forest and a few groves:
+  the edge of the forest is nowhere a straight line.
+- West of the town and a little to the south, in the forest, a big clearing (about 130 x 140 tiles) with the woodcutter's
+  hut (a small house with a door) in the middle and 60 choppable trees around it; the west
+  street winds past the hut and goes on between the trees into Eldergrove.
 - North of the town, behind a strip of forest, a mountain range fills the map from west to the
   coast: rock on the left (west), snowy mountains on the right (east). The north-south street
   winds through the forest and enters the mountains between two places, with a side road to each:
@@ -255,7 +257,7 @@
   altars. The places are named on the map in white italic text: "Smithy", "Kitchen" and "Brewery"
   above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
-- In the middle of the town is a round stone square with the player spawn and a Wizard (4 tiles
+- In the middle of the town is a roughly round stone square with the player spawn and a Wizard (4 tiles
   above the player spawn, as in Frelyord).
 - Every job has a job NPC with its deposit object next to it, and the cooking, smelting and
   brewing jobs also a supply object (see Jobs): the fisher and the fish basket on the beach just
