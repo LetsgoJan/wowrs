@@ -235,10 +235,11 @@
   street passes the hut and goes on between the trees into Eldergrove.
 - North of the town, behind a strip of forest, a mountain range fills the map from west to the
   coast: rock on the left (west), snowy mountains on the right (east). The north-south street
-  bends a little in the forest and enters the mountains halfway between two places, where it
-  splits: to the left the quarry, a large stone clearing (about 96 x 74 tiles) with 24 ore rocks;
-  to the right a snowy valley with the frozen lake (4 ice spots on it), with snowy ground and
-  patches of snow around it. Between the two a pass goes on to the north, into Stonecrown.
+  winds through the forest and enters the mountains between two places, with a side road to each:
+  to the left the quarry, a large stone clearing (about 96 x 74 tiles) with 24 ore rocks;
+  to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
+  ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
+  those of Stonecrown: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
   to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -338,7 +339,8 @@
 - There is one way in: the pass between the quarry and the frozen lake, from the end of the north
   street of the town.
 - Between the rocks is a network of valleys, ravines (some are dead ends) and glades. The low valleys in the
-  south have grass, dark grass and stone; the high ones in the north have snowy ground, with drifts of
+  south have grass, dark grass and stone (but snowy ground in the east, in the branch of snowy mountains
+  that goes down to the frozen lake); the high ones in the north have snowy ground, with drifts of
   snow (which slow players, see Hazards) along the sides. A road makes a loop through the main
   valleys: ground in the low part, stone in the high part. Narrower roads lead to the places.
 - Places (only scenery for now):
