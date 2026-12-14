@@ -106,8 +106,8 @@ export const SPELL_PARTS = {
   symbol: { dy: -17, radius: 21 },
   lock: { dy: 13, width: 14, height: 10, shackle: 4.5 },
   key: { dy: 32, size: 22 },
-  /** Lower left, beside the lock and the key number; `width` is room for "+50%". */
-  matchup: { dx: -26, dy: 15, size: 12, width: 31 },
+  /** On the right, its height exactly halfway between the lock and the key number; `width` is room for "+50%". */
+  matchup: { dx: 23, dy: 22.5, size: 11, width: 25 },
 };
 const MATCHUP_COLORS = { strong: "#76ff5a", weak: "#ff8a80" };
 /** A locked spell is drawn darker: covered with black at this opacity. */
@@ -136,8 +136,8 @@ export function matchupText(percent: number): string {
 /** The matchup of a spell with the active one, small, green or red. */
 function drawMatchup(ctx: CanvasRenderingContext2D, slot: ElementSlot, percent: number): void {
   const { dx, dy, size } = SPELL_PARTS.matchup;
-  ctx.font = `bold ${size}px system-ui, sans-serif`;
-  ctx.lineWidth = 3;
+  ctx.font = `bold ${size}px "Trebuchet MS", sans-serif`;
+  ctx.lineWidth = 2.5;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#000";
   ctx.strokeText(matchupText(percent), slot.x + dx, slot.y + dy);

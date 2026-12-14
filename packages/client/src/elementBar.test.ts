@@ -90,10 +90,11 @@ describe("the matchup in a spell", () => {
     expect([matchupText(50), matchupText(-25)]).toEqual(["+50%", "-25%"]);
   });
 
-  it("fits inside the ball, left of the lock and the key number", () => {
+  it("fits inside the ball, right of the lock and the key number and halfway between them", () => {
     const { matchup, lock, key } = SPELL_PARTS;
-    expect(Math.hypot(matchup.dx - matchup.width / 2, matchup.dy + matchup.size / 2)).toBeLessThan(ELEMENT_BAR_RADIUS);
-    expect(matchup.dx + matchup.width / 2).toBeLessThan(-Math.max(lock.width / 2, key.size / 3));
+    expect(Math.hypot(matchup.dx + matchup.width / 2, matchup.dy + matchup.size / 2)).toBeLessThan(ELEMENT_BAR_RADIUS);
+    expect(matchup.dx - matchup.width / 2).toBeGreaterThan(Math.max(lock.width / 2, key.size / 3));
+    expect(matchup.dy).toBe((lock.dy + key.dy) / 2);
   });
 });
 

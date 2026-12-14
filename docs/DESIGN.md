@@ -836,7 +836,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
   spells) is drawn darker, with a small yellow padlock in the ball above the key number.
-- Matchups: in the lower left of every elemental spell but the active one, small, stands how the active element
+- Matchups: in every elemental spell but the active one, small, right of the lock and the key number and halfway
+  between them in height, stands how the active element
   does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "-50%"
   or "-25%" when it deals that much more damage to the active element. They change when switching element.
 - Unlocking a spell at its altar: its padlock trembles and grows to 5 times its size in 1.3 seconds, over
