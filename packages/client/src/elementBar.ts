@@ -52,6 +52,14 @@ export function recallSpellPosition(screenWidth: number, screenHeight: number): 
   return { x: last.x + ELEMENT_BAR_RADIUS + GAP + RECALL_RADIUS, y: last.y };
 }
 
+/** The spell under the point (x, y) of the screen: an element, "recall", or null. */
+export function spellAt(screenWidth: number, screenHeight: number, x: number, y: number): Element | "recall" | null {
+  const recall = recallSpellPosition(screenWidth, screenHeight);
+  if (Math.hypot(x - recall.x, y - recall.y) <= RECALL_RADIUS + BORDER) return "recall";
+  const slot = elementBarLayout(screenWidth, screenHeight).find((s) => Math.hypot(x - s.x, y - s.y) <= ELEMENT_BAR_RADIUS + BORDER);
+  return slot?.element ?? null;
+}
+
 /** Draws the recall spell; `active` while the own player is doing a recall. Expects a context in screen coordinates. */
 export function drawRecallSpell(ctx: CanvasRenderingContext2D, screenWidth: number, screenHeight: number, active: boolean): void {
   const { x, y } = recallSpellPosition(screenWidth, screenHeight);

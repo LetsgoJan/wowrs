@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, recallSpellPosition, spellLocked } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, recallSpellPosition, spellAt, spellLocked } from "./elementBar";
 
 describe("the recall spell", () => {
   it("is small, right of the last elemental spell without touching it", () => {
@@ -9,6 +9,24 @@ describe("the recall spell", () => {
     expect(recall.y).toBe(last.y);
     expect(recall.x - RECALL_RADIUS).toBeGreaterThan(last.x + ELEMENT_BAR_RADIUS);
     expect(RECALL_RADIUS).toBeLessThan(ELEMENT_BAR_RADIUS / 2);
+  });
+});
+
+describe("the spell under the mouse", () => {
+  it("is the ball the mouse is on: an elemental spell or the recall", () => {
+    for (const s of elementBarLayout(1600, 900)) {
+      expect(spellAt(1600, 900, s.x, s.y)).toBe(s.element);
+      expect(spellAt(1600, 900, s.x - ELEMENT_BAR_RADIUS + 1, s.y)).toBe(s.element);
+    }
+    const recall = recallSpellPosition(1600, 900);
+    expect(spellAt(1600, 900, recall.x, recall.y)).toBe("recall");
+  });
+
+  it("is null between the balls, next to their round edge and elsewhere on the screen", () => {
+    const [first, second] = elementBarLayout(1600, 900);
+    expect(spellAt(1600, 900, (first.x + second.x) / 2, first.y)).toBeNull();
+    expect(spellAt(1600, 900, first.x + ELEMENT_BAR_RADIUS - 2, first.y - ELEMENT_BAR_RADIUS + 2)).toBeNull();
+    expect(spellAt(1600, 900, 800, 300)).toBeNull();
   });
 });
 

@@ -16,7 +16,8 @@ import {
   type QuestView,
   type WorkState,
 } from "@wowrs/shared";
-import { InventoryScreen, slotAt } from "./inventoryScreen";
+import { spellAt } from "./elementBar";
+import { InventoryScreen, insideInventory, slotAt } from "./inventoryScreen";
 import { PotionCooldown } from "./potionCooldown";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
@@ -283,6 +284,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   droppedItem = false;
   closeChat();
   possessions = null;
+  canvas.style.cursor = "";
   ownJob = null;
   actionHint = null;
   work = null;
@@ -490,13 +492,26 @@ canvas.addEventListener("mouseleave", () => {
   mouse = null;
 });
 
-// A click on a shop article buys one; a click on an inventory slot uses its item, Shift + click drops it.
+/** The spell at a point of the screen that a click casts, or null: the open shop and inventory screen lie over the spells. */
+function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  if (!possessions || fallen || (shop.open && insideShop(w, h, x, y)) || (inventoryScreen.open && insideInventory(w, h, x, y))) return null;
+  return spellAt(w, h, x, y);
+}
+
+// A click on a spell does the same as its key. A click on a shop article buys one; a click on an inventory slot uses its
+// item, Shift + click drops it.
 canvas.addEventListener("mousedown", (e) => {
   if (!possessions || fallen) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
     const article = articleAt(w, h, e.offsetX, e.offsetY);
     if (article && !soldOut(article, possessions)) send({ type: "buy", item: article.item });
+    return;
+  }
+  const spell = e.button === 0 ? clickableSpell(e.offsetX, e.offsetY) : null;
+  if (spell) {
+    send(spell === "recall" ? { type: "recall" } : { type: "setElement", element: spell });
     return;
   }
   if (!inventoryScreen.open) return;
@@ -534,6 +549,7 @@ function frame() {
     const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
+    canvas.style.cursor = mouse && clickableSpell(mouse.x, mouse.y) ? "pointer" : "";
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {

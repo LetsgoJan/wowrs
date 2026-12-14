@@ -65,7 +65,7 @@ export const HELP_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "T", does: "Teleport, near a Wizard" },
   { keys: "B", does: "Recall to the town" },
   { keys: "Tab", does: "Inventory and coins" },
-  { keys: "Click", does: "Use an item" },
+  { keys: "Click", does: "Use an item or a spell" },
   { keys: "Shift + click", does: "Throw an item away" },
   { keys: "Q", does: "Quest log" },
   { keys: "I (hold)", does: "See all your levels" },

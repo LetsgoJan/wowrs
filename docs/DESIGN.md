@@ -996,6 +996,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   slides on.
 - NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
+- Click (left mouse button) on an elemental spell or the recall spell at the bottom of the screen: the same as its
+  key. The mouse pointer turns into a hand over them. The open shop and inventory screen lie over the spells.
 - Movement runs in fixed steps of 1/60 s, with the same code on the client and the server. Every
   step the client sends the movement keys held in that step, numbered. The server runs each step
   exactly once, in order. The own ball is predicted on the client (it moves right away): when a

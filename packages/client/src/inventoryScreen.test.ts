@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { InventoryScreen, SLOT_SIZE, coinsText, inventoryLayout, slotAt } from "./inventoryScreen";
+import { InventoryScreen, SLOT_SIZE, coinsText, insideInventory, inventoryLayout, slotAt } from "./inventoryScreen";
 
 describe("inventory screen", () => {
   it("starts closed and opens and closes with each toggle", () => {
@@ -47,5 +47,6 @@ describe("inventory slots under the mouse", () => {
     expect(slotAt(1280, 800, slots[5].x + SLOT_SIZE - 1, slots[5].y + SLOT_SIZE / 2)).toBe(5);
     expect(slotAt(1280, 800, slots[0].x + SLOT_SIZE + 1, slots[0].y + 1)).toBe(null); // in the gap
     expect(slotAt(1280, 800, panel.x - 5, panel.y + 100)).toBe(null);
+    expect([insideInventory(1280, 800, panel.x + 5, panel.y + 5), insideInventory(1280, 800, panel.x - 5, panel.y + 100)]).toEqual([true, false]);
   });
 });

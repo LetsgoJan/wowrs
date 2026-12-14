@@ -69,6 +69,12 @@ export function slotAt(width: number, height: number, x: number, y: number): num
   return i < 0 ? null : i;
 }
 
+/** Is the point (x, y) on the panel of the inventory screen? */
+export function insideInventory(width: number, height: number, x: number, y: number): boolean {
+  const { panel } = inventoryLayout(width, height);
+  return x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height;
+}
+
 /** The number of coins as shown in the pouch, e.g. "1,234". */
 export function coinsText(coins: number): string {
   return Math.floor(coins).toLocaleString("en-US");
