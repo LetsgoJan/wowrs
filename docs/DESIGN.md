@@ -289,6 +289,10 @@
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
   are in no zone.
 
+- A river connects two zones: it leaves the mountain lake in Stonecrown, crosses the main valley and the
+  southern valleys, runs through the forest lake of Eldergrove and past the ancient tree, and ends in the sea in
+  the south. It blocks as water, but wherever a road or trail crosses it there is a ford of shallow water.
+
 ### Driftmoor Coast
 - The land south of the town, on the same map (from about tile row 830 down, tile column 490 to 980): about 400 x 400 tiles of land,
   where the quest The Drowned Bell takes place (see Quests).
@@ -1236,3 +1240,7 @@ them). Thirty years ago the whole village disappeared in one night. The steps:
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
+
+## To do (decided, but for later)
+- Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout
+  or a fallen tree), to bring the world to life and help players find their way.

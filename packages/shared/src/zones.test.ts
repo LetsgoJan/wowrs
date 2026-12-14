@@ -93,6 +93,26 @@ describe("the town map", () => {
   });
 });
 
+describe("the river", () => {
+  it("has a ford where the roads cross it", () => {
+    for (const [x, y] of [[385, 338], [266, 656], [265, 1007]]) expect([x, y, terrainAt(TOWN_MAP, x, y)]).toEqual([x, y, "shallowWater"]);
+  });
+
+  it("runs from the mountain lake through the forest lake to the sea", () => {
+    const { width, height } = TOWN_MAP;
+    const wet = (x: number, y: number) => ["water", "shallowWater"].includes(terrainAt(TOWN_MAP, x, y) ?? "");
+    const seen = new Uint8Array(width * height);
+    const queue = [[400, 236]];
+    while (queue.length > 0) {
+      const [x, y] = queue.pop()!;
+      if (x < 0 || y < 0 || x >= width || y >= height || seen[y * width + x] || !wet(x, y)) continue;
+      seen[y * width + x] = 1;
+      queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    expect([seen[590 * width + 300], seen[1240 * width + 20]]).toEqual([1, 1]);
+  });
+});
+
 describe("the mountains north of the town", () => {
   it("have the quarry west of the street and the frozen lake east of it, both within reach of a ball", () => {
     const { width } = TOWN_MAP;
