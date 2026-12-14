@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emptyInventory, type BallState, type JobView, type WorkState } from "@wowrs/shared";
+import { ELEMENTS, emptyInventory, type BallState, type JobView, type WorkState } from "@wowrs/shared";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./soundEvents";
 
 const LEVELS = { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, steam: 1 };
@@ -47,7 +47,7 @@ describe("sounds of the balls", () => {
     ];
     expect(ballSounds(before, now, null)).toEqual([
       { sound: "hit", x: 100, y: 50, source: "a" },
-      { sound: "spellSwitch", x: 100, y: 50, source: "a" },
+      { sound: "spellIce", x: 100, y: 50, source: "a" },
       { sound: "levelUp", x: 100, y: 50, source: "a" },
       { sound: "hit", x: 100, y: 50, source: "g" },
       { sound: "freeze", x: 100, y: 50, source: "g" },
@@ -73,6 +73,21 @@ describe("sounds of the balls", () => {
     expect(sounds([warden()], [warden()])).toEqual([]);
     expect(sounds([warden()], [warden({ shielded: true })])).toEqual(["splash"]);
     expect(sounds([warden({ shielded: true })], [warden()])).toEqual(["toll"]);
+  });
+
+  it("a recall is heard by the own player, in three steps, and no further when it is stopped", () => {
+    const heard = (steps: (number | undefined)[], myId = "a") =>
+      steps.slice(1).flatMap((recall, i) => ballSounds([ball("a", { recall: steps[i] })], [ball("a", { recall })], myId).map((e) => e.sound));
+    expect(heard([undefined, 0, 0.1, 0.32, 0.34, 0.6, 0.7, 0.99, 1])).toEqual(["recall1", "recall2", "recall3"]);
+    expect(heard([undefined, 0.01, 0.2, undefined, undefined])).toEqual(["recall1"]);
+    expect(heard([0.2, undefined, 0.01])).toEqual(["recall1"]);
+    expect(heard([undefined, 0, 0.5, 1], "b")).toEqual([]);
+  });
+
+  it("every element has its own sound when switching to it", () => {
+    const sounds = ELEMENTS.map((element) => ballSounds([ball("a", { element: element === "fire" ? "ice" : "fire" })], [ball("a", { element })], "a").map((e) => e.sound));
+    expect(sounds.every((s) => s.length === 1)).toBe(true);
+    expect(new Set(sounds.flat()).size).toBe(ELEMENTS.length);
   });
 
   it("a recall in the town itself ends with the sound of teleporting; one that was stopped is silent", () => {

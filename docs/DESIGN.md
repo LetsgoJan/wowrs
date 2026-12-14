@@ -952,12 +952,14 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - an NPC defeated (it disappears): a short falling tone;
   - a fire bullet fired: a short rising hiss; a fire bullet hitting something: a small burst;
   - a level up (a player's level of an element goes up): a short rising tune of three notes;
-  - switching elemental spell (a player's active element changes): a soft click;
+  - switching elemental spell (a player's active element changes): a short sound of the new element: fire flares up,
+    lava bubbles, earth thumps, nature rustles, ice tinkles, water drips, steam puffs;
   - getting frozen (by a Yeti): a crack of ice.
 - Only the own player hears:
   - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles
     harder and higher, bursts, and then a few bright rising notes;
   - elemental spells becoming available by the Wizard: a bell;
+  - a recall: a hum with soft bells that gets higher every second; it goes no further when the recall is stopped;
   - teleporting (at a Wizard or with a recall): a whoosh;
   - dying: a low, falling tone;
   - opening or closing the inventory screen or the shop: a soft click; dropping an item: a thud;

@@ -15,6 +15,7 @@ import {
 import { nearWizard } from "../shopScreen";
 import { SNAP_DISTANCE } from "../prediction";
 import type { SoundEvent } from "./player";
+import { RECALL_SOUNDS, SPELL_SOUNDS } from "./sounds";
 
 /**
  * Which sounds to play, found by comparing what the client knew before with what it knows now
@@ -22,7 +23,7 @@ import type { SoundEvent } from "./player";
  * tested without a browser.
  */
 
-/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and of the own player: spells unlocked (by an altar or the Wizard) and a recall that is done. */
+/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and of the own player: spells unlocked (by an altar or the Wizard) and a recall, from its start until it is done. */
 export function ballSounds(before: readonly BallState[] | null, now: readonly BallState[], myId: string | null): SoundEvent[] {
   if (!before) return [];
   const events: SoundEvent[] = [];
@@ -37,10 +38,11 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (b.health < prev.health) events.push({ sound: "hit", ...at });
     if (b.frozen && !prev.frozen) events.push({ sound: "freeze", ...at });
     if (b.isNpc) continue;
-    if (b.element !== prev.element) events.push({ sound: "spellSwitch", ...at });
+    if (b.element !== prev.element) events.push({ sound: SPELL_SOUNDS[b.element], ...at });
     if (ELEMENTS.some((e) => b.elementLevels[e] > prev.elementLevels[e])) events.push({ sound: "levelUp", ...at });
     if (b.id !== myId) continue;
     if (b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: nearWizard(b, now) ? "spellAvailable" : "spellUnlock" });
+    if (b.recall !== undefined && recallStep(b.recall) !== recallStep(prev.recall)) events.push({ sound: RECALL_SOUNDS[recallStep(b.recall)] });
     // A recall in the town itself: the map stays the same.
     if (prev.recall !== undefined && b.recall === undefined && Math.hypot(b.x - prev.x, b.y - prev.y) > SNAP_DISTANCE) events.push({ sound: "teleport" });
   }
@@ -49,6 +51,11 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (!ids.has(b.id) && b.isNpc && !b.friendly) events.push({ sound: "npcDefeated", x: b.x, y: b.y, source: b.id });
   }
   return events;
+}
+
+/** Which of RECALL_SOUNDS a recall has reached; -1 without a recall. */
+function recallStep(progress: number | undefined): number {
+  return progress === undefined ? -1 : Math.min(RECALL_SOUNDS.length - 1, Math.floor(progress * RECALL_SOUNDS.length));
 }
 
 /** Sounds of the world: trees that fall (become a stump) and ore rocks that are mined (become empty). */

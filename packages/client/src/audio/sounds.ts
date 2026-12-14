@@ -1,3 +1,4 @@
+import type { Element } from "@wowrs/shared";
 import type { SoundRecipe } from "./synth";
 import { UNLOCK_GROW_MS } from "../spellUnlock";
 
@@ -10,10 +11,19 @@ export const SOUND_IDS = [
   "shot",
   "bulletHit",
   "levelUp",
-  "spellSwitch",
+  "spellFire",
+  "spellLava",
+  "spellEarth",
+  "spellNature",
+  "spellIce",
+  "spellWater",
+  "spellSteam",
   "freeze",
   "spellAvailable",
   "spellUnlock",
+  "recall1",
+  "recall2",
+  "recall3",
   "teleport",
   "death",
   // The interface.
@@ -47,6 +57,30 @@ export const SOUND_IDS = [
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
+/** Switching to an elemental spell sounds like its element. */
+export const SPELL_SOUNDS: Record<Element, SoundId> = {
+  fire: "spellFire",
+  lava: "spellLava",
+  earth: "spellEarth",
+  nature: "spellNature",
+  ice: "spellIce",
+  water: "spellWater",
+  steam: "spellSteam",
+};
+
+/** A recall is heard in equal steps, one after the other, each higher: one that is stopped goes no further. */
+export const RECALL_SOUNDS: readonly SoundId[] = ["recall1", "recall2", "recall3"];
+
+/** One step of a recall: a low hum that swells, with two soft bells over it. */
+function recallStep(freq: number, volume: number): SoundRecipe {
+  return (o) => {
+    o.tone({ freq: freq / 2, freqEnd: (freq / 2) * 1.12, duration: 1, volume: volume * 0.9, wave: "triangle", attack: 0.35 });
+    o.noise({ duration: 1, volume: volume * 0.5, filter: "bandpass", freq: freq * 1.5, freqEnd: freq * 3, attack: 0.5 });
+    o.tone({ freq: freq * 2, duration: 0.6, volume: volume * 0.6 });
+    o.tone({ freq: freq * 3, at: 0.4, duration: 0.6, volume: volume * 0.45 });
+  };
+}
+
 /** The lock of a spell bursts this long (s) after the sound starts, together with the animation. */
 const LOCK_BURSTS = UNLOCK_GROW_MS / 1000;
 /** The lock rattles this often before it bursts. */
@@ -75,8 +109,47 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
   },
   // A short rising tune of three notes.
   levelUp: (o) => [523, 659, 784].forEach((freq, i) => o.tone({ freq, at: i * 0.1, duration: i === 2 ? 0.35 : 0.18, volume: 0.35, wave: "triangle" })),
-  // A soft click.
-  spellSwitch: (o) => o.tone({ freq: 900, duration: 0.03, volume: 0.12, wave: "square" }),
+  // A flame that flares up.
+  spellFire: (o) => {
+    o.noise({ duration: 0.4, volume: 0.35, filter: "bandpass", freq: 500, freqEnd: 2200, attack: 0.08 });
+    o.tone({ freq: 160, freqEnd: 320, duration: 0.25, volume: 0.18, wave: "triangle", attack: 0.04 });
+  },
+  // A heavy, bubbling glow.
+  spellLava: (o) => {
+    o.noise({ duration: 0.5, volume: 0.4, filter: "lowpass", freq: 500, freqEnd: 180, attack: 0.06 });
+    [110, 140, 125].forEach((freq, i) => o.tone({ freq, freqEnd: freq * 1.8, at: 0.04 + i * 0.12, duration: 0.14, volume: 0.35 }));
+  },
+  // A thump of rock with some grit.
+  spellEarth: (o) => {
+    o.tone({ freq: 130, freqEnd: 55, duration: 0.28, volume: 0.36, wave: "triangle" });
+    o.noise({ duration: 0.12, volume: 0.28, filter: "lowpass", freq: 900 });
+    o.noise({ at: 0.12, duration: 0.2, volume: 0.15, filter: "bandpass", freq: 1400, freqEnd: 600 });
+  },
+  // Rustling leaves and two wooden notes.
+  spellNature: (o) => {
+    o.noise({ duration: 0.35, volume: 0.16, filter: "bandpass", freq: 2600, freqEnd: 3800, attack: 0.1 });
+    o.tone({ freq: 392, duration: 0.25, volume: 0.25, wave: "triangle" });
+    o.tone({ freq: 587, at: 0.09, duration: 0.35, volume: 0.22, wave: "triangle" });
+  },
+  // Thin ice that tinkles.
+  spellIce: (o) => {
+    o.noise({ duration: 0.08, volume: 0.14, filter: "highpass", freq: 4500 });
+    [2093, 2637, 3136].forEach((freq, i) => o.tone({ freq, at: i * 0.06, duration: 0.35, volume: 0.13 }));
+  },
+  // Two drops and a ripple.
+  spellWater: (o) => {
+    o.noise({ duration: 0.35, volume: 0.22, filter: "lowpass", freq: 1600, freqEnd: 450, attack: 0.03 });
+    o.tone({ freq: 380, freqEnd: 820, duration: 0.11, volume: 0.28 });
+    o.tone({ freq: 480, freqEnd: 1050, at: 0.12, duration: 0.12, volume: 0.22 });
+  },
+  // A puff of steam that blows off.
+  spellSteam: (o) => {
+    o.noise({ duration: 0.5, volume: 0.22, filter: "highpass", freq: 2200, freqEnd: 5000, attack: 0.03 });
+    o.noise({ duration: 0.15, volume: 0.2, filter: "bandpass", freq: 700 });
+  },
+  recall1: recallStep(294, 0.22),
+  recall2: recallStep(392, 0.26),
+  recall3: recallStep(587, 0.3),
   // A crack of ice.
   freeze: (o) => {
     o.noise({ duration: 0.25, volume: 0.35, filter: "highpass", freq: 3000 });
