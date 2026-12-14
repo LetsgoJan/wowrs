@@ -77,7 +77,7 @@ export class BoardDesk {
   }
 
   /** Everybody who looks at this item sees what changed. */
-  private refresh(item: number): void {
+  refresh(item: number): void {
     for (const [id, looksAt] of [...this.looking]) {
       const member = looksAt === item ? this.memberOf(id) : null;
       if (member) this.show(id, member, item);

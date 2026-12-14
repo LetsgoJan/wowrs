@@ -3,14 +3,17 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isBoardRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
+import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
+import { AdminDesk } from "./adminDesk";
+import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
 import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
+import { scryptPins } from "./pins";
 import { Chat } from "./chat";
 import { StateMessages } from "./stateMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
@@ -36,7 +39,7 @@ const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../
 const world = new Game();
 const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
 const characters = new Characters(world, store);
-/** The accounts of the developers (see docs/HOSTING.md): they run the dev board. */
+/** The accounts of the developers (see docs/HOSTING.md): they run the dev board and can use the admin window. */
 const devAccounts = parseDevAccounts(process.env.DEV_ACCOUNTS);
 const board = new Board(resolve(DATA_DIR, "characters.db"), devAccounts);
 characters.devAccounts = new Set(devAccounts);
@@ -88,6 +91,31 @@ const boardDesk = new BoardDesk(
     if (socket) send(socket, reply);
   },
 );
+
+const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
+  devAccounts: characters.devAccounts,
+  fallbackElement: () => world.randomElement(),
+  validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
+  isPlaying: (name) => characters.connectionOf(name) !== undefined,
+});
+const adminDesk = new AdminDesk(adminTables, characters, scryptPins, {
+  send: (id, reply) => {
+    const socket = sockets.get(id);
+    if (socket) send(socket, reply);
+  },
+  onChanged: (id, newName) => {
+    forgetSent(id); // it is told everything again
+    const socket = sockets.get(id);
+    if (newName === null || !socket) return;
+    chat.rename(id, newName);
+    send(socket, { type: "nameChanged", name: newName });
+  },
+  onDeleted: (id) => sockets.get(id)?.close(),
+  onItems: (items) => {
+    for (const item of items) boardDesk.refresh(item);
+  },
+  log: (line) => console.log(line),
+});
 
 const httpServer = createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -158,7 +186,7 @@ wss.on("connection", (socket, req) => {
             : characters.guest(id, msg.token);
       joining
         .then((reply) => {
-          if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug } : reply);
+          if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug, admin: adminDesk.adminOf(id) !== null } : reply);
           if (reply?.type !== "joined") return;
           console.log(`player joined (${sockets.size} connections)`);
           const name = world.playerName(id);
@@ -196,6 +224,13 @@ wss.on("connection", (socket, req) => {
       }
       return;
     }
+    if (isAdminRequest(msg)) {
+      adminDesk.handle(id, msg, ip).catch((err: unknown) => {
+        console.log(`the admin window failed: ${String(err)}`);
+        send(socket, { type: "adminError", text: "Something went wrong. Look in the log of the server." });
+      });
+      return;
+    }
     // The client hides its dialog until it hears what comes next, also when that is the same page again.
     if (msg.type === "answer") sentDialogs.delete(id);
     const reply = handleMessage(world, id, msg, options);
@@ -210,6 +245,7 @@ wss.on("connection", (socket, req) => {
     sockets.delete(id);
     views.delete(id);
     boardDesk.leave(id);
+    adminDesk.leave(id);
     forgetSent(id);
     const left = chat.leave(id);
     if (left) sendChat(left);
@@ -300,6 +336,7 @@ function shutdown(signal: string): void {
     characters.saveDeaths(sockets);
     store.close();
     board.close();
+    adminTables.close();
   } finally {
     process.exit(0);
   }

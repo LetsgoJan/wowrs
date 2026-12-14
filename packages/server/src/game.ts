@@ -76,6 +76,25 @@ export class Game {
     this.worldOf(id)?.removePlayer(id);
   }
 
+  /** A player goes on with other progress and maybe another name, as if it just joined (what it was doing stops). */
+  replacePlayer(id: string, name: string, progress: SavedProgress): void {
+    const from = this.worldOf(id);
+    const before = from?.takePlayer(id);
+    if (!from || !before) return;
+    from.removePlayer(id);
+    this.addPlayer(id, name, { progress });
+    this.worldOf(id)?.continueSteps(id, before);
+  }
+
+  /** The id of the player with this name on any map, or undefined. */
+  playerId(name: string): string | undefined {
+    for (const m of MAP_IDS) {
+      const id = this.worlds[m].playerId(name);
+      if (id !== undefined) return id;
+    }
+    return undefined;
+  }
+
   progress(id: string): SavedProgress | undefined {
     return this.worldOf(id)?.progress(id);
   }

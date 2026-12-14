@@ -196,6 +196,41 @@ export class Characters {
     return { type: "pinChanged" };
   }
 
+  /** Is this the PIN of the account that connection `id` (from IP address `ip`) plays with? Null when it should be ignored. */
+  async checkPin(id: string, pin: string, ip: string): Promise<{ error: JoinError | null } | null> {
+    const name = this.accountOf(id);
+    const pinHash = name === null ? null : this.store.load(name)?.pinHash;
+    if (!pinHash) return null;
+    const attempt = this.attempts.start(ip, this.now());
+    if (attempt === false) return { error: "too-many-attempts" };
+    const checked = await this.whileHere(id, () => this.pins.verify(pin, pinHash));
+    if (checked.result) this.attempts.forget(ip, attempt);
+    if (!checked.here) return null;
+    return { error: checked.result ? null : "wrong-pin" };
+  }
+
+  /** The connection that plays the character with this name, dead or alive. */
+  connectionOf(name: string): string | undefined {
+    for (const [id, death] of this.dead) if (death.name === name) return id;
+    return this.world.playerId(name);
+  }
+
+  /** The stored character of connection `id` was changed and has this name now: the player goes on with it as it is stored. */
+  reload(id: string, name: string): void {
+    const stored = this.store.load(name);
+    if (!stored) return;
+    const death = this.dead.get(id);
+    if (death) Object.assign(death, { name, progress: stored.progress });
+    else this.world.replacePlayer(id, name, stored.progress);
+  }
+
+  /** The character of connection `id` was deleted: it leaves the game without being saved. */
+  remove(id: string): void {
+    this.dead.delete(id);
+    this.guests.delete(id);
+    this.world.removePlayer(id);
+  }
+
   /** Time passes for the guests in the game; returns those to ask now to choose a name and a PIN. */
   tick(dtMs: number): string[] {
     const ask: string[] = [];
@@ -269,7 +304,7 @@ export class Characters {
   }
 
   /** The name of the account that connection `id` plays with; null for a guest, outside the game or while it is busy. */
-  private accountOf(id: string): string | null {
+  accountOf(id: string): string | null {
     return this.guests.has(id) || this.busy.has(id) ? null : (this.nameOf(id) ?? null);
   }
 

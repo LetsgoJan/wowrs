@@ -237,7 +237,7 @@ export class World {
   }
 
   /** Can a player be placed here: inside the map and not on blocking terrain? */
-  private isValidPlayerPosition(x: number, y: number): boolean {
+  isValidPlayerPosition(x: number, y: number): boolean {
     const { width, height } = worldSize(this.map);
     if (x < 0 || y < 0 || x >= width || y >= height) return false;
     return !isBlocked(this.map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
@@ -273,6 +273,16 @@ export class World {
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
     return result;
+  }
+
+  /** A player that was just added goes on counting the movement steps of its ball from before. */
+  continueSteps(id: string, before: Ball): void {
+    const ball = this.balls.get(id);
+    if (!ball) return;
+    ball.inputSeq = before.inputSeq;
+    ball.steps = before.steps;
+    ball.stepBudget = before.stepBudget;
+    ball.input = before.input;
   }
 
   /** What to save of a player in the world now; undefined if there is no such player. */
@@ -497,6 +507,12 @@ export class World {
   removePlayer(id: string): void {
     this.balls.delete(id);
     this.work.forget(id);
+  }
+
+  /** The id of the player with this name, or undefined. */
+  playerId(name: string): string | undefined {
+    for (const ball of this.balls.values()) if (!ball.isNpc && ball.name === name) return ball.id;
+    return undefined;
   }
 
   hasBall(id: string): boolean {

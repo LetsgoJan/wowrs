@@ -7,6 +7,7 @@ import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
+import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
@@ -64,6 +65,7 @@ export interface BallState extends Stats {
 // ---- client -> server ----
 export type ClientMessage =
   | BoardRequest
+  | AdminRequest
   /** Log in with an existing account. */
   | { type: "login"; name: string; pin: string }
   /** Create an account and start playing with it. */
@@ -117,11 +119,13 @@ export type ClientMessage =
 // ---- server -> client ----
 export type ServerMessage =
   | BoardReply
+  | AdminReply
   /**
    * In the game, as the character with this name. Only for a guest: its secret token, and whether it
-   * was asked to save already. `debug`: this server allows the debug features.
+   * was asked to save already. `debug`: this server allows the debug features. `admin`: this account
+   * can use the admin window.
    */
-  | { type: "joined"; id: string; name: string; guest?: { token: string; prompted: boolean }; debug?: boolean }
+  | { type: "joined"; id: string; name: string; guest?: { token: string; prompted: boolean }; debug?: boolean; admin?: boolean }
   | { type: "joinError"; error: JoinError }
   /** Only to a guest, once: it played GUEST_PROMPT_MS, ask it to choose a name and a PIN. */
   | { type: "guestPrompt" }
@@ -246,7 +250,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         ? { type: "dropItem", slot: msg.slot as number }
         : null;
     default:
-      return parseBoardRequest(msg);
+      return parseBoardRequest(msg) ?? parseAdminRequest(msg);
   }
 }
 
@@ -276,7 +280,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "questNews" ||
     msg.type === "dialog" ||
     msg.type === "shop" ||
-    (typeof msg.type === "string" && msg.type.startsWith("board")) ||
+    (typeof msg.type === "string" && /^(board|admin)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {
     return msg as ServerMessage;
