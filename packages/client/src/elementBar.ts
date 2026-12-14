@@ -1,4 +1,4 @@
-import { ELEMENTS, ELEMENT_COLORS, levelProgress, type Element, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type Element, type PerElement } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
 import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
 import { xpBarText } from "./xpBar";
@@ -106,7 +106,10 @@ export const SPELL_PARTS = {
   symbol: { dy: -17, radius: 21 },
   lock: { dy: 13, width: 14, height: 10, shackle: 4.5 },
   key: { dy: 32, size: 22 },
+  /** Lower left, beside the lock and the key number; `width` is room for "+50%". */
+  matchup: { dx: -26, dy: 15, size: 12, width: 31 },
 };
+const MATCHUP_COLORS = { strong: "#76ff5a", weak: "#ff8a80" };
 /** A locked spell is drawn darker: covered with black at this opacity. */
 export const LOCKED_SHADE = 0.4;
 const LOCK_COLOR = "#ffd54f";
@@ -117,7 +120,33 @@ export function spellLocked(element: Element, available: readonly Element[] | nu
 }
 
 /**
- * Draws the elemental spells. Expects a context in screen coordinates.
+ * How the active element does against another one, in percent: above 0 the bonus on the damage you
+ * deal to it, below 0 the bonus on the damage it deals to you. 0 is neither.
+ */
+export function matchupPercent(active: Element, other: Element): number {
+  const bonus = (attacker: Element, defender: Element) => Math.round((elementDamageMultiplier(attacker, defender) - 1) * 100);
+  return bonus(active, other) || -bonus(other, active) || 0;
+}
+
+/** The matchup as shown in the ball of a spell: "+50%" or "-25%". */
+export function matchupText(percent: number): string {
+  return `${percent > 0 ? "+" : ""}${percent}%`;
+}
+
+/** The matchup of a spell with the active one, small, green or red. */
+function drawMatchup(ctx: CanvasRenderingContext2D, slot: ElementSlot, percent: number): void {
+  const { dx, dy, size } = SPELL_PARTS.matchup;
+  ctx.font = `bold ${size}px system-ui, sans-serif`;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#000";
+  ctx.strokeText(matchupText(percent), slot.x + dx, slot.y + dy);
+  ctx.fillStyle = percent > 0 ? MATCHUP_COLORS.strong : MATCHUP_COLORS.weak;
+  ctx.fillText(matchupText(percent), slot.x + dx, slot.y + dy);
+}
+
+/**
+ * Draws the elemental spells, each with its matchup with the active one. Expects a context in screen coordinates.
  * `xp` is the own player's XP per element; `xpBarAlpha` how visible each XP bar is;
  * `available` the spells the own player can switch to (the others are drawn locked);
  * `unlocking` where the unlock animation of a spell is, if it has one now.
@@ -151,6 +180,8 @@ export function drawElementBar(
     }
 
     drawKey(ctx, String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
+    const matchup = active ? matchupPercent(active, slot.element) : 0;
+    if (matchup !== 0) drawMatchup(ctx, slot, matchup);
 
     if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element));
   }

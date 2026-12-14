@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, recallSpellPosition, spellAt, spellLocked } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, matchupPercent, matchupText, recallSpellPosition, spellAt, spellLocked } from "./elementBar";
 
 describe("the recall spell", () => {
   it("is small, right of the last elemental spell without touching it", () => {
@@ -70,6 +70,30 @@ describe("spell parts", () => {
     expect(symbol.dy + symbol.radius).toBeLessThan(lock.dy - lock.height / 2 + 2 - lock.shackle);
     expect(lock.dy - lock.height / 2 + 2 + lock.height).toBeLessThan(key.dy - key.size / 2);
     expect(Math.hypot(key.size / 2, key.dy + key.size / 2)).toBeLessThan(ELEMENT_BAR_RADIUS);
+  });
+});
+
+describe("the matchup in a spell", () => {
+  it("is the bonus on your damage, or below 0 the bonus of the other element against you", () => {
+    expect(matchupPercent("fire", "water")).toBe(50);
+    expect(matchupPercent("fire", "earth")).toBe(25);
+    expect(matchupPercent("fire", "ice")).toBe(-50);
+    expect(matchupPercent("fire", "lava")).toBe(-25);
+    expect(matchupPercent("fire", "fire")).toBe(0);
+  });
+
+  it("is there for every other element, and the opposite seen from the other side", () => {
+    for (const a of ELEMENTS) for (const b of ELEMENTS) if (a !== b) expect([a, b, Math.abs(matchupPercent(a, b)) >= 25, matchupPercent(a, b) + matchupPercent(b, a)]).toEqual([a, b, true, 0]);
+  });
+
+  it("is written with its sign", () => {
+    expect([matchupText(50), matchupText(-25)]).toEqual(["+50%", "-25%"]);
+  });
+
+  it("fits inside the ball, left of the lock and the key number", () => {
+    const { matchup, lock, key } = SPELL_PARTS;
+    expect(Math.hypot(matchup.dx - matchup.width / 2, matchup.dy + matchup.size / 2)).toBeLessThan(ELEMENT_BAR_RADIUS);
+    expect(matchup.dx + matchup.width / 2).toBeLessThan(-Math.max(lock.width / 2, key.size / 3));
   });
 });
 
