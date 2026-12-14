@@ -71,14 +71,9 @@ export const SPELL_SOUNDS: Record<Element, SoundId> = {
 /** A recall is heard in equal steps, one after the other, each higher: one that is stopped goes no further. */
 export const RECALL_SOUNDS: readonly SoundId[] = ["recall1", "recall2", "recall3"];
 
-/** One step of a recall: a low hum that swells, with two soft bells over it. */
-function recallStep(freq: number, volume: number): SoundRecipe {
-  return (o) => {
-    o.tone({ freq: freq / 2, freqEnd: (freq / 2) * 1.12, duration: 1, volume: volume * 0.9, wave: "triangle", attack: 0.35 });
-    o.noise({ duration: 1, volume: volume * 0.5, filter: "bandpass", freq: freq * 1.5, freqEnd: freq * 3, attack: 0.5 });
-    o.tone({ freq: freq * 2, duration: 0.6, volume: volume * 0.6 });
-    o.tone({ freq: freq * 3, at: 0.4, duration: 0.6, volume: volume * 0.45 });
-  };
+/** One second of a recall: four notes of a music box, evenly, so the steps together are one run upwards. */
+function recallStep(freqs: readonly [number, number, number, number], volume: number): SoundRecipe {
+  return (o) => freqs.forEach((freq, i) => o.tone({ freq, at: i / 4, duration: 0.7, volume, wave: "triangle" }));
 }
 
 /** The lock of a spell bursts this long (s) after the sound starts, together with the animation. */
@@ -147,9 +142,10 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
     o.noise({ duration: 0.5, volume: 0.22, filter: "highpass", freq: 2200, freqEnd: 5000, attack: 0.03 });
     o.noise({ duration: 0.15, volume: 0.2, filter: "bandpass", freq: 700 });
   },
-  recall1: recallStep(294, 0.22),
-  recall2: recallStep(392, 0.26),
-  recall3: recallStep(587, 0.3),
+  // D major without its fourth and seventh: these notes sound well over each other.
+  recall1: recallStep([294, 330, 370, 440], 0.16),
+  recall2: recallStep([494, 587, 659, 740], 0.18),
+  recall3: recallStep([880, 988, 1175, 1319], 0.2),
   // A crack of ice.
   freeze: (o) => {
     o.noise({ duration: 0.25, volume: 0.35, filter: "highpass", freq: 3000 });

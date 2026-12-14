@@ -959,7 +959,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles
     harder and higher, bursts, and then a few bright rising notes;
   - elemental spells becoming available by the Wizard: a bell;
-  - a recall: a hum with soft bells that gets higher every second; it goes no further when the recall is stopped;
+  - a recall: soft notes of a music box that climb for as long as it takes; they stop within a second when the
+    recall is stopped;
   - teleporting (at a Wizard or with a recall): a whoosh;
   - dying: a low, falling tone;
   - opening or closing the inventory screen or the shop: a soft click; dropping an item: a thud;

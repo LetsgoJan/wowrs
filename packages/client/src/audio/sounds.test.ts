@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SOUNDS, SOUND_IDS } from "./sounds";
+import { RECALL_SOUNDS, SOUNDS, SOUND_IDS } from "./sounds";
 import type { SoundOut } from "./synth";
 
 /** Records the tones and noise of a recipe. */
@@ -18,12 +18,14 @@ const LIMITS = { parts: 5, seconds: 1 };
 const UNLOCK_LIMITS = { parts: 60, seconds: 3 };
 /** The bell on the cape rings on for a while. */
 const TOLL_LIMITS = { parts: 5, seconds: 3 };
+/** The last note of a step of a recall rings on into the next step. */
+const RECALL_LIMITS = { parts: 4, seconds: 1.5 };
 
 describe("sound recipes", () => {
   it("every sound is a few short, audible parts that are not too loud", () => {
     for (const id of SOUND_IDS) {
       const p = parts(id);
-      const limits = id === "spellUnlock" ? UNLOCK_LIMITS : id === "toll" ? TOLL_LIMITS : LIMITS;
+      const limits = id === "spellUnlock" ? UNLOCK_LIMITS : id === "toll" ? TOLL_LIMITS : RECALL_SOUNDS.includes(id) ? RECALL_LIMITS : LIMITS;
       expect(p.length, id).toBeGreaterThanOrEqual(1);
       expect(p.length, id).toBeLessThanOrEqual(limits.parts);
       for (const part of p) {
@@ -37,6 +39,12 @@ describe("sound recipes", () => {
         }
       }
     }
+  });
+
+  it("a recall is one run of notes upwards, evenly over its three seconds", () => {
+    const notes = RECALL_SOUNDS.flatMap((id, step) => parts(id).map((p) => ({ at: step + p.at, freq: p.freqs[0] })));
+    expect(notes.map((n) => n.at)).toEqual(Array.from({ length: 12 }, (_, i) => i / 4));
+    for (let i = 1; i < notes.length; i++) expect(notes[i].freq).toBeGreaterThan(notes[i - 1].freq);
   });
 
   it("the level up is three rising notes", () => {
