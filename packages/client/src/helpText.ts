@@ -65,7 +65,7 @@ export function elementCircle(): Element[] {
 /* ---- The summary ---- */
 
 /** The pictures of the summary (drawn in helpPictures.ts). */
-export type SummaryPicture = "fight" | "jobs" | "scroll" | "altar" | "dragon" | "heart" | "wizard" | "death" | "quest";
+export type SummaryPicture = "fight" | "jobs" | "scroll" | "altar" | "quest" | "heart" | "wizard" | "death";
 
 /** The game in a few steps, from left to right. */
 export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; text: string }[] = [
@@ -73,7 +73,7 @@ export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; te
   { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
   { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
   { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
-  { picture: "dragon", title: "The Dragon", text: "Bring friends" },
+  { picture: "quest", title: "The quest", text: "Level 20+: Bess, pirate island in the south" },
 ];
 
 /** The keys that the screen does not show by itself. */
@@ -83,7 +83,6 @@ export const SUMMARY_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "I", does: "Hold: all stats" },
   { keys: "B", does: `Home: stand still ${RECALL_MS / 1000} s` },
   { keys: "Shift + click", does: "Drop an item" },
-  { keys: "Enter", does: "Chat" },
 ];
 
 /** Where to be at which average level, with a creature that lives there. */
@@ -98,7 +97,6 @@ export const SUMMARY_FACTS: readonly { picture: SummaryPicture; text: string }[]
   { picture: "death", text: "Dying costs nothing" },
   { picture: "heart", text: `${REGEN_DELAY_MS / 1000} s without damage: you heal` },
   { picture: "wizard", text: "Near the Wizard every spell works" },
-  { picture: "quest", text: "Quest, level 20+: Bess, on the pirate island in the south" },
 ];
 
 /* ---- The topics ---- */

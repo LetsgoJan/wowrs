@@ -1,6 +1,7 @@
 /**
- * The first time the game is opened in a browser (see Start of the game in docs/DESIGN.md): the menu
- * is folded out, a big arrow points at the i (how to play), and nothing else works until it is clicked.
+ * The first time somebody plays in a browser, as a guest or with a new account (see Start of the game in
+ * docs/DESIGN.md): the menu is folded out, a big arrow points at the i (how to play), and nothing else works
+ * until it is clicked.
  */
 
 const KEY = "wowrs-started";
@@ -23,29 +24,47 @@ export function rememberStart(storage: () => StartStorage): void {
   }
 }
 
-/** Shows the arrow when this is the first start. The menu itself opens the help on the click. */
-export function guideFirstStart(storage: () => StartStorage): void {
-  if (!isFirstStart(storage)) return;
-  const menu = document.querySelector<HTMLElement>("#menu")!;
-  const help = menu.querySelector<HTMLButtonElement>('[data-window="help"]')!;
-  const guide = document.querySelector<HTMLElement>("#first-start")!;
-  // Inert: neither the mouse nor the keyboard does anything there.
-  const blocked = [document.querySelector<HTMLElement>("#title")!, ...[...menu.querySelectorAll("button")].filter((b) => b !== help)];
-  const setActive = (active: boolean) => {
-    for (const el of blocked) el.inert = active;
-    guide.hidden = !active;
-    menu.classList.toggle("guided", active);
-  };
-  document.querySelector<HTMLElement>("#menu-items")!.hidden = false;
-  document.querySelector("#menu-toggle")!.setAttribute("aria-expanded", "true");
-  setActive(true);
-  help.focus();
-  help.addEventListener(
-    "click",
-    () => {
-      setActive(false);
+/** The arrow that points at the i. The menu itself opens the help on the click. */
+export class FirstStartGuide {
+  private storage: () => StartStorage;
+  private menu = document.querySelector<HTMLElement>("#menu")!;
+  private help = this.menu.querySelector<HTMLButtonElement>('[data-window="help"]')!;
+  private guide = document.querySelector<HTMLElement>("#first-start")!;
+
+  constructor(storage: () => StartStorage) {
+    this.storage = storage;
+    this.help.addEventListener("click", () => {
+      if (!this.isActive()) return;
+      this.stop();
       rememberStart(storage);
-    },
-    { once: true },
-  );
+    });
+  }
+
+  /** While it is, the keys of the game do nothing. */
+  isActive(): boolean {
+    return !this.guide.hidden;
+  }
+
+  /** Shows the arrow, unless the i was clicked before in this browser. */
+  start(): void {
+    if (!isFirstStart(this.storage)) return;
+    this.menu.querySelector<HTMLElement>("#menu-items")!.hidden = false;
+    this.menu.querySelector("#menu-toggle")!.setAttribute("aria-expanded", "true");
+    this.setActive(true);
+    this.help.focus();
+  }
+
+  /** Takes the arrow away (also when the connection is lost: then it comes back the next time). */
+  stop(): void {
+    this.setActive(false);
+  }
+
+  private setActive(active: boolean): void {
+    this.guide.hidden = !active;
+    this.menu.classList.toggle("guided", active);
+    // Inert: neither the mouse nor the keyboard does anything there.
+    const others = [...document.body.children].filter((el) => el !== this.menu && el !== this.guide);
+    const buttons = [...this.menu.querySelectorAll("button")].filter((b) => b !== this.help);
+    for (const el of [...others, ...buttons]) el.toggleAttribute("inert", active);
+  }
 }

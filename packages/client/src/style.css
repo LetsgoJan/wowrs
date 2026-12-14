@@ -515,7 +515,7 @@ body {
 
 #help .help-facts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 2px 14px;
   margin-top: 10px;
 }

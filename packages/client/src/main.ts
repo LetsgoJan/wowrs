@@ -49,7 +49,7 @@ import { GuestPanel } from "./guestPanel";
 import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
-import { guideFirstStart } from "./firstStart";
+import { FirstStartGuide } from "./firstStart";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -164,7 +164,7 @@ const menu = new Menu(volumes, {
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
 });
-guideFirstStart(() => localStorage);
+const firstStart = new FirstStartGuide(() => localStorage);
 
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
@@ -298,6 +298,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   accountTab.show(null);
   menu.allowDebug(false);
   menu.close();
+  firstStart.stop();
   canvas.hidden = true;
   title.show(message, view);
 }
@@ -333,6 +334,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       menu.close();
       canvas.hidden = false;
       sendView();
+      if (join.type !== "login") firstStart.start();
     } else if (msg.type === "guestPrompt") {
       guestPanel.ask();
     } else if (msg.type === "claimError") {
@@ -483,7 +485,7 @@ const releaseKeys = listenToKeyboard({
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
   onChatOpen: () => openChat(),
-}, () => myId !== null);
+}, () => myId !== null && !firstStart.isActive());
 
 // Where the mouse is over the game, for the tooltips of items.
 let mouse: { x: number; y: number } | null = null;

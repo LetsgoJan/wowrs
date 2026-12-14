@@ -1,4 +1,4 @@
-import { BESS, ELEMENT_COLORS, NPC_TYPES, WIZARD_NAME, type Element } from "@wowrs/shared";
+import { ELEMENT_COLORS, NPC_TYPES, WIZARD_NAME, type Element } from "@wowrs/shared";
 import { drawAltar, drawSymbolStone } from "./altars";
 import { PLAYER_OUTLINE, drawFigure } from "./figure";
 import { elementCircle, type HelpIcon, type SummaryPicture } from "./helpText";
@@ -77,7 +77,7 @@ const SUMMARY: Record<SummaryPicture, (ctx: Ctx) => void> = {
     ctx.scale(1.25, 1.25);
     drawAltar(ctx, "ice", 0, 0);
   },
-  dragon: (ctx) => void drawNpc(ctx, "Dragon", 0, 0, DOWN, 21),
+  quest: (ctx) => drawItem(ctx, "drownedBell", 0, 0, 50),
   heart: (ctx) => {
     ctx.beginPath();
     ctx.moveTo(0, 9);
@@ -105,7 +105,6 @@ const SUMMARY: Record<SummaryPicture, (ctx: Ctx) => void> = {
     }
     for (const x of [-2.2, 1.2]) ctx.fillRect(x, 6, 1, 4);
   },
-  quest: (ctx) => void drawNpc(ctx, BESS, 0, 0, DOWN, 10),
 };
 
 export function summaryPicture(name: SummaryPicture, width: number, height: number): HTMLCanvasElement {

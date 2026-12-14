@@ -602,10 +602,10 @@
    is shown, filled in; after playing as a guest the three buttons.
    The title screen is dark and medieval: a castle at night with a moon, burning torches and embers,
    drawn in code, with gold blackletter text and buttons like wooden planks with iron nails.
-   The first time the game is opened in a browser the menu (see Menu) is folded out, everything else is dark, and a big
-   arrow points at the i (how to play). Nothing else works until the player clicked the i. The browser
+2. After joining they appear in the world. The first time somebody plays in a browser, as a guest or with a new
+   account (not after logging in), the menu (see Menu) is folded out then, everything else is dark, and a big arrow points
+   at the i (how to play). Nothing else works, also not the keys, until the player clicked the i. The browser
    remembers that, so it comes only once (and never when the browser blocks storage).
-2. After joining they appear in the world.
 3. A new character starts with a random element, always in the starter town on its player spawn
    (see Map), in the center of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
    to the Wizard. An existing character continues where it was saved (see Characters and saving).
@@ -935,9 +935,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
     server runs with NODE_ENV=production (the debug features do not work there).
 - How to play has two tabs:
   - Summary (opens first): the game at one glance, for players who know games. Mostly pictures, with as little text as possible, and
-    only what is not obvious: the steps of the game (fighting, jobs, the teleport scroll, the altars, the Dragon),
-    the circle of elements in which each is strong against the next, the keys that the screen does not show by itself,
-    where to go at which average level, and some facts (dying costs nothing, healing, the Wizard, where the quest begins).
+    only what is not obvious: the steps of the game (fighting, jobs, the teleport scroll, the altars, and the quest as the goal, with where it begins),
+    the circle of elements in which each is strong against the next, the keys that the screen does not show by itself (not Enter: that is obvious),
+    where to go at which average level, and some facts (dying costs nothing, healing, the Wizard).
     It fits in the window without scrolling on a laptop screen.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come
