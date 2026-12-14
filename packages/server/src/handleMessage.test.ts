@@ -1,6 +1,6 @@
 import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
-import { DEBUG_FAST_FACTOR, DEFAULT_PLAYER_STATS, NO_INPUT } from "@wowrs/shared";
+import { DEBUG_FAST_FACTOR, DEFAULT_PLAYER_STATS, ELEMENTS, NO_INPUT } from "@wowrs/shared";
 import type { GameMap } from "@wowrs/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
@@ -64,6 +64,16 @@ describe("handleMessage", () => {
     handleMessage(world, "a", { type: "debugCoins" }, DEV);
     handleMessage(world, "a", { type: "debugCoins" }, DEV);
     expect(world.possessions("a")!.coins).toBe(20_000);
+  });
+
+  it("unlocks every elemental spell for good with debugSpells in development only", () => {
+    const world = testGame();
+    world.addPlayer("a", "Alice");
+    handleMessage(world, "a", { type: "debugSpells" }, PROD);
+    expect(me(world).availableSpells).toEqual([]);
+    handleMessage(world, "a", { type: "debugSpells" }, DEV);
+    expect(me(world).availableSpells).toEqual([...ELEMENTS]);
+    expect(world.worldOf("a")!.progress("a")!.unlockedSpells).toHaveLength(ELEMENTS.length); // saved
   });
 
   it("heals to max health with debugHeal in development only", () => {

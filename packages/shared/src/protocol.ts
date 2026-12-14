@@ -95,6 +95,8 @@ export type ClientMessage =
   | { type: "debugFast" }
   /** Debug: get DEBUG_COINS coins. */
   | { type: "debugCoins" }
+  /** Debug: unlock every elemental spell for good. */
+  | { type: "debugSpells" }
   /** Debug: one level up (1) or down (-1) for the active element. */
   | { type: "debugLevel"; change: 1 | -1 }
   /** The action key of jobs (E) was pressed or released. */
@@ -215,6 +217,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "debugHeal" };
     case "debugCoins":
       return { type: "debugCoins" };
+    case "debugSpells":
+      return { type: "debugSpells" };
     case "debugFast":
       return { type: "debugFast" };
     case "debugLevel":

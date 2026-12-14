@@ -328,6 +328,59 @@ body {
   height: 100%;
 }
 
+/* The first start: everything is dark, except the button of the help with a big arrow below it. */
+#first-start {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+#first-start svg {
+  position: absolute;
+  top: 66px;
+  right: 26px; /* its middle is below the middle of the button */
+  width: 120px;
+  height: 170px;
+  overflow: visible;
+  animation: point 0.9s ease-in-out infinite alternate;
+}
+
+#first-start path {
+  fill: var(--gold);
+  stroke: #24211f;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 14px rgba(255, 190, 70, 0.8));
+}
+
+#first-start p {
+  position: absolute;
+  top: 262px;
+  right: 16px;
+  width: 190px;
+  margin: 0;
+  color: #fff4d8;
+  font: 400 28px/1.15 var(--medieval);
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+}
+
+@keyframes point {
+  to {
+    transform: translateY(16px);
+  }
+}
+
+#menu.guided [data-window="help"] {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+#menu.guided button[inert] {
+  opacity: 0.35;
+}
+
 /* A window in the middle of the screen. */
 .window {
   position: fixed;

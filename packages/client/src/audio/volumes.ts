@@ -9,7 +9,7 @@ export type Volumes = Record<SoundChannel, number>;
 export const MAX_VOLUME = 100;
 
 /** The volumes until the player moves the sliders. */
-export const DEFAULT_VOLUMES: Readonly<Volumes> = { music: 55, effects: 60 };
+export const DEFAULT_VOLUMES: Readonly<Volumes> = { music: 40, effects: 60 };
 
 const KEY = "wowrs-volumes";
 

@@ -46,8 +46,9 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"debugFast"}')).toEqual({ type: "debugFast" });
   });
 
-  it("parses debugCoins, and changing the name or the PIN of an account", () => {
+  it("parses debugCoins and debugSpells, and changing the name or the PIN of an account", () => {
     expect(parseClientMessage('{"type":"debugCoins"}')).toEqual({ type: "debugCoins" });
+    expect(parseClientMessage('{"type":"debugSpells"}')).toEqual({ type: "debugSpells" });
     expect(parseClientMessage('{"type":"changeName","name":"Bob"}')).toEqual({ type: "changeName", name: "Bob" });
     expect(parseClientMessage('{"type":"changeName"}')).toBeNull();
     expect(parseClientMessage('{"type":"changePin","pin":"1234","newPin":"5678"}')).toEqual({ type: "changePin", pin: "1234", newPin: "5678" });

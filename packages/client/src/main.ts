@@ -49,6 +49,7 @@ import { GuestPanel } from "./guestPanel";
 import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
+import { guideFirstStart } from "./firstStart";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -163,6 +164,7 @@ const menu = new Menu(volumes, {
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
 });
+guideFirstStart(() => localStorage);
 
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;

@@ -602,6 +602,9 @@
    is shown, filled in; after playing as a guest the three buttons.
    The title screen is dark and medieval: a castle at night with a moon, burning torches and embers,
    drawn in code, with gold blackletter text and buttons like wooden planks with iron nails.
+   The first time the game is opened in a browser the menu (see Menu) is folded out, everything else is dark, and a big
+   arrow points at the i (how to play). Nothing else works until the player clicked the i. The browser
+   remembers that, so it comes only once (and never when the browser blocks storage).
 2. After joining they appear in the world.
 3. A new character starts with a random element, always in the starter town on its player spawn
    (see Map), in the center of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
@@ -922,12 +925,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   while a slider is used.
 - Settings has three tabs:
   - Sound: a slider from 0% to 100% for the volume of the music and the sound effects
-    (see Audio). They work right away, start at 55% (music) and 60% (sound effects) and are remembered by the browser (not by the
+    (see Audio). They work right away, start at 40% (music) and 60% (sound effects) and are remembered by the browser (not by the
     account). Letting go of the sound effects slider plays a sound to hear how loud it is.
   - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
     that asks for it (see Guests). An account can change its name and its PIN here (see Characters
     and saving). On the title screen it only says to log in first.
-  - Debug: a button for every debug feature: get 10,000 coins (it has no key), walk fast on or off, a level
+  - Debug: a button for every debug feature: get 10,000 coins and unlock all elemental spells for good (these have no key), walk fast on or off, a level
     up or down, full health and take 20 damage. This tab is only there in the game, and not when the
     server runs with NODE_ENV=production (the debug features do not work there).
 - How to play: the keys, and the basics of fighting, elements, jobs and the Wizard, in short.

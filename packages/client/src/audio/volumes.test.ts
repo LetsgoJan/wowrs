@@ -11,9 +11,9 @@ function fakeStorage(value: string | null = null) {
 }
 
 describe("the volumes", () => {
-  it("start at 55% music and 60% effects, and are remembered", () => {
+  it("start at 40% music and 60% effects, and are remembered", () => {
     const storage = fakeStorage();
-    expect(loadVolumes(() => storage)).toEqual({ music: 55, effects: 60 });
+    expect(loadVolumes(() => storage)).toEqual({ music: 40, effects: 60 });
     saveVolumes(() => storage, { music: 0, effects: 80 });
     expect(loadVolumes(() => storage)).toEqual({ music: 0, effects: 80 });
   });

@@ -13,6 +13,7 @@ type TabName = "sound" | "account" | "debug";
 /** The debug features, each with the key that does the same (if there is one). */
 export const DEBUG_BUTTONS: readonly { text: string; key?: string; message: ClientMessage }[] = [
   { text: `Get ${DEBUG_COINS.toLocaleString("en-US")} coins`, message: { type: "debugCoins" } },
+  { text: "Unlock all spells", message: { type: "debugSpells" } },
   { text: "Walk fast on/off", key: "F", message: { type: "debugFast" } },
   { text: "Level up", key: "+", message: { type: "debugLevel", change: 1 } },
   { text: "Level down", key: "-", message: { type: "debugLevel", change: -1 } },
