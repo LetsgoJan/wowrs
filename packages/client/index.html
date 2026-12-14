@@ -66,6 +66,45 @@
       <div id="quest-log-text"></div>
     </section>
 
+    <section id="board" class="panel window" role="dialog" aria-label="Dev board" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Dev board</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-board-tab="dev" aria-selected="true">Dev</button>
+        <button type="button" role="tab" data-board-tab="community" aria-selected="false">Community</button>
+      </div>
+      <p id="board-message" class="message" role="alert"></p>
+
+      <div id="board-list" class="board-view">
+        <div class="board-bar">
+          <button type="button" data-board-sort="top" aria-pressed="true">Top</button>
+          <button type="button" data-board-sort="new" aria-pressed="false">New</button>
+          <span id="board-role"></span>
+          <button type="button" id="board-new-button" class="plank small" hidden>New post</button>
+        </div>
+        <div id="board-items"></div>
+      </div>
+
+      <div id="board-item" class="board-view" hidden>
+        <button type="button" class="help-link board-back">&lsaquo; All posts</button>
+        <div id="board-post" class="board-row"></div>
+        <div id="board-comments"></div>
+        <form id="board-comment">
+          <textarea rows="3" aria-label="Your comment" placeholder="What do you think?"></textarea>
+          <button type="submit" class="plank small">Comment</button>
+        </form>
+      </div>
+
+      <form id="board-new" class="board-view" hidden>
+        <button type="button" class="help-link board-back">&lsaquo; All posts</button>
+        <label for="board-new-title">Title</label>
+        <input id="board-new-title" autocomplete="off" />
+        <label for="board-new-text">Text</label>
+        <textarea id="board-new-text" rows="9"></textarea>
+        <button type="submit" class="plank small">Post</button>
+      </form>
+    </section>
+
     <section id="death" aria-label="You died" hidden>
       <h2>You died.</h2>
       <button type="button" class="plank" id="respawn">Respawn</button>

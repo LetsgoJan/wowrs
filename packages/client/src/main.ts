@@ -15,6 +15,7 @@ import {
   type JobView,
   type QuestView,
   type WorkState,
+  type BoardReply,
 } from "@wowrs/shared";
 import { spellAt } from "./elementBar";
 import { InventoryScreen, insideInventory, slotAt } from "./inventoryScreen";
@@ -50,6 +51,7 @@ import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
 import { FirstStartGuide } from "./firstStart";
+import { BoardWindow } from "./boardWindow";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -166,6 +168,13 @@ const menu = new Menu(volumes, {
 });
 const firstStart = new FirstStartGuide(() => localStorage);
 
+// The dev board: opened by the server (E at the board); E, Escape or its cross closes it.
+const board = new BoardWindow({
+  send: (message) => send(message),
+  onClick: () => synth.play(SOUNDS.uiClick),
+  onFocus: () => releaseKeys(),
+});
+
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
 const respawnButton = document.querySelector<HTMLButtonElement>("#respawn")!;
@@ -179,6 +188,7 @@ function showDeath(): void {
   const me = lastBalls?.find((b) => b.id === myId);
   fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, inCombat: false, recall: undefined } : null;
   shop.open = false;
+  board.close();
   dialog.show(null);
   ownJob = null;
   actionHint = null;
@@ -280,6 +290,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   speech.clear();
   chatLog.clear();
   shop.reset();
+  board.reset();
   dialog.show(null);
   questLog.reset();
   quests = [];
@@ -348,6 +359,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       guestPanel.reset();
       accountTab.show({ name: msg.name, guest: false });
       accountTab.done("Your progress is saved.");
+      board.reload(); // it can vote and write now
       notice.show(`Your progress is saved, ${msg.name}.`, performance.now());
     } else if (msg.type === "nameChanged") {
       setAccount(msg.name, account.pin);
@@ -418,6 +430,13 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       shop.open = true;
       inventoryScreen.open = true;
       sounds.add({ sound: "uiClick" });
+    } else if (isBoardReply(msg)) {
+      if (msg.type === "board") {
+        menu.close();
+        if (questLog.isOpen()) questLog.toggle();
+        sounds.add({ sound: "uiClick" });
+      }
+      board.receive(msg);
     } else if (msg.type === "jobReward") {
       jobRewarded = true;
     } else if (msg.type === "state") {
@@ -459,7 +478,12 @@ const releaseKeys = listenToKeyboard({
   onDebugFast: () => send({ type: "debugFast" }),
   onDebugLevel: (change) => send({ type: "debugLevel", change }),
   onJobKey: (pressed) => {
-    // E closes the open shop instead of acting in the game.
+    // E closes the dev board or the open shop instead of acting in the game.
+    if (pressed && board.isOpen()) {
+      board.close();
+      sounds.add({ sound: "uiClick" });
+      return;
+    }
     if (pressed && shop.open) {
       closeShop();
       return;
@@ -584,7 +608,7 @@ function frame() {
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: shop.open || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: shop.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
@@ -600,6 +624,10 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+function isBoardReply(msg: { type: string }): msg is BoardReply {
+  return msg.type.startsWith("board");
+}
 
 /** Whether two job views are the same attempt: the same job at the same place. */
 function sameJob(a: JobView | null, b: JobView): boolean {

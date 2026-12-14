@@ -362,6 +362,15 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    title: "The dev board",
+    blocks: [
+      "On the square of the town, a few steps west of where you start. Press E to read it. There you vote on what comes into the game and what should change, and talk about it.",
+      "Under Dev the developers post, under Community everybody with an account does. Click a post to read all of it and its comments.",
+      "Your vote counts for your total level, also the votes you gave before you levelled up. Click the same arrow again to take your vote back.",
+      "A guest can only read. Save your progress first to vote and write.",
+    ],
+  },
+  {
     title: "Other players",
     blocks: [
       "Players walk through each other and cannot fight each other. You can fight the same creature together.",

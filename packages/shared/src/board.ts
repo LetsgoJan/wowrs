@@ -7,7 +7,7 @@ import { TOWN_MAP } from "./maps";
  */
 
 /** Where it stands: on the square, north-west of the player spawn. Nothing can move through it. */
-export const BOARD_PLACE = { x: tileCenter(755), y: tileCenter(676), radius: 14 };
+export const BOARD_PLACE = { x: tileCenter(755), y: tileCenter(676), radius: 20 };
 export const BOARD_HINT = "Press E to read the dev board";
 
 export function boardObstacles(map: GameMap): { x: number; y: number; radius: number }[] {

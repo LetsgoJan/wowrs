@@ -896,3 +896,266 @@ body {
   font-style: italic;
   white-space: pre-line;
 }
+
+/* ---- The dev board: posts with votes, one post with its comments, or the form for a new one ---- */
+
+#board {
+  width: min(760px, calc(100vw - 24px));
+  height: min(640px, calc(100vh - 24px));
+}
+
+#board-message {
+  margin: 0;
+  font-size: 15px;
+}
+
+#board-message:empty {
+  display: none;
+}
+
+.board-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-color: var(--gold-dark) transparent;
+}
+
+#board-new {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+#board-new .board-back {
+  align-self: flex-start;
+}
+
+#board-new .plank,
+#board-comment .plank {
+  align-self: flex-end;
+  margin: 4px 4px 6px 0;
+}
+
+#board textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #6b5230;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff4d8;
+  font: 16px/1.4 var(--book);
+  resize: vertical;
+}
+
+#board textarea:focus {
+  border-color: var(--gold);
+  outline: 1px solid var(--gold);
+}
+
+.board-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.board-bar [data-board-sort] {
+  padding: 5px 16px 6px;
+  border: 1px solid #6b5230;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #a8946a;
+  font: bold 15px var(--book);
+  cursor: pointer;
+}
+
+.board-bar [data-board-sort]:hover,
+.board-bar [data-board-sort]:focus-visible {
+  border-color: var(--gold);
+  outline: none;
+}
+
+.board-bar [data-board-sort][aria-pressed="true"] {
+  background: rgba(240, 207, 122, 0.2);
+  color: var(--gold);
+}
+
+#board-role {
+  flex: 1;
+  color: #cdbd98;
+  font: italic 14px/1.3 var(--book);
+}
+
+#board ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #4a3820;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+li.board-row {
+  cursor: pointer;
+}
+
+li.board-row:hover {
+  border-color: var(--gold);
+}
+
+.board-empty {
+  padding: 30px 0;
+  color: #cdbd98;
+  font-style: italic;
+  text-align: center;
+}
+
+.votes {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 54px;
+  padding: 4px 0;
+  border-radius: 4px 0 0 4px;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+
+.votes b {
+  font: bold 15px/1.2 system-ui, sans-serif;
+}
+
+.votes button {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: #8f7f5f;
+  font: 17px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.votes button:not(:disabled):hover,
+.votes button:focus-visible {
+  background: rgba(240, 207, 122, 0.18);
+  color: #fff4d8;
+  outline: none;
+}
+
+.votes button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.votes .up[aria-pressed="true"],
+.votes[data-vote="1"] b {
+  color: #ff7a3c;
+}
+
+.votes .down[aria-pressed="true"],
+.votes[data-vote="-1"] b {
+  color: #8fa6ff;
+}
+
+.board-text {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px 9px 0;
+  overflow-wrap: anywhere;
+}
+
+.board-title {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff4d8;
+  font: bold 17px/1.3 var(--book);
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+.board-title:focus-visible {
+  outline: 1px solid var(--gold);
+}
+
+#board .board-text h3 {
+  margin: 0 0 2px;
+  color: #fff4d8;
+  font: bold 21px/1.25 var(--book);
+  letter-spacing: 0;
+}
+
+.board-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 3px;
+  color: #a8946a;
+  font-size: 13px;
+}
+
+.board-by b {
+  color: #cdbd98;
+}
+
+.board-by .help-link {
+  padding: 0;
+  font-size: 13px;
+}
+
+.board-dev {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--gold);
+  color: #24190f;
+  font: bold 11px/1.5 system-ui, sans-serif;
+}
+
+#board .board-body {
+  margin: 6px 0 0;
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.board-pages {
+  display: flex;
+  justify-content: space-between;
+}
+
+#board-comments h4 {
+  margin: 10px 0 4px;
+  color: var(--gold);
+  font: bold 16px var(--book);
+}
+
+#board-comments li {
+  margin-bottom: 10px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid #4a3820;
+}
+
+#board-comments .board-body {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+#board-comment {
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+}

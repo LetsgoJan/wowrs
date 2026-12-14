@@ -1,0 +1,45 @@
+import type { BoardRole, BoardTab, BoardVote } from "@wowrs/shared";
+
+/** The texts of the window of the dev board (see Dev board in docs/DESIGN.md). */
+
+const MINUTE = 60_000;
+const UNITS: readonly [string, number][] = [
+  ["year", 365 * 24 * 60 * MINUTE],
+  ["month", 30 * 24 * 60 * MINUTE],
+  ["day", 24 * 60 * MINUTE],
+  ["hour", 60 * MINUTE],
+  ["minute", MINUTE],
+];
+
+/** How long ago something was written: "3 hours ago". */
+export function ageText(age: number): string {
+  for (const [unit, ms] of UNITS) {
+    const n = Math.floor(age / ms);
+    if (n > 0) return `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+  }
+  return "just now";
+}
+
+/** A score that fits between the arrows: 950, 12.3k, -1k. */
+export function scoreText(score: number): string {
+  if (Math.abs(score) < 1000) return String(score);
+  return `${Math.trunc(score / 100) / 10}k`;
+}
+
+export function commentsText(comments: number): string {
+  return `${comments} comment${comments === 1 ? "" : "s"}`;
+}
+
+/** The vote after a click on an arrow: the arrow that is on already makes it neutral. */
+export function voteAfterClick(current: BoardVote, arrow: 1 | -1): BoardVote {
+  return current === arrow ? 0 : arrow;
+}
+
+/** What this player can do here, above the list. */
+export function roleText(role: BoardRole, votes: number): string {
+  return role === "guest" ? "Save your progress to vote and write." : `Your vote counts for ${votes}, your total level.`;
+}
+
+export function canPost(role: BoardRole, tab: BoardTab): boolean {
+  return role === "dev" || (role === "player" && tab === "community");
+}

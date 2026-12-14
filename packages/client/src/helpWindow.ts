@@ -1,3 +1,4 @@
+import { button, element } from "./dom";
 import { creaturePicture, elementWheel, iconPicture, summaryPicture } from "./helpPictures";
 import { HELP_TOPICS, SUMMARY_FACTS, SUMMARY_KEYS, SUMMARY_LOOP, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
 
@@ -5,20 +6,6 @@ import { HELP_TOPICS, SUMMARY_FACTS, SUMMARY_KEYS, SUMMARY_LOOP, SUMMARY_PLACES,
  * The help window (see Menu in docs/DESIGN.md), with two tabs: the summary shows the game at one glance, and
  * the details start with a list of topics. A click on a topic shows it, with a button to go back.
  */
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", ...content: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  el.append(...content);
-  return el;
-}
-
-function button(className: string, text: string, onClick: () => void): HTMLButtonElement {
-  const el = element("button", className, text);
-  el.type = "button";
-  el.addEventListener("click", onClick);
-  return el;
-}
 
 /** "Shift + click" as keys of a keyboard. */
 function keycaps(keys: string): HTMLElement {

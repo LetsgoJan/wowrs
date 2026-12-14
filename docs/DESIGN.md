@@ -270,7 +270,7 @@
   barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
 - North-west of the player spawn on the square stands the dev board (see Dev board), a wooden board with notes
-  (radius 14) that blocks movement like an altar and is named on the map.
+  (radius 20) that blocks movement like an altar and is named on the map.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
   NPCs). Around the town live a few low level baby NPCs (17 in all, without those of the Driftmoor Coast; see NPCs), each on terrain that suits it and
   where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
