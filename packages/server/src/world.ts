@@ -21,6 +21,7 @@ import {
   VILLAGE_SQUARE,
   FRELYORD_MAP,
   STARTER_MAP,
+  POTION_COOLDOWN_MS,
   isBlocked,
   mapAltars,
   mapObstacles,
@@ -342,8 +343,10 @@ export class World {
       this.startRecall(id, VILLAGE_SQUARE);
       return;
     }
+    const item = ball.inventory?.[slot];
     const notice = useItem(ball, slot);
     if (notice) this.tell(id, notice);
+    else if (item === "healthPotion") this.jobs.tell(id, { type: "potionCooldown", ms: POTION_COOLDOWN_MS });
   }
 
   /** Can this player teleport at a Wizard (it unlocked teleporting)? */

@@ -119,6 +119,21 @@ describe("World: the Wizard's shop", () => {
     expect(world.ownState("a")!.events).toEqual([{ type: "shop" }]);
   });
 
+  it("tells the player the cooldown when a potion is drunk, and not when it is refused", () => {
+    const world = shopWorld(200);
+    world.buy("a", "healthPotion");
+    world.buy("a", "healthPotion");
+    world.useItem("a", 0); // at full health
+    expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: SHOP_NOTICES.fullHealth }]);
+    const ball = world.takePlayer("a")!;
+    ball.health = 1;
+    world.putPlayerOnSpawn(ball);
+    world.useItem("a", 0);
+    expect(world.ownState("a")!.events).toEqual([{ type: "potionCooldown", ms: POTION_COOLDOWN_MS }]);
+    world.useItem("a", 1);
+    expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: SHOP_NOTICES.potionCooldown }]);
+  });
+
   it("buying works near a Wizard only, and tells why it did not", () => {
     const world = shopWorld(150);
     world.buy("a", "healthPotion");

@@ -144,6 +144,8 @@ export type ServerMessage =
   | { type: "hint"; text: string | null }
   /** Only to the player itself: a message to show for a few seconds (e.g. why a job cannot start). */
   | { type: "notice"; text: string }
+  /** Only to the player itself: it drank a potion, and can drink the next one after this time. */
+  | { type: "potionCooldown"; ms: number }
   /** Only to the player itself: a job attempt succeeded and gave this XP (and the job's item). */
   | { type: "jobReward"; job: JobId; xp: number }
   /** Only to the player itself: items were handed in for these coins. */
@@ -266,7 +268,8 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "quests" ||
     msg.type === "questNews" ||
     msg.type === "dialog" ||
-    msg.type === "shop"
+    msg.type === "shop" ||
+    (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {
     return msg as ServerMessage;
   }

@@ -111,6 +111,8 @@ describe("job messages", () => {
     expect(parseServerMessage('{"type":"jobReward","job":"fishing","xp":112,"coins":224}')).toEqual({ type: "jobReward", job: "fishing", xp: 112, coins: 224 });
     expect(parseServerMessage('{"type":"jobReward","job":"dancing","xp":1,"coins":2}')).toBeNull();
     expect(parseServerMessage('{"type":"you","coins":5,"inventory":[],"job":null}')).not.toBeNull();
+    expect(parseServerMessage('{"type":"potionCooldown","ms":3000}')).toEqual({ type: "potionCooldown", ms: 3000 });
+    expect(parseServerMessage('{"type":"potionCooldown"}')).toBeNull();
     expect(parseServerMessage('{"type":"hint","text":null}')).toEqual({ type: "hint", text: null });
   });
 });

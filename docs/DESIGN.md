@@ -643,6 +643,8 @@
   - Health potion: clicking it in the inventory (without Shift) drinks it: it heals 20% of the
     player's max health (not above the max) and is gone. After drinking, the next potion can be
     drunk 3 seconds later; clicking one sooner shows "You can drink another potion in a moment.".
+    During those seconds every potion in the inventory is shaded, with the seconds left on it; the
+    shade shrinks clockwise.
     At full health it is not drunk: "You are already at full health.". It can be drunk while
     fighting. Healing does not restart the regeneration delay.
   - Teleport scroll: clicking it in the inventory uses it: teleporting is unlocked for good and the

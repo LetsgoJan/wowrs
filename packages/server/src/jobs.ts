@@ -58,6 +58,7 @@ const STARTED_BY_BUMP: readonly JobId[] = ["mining"];
 /** Something a player is told about its jobs. */
 export type JobEvent =
   | { type: "notice"; text: string }
+  | { type: "potionCooldown"; ms: number }
   /** A successful attempt gave this XP (and the job's item). */
   | { type: "reward"; job: JobId; xp: number }
   /** Items were handed in for these coins. */

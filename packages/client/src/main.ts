@@ -16,6 +16,7 @@ import {
   type WorkState,
 } from "@wowrs/shared";
 import { InventoryScreen, slotAt } from "./inventoryScreen";
+import { PotionCooldown } from "./potionCooldown";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
@@ -106,6 +107,7 @@ const spellUnlocks = new SpellUnlocks();
 const zoneTitle = new ZoneTitle();
 const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
+const potionCooldown = new PotionCooldown();
 const notice = new Notice();
 const coinPopups = new CoinPopups();
 const speech = new SpeechBubbles();
@@ -267,6 +269,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bullets.clear();
   inspect.reset();
   inventoryScreen.reset();
+  potionCooldown.clear();
   notice.clear();
   coinPopups.clear();
   speech.clear();
@@ -355,6 +358,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       showDeath();
     } else if (msg.type === "respawned") {
       hideDeath();
+      potionCooldown.clear(); // a new ball has no cooldown
       mapId = null; // start fresh, also on the same map
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
       releaseKeys(); // a key that is still held comes back by itself
@@ -375,6 +379,8 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "buzz" });
+    } else if (msg.type === "potionCooldown") {
+      potionCooldown.start(msg.ms, performance.now());
     } else if (msg.type === "speech") {
       speech.show(msg.npcId, msg.text, performance.now());
       sounds.add({ sound: "murmur" });
@@ -543,6 +549,7 @@ function frame() {
       predictor.facing(),
       {
         inventory: inventoryScreen.open ? possessions : null,
+        potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
         quest: quests.find((q) => q.id === "drownedBell") ?? null,
         notice: notice.visible(now),

@@ -14,6 +14,7 @@ import {
   type WorkState,
 } from "@wowrs/shared";
 import { drawInventory } from "./inventoryScreen";
+import type { VisibleCooldown } from "./potionCooldown";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
 import { drawQuestPlaces, drawShield } from "./questPlaces";
@@ -50,6 +51,8 @@ export interface OwnOverlay {
   fallen?: BallState | null;
   /** The own coins and inventory, when the inventory screen is open. */
   inventory?: PlayerPossessions | null;
+  /** The time until the next potion can be drunk, or null: shown on the potions in the inventory. */
+  potionCooldown?: VisibleCooldown | null;
   /** The name of the zone the player just walked into. */
   zoneTitle?: { text: string; alpha: number } | null;
   /** The quest "The Drowned Bell" of the own player: it changes how its places look. */
@@ -222,7 +225,7 @@ export function render(
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (notice) drawNotice(ctx, width, height, notice);
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
-  if (inventory) drawInventory(ctx, width, height, inventory);
+  if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop);
   if (own.mouse) {
     const text = tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);

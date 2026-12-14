@@ -1,5 +1,6 @@
 import { INVENTORY_COLUMNS, INVENTORY_SLOTS, type PlayerPossessions } from "@wowrs/shared";
 import { drawItem } from "./itemIcons";
+import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
 /** The inventory screen (Tab): bottom right, the coin pouch on top and the 28 slots below it. */
 
@@ -86,8 +87,8 @@ export class InventoryScreen {
   }
 }
 
-/** Draws the inventory screen. Expects a context in screen coordinates. */
-export function drawInventory(ctx: CanvasRenderingContext2D, width: number, height: number, possessions: PlayerPossessions): void {
+/** Draws the inventory screen, with the potion cooldown (if any) on every potion. Expects a context in screen coordinates. */
+export function drawInventory(ctx: CanvasRenderingContext2D, width: number, height: number, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null = null): void {
   const layout = inventoryLayout(width, height);
   const { panel } = layout;
   ctx.save();
@@ -123,6 +124,7 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
     ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.width - 1, s.height - 1);
     const item = possessions.inventory[i];
     if (item) drawItem(ctx, item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
+    if (item === "healthPotion" && potionCooldown) drawPotionCooldown(ctx, s, potionCooldown);
   });
   ctx.restore();
 }
