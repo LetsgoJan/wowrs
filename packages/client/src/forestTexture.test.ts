@@ -106,15 +106,17 @@ describe("trees", () => {
     const before = chunk.pixels.slice();
     drawTrees(map, chunk, 0, 0);
     let changed = 0;
+    let farthest = 0; // checked once at the end: an expect for every pixel is slow
     for (let y = 0; y < chunk.height; y++) {
       for (let x = 0; x < chunk.width; x++) {
         const i = (y * chunk.width + x) * 4;
         if (chunk.pixels[i] === before[i] && chunk.pixels[i + 1] === before[i + 1] && chunk.pixels[i + 2] === before[i + 2]) continue;
         changed++;
-        // A crown reaches at most TREE_MAX_CROWN_REACH from its center on the forest; its shadow a little further.
-        expect(distanceToForest(x + 0.5, y + 0.5)).toBeLessThanOrEqual(TREE_MAX_CROWN_REACH + TREE_SHADOW_OFFSET * Math.SQRT2 + 1);
+        farthest = Math.max(farthest, distanceToForest(x + 0.5, y + 0.5));
       }
     }
+    // A crown reaches at most TREE_MAX_CROWN_REACH from its center on the forest; its shadow a little further.
+    expect(farthest).toBeLessThanOrEqual(TREE_MAX_CROWN_REACH + TREE_SHADOW_OFFSET * Math.SQRT2 + 1);
     expect(changed).toBeGreaterThan(1000);
   });
 
