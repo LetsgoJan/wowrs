@@ -1,6 +1,6 @@
 import { DEBUG_COINS, DEBUG_DAMAGE, type ClientMessage } from "@wowrs/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
-import { HELP_KEYS, HELP_SECTIONS } from "./helpText";
+import { HelpWindow } from "./helpWindow";
 
 /**
  * The menu in the top right corner (see Menu in docs/DESIGN.md): the button with three lines folds
@@ -49,7 +49,7 @@ export class Menu {
 
   constructor(volumes: Volumes, handlers: MenuHandlers) {
     fillSettings(document.querySelector("#volumes")!, volumes, handlers);
-    fillHelp(document.querySelector("#help-text")!);
+    new HelpWindow();
     fillDebug(document.querySelector("#debug-buttons")!, handlers);
 
     for (const el of [this.root, ...Object.values(this.windows)]) {
@@ -155,14 +155,5 @@ function fillDebug(parent: Element, handlers: MenuHandlers): void {
     button.type = "button";
     button.addEventListener("click", () => handlers.onDebug(message));
     parent.append(button);
-  }
-}
-
-function fillHelp(parent: Element): void {
-  const keys = element("dl", "", "keys");
-  for (const { keys: key, does } of HELP_KEYS) keys.append(element("dt", key), element("dd", does));
-  parent.append(element("h3", "Keys"), keys);
-  for (const { title, lines } of HELP_SECTIONS) {
-    parent.append(element("h3", title), ...lines.map((line) => element("p", line)));
   }
 }

@@ -933,7 +933,15 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - Debug: a button for every debug feature: get 10,000 coins and unlock all elemental spells for good (these have no key), walk fast on or off, a level
     up or down, full health and take 20 damage. This tab is only there in the game, and not when the
     server runs with NODE_ENV=production (the debug features do not work there).
-- How to play: the keys, and the basics of fighting, elements, jobs and the Wizard, in short.
+- How to play has two tabs:
+  - Summary (opens first): the game at one glance, for players who know games. Mostly pictures, with as little text as possible, and
+    only what is not obvious: the steps of the game (fighting, jobs, the teleport scroll, the altars, the Dragon),
+    the circle of elements in which each is strong against the next, the keys that the screen does not show by itself,
+    where to go at which average level, and some facts (dying costs nothing, healing, the Wizard, where the quest begins).
+    It fits in the window without scrolling on a laptop screen.
+  - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
+    elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come
+    from the game rules. It does not give away the solutions of a quest.
 
 ## Audio
 - Every sound, also the music, is made in code (tones, noise and how loud they are

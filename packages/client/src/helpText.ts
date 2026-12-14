@@ -1,11 +1,56 @@
-import { ELEMENTS, ELEMENT_ADVANTAGES, JOBS, POTION_HEAL_PERCENT, RECALL_MS, REGEN_DELAY_MS, type Element } from "@wowrs/shared";
+import {
+  BULLET_DAMAGE,
+  CHAT_INTERVAL_MS,
+  CHAT_MAX_LENGTH,
+  DEFAULT_REGEN_PERCENT,
+  ELEMENTS,
+  ELEMENT_ADVANTAGES,
+  GUEST_KEEP_MS,
+  GUEST_PROMPT_MS,
+  INVENTORY_SLOTS,
+  JOBS,
+  JOB_IDS,
+  JOB_ITEMS,
+  JOB_NPCS,
+  MAPS,
+  MAX_LEVEL,
+  MAX_NAME_LENGTH,
+  MAX_PIN_LENGTH,
+  MIN_PIN_LENGTH,
+  NPC_RESPAWN_MS,
+  NPC_TYPES,
+  PLAYER_BASE_ATTACK,
+  PLAYER_BASE_HEALTH,
+  PLAYER_HEALTH_PER_LEVEL,
+  POTION_COOLDOWN_MS,
+  POTION_HEAL_PERCENT,
+  RECALL_MS,
+  REGEN_DELAY_MS,
+  SAVE_INTERVAL_MS,
+  SNOW_SLOW_PERCENT,
+  SUPER_HOT_FLOOR_DAMAGE_PERCENT,
+  elementMatchups,
+  levelForXp,
+  mapAltars,
+  playerAttack,
+  playerMaxHealth,
+  shopArticle,
+  tileCenter,
+  type Element,
+  type ItemType,
+  type NpcType,
+} from "@wowrs/shared";
 
-/** The basics of the game, for the help window (see Menu in docs/DESIGN.md). Numbers come from the game rules. */
+/**
+ * What the help window tells (see Menu in docs/DESIGN.md): the summary, for who knows games and only wants what is
+ * not obvious, and the topics with every detail. Numbers come from the game rules.
+ */
 
-export interface HelpSection {
-  title: string;
-  lines: string[];
-}
+const number = (n: number) => n.toLocaleString("en-US");
+const seconds = (ms: number) => `${ms / 1000} seconds`;
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const scrollPrice = shopArticle("teleportScroll")!.price;
+const potionPrice = shopArticle("healthPotion")!.price;
 
 /** The elements in a circle: each is strong against (+50% damage) the next one, and the last against the first. */
 export function elementCircle(): Element[] {
@@ -17,57 +62,321 @@ export function elementCircle(): Element[] {
   }
 }
 
-const lowestJobLevel = Math.min(...Object.values(JOBS).map((j) => j.requiredLevel));
-const circle = elementCircle();
+/* ---- The summary ---- */
 
-export const HELP_SECTIONS: readonly HelpSection[] = [
+/** The pictures of the summary (drawn in helpPictures.ts). */
+export type SummaryPicture = "fight" | "jobs" | "scroll" | "altar" | "dragon" | "heart" | "wizard" | "death" | "quest";
+
+/** The game in a few steps, from left to right. */
+export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; text: string }[] = [
+  { picture: "fight", title: "Touch = fight", text: "Damage is XP for your active element" },
+  { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
+  { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
+  { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
+  { picture: "dragon", title: "The Dragon", text: "Bring friends" },
+];
+
+/** The keys that the screen does not show by itself. */
+export const SUMMARY_KEYS: readonly { keys: string; does: string }[] = [
+  { keys: "Tab", does: "Inventory" },
+  { keys: "Q", does: "Quest log" },
+  { keys: "I", does: "Hold: all stats" },
+  { keys: "B", does: `Home: stand still ${RECALL_MS / 1000} s` },
+  { keys: "Shift + click", does: "Drop an item" },
+  { keys: "Enter", does: "Chat" },
+];
+
+/** Where to be at which average level, with a creature that lives there. */
+export const SUMMARY_PLACES: readonly { level: string; place: string; npc: string }[] = [
+  { level: "1+", place: "Around the town", npc: "Baby Goblin" },
+  { level: "20+", place: "Driftmoor Coast", npc: "Deep Crawler" },
+  { level: "25+", place: "Frelyord", npc: "Wolf" },
+  { level: "40+", place: "The mountains", npc: "Stone Golem" },
+];
+
+export const SUMMARY_FACTS: readonly { picture: SummaryPicture; text: string }[] = [
+  { picture: "death", text: "Dying costs nothing" },
+  { picture: "heart", text: `${REGEN_DELAY_MS / 1000} s without damage: you heal` },
+  { picture: "wizard", text: "Near the Wizard every spell works" },
+  { picture: "quest", text: "Quest, level 20+: Bess, on the pirate island in the south" },
+];
+
+/* ---- The topics ---- */
+
+/** A small picture before the text of a cell. */
+export type HelpIcon = { npc: string } | { element: Element } | { item: ItemType };
+export interface HelpCell {
+  icon?: HelpIcon;
+  text: string;
+}
+export interface HelpTable {
+  head: readonly string[];
+  rows: readonly (readonly (string | HelpCell)[])[];
+}
+/** A paragraph, a heading or a table. */
+export type HelpBlock = string | { heading: string } | { table: HelpTable };
+
+export interface HelpTopic {
+  title: string;
+  blocks: readonly HelpBlock[];
+}
+
+const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { element }, text: capital(element) + (level === undefined ? "" : ` ${level}`) });
+const names = (elements: readonly Element[]) => elements.map(capital).join(", ");
+
+const KEYS: readonly (readonly [string, string])[] = [
+  ["W A S D", "Walk. Two keys together: diagonal"],
+  ["1 - 7", "Switch to that element, if its spell is not locked. In a conversation: choose an answer"],
+  ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
+  ["T", "Teleport to the other land, near a Wizard"],
+  ["B", "Recall to the town"],
+  ["Tab", "Open or close the inventory"],
+  ["Click", "On an item: use it. On a spell at the bottom of the screen: the same as its key"],
+  ["Shift + click", "Drop an item. It is gone for good"],
+  ["Q", "Quest log"],
+  ["I (hold)", "See all your stats, levels and XP"],
+  ["Enter", "Type a chat message, and send it"],
+  ["Escape", "Close what is open"],
+];
+
+/** Which way something lies, seen from a point: "north-west". */
+export function direction(dx: number, dy: number): string {
+  const points = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+  return points[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+}
+
+/** Where every altar lies, seen from where a player arrives in Frelyord. */
+function altarRows(): HelpTable["rows"] {
+  const spawn = MAPS.frelyord.markers.find((m) => m.type === "playerSpawn")!;
+  const altars = mapAltars(MAPS.frelyord);
+  return ELEMENTS.map((element) => {
+    const altar = altars.find((a) => a.element === element)!;
+    return [elementCell(element), capital(direction(altar.x - tileCenter(spawn.tileX), altar.y - tileCenter(spawn.tileY)))];
+  });
+}
+
+/** What is special about a creature, in a few words. */
+export function specials(t: NpcType): string {
+  const found: string[] = [];
+  if (t.fullAttackOnEach) found.push("Hits everybody at full strength");
+  if (t.burn) found.push(`Burns: ${t.burn.damagePerSecond} per second for ${seconds(t.burn.durationMs)}`);
+  if (t.freezeMs) found.push(`Each hit freezes you for ${t.freezeMs / 1000} s`);
+  if (t.aggroSlowPercent) found.push(`You walk ${t.aggroSlowPercent}% slower when it chases you`);
+  if (t.bloodlust) found.push(`+${t.bloodlust.bonusPercent}% damage when you are below ${t.bloodlust.belowHealthPercent}% health`);
+  if (t.lifeStealPercent) found.push(`Heals by ${t.lifeStealPercent}% of its damage`);
+  if (t.poison) found.push(`Poison: ${t.poison.damagePerSecond} per second, adds up to ${t.poison.maxStacks} times`);
+  if (t.constantRegenPercent) found.push(`Heals ${t.constantRegenPercent}% per second, also in a fight`);
+  if (t.herdRange) found.push("Calls others of its kind that are near");
+  if (t.answersNest) found.push("Comes when you get near a crow nest");
+  if (t.name === "Giant") found.push("Never attacks first. Leave it alone");
+  return found.join(". ");
+}
+
+const MOUNTAIN_NPCS = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
+/** The creatures by where they live. */
+export const CREATURE_PLACES: readonly { place: string; text: string; types: readonly NpcType[] }[] = (() => {
+  const isBaby = (t: NpcType) => t.name.startsWith("Baby ") && t.name !== "Baby Giant";
+  const inMountains = (t: NpcType) => MOUNTAIN_NPCS.includes(t.name);
+  const isSeaMonster = (t: NpcType) => t.race === "seaMonster";
+  return [
+    { place: "Near the town", text: "Around the town, and on the near parts of the Driftmoor Coast and Eldergrove.", types: NPC_TYPES.filter(isBaby) },
+    { place: "The fishing village", text: "On the Driftmoor Coast. Sea monsters walk everywhere you can walk.", types: NPC_TYPES.filter(isSeaMonster) },
+    {
+      place: "Frelyord",
+      text: "Some also live closer to the town: Goblins, Crabs and Crows on the Driftmoor Coast, and Goblins, Mosquitoes, Crows, Wolves and Ents in Eldergrove.",
+      types: NPC_TYPES.filter((t) => !isBaby(t) && !inMountains(t) && !isSeaMonster(t)),
+    },
+    { place: "Stonecrown and Frostpeak", text: "The mountains in the north.", types: NPC_TYPES.filter(inMountains) },
+  ].map((group) => ({ ...group, types: group.types.toSorted((a, b) => npcLevel(a) - npcLevel(b)) }));
+})();
+
+function npcLevel(t: NpcType): number {
+  return levelForXp(t.stats.elementXp[t.element]);
+}
+
+function creatureTable(types: readonly NpcType[]): HelpBlock {
+  return {
+    table: {
+      head: ["Creature", "Element", "Health", "Attack", "Special"],
+      rows: types.map((t) => [
+        { icon: { npc: t.name }, text: t.name },
+        elementCell(t.element, npcLevel(t)),
+        number(t.stats.maxHealth),
+        t.hitIntervalMs ? `${t.stats.attack} every ${t.hitIntervalMs / 1000} s` : String(t.stats.attack),
+        specials(t),
+      ]),
+    },
+  };
+}
+
+const JOB_PLACES: Record<(typeof JOB_IDS)[number], string> = {
+  fishing: "The pier, east of the town",
+  woodcutting: "The woodcutter's hut, west of the town",
+  mining: "The quarry, north of the town",
+  smelting: "The smithy, in the town",
+  cooking: "The kitchen, in the town",
+  iceSawing: "The frozen lake, north of the town",
+  brewing: "The brewery, in the town",
+};
+
+export const HELP_TOPICS: readonly HelpTopic[] = [
+  { title: "Keys", blocks: [{ table: { head: ["Key", "What it does"], rows: KEYS } }] },
   {
     title: "Fighting",
-    lines: [
-      "Touch a creature to fight it. You both lose health until one of you dies or you walk away.",
-      "The damage you deal gives XP to your active element. A higher level means more attack and more health.",
-      `After ${REGEN_DELAY_MS / 1000} seconds without damage your health slowly comes back, also while you walk.`,
-      "When you die you keep your levels, items and coins, and start again in the town.",
+    blocks: [
+      "Touch a creature to fight it. The fight goes on as long as you touch, and stops when you walk away or one of you dies. There is no attack key.",
+      "Both of you lose health all the time: 10 attack is 10 damage per second. Some creatures hit now and then instead, with one big hit.",
+      "When you fight several creatures at once your attack is split between them, but each of them attacks you at full strength. So fight them one at a time.",
+      "Other players who fight the same creature share its attack with you. Each of you gets XP for your own damage.",
+      "A creature starts to chase you when you come near, and gives up when you are far enough away. Most can only walk on their own kind of ground, so a road or the edge of a forest can stop them.",
+      `A dead creature comes back after ${seconds(NPC_RESPAWN_MS)}, at its own spot.`,
+      "The label above a creature has the color of its element, with its level.",
     ],
   },
   {
     title: "Elements",
-    lines: [
-      `Each element is strong against the next: ${[...circle, circle[0]].join(" > ")}.`,
-      "The elemental spells at the bottom of the screen switch your element. They are locked until you touch their altar in Frelyord, but near a Wizard you can use them all.",
+    blocks: [
+      "You have one active element. It decides how hard you hit which creature, and how hard it hits you. The same rules count for both.",
+      { table: { head: ["Element", "+50% against", "+25% against", "Gets +50% from"], rows: ELEMENTS.map((e) => {
+        const m = elementMatchups(e);
+        return [elementCell(e), names(m.strongAgainst.plus50), names(m.strongAgainst.plus25), names(m.weakAgainst.plus50)];
+      }) } },
+      "The spells at the bottom of the screen show this for the element you have now: green is good for you, red is bad.",
+      "More damage is also more XP, so it pays to pick the right element.",
     ],
   },
   {
-    title: "Jobs and coins",
-    lines: [
-      `Every element has a job in or around the town, from level ${lowestJobLevel}. Talk to the Fisher, the Smith and the others: they explain their work.`,
-      "Jobs give XP and items. Hand in the items next to the one who gave you the job, for coins.",
+    title: "Levels and XP",
+    blocks: [
+      `Every element has its own XP and its own level, from 1 to ${MAX_LEVEL}. Each point of damage you deal is 1 XP for your active element. Jobs give XP too.`,
+      `Attack: ${PLAYER_BASE_ATTACK} + the level of your active element. A new player has ${playerAttack(1)}.`,
+      `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every level of all seven elements together. A new player has ${playerMaxHealth(ELEMENTS.length)}.`,
+      "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
+      "When this help speaks of an average level, it is the average of your seven elements.",
+      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold I to see them all.",
+    ],
+  },
+  {
+    title: "Health and dying",
+    blocks: [
+      `After ${seconds(REGEN_DELAY_MS)} without damage you get ${DEFAULT_REGEN_PERCENT}% of your health back per second, also while you walk.`,
+      `A health potion gives ${POTION_HEAL_PERCENT}% right away, also in a fight. You can drink one every ${seconds(POTION_COOLDOWN_MS)}.`,
+      "When you die you lose nothing: you keep your levels, spells, items and coins. You start again in the town with full health.",
+      "Armour does nothing yet.",
+    ],
+  },
+  {
+    title: "Spells and altars",
+    blocks: [
+      "Each of the seven spells at the bottom of the screen switches you to its element. They start locked. The element you began with stays active until you switch.",
+      `Near a Wizard you can use all of them. Walk away, and they lock again, but you keep the element you chose last. So before you leave, pick the one you need.`,
+      "To unlock a spell for good, touch the altar of its element. All seven altars are in Frelyord. This is how they lie, seen from where you arrive:",
+      { table: { head: ["Altar", "Direction"], rows: altarRows() } },
+    ],
+  },
+  {
+    title: "The Wizard and travelling",
+    blocks: [
+      "There is a Wizard in the middle of the town, and one in Frelyord. Press E near one to open his shop:",
+      {
+        table: {
+          head: ["Article", "Coins", "What it does"],
+          rows: [
+            [{ icon: { item: "healthPotion" }, text: "Health potion" }, number(potionPrice), shopArticle("healthPotion")!.description],
+            [{ icon: { item: "teleportScroll" }, text: "Teleport scroll" }, number(scrollPrice), shopArticle("teleportScroll")!.description],
+          ],
+        },
+      },
+      "Click the scroll in your inventory once, and you can teleport for good: press T near a Wizard to travel between the town and Frelyord, for free.",
+      `Recall: press B anywhere and stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
+    ],
+  },
+  {
+    title: "Jobs",
+    blocks: [
+      "Every element has a job in or around the town: a short game of skill. You need that element active, and the level. Right after you unlock it a job gives about twice as much XP per second as fighting.",
+      {
+        table: {
+          head: ["Job", "Element and level", "XP", "Coins", "Where"],
+          rows: JOB_IDS.map((id) => {
+            const job = JOBS[id];
+            return [{ icon: { item: JOB_ITEMS[id].item }, text: job.name }, elementCell(job.element, job.requiredLevel), String(job.xp), String(job.coins), JOB_PLACES[id]];
+          }),
+        },
+      },
+      "Each success gives the XP right away, and an item. Hand in the items for coins next to the one who runs the job.",
+      "For smelting, cooking and brewing you first take raw material, with E. It is free, and it fills every empty slot. If you fail, it is lost.",
+      { heading: "How each job works" },
+      { table: { head: ["Who", "How"], rows: JOB_IDS.map((id) => [JOB_NPCS[id].name, JOB_NPCS[id].speech]) } },
+    ],
+  },
+  {
+    title: "Inventory and coins",
+    blocks: [
+      `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
+      "You get coins for the items of the jobs. Creatures do not drop coins.",
+      "Click an item to use it. Shift + click drops it, and then it is gone for good. The teleport scroll and the things you need for a quest cannot be dropped.",
+    ],
+  },
+  {
+    title: "The world",
+    blocks: [
+      "There are two lands. You begin in the land of the town. With a teleport scroll you can go to Frelyord.",
+      {
+        table: {
+          head: ["Place", "Average level", "What is there"],
+          rows: [
+            ["The town", "Any", "Safe inside the wall. The Wizard, the smithy, the kitchen and the brewery. Outside the wall live small creatures"],
+            ["Driftmoor Coast", "1 to 25", "South of the town. A coast with a moor, a fishing village full of sea monsters and an island of pirates. On the road you are safe"],
+            ["Eldergrove", "1 to 35", "West of the town. A forest like a maze, harder the further west you go. On the main path you are safe"],
+            ["Stonecrown", "40 to 55", "North of the town. Valleys between the rocks. On the roads you are not safe"],
+            ["Frostpeak", "40 to 55", "North of Stonecrown. Snow, a glacier, a fortress, and the nest of the Dragon"],
+            ["Frelyord", "25 to 40", "The other land, with the seven altars. Deep inside live creatures that are much stronger"],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    title: "Creatures",
+    blocks: [
+      "Attack is per second, unless it says otherwise. With each element stands the level.",
+      ...CREATURE_PLACES.flatMap(({ place, text, types }) => [{ heading: place }, text, creatureTable(types)]),
+      "The Dragon is too strong for one player. Come with four or more, and use ice.",
+    ],
+  },
+  {
+    title: "Dangers of the land",
+    blocks: [
+      `Super hot floor, the red ground near a volcano, takes ${SUPER_HOT_FLOOR_DAMAGE_PERCENT}% of your health per second.`,
+      `Fire spitters, the yellow balls in the lava, shoot in all directions. Each bullet that hits you does ${BULLET_DAMAGE} damage.`,
+      `In snow you walk ${SNOW_SLOW_PERCENT}% slower. Slows of creatures come on top of that.`,
+      "Near a crow nest, a brown ring, every Crow in the neighbourhood comes for you, as long as you stay there.",
     ],
   },
   {
     title: "Quests",
-    lines: ["Bess, in the pirate outpost on the island off the Driftmoor Coast, south of the town, needs help. Your quest log (Q) keeps what you found out, but what to do with it is up to you. Come with an average level of 20 or more: sea monsters have taken the fishing village. On the road past it you are safe."],
-  },
-  {
-    title: "The Wizard",
-    lines: [
-      `The Wizard in the middle of the town sells health potions (they heal ${POTION_HEAL_PERCENT}%) and a teleport scroll.`,
-      "With the scroll you can travel to Frelyord, a much bigger and more dangerous land.",
-      `To get back to the town from anywhere, press B and stand still for ${RECALL_MS / 1000} seconds. Damage stops it.`,
+    blocks: [
+      "A quest is a story with puzzles. The quest log (Q) keeps what you found out, but not what to do next: that is up to you. Read what people say.",
+      "Press E at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
+      "Some things, like a clue or a piece of something, are different for every player. Copying from a friend does not work.",
+      "The Drowned Bell begins with Bess, in the pirate outpost: an island off the Driftmoor Coast, that you reach over a strip of shallow water. Come with an average level of 20 or more. The road past the fishing village is safe, the village is not.",
     ],
   },
-];
-
-export const HELP_KEYS: readonly { keys: string; does: string }[] = [
-  { keys: "W A S D", does: "Walk" },
-  { keys: "1 - 7", does: "Switch element" },
-  { keys: "E", does: "Talk, work, trade" },
-  { keys: "T", does: "Teleport, near a Wizard" },
-  { keys: "B", does: "Recall to the town" },
-  { keys: "Tab", does: "Inventory and coins" },
-  { keys: "Click", does: "Use an item or a spell" },
-  { keys: "Shift + click", does: "Throw an item away" },
-  { keys: "Q", does: "Quest log" },
-  { keys: "I (hold)", does: "See all your levels" },
-  { keys: "Enter", does: "Chat" },
+  {
+    title: "Other players",
+    blocks: [
+      "Players walk through each other and cannot fight each other. You can fight the same creature together.",
+      `Chat with Enter: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
+    ],
+  },
+  {
+    title: "Saving and accounts",
+    blocks: [
+      `The game saves by itself, every ${seconds(SAVE_INTERVAL_MS)} and when you leave. You go on where you were.`,
+      `An account has a name of at most ${MAX_NAME_LENGTH} characters and a PIN of ${MIN_PIN_LENGTH} to ${MAX_PIN_LENGTH} characters, and works on any computer. A PIN that you forgot cannot be recovered.`,
+      `A guest can only go on in the same browser, and is removed after ${GUEST_KEEP_MS / 86_400_000} days without playing. Choose a name and a PIN in the settings to keep the character. The game also asks this after ${GUEST_PROMPT_MS / 60_000} minutes.`,
+      "In the settings you can also change your name and your PIN.",
+    ],
+  },
 ];
