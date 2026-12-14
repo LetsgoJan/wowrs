@@ -1,3 +1,4 @@
+import { zoneAt } from "./zones";
 import { describe, it, expect } from "vitest";
 import {
   MAP_LEGEND,
@@ -303,7 +304,7 @@ describe("the maps of the game", () => {
 
   it("the starter town has a few baby NPCs around it, on their own terrain, but none inside the wall or near a job", () => {
     // Without the zones around it (see zones.test.ts).
-    const hostile = TOWN_MAP.markers.filter((m) => m.tileX >= 490 && m.tileY >= 400 && m.tileY < 832 && NPC_TYPES.some((t) => t.spawnMarker === m.type));
+    const hostile = TOWN_MAP.markers.filter((m) => !zoneAt("town", tileCenter(m.tileX), tileCenter(m.tileY)) && NPC_TYPES.some((t) => t.spawnMarker === m.type));
     const count = (type: string) => hostile.filter((m) => m.type === type).length;
     expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
     expect(hostile).toHaveLength(17);

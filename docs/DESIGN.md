@@ -283,10 +283,13 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- There are three zones now: the Driftmoor Coast, Eldergrove and Stonecrown.
+- There are three zones now: the Driftmoor Coast, Eldergrove and Stonecrown. A zone can have any shape: its
+  border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
+  the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
+  are in no zone.
 
 ### Driftmoor Coast
-- The land south of the town, on the same map (from tile row 832 down, tile column 490 to 980): about 400 x 400 tiles of land,
+- The land south of the town, on the same map (from about tile row 830 down, tile column 490 to 980): about 400 x 400 tiles of land,
   where the quest The Drowned Bell takes place (see Quests).
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
   Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
@@ -311,13 +314,15 @@
   within their aggro range.
 
 ### Eldergrove
-- The great forest west of the town and the Driftmoor Coast, on the same map (tile column 0 to 490, from tile row 400 down):
+- The great forest west of the town and the Driftmoor Coast, on the same map (about tile column 0 to 490, from tile row 510 down):
   as large as both together, meant for a quest story later. Its places are only scenery for now.
 - Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
   dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
   the west it is dark grass.
-- There are two ways in: the west road of the town, past the woodcutter, and the coast road of the
-  Driftmoor Coast. Both lead to the main path (ground, about 5 tiles wide), a large loop through
+- There are two roads in: the west road of the town, past the woodcutter, and the coast road of the
+  Driftmoor Coast. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: two
+  to the grass around the town, north and south of the woodcutter's clearing, and from the southern one a
+  branch to the Driftmoor Coast. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
 - In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.
