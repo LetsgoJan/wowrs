@@ -6,6 +6,12 @@ const LUTE_SECONDS = 3;
 const LUTE_VOLUME = 0.2;
 const FLUTE_VOLUME = 0.075;
 const DRONE_VOLUME = 0.022;
+const HARP_SECONDS = 4;
+const HARP_VOLUME = 0.23;
+const FIDDLE_VOLUME = 0.05;
+const HORN_VOLUME = 0.1;
+const BELLS_VOLUME = 0.095;
+const DRUM_VOLUME = 0.2;
 const REVERB_SECONDS = 2.4;
 /** How much of the music comes back from the walls of the hall. */
 const REVERB_VOLUME = 0.5;
@@ -13,15 +19,16 @@ const REVERB_VOLUME = 0.5;
 /**
  * A plucked string (Karplus-Strong): a short burst of noise goes round and round and gets softer
  * and duller. Returns the sound and the exact frequency it has (a whole number of samples per
- * round is never exactly `freq`).
+ * round is never exactly `freq`). `softness` (0 to 1) is how dull the pluck starts: a finger on a
+ * lute, or brighter for a harp.
  */
-export function pluck(freq: number, sampleRate: number, seconds: number, random: () => number): { samples: Float32Array<ArrayBuffer>; freq: number } {
+export function pluck(freq: number, sampleRate: number, seconds: number, random: () => number, softness = 0.6): { samples: Float32Array<ArrayBuffer>; freq: number } {
   const period = Math.round(sampleRate / freq);
   const samples = new Float32Array(Math.round(sampleRate * seconds));
   // Soft noise, like a finger instead of a pick.
   let last = 0;
   for (let i = 0; i < period; i++) {
-    last = last * 0.6 + (random() * 2 - 1) * 0.4;
+    last = last * softness + (random() * 2 - 1) * (1 - softness);
     samples[i] = last;
   }
   const mean = samples.subarray(0, period).reduce((sum, v) => sum + v, 0) / period;
@@ -46,7 +53,8 @@ export class Instruments {
   private output: AudioNode;
   private wet: AudioNode;
   private fluteWave: PeriodicWave;
-  private strings = new Map<number, { buffer: AudioBuffer; freq: number }>();
+  /** The plucked strings already made, by instrument and frequency. */
+  private strings = new Map<string, { buffer: AudioBuffer; freq: number }>();
 
   constructor(ctx: BaseAudioContext, output: AudioNode) {
     this.ctx = ctx;
@@ -63,9 +71,7 @@ export class Instruments {
 
   /** Plays a note at `start` (time of the audio context), through `bus` (made by `bus()`). */
   play(note: Note, start: number, bus: AudioNode): void {
-    if (note.instrument === "lute") this.lute(note, start, bus);
-    else if (note.instrument === "flute") this.flute(note, start, bus);
-    else this.drone(note, start, bus);
+    this[note.instrument](note, start, bus);
   }
 
   /** A volume of its own for one tune, so it can fade out. */
@@ -77,24 +83,35 @@ export class Instruments {
   }
 
   private lute(note: Note, start: number, bus: AudioNode): void {
-    let string = this.strings.get(note.freq);
+    this.string(note, start, bus, { seconds: LUTE_SECONDS, softness: 0.6, volume: LUTE_VOLUME, ring: 0.25 });
+  }
+
+  /** Brighter than the lute, and its strings ring on for longer. */
+  private harp(note: Note, start: number, bus: AudioNode): void {
+    this.string(note, start, bus, { seconds: HARP_SECONDS, softness: 0.35, volume: HARP_VOLUME, ring: 0.7 });
+  }
+
+  /** A plucked string; `ring`: how slowly it dies out after the note (s). */
+  private string(note: Note, start: number, bus: AudioNode, { seconds, softness, volume, ring }: { seconds: number; softness: number; volume: number; ring: number }): void {
+    const key = `${note.instrument} ${note.freq}`;
+    let string = this.strings.get(key);
     if (!string) {
-      const { samples, freq } = pluck(note.freq, this.ctx.sampleRate, LUTE_SECONDS, Math.random);
+      const { samples, freq } = pluck(note.freq, this.ctx.sampleRate, seconds, Math.random, softness);
       const buffer = this.ctx.createBuffer(1, samples.length, this.ctx.sampleRate);
       buffer.copyToChannel(samples, 0);
       string = { buffer, freq };
-      this.strings.set(note.freq, string);
+      this.strings.set(key, string);
     }
     const source = this.ctx.createBufferSource();
     source.buffer = string.buffer;
     source.playbackRate.value = note.freq / string.freq;
     const gain = this.ctx.createGain();
     // Set right away, not at `start`: the first sample could come before it at full volume (a click).
-    gain.gain.value = LUTE_VOLUME * note.volume;
-    gain.gain.setTargetAtTime(0, start + note.duration, 0.25);
+    gain.gain.value = volume * note.volume;
+    gain.gain.setTargetAtTime(0, start + note.duration, ring);
     source.connect(gain).connect(bus);
     source.start(start);
-    source.stop(start + note.duration + 1.5);
+    source.stop(start + note.duration + ring * 6);
   }
 
   private flute(note: Note, start: number, bus: AudioNode): void {
@@ -121,6 +138,102 @@ export class Instruments {
       o.start(start);
       o.stop(end + 0.5);
     }
+  }
+
+  /** A bowed string: a rough tone in a wooden body, that swells and trembles. */
+  private fiddle(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(FIDDLE_VOLUME * note.volume * 0.8, start + 0.12);
+    gain.gain.linearRampToValueAtTime(FIDDLE_VOLUME * note.volume, start + Math.max(0.13, note.duration * 0.5));
+    gain.gain.setTargetAtTime(0, end - 0.06, 0.08);
+    const dull = this.ctx.createBiquadFilter();
+    dull.type = "lowpass";
+    dull.frequency.value = 2200;
+    const body = this.ctx.createBiquadFilter();
+    body.type = "peaking";
+    body.frequency.value = 480;
+    body.Q.value = 1.2;
+    body.gain.value = 5;
+    dull.connect(body).connect(gain).connect(bus);
+    const vibrato = this.ctx.createOscillator();
+    vibrato.frequency.value = 5.4;
+    const depth = this.ctx.createGain();
+    depth.gain.setValueAtTime(0, start);
+    depth.gain.setTargetAtTime(note.freq * 0.005, start + 0.25, 0.25);
+    vibrato.connect(depth);
+    vibrato.start(start);
+    vibrato.stop(end + 0.6);
+    for (const detune of [-3, 3]) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = note.freq;
+      osc.detune.value = detune;
+      depth.connect(osc.frequency);
+      osc.connect(dull);
+      osc.start(start);
+      osc.stop(end + 0.6);
+    }
+  }
+
+  /** A horn far away: round, and brighter in the middle of a note than at its start. */
+  private horn(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const osc = this.ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.value = note.freq;
+    const bright = this.ctx.createBiquadFilter();
+    bright.type = "lowpass";
+    bright.frequency.setValueAtTime(note.freq * 1.2, start);
+    bright.frequency.linearRampToValueAtTime(note.freq * 3.5, start + 0.16);
+    bright.frequency.setTargetAtTime(note.freq * 2.2, start + 0.16, 0.4);
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(HORN_VOLUME * note.volume, start + 0.1);
+    gain.gain.setTargetAtTime(HORN_VOLUME * note.volume * 0.8, start + 0.1, 0.4);
+    gain.gain.setTargetAtTime(0, end - 0.08, 0.07);
+    osc.connect(bright).connect(gain).connect(bus);
+    osc.start(start);
+    osc.stop(end + 0.6);
+  }
+
+  /** Small bells of glass: pure tones that die out one by one, the high ones first. */
+  private bells(note: Note, start: number, bus: AudioNode): void {
+    for (const { ratio, volume, ring } of [
+      { ratio: 1, volume: 1, ring: 1.1 },
+      { ratio: 2, volume: 0.35, ring: 0.7 },
+      { ratio: 3.01, volume: 0.16, ring: 0.35 },
+      { ratio: 5.43, volume: 0.07, ring: 0.12 },
+    ]) {
+      const osc = this.ctx.createOscillator();
+      osc.frequency.value = note.freq * ratio;
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(BELLS_VOLUME * note.volume * volume, start + 0.006);
+      gain.gain.setTargetAtTime(0, start + 0.006, ring);
+      osc.connect(gain).connect(bus);
+      osc.start(start);
+      osc.stop(start + ring * 7);
+    }
+  }
+
+  /** A big frame drum, hit with a soft stick: the tone falls a little. */
+  private drum(note: Note, start: number, bus: AudioNode): void {
+    const osc = this.ctx.createOscillator();
+    osc.frequency.setValueAtTime(note.freq * 1.7, start);
+    osc.frequency.exponentialRampToValueAtTime(note.freq, start + 0.09);
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(DRUM_VOLUME * note.volume, start + 0.008);
+    gain.gain.setTargetAtTime(0, start + 0.008, 0.13);
+    osc.connect(gain).connect(bus);
+    osc.start(start);
+    osc.stop(start + 1);
   }
 
   private drone(note: Note, start: number, bus: AudioNode): void {

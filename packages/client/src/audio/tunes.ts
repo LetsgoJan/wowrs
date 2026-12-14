@@ -1,9 +1,15 @@
 /**
  * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, written down as chords and a
- * melody per bar. A lute plays the chords note by note, a flute the melody, over a soft drone.
+ * melody per bar. A lute plays the chords note by note, a flute the melody, over a soft drone. Outside
+ * the town other instruments take turns with them; the lute is in every tune.
  */
 
-export type Instrument = "lute" | "flute" | "drone";
+/** What can play a melody. */
+export const LEADS = ["flute", "fiddle", "horn", "bells"] as const;
+export type Lead = (typeof LEADS)[number];
+/** What can play the chords, note by note. The harp plays them an octave higher. */
+export type Plucked = "lute" | "harp";
+export type Instrument = Plucked | Lead | "drone" | "drum";
 
 /** One note of a tune. Times are in seconds from the start of the tune. */
 export interface Note {
@@ -15,10 +21,16 @@ export interface Note {
   volume: number;
 }
 
-/** Some bars of a tune: a chord for every bar, and the melody ("D5:2 E5:1 | ..."), if the flute plays. */
+/** Some bars of a tune: a chord for every bar, and the melody ("D5:2 E5:1 | ..."), if there is one. */
 export interface Section {
   chords: string;
   melody?: string;
+  /** Who plays the melody: the flute if not given. */
+  lead?: Lead;
+  /** Who plays the chords: the lute if not given. */
+  plucked?: Plucked;
+  /** The drum plays along. */
+  drum?: boolean;
 }
 
 export interface Tune {
@@ -29,6 +41,8 @@ export interface Tune {
   drone: string[];
   /** Which note of the chord the lute plays (0 is the lowest; null is a rest), evenly over a bar; bars take turns. */
   patterns: (number | null)[][];
+  /** How hard the drum is hit (null is a rest), evenly over a bar, in sections with a drum. */
+  drum?: (number | null)[];
   sections: Section[];
 }
 
@@ -141,7 +155,8 @@ export const TUNES = {
       [0, 1, 2, 3, 4, 3, 2, 1],
       [0, null, 2, 3, null, 3, 2, null],
     ],
-    sections: [{ chords: "Am Em Am Am" }, WILD_A, WILD_LUTE, WILD_B, WILD_A, WILD_LUTE],
+    // The fiddle answers the flute.
+    sections: [{ chords: "Am Em Am Am" }, WILD_A, WILD_LUTE, { ...WILD_B, lead: "fiddle" }, WILD_A, WILD_LUTE],
   },
   eldergrove: {
     beats: 6,
@@ -151,7 +166,16 @@ export const TUNES = {
       [0, 2, 3, 4, 3, 2],
       [0, 1, 3, 2, 4, 3],
     ],
-    sections: [{ chords: "Em D A Em" }, FOREST_A, FOREST_B, FOREST_LUTE, FOREST_A, FOREST_B, FOREST_LUTE],
+    // A harp takes over from the lute now and then.
+    sections: [
+      { chords: "Em D A Em" },
+      FOREST_A,
+      { ...FOREST_B, plucked: "harp" },
+      FOREST_LUTE,
+      { ...FOREST_A, lead: "fiddle" },
+      FOREST_B,
+      { ...FOREST_LUTE, plucked: "harp" },
+    ],
   },
   driftmoor: {
     beats: 3,
@@ -161,7 +185,16 @@ export const TUNES = {
       [0, 1, 2, 4, 3, 2],
       [0, null, 2, 3, 2, null],
     ],
-    sections: [{ chords: "Gm F Eb Gm" }, COAST_A, COAST_LUTE, COAST_B, COAST_A, COAST_B, COAST_LUTE],
+    // The fiddle of a sailor, with the flute in between.
+    sections: [
+      { chords: "Gm F Eb Gm" },
+      { ...COAST_A, lead: "fiddle" },
+      COAST_LUTE,
+      COAST_B,
+      { ...COAST_A, lead: "fiddle" },
+      { ...COAST_B, lead: "fiddle" },
+      COAST_LUTE,
+    ],
   },
   stonecrown: {
     beats: 4,
@@ -171,7 +204,17 @@ export const TUNES = {
       [0, null, 1, 0, 2, null, 1, null],
       [0, 1, 2, null, 0, 1, 3, 1],
     ],
-    sections: [{ chords: "Cm Cm Bb Cm" }, ROCK_A, ROCK_B, ROCK_LUTE, ROCK_A, ROCK_B, ROCK_LUTE],
+    drum: [1, null, 0.45, null, 0.75, null, 0.45, 0.35],
+    // A horn over the drum of a march; once the flute, without the drum.
+    sections: [
+      { chords: "Cm Cm Bb Cm", drum: true },
+      { ...ROCK_A, lead: "horn", drum: true },
+      { ...ROCK_B, lead: "horn", drum: true },
+      ROCK_LUTE,
+      ROCK_A,
+      { ...ROCK_B, lead: "horn", drum: true },
+      { ...ROCK_LUTE, drum: true },
+    ],
   },
   frostpeak: {
     beats: 4,
@@ -181,7 +224,8 @@ export const TUNES = {
       [0, null, 2, null, 4, null, 3, null],
       [0, null, 3, null, null, 4, null, null],
     ],
-    sections: [{ chords: "Bm G D Bm" }, SNOW_A, SNOW_LUTE, SNOW_B, SNOW_LUTE],
+    // Bells like ice, and a lonely flute.
+    sections: [{ chords: "Bm G D Bm" }, { ...SNOW_A, lead: "bells" }, SNOW_LUTE, SNOW_B, { ...SNOW_LUTE, plucked: "harp" }],
   },
 } satisfies Record<string, Tune>;
 export type TuneId = keyof typeof TUNES;
@@ -210,6 +254,9 @@ export function parseMelody(melody: string): { note: string; beats: number }[][]
   );
 }
 
+/** The tone of the drum (Hz). */
+const DRUM_FREQ = 82;
+
 /** Writes a tune out as notes, in the order they start, and how long it takes (seconds). */
 export function tuneNotes(tune: Tune): { notes: Note[]; length: number } {
   const notes: Note[] = [];
@@ -218,6 +265,7 @@ export function tuneNotes(tune: Tune): { notes: Note[]; length: number } {
   for (const section of tune.sections) {
     const chords = section.chords.split(" ");
     const melody = section.melody ? parseMelody(section.melody) : [];
+    const { lead = "flute", plucked = "lute" } = section;
     chords.forEach((chord, i) => {
       const start = bar * barLength;
       const pattern = tune.patterns[bar % tune.patterns.length];
@@ -225,12 +273,19 @@ export function tuneNotes(tune: Tune): { notes: Note[]; length: number } {
       pattern.forEach((string, k) => {
         if (string === null) return;
         // The first note of a bar is the bass: a little louder.
-        notes.push({ at: start + k * step, duration: step * 4, freq: noteFrequency(CHORDS[chord][string]), instrument: "lute", volume: k === 0 ? 1 : 0.7 });
+        notes.push({ at: start + k * step, duration: step * 4, freq: noteFrequency(CHORDS[chord][string]) * (plucked === "harp" ? 2 : 1), instrument: plucked, volume: k === 0 ? 1 : 0.7 });
       });
       let at = start;
       for (const { note, beats } of melody[i] ?? []) {
-        notes.push({ at, duration: beats * tune.beat * 0.94, freq: noteFrequency(note), instrument: "flute", volume: 1 });
+        notes.push({ at, duration: beats * tune.beat * 0.94, freq: noteFrequency(note) * (lead === "horn" ? 0.5 : 1), instrument: lead, volume: 1 });
         at += beats * tune.beat;
+      }
+      if (section.drum && tune.drum) {
+        const hits = tune.drum;
+        const hit = barLength / hits.length;
+        hits.forEach((volume, k) => {
+          if (volume !== null) notes.push({ at: start + k * hit, duration: hit, freq: DRUM_FREQ, instrument: "drum", volume });
+        });
       }
       // The drone breathes: a new long tone every two bars, overlapping the one before.
       if (bar % 2 === 0) {

@@ -922,13 +922,14 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   sound after a click).
 - There are three kinds of sound, each with its own volume in the settings (see Menu): music, ambient
   and sound effects. All other sounds below are sound effects.
-- Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The title
-  screen and the starter town have a slow dance in three (about 2.5 minutes); Frelyord has a slower,
-  lonelier tune (about 3 minutes). Every zone has its own tune (2 to 3 minutes):
-  - the Driftmoor Coast: a lament that sways like the sea;
-  - Eldergrove: flowing and a little mysterious;
-  - Stonecrown: a firm, dark march;
-  - Frostpeak: very slow and empty, long high notes over a few plucked strings.
+- Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
+  tune; outside the town other instruments take turns with the lute and the flute. The title
+  screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
+  lonelier tune (about 3 minutes), where a fiddle answers the flute. Every zone has its own tune (2 to 3 minutes):
+  - the Driftmoor Coast: a lament that sways like the sea, mostly on a fiddle;
+  - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
+  - Stonecrown: a firm, dark march, with a horn and a drum;
+  - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp.
 
   A tune starts again after 8 seconds of silence. Going to the other map fades over to its tune right away;
   walking into another zone (or out of one) does so after 4 seconds there, so the music does not keep

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TUNES, noteFrequency, parseMelody, tuneNotes, type Tune } from "./tunes";
+import { LEADS, TUNES, noteFrequency, parseMelody, tuneNotes, type Tune } from "./tunes";
 
 const tunes: [string, Tune][] = Object.entries(TUNES);
 
@@ -36,10 +36,32 @@ describe.each(tunes)("the tune of %s", (_, tune) => {
     });
   });
 
-  it("has parts where the flute rests", () => {
+  it("has parts without a melody", () => {
     const { notes } = tuneNotes(tune);
-    const flute = notes.filter((n) => n.instrument === "flute");
-    const gaps = flute.slice(1).map((n, i) => n.at - (flute[i].at + flute[i].duration));
+    const melody = notes.filter((n) => (LEADS as readonly string[]).includes(n.instrument));
+    const gaps = melody.slice(1).map((n, i) => n.at - (melody[i].at + melody[i].duration));
     expect(Math.max(...gaps)).toBeGreaterThan(8);
+  });
+
+  it("has the lute, for most of the chords", () => {
+    const { notes } = tuneNotes(tune);
+    const count = (instrument: string) => notes.filter((n) => n.instrument === instrument).length;
+    expect(count("lute")).toBeGreaterThan(count("harp"));
+  });
+});
+
+describe("the instruments", () => {
+  const of = (tune: Tune) => [...new Set(tuneNotes(tune).notes.map((n) => n.instrument))].sort();
+
+  it("of the town are only the lute, the flute and the drone", () => {
+    expect(of(TUNES.town)).toEqual(["drone", "flute", "lute"]);
+  });
+
+  it("of every other tune are more than those", () => {
+    expect(of(TUNES.frelyord)).toContain("fiddle");
+    expect(of(TUNES.eldergrove)).toContain("harp");
+    expect(of(TUNES.driftmoor)).toContain("fiddle");
+    expect(of(TUNES.stonecrown)).toEqual(["drone", "drum", "flute", "horn", "lute"]);
+    expect(of(TUNES.frostpeak)).toContain("bells");
   });
 });

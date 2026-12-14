@@ -68,7 +68,7 @@ export class Music {
     const { queue, bus } = this.playing!;
     for (const { note, at } of queue.take(now, now + LOOK_AHEAD)) {
       // Nobody plays exactly the same twice.
-      const loose = note.instrument === "lute" ? Math.random() * 0.018 : 0;
+      const loose = note.instrument === "lute" || note.instrument === "harp" ? Math.random() * 0.018 : 0;
       this.instruments.play({ ...note, volume: note.volume * (0.88 + Math.random() * 0.2) }, at + loose, bus);
     }
   }
