@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
+import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isBoardRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
+import { Board, parseDevAccounts } from "./board";
+import { BoardDesk } from "./boardDesk";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
 import { clientIp } from "./clientIp";
@@ -13,8 +15,12 @@ import { Chat } from "./chat";
 import { StateMessages } from "./stateMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
+/** Settings for this computer (not committed), e.g. DEV_ACCOUNTS; on Fly.io they are in fly.toml. */
+const ENV_FILE = resolve(import.meta.dirname, "../../../.env");
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+
 /** No client message comes near this; it stops anyone from filling memory with huge messages. */
-const MAX_MESSAGE_BYTES = 4096;
+const MAX_MESSAGE_BYTES = 8192;
 /** How often guests that did not play for GUEST_KEEP_MS are removed. */
 const GUEST_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 /** The built client (npm run build), served when present. In development Vite serves it instead. */
@@ -30,6 +36,12 @@ const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../
 const world = new Game();
 const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
 const characters = new Characters(world, store);
+/** The accounts of the developers (see docs/HOSTING.md): they run the dev board. */
+const devAccounts = parseDevAccounts(process.env.DEV_ACCOUNTS);
+const board = new Board(resolve(DATA_DIR, "characters.db"), devAccounts);
+characters.devAccounts = new Set(devAccounts);
+characters.onSaved = (name, totalLevel) => board.setLevel(name, totalLevel);
+characters.onRenamed = (name, newName) => board.rename(name, newName);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
@@ -67,6 +79,15 @@ function sendChanged(sent: Map<string, string>, id: string, socket: WebSocket, m
 function send(socket: WebSocket, msg: ServerMessage): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
 }
+
+const boardDesk = new BoardDesk(
+  board,
+  (id) => characters.boardMember(id),
+  (id, reply) => {
+    const socket = sockets.get(id);
+    if (socket) send(socket, reply);
+  },
+);
 
 const httpServer = createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -166,6 +187,15 @@ wss.on("connection", (socket, req) => {
       if (line) sendChat(line);
       return;
     }
+    if (isBoardRequest(msg)) {
+      try {
+        boardDesk.handle(id, msg);
+      } catch (err) {
+        console.log(`the dev board failed: ${String(err)}`);
+        send(socket, { type: "boardError", text: "Something went wrong. Try again later." });
+      }
+      return;
+    }
     // The client hides its dialog until it hears what comes next, also when that is the same page again.
     if (msg.type === "answer") sentDialogs.delete(id);
     const reply = handleMessage(world, id, msg, options);
@@ -179,6 +209,7 @@ wss.on("connection", (socket, req) => {
   socket.on("close", () => {
     sockets.delete(id);
     views.delete(id);
+    boardDesk.leave(id);
     forgetSent(id);
     const left = chat.leave(id);
     if (left) sendChat(left);
@@ -268,6 +299,7 @@ function shutdown(signal: string): void {
     characters.saveAll(sockets.keys());
     characters.saveDeaths(sockets);
     store.close();
+    board.close();
   } finally {
     process.exit(0);
   }

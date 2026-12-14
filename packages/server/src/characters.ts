@@ -1,9 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, isGuestName, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, elementLevels, isGuestName, totalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import type { BoardMember } from "./board";
 import { PinAttempts } from "./pinAttempts";
 import type { CharacterStore } from "./characterStore";
 import { scryptPins, type PinHasher } from "./pins";
 import type { Game } from "./game";
+import type { SavedProgress } from "./progress";
 import type { PlayerDeath } from "./world";
 
 /** Tries to find a free guest name with 4 digits; after that the numbers get longer. */
@@ -32,6 +34,11 @@ export class Characters {
   private dead = new Map<string, PlayerDeath>();
   /** PIN checks per IP address, to limit guessing. */
   private attempts = new PinAttempts();
+  /** The dev board knows accounts by their name too: told when one is saved (with its total level) and when it gets another name. */
+  onSaved: (name: string, totalLevel: number) => void = () => {};
+  onRenamed: (name: string, newName: string) => void = () => {};
+  /** The accounts of the developers: they keep their name, or somebody else could take it and be a developer. */
+  devAccounts: ReadonlySet<string> = new Set();
 
   constructor(
     private world: Game,
@@ -162,10 +169,12 @@ export class Characters {
   changeName(id: string, rawName: string): ServerMessage | null {
     const name = this.accountOf(id);
     if (name === null) return null;
+    if (this.devAccounts.has(name)) return { type: "accountError", error: "dev-name" };
     const checked = this.checkNewName(rawName);
     if ("error" in checked) return { type: "accountError", error: checked.error };
     if (!this.store.rename(name, checked.name)) return { type: "accountError", error: "taken" };
     this.rename(id, checked.name);
+    this.onRenamed(name, checked.name);
     return { type: "nameChanged", name: checked.name };
   }
 
@@ -218,7 +227,7 @@ export class Characters {
       const guest = this.guests.get(id);
       if (guest) this.store.saveGuestTime(guest.name, guest.playedMs);
     }
-    this.store.save(entries);
+    this.saveEntries(entries);
   }
 
   /**
@@ -228,7 +237,20 @@ export class Characters {
   saveDeaths(connected: { has(id: string): boolean }): void {
     const deaths = this.world.takePlayerDeaths();
     for (const death of deaths) if (connected.has(death.id)) this.dead.set(death.id, death);
-    this.store.save(deaths.map(({ name, progress }) => ({ name, progress })));
+    this.saveEntries(deaths.map(({ name, progress }) => ({ name, progress })));
+  }
+
+  private saveEntries(entries: readonly { name: string; progress: SavedProgress }[]): void {
+    this.store.save(entries);
+    for (const { name, progress } of entries) this.onSaved(name, totalLevel(elementLevels(progress.elementXp)));
+  }
+
+  /** The player of connection `id`, dead or alive, for the dev board; null when it is not in the game. */
+  boardMember(id: string): BoardMember | null {
+    const name = this.nameOf(id);
+    const progress = this.dead.get(id)?.progress ?? this.world.progress(id);
+    if (name === undefined || !progress) return null;
+    return { name, guest: this.guests.has(id), totalLevel: totalLevel(elementLevels(progress.elementXp)) };
   }
 
   /** The name of the character that connection `id` plays, dead or alive. */

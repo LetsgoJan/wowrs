@@ -5,10 +5,10 @@ export type PinError = "pin-too-short" | "pin-too-long";
 
 /**
  * Why logging in, creating an account, playing as a guest or saving a guest was refused: a bad
- * name, a bad PIN, no account with that name, the wrong PIN, too many wrong PINs lately, or the
- * character is in the game already.
+ * name, a bad PIN, no account with that name, the wrong PIN, too many wrong PINs lately, the
+ * character is in the game already, or it is an account of a developer (its name stays).
  */
-export type JoinError = NameError | PinError | "no-account" | "wrong-pin" | "too-many-attempts" | "playing";
+export type JoinError = NameError | PinError | "no-account" | "wrong-pin" | "too-many-attempts" | "playing" | "dev-name";
 
 /**
  * Validates a PIN: MIN_PIN_LENGTH to MAX_PIN_LENGTH characters, any characters allowed.
@@ -29,4 +29,5 @@ export const JOIN_ERROR_TEXT: Record<JoinError, string> = {
   "wrong-pin": "Wrong PIN.",
   "too-many-attempts": "Too many wrong PINs. Try again later.",
   playing: "This character is already in the game.",
+  "dev-name": "The account of a developer keeps its name.",
 };

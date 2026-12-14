@@ -22,3 +22,4 @@ export * from "./bullets";
 export * from "./spells";
 export * from "./quests";
 export * from "./drownedBell";
+export * from "./board";

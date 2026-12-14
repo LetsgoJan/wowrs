@@ -68,7 +68,9 @@ export type JobEvent =
   /** Something happened in a quest. */
   | { type: "questNews"; text: string }
   /** E at a Wizard: open its shop. */
-  | { type: "shop" };
+  | { type: "shop" }
+  /** E at the dev board: open its window. */
+  | { type: "board" };
 
 /** Distance between the edge of a ball and the edge of a work spot (negative when they overlap). */
 export function distanceToSpot(ball: Ball, spot: { x: number; y: number; radius: number }): number {

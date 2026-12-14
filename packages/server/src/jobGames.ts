@@ -1,5 +1,7 @@
 import {
+  BOARD_HINT,
   WIZARD_RANGE,
+  boardObstacles,
   JOB_NPCS,
   JOB_START_RANGE,
   SHOP_HINT,
@@ -50,6 +52,8 @@ export class JobSystems {
   /** The job NPCs on the map (their balls are in the World). */
   private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
   private wizards: { x: number; y: number; radius: number }[] = [];
+  /** The dev board, on the map of the town. */
+  private boards: { x: number; y: number; radius: number }[];
   /** What else E can do for a player (quests). It goes before a job NPC at the same distance. */
   extraActions: (player: Ball) => KeyAction[] = () => [];
 
@@ -57,6 +61,7 @@ export class JobSystems {
     this.fishing = new FishingWaters(map, random);
     this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
     this.stations = mapStations(map);
+    this.boards = boardObstacles(map);
     this.quarry = new Quarry(
       this.fixedSpots.filter((s) => s.job === "mining"),
       random,
@@ -103,7 +108,7 @@ export class JobSystems {
    * What E does for a player that is not doing a job. It acts on the nearest of the work spots,
    * supply and deposit objects and job NPCs within JOB_START_RANGE of their edge, and Wizards
    * within WIZARD_RANGE (center to center): starting the job, using the object, the NPC
-   * explaining its job, or opening the Wizard's shop.
+   * explaining its job, or opening the dev board or the Wizard's shop.
    */
   private nearestAction(player: Ball): KeyAction | undefined {
     const options: KeyAction[] = this.extraActions(player);
@@ -131,6 +136,9 @@ export class JobSystems {
         hint: TALK_HINT,
         act: () => this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech }),
       });
+    }
+    for (const board of this.boards) {
+      options.push({ distance: distanceToSpot(player, board), hint: BOARD_HINT, act: () => this.jobs.tell(player.id, { type: "board" }) });
     }
     for (const wizard of this.wizards) {
       if (Math.hypot(player.x - wizard.x, player.y - wizard.y) > WIZARD_RANGE) continue;

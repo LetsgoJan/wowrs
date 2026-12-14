@@ -7,6 +7,7 @@ import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
+import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
 /** State of the movement keys. */
@@ -62,6 +63,7 @@ export interface BallState extends Stats {
 
 // ---- client -> server ----
 export type ClientMessage =
+  | BoardRequest
   /** Log in with an existing account. */
   | { type: "login"; name: string; pin: string }
   /** Create an account and start playing with it. */
@@ -114,6 +116,7 @@ export type ClientMessage =
 
 // ---- server -> client ----
 export type ServerMessage =
+  | BoardReply
   /**
    * In the game, as the character with this name. Only for a guest: its secret token, and whether it
    * was asked to save already. `debug`: this server allows the debug features.
@@ -243,7 +246,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         ? { type: "dropItem", slot: msg.slot as number }
         : null;
     default:
-      return null;
+      return parseBoardRequest(msg);
   }
 }
 
@@ -273,6 +276,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "questNews" ||
     msg.type === "dialog" ||
     msg.type === "shop" ||
+    (typeof msg.type === "string" && msg.type.startsWith("board")) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {
     return msg as ServerMessage;

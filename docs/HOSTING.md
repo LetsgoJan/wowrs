@@ -11,7 +11,7 @@ one machine running. Every deploy restarts the server, which also resets the wor
 (the NPCs); the characters are kept (see below).
 
 ## Character database
-Characters (name, hashed PIN and progress) are kept in an SQLite file, `characters.db`, in the
+Characters (name, hashed PIN and progress) and the dev board are kept in an SQLite file, `characters.db`, in the
 folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
 where the volume `wowrs_data` is mounted, so it survives deploys and restarts.
 The server saves everyone every 30 seconds, on disconnect and when it is stopped (Fly sends SIGINT
@@ -22,6 +22,12 @@ A volume lives on one physical host. Fly makes a daily snapshot of it and keeps 
 
 Fly no longer offers new volumes in Amsterdam (`ams`), so the app moved to Frankfurt (`fra`),
 the closest region that does. Volumes and machines must be in the same region.
+
+## Developers
+`DEV_ACCOUNTS` holds the names of the accounts of the developers, with a comma between them
+(case-sensitive). They post under "Dev" on the dev board and can delete everything on it. On Fly it is in
+`fly.toml`; locally in the file `.env` in the root of the repository (not committed): `DEV_ACCOUNTS=Name`.
+Create the account before its name goes in here: whoever registers that name is a developer.
 
 ## Run the production build locally
 ```

@@ -367,6 +367,23 @@ describe("changing an account", () => {
     expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joined", id: "b", name: "Alice" });
   });
 
+  it("tells the dev board about a new name and the level, and a developer keeps its name", async () => {
+    const { world, characters } = await aliceIn();
+    const told: unknown[] = [];
+    characters.onSaved = (name, level) => told.push([name, level]);
+    characters.onRenamed = (name, newName) => told.push([name, newName]);
+    expect(characters.boardMember("a")).toEqual({ name: "Alice", guest: false, totalLevel: 7 });
+    expect(characters.boardMember("nobody")).toBeNull();
+    world.changeLevel("a", 1);
+    characters.changeName("a", "Bob");
+    characters.saveAll(["a"]);
+    expect(told).toEqual([["Alice", "Bob"], ["Bob", 8]]);
+    characters.devAccounts = new Set(["Bob"]);
+    expect(characters.changeName("a", "Alice")).toEqual({ type: "accountError", error: "dev-name" });
+    await characters.guest("g", null);
+    expect(characters.boardMember("g")).toMatchObject({ guest: true, totalLevel: 7 });
+  });
+
   it("refuses a name that is used, not allowed or empty", async () => {
     const { world, characters } = await aliceIn();
     await characters.register("x", "Bob", "1234");

@@ -3,6 +3,7 @@ import { mapAltars } from "./spells";
 import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
 import { questObstacles } from "./drownedBell";
+import { boardObstacles } from "./board";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -41,7 +42,7 @@ export function mapWorkObjects(map: GameMap): WorkObject[] {
   );
 }
 
-/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects and the objects of the quests. */
+/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests and the dev board. */
 export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
   const work = mapWorkObjects(map).filter((o) => o.blocking);
   return [
@@ -49,6 +50,7 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
     ...work.map(({ x, y, radius }) => ({ x, y, radius })),
     ...mapStations(map).map(({ x, y, radius }) => ({ x, y, radius })),
     ...questObstacles(map).map(({ x, y, radius }) => ({ x, y, radius })),
+    ...boardObstacles(map),
   ];
 }
 
@@ -73,5 +75,6 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
       y: group.reduce((s, o) => s + o.y, 0) / group.length,
     });
   }
+  for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
   return labels;
 }

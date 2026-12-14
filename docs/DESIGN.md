@@ -269,6 +269,8 @@
   ore crate north of the furnace; the cook and the serving table north of the kitchen, the meat
   barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
+- North-west of the player spawn on the square stands the dev board (see Dev board), a wooden board with notes
+  (radius 14) that blocks movement like an altar and is named on the map.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
   NPCs). Around the town live a few low level baby NPCs (17 in all, without those of the Driftmoor Coast; see NPCs), each on terrain that suits it and
   where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
@@ -691,6 +693,7 @@
   account stays claimed for good, until the account gets another name.
 - Changing the name: while playing, to any name a new account could get. The character plays on under its
   new name right away, and logs in with it from then on. Its old name is free for others.
+  What it wrote and voted on the dev board goes along. The account of a developer cannot change its name.
 - Changing the PIN: while playing; it needs the current PIN, and the new one twice. A wrong current PIN
   is refused with "Wrong PIN." and counts as a wrong PIN (see below).
 - A PIN is 4 to 20 characters long; any characters are allowed (letters, digits, special
@@ -1006,6 +1009,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - B: recall to the starter town (see Elemental spells).
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
 - Click on an inventory slot: use its item (health potion, teleport scroll, Driftmoor Shell).
+- E near the dev board: open its window; E or Escape closes it (see Dev board).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
@@ -1302,6 +1306,27 @@ They took the village and are still there. The steps:
   move through them.
 - Players that were busy with this quest before its story changed begin again, without the old quest items. Who had finished it
   stays finished.
+
+## Dev board
+- A board on the square of the starter town, where players vote on and talk about what comes into the game or should
+  change. E within reach opens its window; E, Escape or the cross closes it. The game goes on behind it, and being
+  attacked or walking away does not close it; dying does. While typing in it keys do nothing in the game.
+- Two tabs. Dev: only developers post there. Community: everybody with an account does. Voting and commenting works the
+  same in both. A guest can read everything, but not vote or write.
+- The list shows 20 posts per page: the votes with an arrow up and down, the title, who wrote it, how long ago, and the
+  number of comments. Sorted by Top (highest score first) or New.
+- Votes: up, down or neutral; a click on the arrow that is on makes the vote neutral again. A vote counts for the total
+  level of the voter (7 for a new player), and grows along with it, also for votes given before. There are no
+  votes on comments.
+- A click on a post shows its whole text and its comments, the oldest first (at most the last 200). Players who look at
+  the same post see a new comment right away.
+- A title is at most 80 characters, a text 1,000 and a comment 500; longer ones are cut off. A title is
+  needed, a text is not. A player can post once every 10 minutes (developers as often as they want) and comment once every 10
+  seconds. Both waits start over when the server restarts.
+- A player can delete its own posts and comments, a developer all of them. A post goes with its votes and comments.
+  Nothing can be changed afterwards.
+- Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.
+- Everything is kept in the same database as the characters.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What else are coins for (besides the Wizard's shop), and which other items will there be?
