@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isBlocked, terrainAt, tileCenter } from "./map";
 import { MAPS, TOWN_MAP } from "./maps";
-import { NPC_TYPES, MOUNTAIN_NPCS } from "./npcs";
+import { NPC_TYPES, MOUNTAIN_NPCS, VILLAGE_MONSTERS } from "./npcs";
 import { ZONES, insideOutline, zoneAt } from "./zones";
 
 /** Tile columns in the tests of the Driftmoor Coast count from here, about its west edge. */
@@ -151,18 +151,31 @@ describe("the Driftmoor Coast", () => {
   });
 
   it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
-    expect(spawns.length).toBe(56);
+    expect(spawns.length).toBe(68);
     for (const m of spawns) {
       const type = NPC_TYPES.find((t) => t.spawnMarker === m.type)!;
       expect(canReach(m.tileX, m.tileY)).toBe(true);
       if (type.name.startsWith("Baby ")) expect([m.tileX > 250, m.tileY < 640]).toEqual([true, true]);
-      else expect(m.tileX < 255 || m.tileY > 655).toBe(true);
+      else if (!VILLAGE_MONSTERS.includes(type.name)) expect(m.tileX < 255 || m.tileY > 655).toBe(true);
     }
+  });
+
+  it("has sea monsters all over the fishing village, and no weak NPCs near them", () => {
+    const monsters = spawns.filter((m) => ["deepCrawlerSpawn", "tideBruteSpawn"].includes(m.type));
+    expect(monsters).toHaveLength(12);
+    for (const m of monsters) expect([m.tileX > 340 && m.tileX < 400, m.tileY > 540 && m.tileY < 610]).toEqual([true, true]);
+    const babies = spawns.filter((m) => m.type.startsWith("baby"));
+    for (const b of babies) for (const m of monsters) expect(Math.hypot(b.tileX - m.tileX, b.tileY - m.tileY)).toBeGreaterThan(30);
+  });
+
+  it("has a pirate outpost on the island, with huts and a ship, that can be walked to", () => {
+    for (const [x, y] of [[868, 1190], [935, 1190]]) expect([x, y, canReach(x - EAST, y - NORTH), zoneAt("town", tileCenter(x), tileCenter(y))?.name]).toEqual([x, y, true, "Driftmoor Coast"]);
+    expect([terrainAt(TOWN_MAP, 849, 1174), terrainAt(TOWN_MAP, 931, 1199)]).toEqual(["house", "ship"]);
   });
 
   it("keeps the strong NPCs away from the road: it can be walked to the west end and the cape without aggro", () => {
     const strong = spawns.map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! })).filter((m) => !m.npc.name.startsWith("Baby "));
-    for (const [x, y] of [[326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [150, 674], [112, 680], [78, 704], [54, 730], [36, 748], [222, 694], [212, 728], [220, 762], [218, 790]]) {
+    for (const [x, y] of [[319, 490], [338, 535], [330, 560], [323, 575], [322, 595], [326, 610], [326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [150, 674], [112, 680], [78, 704], [54, 730], [36, 748], [222, 694], [212, 728], [220, 762], [218, 790]]) {
       expect(terrainAt(TOWN_MAP, EAST + x, NORTH + y)).toBe("ground");
       for (const m of strong) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }

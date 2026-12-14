@@ -8,7 +8,7 @@ import {
   type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { moveBy, type Circle, type TileBlocker } from "@wowrs/shared";
+import { NPC_RACES, moveBy, type Circle, type TileBlocker } from "@wowrs/shared";
 
 /** What an NPC is doing. */
 export type NpcMode = "home" | "chasing" | "returning";
@@ -63,7 +63,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "walksAnywhere">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race">,
   x: number,
   y: number,
   map: GameMap,
@@ -91,7 +91,7 @@ export function createNpcBrain(
     homeX: x,
     homeY: y,
     floor,
-    walksAnywhere: type.walksAnywhere,
+    walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
     mode: "home",
     targetId: null,
   };

@@ -9,8 +9,8 @@ export interface QuestClue {
   text: string;
 }
 
-/** The two ways "The Drowned Bell" can end. */
-export type QuestEnding = "truth" | "secret";
+/** The two ways "The Drowned Bell" can end: Maren is handed over, or may flee. */
+export type QuestEnding = "justice" | "mercy";
 
 /** A quest a player has, as its quest log shows it. */
 export interface QuestView {
@@ -29,7 +29,7 @@ export interface QuestView {
   finished: string[];
   /** The carved stones that glow for this player now (indexes in STONE_CARVINGS). */
   glowing: number[];
-  /** The bell hangs in its frame on the cape for this player. */
+  /** This player hung the bell in its frame on the cape (and then keeps seeing it there). */
   bellHangs: boolean;
   /** How the player ended the quest. */
   ending: QuestEnding | null;

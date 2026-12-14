@@ -119,6 +119,8 @@
   | #3f7052 | Mountain Troll spawn | yes |
   | #93877a | Stone Golem spawn | yes |
   | #c1121f | Dragon spawn | yes |
+  | #2b7a78 | Deep Crawler spawn (see NPCs) | yes |
+  | #1c4e63 | Tide Brute spawn | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -298,22 +300,24 @@
   where the quest The Drowned Bell takes place (see Quests).
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
   Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
-  shallow water is wider in some places. In the sea lie five small islands; a sandbank of shallow water
-  leads to one of them, the others cannot be reached.
+  shallow water is wider in some places. In the sea lie one big and three small islands; a sandbank of shallow water
+  leads to the big one, the others cannot be reached.
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
   village and along the moor to the far west, and from there into Eldergrove. A side road goes onto the cape.
 - The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
   shallow pools. In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
-  - the abandoned fishing village: five houses around a small square, with a pier of which the far
-    end is broken off in the sea;
+  - the fishing village: five houses around a small square, with a pier of which the far
+    end is broken off in the sea. Sea monsters have taken it (see NPCs and Quests);
+  - the pirate outpost, on the biggest island: four huts around a small square, with a pier and a ship.
+    The sandbank is the only way to it;
   - the stranded ship: a wreck broken in two on the beach of the bay east of the cape;
   - the hidden cove, in the bay west of the cape: a small beach behind a wall of rock, with one narrow
     way in on the land side;
   - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
     end of a path.
-- NPCs (56 in all). Near the town, around the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
-  Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
+- NPCs (68 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+  Mosquitoes on the grass and 7 Baby Crabs on the beach. In the village: 9 Deep Crawlers and 3 Tide Brutes. Further on, to the west, NPCs of
   Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass in the
   west. They live away from the roads: a player on the coast road or the road to the cape does not come
   within their aggro range.
@@ -497,6 +501,17 @@
   takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
   52, or 5 around level 47, with the 50% bonus (ice) wins.
+- Sea monsters are a race: NPCs of water from the bottom of the sea, drawn in dark sea colors with coral and eyes
+  that glow green. They all walk on every terrain players can walk on. They are the Tide Warden and his Drowned Sailors (see
+  Quests), and two that live only in the fishing village on the Driftmoor Coast:
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Deep Crawler | 9 | 330 | 5% | 0 | 16 | 140 | 90 | 300 | water; water level 21, every other element level 1 | 27 |
+  | Tide Brute | 14 | 620 | 5% | 0 | 22 | 110 | 90 | 300 | water; water level 25, every other element level 1 | 31 |
+
+  Balance (a test plays out these fights): at an average level of 20 to 22 a player beats them one at a time, and two Deep
+  Crawlers together with fire (+50%). A Tide Brute with two Deep Crawlers is too much without it.
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
@@ -574,7 +589,7 @@
 - While running back it does not ignore players: a player within its aggro range is chased again.
 - Running back does not heal; health only comes back through normal regeneration.
 - Like players, NPCs regenerate while moving (chasing or running back).
-- Floor: an NPC can only walk on the terrain of its spawn tile. Every other terrain is a wall
+- Floor: an NPC (but not a sea monster) can only walk on the terrain of its spawn tile. Every other terrain is a wall
   for it (e.g. a Goblin on dark grass cannot walk on grass).
 
 ## Start of the game
@@ -819,6 +834,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   | Near | Hint |
   |---|---|
   | a job NPC | "Press E to talk" |
+  | a person or a place of a quest | e.g. "Press E to talk", "... knock", "... search", "... ring the bell" |
   | a Wizard | "Press E to shop" |
   | a work spot | "Press E to fish", "... chop trees", "... smelt", "... cook", "... saw ice", "... brew" |
   | a supply object | e.g. "Press E to take malt" |
@@ -1200,56 +1216,64 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   not allowed as player names.
 
 ### The Drowned Bell
-In Driftmoor Coast, for players with an average level of 20 to 25 (a younger player may begin, Maren warns
-them). Thirty years ago the whole village disappeared in one night. The steps:
-1. A Light in the Window: talk to Maren, on the square of the fishing village. The quest begins when the
-   player promises to find the bell.
-2. Five Doors: knock on the doors of the five houses, in any order. Three hide a page of a child's logbook.
-   Together the pages give the order of the four symbols on the chest of step 5; no two of them are enough.
-   The order is different for every player.
-3. The Thirsty Dead: the ghost of Corvin, first mate of the stranded ship (he stands on the beach next to
-   it), only talks for a barrel of ale (see Jobs: Brewing). His ship took the bell. Somebody from the
-   village sold it, but he does not say who.
-4. Three Thieves: the clapper broke into three pieces. The Goblins, the Crabs and the Crows of the Driftmoor
+In Driftmoor Coast, for players with an average level of 20 to 25 (a younger player may begin, Bess warns
+them).
+
+What everybody on the coast knows: the bell on the cape keeps the Tide Warden and his sea monsters asleep.
+It is told by the pirates, by the Fisher in the town and by the plate on the frame of the bell. Maren, from
+the fishing village, knew it too. A few months ago she sold the bell to Corvin, only for the money, and wanted
+to be gone before anybody noticed. The moment it was sold the sea monsters attacked, before she could leave.
+They took the village and are still there. The steps:
+1. The Missing Friend: Bess, in the pirate outpost, wonders why Corvin never came back from the fishing
+   village. The quest begins when the player promises to find him.
+2. The Stranded Ship: Corvin is alive, on the beach next to his stranded ship, the Grey Gull. He tells about
+   the sale and the attack, and how they got away with a damaged ship that was wrecked after all.
+3. Three Thieves: the bell broke into three pieces. The Goblins, the Crabs and the Crows of the Driftmoor
    Coast each have one: a defeated one has it with a chance of 1 in 3, for every player that damaged it.
    The baby NPCs do not have one. With a full inventory the piece is not taken (a message tells so).
-5. The Smugglers' Chest: in the hidden cove, with four dials to turn in the right order. A wrong order calls
-   2 Crabs that attack; they do not respawn, and are gone when no player is within 600 units. The chest
-   needs a free slot and holds the bell and the contract of the sale, with a scratched seal and a verse
-   on the back (about step 7).
-
-6. The Smith: the Smith in the town (see Jobs) forges a new clapper for the 3 pieces and 5 iron bars. He
-   knows the seal on the contract: it is Maren's. During this step he explains smelting in the dialog.
+4. The Pirate Cove: the clapper is still on board, in a locked room. The crew hid its code in the cove: a
+   chest, a barrel and a crate each have a note, to search in any order. Together the notes give the order of
+   the four symbols on the door; no two of them are enough. The order is different for every player.
+5. The Locked Room: on the wreck, with four dials to turn in the right order. A wrong order calls 2 Deep
+   Crawlers that attack; they do not respawn, and are gone when no player is within 600 units. The room
+   holds the clapper, and needs a free slot.
+6. The Smith: the Smith in the town (see Jobs) makes the bell whole for the 3 pieces and 5 iron bars, and
+   finds the verse on the inside. During this step he explains smelting in the dialog.
 7. Nine Stones: the nine stones of the stone circle each have a carving (Moon, Anchor, Gull, Sun, Fish, Bell,
    Star, Crab, Wave; the action hint names it). The verse describes them in the order to touch them, which
    is different for every player. A touched stone glows (only for that player). A wrong one makes all of
-   them go dark: the player begins again.
-8. The Truth: Maren confesses. She sold the bell to save the village from hunger, and did not know that it
-   kept the Tide Warden asleep in the sea. He took everybody.
-9. The Bell Rings: E at the frame at the end of the cape hangs the bell and its clapper in it (they leave the
+   them go dark: the player begins again. The nine stones wake the bell.
+8. The Bell Rings: E at the frame at the end of the cape hangs the bell and its clapper in it (they leave the
    inventory). E again rings the bell: the Tide Warden comes out of the sea (see below). When he is defeated,
    every player within 700 units of him that hung the bell goes on to the next step.
-10. The Choice: what to tell the world about Maren. It is final.
-   - The truth: Maren rings the bell herself and takes the place of the dead (she is a ghost from then on, for
-     this player). The player gets 10,000 XP in an element of choice.
-   - Keep her secret: Maren lives on, but the bell keeps ringing at night. The player gets 3,000 coins.
+9. The One Who Sold It: Maren never got away. Since the attack she has been hiding in her house in the village, between the
+   sea monsters, with her money. A light burns behind her shutters. The player decides what happens to her. It is final.
+   - Hand her over to the town: the player gets 10,000 XP in an element of choice.
+   - Let her flee for a part of the money: the player gets 3,000 coins.
    - Both give the Driftmoor Shell. It needs a free slot; without one Maren waits.
 
-- The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the square of the
-  fishing village instead of in the town. It works from every map, is not used up and cannot be dropped.
-- The Tide Warden (radius 24, water, level 35, 1,400 health, speed 150, aggro range 400, leash range 700) has
+- The fishing village stays full of sea monsters, also after the quest (the world is shared by all players).
+- The bell: only a player that hung it sees it in its frame, from then on and also after the quest. Only they can ring
+  it: to call the Tide Warden, as often as they want, and to break his shield. There is no new reward for it. Others
+  see an empty frame, where E reads the plate.
+- The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the bell,
+  instead of in the town. It works from every map, is not used up and cannot be dropped.
+- The Tide Warden (a sea monster, see NPCs; radius 24, water, level 35, 1,400 health, speed 150, aggro range 400, leash range 700) has
   three phases, each a third of his health. His attack is 14, then 17, then 20, and in the last phase the
   player he chases walks 25% slower. After the first and the second phase he puts up a shield of water: he takes
   no damage (and does not regenerate) until somebody rings the bell again. With each shield 2 Drowned Sailors come
   out of the sea (radius 9, water, level 15, 90 health, attack 5, speed 130).
-  - Only a player that hung the bell can call him. Everybody can fight him and ring the bell to break his shield.
-  - He and the sailors walk on all terrain players can walk on. They do not respawn. When there is no player within
-    700 units for 15 seconds he goes back into the sea, and has to be called again.
+  - Everybody can fight him.
+  - He and the sailors do not respawn. When there is no player within 700 units for 15 seconds he goes back into the sea,
+    and has to be called again.
   - Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every
     element wins with fire (+50%), but only just, and loses without elemental bonus. Two players win easily.
-- Quest items (the pieces of the clapper, the bell, the clapper and the shell) take a slot and cannot be dropped.
-- Everybody sees the chest, the frame for the bell at the end of the cape and the carvings in the stones,
-  also without the quest. The chest and the frame are round (radius 12) and nothing can move through them.
+- Quest items (the pieces of the bell, the bell, the clapper and the shell) take a slot and cannot be dropped.
+- Everybody sees the hiding places in the cove, the door on the wreck, the frame for the bell and the carvings in the stones,
+  also without the quest. The chest (radius 12), the barrel (9), the crate (10) and the frame (12) are round and nothing can
+  move through them.
+- Players that were busy with this quest before its story changed begin again, without the old quest items. Who had finished it
+  stays finished.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What else are coins for (besides the Wizard's shop), and which other items will there be?

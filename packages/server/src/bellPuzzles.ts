@@ -1,8 +1,8 @@
-import { CHEST_SYMBOLS, STONE_CARVINGS } from "@wowrs/shared";
+import { LOCK_SYMBOLS, STONE_CARVINGS } from "@wowrs/shared";
 
 /** The puzzles of "The Drowned Bell" (see Quests in docs/DESIGN.md): each player gets its own answers. */
 
-/** The verse in the contract: a line for each carving of STONE_CARVINGS. */
+/** The verse on the inside of the bell: a line for each carving of STONE_CARVINGS. */
 const VERSE_LINES: Record<(typeof STONE_CARVINGS)[number], string> = {
   Moon: "what pulls the sea and never gets wet",
   Anchor: "what holds a ship that longs to go",
@@ -47,14 +47,14 @@ export function isSelection(value: unknown, count: number, length: number): valu
 }
 
 /**
- * The three pages of the logbook: together they give the order of the symbols on the chest, and
+ * The three notes in the cove: together they give the order of the symbols on the locked room, and
  * no two of them are enough. With the order A B C D: A is right before B, C is before D, C is not first.
  */
-export function logbookPages(order: readonly number[]): string[] {
-  const [a, b, c, d] = order.map((i) => CHEST_SYMBOLS[i]);
+export function coveNotes(order: readonly number[]): string[] {
+  const [a, b, c, d] = order.map((i) => LOCK_SYMBOLS[i]);
   return [
-    `"...they let me hold the lamp while they locked the chest. First came the ${a}, I think, or it came later, but I know this: right after the ${a} they turned the ${b}, with nothing in between."`,
-    `"...asked the captain of the Grey Gull why the ${c} must always be turned before the ${d}. He laughed and said the sea would have it so."`,
-    `"...tried it myself while they slept. I began with the ${c} and the lid did not move. It never begins with the ${c}. Then something moved in the sand, and I ran."`,
+    `"For the cook: right after the ${a} comes the ${b}, with nothing in between. That is all you need to know, so do not ask."`,
+    `"For the gunner: the ${c} is turned before the ${d}. Maybe not right before it. Keep it to yourself."`,
+    `"For the boy: never begin with the ${c}. The last one who did still hears it clicking at night."`,
   ];
 }

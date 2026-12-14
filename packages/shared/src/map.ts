@@ -106,6 +106,8 @@ export const MARKERS = [
   "stoneGolemSpawn",
   "dragonSpawn",
   "ancientTree",
+  "deepCrawlerSpawn",
+  "tideBruteSpawn",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -235,6 +237,8 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "mountainTrollSpawn", color: "#3f7052", code: "σ" },
   { item: "stoneGolemSpawn", color: "#93877a", code: "τ" },
   { item: "dragonSpawn", color: "#c1121f", code: "υ" },
+  { item: "deepCrawlerSpawn", color: "#2b7a78", code: "φ" },
+  { item: "tideBruteSpawn", color: "#1c4e63", code: "χ" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

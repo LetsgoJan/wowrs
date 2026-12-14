@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { CHEST_SYMBOLS } from "@wowrs/shared";
-import { isSelection, logbookPages, shuffled } from "./bellPuzzles";
+import { LOCK_SYMBOLS } from "@wowrs/shared";
+import { isSelection, coveNotes, shuffled } from "./bellPuzzles";
 
 const permutations = (items: number[]): number[][] =>
   items.length === 0 ? [[]] : items.flatMap((x) => permutations(items.filter((y) => y !== x)).map((rest) => [x, ...rest]));
@@ -12,8 +12,8 @@ describe("shuffled", () => {
   });
 });
 
-describe("the logbook pages", () => {
-  // What the three pages tell, for an answer A B C D.
+describe("the notes in the cove", () => {
+  // What the three notes tell, for an answer A B C D.
   const rules = ([a, b, c, d]: number[]) => [
     (o: number[]) => o.indexOf(b) === o.indexOf(a) + 1,
     (o: number[]) => o.indexOf(c) < o.indexOf(d),
@@ -30,9 +30,9 @@ describe("the logbook pages", () => {
   });
 
   it("name the symbols of the player's own answer", () => {
-    const [first, second, third] = logbookPages([2, 0, 3, 1]);
-    expect(first).toContain(`right after the ${CHEST_SYMBOLS[2]} they turned the ${CHEST_SYMBOLS[0]}`);
-    expect(second).toContain(`why the ${CHEST_SYMBOLS[3]} must always be turned before the ${CHEST_SYMBOLS[1]}`);
-    expect(third).toContain(`never begins with the ${CHEST_SYMBOLS[3]}`);
+    const [first, second, third] = coveNotes([2, 0, 3, 1]);
+    expect(first).toContain(`right after the ${LOCK_SYMBOLS[2]} comes the ${LOCK_SYMBOLS[0]}`);
+    expect(second).toContain(`the ${LOCK_SYMBOLS[3]} is turned before the ${LOCK_SYMBOLS[1]}`);
+    expect(third).toContain(`never begin with the ${LOCK_SYMBOLS[3]}`);
   });
 });

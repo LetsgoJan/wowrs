@@ -7,6 +7,13 @@ import type { Marker } from "./map";
 import { QUEST_NPC_NAMES } from "./drownedBell";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
+/** The races of NPCs, and what is special about all of them. */
+export const NPC_RACES = {
+  /** From the bottom of the sea: they walk on every terrain a player can walk on, not only on that of their spawn tile. */
+  seaMonster: { walksAnywhere: true },
+} as const;
+export type NpcRace = keyof typeof NPC_RACES;
+
 export interface NpcType {
   name: string;
   /** Radius of its ball (for collisions and touching), and how big it is drawn. */
@@ -60,8 +67,8 @@ export interface NpcType {
   herdRange?: number;
   /** Special: answers a crow nest (see crowNest.ts on the server). */
   answersNest?: boolean;
-  /** Special: walks on every terrain a player can walk on, not only on that of its spawn tile. */
-  walksAnywhere?: boolean;
+  /** The race it belongs to, with what all NPCs of that race have in common (see NPC_RACES). */
+  race?: NpcRace;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
   spawnMarker: Marker;
 }
@@ -426,10 +433,35 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     fullAttackOnEach: true, // its breath reaches everybody around it
     spawnMarker: "dragonSpawn",
   },
+  {
+    name: "Deep Crawler",
+    race: "seaMonster",
+    radius: 9,
+    element: "water",
+    stats: npcStats(330, 16, xpWithLevel("water", 21)),
+    speed: 140,
+    aggroRange: 90,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "deepCrawlerSpawn",
+  },
+  {
+    name: "Tide Brute",
+    race: "seaMonster",
+    radius: 14,
+    element: "water",
+    stats: npcStats(620, 22, xpWithLevel("water", 25)),
+    speed: 110,
+    aggroRange: 90,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "tideBruteSpawn",
+  },
 ];
 
 /** The names of the NPC types that live only in the mountains: Stonecrown and Frostpeak. */
 export const MOUNTAIN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
+
+/** The sea monsters that live in the fishing village on the Driftmoor Coast. */
+export const VILLAGE_MONSTERS: readonly string[] = ["Deep Crawler", "Tide Brute"];
 
 /** How much smaller a baby NPC is than the grown-up version. */
 export const BABY_SIZE = 0.75;

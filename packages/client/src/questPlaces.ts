@@ -1,8 +1,9 @@
-import { BELL_PLACE, CHEST_PLACE, MAPS, STONE_CARVINGS, STONE_PLACES, TIDE_WARDEN, type BallState, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BELL_PLACE, CABIN_DOOR, COVE_PLACES, MAPS, MAREN_DOOR, STONE_CARVINGS, STONE_PLACES, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
  * The places of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md), made of simple shapes
- * in world coordinates: the chest, the frame of the bell, and the carvings in the stone circle.
+ * in world coordinates: the hiding places in the cove, the locked room on the wreck, the light in
+ * Maren's house, the frame of the bell, and the carvings in the stone circle.
  */
 
 type Ctx = CanvasRenderingContext2D;
@@ -26,11 +27,53 @@ function dot(ctx: Ctx, x: number, y: number, r: number, fill: string): void {
   ctx.stroke();
 }
 
-/** The chest, seen from above: a wooden lid with iron bands and four dials. */
+/** The chest, seen from above: a wooden lid with iron bands and a lock. */
 function drawChest(ctx: Ctx, { x, y }: QuestPlace): void {
   box(ctx, x - 14, y - 10, 28, 20, "#7a4f2a");
   for (const dx of [-11, 8]) box(ctx, x + dx, y - 10, 3, 20, "#5f6b73");
-  for (let i = 0; i < 4; i++) dot(ctx, x - 5 + i * 3.4, y + 6, 1.5, "#e0b84c");
+  dot(ctx, x, y + 7, 2.2, "#e0b84c");
+}
+
+/** A barrel on its end: an iron ring around the planks of its lid. */
+function drawBarrel(ctx: Ctx, { x, y, radius }: QuestPlace): void {
+  dot(ctx, x, y, radius, "#5f6b73");
+  dot(ctx, x, y, radius - 2, "#8a5a30");
+  ctx.beginPath();
+  for (const dx of [-3, 0, 3]) {
+    ctx.moveTo(x + dx, y - radius + 3);
+    ctx.lineTo(x + dx, y + radius - 3);
+  }
+  ctx.stroke();
+}
+
+/** A crate: planks with a cross over them. */
+function drawCrate(ctx: Ctx, { x, y, radius }: QuestPlace): void {
+  box(ctx, x - radius, y - radius, radius * 2, radius * 2, "#b08a56");
+  ctx.beginPath();
+  ctx.moveTo(x - radius, y - radius);
+  ctx.lineTo(x + radius, y + radius);
+  ctx.moveTo(x + radius, y - radius);
+  ctx.lineTo(x - radius, y + radius);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/** The door of the locked room on the deck of the wreck: iron bands and four dials. */
+function drawCabinDoor(ctx: Ctx, { x, y }: QuestPlace): void {
+  box(ctx, x - 13, y - 9, 26, 18, "#4a2f1a");
+  for (const dx of [-12, 9]) box(ctx, x + dx, y - 9, 3, 18, "#5f6b73");
+  for (let i = 0; i < 4; i++) dot(ctx, x - 5 + i * 3.4, y, 1.5, "#e0b84c");
+}
+
+/** A light behind the shutters, next to the door: somebody is at home. */
+function drawHiddenLight(ctx: Ctx, { x, y }: QuestPlace, timeMs: number): void {
+  const at = { x: x - 38, y: y - 16 };
+  const r = 22 + Math.sin(timeMs / 190) + Math.sin(timeMs / 77);
+  const light = ctx.createRadialGradient(at.x, at.y, 2, at.x, at.y, r);
+  light.addColorStop(0, "rgba(255, 202, 80, 0.75)");
+  light.addColorStop(1, "rgba(255, 202, 80, 0)");
+  ctx.fillStyle = light;
+  ctx.fillRect(at.x - r, at.y - r, r * 2, r * 2);
 }
 
 /** The frame on the cape, from above: two posts and a beam, and the bell below it when it hangs there. */
@@ -78,11 +121,6 @@ function drawCarving(ctx: Ctx, index: number, glows: boolean, timeMs: number): v
   }
 }
 
-/** The bell that the Tide Warden came for hangs there for everybody. */
-export function bellHangs(quest: QuestView | null, balls: readonly Pick<BallState, "name" | "isNpc">[]): boolean {
-  return quest?.bellHangs === true || balls.some((b) => b.isNpc && b.name === TIDE_WARDEN);
-}
-
 /** The shield of water around the Tide Warden: rings that swell and turn. */
 export function drawShield(ctx: Ctx, x: number, y: number, radius: number, timeMs: number): void {
   ctx.save();
@@ -102,11 +140,17 @@ export function drawShield(ctx: Ctx, x: number, y: number, radius: number, timeM
 }
 
 /** Draws the places of the quest on the town map; `quest` is how far the own player is. */
-export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, balls: readonly BallState[], timeMs: number): void {
+export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
   if (map !== MAPS.town) return;
   ctx.save();
-  drawChest(ctx, CHEST_PLACE);
-  drawBellFrame(ctx, BELL_PLACE, bellHangs(quest, balls));
+  const [chest, barrel, crate] = COVE_PLACES;
+  drawChest(ctx, chest);
+  drawBarrel(ctx, barrel);
+  drawCrate(ctx, crate);
+  drawCabinDoor(ctx, CABIN_DOOR);
+  if (!quest?.ending) drawHiddenLight(ctx, MAREN_DOOR, timeMs);
+  // Only who hung the bell sees it.
+  drawBellFrame(ctx, BELL_PLACE, quest?.bellHangs === true);
   STONE_PLACES.forEach((_, i) => drawCarving(ctx, i, quest?.glowing.includes(i) ?? false, timeMs));
   ctx.restore();
 }

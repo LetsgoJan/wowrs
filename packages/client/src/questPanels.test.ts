@@ -37,7 +37,7 @@ describe("the quest log", () => {
   });
 
   it("tells where to begin without quests, and that a quest is done", () => {
-    expect(questLogBlocks([])[0].text).toContain("fishing village");
+    expect(questLogBlocks([])[0].text).toContain("pirate");
     expect(questLogBlocks([{ ...quest, done: true, tasks: [], clues: [] }])[1]).toEqual({ kind: "heading", text: "Done" });
   });
 });

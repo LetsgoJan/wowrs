@@ -27,7 +27,7 @@ export const WARDEN_TYPE: CalledNpcType = {
   speed: 150,
   aggroRange: 400,
   leashRange: 700,
-  walksAnywhere: true,
+  race: "seaMonster",
 };
 
 /** The sailors that come out of the sea each time he puts up his shield, and where (units from him). */
@@ -39,7 +39,7 @@ export const SAILOR_TYPE: CalledNpcType = {
   speed: 130,
   aggroRange: 400,
   leashRange: 700,
-  walksAnywhere: true,
+  race: "seaMonster",
 };
 const SAILOR_PLACES = [-45, 45];
 

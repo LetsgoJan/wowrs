@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BELL_PLACE, MAREN_PLACE, NO_INPUT, TIDE_WARDEN, DROWNED_SAILOR, emptyInventory, type Element, type ItemType } from "@wowrs/shared";
+import { BELL_PLACE, BESS_PLACE, NO_INPUT, TIDE_WARDEN, DROWNED_SAILOR, emptyInventory, type Element, type ItemType } from "@wowrs/shared";
 import { STEP, startDrownedBell, type DrownedBellState } from "./drownedBell";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer, questWorld } from "./testQuest";
@@ -10,7 +10,7 @@ import type { World } from "./world";
 const atBell = beside(BELL_PLACE, 0, 30);
 const atBellStep = (changes: Partial<DrownedBellState> = {}): DrownedBellState => ({
   ...startDrownedBell(() => 0.3),
-  doors: [0, 1, 2, 3, 4],
+  notes: [0, 1, 2],
   pieces: [0, 1, 2],
   stones: 9,
   step: STEP.bell,
@@ -69,22 +69,40 @@ describe("the fight with the Tide Warden", () => {
     expect([warden(world), ball(world, DROWNED_SAILOR)]).toEqual([undefined, undefined]);
   });
 
-  it("others can help, without the quest too; everybody near who hung the bell goes on", () => {
+  it("others can help, but do not see or ring the bell; everybody near who hung the bell goes on", () => {
     const world = questWorld();
     const a = questPlayer(world, atBell, { state: atBellStep(), level: 60 });
     const b = questPlayer(world, beside(BELL_PLACE, 30, 0), { id: "b", state: atBellStep(), level: 60 });
     const c = questPlayer(world, beside(BELL_PLACE, -30, 0), { id: "c", level: 60 });
-    const d = questPlayer(world, MAREN_PLACE, { id: "d", state: atBellStep() });
-    expect(c.hint()).toBeNull(); // cannot call him
+    const d = questPlayer(world, BESS_PLACE, { id: "d", state: atBellStep() });
+    expect(c.hint()).toBe("Press E to read the plate");
     a.act();
     for (let i = 1; i < WARDEN_PHASES.length; i++) {
       weaken(world);
-      c.act();
+      c.act(); // reads the plate
+      expect(warden(world)!.shielded).toBe(true);
+      b.act();
       expect(warden(world)!.shielded).toBeUndefined();
     }
     weaken(world);
-    expect([a, b, d].map((p) => p.state()!.step)).toEqual([STEP.choice, STEP.choice, STEP.bell]);
+    expect([a, b, d].map((p) => p.state()!.step)).toEqual([STEP.maren, STEP.maren, STEP.bell]);
     expect(c.state()).toBeUndefined();
+  });
+
+  it("who finished the quest keeps the bell, and can fight him again as often as they want", () => {
+    const { world, act, hint, state, view } = questPlayer(questWorld(), atBell, { state: atBellStep({ step: STEP.done, ending: "mercy" }), level: 60 });
+    expect(view()!.bellHangs).toBe(true);
+    for (let fight = 0; fight < 2; fight++) {
+      expect(hint()).toBe("Press E to ring the bell");
+      act();
+      for (let i = 1; i < WARDEN_PHASES.length; i++) {
+        weaken(world);
+        act();
+      }
+      weaken(world);
+      expect(warden(world)).toBeUndefined();
+      expect(state()).toMatchObject({ step: STEP.done, ending: "mercy", hung: true });
+    }
   });
 
   it("he goes back into the sea when everybody is gone, and can be called again", () => {
@@ -92,7 +110,7 @@ describe("the fight with the Tide Warden", () => {
     const p = questPlayer(world, atBell, { state: atBellStep() });
     p.act();
     weaken(world);
-    questPlayer(world, MAREN_PLACE);
+    questPlayer(world, BESS_PLACE);
     run(world, WARDEN_WAITS_MS - 200);
     expect(warden(world)).toBeDefined();
     run(world, 400);

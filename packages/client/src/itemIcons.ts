@@ -93,10 +93,10 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.22, 0.58, "#d7263d");
     circle(ctx, -0.2, 0.05, 0.12, "#f5a3ad");
   },
-  // Broken iron with a bright, jagged edge.
-  clapperPiece: (ctx) => {
-    poly(ctx, [-0.65, 0.5, -0.4, -0.05, 0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.35, 0.2, -0.3, 0.65], "#5f6b73");
-    poly(ctx, [0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.42, 0.05, 0.1, -0.15], "#cfd8dc");
+  // A curved piece of the green bell, with a bright, jagged edge.
+  bellPiece: (ctx) => {
+    poly(ctx, [-0.65, 0.5, -0.4, -0.05, 0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.35, 0.2, -0.3, 0.65], "#5f9c84");
+    poly(ctx, [0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.42, 0.05, 0.1, -0.15], "#b5dccb");
   },
   // An iron rod with an eye above and a ball below.
   bellClapper: (ctx) => {

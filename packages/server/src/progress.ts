@@ -1,3 +1,4 @@
+import { BELL_QUEST_ITEMS } from "./drownedBell";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseCoins, parseInventory, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
@@ -96,6 +97,8 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   }
 
   const quests = parseQuests(raw.quests);
+  // Items of a quest the player does not have (it begins again when its story changed) are gone.
+  const inventory = parseInventory(raw.inventory).map((item) => (item && !quests?.drownedBell && BELL_QUEST_ITEMS.includes(item) ? null : item));
   return {
     ...(quests ? { quests } : {}),
     elementXp,
@@ -105,7 +108,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     position,
     health: isFiniteNumber(raw.health) && raw.health > 0 ? raw.health : null,
     coins: parseCoins(raw.coins),
-    inventory: parseInventory(raw.inventory),
+    inventory,
     // Saved before teleporting had to be unlocked: unlocked for free in Frelyord, so nobody is stuck there.
     teleportUnlocked: typeof raw.teleportUnlocked === "boolean" ? raw.teleportUnlocked : mapId === "frelyord",
     scrollBought: raw.scrollBought === true,

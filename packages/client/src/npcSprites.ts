@@ -86,27 +86,32 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0.05, 0, 0.35, "#3949ab");
     s.poly([0.05, -0.16, 0.1, -0.05, 0.21, -0.05, 0.12, 0.03, 0.15, 0.14, 0.05, 0.07, -0.05, 0.14, -0.02, 0.03, -0.11, -0.05, 0, -0.05], "#ffeb3b");
   },
-  // The people of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md).
-  Maren: (s) => {
-    // An old woman: a dark blue shawl over a grey dress, white hair in a bun, and a lantern.
-    s.circle(0.85, 0.72, 0.2, "#ffd54f");
-    s.circle(0.85, 0.72, 0.09, "#fff8e1");
-    humanoid(s, "#78716c", SKIN);
-    s.ellipse(-0.15, 0, 0.42, 0.92, "#27406b");
-    s.circle(0, 0, 0.5, "#e8e6e1");
-    s.circle(0.14, 0, 0.36, SKIN);
-    s.circle(-0.42, 0, 0.2, "#e8e6e1");
+  // The people and the monsters of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md).
+  Bess: (s) => {
+    // The captain of the outpost: a dark red coat with gold, and a wide black hat with a feather.
+    humanoid(s, "#8e1f2f", SKIN);
+    bothSides((side) => s.circle(-0.02, side * 0.82, 0.14, "#e0b84c"));
+    s.ellipse(-0.05, 0, 0.42, 0.72, "#23201f");
+    s.circle(-0.05, 0, 0.34, "#37322f");
+    s.poly([-0.1, 0.3, -0.75, 0.62, -0.6, 0.3], "#f5f5f5");
+  },
+  Pirate: (s) => {
+    // A striped shirt, a red headscarf with its knot behind, and a cutlass.
+    s.line([0.6, 0.72, 1.2, 0.5], 0.1, "#cfd8dc");
+    humanoid(s, "#eceff1", SKIN);
+    for (const y of [-0.8, -0.6, 0.6, 0.8]) s.line([-0.25, y, 0.25, y], 0.08, "#37474f");
+    s.poly([-0.4, -0.1, -0.85, -0.25, -0.85, 0.25, -0.4, 0.1], "#b71c1c");
+    s.circle(-0.08, 0, 0.45, "#d32f2f");
   },
   Corvin: (s) => {
-    // The ghost of a sailor: pale green, with a torn hat and an empty mug held out.
-    s.translucent();
-    s.circle(0.88, 0.7, 0.18, "#b7a98a");
-    humanoid(s, "#7fa99b", "#cfe8dc");
-    s.line([-0.35, -0.5, -0.35, 0.5], 0.08, "#4f7468");
-    s.poly([-0.5, -0.5, 0.3, -0.42, 0.45, 0, 0.3, 0.42, -0.5, 0.5], "#3f5b58");
-    s.circle(0, 0, 0.3, "#567874");
-    s.opaque();
+    // A captain without a ship: a worn blue coat, a three-cornered hat and an empty bottle.
+    s.circle(0.88, 0.7, 0.17, "#5d8a5a");
+    humanoid(s, "#34506b", SKIN);
+    s.line([-0.35, -0.5, -0.35, 0.5], 0.08, "#1f3346");
+    s.poly([-0.5, -0.55, 0.3, -0.42, 0.5, 0, 0.3, 0.42, -0.5, 0.55], "#4a3a2c");
+    s.circle(0, 0, 0.3, "#62503f");
   },
+  // The sea monsters (see NPC_RACES): dark sea colors, with coral and eyes that glow green.
   "Drowned Sailor": (s) => {
     // A pale blue sailor with seaweed on his shoulders and arms that reach out.
     bothSides((side) => {
@@ -131,6 +136,30 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0.05, 0, 0.48, "#17486b");
     for (const a of [-2, -1, 0, 1, 2]) s.line([-0.12, a * 0.16, -0.5, a * 0.28], 0.09, "#ff8a65");
     bothSides((side) => s.circle(0.32, side * 0.17, 0.1, "#b2ff59"));
+  },
+  "Deep Crawler": (s) => {
+    // A low, plated body with many thin legs, two long feelers and a row of glowing spots.
+    bothSides((side) => {
+      for (const x of [0.4, 0.1, -0.2, -0.5]) s.line([x, side * 0.3, x + 0.1, side * 0.75, x - 0.1, side * 1], 0.09, "#17486b");
+      s.line([0.65, side * 0.15, 1.15, side * 0.45], 0.05, "#ff8a65");
+    });
+    s.ellipse(-0.55, 0, 0.4, 0.34, "#1b5e70");
+    s.ellipse(-0.15, 0, 0.48, 0.46, "#1f6f7f");
+    s.ellipse(0.35, 0, 0.45, 0.4, "#2a7f8f");
+    for (const x of [-0.6, -0.25]) s.circle(x, 0, 0.08, "#b2ff59");
+    bothSides((side) => s.circle(0.6, side * 0.17, 0.1, "#b2ff59"));
+  },
+  "Tide Brute": (s) => {
+    // Broad shoulders of wet rock and coral, two heavy claws and a small head between them.
+    bothSides((side) => {
+      s.line([0, side * 0.68, 0.5, side * 0.66], 0.3, "#17486b");
+      s.poly([0.45, side * 0.45, 1.05, side * 0.42, 0.78, side * 0.62, 0.95, side * 0.8, 0.45, side * 0.88], "#2a7fb5");
+    });
+    s.ellipse(-0.2, 0, 0.6, 0.95, "#1c4e63");
+    s.ellipse(-0.35, 0, 0.36, 0.6, "#27687f");
+    for (const y of [-0.5, -0.2, 0.2, 0.5]) s.line([-0.35, y, -0.7, y * 1.3], 0.1, "#ff8a65");
+    s.circle(0.25, 0, 0.32, "#17486b");
+    bothSides((side) => s.circle(0.43, side * 0.13, 0.08, "#b2ff59"));
   },
   // The job NPCs (see Jobs in docs/DESIGN.md): people with the clothes and the tool of their job,
   // the tool held forward in the right hand.

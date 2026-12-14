@@ -18,7 +18,7 @@ import {
   MAX_LEVEL,
   NPC_RESPAWN_MS,
   TILE_SIZE,
-  VILLAGE_SQUARE,
+  SHELL_PLACE,
   FRELYORD_MAP,
   STARTER_MAP,
   POTION_COOLDOWN_MS,
@@ -340,7 +340,7 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     if (ball.inventory?.[slot] === "driftmoorShell") {
-      this.startRecall(id, VILLAGE_SQUARE);
+      this.startRecall(id, SHELL_PLACE);
       return;
     }
     const item = ball.inventory?.[slot];
