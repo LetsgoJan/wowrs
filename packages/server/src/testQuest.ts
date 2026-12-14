@@ -1,5 +1,5 @@
 import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@wowrs/shared";
-import type { DrownedBellState } from "./drownedBell";
+import type { DrownedBellState } from "./drownedBellState";
 import { World, type Random } from "./world";
 
 /** Shared setup for the tests of the quests: the town with the people of the quests, without other NPCs. */
@@ -76,9 +76,10 @@ export function questPlayer(
   };
 }
 
-/** The town with only the people of the quests and of the jobs. */
+/** The town with only the Wizard and the people of the quests and of the jobs. */
 export function questWorld(random: Random = () => 0.5): World {
   const world = new World(random, MAPS.town, "town");
+  world.spawnWizards();
   world.spawnJobNpcs();
   world.spawnQuestNpcs();
   return world;

@@ -16,7 +16,7 @@ import { drawInventory } from "./inventoryScreen";
 import type { VisibleCooldown } from "./potionCooldown";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
-import { drawQuestPlaces, drawShield } from "./questPlaces";
+import { drawQuestPlaces, drawShield, drawSnoring } from "./questPlaces";
 import { drawElementBar, drawRecallSpell } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
 import { drawElementInfo } from "./elementInfo";
@@ -184,6 +184,7 @@ export function render(
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
 
+  drawSnoring(ctx, map, own.quest ?? null, timeMs);
   if (me && job) drawOwnJob(ctx, job, me, timeMs, jobStartedAt);
 
   // What E and T do here, above the own name; other texts above the own ball go above it.

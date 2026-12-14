@@ -35,7 +35,7 @@ export const CABIN_DOOR = place(782, 1085, 15);
 /** The door of Maren's house, in the fishing village. */
 export const MAREN_DOOR = place(868, 949, 15);
 
-/** Where the parts of the code are hidden, in the pirate cove: a chest, a barrel and a crate. */
+/** Where a part of the code can be hidden, in the pirate cove: a chest, a barrel and a crate. */
 export const COVE_PLACES: readonly QuestPlace[] = [place(578, 1136, 12), place(573, 1158, 9), place(586, 1128, 10)];
 
 /** The frame for the bell, at the end of the road on the cape. */
@@ -69,3 +69,6 @@ export const STONE_PLACES: readonly QuestPlace[] = [
   place(577, 962, 15),
   place(578, 955, 15),
 ];
+
+/** The middle of the stone circle, where the bell has to stand to get its magic back. */
+export const CIRCLE_PLACE = place(588, 960, 10);

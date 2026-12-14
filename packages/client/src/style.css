@@ -628,16 +628,3 @@ body {
   font-style: italic;
   white-space: pre-line;
 }
-
-#quest-log .task::before {
-  content: "\2610\00a0\00a0";
-}
-
-#quest-log .doneTask::before {
-  content: "\2611\00a0\00a0";
-}
-
-#quest-log .doneTask,
-#quest-log .finished {
-  opacity: 0.65;
-}

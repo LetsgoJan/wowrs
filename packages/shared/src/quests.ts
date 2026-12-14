@@ -16,21 +16,19 @@ export type QuestEnding = "justice" | "mercy";
 export interface QuestView {
   id: QuestId;
   title: string;
-  /** The step the player is at, from 1; equal to `steps` + 1 when the quest is done. */
-  step: number;
-  steps: number;
-  stepTitle: string;
-  objective: string;
-  /** What has to be done in this step, and what is done already. */
-  tasks: { text: string; done: boolean }[];
+  /** A short summary of what the player knows by now, in paragraphs. It does not tell what to do next. */
+  journal: string[];
+  /** The clues that can still be of use. */
   clues: QuestClue[];
   done: boolean;
-  /** The titles of the steps that are done. */
-  finished: string[];
   /** The carved stones that glow for this player now (indexes in STONE_CARVINGS). */
   glowing: number[];
   /** This player hung the bell in its frame on the cape (and then keeps seeing it there). */
   bellHangs: boolean;
+  /** This player put the bell in the middle of the stone circle. */
+  bellInCircle: boolean;
+  /** The pirates in the outpost are asleep, for this player. */
+  piratesAsleep: boolean;
   /** How the player ended the quest. */
   ending: QuestEnding | null;
 }

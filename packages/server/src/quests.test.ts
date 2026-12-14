@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { JOB_LEAVE_RANGE, MAPS, BESS_PLACE, CABIN_DOOR, MAREN_DOOR, isBlocked, TILE_SIZE } from "@wowrs/shared";
 import { openMap } from "./testBalls";
 import { parseQuests } from "./quests";
-import { STEP, startDrownedBell } from "./drownedBell";
+import { STEP, startDrownedBell } from "./drownedBellState";
 import { parseProgress } from "./progress";
 import { beside, questPlayer, questWorld } from "./testQuest";
 import { World } from "./world";
@@ -53,7 +53,7 @@ describe("the state of a quest", () => {
 
   it("is left out when it is not right", () => {
     const good = startDrownedBell(() => 0.3);
-    for (const bad of [null, 5, {}, { ...good, step: 99 }, { ...good, step: -1 }, { ...good, lock: [0, 1, 2, 2] }, { ...good, notes: [7] }, { ...good, notes: "x" }, { ...good, version: 3 }, { ...good, ending: "mercy" }]) {
+    for (const bad of [null, 5, {}, { ...good, step: 99 }, { ...good, step: -1 }, { ...good, lock: [0, 1, 2, 2] }, { ...good, clues: [7] }, { ...good, clues: "x" }, { ...good, cove: 3 }, { ...good, ale: 1000 }, { ...good, version: 4 }, { ...good, ending: "mercy" }]) {
       expect(parseQuests({ drownedBell: bad })).toBeUndefined();
     }
     expect(parseQuests(undefined)).toBeUndefined();
@@ -61,18 +61,19 @@ describe("the state of a quest", () => {
 });
 
 describe("a quest saved before its story changed", () => {
-  const { version: _, notes: __, ...old } = { ...startDrownedBell(() => 0.3), doors: [0, 1, 2, 3, 4], step: 5 };
+  const { version: _, clues: __, ...old } = { ...startDrownedBell(() => 0.3), step: 5 };
 
   it("begins again when it was not done, and its items are gone", () => {
     expect(parseQuests({ drownedBell: old })).toBeUndefined();
+    expect(parseQuests({ drownedBell: { ...old, version: 2, ending: null } })).toBeUndefined();
     const saved = parseProgress(JSON.stringify({ quests: { drownedBell: old }, inventory: ["fish", "clapperPiece", "drownedBell", "bellClapper", "driftmoorShell"] }), "fire");
     expect(saved.quests).toBeUndefined();
     expect(saved.inventory.filter(Boolean)).toEqual(["fish", "driftmoorShell"]);
   });
 
   it("stays done when it was done, and the bell hangs", () => {
-    for (const [before, now] of [["truth", "justice"], ["secret", "mercy"]]) {
-      expect(parseQuests({ drownedBell: { ...old, step: 10, hung: true, ending: before } })!.drownedBell).toMatchObject({ step: STEP.done, hung: true, ending: now });
+    for (const [version, before, now] of [[undefined, "truth", "justice"], [undefined, "secret", "mercy"], [2, "justice", "justice"], [2, "mercy", "mercy"]]) {
+      expect(parseQuests({ drownedBell: { ...old, version, step: 9, hung: true, ending: before } })!.drownedBell).toMatchObject({ step: STEP.done, hung: true, ending: now });
     }
   });
 

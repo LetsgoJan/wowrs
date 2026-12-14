@@ -5,39 +5,29 @@ import { questLogBlocks } from "./questPanels";
 const quest: QuestView = {
   id: "drownedBell",
   title: "The Drowned Bell",
-  step: 2,
-  steps: 10,
-  stepTitle: "Five Doors",
-  objective: "Knock on the doors.",
-  tasks: [
-    { text: "The baker's house", done: true },
-    { text: "The widow's house", done: false },
-  ],
+  journal: ["Somebody lost a bell.", "It was not me."],
   clues: [{ title: "Logbook page", text: "First the Moon." }],
   done: false,
-  finished: ["A Light in the Window"],
   glowing: [],
   bellHangs: false,
+  bellInCircle: false,
+  piratesAsleep: false,
   ending: null,
 };
 
 describe("the quest log", () => {
-  it("shows the step, its tasks, the clues and the finished steps", () => {
+  it("shows what the player knows, and the clues", () => {
     expect(questLogBlocks([quest])).toEqual([
       { kind: "title", text: "The Drowned Bell" },
-      { kind: "heading", text: "Step 2 of 10: Five Doors" },
-      { kind: "text", text: "Knock on the doors." },
-      { kind: "doneTask", text: "The baker's house" },
-      { kind: "task", text: "The widow's house" },
+      { kind: "text", text: "Somebody lost a bell." },
+      { kind: "text", text: "It was not me." },
       { kind: "heading", text: "Clues" },
       { kind: "clue", text: "Logbook page\nFirst the Moon." },
-      { kind: "heading", text: "Finished" },
-      { kind: "finished", text: "A Light in the Window" },
     ]);
   });
 
   it("tells where to begin without quests, and that a quest is done", () => {
     expect(questLogBlocks([])[0].text).toContain("pirate");
-    expect(questLogBlocks([{ ...quest, done: true, tasks: [], clues: [] }])[1]).toEqual({ kind: "heading", text: "Done" });
+    expect(questLogBlocks([{ ...quest, done: true, clues: [] }])[1]).toEqual({ kind: "heading", text: "Done" });
   });
 });

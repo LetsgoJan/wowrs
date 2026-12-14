@@ -4,6 +4,7 @@ import {
   BESS,
   BESS_PLACE,
   CABIN_DOOR,
+  CIRCLE_PLACE,
   CORVIN,
   CORVIN_PLACE,
   COVE_PLACES,
@@ -21,47 +22,39 @@ import {
   STONE_CARVINGS,
   STONE_PLACES,
   TALK_HINT,
+  WIZARD_NAME,
   addItem,
   countItem,
   freeSlots,
   mapJobNpcs,
   removeItem,
+  tileCenter,
   zoneAt,
   type Element,
-  type ItemType,
-  type QuestClue,
   type QuestEnding,
   type QuestPlace,
-  type QuestView,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { coveNotes, isSelection, shuffled, verseText } from "./bellPuzzles";
+import { lockClues, verseText } from "./bellPuzzles";
+import { CLUE, CLUE_COUNT, STEP, THIEVES, startDrownedBell, type DrownedBellState } from "./drownedBellState";
 import { inventoryOf } from "./jobs";
 import { TideWarden } from "./tideWarden";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
+import { canSteal, piratesTalk } from "./thirstyPirates";
 
-/** The quest "The Drowned Bell" (see Quests in docs/DESIGN.md). */
+/** The quest "The Drowned Bell" (see Quests in docs/DESIGN.md): what happens at its places. */
 
-/** The places of the steps in STEPS. */
-export const STEP = { friend: 0, corvin: 1, thieves: 2, cove: 3, cabin: 4, smith: 5, stones: 6, bell: 7, maren: 8, done: 9 } as const;
-
-/** The items that only belong in the inventory during the quest. */
-export const BELL_QUEST_ITEMS: readonly ItemType[] = ["bellPiece", "drownedBell", "bellClapper"];
+/** What Corvin eats before he can think of anything else. */
+export const CORVIN_MEAT = 3;
 
 /** The reward for handing Maren over: this much XP in an element of choice. */
 export const JUSTICE_XP = 10_000;
 /** The reward for letting her flee: a part of her money. */
 export const MERCY_COINS = 3000;
 
-/** What the Smith needs to make the bell whole. */
-export const BELL_COST = { bellPiece: 3, ironBar: 5 } as const;
+/** What the Smith needs to make the bell whole. The clapper goes inside. */
+export const BELL_COST = { bellPiece: 3, bellClapper: 1, ironBar: 5 } as const;
 
-/** The creatures that each have a piece of the bell, and where they live. */
-export const THIEVES = [
-  { name: "Goblin", text: "A piece from the Goblins on the moor" },
-  { name: "Crab", text: "A piece from the Crabs on the beaches" },
-  { name: "Crow", text: "A piece from the Crows on the cape" },
-] as const;
 /** The chance that a thief has its piece with it. */
 export const PIECE_CHANCE = 1 / 3;
 
@@ -74,222 +67,52 @@ export const AMBUSH_TYPE = "Deep Crawler";
 /** They are gone when there is no player this near to them. */
 const AMBUSH_RANGE = 600;
 
-/** States saved before the story changed have no version (see parseDrownedBell). */
-const VERSION = 2;
-
-export interface DrownedBellState {
-  version: typeof VERSION;
-  /** The step the player is at: an index in STEPS, or STEPS.length when the quest is done. */
-  step: number;
-  /** The thieves whose piece of the bell the player has (indexes in THIEVES). */
-  pieces: number[];
-  /** The places in the cove where the player found a note (indexes in COVE_PLACES). */
-  notes: number[];
-  /** The order of the symbols that opens the locked room (indexes in LOCK_SYMBOLS). */
-  lock: number[];
-  /** The order to touch the stones in (indexes in STONE_CARVINGS). */
-  verse: number[];
-  /** How many stones the player touched in the right order. */
-  stones: number;
-  /** The bell and its clapper hang in the frame on the cape. They stay there: only who hung them sees them. */
-  hung: boolean;
-  /** What the player chose in the end. */
-  ending: QuestEnding | null;
-}
-
-export function startDrownedBell(random: () => number): DrownedBellState {
-  // The first step, the talk with Bess, is done.
-  return {
-    version: VERSION,
-    step: STEP.corvin,
-    pieces: [],
-    notes: [],
-    lock: shuffled(LOCK_SYMBOLS.length, random),
-    verse: shuffled(STONE_CARVINGS.length, random),
-    stones: 0,
-    hung: false,
-    ending: null,
-  };
-}
-
-/** Is this a whole number from 0 to `max`? */
-function isCount(value: unknown, max: number): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
-}
-
-/**
- * Reads a saved state; undefined when it is missing or not right. From before the story changed
- * only a quest that was done still counts (it stays done); the others begin again.
- */
-export function parseDrownedBell(raw: unknown): DrownedBellState | undefined {
-  if (typeof raw !== "object" || raw === null) return undefined;
-  const s = raw as Partial<Record<keyof DrownedBellState, unknown>>;
-  const { lock, verse, step, stones, pieces, notes } = s;
-  if (!isSelection(lock, LOCK_SYMBOLS.length, LOCK_SYMBOLS.length)) return undefined;
-  if (!isSelection(verse, STONE_CARVINGS.length, STONE_CARVINGS.length)) return undefined;
-  if (s.version === undefined) {
-    if (s.ending !== "truth" && s.ending !== "secret") return undefined;
-    return {
-      version: VERSION,
-      step: STEP.done,
-      pieces: THIEVES.map((_, i) => i),
-      notes: COVE_PLACES.map((_, i) => i),
-      lock,
-      verse,
-      stones: STONE_CARVINGS.length,
-      hung: true,
-      ending: s.ending === "truth" ? "justice" : "mercy",
-    };
-  }
-  if (s.version !== VERSION || !isCount(step, STEPS.length) || !isCount(stones, STONE_CARVINGS.length)) return undefined;
-  if (!Array.isArray(pieces) || !isSelection(pieces, THIEVES.length, pieces.length)) return undefined;
-  if (!Array.isArray(notes) || !isSelection(notes, COVE_PLACES.length, notes.length)) return undefined;
-  const ending = s.ending === "justice" || s.ending === "mercy" ? s.ending : null;
-  if ((step === STEP.done) !== (ending !== null)) return undefined;
-  return { version: VERSION, step, pieces, notes, lock, verse, stones, hung: s.hung === true, ending };
-}
-
-/** The hiding places in the cove, in the order of COVE_PLACES, each with one of coveNotes. */
+/** The hiding places in the cove, in the order of COVE_PLACES. For every player one of them has the clue, the others have nothing. */
 const HIDING_PLACES = [
-  { name: "The chest", text: "Empty bottles, a wet hat, and under the hat a note:" },
-  { name: "The barrel", text: "It smells of fish that died long ago. A note is nailed to the inside of the lid:" },
-  { name: "The crate", text: "Somebody packed it with straw and forgot what for. Between the straw lies a note:" },
+  {
+    name: "The chest",
+    clue: "Empty bottles, a wet hat, and in the hat a note:",
+    nothing: 'Empty bottles, a wet hat, and in the hat a note: "Fish, Fish, Anchor, Fish." On the back it says: "Shopping for Thursday. Last time you forgot the anchor."',
+  },
+  {
+    name: "The barrel",
+    clue: "It smells of fish that died long ago. A note is nailed to the inside of the lid:",
+    nothing: 'It smells of fish that died long ago. A note is nailed to the inside of the lid: "If you can read this, you are in my barrel. Get out."',
+  },
+  {
+    name: "The crate",
+    clue: "Straw, more straw, and a smaller crate. In the smaller crate lies a note:",
+    nothing: "Straw, more straw, and a smaller crate. In the smaller crate: straw. Somebody took a lot of trouble for this.",
+  },
 ] as const;
 
-interface Step {
-  title: string;
-  objective: string;
-  tasks?(state: DrownedBellState): { text: string; done: boolean }[];
-  actions(quest: DrownedBell, player: Ball, state: DrownedBellState): QuestAction[];
-}
-
-const STEPS: readonly Step[] = [
-  {
-    title: "The Missing Friend",
-    objective: "Talk to Bess in the pirate outpost, on the island south of the fishing village.",
-    actions: () => [],
-  },
-  {
-    title: "The Stranded Ship",
-    objective: "Corvin sailed to the fishing village to buy something, and never came back. Look for his ship, the Grey Gull, along the coast.",
-    actions: (quest, _player, s) => [{ place: CORVIN_PLACE, hint: TALK_HINT, act: () => quest.corvinTells(s) }],
-  },
-  {
-    title: "Three Thieves",
-    objective: "The bell broke into three pieces when the Grey Gull was wrecked, and the creatures of the Driftmoor Coast took them. Defeat them until you have all three; not every one of them has a piece.",
-    tasks: (s) => THIEVES.map((t, i) => ({ text: t.text, done: s.pieces.includes(i) })),
-    actions: () => [],
-  },
-  {
-    title: "The Pirate Cove",
-    objective: "The clapper is in a locked room on the Grey Gull. The crew hid the code in three parts in their cove, in the bay west of the cape. The way in is on the land side.",
-    tasks: (s) => HIDING_PLACES.map((h, i) => ({ text: h.name, done: s.notes.includes(i) })),
-    actions: (quest, _player, s) => COVE_PLACES.map((place, i) => ({ place, hint: "Press E to search", act: () => quest.searchCove(s, i) })),
-  },
-  {
-    title: "The Locked Room",
-    objective: "Open the locked room on the wreck of the Grey Gull. The three notes tell the order of the symbols. A wrong order makes a noise that the sea can hear.",
-    actions: (quest, player, s) => [{ place: CABIN_DOOR, hint: "Press E to turn the dials", act: () => quest.openCabin(player, s) }],
-  },
-  {
-    title: "The Smith",
-    objective: "The Smith in the town can make the bell whole again.",
-    tasks: () => [{ text: `Bring the Smith the ${BELL_COST.bellPiece} pieces and ${BELL_COST.ironBar} iron bars (he teaches how to smelt them)`, done: false }],
-    actions: (quest, player, s) => [{ place: smithPlace(), hint: TALK_HINT, act: () => quest.smithForges(player, s) }],
-  },
-  {
-    title: "Nine Stones",
-    objective: "The bell is whole, but it does not ring yet: it has to be woken. Touch the nine stones of the stone circle in the order of the verse. It lies in the forest in the north-west of the Driftmoor Coast. One mistake, and you begin again.",
-    tasks: (s) => [{ text: `${s.stones} of ${STONE_CARVINGS.length} stones touched`, done: false }],
-    actions: (quest, player, s) =>
-      STONE_PLACES.map((place, i) => ({ place, hint: `Press E to touch the ${STONE_CARVINGS[i]} stone`, act: () => quest.touchStone(player, s, i) })),
-  },
-  {
-    title: "The Bell Rings",
-    objective: "Hang the bell in its frame at the end of the cape and ring it. The Tide Warden will come to silence it. When he hides behind a shield of water, ring the bell again. He is of water, so fire hurts him most, and others may help you.",
-    tasks: (s) => [
-      { text: "Hang the bell in its frame", done: s.hung },
-      { text: "Ring it and defeat the Tide Warden", done: false },
-    ],
-    actions: (quest, player, s) => (s.hung ? [] : [{ place: BELL_PLACE, hint: "Press E to hang the bell", act: () => quest.hangBell(player, s) }]),
-  },
-  {
-    title: "The One Who Sold It",
-    objective: "Maren never got away. In the fishing village, between the sea monsters, there is still somebody behind a door. Find her, and decide what happens to her. You cannot change it afterwards.",
-    actions: (quest, player, s) => [{ place: MAREN_DOOR, hint: "Press E to knock", act: () => quest.marenOpens(player, s) }],
-  },
-];
-
-/** What the quest log tells when the quest is done. */
-const AGAIN = "Ring the bell on the cape whenever you want to fight the Tide Warden again.";
-const ENDINGS: Record<QuestEnding, string> = {
-  justice: `You brought Maren to the town, and everybody knows now who sold the bell. ${AGAIN}`,
-  mercy: `You let Maren flee, for a part of her money. Nobody has seen her since. ${AGAIN}`,
-};
-
-/** Where the Smith stands in the town. */
-function smithPlace(): QuestPlace {
-  const smith = mapJobNpcs(MAPS.town).find((n) => n.job === "smelting")!;
-  return { x: smith.x, y: smith.y, radius: BALL_RADIUS };
-}
-
-function clues(s: DrownedBellState): QuestClue[] {
-  const notes = coveNotes(s.lock);
-  const found = HIDING_PLACES.flatMap((h, i) => (s.notes.includes(i) ? [{ title: `Note: ${h.name.toLowerCase()} in the cove`, text: notes[i] }] : []));
-  if (s.step > STEP.smith) found.push({ title: "The verse inside the bell", text: verseText(s.verse) });
-  return found;
-}
-
-export function drownedBellView(s: DrownedBellState): QuestView {
-  const step = STEPS[s.step] as Step | undefined;
-  return {
-    id: "drownedBell",
-    title: "The Drowned Bell",
-    step: s.step + 1,
-    steps: STEPS.length,
-    stepTitle: step?.title ?? "Done",
-    objective: step?.objective ?? (s.ending ? ENDINGS[s.ending] : ""),
-    tasks: step?.tasks?.(s) ?? [],
-    clues: clues(s),
-    done: !step,
-    finished: STEPS.slice(0, s.step).map((x) => x.title),
-    glowing: s.verse.slice(0, s.stones),
-    bellHangs: s.hung,
-    ending: s.ending,
-  };
-}
+/** Where the Smith and the Wizard of the town stand. */
+const townPlace = (x: number, y: number): QuestPlace => ({ x, y, radius: BALL_RADIUS });
+const SMITH_PLACES = mapJobNpcs(MAPS.town).flatMap((n) => (n.job === "smelting" ? [townPlace(n.x, n.y)] : []));
+const WIZARD_PLACES = MAPS.town.markers.flatMap((m) => (m.type === "wizardSpawn" ? [townPlace(tileCenter(m.tileX), tileCenter(m.tileY))] : []));
 
 /** What everybody on the coast knows: it stands on the frame of the bell. */
 const PLATE =
-  "A copper plate on the empty frame: 'This bell keeps the Tide Warden and his sea monsters asleep. Ring it every night. Never take it away.' Below it somebody scratched: 'TOO LATE.'";
+  "A copper plate on the empty frame: 'This bell keeps the Tide Warden and his sea monsters asleep. Ring it every night. Never take it away.' Below it somebody scratched: 'TOO LATE.' And below that: 'Do not scratch on the plate.'";
 
 /** What Bess says to a player that has the quest. */
 function bessTalks(s: DrownedBellState): Dialog {
-  if (s.ending) return say(BESS, "The Tide Warden beaten, and Corvin sends his regards. He says he will come home as soon as the ship floats. It has no bottom, but I did not tell him that.");
-  if (s.step === STEP.corvin) return say(BESS, "The Grey Gull, remember. She sailed for the fishing village. If she is anywhere, she is on this coast.");
-  return say(BESS, "He lives! I knew it. I won ten coins on that. Help him put that bell back, will you? It is hard to be a pirate when the sea is full of monsters.");
+  if (s.ending) return say(BESS, "Corvin sends his regards. He says he will come home as soon as the ship floats. It has no bottom. I did not have the heart to tell him.");
+  if (s.step === STEP.corvin) return say(BESS, "Still no Corvin? Look for a ship that lies where no ship should lie. That is how I always found him.");
+  if (s.step === STEP.bell) return say(BESS, "My grandfather once fought something from the sea, with nothing but a burning torch. It hated that torch. He lost, but it was a good torch.");
+  return say(BESS, "He lives! I won ten coins on that. Did he ask about his parrot? Do not tell him about the parrot.");
 }
 
-/** What the other pirates say, in the order of PIRATE_PLACES. */
+/** What the other pirates say when there is nothing to drink for, in the order of PIRATE_PLACES. */
 const PIRATE_TALK = [
-  "Everybody knows you do not touch the bell on the cape. It keeps the Tide Warden asleep. My mother told me that, and she could not even swim.",
-  "Stay out of the fishing village. The sea monsters came the night the bell was gone, and they never left. On the road you are safe.",
+  "You do not touch the bell on the cape. It keeps the Tide Warden asleep. My mother told me that, and she could not even swim. She was a terrible pirate.",
+  "I had a cousin in the fishing village. The sea monsters came in at the front door, and he went out at the back. Lovely house. Nice view of the sea. Too nice.",
 ] as const;
-
-/** What Corvin says when the player does not have to do anything for him. */
-function corvinTalks(s: DrownedBellState | undefined): Dialog {
-  if (!s) return say(CORVIN, "Do not mind me. I am only looking at my ship. Both halves of it. If you ever meet Bess, on the island south of here... no, never mind.", "Leave him");
-  if (s.ending) return say(CORVIN, "I heard it ring, right across the bay! I will never buy a bell again. From nobody.");
-  if (s.step === STEP.thieves) return say(CORVIN, "Three pieces: the Goblins on the moor, the Crabs on the beaches, the Crows on the cape. They love what shines.");
-  if (s.step === STEP.cove) return say(CORVIN, "The code is in our cove, in the bay west of the cape. A chest, a barrel and a crate. You have to walk around the rocks.");
-  if (s.step === STEP.cabin) return say(CORVIN, "The locked room is in the front half of the ship, right there. Four dials. Be careful with them: the sea has good ears.");
-  return say(CORVIN, "The Smith in the town can make it whole, and then it belongs on the cape. I will stay here. I am done with bells.");
-}
 
 /** What happens at Maren's door when the player has nothing to ask her. */
 function closedDoor(s: DrownedBellState | undefined): Dialog {
-  if (s?.ending) return say("Maren's house", "Nobody answers. The house is empty now, and the sea monsters walk around it as if it was never there.", "Walk away");
-  return say("A locked house", "Nobody answers. But behind the shutters a light goes out, very quickly.", "Walk away");
+  if (s?.ending) return say("Maren's house", "Nobody answers. This time it is true.", "Walk away");
+  return say("A locked house", "Nobody answers. But behind the shutters a light goes out, very quickly. Then something falls over, and somebody whispers a very rude word.", "Walk away");
 }
 
 export class DrownedBell implements Quest {
@@ -310,40 +133,65 @@ export class DrownedBell implements Quest {
   }
 
   actions(player: Ball): QuestAction[] {
-    const state = player.quests?.drownedBell;
-    const step = state && (STEPS[state.step] as Step | undefined);
+    const s = player.quests?.drownedBell;
     return [
-      ...(state && step ? step.actions(this, player, state) : []),
-      ...this.bellActions(state),
-      { place: BESS_PLACE, hint: TALK_HINT, act: () => (state ? bessTalks(state) : this.bessAsks(player)) },
-      ...PIRATE_PLACES.map((place, i) => ({ place, hint: TALK_HINT, act: () => say(PIRATE, PIRATE_TALK[i]) })),
-      { place: CORVIN_PLACE, hint: TALK_HINT, act: () => corvinTalks(state) },
-      { place: MAREN_DOOR, hint: "Press E to knock", act: () => closedDoor(state) },
+      ...(s ? this.stepActions(player, s) : []),
+      { place: BESS_PLACE, hint: TALK_HINT, act: () => (s ? bessTalks(s) : this.bessAsks(player)) },
+      ...PIRATE_PLACES.map((place, i) => ({
+        place,
+        hint: s && canSteal(s) ? "Press E to search his pockets" : TALK_HINT,
+        act: () => (s && piratesTalk(player, s)) || say(PIRATE, PIRATE_TALK[i]),
+      })),
+      { place: CORVIN_PLACE, hint: TALK_HINT, act: () => this.corvinTalks(player, s) },
+      { place: MAREN_DOOR, hint: "Press E to knock", act: () => (s?.step === STEP.maren ? this.marenOpens(player, s) : closedDoor(s)) },
+      // Only who hung the bell sees it. Others see an empty frame with a plate.
+      ...(s?.hung ? [] : [{ place: BELL_PLACE, hint: "Press E to read the plate", act: () => say("The frame of the bell", PLATE, "Step back") }]),
     ];
   }
 
-  /**
-   * The bell is only there for who hung it: they can call the Tide Warden, as often as they want,
-   * and break his shield. Others see an empty frame with a plate.
-   */
-  private bellActions(s: DrownedBellState | undefined): QuestAction[] {
-    if (!s?.hung) return [{ place: BELL_PLACE, hint: "Press E to read the plate", act: () => say("The frame of the bell", PLATE, "Step back") }];
-    if (!this.canRing()) return [];
-    return [{ place: BELL_PLACE, hint: "Press E to ring the bell", act: () => this.warden.ring() }];
+  /** What a player can do at this step, besides talking. */
+  private stepActions(player: Ball, s: DrownedBellState): QuestAction[] {
+    const hang = { place: BELL_PLACE, hint: "Press E to hang the bell", act: () => this.hangBell(player, s) };
+    const takeDown = s.hung ? [{ place: BELL_PLACE, hint: "Press E to take the bell down", act: () => this.takeBell(player, () => (s.hung = false)) }] : [];
+    switch (s.step) {
+      case STEP.wreck:
+        return [
+          ...COVE_PLACES.map((place, i) => ({ place, hint: "Press E to search", act: () => this.searchCove(s, i) })),
+          ...(s.clapper ? [] : [{ place: CABIN_DOOR, hint: "Press E to look at the lock", act: () => this.openCabin(player, s) }]),
+          // Without a piece of the bell there is nothing to ask the Smith: then he explains his job.
+          ...(s.pieces.length > 0 ? SMITH_PLACES.map((place) => ({ place, hint: TALK_HINT, act: () => this.smithForges(player, s) })) : []),
+        ];
+      case STEP.silent:
+        return [s.hung ? { place: BELL_PLACE, hint: "Press E to ring the bell", act: () => this.ringSilentBell(player, s) } : hang];
+      case STEP.wizard:
+        return [...takeDown, ...WIZARD_PLACES.map((place) => ({ place, hint: TALK_HINT, act: () => this.wizardTalks(player, s) }))];
+      case STEP.stones:
+        return [...takeDown, ...this.circleActions(player, s)];
+      case STEP.bell:
+      case STEP.maren:
+      case STEP.done:
+        if (!s.hung) return [hang];
+        // It calls the Tide Warden, as often as the player wants, and breaks his shield.
+        if (this.warden.isHere() && !this.warden.isShielded()) return [];
+        return [{ place: BELL_PLACE, hint: "Press E to ring the bell", act: () => this.warden.ring() }];
+      default:
+        return [];
+    }
   }
 
-  private canRing(): boolean {
-    return !this.warden.isHere() || this.warden.isShielded();
-  }
-
-  hangBell(player: Ball, s: DrownedBellState): null {
-    const inventory = inventoryOf(player);
-    if (countItem(inventory, "drownedBell") === 0 || countItem(inventory, "bellClapper") === 0) return null;
-    removeItem(inventory, "drownedBell");
-    removeItem(inventory, "bellClapper");
-    s.hung = true;
-    this.world.tell(player.id, { type: "questNews", text: "The bell hangs where it belongs. Ring it when you are ready." });
-    return null;
+  private circleActions(player: Ball, s: DrownedBellState): QuestAction[] {
+    if (s.stones === STONE_CARVINGS.length) {
+      const taken = () => {
+        s.placed = false;
+        s.step = STEP.bell;
+      };
+      return [{ place: CIRCLE_PLACE, hint: "Press E to pick up the bell", act: () => this.takeBell(player, taken) }];
+    }
+    const canPlace = !s.placed && countItem(inventoryOf(player), "drownedBell") > 0;
+    return [
+      ...(canPlace ? [{ place: CIRCLE_PLACE, hint: "Press E to put the bell down", act: () => this.placeBell(player, s) }] : []),
+      ...STONE_PLACES.map((place, i) => ({ place, hint: `Press E to touch the ${STONE_CARVINGS[i]} stone`, act: () => this.touchStone(player, s, i) })),
+    ];
   }
 
   /** The Tide Warden is defeated: everybody near him that hung the bell goes on to the next step. */
@@ -363,18 +211,14 @@ export class DrownedBell implements Quest {
     if (thief < 0 || zoneAt("town", npc.x, npc.y)?.name !== "Driftmoor Coast") return;
     for (const player of players) {
       const s = player.quests?.drownedBell;
-      if (s?.step !== STEP.thieves || s.pieces.includes(thief) || this.world.random() >= PIECE_CHANCE) continue;
+      if (s?.step !== STEP.wreck || s.pieces.includes(thief) || this.world.random() >= PIECE_CHANCE) continue;
       if (!addItem(inventoryOf(player), "bellPiece")) {
         this.world.tell(player.id, { type: "notice", text: `The ${npc.name} had a piece of the bell, but your inventory is full.` });
         continue;
       }
       s.pieces.push(thief);
       const left = THIEVES.length - s.pieces.length;
-      if (left === 0) s.step = STEP.cove;
-      this.world.tell(player.id, {
-        type: "questNews",
-        text: left === 0 ? "The last piece of the bell! Now the code, in the pirate cove." : `You found a piece of the bell. ${left} to go.`,
-      });
+      this.world.tell(player.id, { type: "questNews", text: left === 0 ? "You found the last piece of the bell!" : `You found a piece of the bell. ${left} to go.` });
     }
   }
 
@@ -387,33 +231,103 @@ export class DrownedBell implements Quest {
     });
   }
 
-  /** Corvin tells how he wanted to buy the bell, and what came of it. */
-  corvinTells(s: DrownedBellState): Dialog {
-    return say(CORVIN, "Bess sent you? Then tell her I am alive. My ship is not. Sit down, it is a short story and I do not look good in it.", "What happened?", () =>
-      say(CORVIN, "I came to buy a bell. Yes, that bell. Maren from the fishing village offered it to me. She knew what it was for, just like everybody. She wanted the money, and to be far away before anybody heard that it was quiet.", "And you bought it?", () =>
-        say(CORVIN, "I thought it was an old story. I counted out the coins, she took them, and before she could even close her bag the sea stood up. They came out of the water and went through the village, house by house. She never got away. We only just did, with a hole in the ship.", "And then?", () =>
-          say(CORVIN, "The hole won. We ran onto the rocks, and the bell broke in three. The Goblins, the Crabs and the Crows each ran off with a piece. The clapper is still on board, in the locked room. I would open it, but the crew had the code, and they swam home without me.", "Where is the code?", () => {
-            if (s.step === STEP.corvin) s.step = STEP.thieves;
-            return say(CORVIN, "Hidden in our cove, west of the cape, in three parts, so that nobody could rob the rest. First get the pieces of the bell. Somebody has to put that thing back, and I would rather it was not me.", "I will put it back");
-          }),
+  /** Bess asks to look for her friend. */
+  private bessAsks(player: Ball): Dialog {
+    return say(BESS, "Well, look at that, a visitor. With dry feet! Sit down. Not there, that is Pete's barrel. Not there either, that is Pete.", "Quiet here", () =>
+      say(BESS, "Since the sea monsters came it is. They sit in the fishing village as if they pay rent. It began a few months ago, when the bell on the cape disappeared. The same week that Corvin sailed there, now I think of it. But that man cannot even steal a biscuit.", "Who is Corvin?", () => ({
+        speaker: BESS,
+        text: "My best friend, and the worst captain on this coast. He once got lost in a harbour. He went to the village to buy 'something nice', and never came back. Would you look for him? I have to warn you: it is no walk for a beginner. (Meant for an average level of 20 or more.)",
+        options: [
+          {
+            text: "I will find Corvin.",
+            choose: () => {
+              (player.quests ??= {}).drownedBell = startDrownedBell(this.world.random);
+              return say(BESS, "His ship is the Grey Gull. She is grey, and she looks like a gull that flew into something. If you see him, say nothing about the parrot. (Press Q to open your quest log.)", "What parrot?");
+            },
+          },
+          { text: "Not now." },
+        ],
+      })),
+    );
+  }
+
+  /** Corvin is too hungry to talk, then tells his story, and after that only has small talk. */
+  private corvinTalks(player: Ball, s: DrownedBellState | undefined): Dialog {
+    if (!s) return say(CORVIN, "Do not mind me. I am only looking at my ship. Both halves of it. If you ever meet Bess, on the island south of here... no, never mind.", "Leave him");
+    if (s.ending) return say(CORVIN, "I heard it ring, right across the bay! I will never buy a bell again. From nobody. Do you happen to know somebody who sells parrots?");
+    if (s.step <= STEP.hungry) return this.corvinIsHungry(player, s);
+    if (s.step > STEP.wreck) return say(CORVIN, "You have it whole again? Keep it away from me. I sneezed next to it once, and look what happened to my ship.");
+    if (s.clapper) return say(CORVIN, "You got that door open? Was there a sandwich? ...No? Then there is nothing in there for me. And that bell is work for somebody with a hammer and a lot of patience.");
+    return {
+      speaker: CORVIN,
+      text: "Still here. I have named the rocks. That one is Gerald. Gerald is the one that did it.",
+      options: [{ text: "Tell me about the bell again.", choose: () => this.corvinTells(s) }, { text: "Goodbye, Corvin. Goodbye, Gerald." }],
+    };
+  }
+
+  private corvinIsHungry(player: Ball, s: DrownedBellState): Dialog {
+    const ask = (): Dialog => {
+      const meat = countItem(inventoryOf(player), "cookedMeat");
+      if (meat >= CORVIN_MEAT) {
+        return {
+          speaker: CORVIN,
+          text: "Wait. Do not move. What do I smell there?",
+          options: [{ text: "Give him the meat.", choose: () => this.feedCorvin(player, s) }, { text: "Nothing. It is my hat." }],
+        };
+      }
+      const text =
+        meat > 0
+          ? "Is that all? Do not be offended, but I will not begin with that. To begin and then have to stop, that is worse than nothing. Three pieces. I have thought about it a lot."
+          : "I cannot think. Every time I try, I think of meat. Cooked, brown at the edges. Three pieces: one for the hunger, one for the taste, and one because I deserve it. After that you may ask me anything.";
+      return say(CORVIN, text, "I will see what I can do");
+    };
+    if (s.step === STEP.hungry) return ask();
+    s.step = STEP.hungry;
+    return say(CORVIN, "Are you real? Yesterday I had a very good talk with a lobster, and that was not real either. It had a moustache.", "Bess sent me", () =>
+      say(CORVIN, "Good old Bess. Does she still have my parrot? ...What was I going to say? I have had nothing but seaweed for weeks. This morning I caught myself looking at my boot. The left one. It has more flavour.", "What happened here?", ask),
+    );
+  }
+
+  private feedCorvin(player: Ball, s: DrownedBellState): Dialog | null {
+    const inventory = inventoryOf(player);
+    if (s.step !== STEP.hungry || countItem(inventory, "cookedMeat") < CORVIN_MEAT) return null;
+    for (let i = 0; i < CORVIN_MEAT; i++) removeItem(inventory, "cookedMeat");
+    // What he tells now is in the quest log, also when the player walks away in the middle of it.
+    s.step = STEP.wreck;
+    s.clues.push(CLUE.corvin);
+    return say(CORVIN, "(It is gone before you can say that it is hot.) It was hot. It was wonderful. Right. I do not look good in this story, so I will tell it quickly.", "Go on", () => this.corvinTells(s));
+  }
+
+  /** How he bought the bell, and what came of it. */
+  private corvinTells(s: DrownedBellState): Dialog {
+    return say(CORVIN, "I came to buy a bell. Yes, that bell. Maren, from the fishing village, had it for sale. She knew what it was for, everybody does. But it was a lot of money, and she wanted to be far away before anybody noticed how quiet it was.", "And you bought it?", () =>
+      say(CORVIN, "I thought it was an old story! My aunt says you turn blue from eating cherries, and that is not true either. So I paid. And before Maren could even close her bag, the sea stood up and walked into the village. We only just got out, with a hole in the ship.", "A big hole?", () =>
+        say(CORVIN, "In the end it was more hole than ship. The bell broke in three. A Goblin, a Crab and a Crow each ran off with a piece, as if they had agreed on it. By now the whole family will have played with it. The clapper is still on board, behind a lock with four symbols.", "You can open your own lock?", () =>
+          say(CORVIN, `You would think so. But after the thing with the rum my crew changed the order. All I know is what they shouted at me:\n${lockClues(s.lock)[CLUE.corvin]}\nA part of it they hid in our cove, in the bay west of the cape. Between the rubbish, knowing them. And the two that can swim went home to Bess.`, "Is that all?", () =>
+            say(CORVIN, "That is all. Somebody should put that bell back, if you ask me. I would rather you did not ask me."),
+          ),
         ),
       ),
     );
   }
 
-  /** Searches a hiding place in the cove. The third note ends the step. */
-  searchCove(s: DrownedBellState, i: number): Dialog {
-    const { name, text } = HIDING_PLACES[i];
-    if (!s.notes.includes(i)) s.notes.push(i);
-    const last = s.step === STEP.cove && s.notes.length === HIDING_PLACES.length;
-    if (last) s.step = STEP.cabin;
-    const found = `${text} ${coveNotes(s.lock)[i]}`;
-    if (!last) return say(name, found, "Keep it");
-    return say(name, found, "Keep it", () => say("Three notes", "That was the last one. Together they tell the order of the dials. Back to the wreck of the Grey Gull.", "Go on"));
+  /** Searches a hiding place in the cove: one of them has the clue. */
+  private searchCove(s: DrownedBellState, i: number): Dialog {
+    const { name, clue, nothing } = HIDING_PLACES[i];
+    if (i !== s.cove) return say(name, nothing, "Put it back");
+    if (!s.clues.includes(CLUE.cove)) s.clues.push(CLUE.cove);
+    return say(name, `${clue}\n${lockClues(s.lock)[CLUE.cove]}`, "Keep it");
   }
 
-  /** The four dials of the locked room, one after the other. */
-  openCabin(player: Ball, s: DrownedBellState, turned: readonly number[] = []): Dialog | null {
+  /** The four dials of the locked room, one after the other. Without all the clues there is no guessing. */
+  private openCabin(player: Ball, s: DrownedBellState, turned: readonly number[] = []): Dialog | null {
+    if (s.clues.length < CLUE_COUNT) {
+      return say(
+        "The locked room",
+        "An iron door with four symbols: an anchor, a fish, a moon and a wave. In the wood around it are deep scratches, from something with claws that came to see who guessed wrong. You do not know enough to try it.",
+        "Step back",
+      );
+    }
     if (freeSlots(inventoryOf(player)) === 0) {
       this.world.tell(player.id, { type: "notice", text: INVENTORY_FULL });
       return null;
@@ -426,14 +340,14 @@ export class DrownedBell implements Quest {
       speaker: "The locked room",
       text:
         turned.length === 0
-          ? "A door with iron bands and four dials, each with its own symbol. Which one do you turn first?"
+          ? "Four dials, each with its own symbol. Behind the door something drips. Which one do you turn first?"
           : `Turned: ${turned.map((i) => LOCK_SYMBOLS[i]).join(", ")}. Which one is next?`,
       options: LOCK_SYMBOLS.flatMap((text, i) => (turned.includes(i) ? [] : [{ text, choose: () => turn(i) }])),
     };
   }
 
   private tryLock(player: Ball, s: DrownedBellState, order: readonly number[]): Dialog | null {
-    if (s.step !== STEP.cabin) return null;
+    if (s.step !== STEP.wreck || s.clapper) return null;
     if (order.some((symbol, i) => symbol !== s.lock[i])) {
       const type = NPC_TYPES.find((t) => t.name === AMBUSH_TYPE)!;
       for (const { x, y } of AMBUSH) this.ambushers.push(this.world.callNpc(type, CABIN_DOOR.x + x, CABIN_DOOR.y + y));
@@ -441,79 +355,128 @@ export class DrownedBell implements Quest {
       return null;
     }
     if (!addItem(inventoryOf(player), "bellClapper")) return null;
-    s.step = STEP.smith;
-    return say("The locked room", "The door opens, and a lot of water comes out, and one surprised fish. On a shelf lies the clapper of the bell, dry and shining. Now the Smith in the town has to make the bell whole.", "Take it");
-  }
-
-  /** Bess asks to look for her friend. */
-  private bessAsks(player: Ball): Dialog {
-    return say(BESS, "Well, look at that. A visitor with dry feet. We do not get many here, with those monsters in the sea.", "Which monsters?", () =>
-      say(BESS, "Have you been asleep too? The bell on the cape is gone, the one that kept the Tide Warden and his sea monsters sleeping. Since then they sit in the fishing village as if they pay rent. That was months ago, in the same week that Corvin sailed there.", "Who is Corvin?", () => ({
-        speaker: BESS,
-        text: "My friend, and the worst captain on this coast. He went to the village to buy something, he did not say what, and he never came back. Find him for me. It is no work for a beginner: come back when you are strong (an average level of 20 or more), or go now, if you dare.",
-        options: [
-          {
-            text: "I will find Corvin.",
-            choose: () => {
-              (player.quests ??= {}).drownedBell = startDrownedBell(this.world.random);
-              return say(BESS, "His ship is the Grey Gull. Look along the coast, and stay on the road when you pass the village. (Press Q to open your quest log.)", "I will");
-            },
-          },
-          { text: "Not now." },
-        ],
-      })),
+    s.clapper = true;
+    return say(
+      "The locked room",
+      "The door opens, and a lot of water comes out, and one surprised fish. On a shelf lies the clapper of the bell, dry and shining. Next to it lies a note: 'Corvin, if you read this: it was NOT me with the rum.'",
+      "Take the clapper",
     );
   }
 
-  /** The Smith makes the bell whole, and finds the verse. */
-  smithForges(player: Ball, s: DrownedBellState): Dialog {
+  /** The Smith makes the bell whole, with the clapper inside. */
+  private smithForges(player: Ball, s: DrownedBellState): Dialog {
     const smith = JOB_NPCS.smelting.name;
+    const inventory = inventoryOf(player);
     const cost = Object.entries(BELL_COST) as [keyof typeof BELL_COST, number][];
-    const enough = () => cost.every(([item, count]) => countItem(inventoryOf(player), item) >= count);
+    const enough = (item: keyof typeof BELL_COST) => countItem(inventory, item) >= BELL_COST[item];
+    const ask = (text: string, ...options: Dialog["options"]): Dialog => ({
+      speaker: smith,
+      text,
+      options: [...options, { text: "How do I make iron bars?", choose: () => say(smith, JOB_NPCS.smelting.speech) }, { text: "Later." }],
+    });
+    if (!enough("bellPiece")) return ask("A piece of a bell! Old work, good work. But there is more missing than there is. I make things whole, I do not make them up.");
+    if (!enough("bellClapper")) return ask("The bell of the cape, in three parts! But where is its clapper? That goes in before I close it. A bell without a clapper is a bucket that thinks a lot of itself.");
+    if (!enough("ironBar")) {
+      return ask(`It is all there, even the clapper. Now I only need something to hold it together: ${BELL_COST.ironBar} iron bars. You have ${countItem(inventory, "ironBar")}. I counted twice, because I like you.`);
+    }
     const forge = () => {
-      if (s.step !== STEP.smith || !enough()) return null;
-      for (const [item, count] of cost) for (let i = 0; i < count; i++) removeItem(inventoryOf(player), item);
-      addItem(inventoryOf(player), "drownedBell");
-      s.step = STEP.stones;
-      return say(smith, "There. Whole again, and it will outlive us both. But hear that? Nothing. The bell itself is asleep.", "How do I wake it?", () =>
-        say(smith, `There is a verse on the inside, look. It must be about the old stone circle, in the forest west of the moor:\n${verseText(s.verse)}`, "Thank you (it is in your quest log)"),
+      if (s.step !== STEP.wreck || !cost.every(([item]) => enough(item))) return null;
+      for (const [item, count] of cost) for (let i = 0; i < count; i++) removeItem(inventory, item);
+      addItem(inventory, "drownedBell");
+      s.step = STEP.silent;
+      return say(smith, "(He hammers, he swears, he hammers again.) There. Whole, with the clapper inside. It will outlive us both. Me first, I do not eat vegetables.", "It looks beautiful", () =>
+        say(smith, "There are scribbles on the inside, did you see? Very old. The price, probably. And do not ring it in here, please. My wife has only just fallen asleep.", "Thank you"),
       );
     };
-    const explain = () => say(smith, JOB_NPCS.smelting.speech);
+    return ask("Bell, clapper, iron. You come prepared. Most people come with half a spoon and a sad story. Shall I?", {
+      text: `Give him the pieces, the clapper and ${BELL_COST.ironBar} ${ITEMS.ironBar.plural}.`,
+      choose: forge,
+    });
+  }
+
+  private hangBell(player: Ball, s: DrownedBellState): null {
+    if (!removeItem(inventoryOf(player), "drownedBell")) return null;
+    s.hung = true;
+    this.world.tell(player.id, { type: "questNews", text: "The bell hangs where it belongs." });
+    return null;
+  }
+
+  /** Puts the bell back in the inventory, when there is room for it. */
+  private takeBell(player: Ball, taken: () => void): null {
+    if (addItem(inventoryOf(player), "drownedBell")) taken();
+    else this.world.tell(player.id, { type: "notice", text: INVENTORY_FULL });
+    return null;
+  }
+
+  /** The first time it rings the player finds out that the magic is gone. */
+  private ringSilentBell(player: Ball, s: DrownedBellState): Dialog {
+    s.step = STEP.wizard;
     return {
-      speaker: smith,
-      text: enough()
-        ? "The bell of the cape! So that is where it went. And you brought the iron too. Give me an hour. Well, a moment."
-        : `The bell of the cape! So that is where it went. I can make it whole, but not from these pieces alone: I need ${BELL_COST.ironBar} iron bars with them. You have ${countItem(inventoryOf(player), "ironBar")}.`,
+      speaker: "The bell",
+      text: "Clonk.\nYou try it again, with more feeling. Clonk. A gull looks at you with pity. The bell is whole, but whatever magic was in it is gone. No hammer is going to help with that.",
+      options: [{ text: "Take it down.", choose: () => this.takeBell(player, () => (s.hung = false)) }, { text: "Leave it there for now." }],
+    };
+  }
+
+  /** The Wizard knows where the magic of the bell went, and how it comes back. His shop stays open. */
+  private wizardTalks(player: Ball, s: DrownedBellState): Dialog {
+    const rhyme = () => {
+      if (s.step === STEP.wizard) s.step = STEP.stones;
+      return say(
+        WIZARD_NAME,
+        `Then you lay your hand on the stones, one by one, in the right order. One mistake and they sulk, and you can begin again. Luckily there is a rhyme. My grandmother sang it while doing the dishes:\n${verseText(s.verse)}`,
+        "What a strange grandmother",
+      );
+    };
+    const explain = () =>
+      say(WIZARD_NAME, "Clonk? Not ding? Not even dong? Oh dear. Then it is not broken, it is empty. Magic leaks out of things that lie in salt water. Or that are sold. It hates being sold.", "Can you put it back?", () =>
+        say(WIZARD_NAME, "Me? I sell potions. This is old magic, from before there were wizards. Or hats. It comes from the nine stones, in the forest in the north-west of the Driftmoor Coast.", "What do I do there?", () =>
+          say(WIZARD_NAME, "You put the bell in the middle of the circle. Standing up, please, it has its pride. The stones do nothing for an empty place. I once sang to them for an hour before somebody told me.", "And then?", rhyme),
+        ),
+      );
+    return {
+      speaker: WIZARD_NAME,
+      text: "Ah, a customer! A potion? A scroll? The hat is not for sale. Everybody asks about the hat.",
       options: [
-        ...(enough() ? [{ text: `Give him the pieces and ${BELL_COST.ironBar} ${ITEMS.ironBar.plural}.`, choose: forge }] : []),
-        { text: "How do I make iron bars?", choose: explain },
-        { text: "Later." },
+        { text: "My bell goes clonk.", choose: explain },
+        { text: "Show me your shop.", choose: () => this.world.tell(player.id, { type: "shop" }) },
+        { text: "It is a nice hat." },
       ],
     };
   }
 
-  /** Touches a stone of the circle: the next one of the verse glows, another one ends all the light. */
-  touchStone(player: Ball, s: DrownedBellState, stone: number): Dialog | null {
-    if (s.step !== STEP.stones || s.verse.slice(0, s.stones).includes(stone)) return null;
+  private placeBell(player: Ball, s: DrownedBellState): null {
+    if (!removeItem(inventoryOf(player), "drownedBell")) return null;
+    s.placed = true;
+    this.world.tell(player.id, { type: "questNews", text: "The bell stands in the middle. The stones seem to lean in a little." });
+    return null;
+  }
+
+  /** Touches a stone of the circle: the next one of the rhyme glows, another one ends all the light. */
+  private touchStone(player: Ball, s: DrownedBellState, stone: number): Dialog | null {
+    if (!s.placed) return say("A standing stone", "It is cold and a bit damp, like shaking hands with a fish. Nothing happens. The middle of the circle looks very empty.", "Step back");
+    if (s.verse.slice(0, s.stones).includes(stone)) return null;
     if (s.verse[s.stones] !== stone) {
       s.stones = 0;
-      this.world.tell(player.id, { type: "notice", text: "The stones go dark. You have to begin again." });
+      this.world.tell(player.id, { type: "notice", text: "The stones go dark. They are sulking." });
       return null;
     }
     s.stones++;
     if (s.stones < STONE_CARVINGS.length) return null;
-    s.step = STEP.bell;
-    return say("The stone circle", "All nine stones glow, and then the light runs into the bell. It is warm now. Very softly, without anybody touching it, it rings. Somewhere far away something turns over in its sleep.", "To the cape");
+    return say(
+      "The stone circle",
+      "All nine stones glow, and then the light runs through the grass and into the bell. Very softly, without anybody touching it, it rings. No clonk. Somewhere far away something turns over in its sleep.",
+      "That is probably nothing",
+    );
   }
 
   /** The end: hand Maren over, or let her flee. */
-  marenOpens(player: Ball, s: DrownedBellState): Dialog {
-    return say(MAREN, "Go away! There is nobody here! ...Wait. You knock. They never knock.", "I know what you did", () =>
-      say(MAREN, "The bell rang. I heard it. So it is back, and you know who sold it. Yes, I knew what it was for. Everybody knows. But it was so much money, and I would have been gone before the first wave.", "But you were not", () =>
-        say(MAREN, "I had the bag in my hand and one foot out of the door. And then they were in the street. I have been sitting here for months, with a fortune and nothing to buy. Do you know what a bag of coins tastes like? I do.", "What now?", () => ({
+  private marenOpens(player: Ball, s: DrownedBellState): Dialog {
+    return say(MAREN, "Go away! There is nobody here! ...Wait. You knock. They never knock.", "Nobody is very talkative", () =>
+      say(MAREN, "I heard the bell. So it is back, and you know who sold it. Yes, I knew what it was for. Everybody knows. But have you ever seen that much money in one bag? It did not even close.", "So you wanted to leave", () =>
+        say(MAREN, "I had one foot out of the door! And then they were in the street. For months I have been sitting here, with a fortune and nothing to buy. I play cards against myself. I owe me forty coins.", "What now?", () => ({
           speaker: MAREN,
-          text: `Please. Let me go. There is a boat behind the house. I will give you ${MERCY_COINS.toLocaleString("en-US")} of the coins, and nobody will ever see me again.`,
+          text: `Please. Let me go. There is a boat behind the house. You get ${MERCY_COINS.toLocaleString("en-US")} of the coins, and nobody will ever see me again. I will not even sell anything on the way.`,
           options: [
             { text: "No. You will tell the town what you did.", choose: () => this.handOver(player, s) },
             { text: "Give me the coins, and run.", choose: () => this.finish(player, s, "mercy") },
@@ -527,7 +490,7 @@ export class DrownedBell implements Quest {
   private handOver(player: Ball, s: DrownedBellState): Dialog {
     return {
       speaker: "The town",
-      text: `You bring Maren to the town. She tells everything, and it is very quiet on the square. Then the Wizard thanks you, and teaches you something in return. (Choose the element that gets ${JUSTICE_XP.toLocaleString("en-US")} XP.)`,
+      text: `You bring Maren to the town. She tells everything, and it is very quiet on the square. Only the Smith says: "So it was not the price." Then the Wizard thanks you, and teaches you something in return. (Choose the element that gets ${JUSTICE_XP.toLocaleString("en-US")} XP.)`,
       options: ELEMENTS.map((element) => ({
         text: element.charAt(0).toUpperCase() + element.slice(1),
         choose: () => this.finish(player, s, "justice", element),
@@ -539,7 +502,7 @@ export class DrownedBell implements Quest {
   private finish(player: Ball, s: DrownedBellState, ending: QuestEnding, element?: Element): Dialog | null {
     if (s.step !== STEP.maren) return null;
     if (!addItem(inventoryOf(player), "driftmoorShell")) {
-      return say(MAREN, "Wait, there is something on my table that you should have, and you have no hand free. Make some room in your inventory, and come back.");
+      return say(MAREN, "Wait, there is something on my table that you should have, and you have no hand free. Make some room in your inventory, and come back. I am not going anywhere. That is the whole problem.");
     }
     s.step = STEP.done;
     s.ending = ending;
@@ -550,6 +513,6 @@ export class DrownedBell implements Quest {
     }
     player.coins = (player.coins ?? 0) + MERCY_COINS;
     this.world.tell(player.id, { type: "coins", coins: MERCY_COINS });
-    return say(MAREN, "Thank you. You never saw me. Take what is on the table, I only want the boat.", "Let her go", () => say("The Driftmoor Shell", shell, "Keep it"));
+    return say(MAREN, "You never saw me. If anybody asks, I was taller. Take what is on the table, I only want the boat.", "Let her go", () => say("The Driftmoor Shell", shell, "Keep it"));
   }
 }

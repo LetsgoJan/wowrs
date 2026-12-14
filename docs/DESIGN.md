@@ -1210,8 +1210,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Dialog: a panel at the top of the screen with who speaks, the text and the answers. Click an
   answer or press its number (a number then does not switch element). With one answer E goes on.
   Escape, the cross or walking more than 60 units away closes it; nothing is lost by that. The game goes on behind it.
-- Quest log (Q): a window with the step, what to do, what is done already, the clues found (the
-  pages and papers, with their text) and the steps that are finished.
+- Quest log (Q): a window with a short summary of what the player knows by now, like a diary, and the clues
+  that can still be of use, with their text. It does not tell what to do next: the player has to work that out.
+  Short messages and dialogs do not spell it out either.
+- Dialogs are short, with some small talk and a joke, and now and then a small red herring.
 - The people of a quest are friendly NPCs like the job NPCs: they cannot be fought, and their names are
   not allowed as player names.
 
@@ -1226,34 +1228,49 @@ to be gone before anybody noticed. The moment it was sold the sea monsters attac
 They took the village and are still there. The steps:
 1. The Missing Friend: Bess, in the pirate outpost, wonders why Corvin never came back from the fishing
    village. The quest begins when the player promises to find him.
-2. The Stranded Ship: Corvin is alive, on the beach next to his stranded ship, the Grey Gull. He tells about
-   the sale and the attack, and how they got away with a damaged ship that was wrecked after all.
-3. Three Thieves: the bell broke into three pieces. The Goblins, the Crabs and the Crows of the Driftmoor
-   Coast each have one: a defeated one has it with a chance of 1 in 3, for every player that damaged it.
-   The baby NPCs do not have one. With a full inventory the piece is not taken (a message tells so).
-4. The Pirate Cove: the clapper is still on board, in a locked room. The crew hid its code in the cove: a
-   chest, a barrel and a crate each have a note, to search in any order. Together the notes give the order of
-   the four symbols on the door; no two of them are enough. The order is different for every player.
-5. The Locked Room: on the wreck, with four dials to turn in the right order. A wrong order calls 2 Deep
-   Crawlers that attack; they do not respawn, and are gone when no player is within 600 units. The room
-   holds the clapper, and needs a free slot.
-6. The Smith: the Smith in the town (see Jobs) makes the bell whole for the 3 pieces and 5 iron bars, and
-   finds the verse on the inside. During this step he explains smelting in the dialog.
-7. Nine Stones: the nine stones of the stone circle each have a carving (Moon, Anchor, Gull, Sun, Fish, Bell,
-   Star, Crab, Wave; the action hint names it). The verse describes them in the order to touch them, which
-   is different for every player. A touched stone glows (only for that player). A wrong one makes all of
-   them go dark: the player begins again. The nine stones wake the bell.
-8. The Bell Rings: E at the frame at the end of the cape hangs the bell and its clapper in it (they leave the
-   inventory). E again rings the bell: the Tide Warden comes out of the sea (see below). When he is defeated,
-   every player within 700 units of him that hung the bell goes on to the next step.
-9. The One Who Sold It: Maren never got away. Since the attack she has been hiding in her house in the village, between the
+2. The Stranded Ship: Corvin is alive, on the beach next to his stranded ship, the Grey Gull, but too hungry to
+   talk sense. For 3 cooked meat (all at once) he tells about the sale and the attack, and how they got away with a
+   damaged ship that was wrecked after all. He also gives the first clue about the lock on board.
+3. The Wreck: everything below can be done in any order.
+   - The pieces: the bell broke into three. The Goblins, the Crabs and the Crows of the Driftmoor Coast each have
+     one: a defeated one has it with a chance of 1 in 3, for every player that damaged it. The baby NPCs do not
+     have one. With a full inventory the piece is not taken (a message tells so).
+   - The clues: the clapper is still on board, in a locked room with four symbols. Three clues together give their
+     order; no two of them are enough. The order is different for every player. One clue is from Corvin, one from
+     the pirate cove and one from the pirates.
+   - The pirate cove: a chest, a barrel and a crate can be searched. One of them (different for every player) has
+     the clue, the others only have rubbish, such as a shopping list that looks like a code.
+   - The thirsty pirates: the two pirates in the outpost were in Corvin's crew. They want ale before they remember
+     anything, and then more ale. They drink all barrels of ale the player has with them, in as many trips as
+     needed, and get more and more drunk. After 28 barrels they fall asleep, and E takes the clue out of a pocket.
+     The player is never told how many barrels are needed, only (in the quest log) how many they had.
+     Only that player sees them sleep ("Z z z"), until they beat the Tide Warden.
+   - The locked room, on the wreck: four dials to turn in the right order. Without all three clues the player cannot
+     try. A wrong order calls 2 Deep Crawlers that attack; they do not respawn, and are gone when no player is
+     within 600 units. The room holds the clapper, and needs a free slot.
+   - The Smith in the town (see Jobs) makes the bell whole for the 3 pieces, the clapper and 5 iron bars. The clapper
+     goes inside: the player gets one item, the bell. He says what is missing, and explains smelting in the dialog.
+     Without a piece of the bell he only explains his job. He takes the scribbles inside the bell for the price.
+4. The Silent Bell: E at the frame at the end of the cape hangs the bell in it (it leaves the inventory), and E
+   again rings it. It goes clonk: its magic is gone, and nothing comes out of the sea. From then on E takes it down
+   (it needs a free slot).
+5. The Wizard in the town knows why, once the bell went clonk: the magic has to come back at the stone circle. He tells
+   how, with a rhyme. During this step E at the Wizard opens a dialog, with his shop as one of the answers.
+6. Nine Stones: the player puts the bell in the middle of the stone circle (only they see it there). Before
+   that the stones do nothing. The nine stones each have a carving (Moon, Anchor, Gull, Sun, Fish, Bell, Star, Crab,
+   Wave; the action hint names it). The rhyme describes them in the order to touch them, which is different for
+   every player. A touched stone glows (only for that player). A wrong one makes all of them go dark: the player
+   begins again, and the bell stays where it is. The nine stones wake the bell, and it can be picked up.
+7. The Bell Rings: the player hangs the bell in its frame again and rings it: the Tide Warden comes out of the sea (see
+   below). When he is defeated, every player within 700 units of him that hung the bell goes on to the next step.
+8. The One Who Sold It: Maren never got away. Since the attack she has been hiding in her house in the village, between the
    sea monsters, with her money. A light burns behind her shutters. The player decides what happens to her. It is final.
    - Hand her over to the town: the player gets 10,000 XP in an element of choice.
    - Let her flee for a part of the money: the player gets 3,000 coins.
    - Both give the Driftmoor Shell. It needs a free slot; without one Maren waits.
 
 - The fishing village stays full of sea monsters, also after the quest (the world is shared by all players).
-- The bell: only a player that hung it sees it in its frame, from then on and also after the quest. Only they can ring
+- The bell: only a player that hung it sees it in its frame, also after the quest. Once it has its magic back, only they can ring
   it: to call the Tide Warden, as often as they want, and to break his shield. There is no new reward for it. Others
   see an empty frame, where E reads the plate.
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the bell,

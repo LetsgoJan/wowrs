@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BELL_PLACE, BESS_PLACE, NO_INPUT, TIDE_WARDEN, DROWNED_SAILOR, emptyInventory, type Element, type ItemType } from "@wowrs/shared";
-import { STEP, startDrownedBell, type DrownedBellState } from "./drownedBell";
+import { STEP, startDrownedBell, type DrownedBellState } from "./drownedBellState";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer, questWorld } from "./testQuest";
 import { WARDEN_PHASES, WARDEN_WAITS_MS } from "./tideWarden";
@@ -10,7 +10,8 @@ import type { World } from "./world";
 const atBell = beside(BELL_PLACE, 0, 30);
 const atBellStep = (changes: Partial<DrownedBellState> = {}): DrownedBellState => ({
   ...startDrownedBell(() => 0.3),
-  notes: [0, 1, 2],
+  clues: [0, 1, 2],
+  clapper: true,
   pieces: [0, 1, 2],
   stones: 9,
   step: STEP.bell,
@@ -29,8 +30,8 @@ function weaken(world: World) {
 }
 
 describe("the bell on the cape", () => {
-  it("hangs after E with the bell and its clapper, and can be rung then", () => {
-    const items: ItemType[] = ["drownedBell", "bellClapper"];
+  it("hangs after E, and can be rung then", () => {
+    const items: ItemType[] = ["drownedBell"];
     const p = questPlayer(questWorld(), atBell, { state: atBellStep({ hung: false }), inventory: emptyInventory().map((_, i) => items[i] ?? null) });
     expect([p.hint(), p.view()!.bellHangs]).toEqual(["Press E to hang the bell", false]);
     p.act();

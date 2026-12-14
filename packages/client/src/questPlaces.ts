@@ -1,4 +1,4 @@
-import { BELL_PLACE, CABIN_DOOR, COVE_PLACES, MAPS, MAREN_DOOR, STONE_CARVINGS, STONE_PLACES, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BELL_PLACE, CABIN_DOOR, CIRCLE_PLACE, COVE_PLACES, MAPS, MAREN_DOOR, PIRATE_PLACES, STONE_CARVINGS, STONE_PLACES, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
  * The places of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md), made of simple shapes
@@ -76,12 +76,25 @@ function drawHiddenLight(ctx: Ctx, { x, y }: QuestPlace, timeMs: number): void {
   ctx.fillRect(at.x - r, at.y - r, r * 2, r * 2);
 }
 
+/** The bell, from above. */
+function drawBell(ctx: Ctx, { x, y }: QuestPlace): void {
+  dot(ctx, x, y, 10, "#5f9c84");
+  dot(ctx, x, y, 6, "#7fbfa4");
+}
+
+/** The blue light of the stone circle, around a stone or the bell. */
+function drawGlow(ctx: Ctx, { x, y }: QuestPlace, r: number): void {
+  const light = ctx.createRadialGradient(x, y, 4, x, y, r);
+  light.addColorStop(0, "rgba(128, 222, 234, 0.75)");
+  light.addColorStop(1, "rgba(128, 222, 234, 0)");
+  ctx.fillStyle = light;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
 /** The frame on the cape, from above: two posts and a beam, and the bell below it when it hangs there. */
-function drawBellFrame(ctx: Ctx, { x, y }: QuestPlace, hangs: boolean): void {
-  if (hangs) {
-    dot(ctx, x, y, 10, "#5f9c84");
-    dot(ctx, x, y, 6, "#7fbfa4");
-  }
+function drawBellFrame(ctx: Ctx, place: QuestPlace, hangs: boolean): void {
+  const { x, y } = place;
+  if (hangs) drawBell(ctx, place);
   box(ctx, x - 17, y - 2.5, 34, 5, "#6d4c2f");
   for (const dx of [-18, 13]) box(ctx, x + dx, y - 7, 5, 14, "#553a22");
 }
@@ -102,14 +115,7 @@ const CARVING_SIZE = 10;
 
 function drawCarving(ctx: Ctx, index: number, glows: boolean, timeMs: number): void {
   const { x, y } = STONE_PLACES[index];
-  if (glows) {
-    const r = 26 + 2 * Math.sin(timeMs / 350 + index);
-    const light = ctx.createRadialGradient(x, y, 4, x, y, r);
-    light.addColorStop(0, "rgba(128, 222, 234, 0.75)");
-    light.addColorStop(1, "rgba(128, 222, 234, 0)");
-    ctx.fillStyle = light;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
+  if (glows) drawGlow(ctx, STONE_PLACES[index], 26 + 2 * Math.sin(timeMs / 350 + index));
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (const line of CARVING_LINES[STONE_CARVINGS[index]]) {
@@ -139,6 +145,28 @@ export function drawShield(ctx: Ctx, x: number, y: number, radius: number, timeM
   ctx.restore();
 }
 
+/** "Z z z" that rises from the pirates, for a player that gave them enough ale. Goes over the balls. */
+export function drawSnoring(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
+  if (map !== MAPS.town || !quest?.piratesAsleep) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  PIRATE_PLACES.forEach(({ x, y }, pirate) => {
+    for (let i = 0; i < 3; i++) {
+      const t = (timeMs / 2400 + i / 3 + pirate / 6) % 1; // 0: at his head, 1: gone
+      ctx.globalAlpha = Math.sin(t * Math.PI);
+      ctx.font = `bold ${Math.round(11 + t * 9)}px system-ui, sans-serif`;
+      const at = { x: x + 14 + t * 14 + Math.sin(t * 7) * 3, y: y - 4 - t * 34 };
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = OUTLINE;
+      ctx.strokeText("Z", at.x, at.y);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("Z", at.x, at.y);
+    }
+  });
+  ctx.restore();
+}
+
 /** Draws the places of the quest on the town map; `quest` is how far the own player is. */
 export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
   if (map !== MAPS.town) return;
@@ -152,5 +180,9 @@ export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null,
   // Only who hung the bell sees it.
   drawBellFrame(ctx, BELL_PLACE, quest?.bellHangs === true);
   STONE_PLACES.forEach((_, i) => drawCarving(ctx, i, quest?.glowing.includes(i) ?? false, timeMs));
+  if (quest?.bellInCircle) {
+    if (quest.glowing.length === STONE_CARVINGS.length) drawGlow(ctx, CIRCLE_PLACE, 30 + 3 * Math.sin(timeMs / 350));
+    drawBell(ctx, CIRCLE_PLACE);
+  }
   ctx.restore();
 }

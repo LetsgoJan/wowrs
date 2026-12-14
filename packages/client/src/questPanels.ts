@@ -4,7 +4,7 @@ import type { DialogView, QuestView } from "@wowrs/shared";
 
 /** A part of the quest log: a heading with lines below it. */
 export interface LogBlock {
-  kind: "title" | "heading" | "text" | "task" | "doneTask" | "clue" | "finished";
+  kind: "title" | "heading" | "text" | "clue";
   text: string;
 }
 
@@ -16,16 +16,11 @@ export function questLogBlocks(quests: readonly QuestView[]): LogBlock[] {
   const blocks: LogBlock[] = [];
   for (const q of quests) {
     blocks.push({ kind: "title", text: q.title });
-    blocks.push({ kind: "heading", text: q.done ? "Done" : `Step ${q.step} of ${q.steps}: ${q.stepTitle}` });
-    blocks.push({ kind: "text", text: q.objective });
-    for (const t of q.tasks) blocks.push({ kind: t.done ? "doneTask" : "task", text: t.text });
+    if (q.done) blocks.push({ kind: "heading", text: "Done" });
+    for (const text of q.journal) blocks.push({ kind: "text", text });
     if (q.clues.length > 0) {
       blocks.push({ kind: "heading", text: "Clues" });
       for (const c of q.clues) blocks.push({ kind: "clue", text: `${c.title}\n${c.text}` });
-    }
-    if (q.finished.length > 0) {
-      blocks.push({ kind: "heading", text: "Finished" });
-      for (const title of q.finished) blocks.push({ kind: "finished", text: title });
     }
   }
   return blocks;
@@ -79,7 +74,7 @@ export class DialogPanel {
   }
 }
 
-const TAGS: Record<LogBlock["kind"], string> = { title: "h3", heading: "h4", text: "p", task: "p", doneTask: "p", clue: "p", finished: "p" };
+const TAGS: Record<LogBlock["kind"], string> = { title: "h3", heading: "h4", text: "p", clue: "p" };
 
 /** The window with the quests of the player. The game goes on behind it. */
 export class QuestLog {

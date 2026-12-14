@@ -46,7 +46,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
   },
   {
     title: "Quests",
-    lines: ["Bess, in the pirate outpost on the island off the Driftmoor Coast, south of the town, needs help. Your quest log (Q) tells what to do next. Come with an average level of 20 or more: sea monsters have taken the fishing village. On the road past it you are safe."],
+    lines: ["Bess, in the pirate outpost on the island off the Driftmoor Coast, south of the town, needs help. Your quest log (Q) keeps what you found out, but what to do with it is up to you. Come with an average level of 20 or more: sea monsters have taken the fishing village. On the road past it you are safe."],
   },
   {
     title: "The Wizard",
