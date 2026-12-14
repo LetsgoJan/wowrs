@@ -1,6 +1,6 @@
 /** How loud each kind of sound is, set with the sliders in the settings (see Menu in docs/DESIGN.md). */
 
-export const SOUND_CHANNELS = ["music", "ambient", "effects"] as const;
+export const SOUND_CHANNELS = ["music", "effects"] as const;
 export type SoundChannel = (typeof SOUND_CHANNELS)[number];
 
 /** A whole number from 0 (silent) to MAX_VOLUME per kind of sound. */
@@ -9,7 +9,7 @@ export type Volumes = Record<SoundChannel, number>;
 export const MAX_VOLUME = 100;
 
 /** The volumes until the player moves the sliders. */
-export const DEFAULT_VOLUMES: Readonly<Volumes> = { music: 55, ambient: 30, effects: 60 };
+export const DEFAULT_VOLUMES: Readonly<Volumes> = { music: 55, effects: 60 };
 
 const KEY = "wowrs-volumes";
 
@@ -27,7 +27,7 @@ export function loadVolumes(storage: () => VolumeStorage): Volumes {
     const v = saved?.[channel];
     return typeof v === "number" && v >= 0 && v <= MAX_VOLUME ? Math.round(v) : DEFAULT_VOLUMES[channel];
   };
-  return { music: volume("music"), ambient: volume("ambient"), effects: volume("effects") };
+  return { music: volume("music"), effects: volume("effects") };
 }
 
 export function saveVolumes(storage: () => VolumeStorage, volumes: Volumes): void {

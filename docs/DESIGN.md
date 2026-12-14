@@ -905,8 +905,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
 - Settings has three tabs:
-  - Sound: a slider from 0% to 100% for the volume of the music, the ambient sound and the sound effects
-    (see Audio). They work right away, start at 55% (music), 30% (ambient) and 60% (sound effects) and are remembered by the browser (not by the
+  - Sound: a slider from 0% to 100% for the volume of the music and the sound effects
+    (see Audio). They work right away, start at 55% (music) and 60% (sound effects) and are remembered by the browser (not by the
     account). Letting go of the sound effects slider plays a sound to hear how loud it is.
   - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
     that asks for it (see Guests). An account can change its name and its PIN here (see Characters
@@ -920,8 +920,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Every sound, also the music, is made in code (tones, noise and how loud they are
   over time), there are no sound files. Sound starts with the first click or key on the title screen (browsers only play
   sound after a click).
-- There are three kinds of sound, each with its own volume in the settings (see Menu): music, ambient
-  and sound effects. All other sounds below are sound effects.
+- There are two kinds of sound, each with its own volume in the settings (see Menu): music and sound
+  effects. All other sounds below are sound effects.
 - Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
   tune; outside the town other instruments take turns with the lute and the flute. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
@@ -934,13 +934,6 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   A tune starts again after 8 seconds of silence. Going to the other map fades over to its tune right away;
   walking into another zone (or out of one) does so after 4 seconds there, so the music does not keep
   changing along a border.
-- Ambient sound (only in the game, only for the own player), by the terrain within 450 units: the
-  more there is of it and the nearer it is, the louder. It changes smoothly while walking.
-  - wind: snow, snowy mountains and the frozen lake; softer near rocks, stone and the inactive
-    volcano; a breath of it everywhere;
-  - waves: water and shallow water;
-  - rustling leaves and now and then a bird: forest; softer on grass;
-  - a deep rumble and bubbling: lava and super hot floor; softer near the active volcano and hot floor.
 - Sounds of the own player play at full volume, in the middle. Sounds of other balls (players and
   NPCs) and of the world only play when they happen on the screen: the farther from the middle of
   the screen, the softer (half as loud at the edge), and they come from the left or right

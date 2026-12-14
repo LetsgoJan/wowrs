@@ -134,10 +134,10 @@ const sounds = new SoundPlayer(synth);
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
 /** The own ball as it was when the player died, until it respawns: the view stays there. */
 let fallen: BallState | null = null;
-/** Plays the music and the ambient sound, by where the own ball is. */
+/** Plays the music, by where the own ball is. */
 new Soundscape(synth, () => {
   const me = lastBalls?.find((b) => b.id === myId) ?? fallen;
-  return me && mapId ? { mapId, map: MAPS[mapId], x: me.x, y: me.y } : null;
+  return me && mapId ? { mapId, x: me.x, y: me.y } : null;
 });
 const bulletSounds = new BulletSounds();
 let lastBalls: BallState[] | null = null;

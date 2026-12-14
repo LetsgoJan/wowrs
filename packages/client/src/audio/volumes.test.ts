@@ -11,15 +11,16 @@ function fakeStorage(value: string | null = null) {
 }
 
 describe("the volumes", () => {
-  it("start at 55% music, 30% ambient and 60% effects, and are remembered", () => {
+  it("start at 55% music and 60% effects, and are remembered", () => {
     const storage = fakeStorage();
-    expect(loadVolumes(() => storage)).toEqual({ music: 55, ambient: 30, effects: 60 });
-    saveVolumes(() => storage, { music: 0, ambient: 35, effects: 80 });
-    expect(loadVolumes(() => storage)).toEqual({ music: 0, ambient: 35, effects: 80 });
+    expect(loadVolumes(() => storage)).toEqual({ music: 55, effects: 60 });
+    saveVolumes(() => storage, { music: 0, effects: 80 });
+    expect(loadVolumes(() => storage)).toEqual({ music: 0, effects: 80 });
   });
 
   it("use the default for what is missing or not valid", () => {
-    expect(loadVolumes(() => fakeStorage('{"music":-5,"ambient":"loud","effects":20}'))).toEqual({ ...DEFAULT_VOLUMES, effects: 20 });
+    expect(loadVolumes(() => fakeStorage('{"music":-5,"effects":20}'))).toEqual({ ...DEFAULT_VOLUMES, effects: 20 });
+    expect(loadVolumes(() => fakeStorage('{"music":"loud","effects":20}'))).toEqual({ ...DEFAULT_VOLUMES, effects: 20 });
     expect(loadVolumes(() => fakeStorage("{oops"))).toEqual(DEFAULT_VOLUMES);
     const blocked = () => {
       throw new Error("blocked");

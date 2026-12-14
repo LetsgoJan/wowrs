@@ -20,7 +20,7 @@ export const DEBUG_BUTTONS: readonly { text: string; key?: string; message: Clie
   { text: `Take ${DEBUG_DAMAGE} damage`, key: "U", message: { type: "debugDamage" } },
 ];
 
-const CHANNEL_NAMES: Record<SoundChannel, string> = { music: "Music", ambient: "Ambient", effects: "Sound effects" };
+const CHANNEL_NAMES: Record<SoundChannel, string> = { music: "Music", effects: "Sound effects" };
 
 export interface MenuHandlers {
   /** A slider moved. */
