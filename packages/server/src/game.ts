@@ -130,7 +130,8 @@ export class Game {
     const from = this.worldOf(id);
     if (!from || !from.isNearWizard(id)) return false;
     if (!from.teleportUnlocked(id)) {
-      from.tell(id, SHOP_NOTICES.teleportLocked);
+      const hasScroll = from.possessions(id)?.inventory.includes("teleportScroll");
+      from.tell(id, hasScroll ? SHOP_NOTICES.scrollUnused : SHOP_NOTICES.teleportLocked);
       return false;
     }
     const ball = from.takePlayer(id)!;

@@ -49,12 +49,18 @@ describe("Game", () => {
     expect(game.mapOf("a")).toBe("frelyord");
   });
 
-  it("not before teleporting is unlocked: the player is told to use a teleport scroll", () => {
+  it("not before teleporting is unlocked: the player is told to buy a teleport scroll, or to use the one it has", () => {
     const game = testGame();
     game.addPlayer("a", "Alice");
     expect(game.teleport("a")).toBe(false);
     expect(game.mapOf("a")).toBe("town");
-    expect(game.ownState("a")!.events).toEqual([{ type: "notice", text: "Use a teleport scroll to unlock teleporting." }]);
+    expect(game.ownState("a")!.events).toEqual([{ type: "notice", text: "Buy a teleport scroll from the Wizard first." }]);
+
+    const inventory = emptyInventory();
+    inventory[3] = "teleportScroll";
+    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), mapId: "town", position: null, teleportUnlocked: false, inventory } });
+    expect(game.teleport("b")).toBe(false);
+    expect(game.ownState("b")!.events).toEqual([{ type: "notice", text: "Click the teleport scroll in your inventory first." }]);
   });
 
   it("only near a Wizard: from Frelyord next to its Wizard back to the town", () => {

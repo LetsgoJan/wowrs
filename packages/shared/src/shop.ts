@@ -55,5 +55,6 @@ export const SHOP_NOTICES = {
   scrollOnce: "You can only buy the teleport scroll once.",
   fullHealth: "You are already at full health.",
   potionCooldown: "You can drink another potion in a moment.",
-  teleportLocked: "Use a teleport scroll to unlock teleporting.",
+  teleportLocked: "Buy a teleport scroll from the Wizard first.",
+  scrollUnused: "Click the teleport scroll in your inventory first.",
 } as const;

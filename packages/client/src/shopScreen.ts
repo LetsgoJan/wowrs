@@ -55,7 +55,7 @@ export function soldOut(article: ShopArticle, possessions: PlayerPossessions): b
   return article.once && (possessions.scrollBought || possessions.teleportUnlocked);
 }
 
-/** Is the player within WIZARD_RANGE of a Wizard? The shop closes when it is not. */
+/** Is the player within WIZARD_RANGE of a Wizard? The shop closes when it is not, and near it T teleports. */
 export function nearWizard(me: BallState, balls: readonly BallState[]): boolean {
   return balls.some((b) => b.name === WIZARD_NAME && b.friendly && Math.hypot(b.x - me.x, b.y - me.y) <= WIZARD_RANGE);
 }

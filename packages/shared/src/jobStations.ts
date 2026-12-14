@@ -81,6 +81,8 @@ export function nothingToHandIn(job: JobId): string {
 /** The hints above the own name: what E does here (see Interface in docs/DESIGN.md). */
 export const TALK_HINT = "Press E to talk";
 export const SHOP_HINT = "Press E to shop";
+/** Near a Wizard: what T does. */
+export const TELEPORT_HINT = "Press T to teleport";
 
 /** The hint at the work spot of a job: "Press E to fish". */
 export function jobHint(job: JobId): string {

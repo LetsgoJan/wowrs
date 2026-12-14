@@ -610,8 +610,8 @@
   teleports them to the other map, on the player spawn of that map (center of the tile), but only
   once they have unlocked teleporting: it starts locked, and using a teleport scroll (see Wizard's
   shop) unlocks it for good (saved with the character, also kept when dying). Pressing T near a
-  Wizard while it is locked shows "Use a teleport scroll to unlock teleporting." (like a job
-  message). Characters that were in Frelyord when teleporting became locked got it unlocked for
+  Wizard while it is locked shows "Buy a teleport scroll from the Wizard first." (like a job
+  message), or "Click the teleport scroll in your inventory first." when they have one. Characters that were in Frelyord when teleporting became locked got it unlocked for
   free, so nobody was stuck there. There is no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
   the player lose it (as when the player left).
 - Recall: a spell every player always has, on every map, on key B. The player stands still for 3 seconds and
@@ -827,7 +827,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   It also shows when E would only tell what is missing (a level, an item, ...). There is no hint
   while doing a job, while the shop or the line to type a chat message in is open, at a stump or a
   work spot someone else is using, and at ore rocks (mining starts by running into them, not with E).
-  Coin popups and speech bubbles above the player's own ball go above the hint.
+  Near a Wizard a second tooltip above it tells what T does: "Press T to teleport". It is greyed out as long
+  as teleporting is locked (see Elemental spells).
+  Coin popups and speech bubbles above the player's own ball go above the hints.
 - Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
   with a radius of 50, in the color of their element. Inside each ball, from top to bottom: the
   symbol of its element (the same as on its altar) on a small round grey stone, and its key number.

@@ -2,6 +2,7 @@ import "./style.css";
 import {
   JOIN_ERROR_TEXT,
   MAPS,
+  TELEPORT_HINT,
   zoneAt,
   type MapId,
   parseServerMessage,
@@ -29,6 +30,7 @@ import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workS
 import { listenToKeyboard } from "./input";
 import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
 import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
+import type { ActionHint } from "./actionHint";
 import { ShopScreen, articleAt, insideShop, nearWizard, soldOut } from "./shopScreen";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -511,6 +513,13 @@ canvas.addEventListener("mousedown", (e) => {
   }
 });
 
+/** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
+function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
+  const hints: ActionHint[] = actionHint ? [{ text: actionHint }] : [];
+  if (nearWizard(me, balls) && !dialog.isOpen()) hints.push({ text: TELEPORT_HINT, locked: !possessions?.teleportUnlocked });
+  return hints;
+}
+
 function frame() {
   if (myId && mapId) {
     const now = performance.now();
@@ -554,8 +563,8 @@ function frame() {
         quest: quests.find((q) => q.id === "drownedBell") ?? null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
-        // With the shop open E closes it, and while typing E is a letter.
-        hint: shop.open || !chatInput.hidden ? null : actionHint,
+        // With the shop open E closes it, and while typing E and T are letters.
+        hints: shop.open || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,

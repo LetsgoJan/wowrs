@@ -33,7 +33,7 @@ import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 import { drawNpc } from "./npcSprites";
 import { drawSpeechBubble } from "./speechBubbles";
-import { drawActionHint, gapAboveBall } from "./actionHint";
+import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -64,8 +64,8 @@ export interface OwnOverlay {
   work?: WorkState | null;
   /** The minigame of the job the own player is doing. */
   job?: JobView | null;
-  /** What E does here ("Press E to talk"): a tooltip above the own name. */
-  hint?: string | null;
+  /** What E and T do here ("Press E to talk"): tooltips above the own name. */
+  hints?: readonly ActionHint[];
   /** Speech bubbles of job NPCs (by ball id), only for the own player. */
   speech?: readonly { npcId: string; text: string }[];
   /** The Wizard's shop, when it is open: drawn with the player's possessions. */
@@ -189,18 +189,18 @@ export function render(
 
   if (me && job) drawOwnJob(ctx, job, me, timeMs, jobStartedAt);
 
-  // What E does here, above the own name; other texts above the own ball go above it.
-  const hint = own.hint ?? null;
-  if (me && hint) drawActionHint(ctx, me.x, me.y - me.radius, hint);
+  // What E and T do here, above the own name; other texts above the own ball go above it.
+  const hints = own.hints ?? [];
+  if (me) drawActionHints(ctx, me.x, me.y - me.radius, hints);
 
   // What job NPCs say and what players write in the chat, above their name.
   for (const s of own.speech ?? []) {
     const npc = balls.find((b) => b.id === s.npcId);
-    if (npc) drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId && hint !== null), s.text);
+    if (npc) drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text);
   }
 
   // "+45 coins" after a job rises above the own ball.
-  if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hint !== null), coinPopups);
+  if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups);
 
   // Fire bullets fly over everything in the world.
   for (const b of bullets) {
