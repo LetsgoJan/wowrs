@@ -213,8 +213,8 @@
 ## Starter town
 - The starter town is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
   town and everything that belongs to it (described here) lie in 490 x 420 tiles on the right, from tile
-  row 400 down; south of it is the Driftmoor Coast, west of both is Eldergrove, and north of all is
-  Stonecrown (see Zones). The beach of the town goes on to the north and then bends to the east,
+  row 400 down; south of it is the Driftmoor Coast, west of both is Eldergrove, and north of all are
+  Stonecrown and Frostpeak (see Zones). The beach of the town goes on to the north and then bends to the east,
   where the sea leaves the map.
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
@@ -242,7 +242,7 @@
   to the left the quarry, a large stone clearing (about 96 x 74 tiles) with 24 ore rocks;
   to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
   ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
-  those of Stonecrown: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
+  those of Frostpeak: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
   to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -284,7 +284,7 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- There are three zones now: the Driftmoor Coast, Eldergrove and Stonecrown. A zone can have any shape: its
+- There are four zones now: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Each has its own music (see Audio). A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
   are in no zone.
@@ -346,30 +346,36 @@
   range. There are none near the ancient tree or on the island in the lake.
 
 ### Stonecrown
-- The high mountains in the north, over the whole width of the map (tile row 0 to about 400, and in the
-  west and the middle to about 510, down to Eldergrove): a zone for
+- The rocky mountains in the north (about tile row 210 to 400, and in the west and the middle to about 510, down
+  to Eldergrove). North of them, where the snow starts, is Frostpeak. Both are for
   players with an average level of 40 to 55 in every element (total level 280 to 385).
-- There are three ways in: the pass between the quarry and the frozen lake, from the end of the north
+- There are three ways into the mountains, all into Stonecrown: the pass between the quarry and the frozen lake, from the end of the north
   street of the town, and two passes from Eldergrove: a road north of the forest lake, and a trail deep in the west.
-- Between the rocks is a network of valleys, ravines (some are dead ends) and glades. The low valleys in the
-  south have grass, dark grass and stone (but snowy ground in the east, in the branch of snowy mountains
-  that goes down to the frozen lake); the high ones in the north have snowy ground, with drifts of
-  snow (which slow players, see Hazards) along the sides. A road makes a loop through the main
-  valleys: ground in the low part, stone in the high part. Narrower roads lead to the places.
+- Between the rocks is a network of valleys, ravines (some are dead ends) and glades. They
+  have grass, dark grass and stone. A road makes a loop through the main
+  valleys of both zones: ground in Stonecrown, stone in Frostpeak. Narrower roads lead to the places.
 - Places (only scenery for now):
   - the mountain lake, in the middle of the low valleys;
-  - the abandoned mine, in the south-west: a tunnel into the rock with wooden frames and planks;
+  - the abandoned mine, in the south-west: a tunnel into the rock with wooden frames and planks.
+- The southern valleys, between the main valleys and Eldergrove: winding ravines between glades of grass, dark
+  grass and stone, with several dead ends and six connections to the valleys north of them.
+- NPCs (67): 23 Mountain Goats (mostly in pairs), 20 Harpies, 10 Snow Leopards, 8 Stone Golems by the mine and in
+  stony glades and 6 Mountain Trolls in the far west. Only the three passes are safe: no
+  NPC comes near them. On the roads inside the mountains players do come within the aggro range of NPCs.
+
+### Frostpeak
+- The snowy mountains north of Stonecrown, over the whole width of the map (tile row 0 to about 210), and in the
+  east a branch down to the frozen lake (which is in no zone itself). For players of the same level as Stonecrown.
+- It can only be entered from Stonecrown, through the valleys and by the road.
+- The valleys have snowy ground, with drifts of snow (which slow players, see Hazards) along the sides.
+- Places (only scenery for now):
   - the glacier, in the north-west: a large field of ice;
   - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
     gates in the north and the south;
   - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
     rock with one way in.
-- The southern valleys, between the main valleys and Eldergrove: winding ravines between glades of grass, dark
-  grass and stone, with several dead ends and six connections to the valleys north of them.
-- NPCs (109 in all): 25 Mountain Goats (mostly in pairs), 20 Harpies and 17 Snow Leopards, mostly in the low valleys;
-  14 Storm Spirits on the glacier and the high snow, 15 Mountain Trolls high up and in the far west,
-  17 Stone Golems in the fortress, by the mine and in stony glades, and the Dragon in its nest. Only the three passes are safe: no
-  NPC comes near them. On the roads inside Stonecrown players do come within the aggro range of NPCs.
+- NPCs (42): 14 Storm Spirits on the glacier and the high snow, 9 Mountain Trolls, 9 Stone Golems in the
+  fortress and in stony glades, 7 Snow Leopards, 2 Mountain Goats and the Dragon in its nest.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -473,7 +479,7 @@
   | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
   | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
-- The NPCs of Stonecrown (see Zones) live only there. They are meant for players with an average
+- The NPCs of the mountains, Stonecrown and Frostpeak (see Zones), live only there. They are meant for players with an average
   level of 40 to 55 in every element:
 
   | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
@@ -910,8 +916,15 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   and sound effects. All other sounds below are sound effects.
 - Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes); Frelyord has a slower,
-  lonelier tune (about 3 minutes). The tune starts again after 8 seconds of silence. Going to the other
-  map fades over to its tune.
+  lonelier tune (about 3 minutes). Every zone has its own tune (2 to 3 minutes):
+  - the Driftmoor Coast: a lament that sways like the sea;
+  - Eldergrove: flowing and a little mysterious;
+  - Stonecrown: a firm, dark march;
+  - Frostpeak: very slow and empty, long high notes over a few plucked strings.
+
+  A tune starts again after 8 seconds of silence. Going to the other map fades over to its tune right away;
+  walking into another zone (or out of one) does so after 4 seconds there, so the music does not keep
+  changing along a border.
 - Ambient sound (only in the game, only for the own player), by the terrain within 450 units: the
   more there is of it and the nearer it is, the louder. It changes smoothly while walking.
   - wind: snow, snowy mountains and the frozen lake; softer near rocks, stone and the inactive

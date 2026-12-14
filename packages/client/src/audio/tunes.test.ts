@@ -8,6 +8,8 @@ describe("notes", () => {
     expect(noteFrequency("A4")).toBe(440);
     expect(noteFrequency("A3")).toBe(220);
     expect(noteFrequency("C4")).toBeCloseTo(261.63, 1);
+    expect(noteFrequency("F#4")).toBeCloseTo(369.99, 1);
+    expect(noteFrequency("Bb3")).toBeCloseTo(233.08, 1);
     expect(() => noteFrequency("H4")).toThrow();
   });
 });

@@ -26,10 +26,25 @@ const STONECROWN_ELDERGROVE: readonly Point[] = [
   [600, 548],
 ];
 
-/** Stonecrown and the land of the town: around the quarry, over the pass and the frozen lake, and along the beach. */
+/** Frostpeak (north) and Stonecrown (south), from west to east: where the snow starts, and down along the branch of snowy mountains to the pass. */
+const FROSTPEAK_STONECROWN: readonly Point[] = [
+  [0, 240], [18, 245], [34, 226], [44, 216], [75, 212], [122, 213], [128, 200], [156, 203], [172, 206], [178, 221],
+  [190, 224], [198, 214], [204, 209], [240, 210], [258, 214], [276, 222], [290, 218], [303, 214], [307, 240], [318, 238],
+  [326, 222], [333, 208], [350, 208], [362, 208], [375, 203], [400, 203], [430, 206], [436, 198], [460, 196], [476, 199],
+  [495, 205], [512, 208], [532, 218], [546, 222], [553, 212], [580, 213], [590, 200], [612, 192], [622, 200], [640, 210],
+  [676, 212], [692, 226], [735, 228], [745, 205], [766, 200], [776, 203], [782, 214], [790, 232], [806, 228], [812, 208],
+  [840, 200], [852, 193], [866, 202], [866, 222], [856, 240], [850, 256], [842, 262], [838, 284], [812, 300], [804, 316],
+  [784, 340], [768, 370], [762, 386], [768, 400],
+];
+
+/** Stonecrown and the land of the town: around the quarry and over the pass. */
 const STONECROWN_TOWN: readonly Point[] = [
-  [600, 548], [625, 528], [636, 505], [638, 440], [650, 412], [700, 402], [742, 400], [768, 400], [774, 384], [806, 380],
-  [862, 380], [868, 350], [880, 326], [898, 306], [922, 291], [945, 280], [980, 276],
+  [600, 548], [625, 528], [636, 505], [638, 440], [650, 412], [700, 402], [742, 400], [768, 400],
+];
+
+/** Frostpeak and the land of the town: over the frozen lake, and along the beach. */
+const FROSTPEAK_TOWN: readonly Point[] = [
+  [768, 400], [774, 384], [806, 380], [862, 380], [868, 350], [880, 326], [898, 306], [922, 291], [945, 280], [980, 276],
 ];
 
 /** Eldergrove and the land of the town, from north to south: around the woodcutter's clearing, with two strips towards the town. */
@@ -52,11 +67,13 @@ const TOWN_DRIFTMOOR: readonly Point[] = [
 
 const reversed = (line: readonly Point[]) => [...line].reverse();
 
-export const ZONES: readonly Zone[] = [
+export const ZONES = [
   { name: "Driftmoor Coast", mapId: "town", outline: [...TOWN_DRIFTMOOR, [980, 1250], ...reversed(ELDERGROVE_DRIFTMOOR)] },
   { name: "Eldergrove", mapId: "town", outline: [...STONECROWN_ELDERGROVE, ...ELDERGROVE_TOWN, ...ELDERGROVE_DRIFTMOOR, [0, 1250]] },
-  { name: "Stonecrown", mapId: "town", outline: [[0, 0], [980, 0], ...reversed(STONECROWN_TOWN), ...reversed(STONECROWN_ELDERGROVE)] },
-];
+  { name: "Stonecrown", mapId: "town", outline: [...FROSTPEAK_STONECROWN, ...reversed(STONECROWN_TOWN), ...reversed(STONECROWN_ELDERGROVE)] },
+  { name: "Frostpeak", mapId: "town", outline: [[0, 0], [980, 0], ...reversed(FROSTPEAK_TOWN), ...reversed(FROSTPEAK_STONECROWN)] },
+] as const satisfies readonly Zone[];
+export type ZoneName = (typeof ZONES)[number]["name"];
 
 /** Is a place (in tiles) inside an outline? Counts how often a line from the place to the east crosses it. */
 export function insideOutline(outline: readonly Point[], x: number, y: number): boolean {
@@ -70,7 +87,7 @@ export function insideOutline(outline: readonly Point[], x: number, y: number): 
 }
 
 /** The zone at a place (in units) on a map, or null. */
-export function zoneAt(mapId: MapId, x: number, y: number): Zone | null {
+export function zoneAt(mapId: MapId, x: number, y: number): (typeof ZONES)[number] | null {
   const tileX = x / TILE_SIZE;
   const tileY = y / TILE_SIZE;
   return ZONES.find((z) => z.mapId === mapId && insideOutline(z.outline, tileX, tileY)) ?? null;

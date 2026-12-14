@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   MAP_LEGEND,
   NPC_TYPES,
-  STONECROWN_NPCS,
+  MOUNTAIN_NPCS,
   TILE_SIZE,
   FRELYORD_MAP,
   TOWN_MAP,
@@ -255,7 +255,7 @@ describe("FRELYORD_MAP", () => {
   });
 
   it("has a spawn marker for every NPC type, except the baby NPCs and the NPCs of Stonecrown", () => {
-    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || STONECROWN_NPCS.includes(name);
+    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name);
     for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !elsewhere(t.name)]);
   });
 

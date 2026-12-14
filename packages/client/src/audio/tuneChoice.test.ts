@@ -1,0 +1,49 @@
+import { describe, it, expect } from "vitest";
+import { MAP_IDS, ZONES } from "@wowrs/shared";
+import { TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
+
+describe("the tune of a place", () => {
+  it("is another one in every zone and on every map", () => {
+    const tunes = [...ZONES.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...MAP_IDS.map((mapId) => tuneOf({ mapId, zone: null }))];
+    expect(new Set(tunes).size).toBe(ZONES.length + MAP_IDS.length);
+  });
+
+  it("on the title screen is that of the town", () => {
+    expect(tuneOf(null)).toBe("town");
+  });
+});
+
+describe("changing the tune", () => {
+  const town = { mapId: "town", zone: null } as const;
+  const forest = { mapId: "town", zone: "Eldergrove" } as const;
+  const rock = { mapId: "town", zone: "Stonecrown" } as const;
+
+  it("starts right away with the tune of where the player is, also after the title screen", () => {
+    const choice = new TuneChoice();
+    expect(choice.update(0, null)).toBe("town");
+    expect(choice.update(250, forest)).toBe("eldergrove");
+  });
+
+  it("waits until the player has been in the new zone for a while", () => {
+    const choice = new TuneChoice();
+    choice.update(0, town);
+    expect(choice.update(1000, forest)).toBe("town");
+    expect(choice.update(1000 + ZONE_TUNE_AFTER_MS - 1, forest)).toBe("town");
+    expect(choice.update(1000 + ZONE_TUNE_AFTER_MS, forest)).toBe("eldergrove");
+  });
+
+  it("does not change on a short visit, and counts again for every zone", () => {
+    const choice = new TuneChoice();
+    choice.update(0, forest);
+    choice.update(1000, rock);
+    expect(choice.update(3000, forest)).toBe("eldergrove");
+    expect(choice.update(6000, rock)).toBe("eldergrove");
+    expect(choice.update(6000 + ZONE_TUNE_AFTER_MS, rock)).toBe("stonecrown");
+  });
+
+  it("changes right away on another map", () => {
+    const choice = new TuneChoice();
+    choice.update(0, rock);
+    expect(choice.update(250, { mapId: "frelyord", zone: null })).toBe("frelyord");
+  });
+});

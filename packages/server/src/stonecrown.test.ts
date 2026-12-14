@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NPC_TYPES, STONECROWN_NPCS, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
+import { NPC_TYPES, MOUNTAIN_NPCS, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
 import { CENTER, TEST_MAP } from "./testWorld";
 import { World } from "./world";
 
@@ -47,7 +47,7 @@ function fight(name: string, level: number, element: Element, players = 1) {
   return { won: !world.hasBall(npc), alive, seconds: ms / 1000, lost: alive ? lost : 1 };
 }
 
-describe("the NPCs of Stonecrown", () => {
+describe("the NPCs of Stonecrown and Frostpeak", () => {
   it("near the pass can be beaten one at a time from an average level of 40, with any element that has no disadvantage", () => {
     for (const name of ["Mountain Goat", "Harpy", "Snow Leopard"]) {
       const r = fight(name, 40, npcType(name).element);
@@ -66,11 +66,11 @@ describe("the NPCs of Stonecrown", () => {
   });
 
   it("are still a fight at an average level of 55", () => {
-    for (const name of STONECROWN_NPCS) expect([name, fight(name, 55, npcType(name).element).lost > 0.15]).toEqual([name, true]);
+    for (const name of MOUNTAIN_NPCS) expect([name, fight(name, 55, npcType(name).element).lost > 0.15]).toEqual([name, true]);
   });
 
   it("are too strong for players that just start in Frelyord", () => {
-    for (const name of STONECROWN_NPCS.filter((n) => n !== "Mountain Goat")) expect([name, fight(name, 25, npcType(name).element).won]).toEqual([name, false]);
+    for (const name of MOUNTAIN_NPCS.filter((n) => n !== "Mountain Goat")) expect([name, fight(name, 25, npcType(name).element).won]).toEqual([name, false]);
   });
 
   it("the Dragon is for a group: one player loses, four with the right element win", () => {

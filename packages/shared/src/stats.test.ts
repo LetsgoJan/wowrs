@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
-  STONECROWN_NPCS,
+  MOUNTAIN_NPCS,
   cloneStats,
   elementLevels,
   perElement,
@@ -13,7 +13,7 @@ import {
 } from "./index";
 
 /** Every NPC type but those of Stonecrown, which have a test of their own below. */
-const ELSEWHERE = NPC_TYPES.filter((t) => !STONECROWN_NPCS.includes(t.name));
+const ELSEWHERE = NPC_TYPES.filter((t) => !MOUNTAIN_NPCS.includes(t.name));
 
 describe("stats", () => {
   it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
@@ -271,9 +271,9 @@ describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)"
   });
 });
 
-describe("the NPCs of Stonecrown", () => {
+describe("the NPCs of Stonecrown and Frostpeak", () => {
   it("have the agreed stats and specials", () => {
-    const rows = STONECROWN_NPCS.map((name) => {
+    const rows = MOUNTAIN_NPCS.map((name) => {
       const { stats, speed, aggroRange, leashRange, element, name: _name, radius: _radius, spawnMarker: _marker, ...specials } = NPC_TYPES.find((t) => t.name === name)!;
       return [name, element, elementLevels(stats.elementXp)[element], stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials];
     });

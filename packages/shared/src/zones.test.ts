@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isBlocked, terrainAt, tileCenter } from "./map";
 import { MAPS, TOWN_MAP } from "./maps";
-import { NPC_TYPES, STONECROWN_NPCS } from "./npcs";
+import { NPC_TYPES, MOUNTAIN_NPCS } from "./npcs";
 import { ZONES, insideOutline, zoneAt } from "./zones";
 
 /** Tile columns in the tests of the Driftmoor Coast count from here, about its west edge. */
@@ -32,14 +32,17 @@ function reachable(closed: (x: number, y: number) => boolean = () => false): Uin
 /** The name of the zone a tile is in, or undefined. */
 const zoneOf = (tileX: number, tileY: number) => zoneAt("town", tileCenter(tileX), tileCenter(tileY))?.name;
 
-/** Per zone of the town map: 1 for each of its tiles at the edge (next to a tile outside the zone). Worked out once, as it takes a while. */
+/** The two zones of the mountains. */
+const MOUNTAINS = ["Stonecrown", "Frostpeak"];
+
+/** Per zone (or zones together, with a comma) of the town map: 1 for each of its tiles at the edge (next to a tile outside the zone). Worked out once, as it takes a while. */
 const borders = new Map<string, Uint8Array>();
 function borderOf(zone: string): Uint8Array {
   const known = borders.get(zone);
   if (known) return known;
   const { width, height } = TOWN_MAP;
-  const { outline } = ZONES.find((z) => z.name === zone)!;
-  const inside = Uint8Array.from({ length: width * height }, (_, i) => Number(insideOutline(outline, (i % width) + 0.5, Math.floor(i / width) + 0.5)));
+  const outlines = ZONES.filter((z) => zone.split(",").includes(z.name)).map((z) => z.outline);
+  const inside = Uint8Array.from({ length: width * height }, (_, i) => Number(outlines.some((o) => insideOutline(o, (i % width) + 0.5, Math.floor(i / width) + 0.5))));
   const border = inside.map((v, i) => Number(v === 1 && [i - 1, i + 1, i - width, i + width].some((j) => inside[j] === 0)));
   borders.set(zone, border);
   return border;
@@ -187,9 +190,9 @@ const ELDERGROVE_WAYS: [number, number][] = [
   [477, 1047],
   ...ELDERGROVE_PASSES,
 ];
-const STONECROWN_WAYS: [number, number][] = [[755, 401], ...ELDERGROVE_PASSES];
+const MOUNTAIN_WAYS: [number, number][] = [[755, 401], ...ELDERGROVE_PASSES];
 
-/** What can be reached when a zone can only be entered at these places. */
+/** What can be reached when a zone (or zones together, with a comma) can only be entered at these places. */
 function onlyThrough(zone: string, ways: [number, number][]): Uint8Array {
   const border = borderOf(zone);
   return reachable((x, y) => border[y * TOWN_MAP.width + x] === 1 && !ways.some(([wx, wy]) => Math.hypot(wx - x, wy - y) < 14));
@@ -244,38 +247,50 @@ describe("Eldergrove", () => {
   });
 });
 
-describe("Stonecrown", () => {
+describe("Stonecrown and Frostpeak", () => {
   // Tile rows here count from the top of the map.
   const reach = reachable();
 
-  const spawns = spawnsOf("Stonecrown");
+  const spawns = MOUNTAINS.flatMap(spawnsOf);
 
-  it("has only its own NPCs, where players can reach them", () => {
+  it("are the rocky mountains in the south and the snowy ones in the north", () => {
+    const count = (zone: string, terrain: string) => {
+      let n = 0;
+      for (let y = 0; y < 590; y += 3) for (let x = 0; x < TOWN_MAP.width; x += 3) if (terrainAt(TOWN_MAP, x, y) === terrain && zoneOf(x, y) === zone) n++;
+      return n;
+    };
+    expect(count("Stonecrown", "rock")).toBeGreaterThan(30 * count("Frostpeak", "rock"));
+    expect(count("Frostpeak", "snowyMountain")).toBeGreaterThan(30 * count("Stonecrown", "snowyMountain"));
+    for (const [x, y] of [[420, 262], [96, 310], [300, 430]]) expect([x, y, zoneOf(x, y)]).toEqual([x, y, "Stonecrown"]); // the lake, the mine, the southern valleys
+    for (const [x, y] of [[148, 112], [540, 162], [862, 84], [832, 355]]) expect([x, y, zoneOf(x, y)]).toEqual([x, y, "Frostpeak"]); // the glacier, the fortress, the nest, the branch to the frozen lake
+  });
+
+  it("have only their own NPCs, where players can reach them", () => {
     const count = (name: string) => spawns.filter((m) => m.npc.name === name).length;
-    expect(STONECROWN_NPCS.map((name) => [name, count(name)])).toEqual([
+    expect(MOUNTAIN_NPCS.map((name) => [name, count(name)])).toEqual([
       ["Mountain Goat", 25], ["Harpy", 20], ["Snow Leopard", 17], ["Storm Spirit", 14], ["Mountain Troll", 15], ["Stone Golem", 17], ["Dragon", 1],
     ]);
     expect(spawns).toHaveLength(109);
     for (const m of spawns) expect([m.tileX, m.tileY, reach[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.tileX, m.tileY, 1]);
   });
 
-  it("has safe passes: no NPC has aggro on a player in them", () => {
+  it("have safe passes: no NPC has aggro on a player in them", () => {
     for (const [x, y] of [[755, 399], [758, 370], [753, 338], [322, 490], [306, 456], [300, 436], [290, 418], [81, 495], [66, 462], [60, 438], [70, 414]]) {
       expect([x, y, reach[y * TOWN_MAP.width + x]]).toEqual([x, y, 1]);
       for (const m of spawns) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }
   });
 
-  it("has the weaker NPCs in the low valleys near the north street and the road from Eldergrove", () => {
+  it("have the weaker NPCs in the low valleys near the north street and the road from Eldergrove", () => {
     for (const m of spawns.filter((s) => [[746, 300], [300, 430]].some(([x, y]) => Math.hypot(s.tileX - x, s.tileY - y) < 100))) {
       expect(["Mountain Goat", "Harpy", "Snow Leopard"]).toContain(m.npc.name);
     }
   });
 
-  it("starts in the pass, and does not include the beach", () => {
+  it("start in the pass, and do not include the beach", () => {
     expect(zoneAt("town", tileCenter(755), tileCenter(NORTH - 1))?.name).toBe("Stonecrown");
     expect(zoneAt("town", tileCenter(755), tileCenter(NORTH + 1))).toBeNull();
-    expect(zoneAt("town", tileCenter(862), tileCenter(84))?.name).toBe("Stonecrown");
+    expect(zoneAt("town", tileCenter(862), tileCenter(84))?.name).toBe("Frostpeak");
     for (let y = 0; y < NORTH + 20; y++) {
       for (let x = 0; x < TOWN_MAP.width; x++) {
         if (terrainAt(TOWN_MAP, x, y) === "sand") expect([x, y, zoneAt("town", tileCenter(x), tileCenter(y))]).toEqual([x, y, null]);
@@ -289,18 +304,18 @@ describe("Stonecrown", () => {
     }
   });
 
-  it("has three ways in: the pass north of the town and two passes from Eldergrove", () => {
+  it("have three ways in: the pass north of the town and two passes from Eldergrove", () => {
     const nest = 84 * TOWN_MAP.width + 862;
-    for (const way of STONECROWN_WAYS) expect([way, onlyThrough("Stonecrown", [way])[nest]]).toEqual([way, 1]);
-    const closed = onlyThrough("Stonecrown", []);
+    for (const way of MOUNTAIN_WAYS) expect([way, onlyThrough(MOUNTAINS.join(), [way])[nest]]).toEqual([way, 1]);
+    const closed = onlyThrough(MOUNTAINS.join(), []);
     expect(closed[nest]).toBe(0);
     expect(closed[310 * TOWN_MAP.width + 96]).toBe(0);
     expect(closed[291 * TOWN_MAP.width + 975]).toBe(1); // the beach is not part of it
   });
 
-  it("has no places that are closed off", () => {
+  it("have no places that are closed off", () => {
     let closed = 0;
-    for (let y = 0; y < 590; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (zoneOf(x, y) === "Stonecrown" && !isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
+    for (let y = 0; y < 590; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (MOUNTAINS.includes(zoneOf(x, y) ?? "") && !isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
     expect(closed).toBe(0);
   });
 });

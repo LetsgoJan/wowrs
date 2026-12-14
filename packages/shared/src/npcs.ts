@@ -347,7 +347,7 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     fullAttackOnEach: true, // many heads
     spawnMarker: "hydraSpawn",
   },
-  // The NPCs of Stonecrown, for players with an average level of 40 to 55 (see stonecrown.test.ts on the server).
+  // The NPCs of Stonecrown and Frostpeak, for players with an average level of 40 to 55 (see stonecrown.test.ts on the server).
   {
     name: "Mountain Goat",
     radius: 9,
@@ -428,8 +428,8 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
   },
 ];
 
-/** The names of the NPC types that live only in Stonecrown. */
-export const STONECROWN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
+/** The names of the NPC types that live only in the mountains: Stonecrown and Frostpeak. */
+export const MOUNTAIN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
 
 /** How much smaller a baby NPC is than the grown-up version. */
 export const BABY_SIZE = 0.75;
