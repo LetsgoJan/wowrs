@@ -41,7 +41,7 @@ import { InspectMode } from "./inspect";
 import { serverUrl } from "./serverUrl";
 import { ElementInfoPopup } from "./elementInfo";
 import { ZoneTitle } from "./zoneTitle";
-import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from "./interpolation";
+import { SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
 import { Predictor } from "./prediction";
@@ -451,10 +451,10 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
         bullets.clear();
         predictor.changeMap(MAPS[mapId]);
       }
-      snapshots.push(now, msg.balls);
+      snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
-      bullets.receive(now, msg.time, msg.shots, msg.hits);
+      bullets.receive(msg.time, msg.shots, msg.hits);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
       sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
       lastBalls = msg.balls;
@@ -570,11 +570,12 @@ function frame() {
     if (!fallen) for (const step of predictor.update(now)) send({ type: "input", seq: step.seq, ...step.input });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
+    const shownTime = snapshots.timeAt(now) ?? 0;
     const balls = snapshots
-      .sample(now - INTERPOLATION_DELAY_MS)
+      .sample(shownTime)
       .map((b) => (b.id === myId && predicted ? { ...b, ...predicted } : b));
-    // Bullets are drawn with the same delay as the balls, so a bullet reaches a player on screen.
-    const bulletPositions = bullets.positions(now - INTERPOLATION_DELAY_MS);
+    // Bullets are drawn at the same time as the balls, so a bullet reaches a player on screen.
+    const bulletPositions = bullets.positions(shownTime);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
     canvas.style.cursor = mouse && clickableSpell(mouse.x, mouse.y) ? "pointer" : "";

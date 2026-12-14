@@ -10,13 +10,9 @@ const FORGET_AFTER_MS = 2000;
 export class BulletView {
   private shots = new Map<number, BulletShot>();
   private hitAt = new Map<number, number>();
-  /** Client time minus server time; the smallest seen (the message with the least delay). */
-  private offset: number | null = null;
 
-  /** A state message arrived at client time `clientNow`. */
-  receive(clientNow: number, serverTime: number, shots: readonly BulletShot[], hits: readonly BulletHit[]): void {
-    const offset = clientNow - serverTime;
-    if (this.offset === null || offset < this.offset) this.offset = offset;
+  /** The state of the server at `serverTime` arrived. */
+  receive(serverTime: number, shots: readonly BulletShot[], hits: readonly BulletHit[]): void {
     for (const s of shots) this.shots.set(s.id, s);
     for (const h of hits) this.hitAt.set(h.id, h.time);
     for (const [id, s] of this.shots) {
@@ -28,15 +24,8 @@ export class BulletView {
     }
   }
 
-  /** Server time that corresponds to client time `clientTime` (null before the first message). */
-  serverTime(clientTime: number): number | null {
-    return this.offset === null ? null : clientTime - this.offset;
-  }
-
-  /** Positions of the bullets flying at client time `clientTime`. */
-  positions(clientTime: number): { x: number; y: number }[] {
-    const t = this.serverTime(clientTime);
-    if (t === null) return [];
+  /** Positions of the bullets flying at time `t` of the server. */
+  positions(t: number): { x: number; y: number }[] {
     const out: { x: number; y: number }[] = [];
     for (const [id, s] of this.shots) {
       if (bulletFlying(s, t) && t < (this.hitAt.get(id) ?? Infinity)) out.push(bulletPosition(s, t));
@@ -47,6 +36,5 @@ export class BulletView {
   clear(): void {
     this.shots.clear();
     this.hitAt.clear();
-    this.offset = null;
   }
 }

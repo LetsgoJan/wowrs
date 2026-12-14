@@ -1041,7 +1041,10 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - The server never runs more steps than time has passed, plus at most 0.2 s of steps that arrived
   late, so nobody can walk faster. Steps that do not fit are dropped. When no steps arrive, the
   player's ball does not move.
-- Other balls are shown 0.1 s in the past, so they move smoothly between server updates.
+- Other balls are shown a little in the past, so they move smoothly between server updates: about 0.1 s with a good
+  connection, up to 0.2 s more when updates arrive unevenly. The client adapts this by itself. Other players move
+  by the even rhythm of their own steps, not by when those steps reached the server; so an uneven connection of
+  one player does not make it move in jerks for the others.
 - Your own character faces the direction of the movement keys pressed last (also when standing
   still), not the direction it was drawn moving in. Other characters face the way they last moved.
 

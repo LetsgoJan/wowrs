@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, perElement, type BallState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, MOVE_STEP_MS, perElement, type BallState } from "@wowrs/shared";
 import { SnapshotBuffer } from "./interpolation";
 
+/** An NPC: it moves by the time of the server. */
 function ball(id: string, x: number, y: number, extra: Partial<BallState> = {}): BallState {
-  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, radius: 10, element: "fire", isNpc: false, health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false, friendly: false, availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...extra };
+  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, radius: 10, element: "fire", isNpc: true, health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false, friendly: false, availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...extra };
 }
 
 describe("SnapshotBuffer", () => {
@@ -69,5 +70,43 @@ describe("SnapshotBuffer", () => {
     buf.push(0, [ball("a", 0, 0)]);
     buf.clear();
     expect(buf.sample(0)).toEqual([]);
+    expect(buf.timeAt(0)).toBeNull();
+  });
+
+  it("shows the server a bit more than a tick in the past", () => {
+    const buf = new SnapshotBuffer();
+    for (let t = 0; t <= 500; t += 50) buf.push(t, [], t + 9000);
+    expect(buf.timeAt(9500)).toBe(425);
+  });
+});
+
+describe("SnapshotBuffer: players", () => {
+  const SPEED = 200 / 1000; // units per ms
+  /** A player that walked evenly to the right up to this step. */
+  const walker = (seq: number) => ball("p", seq * MOVE_STEP_MS * SPEED, 0, { isNpc: false, inputSeq: seq });
+
+  it("move evenly, also when their steps reach the server unevenly", () => {
+    const buf = new SnapshotBuffer();
+    const perTick = [3, 3, 1, 5, 3, 0, 6, 2, 4, 3];
+    let seq = 0;
+    const xs: number[] = [];
+    for (let tick = 0; tick < 200; tick++) {
+      buf.push(tick * 50, [walker(seq)]);
+      seq += perTick[tick % perTick.length];
+      // Shown one tick later, so the state after it is there.
+      if (tick > 60) for (const part of [0, 10, 20, 30, 40]) xs.push(buf.sample((tick - 1) * 50 + part)[0].x);
+    }
+    const moved = xs.slice(1).map((x, i) => x - xs[i]);
+    expect(Math.min(...moved)).toBeGreaterThan(10 * SPEED * 0.8);
+    expect(Math.max(...moved)).toBeLessThan(10 * SPEED * 1.2);
+  });
+
+  it("stand where they are when no steps come, and start again after dying", () => {
+    const buf = new SnapshotBuffer();
+    buf.push(0, [walker(90)]);
+    for (let t = 50; t <= 1000; t += 50) buf.push(t, [walker(93)]);
+    expect(buf.sample(1000)[0].x).toBeCloseTo(walker(93).x);
+    buf.push(1050, [walker(1)]);
+    expect(buf.sample(1050)[0].x).toBeCloseTo(walker(1).x);
   });
 });
