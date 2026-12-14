@@ -234,11 +234,11 @@
   hut (a small house with a door) in the middle and 60 choppable trees around it; the west-east
   street passes the hut and goes on between the trees into Eldergrove.
 - North of the town, behind a strip of forest, a mountain range fills the map from west to the
-  coast: snowy mountains on the left (west), rock on the right (east). The north-south street
+  coast: rock on the left (west), snowy mountains on the right (east). The north-south street
   bends a little in the forest and enters the mountains halfway between two places, where it
-  splits: to the left a snowy valley with the frozen lake (4 ice spots on it), with snowy ground
-  and patches of snow around it; to the right the quarry, a large stone clearing (about 96 x 74
-  tiles) with 24 ore rocks. Between the two a pass goes on to the north, into Stonecrown.
+  splits: to the left the quarry, a large stone clearing (about 96 x 74 tiles) with 24 ore rocks;
+  to the right a snowy valley with the frozen lake (4 ice spots on it), with snowy ground and
+  patches of snow around it. Between the two a pass goes on to the north, into Stonecrown.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
   to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -316,7 +316,7 @@
 - There are two ways in: the west road of the town, past the woodcutter, and the coast road of the
   Driftmoor Coast. Both lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
-- In the north the forest ends at the snowy mountains, in the south at a beach with quiet bays, which
+- In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.
 - Places:
   - the ancient tree: one giant tree (a crown of about 19 tiles across, drawn by the client on a round
@@ -335,7 +335,7 @@
 ### Stonecrown
 - The high mountains in the north, over the whole width of the map (tile row 0 to 400): a zone for
   players with an average level of 40 to 55 in every element (total level 280 to 385).
-- There is one way in: the pass between the frozen lake and the quarry, from the end of the north
+- There is one way in: the pass between the quarry and the frozen lake, from the end of the north
   street of the town.
 - Between the rocks is a network of valleys, ravines (some are dead ends) and glades. The low valleys in the
   south have grass, dark grass and stone; the high ones in the north have snowy ground, with drifts of

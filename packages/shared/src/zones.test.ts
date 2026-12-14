@@ -47,6 +47,22 @@ describe("zones", () => {
   });
 });
 
+describe("the mountains north of the town", () => {
+  it("have the quarry west of the street and the frozen lake east of it, both within reach of a ball", () => {
+    const { width } = TOWN_MAP;
+    // A ball is wider than a tile: only count tiles with free tiles around them.
+    const tight = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isBlocked(TOWN_MAP, x + dx, y + dy));
+    const reach = reachable(tight);
+    const spots = (types: string[]) => TOWN_MAP.markers.filter((m) => types.includes(m.type));
+    for (const m of spots(["oreRock", "oreCart", "minerSpawn"])) expect([m.type, m.tileX < 750, reach[m.tileY * width + m.tileX]]).toEqual([m.type, true, 1]);
+    for (const m of spots(["iceSpot", "iceSled", "iceSawyerSpawn"])) expect([m.type, m.tileX > 760, reach[m.tileY * width + m.tileX]]).toEqual([m.type, true, 1]);
+  });
+
+  it("are rock west of the street, not snowy mountains", () => {
+    for (let y = 340; y < 530; y++) for (let x = 0; x < 750; x++) if (terrainAt(TOWN_MAP, x, y) === "snowyMountain") expect([x, y]).toBeNull();
+  });
+});
+
 describe("the Driftmoor Coast", () => {
   const reach = reachable();
   // Tile columns here count from the west edge of the Driftmoor Coast.
