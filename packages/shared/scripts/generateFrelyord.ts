@@ -464,6 +464,22 @@ const nature: Biome = {
       const band = Math.min(2, Math.floor(depth(c.d) * 3));
       if (mark(pick(along[band]), c.cx * CELL + 3.5, c.cy * CELL + 3.5, "grass")) placed++;
     }
+    // Goblins: many, on the corridors of the outer two thirds, often in twos and threes.
+    let goblins = 0;
+    for (let tries = 0; goblins < 60 && tries < 40000; tries++) {
+      const c = pick(corridors);
+      if (depth(c.d) > 0.62) continue;
+      const x = c.cx * CELL + 3.5;
+      const y = c.cy * CELL + 3.5;
+      if (!mark("goblinSpawn", x, y, "grass")) continue;
+      goblins++;
+      // A friend or two in the next cell of the corridor.
+      for (const link of c.links) {
+        if (goblins >= 60 || random() < 0.5) continue;
+        const other = cellsOfMaze.get(link)!;
+        if (!other.clearing && mark("goblinSpawn", other.cx * CELL + 3.5, other.cy * CELL + 3.5, "grass")) goblins++;
+      }
+    }
     for (const c of cells.filter((c) => c.clearing && cellsOfMaze.get(key(c.cx, c.cy)) && isClearingMiddle(c))) {
       const x = c.cx * CELL + 4;
       const y = c.cy * CELL + 4;
@@ -475,7 +491,11 @@ const nature: Biome = {
         markNear("entSpawn", x + 6, y - 6, "lightGrass");
         continue;
       }
-      if (band === 0) group("wolfSpawn", 3, x, y, "lightGrass");
+      if (band === 0) {
+        // A goblin camp.
+        group("goblinSpawn", 4, x, y, "lightGrass");
+        markNear("wolfSpawn", x + 8, y, "lightGrass");
+      }
       else if (band === 1) {
         group("entSpawn", 2, x, y, "lightGrass");
         markNear("wolfSpawn", x, y, "lightGrass");
