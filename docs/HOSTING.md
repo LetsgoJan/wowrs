@@ -25,7 +25,8 @@ the closest region that does. Volumes and machines must be in the same region.
 
 ## Developers
 `DEV_ACCOUNTS` holds the names of the accounts of the developers, with a comma between them
-(case-sensitive). They post under "Dev" on the dev board and can delete everything on it. On Fly it is in
+(case-sensitive). They post under "Dev" on the dev board and can delete everything on it, and they have the
+admin window in the menu, to change every table (after giving their PIN again). Give these accounts a long PIN. On Fly it is in
 `fly.toml`; locally in the file `.env` in the root of the repository (not committed): `DEV_ACCOUNTS=Name`.
 Create the account before its name goes in here: whoever registers that name is a developer.
 

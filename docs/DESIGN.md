@@ -923,7 +923,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-- Each of the two opens a window in the middle of the screen; clicking its button again, the cross or
+  For a developer in the game there is a third button, a database, that opens the admin window (see Admin).
+- Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
 - Settings has three tabs:
@@ -1330,6 +1331,29 @@ They took the village and are still there. The steps:
   Nothing can be changed afterwards.
 - Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.
 - Everything is kept in the same database as the characters.
+
+## Admin
+- A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: the characters, and the posts,
+  votes and comments of the dev board. Only in the game, also on the real server. The server checks every request.
+- First the PIN of the own account again, once per connection; wrong PINs count like wrong PINs when logging in.
+- A tab per table. The list shows 25 rows per page, the last saved or newest first, with a search field. A click on a row
+  opens its form: change it (only what was changed is sent), or delete it (a second click makes sure). "New row" makes
+  one. A value that is not right is refused with what is wrong, and nothing of the change is saved.
+- Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
+  (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
+  spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
+  inventory and quests as JSON. Items of The Drowned Bell need that quest. A guest keeps its name and gets no PIN.
+  A new character is an account and needs a PIN.
+- A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
+  was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its
+  connection.
+- A new name takes the posts, comments and votes along. A deleted character leaves its posts, comments and votes.
+  Deleting a post deletes its votes and comments.
+- The accounts of developers cannot be deleted or renamed, and no account can get the name of a developer: whoever has
+  that name is a developer.
+- Posts, votes and comments: their author or voter is an account that exists, and their post too. A vote counts for
+  the total level of the voter again when that one plays.
+- Every change is written in the log of the server, with who did it (never a PIN). Nothing can be undone.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - What else are coins for (besides the Wizard's shop), and which other items will there be?
