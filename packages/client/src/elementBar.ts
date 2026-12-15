@@ -128,9 +128,9 @@ export function matchupPercent(active: Element, other: Element): number {
   return bonus(active, other) || -bonus(other, active) || 0;
 }
 
-/** The matchup as shown in the ball of a spell: "+50%" or "-25%". */
+/** The matchup as shown in the ball of a spell: "+50%" or "+25%" (green or red tells which way). */
 export function matchupText(percent: number): string {
-  return `${percent > 0 ? "+" : ""}${percent}%`;
+  return `+${Math.abs(percent)}%`;
 }
 
 /** The matchup of a spell with the active one, small, green or red. */

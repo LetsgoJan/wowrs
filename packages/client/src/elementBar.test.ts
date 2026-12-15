@@ -87,7 +87,7 @@ describe("the matchup in a spell", () => {
   });
 
   it("is written with its sign", () => {
-    expect([matchupText(50), matchupText(-25)]).toEqual(["+50%", "-25%"]);
+    expect([matchupText(50), matchupText(-25)]).toEqual(["+50%", "+25%"]);
   });
 
   it("fits inside the ball, right of the lock and the key number and halfway between them", () => {
