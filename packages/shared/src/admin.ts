@@ -67,6 +67,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("scroll_bought", "Teleport scroll bought", "choice", { options: YES_NO }),
     editable("inventory", "Inventory", "json", { max: ADMIN_JSON_MAX, note: "A list of items; null is an empty slot." }),
     editable("quests", "Quests", "json", { max: ADMIN_JSON_MAX, note: "{}: no quests." }),
+    editable("bank", "Bank", "json", { max: ADMIN_JSON_MAX, note: "Empty: no account. A list of items; null is an empty slot; the slots go up to a multiple of 28 (at most 140)." }),
   ],
   board_items: [
     readOnly("id", "Id"),

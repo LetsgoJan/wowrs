@@ -131,6 +131,8 @@ describe("the admin window", () => {
       [{ inventory: "[" }, "Inventory: this is not valid JSON."],
       [{ inventory: '["bellPiece"]' }, "The inventory has items of The Drowned Bell, but the character does not have that quest. Take them out too, or give it the quest."],
       [{ quests: '{"other": {}}' }, "Quests: this is not a valid state of the quests."],
+      [{ bank: '["teleportScroll"]' }, 'Bank: "teleportScroll" cannot be in a bank.'],
+      [{ bank: "{}" }, "Bank: fill in nothing, or a list of at most 140 items."],
       [{ x: "5", y: "" }, "Fill in both x and y, or neither."],
       [{ map: "frelyord", x: "-5", y: "5" }, "Place x: fill in a number from 0."],
       [{ map: "frelyord", x: "5000", y: "5" }, "Nobody can stand at this place on this map."],
@@ -140,6 +142,11 @@ describe("the admin window", () => {
       expect(await save(values)).toEqual({ type: "adminError", text });
     }
     expect(store.load("Bob")!.progress).toEqual(progress); // nothing of it was saved
+
+    expect(await save({ bank: '["fish"]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
+    expect(store.load("Bob")!.progress.bank).toHaveLength(28);
+    expect(await save({ bank: "" })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
+    expect(store.load("Bob")!.progress.bank).toBeUndefined();
   });
 
   it("moves a character to another map, on its player spawn unless a place is given", async () => {
