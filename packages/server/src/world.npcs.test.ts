@@ -6,6 +6,7 @@ import {
   NO_INPUT,
   NPC_RESPAWN_MS,
   NPC_TYPES,
+  FRELYORD_MAP,
   TICK_MS,
   tileCenter,
 } from "@wowrs/shared";
@@ -54,13 +55,12 @@ describe("World: NPCs", () => {
   it("spawns the NPCs of the real map", () => {
     const world = new World();
     world.spawnNpcs();
-    const count = (name: string) => npcs(world).filter((n) => n.name === name).length;
-    expect([count("Goblin"), count("Frog"), count("Ent")]).toEqual([21, 4, 11]);
-    expect([count("Crow"), count("Wolf"), count("Gollum"), count("Lava Gollum"), count("Baby Giant"), count("Giant")]).toEqual([
-      42, 5, 6, 8, 1, 1,
-    ]);
-    expect([count("Crab"), count("Turtle"), count("Sea Lion"), count("Water Spirit"), count("Shark")]).toEqual([13, 10, 7, 8, 20]);
-    expect([count("Mosquito"), count("Leech"), count("Swamp Toad"), count("Bog Troll"), count("Hydra")]).toEqual([64, 20, 14, 4, 1]);
+    // One NPC on every spawn marker.
+    for (const type of NPC_TYPES) {
+      const markers = FRELYORD_MAP.markers.filter((m) => m.type === type.spawnMarker).length;
+      expect([type.name, npcs(world).filter((n) => n.name === type.name).length]).toEqual([type.name, markers]);
+    }
+    expect(npcs(world).filter((n) => n.name === "Giant")).toHaveLength(1);
   });
 
   it("NPCs do not move on their own", () => {

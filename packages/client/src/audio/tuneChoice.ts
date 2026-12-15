@@ -1,8 +1,8 @@
 import type { MapId, ZoneName } from "@wowrs/shared";
 import type { TuneId } from "./tunes";
 
-/** Every zone has its own tune. */
-export const ZONE_TUNES: Record<ZoneName, TuneId> = {
+/** Every zone of the town map has its own tune; the zones of Frelyord have that of Frelyord. */
+export const ZONE_TUNES: Partial<Record<ZoneName, TuneId>> = {
   "Driftmoor Coast": "driftmoor",
   Eldergrove: "eldergrove",
   Stonecrown: "stonecrown",
@@ -12,7 +12,7 @@ export const ZONE_TUNES: Record<ZoneName, TuneId> = {
 /** The tune of a place: that of its zone, and outside the zones that of the map. The title screen (null) has that of the town. */
 export function tuneOf(place: { mapId: MapId; zone: ZoneName | null } | null): TuneId {
   if (!place) return "town";
-  return place.zone ? ZONE_TUNES[place.zone] : place.mapId;
+  return (place.zone && ZONE_TUNES[place.zone]) || place.mapId;
 }
 
 /** A player must be this long in another zone before its tune starts, so walking along a border does not keep changing it. */

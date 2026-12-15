@@ -35,7 +35,7 @@ describe("the topics", () => {
   it("fill in the numbers of the game rules", () => {
     expect(topic("Health and dying")).toContain("After 3 seconds without damage you get 5%");
     expect(topic("Levels and XP")).toContain("A new player has 100.");
-    expect(topic("Spells and altars")).toMatch(/"Earth"},"North-east"/);
+    expect(topic("Spells and altars")).toMatch(/"Earth"},"West"/);
   });
 
   it("have every creature once, with what is special about it", () => {

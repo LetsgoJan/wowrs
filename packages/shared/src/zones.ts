@@ -1,5 +1,6 @@
 import { TILE_SIZE } from "./constants";
 import type { MapId } from "./maps";
+import { FRELYORD_BIOMES, biomeOutline } from "./frelyordLayout";
 
 /** A corner of the outline of a zone, in tiles. */
 type Point = readonly [x: number, y: number];
@@ -72,6 +73,8 @@ export const ZONES = [
   { name: "Eldergrove", mapId: "town", outline: [...STONECROWN_ELDERGROVE, ...ELDERGROVE_TOWN, ...ELDERGROVE_DRIFTMOOR, [0, 1250]] },
   { name: "Stonecrown", mapId: "town", outline: [...FROSTPEAK_STONECROWN, ...reversed(STONECROWN_TOWN), ...reversed(STONECROWN_ELDERGROVE)] },
   { name: "Frostpeak", mapId: "town", outline: [[0, 0], [980, 0], ...reversed(FROSTPEAK_TOWN), ...reversed(FROSTPEAK_STONECROWN)] },
+  // Frelyord: every biome is a zone, from the meadow in the middle out to sea (see frelyordLayout.ts).
+  ...FRELYORD_BIOMES.map((b, i) => ({ name: b.zone, mapId: "frelyord" as const, outline: biomeOutline(i) })),
 ] as const satisfies readonly Zone[];
 export type ZoneName = (typeof ZONES)[number]["name"];
 

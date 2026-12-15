@@ -3,9 +3,11 @@ import { MAP_IDS, ZONES } from "@wowrs/shared";
 import { TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
-  it("is another one in every zone and on every map", () => {
-    const tunes = [...ZONES.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...MAP_IDS.map((mapId) => tuneOf({ mapId, zone: null }))];
-    expect(new Set(tunes).size).toBe(ZONES.length + MAP_IDS.length);
+  it("is another one in every zone of the town map and on every map; the zones of Frelyord have that of Frelyord", () => {
+    const townZones = ZONES.filter((z) => z.mapId === "town");
+    const tunes = [...townZones.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...MAP_IDS.map((mapId) => tuneOf({ mapId, zone: null }))];
+    expect(new Set(tunes).size).toBe(townZones.length + MAP_IDS.length);
+    for (const z of ZONES.filter((z) => z.mapId === "frelyord")) expect(tuneOf({ mapId: "frelyord", zone: z.name })).toBe("frelyord");
   });
 
   it("on the title screen is that of the town", () => {

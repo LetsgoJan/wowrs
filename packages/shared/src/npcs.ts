@@ -455,7 +455,67 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     leashRange: DEFAULT_NPC_LEASH_RANGE,
     spawnMarker: "tideBruteSpawn",
   },
+  {
+    // The deep Frelyord (see Frelyord in docs/DESIGN.md): the heart of the biomes.
+    name: "Fire Imp",
+    radius: 7,
+    element: "fire",
+    stats: npcStats(520, 24, xpWithLevel("fire", 32)),
+    speed: 230,
+    aggroRange: 150,
+    leashRange: 400,
+    burn: { damagePerSecond: 5, durationMs: 3000 },
+    spawnMarker: "fireImpSpawn",
+  },
+  {
+    name: "Fire Elemental",
+    radius: 13,
+    element: "fire",
+    stats: npcStats(2400, 95, xpWithLevel("fire", 56)),
+    speed: 130,
+    aggroRange: 150,
+    leashRange: 350,
+    hitIntervalMs: 2000,
+    burn: { damagePerSecond: 10, durationMs: 4000 },
+    spawnMarker: "fireElementalSpawn",
+  },
+  {
+    name: "Magma Golem",
+    radius: 16,
+    element: "lava",
+    stats: npcStats(3200, 130, xpWithLevel("lava", 58)),
+    speed: 90,
+    aggroRange: 120,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    burn: { damagePerSecond: 8, durationMs: 4000 },
+    spawnMarker: "magmaGolemSpawn",
+  },
+  {
+    name: "Elder Ent",
+    radius: 17,
+    element: "nature",
+    stats: npcStats(3000, 40, xpWithLevel("nature", 56)),
+    speed: 120,
+    aggroRange: 200,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    spawnMarker: "elderEntSpawn",
+  },
+  {
+    name: "Granite Golem",
+    radius: 17,
+    element: "earth",
+    stats: npcStats(3600, 120, xpWithLevel("earth", 58)),
+    speed: 80,
+    aggroRange: DEFAULT_NPC_AGGRO_RANGE,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    hitIntervalMs: 3000,
+    spawnMarker: "graniteGolemSpawn",
+  },
 ];
+
+/** The NPC types of the hearts of the biomes of Frelyord, near the altars. */
+export const HEART_NPCS: readonly string[] = ["Fire Imp", "Fire Elemental", "Magma Golem", "Elder Ent", "Granite Golem"];
 
 /** The names of the NPC types that live only in the mountains: Stonecrown and Frostpeak. */
 export const MOUNTAIN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];

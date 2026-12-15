@@ -3,6 +3,7 @@ import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
   MOUNTAIN_NPCS,
+  HEART_NPCS,
   cloneStats,
   elementLevels,
   perElement,
@@ -12,8 +13,8 @@ import {
   totalLevel,
 } from "./index";
 
-/** Every NPC type but those of Stonecrown, which have a test of their own below. */
-const ELSEWHERE = NPC_TYPES.filter((t) => !MOUNTAIN_NPCS.includes(t.name));
+/** Every NPC type but those of Stonecrown and of the hearts of Frelyord, which have tests of their own below. */
+const ELSEWHERE = NPC_TYPES.filter((t) => !MOUNTAIN_NPCS.includes(t.name) && !HEART_NPCS.includes(t.name));
 
 describe("stats", () => {
   it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
@@ -206,6 +207,27 @@ describe("stats", () => {
 
   it("only Hydras give every opponent their full attack", () => {
     for (const t of ELSEWHERE) expect(t.fullAttackOnEach).toBe(t.name === "Hydra" ? true : undefined);
+  });
+
+  it("the NPCs of the hearts of Frelyord have the agreed stats and specials", () => {
+    const row = (name: string) => {
+      const t = NPC_TYPES.find((t) => t.name === name)!;
+      const levels = elementLevels(t.stats.elementXp);
+      return [t.radius, t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.leashRange, t.element, levels[t.element], totalLevel(levels), t.hitIntervalMs, t.burn];
+    };
+    expect(HEART_NPCS.map(row)).toEqual([
+      [7, 520, 24, 230, 150, 400, "fire", 32, 38, undefined, { damagePerSecond: 5, durationMs: 3000 }],
+      [13, 2400, 95, 130, 150, 350, "fire", 56, 62, 2000, { damagePerSecond: 10, durationMs: 4000 }],
+      [16, 3200, 130, 90, 120, 300, "lava", 58, 64, 3000, { damagePerSecond: 8, durationMs: 4000 }],
+      [17, 3000, 40, 120, 200, 300, "nature", 56, 62, undefined, undefined],
+      [17, 3600, 120, 80, 100, 300, "earth", 58, 64, 3000, undefined],
+    ]);
+    for (const name of HEART_NPCS) {
+      const t = NPC_TYPES.find((t) => t.name === name)!;
+      expect([t.freezeMs, t.lifeStealPercent, t.bloodlust, t.poison, t.constantRegenPercent, t.fullAttackOnEach, t.herdRange, t.aggroSlowPercent]).toEqual(
+        Array(8).fill(undefined),
+      );
+    }
   });
 
   it("Mammoths have a herd of 400 units, Mosquitoes a swarm of 300", () => {

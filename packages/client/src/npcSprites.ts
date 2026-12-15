@@ -473,6 +473,58 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.ellipse(0.85, 0, 0.27, 0.17, "#d64a3a");
     bothSides((side) => s.circle(0.85, side * 0.09, 0.05, "#ffeb3b"));
   },
+  // The hearts of the biomes of Frelyord.
+  "Fire Imp": (s) => {
+    // A small red devil: bat wings, a thin tail, a head with two horns.
+    bothSides((side) => s.poly([0, side * 0.3, -0.35, side * 1, 0.15, side * 0.75, 0.3, side * 0.35], "#b71c1c"));
+    s.line([-0.4, 0, -0.95, 0.25, -1.1, 0.1], 0.08, "#c62828");
+    s.ellipse(-0.1, 0, 0.45, 0.35, "#e53935");
+    s.circle(0.35, 0, 0.32, "#ef5350");
+    bothSides((side) => s.poly([0.4, side * 0.15, 0.75, side * 0.38, 0.5, side * 0.3], "#3e2723"));
+    bothSides((side) => s.circle(0.55, side * 0.12, 0.06, "#ffeb3b"));
+  },
+  "Fire Elemental": (s) => {
+    // A living flame: tongues of fire trailing behind a glowing core.
+    s.translucent();
+    for (const [y, l] of [[-0.45, 1.1], [0, 1.25], [0.45, 1.1]]) s.poly([0.3, y * 0.6 - 0.35, -l, y, 0.3, y * 0.6 + 0.35], "#ff6d00");
+    s.opaque();
+    s.circle(0.1, 0, 0.75, "#ff9100");
+    s.circle(0.2, 0, 0.48, "#ffc400");
+    s.circle(0.28, 0, 0.22, "#fff59d");
+  },
+  "Magma Golem": (s) => {
+    // Like the Stone Golem, of black rock with glowing cracks.
+    bothSides((side) => {
+      s.poly([0.4, side * 0.5, 0.8, side * 0.5, 0.95, side * 0.75, 0.75, side * 0.98, 0.4, side * 0.95, 0.3, side * 0.7], "#3e2723");
+      s.poly([-0.4, side * 0.4, 0.25, side * 0.45, 0.3, side * 0.95, -0.1, side * 1.1, -0.45, side * 0.85], "#2d1b17");
+    });
+    s.poly([-0.6, -0.4, -0.2, -0.62, 0.35, -0.5, 0.5, 0, 0.35, 0.5, -0.2, 0.62, -0.6, 0.4], "#4e342e");
+    s.line([-0.45, -0.3, -0.1, 0, -0.35, 0.35], 0.07, "#ff6d00");
+    s.line([0.05, -0.45, 0.15, -0.1], 0.06, "#ff9100");
+    s.poly([0, -0.25, 0.4, -0.25, 0.5, 0, 0.4, 0.25, 0, 0.25], "#5d4037");
+    bothSides((side) => s.circle(0.36, side * 0.12, 0.06, "#ffab00"));
+  },
+  "Elder Ent": (s) => {
+    // An old Ent: thick arms of branches under a dark, wide crown with a few autumn leaves.
+    bothSides((side) => s.line([0, side * 0.5, 1.05, side * 0.75], 0.18, "#4e342e"));
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      s.circle(Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0.45, "#1b5e20");
+    }
+    s.circle(0, 0, 0.5, "#2e7d32");
+    for (const [x, y] of [[0.3, -0.5], [-0.5, 0.3], [0.1, 0.6]]) s.circle(x, y, 0.1, "#e65100");
+  },
+  "Granite Golem": (s) => {
+    // Like the Stone Golem, of speckled pale granite.
+    bothSides((side) => {
+      s.poly([0.4, side * 0.5, 0.8, side * 0.5, 0.95, side * 0.75, 0.75, side * 0.98, 0.4, side * 0.95, 0.3, side * 0.7], "#bdb8b0");
+      s.poly([-0.4, side * 0.4, 0.25, side * 0.45, 0.3, side * 0.95, -0.1, side * 1.1, -0.45, side * 0.85], "#a8a29a");
+    });
+    s.poly([-0.6, -0.4, -0.2, -0.62, 0.35, -0.5, 0.5, 0, 0.35, 0.5, -0.2, 0.62, -0.6, 0.4], "#c9c4bb");
+    for (const [x, y] of [[-0.3, -0.2], [-0.1, 0.35], [-0.4, 0.15]]) s.circle(x, y, 0.06, "#6d6760");
+    s.poly([0, -0.25, 0.4, -0.25, 0.5, 0, 0.4, 0.25, 0, 0.25], "#dcd7ce");
+    bothSides((side) => s.circle(0.36, side * 0.12, 0.06, "#4fc3f7"));
+  },
 };
 
 /** Shapes that draw on a canvas whose transform is already set to the drawing's units. */

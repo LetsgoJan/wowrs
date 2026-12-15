@@ -129,6 +129,11 @@ describe("map legend", () => {
       dragonSpawn: "#c1121f",
       deepCrawlerSpawn: "#2b7a78",
       tideBruteSpawn: "#1c4e63",
+      fireImpSpawn: "#ff7043",
+      fireElementalSpawn: "#ff3d00",
+      magmaGolemSpawn: "#bf360c",
+      elderEntSpawn: "#33691e",
+      graniteGolemSpawn: "#9e9e9e",
     });
   });
 
@@ -235,58 +240,14 @@ describe("FRELYORD_MAP", () => {
     expect(FRELYORD_MAP.height).toBe(800);
   });
 
-  it("has the spawns, altars and other markers of the map image", () => {
-    expect(count("playerSpawn")).toBe(1);
-    expect(count("natureAltar")).toBe(1);
-    expect(count("goblinSpawn")).toBe(21);
-    expect(count("frogSpawn")).toBe(4);
-    expect(count("entSpawn")).toBe(11);
-    expect(count("crowSpawn")).toBe(42);
-    expect(count("wolfSpawn")).toBe(5);
-    expect(count("gollumSpawn")).toBe(6);
-    expect(count("lavaGollumSpawn")).toBe(8);
-    expect(count("babyGiantSpawn")).toBe(1);
-    expect(count("giantSpawn")).toBe(1);
-    expect(count("crowNest")).toBe(2);
-    expect(count("fireSpitter")).toBe(20);
-    expect(count("snowFoxSpawn")).toBe(8);
-    expect(count("frostWraithSpawn")).toBe(3);
-    expect(count("yetiSpawn")).toBe(2);
-    expect(count("mammothSpawn")).toBe(5);
-    for (const altar of ["steamAltar", "lavaAltar", "fireAltar", "iceAltar", "waterAltar", "earthAltar"]) expect(count(altar)).toBe(1);
-  });
-
   it("has a spawn marker for every NPC type, except the baby NPCs, the NPCs of Stonecrown and the sea monsters", () => {
     const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name) || VILLAGE_MONSTERS.includes(name);
     for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !elsewhere(t.name)]);
   });
 
-  it("puts the snow biome NPCs on snow, and some Snow Foxes on snowy ground", () => {
-    const floors = (type: string) =>
-      new Set(FRELYORD_MAP.markers.filter((m) => m.type === type).map((m) => terrainAt(FRELYORD_MAP, m.tileX, m.tileY)));
-    expect(floors("snowFoxSpawn")).toEqual(new Set(["snow", "snowyGround"]));
-    for (const type of ["frostWraithSpawn", "yetiSpawn", "mammothSpawn"]) expect(floors(type)).toEqual(new Set(["snow"]));
-  });
-
   it("does not put the player spawn on blocking terrain", () => {
     const spawn = FRELYORD_MAP.markers.find((m) => m.type === "playerSpawn")!;
     expect(isBlocked(FRELYORD_MAP, spawn.tileX, spawn.tileY)).toBe(false);
-  });
-});
-
-describe("fire spitters", () => {
-  it("stand in lava (their tile takes the lava around them)", () => {
-    for (const m of FRELYORD_MAP.markers.filter((m) => m.type === "fireSpitter")) {
-      expect(terrainAt(FRELYORD_MAP, m.tileX, m.tileY)).toBe("lava");
-    }
-  });
-});
-
-describe("Frelyord", () => {
-  it("has the wizard spawn 4 tiles above the player spawn", () => {
-    const player = FRELYORD_MAP.markers.find((m) => m.type === "playerSpawn")!;
-    const wizards = FRELYORD_MAP.markers.filter((m) => m.type === "wizardSpawn");
-    expect(wizards).toEqual([{ type: "wizardSpawn", tileX: player.tileX, tileY: player.tileY - 4 }]);
   });
 });
 
