@@ -24,8 +24,8 @@ describe("work objects", () => {
     ]);
   });
 
-  it("names the smithy, kitchen, brewery and dev board, and the areas of the woodcutter, the quarry and the frozen lake", () => {
+  it("names the smithy, kitchen, brewery, bank and dev board, and the areas of the woodcutter, the quarry and the frozen lake", () => {
     const texts = mapPlaceLabels(TOWN_MAP).map((l) => l.text).sort();
-    expect(texts).toEqual(["Brewery", "Dev board", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Woodcutter"]);
+    expect(texts).toEqual(["Bank", "Brewery", "Dev board", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Woodcutter"]);
   });
 });

@@ -7,6 +7,7 @@ import {
   worldSize,
   type Element,
   type BallState,
+  type Bank,
   type PlayerPossessions,
   type JobView,
   type QuestView,
@@ -22,6 +23,7 @@ import type { UnlockPhase } from "./spellUnlock";
 import { drawElementInfo } from "./elementInfo";
 import { drawChatBox } from "./chatBox";
 import { drawShop } from "./shopScreen";
+import { bankTooltip, drawBank } from "./bankScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
@@ -69,6 +71,8 @@ export interface OwnOverlay {
   speech?: readonly { npcId: string; text: string }[];
   /** The Wizard's shop, when it is open: drawn with the player's possessions. */
   shop?: PlayerPossessions | null;
+  /** The own bank, when its window is open. */
+  bank?: Bank | null;
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
   /** The global chat: its lines, and whether the line to type in is open. */
@@ -225,8 +229,11 @@ export function render(
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop);
+  if (own.bank) drawBank(ctx, width, height, own.bank);
   if (own.mouse) {
-    const text = tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);
+    const text =
+      (own.bank && bankTooltip(width, height, own.bank, own.mouse.x, own.mouse.y)) ||
+      tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);
     if (text) drawTooltip(ctx, width, height, own.mouse, text);
   }
 }

@@ -247,6 +247,8 @@
   to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
   ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
   those of Frostpeak: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
+- One house on the east side of the square is the bank (see Bank): "Bank" on its roof, and the Banker
+  in front of its door (west of it).
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace and the fireplace stand against the wall of the house, next
   to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -712,7 +714,7 @@
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins, the inventory and how far it is in its quests.
+  health, the coins, the inventory, the bank and how far it is in its quests.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -1070,13 +1072,31 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   an item with the mouse shows a tooltip with its name, and for an item that can be used what a
   click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
-  Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop.
+  Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
 - Both are saved with the character (see Characters and saving) and kept when dying.
 - Only the player itself is told its coins and inventory (not the other players), and only when
   they change.
+
+## Bank
+- The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) in front of its
+  door, talks like the people of the quests (E: "Press E to talk").
+- Without an account he offers one: "Open an account (500 coins)" costs 500 coins and gives a bank of 28 slots. Without
+  the coins he says so and nothing happens.
+- With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
+  slots (5 times 28); at 140 that answer is gone. Without the coins he says so.
+- The bank window: in the middle of the screen, "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
+  button and the slots in rows of 14 (like the inventory: one item per slot, no stacking, a tooltip with the name). It
+  opens with the inventory screen. A click on a bank slot moves its item to the first free slot of the inventory; a
+  click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
+  all" moves every item that may go in, while there is room. "Your bank is full." / "Your inventory is full." when there
+  is no room. E, Escape or walking away from the Banker (more than 50 units) closes it.
+- The teleport scroll and the items of quests stay in the inventory ("This stays in your inventory."): the game looks
+  for them there.
+- The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
+  for guests.
 
 ## Jobs
 - In and around the starter town every element has a job: a work spot where a player plays a
@@ -1349,7 +1369,8 @@ They took the village and are still there. The steps:
 - Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
-  inventory and quests as JSON. Items of The Drowned Bell need that quest. A guest keeps its name and gets no PIN.
+  inventory, quests and bank as JSON (an empty bank: no account). Items of The Drowned Bell need that quest; the
+  teleport scroll and quest items cannot be in a bank. A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN.
 - A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
   was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its

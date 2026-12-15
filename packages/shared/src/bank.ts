@@ -10,8 +10,8 @@ import { UNDROPPABLE_ITEMS } from "./shop";
 export const BANKER = "Banker";
 /** Where the Banker stands: in front of the door of the bank, on the east side of the square. */
 export const BANKER_PLACE = { x: tileCenter(794), y: tileCenter(705), radius: 10 };
-/** The name above the door of the bank. */
-export const BANK_SIGN = { x: tileCenter(797), y: tileCenter(701) };
+/** Where the name of the bank is shown: on its roof, east of the door. */
+export const BANK_SIGN = { x: tileCenter(807), y: tileCenter(705) };
 /** The bank window works within this distance of the Banker (center to center), like the Wizard's shop. */
 export const BANK_RANGE = 50;
 

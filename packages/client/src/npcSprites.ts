@@ -86,6 +86,13 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0.05, 0, 0.35, "#3949ab");
     s.poly([0.05, -0.16, 0.1, -0.05, 0.21, -0.05, 0.12, 0.03, 0.15, 0.14, 0.05, 0.07, -0.05, 0.14, -0.02, 0.03, -0.11, -0.05, 0, -0.05], "#ffeb3b");
   },
+  Banker: (s) => {
+    // A neat dark green suit, a coin purse at the belt and a round black hat.
+    humanoid(s, "#2e5d3a", SKIN);
+    s.circle(-0.1, 0.62, 0.16, "#f5c542");
+    s.circle(-0.05, 0, 0.42, "#1f1f1f");
+    s.circle(-0.05, 0, 0.3, "#333");
+  },
   // The people and the monsters of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md).
   Bess: (s) => {
     // The captain of the outpost: a dark red coat with gold, and a wide black hat with a feather.

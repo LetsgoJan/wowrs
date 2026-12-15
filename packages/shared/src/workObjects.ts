@@ -4,6 +4,8 @@ import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
 import { questObstacles } from "./drownedBell";
 import { boardObstacles } from "./board";
+import { BANK_SIGN } from "./bank";
+import { TOWN_MAP } from "./maps";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -76,5 +78,6 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
     });
   }
   for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
+  if (map === TOWN_MAP) labels.push({ text: "Bank", ...BANK_SIGN });
   return labels;
 }
