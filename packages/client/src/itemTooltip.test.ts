@@ -15,14 +15,14 @@ describe("the item tooltip", () => {
     expect(tooltipAt(W, H, inside(rows[0]), false, null)).toBeNull();
   });
 
-  it("tells how to use a usable item in the open inventory, and nothing for other items", () => {
+  it("names every item in the open inventory, and tells how to use a usable one", () => {
     const inventory = emptyInventory();
     inventory[0] = "healthPotion";
     inventory[1] = "teleportScroll";
     inventory[2] = "fish";
     const { slots } = inventoryLayout(W, H);
     const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, inventory);
-    expect([at(0), at(1), at(2), at(3)]).toEqual(["Click to drink", "Click to use", null, null]);
+    expect([at(0), at(1), at(2), at(3)]).toEqual(["Health potion: click to drink", "Teleport scroll: click to use", "Fish", null]);
     expect(tooltipAt(W, H, inside(slots[0]), false, null)).toBeNull();
   });
 

@@ -1,9 +1,9 @@
-import { useHint, type Inventory } from "@wowrs/shared";
+import { ITEMS, useHint, type Inventory } from "@wowrs/shared";
 import { slotAt } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
 
-/** The tooltip at the mouse when it hovers over a shop article or a usable item in the inventory. */
+/** The tooltip at the mouse when it hovers over a shop article or an item in the inventory. */
 
 const MAX_TEXT_WIDTH = 220;
 const PADDING = 8;
@@ -23,7 +23,9 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   if (shopOpen && insideShop(width, height, mouse.x, mouse.y)) return articleAt(width, height, mouse.x, mouse.y)?.description ?? null;
   const slot = inventory ? slotAt(width, height, mouse.x, mouse.y) : null;
   const item = slot === null ? null : inventory?.[slot];
-  return item ? useHint(item) : null;
+  if (!item) return null;
+  const hint = useHint(item);
+  return hint ? `${ITEMS[item].name}: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}` : ITEMS[item].name;
 }
 
 /** The top left corner of a tooltip: right below the mouse, or on its other side where it would leave the screen. */
