@@ -1319,7 +1319,8 @@ They took the village and are still there. The steps:
   same in both. A guest can read everything, but not vote or write.
 - The list shows 20 posts per page: the votes with an arrow up and down, the title, who wrote it, how long ago, and the
   number of comments. Sorted by Top (highest score first) or New.
-- Votes: up, down or neutral; a click on the arrow that is on makes the vote neutral again. A vote counts for the total
+- Votes: up, down or neutral; a click on the arrow that is on makes the vote neutral again. The own vote shows in
+  green (up) or red (down), on its arrow and the score. A vote counts for the total
   level of the voter (7 for a new player), and grows along with it, also for votes given before. There are no
   votes on comments.
 - A click on a post shows its whole text and its comments, the oldest first (at most the last 200). Players who look at

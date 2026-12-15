@@ -1061,12 +1061,12 @@ li.board-row:hover {
 
 .votes .up[aria-pressed="true"],
 .votes[data-vote="1"] b {
-  color: #ff7a3c;
+  color: #6fd24f; /* up: green */
 }
 
 .votes .down[aria-pressed="true"],
 .votes[data-vote="-1"] b {
-  color: #8fa6ff;
+  color: #ff5a4a; /* down: red */
 }
 
 .board-text {
