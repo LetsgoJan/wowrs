@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { isBlocked, terrainAt, tileCenter } from "./map";
 import { MAPS, TOWN_MAP } from "./maps";
 import { NPC_TYPES, MOUNTAIN_NPCS, VILLAGE_MONSTERS } from "./npcs";
-import { ZONES, insideOutline, zoneAt } from "./zones";
+import { TOWN_NAME, ZONES, insideOutline, placeNameAt, zoneAt } from "./zones";
 
 /** Tile columns in the tests of the Driftmoor Coast count from here, about its west edge. */
 const EAST = 490;
@@ -70,6 +70,13 @@ describe("zones", () => {
     expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 600))?.name).toBe("Driftmoor Coast");
     expect(zoneAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 287))).toBeNull(); // the town square
     expect(zoneAt("frelyord", tileCenter(EAST + 276), tileCenter(NORTH + 600))).toBeNull();
+  });
+
+  it("outside the zones the map of the town is the town, Driftmoor; Frelyord has no name outside zones", () => {
+    expect(placeNameAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 287))).toBe(TOWN_NAME);
+    expect(TOWN_NAME).toBe("Driftmoor");
+    expect(placeNameAt("town", tileCenter(EAST + 276), tileCenter(NORTH + 600))).toBe("Driftmoor Coast");
+    expect(placeNameAt("frelyord", tileCenter(100), tileCenter(100))).toBeNull();
   });
 });
 

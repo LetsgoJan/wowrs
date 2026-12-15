@@ -215,7 +215,7 @@
   sail seen from above.
 
 ## Starter town
-- The starter town is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
+- The starter town is called Driftmoor. It is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
   town and everything that belongs to it (described here) lie in 490 x 420 tiles on the right, from tile
   row 400 down; south of it is the Driftmoor Coast, west of both is Eldergrove, and north of all are
   Stonecrown and Frostpeak (see Zones). The beach of the town goes on to the north and then bends to the east,
@@ -292,7 +292,8 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- There are four zones now: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Each has its own music (see Audio). A zone can have any shape: its
+- There are four zones now: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Outside them, on the map of the
+  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Each has its own music (see Audio). A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
   are in no zone.

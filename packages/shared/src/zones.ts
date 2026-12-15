@@ -86,6 +86,17 @@ export function insideOutline(outline: readonly Point[], x: number, y: number): 
   return inside;
 }
 
+/** The name of the starter town (see Starter town in docs/DESIGN.md). */
+export const TOWN_NAME = "Driftmoor";
+
+/**
+ * The name of the place (in units) on a map that shows when a player walks in: its zone, or on the
+ * map of the town the town itself (with what belongs to it) outside the zones. Null elsewhere.
+ */
+export function placeNameAt(mapId: MapId, x: number, y: number): string | null {
+  return zoneAt(mapId, x, y)?.name ?? (mapId === "town" ? TOWN_NAME : null);
+}
+
 /** The zone at a place (in units) on a map, or null. */
 export function zoneAt(mapId: MapId, x: number, y: number): (typeof ZONES)[number] | null {
   const tileX = x / TILE_SIZE;

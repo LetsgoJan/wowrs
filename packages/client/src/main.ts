@@ -3,7 +3,7 @@ import {
   JOIN_ERROR_TEXT,
   MAPS,
   TELEPORT_HINT,
-  zoneAt,
+  placeNameAt,
   type MapId,
   parseServerMessage,
   type ClientMessage,
@@ -639,7 +639,7 @@ function frame() {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
       elementInfo.update(now, me.element);
-      zoneTitle.update(now, zoneAt(mapId, me.x, me.y)?.name ?? null);
+      zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
     }
