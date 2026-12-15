@@ -1,8 +1,8 @@
-import { SNOW_SLOW_PERCENT, SUPER_HOT_FLOOR_DAMAGE_PERCENT, TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
+import { SNOW_SLOW_PERCENT, SUPER_HOT_FLOOR_DAMAGE_PERCENT, terrainAtPoint, type GameMap } from "@wowrs/shared";
 import type { Ball } from "./ball";
 
 function floorUnder(b: Ball, map: GameMap) {
-  return terrainAt(map, Math.floor(b.x / TILE_SIZE), Math.floor(b.y / TILE_SIZE));
+  return terrainAtPoint(map, b.x, b.y);
 }
 
 /**

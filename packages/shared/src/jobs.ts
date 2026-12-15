@@ -1,6 +1,7 @@
-import { BALL_RADIUS, TILE_SIZE } from "./constants";
+import { BALL_RADIUS } from "./constants";
 import { type Element } from "./elements";
-import { isBlocked, type GameMap } from "./map";
+import { type GameMap } from "./map";
+import { isBlockedAt } from "./terrainShape";
 import type { ItemType } from "./inventory";
 
 /** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
@@ -252,7 +253,7 @@ export function brewingValves(map: GameMap, kettle: { x: number; y: number; radi
     const x = kettle.x + Math.cos(angle(i)) * d;
     const y = kettle.y + Math.sin(angle(i)) * d;
     return [[0, 0], [BALL_RADIUS - 1, 0], [1 - BALL_RADIUS, 0], [0, BALL_RADIUS - 1], [0, 1 - BALL_RADIUS]].every(
-      ([dx, dy]) => !isBlocked(map, Math.floor((x + dx) / TILE_SIZE), Math.floor((y + dy) / TILE_SIZE)),
+      ([dx, dy]) => !isBlockedAt(map, x + dx, y + dy),
     );
   });
   const pool = free.length >= BREWING.valves ? free : [0, 4, 8];

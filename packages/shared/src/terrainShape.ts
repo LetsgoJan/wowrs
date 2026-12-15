@@ -1,5 +1,5 @@
 import { TILE_SIZE } from "./constants";
-import { terrainAt, type GameMap, type Terrain } from "./map";
+import { BLOCKING_TERRAINS, terrainAt, type GameMap, type Terrain } from "./map";
 
 /**
  * The shape of the terrain, for the game rules and for drawing alike: tiles are connected
@@ -64,6 +64,12 @@ export function blockingShapes(map: GameMap, tx: number, ty: number, blocks: Ter
   const T = TILE_SIZE;
   const x0 = tx * T;
   const y0 = ty * T;
+  const ownBlocks = blocks(own);
+  // Most tiles have the terrain of all four neighbours along their sides: no corner is cut.
+  const sides = [terrainAt(map, tx - 1, ty), terrainAt(map, tx + 1, ty), terrainAt(map, tx, ty - 1), terrainAt(map, tx, ty + 1)];
+  if (sides.every((t) => t === own || t === null)) {
+    return ownBlocks ? [[[x0, y0], [x0 + T, y0], [x0 + T, y0 + T], [x0, y0 + T]]] : [];
+  }
   // Corners clockwise from the top left, each with its two neighbours along the sides.
   const corners: { sx: Side; sy: Side; at: [number, number]; before: [number, number]; after: [number, number] }[] = [
     { sx: -1, sy: -1, at: [x0, y0], before: [x0, y0 + T / 2], after: [x0 + T / 2, y0] },
@@ -71,7 +77,6 @@ export function blockingShapes(map: GameMap, tx: number, ty: number, blocks: Ter
     { sx: 1, sy: 1, at: [x0 + T, y0 + T], before: [x0 + T, y0 + T / 2], after: [x0 + T / 2, y0 + T] },
     { sx: -1, sy: 1, at: [x0, y0 + T], before: [x0 + T / 2, y0 + T], after: [x0, y0 + T / 2] },
   ];
-  const ownBlocks = blocks(own);
   const shapes: Polygon[] = [];
   const tile: [number, number][] = [];
   for (const c of corners) {
@@ -106,4 +111,10 @@ export function closestOnPolygon(polygon: Polygon, x: number, y: number): { x: n
     if (dist < best.dist) best = { x: px, y: py, dist };
   }
   return { x: best.x, y: best.y, inside };
+}
+
+/** Is there terrain that blocks players at this point (in the shape it is drawn)? */
+export function isBlockedAt(map: GameMap, x: number, y: number): boolean {
+  const terrain = terrainAtPoint(map, x, y);
+  return terrain !== null && BLOCKING_TERRAINS.has(terrain);
 }

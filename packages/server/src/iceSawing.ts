@@ -3,7 +3,7 @@ import {
   TILE_SIZE,
   nearestOnPolyline,
   polylineLength,
-  terrainAt,
+  terrainAtPoint,
   type GameMap,
   type IceSawingView,
   type Point,
@@ -36,7 +36,7 @@ export function lineOnIce(map: GameMap, points: readonly Point[], margin: number
   for (let along = 0; along <= total; along += 5) {
     const { x, y } = pointOn(points, along);
     for (const [dx, dy] of [[0, 0], [margin, 0], [-margin, 0], [0, margin], [0, -margin]]) {
-      if (terrainAt(map, Math.floor((x + dx) / TILE_SIZE), Math.floor((y + dy) / TILE_SIZE)) !== "frozenLake") return false;
+      if (terrainAtPoint(map, x + dx, y + dy) !== "frozenLake") return false;
     }
   }
   return true;

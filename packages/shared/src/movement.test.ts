@@ -205,28 +205,80 @@ describe("stepPlayer: terrain", () => {
   });
 });
 
+describe("stepPlayer: walls in the shape they are drawn", () => {
+  /** Ground and rock: rock where `rock(x, y)` for tile (x, y); the player spawn bottom left. */
+  function shaped(rock: (x: number, y: number) => boolean, size = 60): GameMap {
+    return mapFromRows(
+      Array.from({ length: size }, (_, y) => [...Array(size).keys()].map((x) => (x === 0 && y === size - 1 ? "P" : rock(x, y) ? "r" : "g")).join("")),
+    );
+  }
+  // A staircase of rock tiles, drawn as one straight line at 45 degrees: rock where x + y >= 60.
+  const slope = shaped((x, y) => x + y >= 60);
+  /** How far a point is from that line (positive on the ground side). The line runs through the middles of the tile sides. */
+  const fromLine = (b: Circle) => (60 * TILE_SIZE + TILE_SIZE / 2 - b.x - b.y) / Math.SQRT2;
+
+  it("slides along a slanted wall at an even speed, without bumping on the tiles", () => {
+    const p = walk(testPlayer("a", 200, 300), { right: true }, 1500, [], slope);
+    expect(fromLine(p)).toBeCloseTo(BALL_RADIUS); // it leans against the line
+    const speeds: number[] = [];
+    let last = { x: p.x, y: p.y };
+    for (let i = 0; i < steps(1000); i++) {
+      stepPlayer(p, { ...NO_INPUT, right: true }, [], slope);
+      speeds.push(Math.hypot(p.x - last.x, p.y - last.y));
+      last = { x: p.x, y: p.y };
+      expect(fromLine(p)).toBeGreaterThan(BALL_RADIUS - 0.01);
+    }
+    // Moving right into a wall at 45 degrees: up along it at MOVE_SPEED / sqrt 2.
+    const expected = (MOVE_SPEED * Math.SQRT1_2 * MOVE_STEP_MS) / 1000;
+    for (const s of speeds) expect(s).toBeCloseTo(expected, 3);
+    expect(p.vy).toBeLessThan(0);
+  });
+
+  it("does not pass through a slanted wall of one tile", () => {
+    // Rock on the diagonal x = y: a band at 45 degrees.
+    const band = shaped((x, y) => x === y);
+    const p = walk(testPlayer("a", 150, 350), { right: true, up: true }, 2000, [], band);
+    expect(p.y).toBeGreaterThan(p.x); // still on its own side
+    const back = walk({ ...p }, { left: true, down: true }, 300, [], band);
+    expect(back.y - back.x).toBeGreaterThan(p.y - p.x + 50); // and it can move away
+  });
+
+  it("is blocked by a cut corner of rock in a ground tile", () => {
+    // g r     tiles (30, 30) to (31, 31): the ground tile gets rock in its bottom right corner, so
+    // r r     the ball coming from the top left stops against the line x + y = 615, not the corner (310, 310).
+    const corner = shaped((x, y) => x >= 30 && x <= 31 && y >= 30 && y <= 31 && !(x === 30 && y === 30));
+    const p = walk(testPlayer("a", 260, 260), { right: true, down: true }, 1000, [], corner);
+    expect(p.x).toBeCloseTo(p.y);
+    expect(p.x + p.y).toBeCloseTo(615 - BALL_RADIUS * Math.SQRT2);
+  });
+});
+
 describe("moveBy", () => {
-  it("uses the given tile blocker", () => {
+  /** Ground with stone from tile x = 5 on, or only in column 5. */
+  const STONE_FROM_5 = mapFromRows(Array.from({ length: 30 }, (_, y) => (y === 29 ? "P" : "g").padEnd(5, "g") + "s".repeat(25)));
+  const STONE_AT_5 = mapFromRows(Array.from({ length: 30 }, (_, y) => (y === 29 ? "P" : "g").padEnd(5, "g") + "s" + "g".repeat(24)));
+  const stone = (t: string) => t === "stone";
+
+  it("uses the given terrain blocker", () => {
     const p = testPlayer("a", 15, 15);
-    // Everything from x = 50 blocks.
-    moveBy(p, 100, 0, { map: MAP, obstacles: [], blocksTile: (tx) => tx >= 5 });
+    moveBy(p, 100, 0, { map: STONE_FROM_5, obstacles: [], blocks: stone });
     expect(p.x).toBeCloseTo(50 - BALL_RADIUS);
   });
 
   it("does not pass through a wall of one tile, even with a large step", () => {
     const p = testPlayer("a", 15, 15);
-    moveBy(p, 500, 0, { map: MAP, obstacles: [], blocksTile: (tx) => tx === 5 });
+    moveBy(p, 500, 0, { map: STONE_AT_5, obstacles: [], blocks: stone });
     expect(p.x).toBeCloseTo(50 - BALL_RADIUS);
   });
 
   it("uses the radius of the ball against walls, other balls and the edge of the world", () => {
     const small = { ...testPlayer("a", 15, 15), radius: 4 };
-    moveBy(small, 500, 0, { map: MAP, obstacles: [], blocksTile: (tx) => tx === 5 });
+    moveBy(small, 500, 0, { map: STONE_AT_5, obstacles: [], blocks: stone });
     expect(small.x).toBeCloseTo(50 - 4); // also not through the thin wall
     const big = { ...testPlayer("b", 100, 100), radius: 25 };
-    moveBy(big, 200, 0, { map: MAP, obstacles: [testGoblin("n", 200, 100)], blocksTile: () => false });
+    moveBy(big, 200, 0, { map: MAP, obstacles: [testGoblin("n", 200, 100)], blocks: () => false });
     expect(big.x).toBeCloseTo(200 - 25 - BALL_RADIUS);
-    moveBy(big, -500, -500, { map: MAP, obstacles: [], blocksTile: () => false });
+    moveBy(big, -500, -500, { map: MAP, obstacles: [], blocks: () => false });
     expect(big).toMatchObject({ x: 25, y: 25 });
   });
 });

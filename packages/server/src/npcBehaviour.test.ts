@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, tileCenter } from "@wowrs/shared";
-import { createNpcBrain, moveNpc, npcBlocksTile, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
+import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
+import { createNpcBrain, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
@@ -27,18 +27,14 @@ describe("createNpcBrain", () => {
   });
 });
 
-describe("npcBlocksTile", () => {
+describe("npcBlocks", () => {
   const map = mapFromRows(["dawrfsglP"]);
-  const blocks = npcBlocksTile(map, "darkGrass");
+  const blocks = npcBlocks("darkGrass");
 
   it("only lets an NPC walk on its own floor", () => {
-    expect([...Array(9).keys()].map((x) => blocks(x, 0))).toEqual([
+    expect([...Array(9).keys()].map((x) => blocks(terrainAt(map, x, 0)!))).toEqual([
       false, true, true, true, true, true, true, true, true,
     ]);
-  });
-
-  it("does not block outside the map (the world edge does)", () => {
-    expect(blocks(-1, 0)).toBe(false);
   });
 });
 

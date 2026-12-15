@@ -1,14 +1,12 @@
 import {
   BLOCKING_TERRAINS,
-  TILE_SIZE,
-  isBlocked,
-  terrainAt,
+  terrainAtPoint,
   type GameMap,
   type NpcType,
   type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { NPC_RACES, moveBy, type Circle, type TileBlocker } from "@wowrs/shared";
+import { NPC_RACES, blockedForPlayers, moveBy, type Circle, type TerrainBlocker } from "@wowrs/shared";
 
 /** What an NPC is doing. */
 export type NpcMode = "home" | "chasing" | "returning";
@@ -68,7 +66,7 @@ export function createNpcBrain(
   y: number,
   map: GameMap,
 ): NpcBrain {
-  const floor = terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
+  const floor = terrainAtPoint(map, x, y);
   return {
     speed: type.speed,
     aggroRange: type.aggroRange,
@@ -111,11 +109,8 @@ export function playerSpeedFactor(playerId: string, npcs: readonly Ball[]): numb
 }
 
 /** NPCs are blocked by blocking terrain and by every terrain other than their own floor. */
-export function npcBlocksTile(map: GameMap, floor: Terrain | null): TileBlocker {
-  return (tileX, tileY) => {
-    const t = terrainAt(map, tileX, tileY);
-    return t !== null && (BLOCKING_TERRAINS.has(t) || t !== floor);
-  };
+export function npcBlocks(floor: Terrain | null): TerrainBlocker {
+  return (terrain) => BLOCKING_TERRAINS.has(terrain) || terrain !== floor;
 }
 
 function distance(a: { x: number; y: number }, b: { x: number; y: number }): number {
@@ -182,7 +177,7 @@ export function moveNpc(
     moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {
       map,
       obstacles,
-      blocksTile: brain.walksAnywhere ? (tileX, tileY) => isBlocked(map, tileX, tileY) : npcBlocksTile(map, brain.floor),
+      blocks: brain.walksAnywhere ? blockedForPlayers : npcBlocks(brain.floor),
     });
   }
 

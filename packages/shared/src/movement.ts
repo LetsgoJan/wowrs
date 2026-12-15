@@ -1,5 +1,6 @@
 import { ACCELERATION_MS, MOVE_SPEED, MOVE_STEP_MS, TILE_SIZE } from "./constants";
-import { isBlocked, worldSize, type GameMap } from "./map";
+import { BLOCKING_TERRAINS, worldSize, type GameMap } from "./map";
+import { blockingShapes, closestOnPolygon, type TerrainBlocker } from "./terrainShape";
 import type { MoveInput } from "./protocol";
 
 /**
@@ -28,15 +29,16 @@ export interface Mover extends Circle {
   vy: number;
 }
 
-/** Which tiles block this ball. */
-export type TileBlocker = (tileX: number, tileY: number) => boolean;
-
 export interface Surroundings {
   map: GameMap;
   /** Balls and altars this ball cannot move through. */
   obstacles: readonly Circle[];
-  blocksTile: TileBlocker;
+  /** The terrain this ball cannot move through, in the shape it is drawn (see terrainShape.ts). */
+  blocks: TerrainBlocker;
 }
+
+/** Players cannot move through blocking terrain. */
+export const blockedForPlayers: TerrainBlocker = (terrain) => BLOCKING_TERRAINS.has(terrain);
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -54,7 +56,7 @@ export function moveBy(ball: Circle, dx: number, dy: number, around: Surrounding
     ball.y += dy / steps;
     for (let pass = 0; pass < RESOLVE_PASSES; pass++) {
       const pushedByBalls = pushOutOfBalls(ball, around.obstacles, dx, dy);
-      const pushedByTiles = pushOutOfTiles(ball, around.blocksTile);
+      const pushedByTiles = pushOutOfTerrain(ball, around.map, around.blocks);
       ball.x = clamp(ball.x, ball.radius, size.width - ball.radius);
       ball.y = clamp(ball.y, ball.radius, size.height - ball.radius);
       if (!pushedByBalls && !pushedByTiles) break;
@@ -86,11 +88,12 @@ function pushOutOfBalls(ball: Circle, obstacles: readonly Circle[], dx: number, 
 }
 
 /**
- * Pushes the ball out of the blocking tile it overlaps most. Only one tile per call:
- * the deepest one is the face the ball ran into, so the corners of neighbouring wall
- * tiles do not push it sideways. Returns whether it was pushed.
+ * Pushes the ball out of the blocking terrain it overlaps most, in the shape the terrain is
+ * drawn: tiles with their cut corners, and cut corners of blocking terrain (see terrainShape.ts).
+ * Only one part per call: the deepest one is the face the ball ran into, so the corners where
+ * parts meet do not push it sideways. Returns whether it was pushed.
  */
-function pushOutOfTiles(ball: Circle, blocksTile: TileBlocker): boolean {
+function pushOutOfTerrain(ball: Circle, map: GameMap, blocks: TerrainBlocker): boolean {
   let best: { cx: number; cy: number; dist: number } | null = null;
   const x0 = Math.floor((ball.x - ball.radius) / TILE_SIZE);
   const x1 = Math.floor((ball.x + ball.radius) / TILE_SIZE);
@@ -98,13 +101,13 @@ function pushOutOfTiles(ball: Circle, blocksTile: TileBlocker): boolean {
   const y1 = Math.floor((ball.y + ball.radius) / TILE_SIZE);
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
-      if (!blocksTile(tx, ty)) continue;
-      // Closest point of the tile to the center of the ball.
-      const cx = clamp(ball.x, tx * TILE_SIZE, (tx + 1) * TILE_SIZE);
-      const cy = clamp(ball.y, ty * TILE_SIZE, (ty + 1) * TILE_SIZE);
-      const dist = Math.hypot(ball.x - cx, ball.y - cy);
-      // dist 0 (center inside the tile) cannot happen with small substeps.
-      if (dist > 0 && dist < ball.radius && (!best || dist < best.dist)) best = { cx, cy, dist };
+      for (const shape of blockingShapes(map, tx, ty, blocks)) {
+        // Closest point of the part to the center of the ball.
+        const { x: cx, y: cy, inside } = closestOnPolygon(shape, ball.x, ball.y);
+        const dist = Math.hypot(ball.x - cx, ball.y - cy);
+        // The center inside a part cannot happen with small substeps.
+        if (!inside && dist > 0 && dist < ball.radius && (!best || dist < best.dist)) best = { cx, cy, dist };
+      }
     }
   }
   if (!best) return false;
@@ -157,7 +160,7 @@ export function stepPlayer(ball: Mover, input: MoveInput, obstacles: readonly Ci
   moveBy(ball, ball.vx * seconds, ball.vy * seconds, {
     map,
     obstacles,
-    blocksTile: (tx, ty) => isBlocked(map, tx, ty),
+    blocks: blockedForPlayers,
   });
   // The velocity is what the ball really moved, never faster than it was.
   const movedX = (ball.x - fromX) / seconds;

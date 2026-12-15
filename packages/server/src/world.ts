@@ -22,7 +22,7 @@ import {
   FRELYORD_MAP,
   STARTER_MAP,
   POTION_COOLDOWN_MS,
-  isBlocked,
+  isBlockedAt,
   mapAltars,
   mapObstacles,
   stepPlayer,
@@ -240,7 +240,7 @@ export class World {
   isValidPlayerPosition(x: number, y: number): boolean {
     const { width, height } = worldSize(this.map);
     if (x < 0 || y < 0 || x >= width || y >= height) return false;
-    return !isBlocked(this.map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
+    return !isBlockedAt(this.map, x, y);
   }
 
   /**
