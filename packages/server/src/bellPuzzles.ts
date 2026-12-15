@@ -47,15 +47,15 @@ export function isSelection(value: unknown, count: number, length: number): valu
 }
 
 /**
- * The three clues about the lock, in the order of CLUE (Corvin, the cove, the pirates): together they give
+ * The three clues about the lock, in the order of CLUE (Rackham, the cove, the pirates): together they give
  * the order of the symbols, and no two of them are enough. With the order A B C D: C is not first,
  * A is right before B, and C is before D.
  */
 export function lockClues(order: readonly number[]): string[] {
   const [a, b, c, d] = order.map((i) => LOCK_SYMBOLS[i]);
   return [
-    `"Never begin with the ${c}! The cook did, once, and now we have no cook!"`,
-    `"For the gunner, who forgets everything: right after the ${a} comes the ${b}. Nothing in between. No, also not lunch."`,
-    `"The ${c} goes before the ${d}. Maybe not right before it. If you are reading this and you are not me, shame on you."`,
+    `"Never begin with the ${c}!"`,
+    `"For the gunner, who forgets everything: right after the ${a} comes the ${b}. Nothing in between."`,
+    `"The ${c} goes before the ${d}. Maybe not right before it."`,
   ];
 }

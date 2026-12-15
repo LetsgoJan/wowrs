@@ -110,7 +110,7 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.poly([-0.4, -0.1, -0.85, -0.25, -0.85, 0.25, -0.4, 0.1], "#b71c1c");
     s.circle(-0.08, 0, 0.45, "#d32f2f");
   },
-  Corvin: (s) => {
+  Rackham: (s) => {
     // A captain without a ship: a worn blue coat, a three-cornered hat and an empty bottle.
     s.circle(0.88, 0.7, 0.17, "#5d8a5a");
     humanoid(s, "#34506b", SKIN);

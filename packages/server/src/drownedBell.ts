@@ -5,8 +5,8 @@ import {
   BESS_PLACE,
   CABIN_DOOR,
   CIRCLE_PLACE,
-  CORVIN,
-  CORVIN_PLACE,
+  RACKHAM,
+  RACKHAM_PLACE,
   COVE_PLACES,
   ELEMENTS,
   INVENTORY_FULL,
@@ -44,8 +44,8 @@ import { canSteal, piratesTalk } from "./thirstyPirates";
 
 /** The quest "The Drowned Bell" (see Quests in docs/DESIGN.md): what happens at its places. */
 
-/** What Corvin eats before he can think of anything else. */
-export const CORVIN_MEAT = 3;
+/** What Rackham eats before he can think of anything else. */
+export const RACKHAM_MEAT = 3;
 
 /** The reward for handing Maren over: this much XP in an element of choice. */
 export const JUSTICE_XP = 10_000;
@@ -81,8 +81,8 @@ const HIDING_PLACES = [
   },
   {
     name: "The crate",
-    clue: "Straw, more straw, and a smaller crate. In the smaller crate lies a note:",
-    nothing: "Straw, more straw, and a smaller crate. In the smaller crate: straw. Somebody took a lot of trouble for this.",
+    clue: "Straw, and under the straw a note:",
+    nothing: "Only straw.",
   },
 ] as const;
 
@@ -93,26 +93,26 @@ const WIZARD_PLACES = MAPS.town.markers.flatMap((m) => (m.type === "wizardSpawn"
 
 /** What everybody on the coast knows: it stands on the frame of the bell. */
 const PLATE =
-  "A copper plate on the empty frame: 'This bell keeps the Tide Warden and his sea monsters asleep. Ring it every night. Never take it away.' Below it somebody scratched: 'TOO LATE.' And below that: 'Do not scratch on the plate.'";
+  "A copper plate on the empty frame: 'This bell keeps the Tide Warden and his sea monsters asleep. Ring it every night. Never take it away.' Below it somebody scratched: 'TOO LATE.'";
 
 /** What Bess says to a player that has the quest. */
 function bessTalks(s: DrownedBellState): Dialog {
-  if (s.ending) return say(BESS, "Corvin sends his regards. He says he will come home as soon as the ship floats. It has no bottom. I did not have the heart to tell him.");
-  if (s.step === STEP.corvin) return say(BESS, "Still no Corvin? Look for a ship that lies where no ship should lie. That is how I always found him.");
-  if (s.step === STEP.bell) return say(BESS, "My grandfather once fought something from the sea, with nothing but a burning torch. It hated that torch. He lost, but it was a good torch.");
-  return say(BESS, "He lives! I won ten coins on that. Did he ask about his parrot? Do not tell him about the parrot.");
+  if (s.ending) return say(BESS, "Rackham sends his regards. He says he will come home as soon as the ship floats. It has no bottom. I did not have the heart to tell him.");
+  if (s.step === STEP.rackham) return say(BESS, "Still no Rackham? Search the coast. If the Grey Gull was wrecked, she will be lying somewhere on the shore.");
+  if (s.step === STEP.bell) return say(BESS, "So the bell is in pieces. Be careful out there: the sea monsters grow bolder every night.");
+  return say(BESS, "He lives! Thank you. Help him where you can, he will not manage on his own.");
 }
 
 /** What the other pirates say when there is nothing to drink for, in the order of PIRATE_PLACES. */
 const PIRATE_TALK = [
-  "You do not touch the bell on the cape. It keeps the Tide Warden asleep. My mother told me that, and she could not even swim. She was a terrible pirate.",
-  "I had a cousin in the fishing village. The sea monsters came in at the front door, and he went out at the back. Lovely house. Nice view of the sea. Too nice.",
+  "You do not touch the bell on the cape. It keeps the Tide Warden asleep. Everybody on this coast knows that.",
+  "I had a cousin in the fishing village. When the sea monsters came, he left everything behind. He sleeps here now.",
 ] as const;
 
 /** What happens at Maren's door when the player has nothing to ask her. */
 function closedDoor(s: DrownedBellState | undefined): Dialog {
   if (s?.ending) return say("Maren's house", "Nobody answers. This time it is true.", "Walk away");
-  return say("A locked house", "Nobody answers. But behind the shutters a light goes out, very quickly. Then something falls over, and somebody whispers a very rude word.", "Walk away");
+  return say("A locked house", "Nobody answers. But behind the shutters a light goes out, very quickly.", "Walk away");
 }
 
 export class DrownedBell implements Quest {
@@ -129,7 +129,7 @@ export class DrownedBell implements Quest {
   spawnNpcs(): void {
     this.world.spawnFriendly(BESS, BESS_PLACE.x, BESS_PLACE.y);
     for (const { x, y } of PIRATE_PLACES) this.world.spawnFriendly(PIRATE, x, y);
-    this.world.spawnFriendly(CORVIN, CORVIN_PLACE.x, CORVIN_PLACE.y);
+    this.world.spawnFriendly(RACKHAM, RACKHAM_PLACE.x, RACKHAM_PLACE.y);
   }
 
   actions(player: Ball): QuestAction[] {
@@ -142,7 +142,7 @@ export class DrownedBell implements Quest {
         hint: s && canSteal(s) ? "Press E to search his pockets" : TALK_HINT,
         act: () => (s && piratesTalk(player, s)) || say(PIRATE, PIRATE_TALK[i]),
       })),
-      { place: CORVIN_PLACE, hint: TALK_HINT, act: () => this.corvinTalks(player, s) },
+      { place: RACKHAM_PLACE, hint: TALK_HINT, act: () => this.rackhamTalks(player, s) },
       { place: MAREN_DOOR, hint: "Press E to knock", act: () => (s?.step === STEP.maren ? this.marenOpens(player, s) : closedDoor(s)) },
       // Only who hung the bell sees it. Others see an empty frame with a plate.
       ...(s?.hung ? [] : [{ place: BELL_PLACE, hint: "Press E to read the plate", act: () => say("The frame of the bell", PLATE, "Step back") }]),
@@ -233,16 +233,16 @@ export class DrownedBell implements Quest {
 
   /** Bess asks to look for her friend. */
   private bessAsks(player: Ball): Dialog {
-    return say(BESS, "Well, look at that, a visitor. With dry feet! Sit down. Not there, that is Pete's barrel. Not there either, that is Pete.", "Quiet here", () =>
-      say(BESS, "Since the sea monsters came it is. They sit in the fishing village as if they pay rent. It began a few months ago, when the bell on the cape disappeared. The same week that Corvin sailed there, now I think of it. But that man cannot even steal a biscuit.", "Who is Corvin?", () => ({
+    return say(BESS, "Well, look at that, a visitor. Sit down, there is room by the fire.", "Quiet here", () =>
+      say(BESS, "It has been, ever since the sea monsters came. They have taken over the fishing village. It began a few months ago, when the bell on the cape disappeared. The same week that Rackham sailed there, now I think of it. But that man cannot even steal a biscuit.", "Who is Rackham?", () => ({
         speaker: BESS,
-        text: "My best friend, and the worst captain on this coast. He once got lost in a harbour. He went to the village to buy 'something nice', and never came back. Would you look for him? I have to warn you: it is no walk for a beginner. (Meant for an average level of 20 or more.)",
+        text: "My best friend, and a captain of this outpost. He sailed to the fishing village to buy something, and never came back. Would you look for him? I have to warn you: it is no walk for a beginner. (Meant for an average level of 20 or more.)",
         options: [
           {
-            text: "I will find Corvin.",
+            text: "I will find Rackham.",
             choose: () => {
               (player.quests ??= {}).drownedBell = startDrownedBell(this.world.random);
-              return say(BESS, "His ship is the Grey Gull. She is grey, and she looks like a gull that flew into something. If you see him, say nothing about the parrot. (Press Q to open your quest log.)", "What parrot?");
+              return say(BESS, "His ship is the Grey Gull. Maybe she was wrecked somewhere. Search the coast. (Press Q to open your quest log.)", "I will");
             },
           },
           { text: "Not now." },
@@ -251,60 +251,60 @@ export class DrownedBell implements Quest {
     );
   }
 
-  /** Corvin is too hungry to talk, then tells his story, and after that only has small talk. */
-  private corvinTalks(player: Ball, s: DrownedBellState | undefined): Dialog {
-    if (!s) return say(CORVIN, "Do not mind me. I am only looking at my ship. Both halves of it. If you ever meet Bess, on the island south of here... no, never mind.", "Leave him");
-    if (s.ending) return say(CORVIN, "I heard it ring, right across the bay! I will never buy a bell again. From nobody. Do you happen to know somebody who sells parrots?");
-    if (s.step <= STEP.hungry) return this.corvinIsHungry(player, s);
-    if (s.step > STEP.wreck) return say(CORVIN, "You have it whole again? Keep it away from me. I sneezed next to it once, and look what happened to my ship.");
-    if (s.clapper) return say(CORVIN, "You got that door open? Was there a sandwich? ...No? Then there is nothing in there for me. And that bell is work for somebody with a hammer and a lot of patience.");
+  /** Rackham is too hungry to talk, then tells his story, and after that only has small talk. */
+  private rackhamTalks(player: Ball, s: DrownedBellState | undefined): Dialog {
+    if (!s) return say(RACKHAM, "Leave me be. I am looking at what is left of my ship. If you ever meet Bess, in the pirate outpost, tell her I am alive.", "Leave him");
+    if (s.ending) return say(RACKHAM, "I heard it ring, right across the bay. Thank you. I will never buy a bell again.");
+    if (s.step <= STEP.hungry) return this.rackhamIsHungry(player, s);
+    if (s.step > STEP.wreck) return say(RACKHAM, "You have it whole again? Good. Keep it away from me, I have had enough trouble from that bell.");
+    if (s.clapper) return say(RACKHAM, "You got that door open? Then you have the clapper. Making the bell whole is work for the Smith in the town.");
     return {
-      speaker: CORVIN,
-      text: "Still here. I have named the rocks. That one is Gerald. Gerald is the one that did it.",
-      options: [{ text: "Tell me about the bell again.", choose: () => this.corvinTells(s) }, { text: "Goodbye, Corvin. Goodbye, Gerald." }],
+      speaker: RACKHAM,
+      text: "Still here. Without a ship I am not going anywhere.",
+      options: [{ text: "Tell me about the bell again.", choose: () => this.rackhamTells(s) }, { text: "Goodbye, Rackham." }],
     };
   }
 
-  private corvinIsHungry(player: Ball, s: DrownedBellState): Dialog {
+  private rackhamIsHungry(player: Ball, s: DrownedBellState): Dialog {
     const ask = (): Dialog => {
       const meat = countItem(inventoryOf(player), "cookedMeat");
-      if (meat >= CORVIN_MEAT) {
+      if (meat >= RACKHAM_MEAT) {
         return {
-          speaker: CORVIN,
+          speaker: RACKHAM,
           text: "Wait. Do not move. What do I smell there?",
-          options: [{ text: "Give him the meat.", choose: () => this.feedCorvin(player, s) }, { text: "Nothing. It is my hat." }],
+          options: [{ text: "Give him the meat.", choose: () => this.feedRackham(player, s) }, { text: "Nothing. It is my hat." }],
         };
       }
       const text =
         meat > 0
-          ? "Is that all? Do not be offended, but I will not begin with that. To begin and then have to stop, that is worse than nothing. Three pieces. I have thought about it a lot."
-          : "I cannot think. Every time I try, I think of meat. Cooked, brown at the edges. Three pieces: one for the hunger, one for the taste, and one because I deserve it. After that you may ask me anything.";
-      return say(CORVIN, text, "I will see what I can do");
+          ? "Is that all? I need three pieces before I can think straight."
+          : "I cannot think on an empty stomach. Bring me three pieces of cooked meat, then you may ask me anything.";
+      return say(RACKHAM, text, "I will see what I can do");
     };
     if (s.step === STEP.hungry) return ask();
     s.step = STEP.hungry;
-    return say(CORVIN, "Are you real? Yesterday I had a very good talk with a lobster, and that was not real either. It had a moustache.", "Bess sent me", () =>
-      say(CORVIN, "Good old Bess. Does she still have my parrot? ...What was I going to say? I have had nothing but seaweed for weeks. This morning I caught myself looking at my boot. The left one. It has more flavour.", "What happened here?", ask),
+    return say(RACKHAM, "Somebody, at last! I have been stuck on this beach for weeks.", "Bess sent me", () =>
+      say(RACKHAM, "Good old Bess. ...What was I going to say? I have had nothing but seaweed for weeks. This morning I caught myself looking at my boot. The left one. It has more flavour.", "What happened here?", ask),
     );
   }
 
-  private feedCorvin(player: Ball, s: DrownedBellState): Dialog | null {
+  private feedRackham(player: Ball, s: DrownedBellState): Dialog | null {
     const inventory = inventoryOf(player);
-    if (s.step !== STEP.hungry || countItem(inventory, "cookedMeat") < CORVIN_MEAT) return null;
-    for (let i = 0; i < CORVIN_MEAT; i++) removeItem(inventory, "cookedMeat");
+    if (s.step !== STEP.hungry || countItem(inventory, "cookedMeat") < RACKHAM_MEAT) return null;
+    for (let i = 0; i < RACKHAM_MEAT; i++) removeItem(inventory, "cookedMeat");
     // What he tells now is in the quest log, also when the player walks away in the middle of it.
     s.step = STEP.wreck;
-    s.clues.push(CLUE.corvin);
-    return say(CORVIN, "(It is gone before you can say that it is hot.) It was hot. It was wonderful. Right. I do not look good in this story, so I will tell it quickly.", "Go on", () => this.corvinTells(s));
+    s.clues.push(CLUE.rackham);
+    return say(RACKHAM, "(It is gone in no time.) Thank you. Right. I do not look good in this story, so I will tell it quickly.", "Go on", () => this.rackhamTells(s));
   }
 
   /** How he bought the bell, and what came of it. */
-  private corvinTells(s: DrownedBellState): Dialog {
-    return say(CORVIN, "I came to buy a bell. Yes, that bell. Maren, from the fishing village, had it for sale. She knew what it was for, everybody does. But it was a lot of money, and she wanted to be far away before anybody noticed how quiet it was.", "And you bought it?", () =>
-      say(CORVIN, "I thought it was an old story! My aunt says you turn blue from eating cherries, and that is not true either. So I paid. And before Maren could even close her bag, the sea stood up and walked into the village. We only just got out, with a hole in the ship.", "A big hole?", () =>
-        say(CORVIN, "In the end it was more hole than ship. The bell broke in three. A Goblin, a Crab and a Crow each ran off with a piece, as if they had agreed on it. By now the whole family will have played with it. The clapper is still on board, behind a lock with four symbols.", "You can open your own lock?", () =>
-          say(CORVIN, `You would think so. But after the thing with the rum my crew changed the order. All I know is what they shouted at me:\n${lockClues(s.lock)[CLUE.corvin]}\nA part of it they hid in our cove, in the bay west of the cape. Between the rubbish, knowing them. And the two that can swim went home to Bess.`, "Is that all?", () =>
-            say(CORVIN, "That is all. Somebody should put that bell back, if you ask me. I would rather you did not ask me."),
+  private rackhamTells(s: DrownedBellState): Dialog {
+    return say(RACKHAM, "I came to buy a bell. Yes, that bell. Maren, from the fishing village, had it for sale. She knew what it was for, everybody does. But it was a lot of money, and she wanted to be far away before anybody noticed how quiet it was.", "And you bought it?", () =>
+      say(RACKHAM, "I thought it was an old story! So I paid. And before Maren could even close her bag, the sea stood up and walked into the village. We only just got out, with a hole in the ship.", "A big hole?", () =>
+        say(RACKHAM, "In the end it was more hole than ship. The bell broke in three. A Goblin, a Crab and a Crow each ran off with a piece. The clapper is still on board, behind a lock with four symbols.", "You can open your own lock?", () =>
+          say(RACKHAM, `You would think so. But after the thing with the rum my crew changed the order. All I know is what they shouted at me:\n${lockClues(s.lock)[CLUE.rackham]}\nA part of it they hid in our cove, in the bay west of the cape. And the two that can swim went home to Bess.`, "Is that all?", () =>
+            say(RACKHAM, "That is all. Somebody should put that bell back."),
           ),
         ),
       ),
@@ -358,7 +358,7 @@ export class DrownedBell implements Quest {
     s.clapper = true;
     return say(
       "The locked room",
-      "The door opens, and a lot of water comes out, and one surprised fish. On a shelf lies the clapper of the bell, dry and shining. Next to it lies a note: 'Corvin, if you read this: it was NOT me with the rum.'",
+      "The door opens, and water runs out. On a shelf lies the clapper of the bell, dry and shining.",
       "Take the clapper",
     );
   }
@@ -374,21 +374,21 @@ export class DrownedBell implements Quest {
       text,
       options: [...options, { text: "How do I make iron bars?", choose: () => say(smith, JOB_NPCS.smelting.speech) }, { text: "Later." }],
     });
-    if (!enough("bellPiece")) return ask("A piece of a bell! Old work, good work. But there is more missing than there is. I make things whole, I do not make them up.");
-    if (!enough("bellClapper")) return ask("The bell of the cape, in three parts! But where is its clapper? That goes in before I close it. A bell without a clapper is a bucket that thinks a lot of itself.");
+    if (!enough("bellPiece")) return ask("A piece of a bell! Old work, good work. But pieces are missing. Bring me all of them.");
+    if (!enough("bellClapper")) return ask("The bell of the cape, in three parts! But where is its clapper? That goes in before I close it.");
     if (!enough("ironBar")) {
-      return ask(`It is all there, even the clapper. Now I only need something to hold it together: ${BELL_COST.ironBar} iron bars. You have ${countItem(inventory, "ironBar")}. I counted twice, because I like you.`);
+      return ask(`It is all there, even the clapper. Now I only need something to hold it together: ${BELL_COST.ironBar} iron bars. You have ${countItem(inventory, "ironBar")}.`);
     }
     const forge = () => {
       if (s.step !== STEP.wreck || !cost.every(([item]) => enough(item))) return null;
       for (const [item, count] of cost) for (let i = 0; i < count; i++) removeItem(inventory, item);
       addItem(inventory, "drownedBell");
       s.step = STEP.silent;
-      return say(smith, "(He hammers, he swears, he hammers again.) There. Whole, with the clapper inside. It will outlive us both. Me first, I do not eat vegetables.", "It looks beautiful", () =>
-        say(smith, "There are scribbles on the inside, did you see? Very old. The price, probably. And do not ring it in here, please. My wife has only just fallen asleep.", "Thank you"),
+      return say(smith, "(He hammers for a long time.) There. Whole, with the clapper inside.", "It looks beautiful", () =>
+        say(smith, "There are scribbles on the inside, did you see? Very old. The price, probably.", "Thank you"),
       );
     };
-    return ask("Bell, clapper, iron. You come prepared. Most people come with half a spoon and a sad story. Shall I?", {
+    return ask("Bell, clapper, iron. You come prepared. Shall I?", {
       text: `Give him the pieces, the clapper and ${BELL_COST.ironBar} ${ITEMS.ironBar.plural}.`,
       choose: forge,
     });
@@ -413,7 +413,7 @@ export class DrownedBell implements Quest {
     s.step = STEP.wizard;
     return {
       speaker: "The bell",
-      text: "Clonk.\nYou try it again, with more feeling. Clonk. A gull looks at you with pity. The bell is whole, but whatever magic was in it is gone. No hammer is going to help with that.",
+      text: "Clonk.\nYou try it again. Clonk. The bell is whole, but whatever magic was in it is gone. No hammer is going to help with that.",
       options: [{ text: "Take it down.", choose: () => this.takeBell(player, () => (s.hung = false)) }, { text: "Leave it there for now." }],
     };
   }
@@ -424,19 +424,19 @@ export class DrownedBell implements Quest {
       if (s.step === STEP.wizard) s.step = STEP.stones;
       return say(
         WIZARD_NAME,
-        `Then you lay your hand on the stones, one by one, in the right order. One mistake and they sulk, and you can begin again. Luckily there is a rhyme. My grandmother sang it while doing the dishes:\n${verseText(s.verse)}`,
+        `Then you lay your hand on the stones, one by one, in the right order. One mistake and you have to begin again. There is a rhyme for the order:\n${verseText(s.verse)}`,
         "What a strange grandmother",
       );
     };
     const explain = () =>
-      say(WIZARD_NAME, "Clonk? Not ding? Not even dong? Oh dear. Then it is not broken, it is empty. Magic leaks out of things that lie in salt water. Or that are sold. It hates being sold.", "Can you put it back?", () =>
-        say(WIZARD_NAME, "Me? I sell potions. This is old magic, from before there were wizards. Or hats. It comes from the nine stones, in the forest in the north-west of the Driftmoor Coast.", "What do I do there?", () =>
-          say(WIZARD_NAME, "You put the bell in the middle of the circle. Standing up, please, it has its pride. The stones do nothing for an empty place. I once sang to them for an hour before somebody told me.", "And then?", rhyme),
+      say(WIZARD_NAME, "Clonk? Then it is not broken, it is empty. Magic leaks out of things that lie in salt water. Or that are sold.", "Can you put it back?", () =>
+        say(WIZARD_NAME, "Me? I sell potions. This is old magic, older than any wizard. It comes from the nine stones, in the forest in the north-west of the Driftmoor Coast.", "What do I do there?", () =>
+          say(WIZARD_NAME, "You put the bell in the middle of the circle. The stones do nothing for an empty place.", "And then?", rhyme),
         ),
       );
     return {
       speaker: WIZARD_NAME,
-      text: "Ah, a customer! A potion? A scroll? The hat is not for sale. Everybody asks about the hat.",
+      text: "Ah, a customer! A potion? A scroll?",
       options: [
         { text: "My bell goes clonk.", choose: explain },
         { text: "Show me your shop.", choose: () => this.world.tell(player.id, { type: "shop" }) },
@@ -454,18 +454,18 @@ export class DrownedBell implements Quest {
 
   /** Touches a stone of the circle: the next one of the rhyme glows, another one ends all the light. */
   private touchStone(player: Ball, s: DrownedBellState, stone: number): Dialog | null {
-    if (!s.placed) return say("A standing stone", "It is cold and a bit damp, like shaking hands with a fish. Nothing happens. The middle of the circle looks very empty.", "Step back");
+    if (!s.placed) return say("A standing stone", "It is cold and a bit damp. Nothing happens. The middle of the circle is empty.", "Step back");
     if (s.verse.slice(0, s.stones).includes(stone)) return null;
     if (s.verse[s.stones] !== stone) {
       s.stones = 0;
-      this.world.tell(player.id, { type: "notice", text: "The stones go dark. They are sulking." });
+      this.world.tell(player.id, { type: "notice", text: "The stones go dark. Begin again." });
       return null;
     }
     s.stones++;
     if (s.stones < STONE_CARVINGS.length) return null;
     return say(
       "The stone circle",
-      "All nine stones glow, and then the light runs through the grass and into the bell. Very softly, without anybody touching it, it rings. No clonk. Somewhere far away something turns over in its sleep.",
+      "All nine stones glow, and then the light runs through the grass and into the bell. Very softly, without anybody touching it, it rings. Somewhere far away something turns over in its sleep.",
       "That is probably nothing",
     );
   }
@@ -474,9 +474,9 @@ export class DrownedBell implements Quest {
   private marenOpens(player: Ball, s: DrownedBellState): Dialog {
     return say(MAREN, "Go away! There is nobody here! ...Wait. You knock. They never knock.", "Nobody is very talkative", () =>
       say(MAREN, "I heard the bell. So it is back, and you know who sold it. Yes, I knew what it was for. Everybody knows. But have you ever seen that much money in one bag? It did not even close.", "So you wanted to leave", () =>
-        say(MAREN, "I had one foot out of the door! And then they were in the street. For months I have been sitting here, with a fortune and nothing to buy. I play cards against myself. I owe me forty coins.", "What now?", () => ({
+        say(MAREN, "I had one foot out of the door! And then they were in the street. For months I have been sitting here, with a fortune and nothing to buy.", "What now?", () => ({
           speaker: MAREN,
-          text: `Please. Let me go. There is a boat behind the house. You get ${MERCY_COINS.toLocaleString("en-US")} of the coins, and nobody will ever see me again. I will not even sell anything on the way.`,
+          text: `Please. Let me go. There is a boat behind the house. You get ${MERCY_COINS.toLocaleString("en-US")} of the coins, and nobody will ever see me again.`,
           options: [
             { text: "No. You will tell the town what you did.", choose: () => this.handOver(player, s) },
             { text: "Give me the coins, and run.", choose: () => this.finish(player, s, "mercy") },
@@ -502,7 +502,7 @@ export class DrownedBell implements Quest {
   private finish(player: Ball, s: DrownedBellState, ending: QuestEnding, element?: Element): Dialog | null {
     if (s.step !== STEP.maren) return null;
     if (!addItem(inventoryOf(player), "driftmoorShell")) {
-      return say(MAREN, "Wait, there is something on my table that you should have, and you have no hand free. Make some room in your inventory, and come back. I am not going anywhere. That is the whole problem.");
+      return say(MAREN, "Wait, there is something on my table that you should have, and you have no hand free. Make some room in your inventory, and come back. I am not going anywhere.");
     }
     s.step = STEP.done;
     s.ending = ending;
@@ -513,6 +513,6 @@ export class DrownedBell implements Quest {
     }
     player.coins = (player.coins ?? 0) + MERCY_COINS;
     this.world.tell(player.id, { type: "coins", coins: MERCY_COINS });
-    return say(MAREN, "You never saw me. If anybody asks, I was taller. Take what is on the table, I only want the boat.", "Let her go", () => say("The Driftmoor Shell", shell, "Keep it"));
+    return say(MAREN, "You never saw me. Take what is on the table, I only want the boat.", "Let her go", () => say("The Driftmoor Shell", shell, "Keep it"));
   }
 }

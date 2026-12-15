@@ -4,7 +4,7 @@ import {
   BESS_PLACE,
   CABIN_DOOR,
   CIRCLE_PLACE,
-  CORVIN_PLACE,
+  RACKHAM_PLACE,
   COVE_PLACES,
   LOCK_SYMBOLS,
   MAPS,
@@ -34,12 +34,12 @@ import { ALE_STAGES } from "./thirstyPirates";
 import type { World } from "./world";
 
 const nearBess = beside(BESS_PLACE, 25, 0);
-const nearCorvin = beside(CORVIN_PLACE, 25, 0);
+const nearRackham = beside(RACKHAM_PLACE, 25, 0);
 const nearMaren = beside(MAREN_DOOR, 0, 25);
 
 /** The state of a player at a step, with everything before it done. */
 function at(step: number, changes: Partial<DrownedBellState> = {}): DrownedBellState {
-  const gathered = step > STEP.wreck ? { pieces: [0, 1, 2], clues: [0, 1, 2], ale: ALE_NEEDED, clapper: true } : step === STEP.wreck ? { clues: [CLUE.corvin] } : {};
+  const gathered = step > STEP.wreck ? { pieces: [0, 1, 2], clues: [0, 1, 2], ale: ALE_NEEDED, clapper: true } : step === STEP.wreck ? { clues: [CLUE.rackham] } : {};
   return { ...startDrownedBell(() => 0.3), ...gathered, step, ...changes };
 }
 const of = (item: ItemType, count: number): ItemType[] => Array.from({ length: count }, () => item);
@@ -58,8 +58,8 @@ describe("The Drowned Bell: the missing friend", () => {
     expect([p.dialog(), p.state(), p.view()]).toEqual([null, undefined, undefined]);
     p.act();
     p.read();
-    p.choose("I will find Corvin");
-    expect(p.state()!.step).toBe(STEP.corvin);
+    p.choose("I will find Rackham");
+    expect(p.state()!.step).toBe(STEP.rackham);
     expect(p.view()).toMatchObject({ title: "The Drowned Bell", done: false, clues: [] });
   });
 
@@ -76,27 +76,27 @@ describe("The Drowned Bell: the missing friend", () => {
 });
 
 describe("The Drowned Bell: the stranded ship", () => {
-  it("Corvin wants three pieces of cooked meat before he tells anything", () => {
+  it("Rackham wants three pieces of cooked meat before he tells anything", () => {
     const world = questWorld();
-    const p = questPlayer(world, nearCorvin, { state: at(STEP.corvin), inventory: holding("cookedMeat", "cookedMeat", "rawMeat") });
+    const p = questPlayer(world, nearRackham, { state: at(STEP.rackham), inventory: holding("cookedMeat", "cookedMeat", "rawMeat") });
     p.act();
     expect(p.read()).not.toContain("Maren");
     expect([p.state()!.step, p.state()!.clues, countItem(p.inventory(), "cookedMeat")]).toEqual([STEP.hungry, [], 2]);
-    questPlayer(world, nearCorvin, { inventory: holding(...of("cookedMeat", 4)) });
+    questPlayer(world, nearRackham, { inventory: holding(...of("cookedMeat", 4)) });
     p.act();
     p.choose("Give him the meat");
-    expect(p.state()).toMatchObject({ step: STEP.wreck, clues: [CLUE.corvin] });
+    expect(p.state()).toMatchObject({ step: STEP.wreck, clues: [CLUE.rackham] });
     expect(countItem(p.inventory(), "cookedMeat")).toBe(1);
     const told = p.read();
-    for (const part of ["Maren", "broke in three", "clapper is still on board", lockClues(p.state()!.lock)[CLUE.corvin]]) expect(told).toContain(part);
+    for (const part of ["Maren", "broke in three", "clapper is still on board", lockClues(p.state()!.lock)[CLUE.rackham]]) expect(told).toContain(part);
     p.act();
     p.choose("again");
     expect(p.read()).toContain("broke in three"); // he tells it as often as you like, without more meat
-    expect(p.state()!.clues).toEqual([CLUE.corvin]);
+    expect(p.state()!.clues).toEqual([CLUE.rackham]);
   });
 
   it("without the quest he only speaks of Bess", () => {
-    const p = questPlayer(questWorld(), nearCorvin);
+    const p = questPlayer(questWorld(), nearRackham);
     p.act();
     expect(p.read()).toContain("Bess");
     expect(p.state()).toBeUndefined();
@@ -141,7 +141,7 @@ describe("The Drowned Bell: three thieves", () => {
     defeat(world, "Goblin");
     expect(p.state()!.pieces).toEqual([]);
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "The Goblin had a piece of the bell, but your inventory is full." });
-    p = questPlayer(world, moor, { state: at(STEP.corvin), inventory: emptyInventory() });
+    p = questPlayer(world, moor, { state: at(STEP.rackham), inventory: emptyInventory() });
     defeat(world, "Goblin");
     expect(p.state()!.pieces).toEqual([]);
   });
@@ -169,14 +169,14 @@ describe("The Drowned Bell: the pirate cove", () => {
         expect(p.hint()).toBe("Press E to search");
         p.act();
         expect(p.read().includes(lockClues(p.state()!.lock)[CLUE.cove])).toBe(i === cove);
-        expect(p.state()!.clues).toEqual(i === cove ? [CLUE.corvin, CLUE.cove] : [CLUE.corvin]);
+        expect(p.state()!.clues).toEqual(i === cove ? [CLUE.rackham, CLUE.cove] : [CLUE.rackham]);
       }
     }
     expect([0, 0.5, 0.99].map((roll) => startDrownedBell(() => roll).cove)).toEqual([0, 1, 2]);
   });
 
   it("cannot be searched in another step", () => {
-    for (const front of fronts) expect(questPlayer(questWorld(), front, { state: at(STEP.corvin) }).hint()).toBeNull();
+    for (const front of fronts) expect(questPlayer(questWorld(), front, { state: at(STEP.rackham) }).hint()).toBeNull();
   });
 
   it("can be walked to: no hiding place closes off another one", () => {
@@ -213,11 +213,11 @@ describe("The Drowned Bell: the thirsty pirates", () => {
     p.choose("Give them");
     expect(p.read()).toContain("snore");
     expect([p.state()!.ale, countItem(p.inventory(), "barrelOfAle"), p.view()!.piratesAsleep]).toEqual([ALE_NEEDED, 2, true]);
-    expect(p.state()!.clues).toEqual([CLUE.corvin]); // not yet
+    expect(p.state()!.clues).toEqual([CLUE.rackham]); // not yet
     expect(p.hint()).toBe("Press E to search his pockets");
     p.act();
     expect(p.read()).toContain(lockClues(p.state()!.lock)[CLUE.pirates]);
-    expect(p.state()!.clues).toEqual([CLUE.corvin, CLUE.pirates]);
+    expect(p.state()!.clues).toEqual([CLUE.rackham, CLUE.pirates]);
     expect(p.hint()).toBe("Press E to talk");
     p.act();
     expect(p.read()).toContain("Zzz");
@@ -232,7 +232,7 @@ describe("The Drowned Bell: the thirsty pirates", () => {
     for (const { text } of ALE_STAGES) expect(said).toContain(text);
   });
 
-  it("do not ask for ale before Corvin told about them, and wake up when the bell has rung", () => {
+  it("do not ask for ale before Rackham told about them, and wake up when the bell has rung", () => {
     const world = questWorld();
     const p = questPlayer(world, nearPirate, { state: at(STEP.hungry), inventory: ales(5) });
     p.act();
@@ -318,7 +318,7 @@ describe("The Drowned Bell: the Smith", () => {
   it("tells what is missing: a piece, the clapper, the iron bars, and how to make those", () => {
     const world = questWorld();
     for (const [inventory, text] of [
-      [holding("bellPiece", "bellClapper", ...of("ironBar", 5)), "more missing than there is"],
+      [holding("bellPiece", "bellClapper", ...of("ironBar", 5)), "pieces are missing"],
       [holding(...PIECES, ...of("ironBar", 5)), "where is its clapper"],
       [holding(...PIECES, "bellClapper", "ironBar"), "You have 1."],
     ] as const) {

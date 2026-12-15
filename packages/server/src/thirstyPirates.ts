@@ -14,23 +14,23 @@ import { say, type Dialog } from "./quests";
 export const ALE_STAGES: readonly { from: number; text: string; waits: string }[] = [
   {
     from: 1,
-    text: "To Corvin! May his next ship have a bottom. Now, the code. It is on the tip of my tongue. One more barrel and it slides right off.",
-    waits: "The code, yes. Still on the tip of my tongue. It is a long tongue.",
+    text: "To Rackham! May his next ship have a bottom. Now, the code. It is on the tip of my tongue. One more barrel and it slides right off.",
+    waits: "The code, yes. Still on the tip of my tongue.",
   },
   {
     from: 4,
-    text: "Aaah. That first one was only to rinse. What did you want to know? The way to the harbour? It is an island. Every way is the way to the harbour.",
+    text: "Aaah. That first one was only to rinse. What did you want to know?",
     waits: "We were just talking about you! About your ale, mostly.",
   },
   {
     from: 8,
-    text: "(They sing you a song about a herring. It has forty verses. The second one is the same as the first. So are the others. Singing, they explain, makes thirsty.)",
-    waits: "You missed verse thirty-one! We can start again. Did you bring something to drink with it?",
+    text: "(They sing you a long song about a herring. Singing, they explain, makes thirsty.)",
+    waits: "Did you bring something to drink?",
   },
   {
     from: 12,
-    text: "You see that gull? It said something about my mother. SAY IT AGAIN, GULL! ...It flew away. Coward. Let us drink to that.",
-    waits: "Careful. The gull is back. It brought a friend. We need to be stronger. We need ale.",
+    text: "The code is coming back. Slowly. Like the tide. Keep it coming.",
+    waits: "More ale. Then the code.",
   },
   {
     from: 16,
@@ -39,13 +39,13 @@ export const ALE_STAGES: readonly { from: number; text: string; waits: string }[
   },
   {
     from: 20,
-    text: "Psst. The code. I will tell you now. It is... Tuesday. Write it down. No, wait, Tuesday is when we wash. It is almost never Tuesday.",
-    waits: "Did Tuesday work? No? Then it was the other one. It comes back to me when I drink.",
+    text: "Psst. The code. I will tell you now. It is... it is... One more. Then I will remember.",
+    waits: "It comes back to me when I drink.",
   },
   {
     from: 24,
     text: "Hold on to something, the ishland is moving! Shomebody has to drink on the other shide, or we tip over!",
-    waits: "We are shtill tipping, admiral. Quick. Ballasht. In barrelsh.",
+    waits: "We are shtill tipping, admiral. One more barrel. For balanshe.",
   },
   {
     from: ALE_NEEDED,
@@ -70,7 +70,7 @@ function takeNote(s: DrownedBellState): Dialog {
   s.clues.push(CLUE.pirates);
   return say(
     "A sleeping pirate",
-    `In his left pocket: a tooth, and it is not his. In his right pocket: half a biscuit, and it is older than he is. In his hat, where a mind would be, a note:\n${lockClues(s.lock)[CLUE.pirates]}`,
+    `In his pockets: nothing of use. In his hat: a note:\n${lockClues(s.lock)[CLUE.pirates]}`,
     "Take it, and tiptoe away",
   );
 }
@@ -82,7 +82,7 @@ function drink(player: Ball, s: DrownedBellState): Dialog | null {
   while (knowSomething(s) && s.ale < ALE_NEEDED && removeItem(inventory, "barrelOfAle")) s.ale++;
   if (s.ale === before) return null;
   const pages = ALE_STAGES.filter((stage) => stage.from > before && stage.from <= s.ale).map((stage) => stage.text);
-  if (pages.length === 0) pages.push("Gone already? That barrel must have had a hole in it. A hole the size of my mouth. Is there no more?");
+  if (pages.length === 0) pages.push("Gone already? Is there no more?");
   const page = (i: number): Dialog =>
     i < pages.length - 1 ? say(PIRATE, pages[i], "Pour another one", () => page(i + 1)) : say(PIRATE, pages[i], s.ale < ALE_NEEDED ? "Sigh" : "Wait until it is quiet");
   return page(0);
@@ -96,7 +96,7 @@ function askForAle(player: Ball, s: DrownedBellState, text: string): Dialog {
       ...(countItem(inventoryOf(player), "barrelOfAle") > 0 ? [{ text: "Give them the ale.", choose: () => drink(player, s) }] : []),
       {
         text: "How much more do you need?",
-        choose: () => say(PIRATE, "How much? One! Just one. And then we see. We are not animals. The Brewer in the town makes a good one, but he does not let us in any more. Something with a goat."),
+        choose: () => say(PIRATE, "How much? One! Just one. And then we see. The Brewer in the town makes a good one."),
       },
       { text: "Later." },
     ],
@@ -112,7 +112,7 @@ export function piratesTalk(player: Ball, s: DrownedBellState): Dialog | null {
   }
   const stage = stageAt(s.ale);
   if (stage) return askForAle(player, s, stage.waits);
-  return say(PIRATE, "The Grey Gull? Never heard of her. Never heard of a lock, either. And certainly not of one with four symbols.", "Corvin sent me", () =>
-    askForAle(player, s, "Corvin lives? Ha! He still owes me a parrot. Well, the code, let me think. No. It is gone. My memory dries out, you see, when the rest of me does. A barrel of ale might help."),
+  return say(PIRATE, "The Grey Gull? Never heard of her. Never heard of a lock, either. And certainly not of one with four symbols.", "Rackham sent me", () =>
+    askForAle(player, s, "Rackham lives? Ha! Well, the code, let me think. No. It is gone. My memory dries out when the rest of me does. A barrel of ale might help."),
   );
 }

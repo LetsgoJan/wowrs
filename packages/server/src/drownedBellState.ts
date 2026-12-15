@@ -6,8 +6,8 @@ import { isSelection, shuffled } from "./bellPuzzles";
 /** The steps, in order. During `wreck` the pieces, the clues, the clapper and the Smith come in any order. */
 export const STEP = {
   friend: 0,
-  /** Corvin has to be found. */
-  corvin: 1,
+  /** Rackham has to be found. */
+  rackham: 1,
   /** He wants to eat before he tells anything. */
   hungry: 2,
   /** Everything that has to be gathered to make the bell whole. */
@@ -33,7 +33,7 @@ export const THIEVES = [
 ] as const;
 
 /** Who has which of the three lockClues. */
-export const CLUE = { corvin: 0, cove: 1, pirates: 2 } as const;
+export const CLUE = { rackham: 0, cove: 1, pirates: 2 } as const;
 export const CLUE_COUNT = 3;
 
 /** This many barrels of ale and the pirates are asleep. The player is never told how many. */
@@ -74,7 +74,7 @@ export function startDrownedBell(random: () => number): DrownedBellState {
   // The first step, the talk with Bess, is done.
   return {
     version: VERSION,
-    step: STEP.corvin,
+    step: STEP.rackham,
     pieces: [],
     clues: [],
     cove: Math.floor(random() * COVE_PLACES.length),

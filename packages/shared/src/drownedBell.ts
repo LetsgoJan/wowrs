@@ -18,18 +18,18 @@ const place = (tileX: number, tileY: number, radius: number): QuestPlace => ({ x
 /** The names of the people and the monsters in the quest. */
 export const BESS = "Bess";
 export const PIRATE = "Pirate";
-export const CORVIN = "Corvin";
+export const RACKHAM = "Rackham";
 /** She hides in her house: the player only hears her behind the door. */
 export const MAREN = "Maren";
 export const TIDE_WARDEN = "Tide Warden";
 export const DROWNED_SAILOR = "Drowned Sailor";
-export const QUEST_NPC_NAMES: readonly string[] = [BESS, PIRATE, CORVIN, MAREN, TIDE_WARDEN, DROWNED_SAILOR];
+export const QUEST_NPC_NAMES: readonly string[] = [BESS, PIRATE, RACKHAM, MAREN, TIDE_WARDEN, DROWNED_SAILOR];
 
 /** The pirate outpost, on the island in the sea: Bess and two of her pirates on the square. */
 export const BESS_PLACE = place(868, 1186, 10);
 export const PIRATE_PLACES: readonly QuestPlace[] = [place(860, 1193, 10), place(878, 1192, 10)];
-/** Corvin stands on the beach next to his ship. */
-export const CORVIN_PLACE = place(788, 1077, 10);
+/** Rackham stands on the beach next to his ship. */
+export const RACKHAM_PLACE = place(788, 1077, 10);
 /** The locked room in the wreck of his ship. */
 export const CABIN_DOOR = place(782, 1085, 15);
 /** The door of Maren's house, in the fishing village. */

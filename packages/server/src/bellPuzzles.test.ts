@@ -30,8 +30,8 @@ describe("the clues about the lock", () => {
   });
 
   it("name the symbols of the player's own answer", () => {
-    const [corvin, cove, pirates] = lockClues([2, 0, 3, 1]);
-    expect(corvin).toContain(`Never begin with the ${LOCK_SYMBOLS[3]}`);
+    const [rackham, cove, pirates] = lockClues([2, 0, 3, 1]);
+    expect(rackham).toContain(`Never begin with the ${LOCK_SYMBOLS[3]}`);
     expect(cove).toContain(`right after the ${LOCK_SYMBOLS[2]} comes the ${LOCK_SYMBOLS[0]}`);
     expect(pirates).toContain(`The ${LOCK_SYMBOLS[3]} goes before the ${LOCK_SYMBOLS[1]}`);
   });

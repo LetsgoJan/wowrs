@@ -1268,12 +1268,12 @@ them).
 
 What everybody on the coast knows: the bell on the cape keeps the Tide Warden and his sea monsters asleep.
 It is told by the pirates, by the Fisher in the town and by the plate on the frame of the bell. Maren, from
-the fishing village, knew it too. A few months ago she sold the bell to Corvin, only for the money, and wanted
+the fishing village, knew it too. A few months ago she sold the bell to Rackham, only for the money, and wanted
 to be gone before anybody noticed. The moment it was sold the sea monsters attacked, before she could leave.
 They took the village and are still there. The steps:
-1. The Missing Friend: Bess, in the pirate outpost, wonders why Corvin never came back from the fishing
+1. The Missing Friend: Bess, in the pirate outpost, wonders why Rackham never came back from the fishing
    village. The quest begins when the player promises to find him.
-2. The Stranded Ship: Corvin is alive, on the beach next to his stranded ship, the Grey Gull, but too hungry to
+2. The Stranded Ship: Rackham is alive, on the beach next to his stranded ship, the Grey Gull, but too hungry to
    talk sense. For 3 cooked meat (all at once) he tells about the sale and the attack, and how they got away with a
    damaged ship that was wrecked after all. He also gives the first clue about the lock on board.
 3. The Wreck: everything below can be done in any order.
@@ -1281,11 +1281,11 @@ They took the village and are still there. The steps:
      one: a defeated one has it with a chance of 1 in 3, for every player that damaged it. The baby NPCs do not
      have one. With a full inventory the piece is not taken (a message tells so).
    - The clues: the clapper is still on board, in a locked room with four symbols. Three clues together give their
-     order; no two of them are enough. The order is different for every player. One clue is from Corvin, one from
+     order; no two of them are enough. The order is different for every player. One clue is from Rackham, one from
      the pirate cove and one from the pirates.
    - The pirate cove: a chest, a barrel and a crate can be searched. One of them (different for every player) has
      the clue, the others only have rubbish, such as a shopping list that looks like a code.
-   - The thirsty pirates: the two pirates in the outpost were in Corvin's crew. They want ale before they remember
+   - The thirsty pirates: the two pirates in the outpost were in Rackham's crew. They want ale before they remember
      anything, and then more ale. They drink all barrels of ale the player has with them, in as many trips as
      needed, and get more and more drunk. After 28 barrels they fall asleep, and E takes the clue out of a pocket.
      The player is never told how many barrels are needed, only (in the quest log) how many they had.
