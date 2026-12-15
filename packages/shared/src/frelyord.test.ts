@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ALTAR_DISTANCE,
   BLOCKING_TERRAINS,
+  BULLET_RANGE,
   FRELYORD_BIOMES,
   FRELYORD_MAP,
   MEADOW_RADIUS,
@@ -148,9 +149,11 @@ describe("Frelyord", () => {
     expect(seen[earth.tileY * SIZE + earth.tileX] || seen[(earth.tileY + 1) * SIZE + earth.tileX + 1]).toBe(0);
   });
 
-  it("has fire spitters only on active volcanoes in the Cinderfields and the Ashen Peaks", () => {
+  it("has fire spitters only on active volcanoes in the Cinderfields and the Ashen Peaks, out of reach of the meadow", () => {
     const spitters = map.markers.filter((m) => m.type === "fireSpitter");
     expect(spitters.length).toBeGreaterThan(20);
+    // Their bullets do not reach the meadow.
+    for (const m of spitters) expect(biomeOf(m).distance * TILE_SIZE).toBeGreaterThan((MEADOW_RADIUS + 2) * TILE_SIZE + BULLET_RANGE);
     for (const m of spitters) {
       expect([m, terrainAt(map, m.tileX, m.tileY), FRELYORD_BIOMES[biomeOf(m).biome].element]).toEqual([
         m,

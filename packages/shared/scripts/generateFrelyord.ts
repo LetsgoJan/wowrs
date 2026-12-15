@@ -7,6 +7,8 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { BLOCKING_TERRAINS, MAP_LEGEND, type Marker, type Terrain } from "../src/map";
+import { BULLET_RANGE } from "../src/bullets";
+import { TILE_SIZE } from "../src/constants";
 import {
   ALTAR_DISTANCE,
   FRELYORD_BIOMES,
@@ -19,6 +21,8 @@ import {
 } from "../src/frelyordLayout";
 
 const SIZE = 800;
+/** Active volcanoes stand at least this far from the center (tiles), so their bullets cannot reach the meadow. */
+const VOLCANO_DISTANCE = MEADOW_RADIUS + BULLET_RANGE / TILE_SIZE + 8;
 
 // ---- Random numbers and noise, from a fixed seed ----
 
@@ -517,7 +521,7 @@ const fire: Biome = {
     for (const i of islands) disk(FIRE, i.x, i.y, i.r, "hotFloor");
     // Volcanoes and lava between the islands.
     for (let tries = 0; fireVolcanoes.length < 14 && tries < 20000; tries++) {
-      const p = spot(FIRE, between(90, 350), between(-1, 1) * 150);
+      const p = spot(FIRE, between(VOLCANO_DISTANCE, 350), between(-1, 1) * 150);
       if (!isOwn(Math.round(p.x), Math.round(p.y))) continue;
       if (islands.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < o.r + 12)) continue;
       if (fireVolcanoes.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 45)) continue;
@@ -573,7 +577,7 @@ const lava: Biome = {
     for (const [dx, dy] of [[-9, -8], [10, -6], [-7, 10]]) disk(LAVA, a.x + dx, a.y + dy, 2.5, "lava");
     // Live volcanoes beside the valleys, about every 30 tiles, on alternating sides.
     for (const route of lavaRoutes) {
-      for (let i = 10, side = 1; i < route.length - 4; i += 10, side = -side) {
+      for (let i = Math.ceil((VOLCANO_DISTANCE - MEADOW_RADIUS) / 3), side = 1; i < route.length - 4; i += 10, side = -side) {
         const p = route[i];
         const q = route[i + 1];
         const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;

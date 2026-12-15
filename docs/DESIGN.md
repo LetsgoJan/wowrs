@@ -404,7 +404,8 @@
 
 ## Frelyord
 - Frelyord is a magic land, a round island in the sea. In the middle is a safe meadow (radius 46 tiles) with
-  the player spawn and the Wizard on a small square of stone; there are no NPCs in it. Around it lie seven biomes, like
+  the player spawn and the Wizard on a small square of stone; there are no NPCs in it, and the bullets of the fire spitters do
+  not reach it. Around it lie seven biomes, like
   the slices of a pie, one for every element. Ridges of rock (of snowy mountains next to the Rimefrost, of inactive
   volcanoes between the Cinderfields and the Ashen Peaks) keep them apart: a biome is only entered from the meadow,
   where a road of ground leads into each.
