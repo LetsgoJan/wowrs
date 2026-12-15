@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAtPoint, type GameMap, type Terrain } from "@wowrs/shared";
 import { cutTileCorners, visualTerrainAt } from "./terrainShape";
 import { regionPixels, type ChunkPixels } from "./terrainChunks";
 
@@ -115,6 +115,21 @@ describe("cutTileCorners", () => {
         const a = ((y + T) * whole.width + x + T) * 4;
         const b = (y * part.width + x) * 4;
         expect([...part.pixels.subarray(b, b + 3)]).toEqual([...whole.pixels.subarray(a, a + 3)]);
+      }
+    }
+  });
+});
+
+describe("drawing and the game rules", () => {
+  it("draw the same shape as the rules use", () => {
+    const map = parseMap(6, 5, "ggwwrr" + "gggwrr" + "wgggww" + "wwgrrw" + "wwwrwP");
+    for (let y = 0; y < 5 * T; y++) {
+      for (let x = 0; x < 6 * T; x++) {
+        const lx = (x % T) + 0.5;
+        const ly = (y % T) + 0.5;
+        // Pixels whose middle lies exactly on a diagonal go to one side or the other.
+        if (Math.abs(Math.min(lx, T - lx) + Math.min(ly, T - ly) - T / 2) < 1e-9) continue;
+        expect(visualTerrainAt(map, x, y)).toBe(terrainAtPoint(map, x + 0.5, y + 0.5));
       }
     }
   });

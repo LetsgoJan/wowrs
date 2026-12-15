@@ -8,6 +8,7 @@ export * from "./shop";
 export * from "./workObjects";
 export * from "./levels";
 export * from "./map";
+export * from "./terrainShape";
 export * from "./movement";
 export * from "./polyline";
 export * from "./names";

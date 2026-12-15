@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, cutCorner, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
 import type { ChunkPixels } from "./terrainChunks";
 
 /**
@@ -13,7 +13,7 @@ import type { ChunkPixels } from "./terrainChunks";
  *   x x x o        right gets the x terrain in its bottom left corner: one line from the middle
  *   x x x x        of the top of the first to the middle of the bottom of the second.
  *
- * This is only how the terrain is drawn: the game rules still use the tiles.
+ * The game rules use the same shape (terrainShape.ts in shared); this draws it, pixel by pixel.
  */
 
 /** Which corner quadrant pixel (x, y) lies in, and the cut terrain there if any. */
@@ -27,13 +27,8 @@ function corner(map: GameMap, x: number, y: number) {
   const sy = ly < TILE_SIZE / 2 ? -1 : 1;
   let cut: Terrain | null = null;
   if (own !== null) {
-    const side = terrainAt(map, tx + sx, ty);
-    if (
-      side !== null &&
-      side !== own &&
-      terrainAt(map, tx, ty + sy) === side &&
-      terrainAt(map, tx + sx, ty + sy) !== own
-    ) {
+    const side = cutCorner(map, tx, ty, sx, sy);
+    if (side !== null) {
       // Distance from the pixel center to the corner, along both sides.
       const dx = sx < 0 ? lx + 0.5 : TILE_SIZE - lx - 0.5;
       const dy = sy < 0 ? ly + 0.5 : TILE_SIZE - ly - 0.5;
