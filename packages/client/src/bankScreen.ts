@@ -3,8 +3,8 @@ import { drawItem } from "./itemIcons";
 import type { Rect } from "./inventoryScreen";
 
 /**
- * The bank window (see Bank in docs/DESIGN.md): a panel in the middle of the screen with the slots of
- * the bank, opened by the Banker next to the inventory. Clicking a bank slot takes its item out,
+ * The bank window (see Bank in docs/DESIGN.md): a panel on the left of the screen (the own ball in the
+ * middle and the Banker stay visible) with the slots of the bank, opened by the Banker next to the inventory. Clicking a bank slot takes its item out,
  * clicking an inventory slot puts its item in (the server decides).
  */
 
@@ -13,6 +13,9 @@ const SLOT_SIZE = 34;
 const SLOT_GAP = 3;
 const PADDING = 10;
 const TITLE_HEIGHT = 34;
+const MARGIN = 12;
+/** Below the stats panel in the top left corner. */
+const TOP = 110;
 const BUTTON = { width: 96, height: 24 };
 const COLORS = {
   background: "rgba(0, 0, 0, 0.6)",
@@ -39,13 +42,13 @@ export interface BankLayout {
 }
 
 /** Where everything of a bank with this many slots goes on a screen of width x height. */
-export function bankLayout(width: number, height: number, slotCount: number): BankLayout {
+export function bankLayout(_width: number, height: number, slotCount: number): BankLayout {
   const rows = Math.max(1, Math.ceil(slotCount / BANK_COLUMNS));
   const gridWidth = BANK_COLUMNS * SLOT_SIZE + (BANK_COLUMNS - 1) * SLOT_GAP;
   const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
   const panelWidth = gridWidth + 2 * PADDING;
   const panelHeight = TITLE_HEIGHT + gridHeight + PADDING;
-  const panel = { x: Math.round((width - panelWidth) / 2), y: Math.max(PADDING, Math.round((height - panelHeight) / 2)), width: panelWidth, height: panelHeight };
+  const panel = { x: MARGIN, y: Math.max(Math.min(TOP, height - panelHeight), Math.round((height - panelHeight) / 2)), width: panelWidth, height: panelHeight };
   const gridX = panel.x + PADDING;
   const gridY = panel.y + TITLE_HEIGHT;
   return {

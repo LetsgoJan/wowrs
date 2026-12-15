@@ -4,7 +4,7 @@ import { BANK_COLUMNS, bankLayout, bankTarget, bankTooltip, nearBanker } from ".
 import { inventoryLayout } from "./inventoryScreen";
 
 describe("the bank window", () => {
-  it("has a row of slots per 14, in the middle of the screen, clear of the inventory", () => {
+  it("has a row of slots per 14, on the left of the screen, clear of the own ball in the middle and the inventory", () => {
     const small = bankLayout(1280, 720, 28);
     expect(small.slots).toHaveLength(28);
     expect(small.slots[BANK_COLUMNS].y).toBeGreaterThan(small.slots[0].y);
@@ -12,6 +12,7 @@ describe("the bank window", () => {
     const big = bankLayout(1280, 720, BANK_MAX_SLOTS);
     expect(big.panel.y).toBeGreaterThanOrEqual(0);
     expect(big.panel.y + big.panel.height).toBeLessThanOrEqual(720);
+    expect(big.panel.x + big.panel.width).toBeLessThan(640 - 20);
     expect(big.panel.x + big.panel.width).toBeLessThan(inventoryLayout(1280, 720).panel.x);
   });
 

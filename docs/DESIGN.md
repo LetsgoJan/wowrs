@@ -1087,7 +1087,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the coins he says so and nothing happens.
 - With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
   slots (5 times 28); at 140 that answer is gone. Without the coins he says so.
-- The bank window: in the middle of the screen, "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
+- The bank window: on the left of the screen (the own ball and the Banker stay visible), "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
   button and the slots in rows of 14 (like the inventory: one item per slot, no stacking, a tooltip with the name). It
   opens with the inventory screen. A click on a bank slot moves its item to the first free slot of the inventory; a
   click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
