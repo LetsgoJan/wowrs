@@ -71,6 +71,7 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
   },
   rawMeat: (ctx) => steakIcon(ctx, "#c8423e", "#f0c8c0"),
   cookedMeat: (ctx) => steakIcon(ctx, "#8a4b22", "#c99a62"),
+  burntMeat: (ctx) => steakIcon(ctx, "#241712", "#4d3a2e"),
   iceBlock: (ctx) => {
     poly(ctx, [-0.6, -0.25, 0.25, -0.25, 0.25, 0.65, -0.6, 0.65], "#b9e6f7");
     poly(ctx, [-0.6, -0.25, -0.25, -0.6, 0.6, -0.6, 0.25, -0.25], "#e3f6fd");

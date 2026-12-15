@@ -2,7 +2,10 @@ import { COOKING, type CookingView } from "@wowrs/shared";
 import type { JobFactory, JobGame, JobOutcome } from "./jobs";
 import type { Random } from "./world";
 
-/** Cooking: a piece of meat on the fire turns golden brown for a moment; E then cooks it (see Jobs in docs/DESIGN.md). */
+/**
+ * Cooking: a piece of meat on the fire turns golden brown for a moment; E then cooks it. E before that
+ * takes the raw meat off again; no E before it is black burns it (see Jobs in docs/DESIGN.md).
+ */
 export class CookingGame implements JobGame {
   private elapsed = 0;
 
@@ -20,7 +23,8 @@ export class CookingGame implements JobGame {
 
   key(pressed: boolean): JobOutcome {
     if (!pressed) return null;
-    return this.elapsed >= this.goldenAt && this.elapsed <= this.goldenAt + COOKING.goldenMs + COOKING.graceMs ? "success" : "fail";
+    if (this.elapsed < this.goldenAt) return "early";
+    return this.elapsed <= this.goldenAt + COOKING.goldenMs + COOKING.graceMs ? "success" : "fail";
   }
 
   view(): CookingView {

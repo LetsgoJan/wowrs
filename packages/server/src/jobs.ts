@@ -31,7 +31,8 @@ export interface WorkSpot {
 }
 
 /** How an attempt ends: a success, a fail, or null while it goes on. */
-export type JobOutcome = "success" | "fail" | null;
+/** "early": over without reward, but a raw item is kept (as when it stops). */
+export type JobOutcome = "success" | "fail" | "early" | null;
 
 /** One attempt at a job's minigame, by one player. */
 export interface JobGame {
@@ -46,7 +47,7 @@ export interface JobGame {
   /** The player ran into the work spot: `angle` is the direction from its center to the point of contact. */
   bump?(angle: number, player: Ball): JobOutcome;
   /** Called once when the attempt is over: with its outcome, or "stopped" (the player walked away, ...). */
-  end?(outcome: "success" | "fail" | "stopped"): void;
+  end?(outcome: "success" | "fail" | "early" | "stopped"): void;
 }
 
 /** Starts an attempt at a work spot; null when it cannot start there now (e.g. a tree that is a stump). */
@@ -106,10 +107,11 @@ export function rewardJob(ball: Ball, job: JobId): void {
   else addItem(inventoryOf(ball), item);
 }
 
-/** A failed attempt at a processing job loses its raw item. */
+/** A failed attempt at a processing job loses its raw item, or turns it into its failed item (in the same slot). */
 export function failJob(ball: Ball, job: JobId): void {
-  const raw = JOB_ITEMS[job].raw;
-  if (raw) removeItem(inventoryOf(ball), raw);
+  const { raw, failed } = JOB_ITEMS[job];
+  if (raw && failed) replaceItem(inventoryOf(ball), raw, failed);
+  else if (raw) removeItem(inventoryOf(ball), raw);
 }
 
 interface ActiveJob {
@@ -232,7 +234,7 @@ export class Jobs {
     if (outcome === "success") {
       rewardJob(player, job.spot.job);
       this.tell(player.id, { type: "reward", job: job.spot.job, xp: JOBS[job.spot.job].xp });
-    } else {
+    } else if (outcome === "fail") {
       failJob(player, job.spot.job);
     }
   }

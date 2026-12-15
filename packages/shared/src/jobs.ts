@@ -44,14 +44,15 @@ export const JOBS: Record<JobId, JobInfo> = {
 
 /**
  * The item every successful attempt gives, and for processing jobs the raw item it is made of
- * (taken from the job's own supply object, see Jobs in docs/DESIGN.md).
+ * (taken from the job's own supply object, see Jobs in docs/DESIGN.md). A failed attempt loses the
+ * raw item, or turns it into `failed` (cooking: burnt meat).
  */
-export const JOB_ITEMS: Record<JobId, { item: ItemType; raw: ItemType | null }> = {
+export const JOB_ITEMS: Record<JobId, { item: ItemType; raw: ItemType | null; failed?: ItemType }> = {
   fishing: { item: "fish", raw: null },
   woodcutting: { item: "log", raw: null },
   mining: { item: "copperOre", raw: null },
   smelting: { item: "ironBar", raw: "ironOre" },
-  cooking: { item: "cookedMeat", raw: "rawMeat" },
+  cooking: { item: "cookedMeat", raw: "rawMeat", failed: "burntMeat" },
   iceSawing: { item: "iceBlock", raw: null },
   brewing: { item: "barrelOfAle", raw: "malt" },
 };
