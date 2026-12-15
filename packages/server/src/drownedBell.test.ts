@@ -455,7 +455,7 @@ describe("The Drowned Bell: nine stones", () => {
     expect(touch(world, verse[0]).state()!.stones).toBe(2);
     const p = touch(world, verse[5]);
     expect(p.state()).toMatchObject({ stones: 0, placed: true });
-    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "The stones go dark. They are sulking." });
+    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "The stones go dark. Begin again." });
   });
 });
 

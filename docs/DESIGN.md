@@ -1258,7 +1258,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Quest log (Q): a window with a short summary of what the player knows by now, like a diary, and the clues
   that can still be of use, with their text. It does not tell what to do next: the player has to work that out.
   Short messages and dialogs do not spell it out either.
-- Dialogs are short, with some small talk and a joke, and now and then a small red herring.
+- Dialogs are short and to the point, with some small talk and now and then a small red herring. At most about one
+  joke per five dialogs, unless a joke needs a build-up over several dialogs (like the thirsty pirates getting drunk).
 - The people of a quest are friendly NPCs like the job NPCs: they cannot be fought, and their names are
   not allowed as player names.
 
