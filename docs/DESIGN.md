@@ -1385,11 +1385,7 @@ They took the village and are still there. The steps:
 - Every change is written in the log of the server, with who did it (never a PIN). Nothing can be undone.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- What else are coins for (besides the Wizard's shop), and which other items will there be?
 - How do you befriend the Giant, and what does that do?
-- Do players collide with or fight each other?
-- XP and level system: what do players get for defeating an NPC? (Will be implemented later.)
-- Audio: footsteps? Later.
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.

@@ -34,6 +34,8 @@ export interface CharacterStore {
   /** Gives an account another name; false when that name exists (nothing changes then). Its old name is free again. */
   rename(name: string, newName: string): boolean;
   setPin(name: string, pinHash: string): void;
+  /** Every character, accounts and guests, with its progress. */
+  all(): { name: string; progress: SavedProgress }[];
   /** Removes the guests last saved before this time (ms); returns how many. */
   removeGuests(savedBefore: number): number;
   close(): void;
@@ -52,6 +54,10 @@ export class MemoryCharacterStore implements CharacterStore {
   private characters = new Map<string, MemoryCharacter>();
 
   constructor(private now: () => number = Date.now) {}
+
+  all(): { name: string; progress: SavedProgress }[] {
+    return [...this.characters].map(([name, c]) => ({ name, progress: JSON.parse(c.json) as SavedProgress }));
+  }
 
   load(name: string): StoredCharacter | undefined {
     const c = this.characters.get(name);
@@ -189,6 +195,11 @@ export class SqliteCharacterStore implements CharacterStore {
       .prepare("UPDATE OR IGNORE characters SET name = ? WHERE name = ? AND guest_token_hash IS NULL")
       .run(newName, name);
     return result.changes === 1;
+  }
+
+  all(): { name: string; progress: SavedProgress }[] {
+    const rows = this.db.prepare("SELECT name, progress FROM characters").all() as { name: string; progress: string }[];
+    return rows.map(({ name, progress }) => ({ name, progress: parseProgress(progress, this.fallbackElement()) }));
   }
 
   setPin(name: string, pinHash: string): void {

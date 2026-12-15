@@ -8,6 +8,7 @@ import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { AdminDesk } from "./adminDesk";
+import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
@@ -98,6 +99,9 @@ const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
   validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
   isPlaying: (name) => characters.connectionOf(name) !== undefined,
 });
+// The leaderboard: made anew at most every few seconds, with the players in the game as they are now.
+const leaderboard = new LeaderboardCache(() => characters.leaderboard(sockets.keys()));
+
 const adminDesk = new AdminDesk(adminTables, characters, scryptPins, {
   send: (id, reply) => {
     const socket = sockets.get(id);
@@ -213,6 +217,10 @@ wss.on("connection", (socket, req) => {
       const { line, notice } = chat.say({ id, ...sender }, msg.text);
       if (notice) send(socket, { type: "notice", text: notice });
       if (line) sendChat(line);
+      return;
+    }
+    if (msg.type === "leaderboard") {
+      send(socket, leaderboardReply(leaderboard.get(), msg.page, characters.characterOf(id)));
       return;
     }
     if (isBoardRequest(msg)) {

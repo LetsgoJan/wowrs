@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, elementLevels, isGuestName, totalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, elementLevels, isGuestName, rankCharacters, totalLevel, validatePin, type Element, type JoinError, type LeaderboardRow, type MapId, type ServerMessage } from "@wowrs/shared";
 import type { BoardMember } from "./board";
 import { PinAttempts } from "./pinAttempts";
 import type { CharacterStore } from "./characterStore";
@@ -278,6 +278,26 @@ export class Characters {
   private saveEntries(entries: readonly { name: string; progress: SavedProgress }[]): void {
     this.store.save(entries);
     for (const { name, progress } of entries) this.onSaved(name, totalLevel(elementLevels(progress.elementXp)));
+  }
+
+  /**
+   * The leaderboard (see Leaderboard in docs/DESIGN.md): every saved character, with the progress of
+   * the connections `ids` as it is now in the game. Without the developers.
+   */
+  leaderboard(ids: Iterable<string>): LeaderboardRow[] {
+    const xp = new Map(this.store.all().map(({ name, progress }) => [name, progress.elementXp]));
+    for (const id of ids) {
+      const name = this.nameOf(id);
+      const progress = this.dead.get(id)?.progress ?? this.world.progress(id);
+      if (name !== undefined && progress) xp.set(name, progress.elementXp);
+    }
+    for (const name of this.devAccounts) xp.delete(name);
+    return rankCharacters([...xp].map(([name, elementXp]) => ({ name, elementXp })));
+  }
+
+  /** The name of the character connection `id` plays, dead or alive; undefined outside the game. */
+  characterOf(id: string): string | undefined {
+    return this.nameOf(id);
   }
 
   /** The player of connection `id`, dead or alive, for the dev board; null when it is not in the game. */

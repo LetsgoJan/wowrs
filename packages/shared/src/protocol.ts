@@ -10,6 +10,7 @@ import type { ChatLine } from "./chat";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { BANK_MAX_SLOTS } from "./bank";
+import type { LeaderboardRow } from "./leaderboard";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
 /** State of the movement keys. */
@@ -119,7 +120,9 @@ export type ClientMessage =
   /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. */
   | { type: "bankDeposit"; slot: number }
   | { type: "bankDepositAll" }
-  | { type: "bankWithdraw"; slot: number };
+  | { type: "bankWithdraw"; slot: number }
+  /** A page of the leaderboard (0 is the first), also from the title screen. */
+  | { type: "leaderboard"; page: number };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -168,6 +171,8 @@ export type ServerMessage =
   | { type: "shop" }
   /** Only to the player itself: the Banker opens its bank. */
   | { type: "bank" }
+  /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
+  | { type: "leaderboard"; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -243,6 +248,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof msg.text === "string" ? { type: "chat", text: msg.text } : null;
     case "buy":
       return SHOP_ARTICLES.some((a) => a.item === msg.item) ? { type: "buy", item: msg.item as (typeof SHOP_ARTICLES)[number]["item"] } : null;
+    case "leaderboard":
+      return Number.isInteger(msg.page) && (msg.page as number) >= 0 && (msg.page as number) <= 100_000 ? { type: "leaderboard", page: msg.page as number } : null;
     case "answer":
       return msg.option === null ||
         (Number.isInteger(msg.option) && (msg.option as number) >= 0 && (msg.option as number) < MAX_DIALOG_OPTIONS)
