@@ -36,6 +36,13 @@ describe("parseClientMessage", () => {
     expect(parseServerMessage('{"type":"dialog","dialog":null}')).toEqual({ type: "dialog", dialog: null });
   });
 
+  it("parses a request for a page of the leaderboard, and its reply", () => {
+    expect(parseClientMessage('{"type":"leaderboard","page":3}')).toEqual({ type: "leaderboard", page: 3 });
+    for (const bad of ["-1", "0.5", '"0"', "null"]) expect(parseClientMessage(`{"type":"leaderboard","page":${bad}}`)).toBeNull();
+    const reply = { type: "leaderboard", page: 0, pages: 1, rows: [], own: null };
+    expect(parseServerMessage(JSON.stringify(reply))).toEqual(reply);
+  });
+
   it("parses debugDamage", () => {
     expect(parseClientMessage('{"type":"debugDamage"}')).toEqual({ type: "debugDamage" });
   });

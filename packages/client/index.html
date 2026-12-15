@@ -149,6 +149,13 @@
             <path d="M-2.2 -1.2H1.2V5.4M-2.6 5.6H2.8" fill="none" stroke="currentColor" stroke-width="2.2" />
           </svg>
         </button>
+        <button type="button" class="plank icon" data-window="leaderboard" aria-label="Leaderboard" title="Leaderboard">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M-6 -9H6V-3A6 6 0 0 1 -6 -3Z" fill="currentColor" />
+            <path d="M-6 -7H-9.5V-5A4 4 0 0 0 -5 -1M6 -7H9.5V-5A4 4 0 0 1 5 -1" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M-1.5 2.5H1.5V6H-1.5ZM-6 6.5H6V9.5H-6Z" fill="currentColor" />
+          </svg>
+        </button>
         <button type="button" class="plank icon" data-window="admin" aria-label="Admin" title="Admin" hidden>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <ellipse cy="-6" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2.2" />
@@ -204,6 +211,25 @@
       </div>
 
       <div class="tab-panel" data-panel="debug" id="debug-buttons" hidden></div>
+    </section>
+
+    <section id="leaderboard" class="panel window" role="dialog" aria-label="Leaderboard" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Leaderboard</h2>
+      <div class="leaderboard-list">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Total level</th><th>Best element</th></tr>
+          </thead>
+          <tbody id="leaderboard-rows"></tbody>
+        </table>
+      </div>
+      <p id="leaderboard-own"></p>
+      <div class="leaderboard-pages">
+        <button type="button" class="plank small" id="leaderboard-previous">Previous</button>
+        <span id="leaderboard-page"></span>
+        <button type="button" class="plank small" id="leaderboard-next">Next</button>
+      </div>
     </section>
 
     <section id="admin" class="panel window" role="dialog" aria-label="Admin" hidden>

@@ -55,6 +55,7 @@ import { DialogPanel, QuestLog } from "./questPanels";
 import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
 import { AdminWindow } from "./adminWindow";
+import { LeaderboardWindow } from "./leaderboardWindow";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -169,7 +170,11 @@ const menu = new Menu(volumes, {
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
   onAdminOpen: () => admin.opened(),
+  onLeaderboardOpen: () => leaderboard.opened(myId !== null),
 });
+// The leaderboard (in the menu).
+const leaderboard = new LeaderboardWindow((message) => send(message));
+
 // The admin window, for developers (in the menu).
 const admin = new AdminWindow((message) => send(message));
 const firstStart = new FirstStartGuide(() => localStorage);
@@ -459,6 +464,8 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       sounds.add({ sound: "uiClick" });
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
+    } else if (msg.type === "leaderboard") {
+      leaderboard.receive(msg);
     } else if (isBoardReply(msg)) {
       if (msg.type === "board") {
         menu.close();

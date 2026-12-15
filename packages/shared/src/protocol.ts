@@ -301,6 +301,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "dialog" ||
     msg.type === "shop" ||
     msg.type === "bank" ||
+    msg.type === "leaderboard" ||
     (typeof msg.type === "string" && /^(board|admin)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {

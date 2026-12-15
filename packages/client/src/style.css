@@ -1160,6 +1160,61 @@ li.board-row:hover {
   padding: 2px;
 }
 
+/* ---- The leaderboard: a table of characters, a page at a time ---- */
+
+#leaderboard {
+  width: min(560px, calc(100vw - 24px));
+  height: min(700px, calc(100vh - 24px));
+}
+
+.leaderboard-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-color: var(--gold-dark) transparent;
+}
+
+#leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+#leaderboard th,
+#leaderboard td {
+  padding: 5px 10px 5px 4px;
+  border-bottom: 1px solid rgba(138, 100, 32, 0.45);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#leaderboard th {
+  color: var(--gold);
+}
+
+#leaderboard tr.mine {
+  background: rgba(240, 207, 122, 0.18);
+  font-weight: bold;
+}
+
+#leaderboard-own {
+  margin: 8px 0 4px;
+}
+
+#leaderboard-own:empty {
+  display: none;
+}
+
+.leaderboard-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
 /* ---- The admin window: a list of rows per table, or the form of one row ---- */
 
 #admin {

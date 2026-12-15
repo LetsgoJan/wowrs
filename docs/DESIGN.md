@@ -929,7 +929,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-  For a developer in the game there is a third button, a database, that opens the admin window (see Admin).
+  A trophy button opens the leaderboard (see Leaderboard).
+  For a developer in the game there is another button, a database, that opens the admin window (see Admin).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
@@ -1359,6 +1360,15 @@ They took the village and are still there. The steps:
   Nothing can be changed afterwards.
 - Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.
 - Everything is kept in the same database as the characters.
+
+## Leaderboard
+- A window from the menu (the trophy): every character, accounts and guests, ranked by total level (see Stats). The
+  developers are not on it. Equal total levels go by all XP together, then by name.
+- A row: the rank, the name, the total level and the best element with its level (in its color; with equal levels the
+  first in the order of the elements). 25 rows per page, with Previous and Next; the own row is highlighted, and below
+  the list it says the own place: "You: #12, total level 40".
+- Players in the game count as they are now, the others as they were saved. The ranking is made anew at most every
+  2 seconds. On the title screen it only says to join the game first.
 
 ## Admin
 - A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: the characters, and the posts,
