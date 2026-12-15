@@ -16,11 +16,11 @@ function player(x: number, y = ROW + 12 + 10 + 5) {
 }
 
 describe("E near the stations and job NPCs of the jobs", () => {
-  it("E at a supply object fills the inventory with its raw item", () => {
+  it("E at a supply object gives one of its raw item", () => {
     const systems = new JobSystems(MAP, () => 0);
     const p = player(tileCenter(5));
     systems.key(p, true);
-    expect(p.inventory!.every((i) => i === "ironOre")).toBe(true);
+    expect(p.inventory!.filter((i) => i === "ironOre")).toHaveLength(1);
   });
 
   it("E at a deposit object hands in the job's items for coins, and tells the player", () => {

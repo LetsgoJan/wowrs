@@ -9,13 +9,14 @@ const CRATE = station("oreCrate", "smelting", "supply");
 const RACK = station("barRack", "smelting", "deposit");
 
 describe("supply and deposit objects", () => {
-  it("a supply object fills every free slot with its raw item", () => {
+  it("a supply object gives one raw item each time, in the first free slot", () => {
     const p = testPlayer("a", 0, 30);
     p.inventory = emptyInventory();
-    p.inventory[3] = "log";
+    p.inventory[0] = "log";
     expect(useStation(p, CRATE)).toBe(null);
-    expect(p.inventory.filter((i) => i === "ironOre")).toHaveLength(27);
-    expect(p.inventory[3]).toBe("log");
+    expect(p.inventory.slice(0, 3)).toEqual(["log", "ironOre", null]);
+    useStation(p, CRATE);
+    expect(p.inventory.filter((i) => i === "ironOre")).toHaveLength(2);
   });
 
   it("a supply object says so when the inventory is full", () => {

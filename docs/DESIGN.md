@@ -1130,7 +1130,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | Ice sawing | Ice block | none | ice sled |
   | Brewing | Barrel of ale | Malt (malt sacks) | ale cart |
 
-- Supply objects: E at one fills every free slot of the inventory with its raw item (no level
+- Supply objects: E at one gives one of its raw item, in the first free slot (no level
   needed). With a full inventory it shows "Your inventory is full."
 - Deposit objects: E at one hands in all items of its job from the inventory and gives their coins.
   It takes nothing else; without any of its items it shows e.g. "You have no logs."
