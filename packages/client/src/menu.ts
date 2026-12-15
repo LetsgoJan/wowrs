@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help";
+type WindowName = "settings" | "help" | "admin";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -34,6 +34,8 @@ export interface MenuHandlers {
   onDebug(message: ClientMessage): void;
   /** The keyboard goes to a window, so keys held for the game must be released. */
   onFocus(): void;
+  /** The admin window was opened. */
+  onAdminOpen(): void;
 }
 
 export class Menu {
@@ -43,11 +45,15 @@ export class Menu {
   private windows: Record<WindowName, HTMLElement> = {
     settings: document.querySelector<HTMLElement>("#settings")!,
     help: document.querySelector<HTMLElement>("#help")!,
+    admin: document.querySelector<HTMLElement>("#admin")!,
   };
+  private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
+  private handlers: MenuHandlers;
   private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
   private panels = [...this.windows.settings.querySelectorAll<HTMLElement>("[data-panel]")];
 
   constructor(volumes: Volumes, handlers: MenuHandlers) {
+    this.handlers = handlers;
     fillSettings(document.querySelector("#volumes")!, volumes, handlers);
     new HelpWindow();
     fillDebug(document.querySelector("#debug-buttons")!, handlers);
@@ -98,6 +104,12 @@ export class Menu {
     if (!allowed && tab.ariaSelected === "true") this.showTab("sound");
   }
 
+  /** The admin window is only for developers, in the game. */
+  allowAdmin(allowed: boolean): void {
+    this.adminButton.hidden = !allowed;
+    if (!allowed && !this.windows.admin.hidden) this.show(null);
+  }
+
   private showTab(name: TabName): void {
     for (const tab of this.tabs) tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
     for (const panel of this.panels) panel.hidden = panel.dataset.panel !== name;
@@ -113,6 +125,7 @@ export class Menu {
       if (n !== name && el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       el.hidden = n !== name;
     }
+    if (name === "admin") this.handlers.onAdminOpen();
   }
 }
 

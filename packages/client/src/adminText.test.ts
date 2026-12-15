@@ -1,0 +1,24 @@
+import { describe, it, expect } from "vitest";
+import { ADMIN_PAGE_SIZE } from "@wowrs/shared";
+import { cellText, changedValues, hasNextPage, pageText } from "./adminText";
+
+describe("admin window texts", () => {
+  it("shows a time as a date, and other values as they are", () => {
+    expect(cellText("1700000000000", "time")).toMatch(/2023/);
+    expect(cellText("1700000000000")).toBe("1700000000000");
+    expect(cellText("", "time")).toBe("");
+  });
+
+  it("tells which rows a page shows", () => {
+    expect(pageText(0, 0)).toBe("No rows");
+    expect(pageText(0, 3)).toBe("1–3 of 3");
+    expect(pageText(1, 1312)).toBe(`${ADMIN_PAGE_SIZE + 1}–${2 * ADMIN_PAGE_SIZE} of 1,312`);
+    expect([hasNextPage(0, ADMIN_PAGE_SIZE), hasNextPage(0, ADMIN_PAGE_SIZE + 1)]).toEqual([false, true]);
+  });
+
+  it("sends only what was changed, and a PIN only when one is filled in", () => {
+    const original = { name: "Bob", coins: "5", health: "" };
+    expect(changedValues(original, { name: "Bob", coins: "6", health: "", pin: "" })).toEqual({ coins: "6" });
+    expect(changedValues(original, { name: "Bob", coins: "5", health: "", pin: "1234" })).toEqual({ pin: "1234" });
+  });
+});

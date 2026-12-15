@@ -149,6 +149,12 @@
             <path d="M-2.2 -1.2H1.2V5.4M-2.6 5.6H2.8" fill="none" stroke="currentColor" stroke-width="2.2" />
           </svg>
         </button>
+        <button type="button" class="plank icon" data-window="admin" aria-label="Admin" title="Admin" hidden>
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <ellipse cy="-6" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <path d="M-8 -6V6A8 3 0 0 0 8 6V-6M-8 0A8 3 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="2.2" />
+          </svg>
+        </button>
       </div>
       <button type="button" id="menu-toggle" class="plank icon" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu-items">
         <svg viewBox="-12 -12 24 24" aria-hidden="true">
@@ -198,6 +204,44 @@
       </div>
 
       <div class="tab-panel" data-panel="debug" id="debug-buttons" hidden></div>
+    </section>
+
+    <section id="admin" class="panel window" role="dialog" aria-label="Admin" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Admin</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-admin-table="characters" aria-selected="true">Characters</button>
+        <button type="button" role="tab" data-admin-table="board_items" aria-selected="false">Posts</button>
+        <button type="button" role="tab" data-admin-table="board_votes" aria-selected="false">Votes</button>
+        <button type="button" role="tab" data-admin-table="board_comments" aria-selected="false">Comments</button>
+      </div>
+      <p id="admin-message" class="message" role="alert"></p>
+
+      <form id="admin-unlock" class="admin-view">
+        <p>Changes here are saved for good. Give your PIN again first.</p>
+        <label for="admin-pin">PIN</label>
+        <input id="admin-pin" type="password" autocomplete="current-password" />
+        <button type="submit" class="plank small">Unlock</button>
+      </form>
+
+      <div id="admin-list" class="admin-view" hidden>
+        <div class="admin-bar">
+          <input id="admin-search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false" />
+          <button type="button" id="admin-new" class="plank small">New row</button>
+        </div>
+        <div id="admin-rows"></div>
+        <div id="admin-pages" class="board-pages"></div>
+      </div>
+
+      <form id="admin-row" class="admin-view" hidden>
+        <button type="button" id="admin-back" class="help-link">&lsaquo; All rows</button>
+        <h3 id="admin-row-title"></h3>
+        <div id="admin-fields"></div>
+        <div class="admin-bar">
+          <button type="button" id="admin-delete" class="plank small quiet">Delete</button>
+          <button type="submit" class="plank small">Save</button>
+        </div>
+      </form>
     </section>
 
     <section id="help" class="panel window" role="dialog" aria-label="How to play" hidden>

@@ -16,6 +16,7 @@ import {
   type QuestView,
   type WorkState,
   type BoardReply,
+  type AdminReply,
 } from "@wowrs/shared";
 import { spellAt } from "./elementBar";
 import { InventoryScreen, insideInventory, slotAt } from "./inventoryScreen";
@@ -52,6 +53,7 @@ import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
 import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
+import { AdminWindow } from "./adminWindow";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -165,7 +167,10 @@ const menu = new Menu(volumes, {
   },
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
+  onAdminOpen: () => admin.opened(),
 });
+// The admin window, for developers (in the menu).
+const admin = new AdminWindow((message) => send(message));
 const firstStart = new FirstStartGuide(() => localStorage);
 
 // The dev board: opened by the server (E at the board); E, Escape or its cross closes it.
@@ -291,6 +296,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   chatLog.clear();
   shop.reset();
   board.reset();
+  admin.reset();
   dialog.show(null);
   questLog.reset();
   quests = [];
@@ -308,6 +314,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   guestPanel.reset();
   accountTab.show(null);
   menu.allowDebug(false);
+  menu.allowAdmin(false);
   menu.close();
   firstStart.stop();
   canvas.hidden = true;
@@ -341,6 +348,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       if (join.type !== "guest") setAccount(msg.name, join.pin);
       accountTab.show({ name: msg.name, guest: msg.guest !== undefined });
       menu.allowDebug(msg.debug ?? false);
+      menu.allowAdmin(msg.admin ?? false);
       title.hide();
       menu.close();
       canvas.hidden = false;
@@ -430,6 +438,8 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       shop.open = true;
       inventoryScreen.open = true;
       sounds.add({ sound: "uiClick" });
+    } else if (isAdminReply(msg)) {
+      admin.receive(msg);
     } else if (isBoardReply(msg)) {
       if (msg.type === "board") {
         menu.close();
@@ -628,6 +638,10 @@ requestAnimationFrame(frame);
 
 function isBoardReply(msg: { type: string }): msg is BoardReply {
   return msg.type.startsWith("board");
+}
+
+function isAdminReply(msg: { type: string }): msg is AdminReply {
+  return msg.type.startsWith("admin");
 }
 
 /** Whether two job views are the same attempt: the same job at the same place. */

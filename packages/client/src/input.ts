@@ -51,7 +51,7 @@ export function debugLevelChange(key: string): 1 | -1 | null {
 
 /** Is the key going to a text field or a button (the chat line, saving a guest)? Then it is not for the game. */
 export function isTypingTarget(target: { tagName?: string } | null): boolean {
-  return ["INPUT", "TEXTAREA", "BUTTON"].includes(target?.tagName ?? "");
+  return ["INPUT", "TEXTAREA", "BUTTON", "SELECT"].includes(target?.tagName ?? "");
 }
 
 /**
