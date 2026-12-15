@@ -247,6 +247,12 @@
   to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
   ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
   those of Frostpeak: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
+- Landmarks, only to look at and to find the way, drawn from above with simple shapes: a fountain on the east side of
+  the square, a well by the kitchen, two market stalls with striped awnings between the square and the ring road, a
+  bronze statue of a sailor outside the east gate, a lighthouse at the end of the pier (with its light out to sea), a
+  campfire with logs to sit on by the woodcutter's hut, and a signpost inside every gate that points out along its
+  road, with where it goes above it: "Stonecrown" (north), "Driftmoor Coast" (south), "Eldergrove" (west) and "Beach
+  and pier" (east). They block like work objects, except the campfire, and leave room for a ball around them.
 - One house on the east side of the square is the bank (see Bank): "Bank" on its roof, and the Banker
   in front of its door (west of it).
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the

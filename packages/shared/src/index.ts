@@ -26,4 +26,5 @@ export * from "./drownedBell";
 export * from "./board";
 export * from "./bank";
 export * from "./leaderboard";
+export * from "./landmarks";
 export * from "./admin";

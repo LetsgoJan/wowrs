@@ -5,6 +5,7 @@ import { mapStations } from "./jobStations";
 import { questObstacles } from "./drownedBell";
 import { boardObstacles } from "./board";
 import { BANK_SIGN } from "./bank";
+import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { TOWN_MAP } from "./maps";
 
 /**
@@ -44,7 +45,7 @@ export function mapWorkObjects(map: GameMap): WorkObject[] {
   );
 }
 
-/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests and the dev board. */
+/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests, the dev board and the landmarks. */
 export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
   const work = mapWorkObjects(map).filter((o) => o.blocking);
   return [
@@ -53,6 +54,7 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
     ...mapStations(map).map(({ x, y, radius }) => ({ x, y, radius })),
     ...questObstacles(map).map(({ x, y, radius }) => ({ x, y, radius })),
     ...boardObstacles(map),
+    ...landmarkObstacles(map),
   ];
 }
 
@@ -79,5 +81,6 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
   }
   for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
   if (map === TOWN_MAP) labels.push({ text: "Bank", ...BANK_SIGN });
+  for (const l of mapLandmarks(map)) if (l.label) labels.push({ text: l.label, x: l.x, y: l.y - l.radius - 14 });
   return labels;
 }
