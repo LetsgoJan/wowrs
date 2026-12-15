@@ -12,15 +12,18 @@ import {
   emptyBank,
   emptyInventory,
   parseBank,
+  type Bank,
+  type Inventory,
 } from "@wowrs/shared";
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
 
-/** The real town, with Alice next to the Banker and these coins. */
-function setup(coins: number) {
+/** The real town, with Alice next to the Banker (or this far to its left) and these coins, items and bank. */
+function setup(coins: number, more: { inventory?: Inventory; bank?: Bank; away?: number } = {}) {
   const world = new World(Math.random, TOWN_MAP, "town");
   world.spawnQuestNpcs();
-  const progress = { ...parseProgress("{}", "fire"), mapId: "town" as const, coins, position: { x: BANKER_PLACE.x - 22, y: BANKER_PLACE.y } };
+  const position = { x: BANKER_PLACE.x - 22 - (more.away ?? 0), y: BANKER_PLACE.y };
+  const progress = { ...parseProgress("{}", "fire"), mapId: "town" as const, coins, position, inventory: more.inventory ?? emptyInventory(), ...(more.bank ? { bank: more.bank } : {}) };
   world.addPlayer("a", "Alice", { progress });
   /** E at the Banker, then these answers (by their place in the list). */
   const talk = (...answers: number[]) => {
@@ -57,12 +60,9 @@ describe("the bank", () => {
   });
 
   it("moves items between the inventory and the bank, but not the teleport scroll or quest items", () => {
-    const { world, talk } = setup(BANK_OPEN_COST);
-    talk(0);
-    world.answer("a", null);
-    const ball = world.balls.get("a")!;
-    ball.inventory = emptyInventory();
-    ball.inventory.splice(0, 3, "fish", "teleportScroll", "log");
+    const inventory = emptyInventory();
+    inventory.splice(0, 3, "fish", "teleportScroll", "log");
+    const { world } = setup(0, { inventory, bank: emptyBank() });
     world.bank("a", { type: "deposit", slot: 0 });
     world.bank("a", { type: "deposit", slot: 1 });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: NOT_BANKABLE });
@@ -71,27 +71,29 @@ describe("the bank", () => {
     expect(world.possessions("a")!.bank!.slice(0, 3)).toEqual(["fish", "log", null]);
     world.bank("a", { type: "withdraw", slot: 1 });
     expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual(["log", "teleportScroll"]);
+  });
 
-    ball.bank = Array.from({ length: BANK_SLOTS_STEP }, () => "fish" as const);
+  it("says so when the bank is full", () => {
+    const inventory = emptyInventory();
+    inventory[0] = "log";
+    const { world } = setup(0, { inventory, bank: Array.from({ length: BANK_SLOTS_STEP }, () => "fish" as const) });
     world.bank("a", { type: "deposit", slot: 0 });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: BANK_FULL });
+    expect(world.possessions("a")!.inventory[0]).toBe("log");
   });
 
   it("works only near the Banker", () => {
-    const { world, talk } = setup(BANK_OPEN_COST);
-    talk(0);
-    const ball = world.balls.get("a")!;
-    ball.inventory = emptyInventory();
-    ball.inventory[0] = "fish";
-    ball.x -= 200;
+    const inventory = emptyInventory();
+    inventory[0] = "fish";
+    const { world } = setup(0, { inventory, bank: emptyBank(), away: 100 });
     world.bank("a", { type: "deposit", slot: 0 });
-    expect(ball.inventory[0]).toBe("fish");
+    expect(world.possessions("a")!.inventory[0]).toBe("fish");
   });
 
   it("is saved with the character and kept when it dies", () => {
-    const { world, talk } = setup(BANK_OPEN_COST);
-    talk(0);
-    world.balls.get("a")!.bank![2] = "ironBar";
+    const bank = emptyBank();
+    bank[2] = "ironBar";
+    const { world } = setup(0, { bank });
     const saved = parseProgress(serializeProgress(world.progress("a")!), "fire");
     expect(saved.bank!.slice(0, 3)).toEqual([null, null, "ironBar"]);
     expect(parseProgress("{}", "fire").bank).toBeUndefined();
