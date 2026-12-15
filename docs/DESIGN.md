@@ -432,8 +432,10 @@
     be reached. Bog Trolls stand on the narrow way, the Hydra waits before the altar, swarms of Mosquitoes, Leeches in
     the shallow water, Frogs, Swamp Toads, and Crows with two crow nests.
   - The Thornwood (nature): a maze of corridors (4 tiles wide) between walls of forest, made with a maze algorithm,
-    with a few extra openings and 14 clearings of light grass. The altar stands in a clearing deep inside. Goblins
-    and Wolves near the meadow, Ents further in, Elder Ents deep inside, on the corridors and in the clearings.
+    with a few extra openings and 14 clearings of light grass. The altar stands in a clearing deep inside. Many
+    Goblins (about 70) on the corridors of the outer two thirds, often in twos and threes, and goblin camps (4 Goblins
+    and a Wolf) in the clearings near the meadow; Wolves near the meadow, Ents further in, Elder Ents deep inside, on
+    the corridors and in the clearings.
   - The Cinderfields (fire): burning floor (super hot floor, see Hazards) almost everywhere, with small islands of hot
     floor that does not burn, active volcanoes with fire spitters, and pools of lava. A player crosses it from island
     to island and heals on them; there is always a way to the altar with at most 50 tiles of burning floor at a time.
