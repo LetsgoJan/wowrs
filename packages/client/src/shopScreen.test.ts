@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { SHOP_ARTICLES, emptyInventory, type BallState } from "@wowrs/shared";
 import { articleAt, insideShop, nearWizard, shopLayout, soldOut } from "./shopScreen";
 
-const possessions = (teleportUnlocked: boolean, scrollBought: boolean) => ({ coins: 0, inventory: emptyInventory(), teleportUnlocked, scrollBought });
+const possessions = (teleportUnlocked: boolean, scrollBought: boolean) => ({ coins: 0, inventory: emptyInventory(), teleportUnlocked, scrollBought, bank: null });
 
 describe("the shop screen", () => {
   it("is in the middle of the screen, with a row per article; clicking a row picks its article", () => {

@@ -10,6 +10,7 @@ import {
   playerMaxHealth,
   totalLevel,
   type BallState,
+  type Bank,
   type Element,
   type Inventory,
   type MoveInput,
@@ -48,6 +49,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   scrollBought?: boolean;
   /** Only for players: how far it is in its quests. */
   quests?: QuestStates;
+  /** Only for players with a bank account: its slots. */
+  bank?: Bank;
   /** Only for players: how long until the next health potion can be drunk (ms). */
   potionCooldownMs?: number;
   /** Only for players doing a recall: how long it has lasted (ms), the last movement step that arrived before it, and where in the starter town it goes (undefined: the player spawn). */

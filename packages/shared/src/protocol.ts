@@ -9,6 +9,7 @@ import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
+import { BANK_MAX_SLOTS } from "./bank";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
 /** State of the movement keys. */
@@ -114,7 +115,11 @@ export type ClientMessage =
   /** Use the item in this inventory slot (click: drink a potion, read a teleport scroll). */
   | { type: "useItem"; slot: number }
   /** The answer chosen in the open dialog (its place in the list), or null: close it. */
-  | { type: "answer"; option: number | null };
+  | { type: "answer"; option: number | null }
+  /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. */
+  | { type: "bankDeposit"; slot: number }
+  | { type: "bankDepositAll" }
+  | { type: "bankWithdraw"; slot: number };
 
 // ---- server -> client ----
 export type ServerMessage =
@@ -161,6 +166,8 @@ export type ServerMessage =
   | { type: "coins"; coins: number }
   /** Only to the player itself: E at a Wizard opens its shop. */
   | { type: "shop" }
+  /** Only to the player itself: the Banker opens its bank. */
+  | { type: "bank" }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -245,6 +252,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "useItem", slot: msg.slot as number }
         : null;
+    case "bankDepositAll":
+      return { type: "bankDepositAll" };
+    case "bankDeposit":
+      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "bankDeposit", slot: msg.slot as number } : null;
+    case "bankWithdraw":
+      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < BANK_MAX_SLOTS ? { type: "bankWithdraw", slot: msg.slot as number } : null;
     case "dropItem":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }
@@ -280,6 +293,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "questNews" ||
     msg.type === "dialog" ||
     msg.type === "shop" ||
+    msg.type === "bank" ||
     (typeof msg.type === "string" && /^(board|admin)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {

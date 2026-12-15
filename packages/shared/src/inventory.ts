@@ -133,4 +133,6 @@ export interface PlayerPossessions {
   teleportUnlocked: boolean;
   /** The teleport scroll was bought (it can be bought only once). */
   scrollBought: boolean;
+  /** The slots of its bank account, or null without one. */
+  bank: (ItemType | null)[] | null;
 }

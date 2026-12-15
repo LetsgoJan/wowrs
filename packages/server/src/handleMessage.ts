@@ -28,6 +28,15 @@ export function handleMessage(
     case "buy":
       world.buy(id, msg.item);
       break;
+    case "bankDeposit":
+      world.bank(id, { type: "deposit", slot: msg.slot });
+      break;
+    case "bankDepositAll":
+      world.bank(id, { type: "depositAll" });
+      break;
+    case "bankWithdraw":
+      world.bank(id, { type: "withdraw", slot: msg.slot });
+      break;
     case "useItem":
       world.useItem(id, msg.slot);
       break;

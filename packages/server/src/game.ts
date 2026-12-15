@@ -139,6 +139,11 @@ export class Game {
     this.worldOf(id)?.buy(id, item);
   }
 
+  /** A player moves items between its inventory and its bank (near the Banker). */
+  bank(id: string, action: Parameters<World["bank"]>[1]): void {
+    this.worldOf(id)?.bank(id, action);
+  }
+
   /** A player uses (clicks) the item in a slot of its inventory. */
   useItem(id: string, slot: number): void {
     this.worldOf(id)?.useItem(id, slot);

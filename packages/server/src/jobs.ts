@@ -70,6 +70,8 @@ export type JobEvent =
   | { type: "questNews"; text: string }
   /** E at a Wizard: open its shop. */
   | { type: "shop" }
+  /** The Banker: open the bank. */
+  | { type: "bank" }
   /** E at the dev board: open its window. */
   | { type: "board" };
 

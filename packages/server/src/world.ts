@@ -1,4 +1,9 @@
 import {
+  BANKER_PLACE,
+  BANK_RANGE,
+  deposit,
+  depositAll,
+  withdraw,
   type ItemType,
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
@@ -269,6 +274,7 @@ export class World {
     ball.teleportUnlocked = progress?.teleportUnlocked ?? false;
     ball.scrollBought = progress?.scrollBought ?? false;
     ball.quests = structuredClone(progress?.quests ?? {});
+    if (progress?.bank) ball.bank = [...progress.bank];
     updatePlayerStats(ball);
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -301,6 +307,7 @@ export class World {
       teleportUnlocked: ball.teleportUnlocked ?? false,
       scrollBought: ball.scrollBought ?? false,
       ...(ball.quests && Object.keys(ball.quests).length > 0 ? { quests: structuredClone(ball.quests) } : {}),
+      ...(ball.bank ? { bank: [...ball.bank] } : {}),
     };
   }
 
@@ -313,6 +320,7 @@ export class World {
       inventory: [...(ball.inventory ?? emptyInventory())],
       teleportUnlocked: ball.teleportUnlocked ?? false,
       scrollBought: ball.scrollBought ?? false,
+      bank: ball.bank ? [...ball.bank] : null,
     };
   }
 
@@ -342,6 +350,23 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc || !this.isNearWizard(id)) return;
     const notice = buy(ball, item);
+    if (notice) this.tell(id, notice);
+  }
+
+  /**
+   * A player with a bank account, near the Banker, puts the item of an inventory slot into its bank
+   * (`deposit`), all items (`depositAll`) or takes the item of a bank slot out (`withdraw`).
+   */
+  bank(id: string, action: { type: "deposit" | "withdraw"; slot: number } | { type: "depositAll" }): void {
+    const ball = this.balls.get(id);
+    if (!ball?.bank || ball.isNpc || this.mapId !== STARTER_MAP || Math.hypot(ball.x - BANKER_PLACE.x, ball.y - BANKER_PLACE.y) > BANK_RANGE) return;
+    const inventory = (ball.inventory ??= emptyInventory());
+    const notice =
+      action.type === "depositAll"
+        ? depositAll(inventory, ball.bank)
+        : action.type === "deposit"
+          ? deposit(inventory, ball.bank, action.slot)
+          : withdraw(inventory, ball.bank, action.slot);
     if (notice) this.tell(id, notice);
   }
 
@@ -712,7 +737,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, potionCooldownMs: _potion, recalling, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,

@@ -391,7 +391,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
       releaseKeys(); // a key that is still held comes back by itself
     } else if (msg.type === "you") {
-      const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought };
+      const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought, bank: msg.bank };
       sounds.add(
         ...inventorySounds(possessions?.inventory ?? null, msg.inventory),
         ...jobSounds(ownJob, msg.job, jobRewarded),

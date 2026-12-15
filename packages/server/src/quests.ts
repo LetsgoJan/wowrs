@@ -1,5 +1,6 @@
 import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import { Banker } from "./bank";
 import { DrownedBell } from "./drownedBell";
 import { drownedBellView } from "./drownedBellLog";
 import { parseDrownedBell, type DrownedBellState } from "./drownedBellState";
@@ -88,7 +89,7 @@ export class Quests {
 
   constructor(map: GameMap, world: QuestWorld) {
     // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
-    this.quests = map === MAPS.town ? [new DrownedBell(world)] : [];
+    this.quests = map === MAPS.town ? [new DrownedBell(world), new Banker(world)] : [];
   }
 
   spawnNpcs(): void {

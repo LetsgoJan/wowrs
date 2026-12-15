@@ -1,6 +1,6 @@
 import { BELL_QUEST_ITEMS } from "./drownedBellState";
 import { parseQuests, type QuestStates } from "./quests";
-import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseCoins, parseInventory, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
@@ -24,6 +24,8 @@ export interface SavedProgress {
   scrollBought: boolean;
   /** How far it is in its quests (nothing: no quests yet). */
   quests?: QuestStates;
+  /** The slots of its bank account (nothing: no account). */
+  bank?: Bank;
 }
 
 /**
@@ -97,10 +99,12 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   }
 
   const quests = parseQuests(raw.quests);
+  const bank = parseBank(raw.bank);
   // Items of a quest the player does not have (it begins again when its story changed) are gone.
   const inventory = parseInventory(raw.inventory).map((item) => (item && !quests?.drownedBell && BELL_QUEST_ITEMS.includes(item) ? null : item));
   return {
     ...(quests ? { quests } : {}),
+    ...(bank ? { bank } : {}),
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,
