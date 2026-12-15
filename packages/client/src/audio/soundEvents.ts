@@ -15,7 +15,7 @@ import {
 import { nearWizard } from "../shopScreen";
 import { SNAP_DISTANCE } from "../prediction";
 import type { SoundEvent } from "./player";
-import { RECALL_SOUNDS, SPELL_SOUNDS } from "./sounds";
+import { LOCK_RATTLES, RECALL_SOUNDS, SPELL_SOUNDS } from "./sounds";
 
 /**
  * Which sounds to play, found by comparing what the client knew before with what it knows now
@@ -23,7 +23,7 @@ import { RECALL_SOUNDS, SPELL_SOUNDS } from "./sounds";
  * tested without a browser.
  */
 
-/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and of the own player: spells unlocked (by an altar or the Wizard) and a recall, from its start until it is done. */
+/** Sounds of the balls on the map: getting hit, NPCs defeated, level ups, switching spell, freezing; and of the own player: spells unlocked (by an altar, its lock rattling while it is unlocked, or the Wizard) and a recall, from its start until it is done. */
 export function ballSounds(before: readonly BallState[] | null, now: readonly BallState[], myId: string | null): SoundEvent[] {
   if (!before) return [];
   const events: SoundEvent[] = [];
@@ -43,6 +43,7 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (b.id !== myId) continue;
     if (b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: nearWizard(b, now) ? "spellAvailable" : "spellUnlock" });
     if (b.recall !== undefined && recallStep(b.recall) !== recallStep(prev.recall)) events.push({ sound: RECALL_SOUNDS[recallStep(b.recall)] });
+    if (b.unlocking && rattleStep(b.unlocking.progress) !== (prev.unlocking ? rattleStep(prev.unlocking.progress) : -1)) events.push({ sound: LOCK_RATTLES[rattleStep(b.unlocking.progress)] });
     // A recall in the town itself: the map stays the same.
     if (prev.recall !== undefined && b.recall === undefined && Math.hypot(b.x - prev.x, b.y - prev.y) > SNAP_DISTANCE) events.push({ sound: "teleport" });
   }
@@ -51,6 +52,11 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (!ids.has(b.id) && b.isNpc && !b.friendly) events.push({ sound: "npcDefeated", x: b.x, y: b.y, source: b.id });
   }
   return events;
+}
+
+/** Which of LOCK_RATTLES an unlock at an altar has reached. */
+function rattleStep(progress: number): number {
+  return Math.min(LOCK_RATTLES.length - 1, Math.floor(progress * LOCK_RATTLES.length));
 }
 
 /** Which of RECALL_SOUNDS a recall has reached; -1 without a recall. */

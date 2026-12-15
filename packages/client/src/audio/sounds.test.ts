@@ -13,7 +13,7 @@ function parts(id: (typeof SOUND_IDS)[number]) {
   return list;
 }
 
-/** The spell unlock goes on as long as its animation, so it has more and longer parts than the others. */
+/** The burst of a spell unlock has more and longer parts than the others. */
 const LIMITS = { parts: 5, seconds: 1 };
 const UNLOCK_LIMITS = { parts: 60, seconds: 3 };
 /** The bell on the cape rings on for a while. */

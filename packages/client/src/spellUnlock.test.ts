@@ -17,14 +17,25 @@ describe("spells unlocked at an altar", () => {
 });
 
 describe("the unlock animation", () => {
-  it("grows the lock, bursts it and is over", () => {
+  it("grows the lock as far as the server says, smoothly in between; bursts it when unlocked and is over", () => {
     const unlocks = new SpellUnlocks();
+    const me = (unlocking?: { element: Element; progress: number }) => ({ ...ball("a", []), unlocking }) as BallState;
     expect(unlocks.phase("fire", 0)).toBeNull();
-    unlocks.start("fire", 1000);
-    expect(unlocks.phase("fire", 1000)).toEqual({ phase: "grow", progress: 0 });
+    unlocks.serverState(me({ element: "fire", progress: 0.5 }), 1000);
+    expect(unlocks.phase("fire", 1000)).toEqual({ phase: "grow", progress: 0.5 });
+    expect(unlocks.phase("fire", 1000 + UNLOCK_GROW_MS / 10)!.progress).toBeCloseTo(0.6);
+    expect(unlocks.phase("fire", 1000 + UNLOCK_GROW_MS)!.progress).toBeLessThan(1);
     expect(unlocks.phase("ice", 1000)).toBeNull();
-    expect(unlocks.phase("fire", 1000 + UNLOCK_GROW_MS)).toEqual({ phase: "burst", progress: 0 });
-    expect(unlocks.phase("fire", 1000 + UNLOCK_GROW_MS + UNLOCK_BURST_MS)).toBeNull();
+    unlocks.start("fire", 2000);
+    expect(unlocks.phase("fire", 2000)).toEqual({ phase: "burst", progress: 0 });
+    expect(unlocks.phase("fire", 2000 + UNLOCK_BURST_MS)).toBeNull();
+  });
+
+  it("is gone when the unlock stops", () => {
+    const unlocks = new SpellUnlocks();
+    unlocks.serverState({ ...ball("a", []), unlocking: { element: "fire", progress: 0.7 } } as BallState, 1000);
+    unlocks.serverState(ball("a", []), 1050);
+    expect(unlocks.phase("fire", 1050)).toBeNull();
   });
 
   it("the lock starts at its normal size and only gets bigger", () => {

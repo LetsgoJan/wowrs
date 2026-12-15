@@ -65,6 +65,9 @@ export const REGEN_DELAY_MS = 3000;
 /** A recall takes this long; then the player is on the player spawn of the starter town. */
 export const RECALL_MS = 3000;
 
+/** Unlocking a spell at its altar takes this long, standing still and without damage (as long as its animation grows). */
+export const ALTAR_UNLOCK_MS = 1300;
+
 /** A dead NPC comes back on its spawn position after this long. */
 export const NPC_RESPAWN_MS = 15000;
 

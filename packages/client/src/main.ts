@@ -491,6 +491,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);
       bullets.receive(msg.time, msg.shots, msg.hits);
+      spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
       sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
       lastBalls = msg.balls;

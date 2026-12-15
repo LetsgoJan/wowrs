@@ -75,6 +75,17 @@ describe("sounds of the balls", () => {
     expect(sounds([warden({ shielded: true })], [warden()])).toEqual(["toll"]);
   });
 
+  it("a spell being unlocked at its altar rattles in steps for the own player, and no further when it is stopped", () => {
+    const heard = (steps: (number | undefined)[], myId = "a") =>
+      steps.slice(1).flatMap((p, i) => {
+        const at = (q: number | undefined) => ball("a", q === undefined ? {} : { unlocking: { element: "fire", progress: q } });
+        return ballSounds([at(steps[i])], [at(p)], myId).map((e) => e.sound);
+      });
+    expect(heard([undefined, 0, 0.1, 0.3, 0.55, 0.8, 0.99])).toEqual(["lockRattle1", "lockRattle2", "lockRattle3", "lockRattle4"]);
+    expect(heard([undefined, 0.05, 0.2, undefined, undefined])).toEqual(["lockRattle1"]);
+    expect(heard([undefined, 0, 0.5], "b")).toEqual([]);
+  });
+
   it("a recall is heard by the own player, in three steps, and no further when it is stopped", () => {
     const heard = (steps: (number | undefined)[], myId = "a") =>
       steps.slice(1).flatMap((recall, i) => ballSounds([ball("a", { recall: steps[i] })], [ball("a", { recall })], myId).map((e) => e.sound));

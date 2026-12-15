@@ -21,6 +21,10 @@ export const SOUND_IDS = [
   "freeze",
   "spellAvailable",
   "spellUnlock",
+  "lockRattle1",
+  "lockRattle2",
+  "lockRattle3",
+  "lockRattle4",
   "recall1",
   "recall2",
   "recall3",
@@ -70,16 +74,28 @@ export const SPELL_SOUNDS: Record<Element, SoundId> = {
 
 /** A recall is heard in equal steps, one after the other, each higher: one that is stopped goes no further. */
 export const RECALL_SOUNDS: readonly SoundId[] = ["recall1", "recall2", "recall3"];
+/** The steps of a spell being unlocked at its altar, one after the other; they stop when the unlock stops. */
+export const LOCK_RATTLES: readonly SoundId[] = ["lockRattle1", "lockRattle2", "lockRattle3", "lockRattle4"];
 
 /** One second of a recall: four notes of a music box, evenly, so the steps together are one run upwards. */
 function recallStep(freqs: readonly [number, number, number, number], volume: number): SoundRecipe {
   return (o) => freqs.forEach((freq, i) => o.tone({ freq, at: i / 4, duration: 0.7, volume, wave: "triangle" }));
 }
 
-/** The lock of a spell bursts this long (s) after the sound starts, together with the animation. */
-const LOCK_BURSTS = UNLOCK_GROW_MS / 1000;
-/** The lock rattles this often before it bursts. */
-const RATTLES = 13;
+/** One step of the lock that grows while a spell is unlocked at its altar: it rattles, harder and higher every step. */
+function lockRattle(step: number): SoundRecipe {
+  const span = UNLOCK_GROW_MS / 1000 / LOCK_RATTLES.length;
+  const rattles = 2;
+  return (o) => {
+    for (let i = 0; i < rattles; i++) {
+      const t = (step + i / rattles) / LOCK_RATTLES.length;
+      const at = (i / rattles) * span;
+      const pitch = (i % 2 ? 1 : 1.18) * (1 + 0.5 * t);
+      o.tone({ freq: 1150 * pitch, at, duration: 0.07, volume: 0.05 + 0.13 * t, wave: "triangle" });
+      o.noise({ at, duration: 0.03, volume: 0.06 + 0.14 * t, filter: "highpass", freq: 3500 });
+    }
+  };
+}
 
 export const SOUNDS: Record<SoundId, SoundRecipe> = {
   // A big, old bell.
@@ -156,22 +172,17 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
     o.tone({ freq: 1320, duration: 0.6, volume: 0.3 });
     o.tone({ freq: 1980, duration: 0.4, volume: 0.15 });
   },
-  // A metal lock that rattles harder and higher, bursts, and bright notes that rise out of it.
+  // The lock bursts (after it rattled, see lockRattle), and bright notes rise out of it.
   spellUnlock: (o) => {
-    for (let i = 0; i < RATTLES; i++) {
-      const t = i / RATTLES;
-      const at = t * LOCK_BURSTS;
-      const pitch = (i % 2 ? 1 : 1.18) * (1 + 0.5 * t);
-      o.tone({ freq: 1150 * pitch, at, duration: 0.07, volume: 0.05 + 0.13 * t, wave: "triangle" });
-      o.tone({ freq: 2730 * pitch, at, duration: 0.05, volume: 0.02 + 0.06 * t, wave: "triangle" });
-      o.noise({ at, duration: 0.03, volume: 0.06 + 0.14 * t, filter: "highpass", freq: 3500 });
-    }
-    o.tone({ freq: 90, freqEnd: 260, duration: LOCK_BURSTS, volume: 0.16, wave: "triangle", attack: LOCK_BURSTS * 0.8 });
-    o.noise({ at: LOCK_BURSTS, duration: 0.5, volume: 0.6, filter: "lowpass", freq: 3500, freqEnd: 250 });
-    o.tone({ freq: 160, freqEnd: 45, at: LOCK_BURSTS, duration: 0.35, volume: 0.55 });
-    [2600, 3400, 2100].forEach((freq, i) => o.tone({ freq, at: LOCK_BURSTS + 0.05 + i * 0.07, duration: 0.12, volume: 0.1, wave: "triangle" }));
-    [587, 740, 880, 1175].forEach((freq, i) => o.tone({ freq, at: LOCK_BURSTS + 0.15 + i * 0.09, duration: i === 3 ? 0.9 : 0.4, volume: 0.22, wave: "triangle" }));
+    o.noise({ duration: 0.5, volume: 0.6, filter: "lowpass", freq: 3500, freqEnd: 250 });
+    o.tone({ freq: 160, freqEnd: 45, duration: 0.35, volume: 0.55 });
+    [2600, 3400, 2100].forEach((freq, i) => o.tone({ freq, at: 0.05 + i * 0.07, duration: 0.12, volume: 0.1, wave: "triangle" }));
+    [587, 740, 880, 1175].forEach((freq, i) => o.tone({ freq, at: 0.15 + i * 0.09, duration: i === 3 ? 0.9 : 0.4, volume: 0.22, wave: "triangle" }));
   },
+  lockRattle1: lockRattle(0),
+  lockRattle2: lockRattle(1),
+  lockRattle3: lockRattle(2),
+  lockRattle4: lockRattle(3),
   // A whoosh.
   teleport: (o) => o.noise({ duration: 0.5, volume: 0.3, filter: "bandpass", freq: 300, freqEnd: 3000, attack: 0.15 }),
   // A low, falling tone.

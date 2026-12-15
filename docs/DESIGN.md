@@ -708,9 +708,13 @@
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
 - Every spell starts locked: a player cannot switch to a locked spell (the key does nothing).
   Their random start element stays active even though it is locked.
-- A player unlocks a spell for good by touching the altar of its element (see Map): their ball
-  touches the stone (distance at most their radius + 18 + the contact tolerance). Unlocked
-  spells stay unlocked for good, also after dying (see Characters and saving).
+- A player unlocks a spell for good at the altar of its element (see Map): their ball touches the stone (distance at
+  most their radius + 18 + the contact tolerance) and stands still there, without taking damage, for 1.3 seconds
+  (ALTAR_UNLOCK_MS, as long as the lock grows in its animation). It starts when they touch the altar without holding a
+  movement key. Walking (holding a movement key, even against the stone), any damage or no longer touching the altar
+  stops it: the spell stays locked, the player sees "Stand still at the altar, without taking damage, to unlock its
+  spell." and it starts over from 0 once they stand still against it again. Unlocked spells stay unlocked for good,
+  also after dying (see Characters and saving).
 - The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; in
   Frelyord 4 tiles above the player spawn). Every wizard spawn tile gets one.
   It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
@@ -954,8 +958,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   between them in height, stands how the active element
   does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "+50%"
   or "+25%" when it deals that much more damage to the active element. They change when switching element.
-- Unlocking a spell at its altar: its padlock trembles and grows to 5 times its size in 1.3 seconds, over
-  the other spells, and then bursts into pieces with a flash. Only then the spell is drawn as unlocked
+- Unlocking a spell at its altar: while the player stands still against it, its padlock trembles and grows to 5 times
+  its size, over the other spells, as far as the unlock is; when it is stopped the lock is back at its normal size.
+  When the spell is unlocked the lock bursts into pieces with a flash. Only then the spell is drawn as unlocked
   (it can be used right away). The spells the Wizard lends are unlocked without this animation.
 - Recall spell: right of the 7th elemental spell, a small grey-blue ball (radius 22) with a "B" in it, with the
   same borders; its white border is wider during a recall.
@@ -1074,8 +1079,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
     lava bubbles, earth thumps, nature rustles, ice tinkles, water drips, steam puffs;
   - getting frozen (by a Yeti): a crack of ice.
 - Only the own player hears:
-  - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles
-    harder and higher, bursts, and then a few bright rising notes;
+  - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles harder and higher
+    in 4 steps while it is unlocked (no further when it is stopped), bursts when the spell is unlocked, and then a few
+    bright rising notes;
   - elemental spells becoming available by the Wizard: a bell;
   - a recall: soft notes of a music box that climb for as long as it takes; they stop within a second when the
     recall is stopped;

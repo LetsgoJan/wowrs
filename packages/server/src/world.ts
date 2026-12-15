@@ -14,6 +14,7 @@ import {
   touchesAltar,
   DEBUG_FAST_FACTOR,
   RECALL_MS,
+  ALTAR_UNLOCK_MS,
   MAX_LATE_STEPS,
   MOVE_STEP_MS,
   TICK_MS,
@@ -488,12 +489,34 @@ export class World {
   }
 
   /** Players touching an altar unlock its elemental spell. */
+  /**
+   * Players that stand still against the altar of a spell they have not unlocked start unlocking it; it stops when
+   * they no longer touch it (walking or damage stop it elsewhere). See finishUnlocks.
+   */
   private unlockAtAltars(players: readonly Ball[]): void {
     for (const p of players) {
-      for (const a of this.altars) {
-        if (touchesAltar(p.x, p.y, p.radius, a.x, a.y, COMBAT_CONTACT_TOLERANCE)) this.unlockSpell(p.id, a.element);
-      }
+      const altar = this.altars.find((a) => !p.unlockedSpells.has(a.element) && touchesAltar(p.x, p.y, p.radius, a.x, a.y, COMBAT_CONTACT_TOLERANCE));
+      if (p.unlocking && p.unlocking.element !== altar?.element) this.stopUnlocking(p);
+      if (altar && !p.unlocking && !isWalking(p)) p.unlocking = { element: altar.element, ms: 0, fromSeq: p.steps?.at(-1)?.seq ?? p.inputSeq };
     }
+  }
+
+  /** After the damage of a tick: the unlocks that were not stopped go on, and those that took long enough unlock their spell. */
+  private finishUnlocks(players: readonly Ball[], dtMs: number): void {
+    for (const p of players) {
+      if (!p.unlocking || !this.balls.has(p.id)) continue;
+      p.unlocking.ms += dtMs;
+      if (p.unlocking.ms < ALTAR_UNLOCK_MS) continue;
+      this.unlockSpell(p.id, p.unlocking.element);
+      delete p.unlocking;
+    }
+  }
+
+  /** Stops an unlock that was going on, and tells the player why it failed. */
+  private stopUnlocking(p: Ball): void {
+    if (!p.unlocking) return;
+    delete p.unlocking;
+    this.jobs.tell(p.id, { type: "notice", text: "Stand still at the altar, without taking damage, to unlock its spell." });
   }
 
   /** Unlocks an elemental spell of a player for good. */
@@ -582,6 +605,7 @@ export class World {
         p.input = step.input;
         p.inputSeq = step.seq;
         if (p.recalling && step.seq > p.recalling.fromSeq && isWalking(p)) delete p.recalling;
+        if (p.unlocking && step.seq > p.unlocking.fromSeq && isWalking(p)) this.stopUnlocking(p);
       }
     }
   }
@@ -646,6 +670,7 @@ export class World {
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
     delete ball.recalling;
+    this.stopUnlocking(ball);
     if (ball.health === 0) {
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
@@ -717,6 +742,7 @@ export class World {
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
     for (const p of players) if (p.recalling) p.recalling.ms += dtMs;
+    this.finishUnlocks(players, dtMs);
     // Dead NPCs whose time has come are back from the end of this tick.
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
@@ -737,7 +763,7 @@ export class World {
   snapshot(): BallState[] {
     const npcs = [...this.balls.values()].filter((b) => b.isNpc);
     return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, ...ball } = full;
+      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
       const levels = elementLevels(ball.elementXp);
       return {
         ...ball,
@@ -747,6 +773,7 @@ export class World {
         totalLevel: totalLevel(levels),
         frozen: _frozen !== undefined,
         ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
+        ...(unlocking ? { unlocking: { element: unlocking.element, progress: Math.min(1, unlocking.ms / ALTAR_UNLOCK_MS) } } : {}),
         speedFactor: full.isNpc ? 1 : this.speedFactor(full, npcs),
       };
     });

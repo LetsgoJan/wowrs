@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ALTAR_RADIUS,
+  ALTAR_UNLOCK_MS,
   BALL_RADIUS,
   WORK_OBJECTS,
   ELEMENTS,
@@ -77,17 +78,50 @@ describe("World: elemental spells", () => {
     expect(element(world)).toBe(start);
   });
 
-  it("are unlocked one by one by touching their altar, for good", () => {
+  /** Walks player "a" against the altar and lets go of the keys there. */
+  function atAltar() {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
     holdKeys(world, "a", { ...NO_INPUT, right: true });
-    for (let i = 0; i < 40; i++) world.tick(50); // against the altar
+    for (let i = 0; i < 40; i++) world.tick(50); // against the altar, still walking
+    expect(spells(world)).toEqual([]);
+    holdKeys(world, "a", NO_INPUT);
+    return world;
+  }
+  const unlocking = (world: World) => world.snapshot().find((b) => b.id === "a")!.unlocking;
+
+  it("are unlocked one by one by standing still against their altar for ALTAR_UNLOCK_MS, for good", () => {
+    const world = atAltar();
+    world.tick(50);
+    expect(unlocking(world)).toMatchObject({ element: "nature" });
+    for (let t = 50; t < ALTAR_UNLOCK_MS - 100; t += 50) world.tick(50);
+    expect(spells(world)).toEqual([]);
+    expect(unlocking(world)!.progress).toBeGreaterThan(0.8);
+    for (let i = 0; i < 4; i++) world.tick(50);
     expect(spells(world)).toEqual(["nature"]);
+    expect(unlocking(world)).toBeUndefined();
     holdKeys(world, "a", { ...NO_INPUT, left: true });
     for (let i = 0; i < 20; i++) world.tick(50); // away from it again
     expect(spells(world)).toEqual(["nature"]);
     world.setElement("a", "nature");
     expect(element(world)).toBe("nature");
+  });
+
+  it("walking or damage stops the unlock: it starts over, and the player is told why", () => {
+    const world = atAltar();
+    for (let t = 0; t < ALTAR_UNLOCK_MS - 300; t += 50) world.tick(50);
+    world.damage("a", 1);
+    world.tick(50);
+    expect(unlocking(world)!.progress).toBeLessThan(0.1);
+    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "Stand still at the altar, without taking damage, to unlock its spell." });
+    for (let t = 0; t < ALTAR_UNLOCK_MS - 300; t += 50) world.tick(50);
+    holdKeys(world, "a", { ...NO_INPUT, up: true });
+    world.tick(50);
+    holdKeys(world, "a", NO_INPUT);
+    for (let t = 0; t < 400; t += 50) world.tick(50);
+    expect(spells(world)).toEqual([]);
+    for (let t = 0; t < ALTAR_UNLOCK_MS; t += 50) world.tick(50);
+    expect(spells(world)).toEqual(["nature"]);
   });
 
   it("are all available near the Wizard, and only then", () => {

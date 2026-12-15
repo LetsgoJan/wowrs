@@ -18,7 +18,7 @@ import {
 } from "@wowrs/shared";
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall"> {
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall" | "unlocking"> {
   /** The keys held in the last movement step that ran (players). */
   input: MoveInput;
   /** Only for players: movement steps that arrived and did not run yet, oldest first. */
@@ -55,6 +55,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   potionCooldownMs?: number;
   /** Only for players doing a recall: how long it has lasted (ms), the last movement step that arrived before it, and where in the starter town it goes (undefined: the player spawn). */
   recalling?: { ms: number; fromSeq: number; to?: { x: number; y: number } };
+  /** Only for players: unlocking the spell of the altar it touches; walking (in a step after fromSeq), damage or leaving the altar stops it. */
+  unlocking?: { element: Element; ms: number; fromSeq: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

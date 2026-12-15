@@ -269,7 +269,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       "Each of the seven spells at the bottom of the screen switches you to its element. They start locked. The element you began with stays active until you switch.",
       `Near a Wizard you can use all of them. Walk away, and they lock again, but you keep the element you chose last. So before you leave, pick the one you need.`,
-      "To unlock a spell for good, touch the altar of its element. All seven altars are in Frelyord. This is how they lie, seen from where you arrive:",
+      "To unlock a spell for good, stand still against the altar of its element until its lock bursts, without taking damage: walking or a hit stops it. All seven altars are in Frelyord. This is how they lie, seen from where you arrive:",
       { table: { head: ["Altar", "Direction"], rows: altarRows() } },
       "Each altar lies deep inside its own land, and the way there is hard. Go with a higher level or with health potions. A Giant guards the way to the earth altar: he leaves alone whoever carries his lost ring.",
     ],

@@ -46,6 +46,8 @@ export interface BallState extends Stats {
   frozen: boolean;
   /** Only while this player is doing a recall: how far it is, from 0 to 1 (it turns white). */
   recall?: number;
+  /** Only while this player is unlocking a spell at its altar: which, and how far it is, from 0 to 1. */
+  unlocking?: { element: Element; progress: number };
   /** Only while this NPC is behind a shield (the Tide Warden): it takes no damage. */
   shielded?: boolean;
   /** A friendly NPC (the Wizard): it cannot be fought. */

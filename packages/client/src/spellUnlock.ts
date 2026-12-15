@@ -1,13 +1,14 @@
-import type { BallState, Element } from "@wowrs/shared";
+import { ALTAR_UNLOCK_MS, type BallState, type Element } from "@wowrs/shared";
 import { nearWizard } from "./shopScreen";
 
 /**
- * The animation of an elemental spell unlocked at its altar (see Interface in docs/DESIGN.md): its
- * padlock trembles and grows until it bursts; only then the spell is drawn as unlocked.
+ * The animation of an elemental spell unlocked at its altar (see Interface in docs/DESIGN.md): while the player stands
+ * still against the altar its padlock trembles and grows, as far as the server says the unlock is; when the spell is
+ * unlocked it bursts. When the unlock stops (walking, damage), the lock is back at its normal size.
  */
 
-/** The lock grows this long, then bursts; its pieces fly for UNLOCK_BURST_MS. */
-export const UNLOCK_GROW_MS = 1300;
+/** The lock grows as long as an unlock takes; its pieces fly for UNLOCK_BURST_MS. */
+export const UNLOCK_GROW_MS = ALTAR_UNLOCK_MS;
 export const UNLOCK_BURST_MS = 600;
 /** How many times its normal size the lock is when it bursts. */
 export const LOCK_MAX_SCALE = 5;
@@ -28,25 +29,39 @@ export interface UnlockPhase {
 
 /** The unlock animations that are playing. */
 export class SpellUnlocks {
-  private started = new Map<Element, number>();
+  /** When the lock of a spell burst. */
+  private burst = new Map<Element, number>();
+  /** The unlock going on, as the server said it last, and when that came. */
+  private growing: { element: Element; progress: number; at: number } | null = null;
 
+  /** The own ball from a new state: how far its unlock is (or that there is none). */
+  serverState(me: BallState | undefined, timeMs: number): void {
+    this.growing = me?.unlocking ? { ...me.unlocking, at: timeMs } : null;
+  }
+
+  /** The spell was unlocked: its lock bursts. */
   start(element: Element, timeMs: number): void {
-    this.started.set(element, timeMs);
+    this.burst.set(element, timeMs);
+    this.growing = null;
   }
 
   /** Where the animation of this spell is, or null when it has none. */
   phase(element: Element, timeMs: number): UnlockPhase | null {
-    const start = this.started.get(element);
-    if (start === undefined) return null;
-    const ms = Math.max(0, timeMs - start);
-    if (ms < UNLOCK_GROW_MS) return { phase: "grow", progress: ms / UNLOCK_GROW_MS };
-    if (ms < UNLOCK_GROW_MS + UNLOCK_BURST_MS) return { phase: "burst", progress: (ms - UNLOCK_GROW_MS) / UNLOCK_BURST_MS };
-    this.started.delete(element);
-    return null;
+    const start = this.burst.get(element);
+    if (start !== undefined) {
+      const ms = Math.max(0, timeMs - start);
+      if (ms < UNLOCK_BURST_MS) return { phase: "burst", progress: ms / UNLOCK_BURST_MS };
+      this.burst.delete(element);
+    }
+    if (this.growing?.element !== element) return null;
+    // Between two states it grows on smoothly, as the server will say (but never to the end: that is the burst).
+    const progress = Math.min(0.99, this.growing.progress + (timeMs - this.growing.at) / UNLOCK_GROW_MS);
+    return { phase: "grow", progress };
   }
 
   clear(): void {
-    this.started.clear();
+    this.burst.clear();
+    this.growing = null;
   }
 }
 
