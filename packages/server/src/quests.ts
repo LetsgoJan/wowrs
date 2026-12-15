@@ -2,6 +2,7 @@ import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMa
 import type { Ball } from "./ball";
 import { Banker } from "./bank";
 import { DrownedBell } from "./drownedBell";
+import { GiantsRing } from "./giantsRing";
 import { drownedBellView } from "./drownedBellLog";
 import { parseDrownedBell, type DrownedBellState } from "./drownedBellState";
 import type { KeyAction } from "./jobGames";
@@ -89,7 +90,8 @@ export class Quests {
 
   constructor(map: GameMap, world: QuestWorld) {
     // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
-    this.quests = map === MAPS.town ? [new DrownedBell(world), new Banker(world)] : [];
+    // The Giant's Ring has no places: it comes from Baby Giants, wherever they are.
+    this.quests = [...(map === MAPS.town ? [new DrownedBell(world), new Banker(world)] : []), new GiantsRing(world)];
   }
 
   spawnNpcs(): void {

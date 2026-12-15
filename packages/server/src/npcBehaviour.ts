@@ -2,6 +2,7 @@ import {
   BLOCKING_TERRAINS,
   terrainAtPoint,
   type GameMap,
+  type ItemType,
   type NpcType,
   type Terrain,
 } from "@wowrs/shared";
@@ -44,6 +45,8 @@ export interface NpcBrain {
   herdRange?: number;
   /** Does a crow nest call this NPC? */
   answersNest: boolean;
+  /** A player carrying this item is its friend: no aggro, no fight (undefined: nobody). */
+  spares?: ItemType;
   /** Where the NPC spawned, and returns to. */
   homeX: number;
   homeY: number;
@@ -56,12 +59,17 @@ export interface NpcBrain {
   targetId: string | null;
 }
 
+/** Is this player a friend of the NPC with this brain: does it carry the item that the NPC spares? */
+export function spares(brain: Pick<NpcBrain, "spares"> | undefined, player: Ball): boolean {
+  return brain?.spares !== undefined && (player.inventory?.includes(brain.spares) ?? false);
+}
+
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares">,
   x: number,
   y: number,
   map: GameMap,
@@ -86,6 +94,7 @@ export function createNpcBrain(
     bloodlust: type.bloodlust,
     herdRange: type.herdRange,
     answersNest: type.answersNest ?? false,
+    spares: type.spares,
     homeX: x,
     homeY: y,
     floor,
@@ -124,6 +133,7 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
  * Returns true when the NPC started chasing a player this way (by itself).
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): boolean {
+  players = players.filter((p) => !spares(brain, p));
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId);
     if (target && distance(npc, target) <= brain.leashRange) return false;

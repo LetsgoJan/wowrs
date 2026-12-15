@@ -1,6 +1,6 @@
 import { COMBAT_CONTACT_TOLERANCE, elementDamageMultiplier } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import type { NpcBrain } from "./npcBehaviour";
+import { spares, type NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
 export function touching(a: Ball, b: Ball): boolean {
@@ -37,7 +37,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   for (const p of balls) {
     if (p.isNpc) continue;
     for (const npc of npcs) {
-      if (touching(p, npc)) {
+      if (touching(p, npc) && !spares(npc.brain, p)) {
         addOpponent(p, npc);
         addOpponent(npc, p);
       }

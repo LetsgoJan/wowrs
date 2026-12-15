@@ -104,7 +104,7 @@ describe("stats", () => {
       Gollum: 300,
       "Lava Gollum": 300,
       "Baby Giant": 300,
-      Giant: 300,
+      Giant: 400,
       "Snow Fox": 400,
       "Frost Wraith": 300,
       Yeti: 300,
@@ -140,7 +140,7 @@ describe("stats", () => {
     expect(row("Gollum")).toEqual([655, 89, 120, 100, "earth", 34, "gollumSpawn"]);
     expect(row("Lava Gollum")).toEqual([740, 97, 120, 100, "lava", 38, "lavaGollumSpawn"]);
     expect(row("Baby Giant")).toEqual([1825, 36, 130, 150, "earth", 49, "babyGiantSpawn"]);
-    expect(row("Giant")).toEqual([100_000, 500, 100, 0, "earth", 99, "giantSpawn"]);
+    expect(row("Giant")).toEqual([100_000, 500, 300, 200, "earth", 99, "giantSpawn"]);
     expect(row("Snow Fox")).toEqual([265, 26, 260, 150, "ice", 24, "snowFoxSpawn"]);
     expect(row("Frost Wraith")).toEqual([525, 23, 150, 200, "ice", 33, "frostWraithSpawn"]);
     expect(row("Yeti")).toEqual([925, 101, 120, 100, "ice", 43, "yetiSpawn"]);

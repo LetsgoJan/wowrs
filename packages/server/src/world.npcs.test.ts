@@ -271,12 +271,3 @@ describe("World: Yeti freeze", () => {
   });
 });
 
-describe("World: the Giant", () => {
-  it("never chases a player, however close", () => {
-    const giant = NPC_TYPES.find((t) => t.name === "Giant")!;
-    const world = worldWithPlayerInCenter();
-    const id = world.spawnNpcAt(giant, CENTER + 40, CENTER);
-    world.tick(1000);
-    expect(pos(world, id)).toEqual({ x: CENTER + 40, y: CENTER });
-  });
-});

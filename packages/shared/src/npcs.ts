@@ -4,6 +4,7 @@ import { WIZARD_NAME } from "./spells";
 import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
+import type { ItemType } from "./inventory";
 import { QUEST_NPC_NAMES } from "./drownedBell";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
@@ -67,6 +68,8 @@ export interface NpcType {
   herdRange?: number;
   /** Special: answers a crow nest (see crowNest.ts on the server). */
   answersNest?: boolean;
+  /** Special: a player carrying this item is its friend: it never gets aggro on them, and touching it starts no fight. */
+  spares?: ItemType;
   /** The race it belongs to, with what all NPCs of that race have in common (see NPC_RACES). */
   race?: NpcRace;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -192,15 +195,16 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     spawnMarker: "babyGiantSpawn",
   },
   {
-    // Meant to be befriended rather than defeated (how is an open question). It never
-    // chases anyone (aggro range 0), but fights back when touched.
+    // Guards the pass to the earth altar: meant to be befriended (with the Giant's Ring), not defeated.
+    // Faster than a player, so nobody runs past him.
     name: "Giant",
     radius: 26,
     element: "earth",
     stats: npcStats(100_000, 500, xpWithLevel("earth", 99)),
-    speed: 100,
-    aggroRange: 0,
-    leashRange: DEFAULT_NPC_LEASH_RANGE,
+    speed: 300,
+    aggroRange: 200,
+    leashRange: 400,
+    spares: "giantsRing",
     spawnMarker: "giantSpawn",
   },
   {

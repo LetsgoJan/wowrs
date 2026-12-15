@@ -122,6 +122,12 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     poly(ctx, [-0.1, 0.3, -0.28, 0.72, -0.02, 0.5], "#7b3fa0");
     poly(ctx, [0.1, 0.3, 0.28, 0.72, 0.02, 0.5], "#7b3fa0");
   },
+  // A big, heavy gold ring with a brown stone.
+  giantsRing: (ctx) => {
+    circle(ctx, 0, 0.1, 0.72, "#c9a227");
+    circle(ctx, 0, 0.1, 0.42, "#2b2b2b");
+    ellipse(ctx, 0, -0.62, 0.26, 0.2, "#8d6e63");
+  },
 };
 
 /** Draws the picture of an item centered on (x, y), `size` pixels big. */
