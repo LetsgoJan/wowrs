@@ -186,7 +186,7 @@ wss.on("connection", (socket, req) => {
             : characters.guest(id, msg.token);
       joining
         .then((reply) => {
-          if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug, admin: adminDesk.adminOf(id) !== null } : reply);
+          if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug || adminDesk.adminOf(id) !== null, admin: adminDesk.adminOf(id) !== null } : reply);
           if (reply?.type !== "joined") return;
           console.log(`player joined (${sockets.size} connections)`);
           const name = world.playerName(id);
@@ -233,7 +233,8 @@ wss.on("connection", (socket, req) => {
     }
     // The client hides its dialog until it hears what comes next, also when that is the same page again.
     if (msg.type === "answer") sentDialogs.delete(id);
-    const reply = handleMessage(world, id, msg, options);
+    // Developers have the debug features on every server.
+    const reply = handleMessage(world, id, msg, { debug: options.debug || adminDesk.adminOf(id) !== null });
     if (reply) send(socket, reply);
   });
 
