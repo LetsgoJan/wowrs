@@ -254,12 +254,18 @@
   to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
   ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
   those of Frostpeak: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
-- Landmarks, only to look at and to find the way, drawn from above with simple shapes: a fountain on the east side of
-  the square, a well by the kitchen, two market stalls with striped awnings between the square and the ring road, a
-  bronze statue of a sailor outside the east gate, a lighthouse at the end of the pier (with its light out to sea), a
-  campfire with logs to sit on by the woodcutter's hut, and a signpost inside every gate that points out along its
-  road, with where it goes above it: "Stonecrown" (north), "Driftmoor Coast" (south), "Eldergrove" (west) and "Beach
-  and pier" (east). They block like work objects, except the campfire, and leave room for a ball around them.
+- Landmarks, only to look at and to find the way, drawn from above with simple shapes:
+  - a fountain (radius 45) in the middle of the square: a wide stone basin with a smaller basin on a pillar in the middle.
+    Drops of water spout from it and fall into the basin, where they make rings that spread and fade (only visual,
+    drawn every frame);
+  - the market: 12 market stalls on the grass around the square, three between every two streets, facing the square,
+    with striped awnings in 6 looks, each with its goods (fruit, fish on ice, rolls of cloth, pots, bread and cheese,
+    flowers); neighbours never look the same. There is room for a ball between them;
+  - a well on the grass in the north-west of the town, with a path of ground (3 tiles wide) to the north street;
+  - a lighthouse at the end of the pier (with its light out to sea);
+  - a campfire with logs to sit on by the woodcutter's hut;
+  - a signpost just outside the north, south and west gates, beside the road, that points out along it, with where it
+    goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
 - One house on the east side of the square is the bank (see Bank): "Bank" on its roof, and the Banker
   in front of its door (west of it).
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
@@ -277,8 +283,8 @@
   altars. The places are named on the map in white italic text: "Smithy", "Kitchen" and "Brewery"
   above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
-- In the middle of the town is a roughly round stone square with the player spawn and a Wizard (4 tiles
-  above the player spawn, as in Frelyord).
+- In the middle of the town is a roughly round stone square with the fountain in the middle and, south of it, the
+  player spawn and a Wizard (4 tiles above the player spawn, as in Frelyord).
 - Every job has a job NPC with its deposit object next to it, and the cooking, smelting and
   brewing jobs also a supply object (see Jobs): the fisher and the fish basket on the beach just
   north of the pier; the woodcutter and the woodpile east of the woodcutter's hut; the miner and
@@ -1167,7 +1173,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the coins he says so and nothing happens.
 - With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
   slots (5 times 28); at 140 that answer is gone. Without the coins he says so.
-- The bank window: on the left of the screen (the own ball and the Banker stay visible), "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
+- The bank window: in the middle of the screen, "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
   button and the slots in rows of 14 (like the inventory: one item per slot, no stacking, a tooltip with the name). It
   opens with the inventory screen. A click on a bank slot moves its item to the first free slot of the inventory; a
   click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit

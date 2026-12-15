@@ -26,6 +26,6 @@ describe("work objects", () => {
 
   it("names the smithy, kitchen, brewery, bank, dev board and the roads of the signposts, and the areas of the woodcutter, the quarry and the frozen lake", () => {
     const texts = mapPlaceLabels(TOWN_MAP).map((l) => l.text).sort();
-    expect(texts).toEqual(["Bank", "Beach and pier", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Stonecrown", "Woodcutter"]);
+    expect(texts).toEqual(["Bank", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", "Frozen lake", "Kitchen", "Quarry", "Smithy", "Stonecrown", "Woodcutter"]);
   });
 });

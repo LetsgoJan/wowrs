@@ -6,7 +6,7 @@ import { TOWN_MAP } from "./maps";
  * at and to find the way. Most block like a work object; the campfire does not.
  */
 
-export const LANDMARK_TYPES = ["fountain", "well", "marketStall", "statue", "lighthouse", "campfire", "signpost"] as const;
+export const LANDMARK_TYPES = ["fountain", "well", "marketStall", "lighthouse", "campfire", "signpost"] as const;
 export type LandmarkType = (typeof LANDMARK_TYPES)[number];
 
 export interface Landmark {
@@ -17,9 +17,16 @@ export interface Landmark {
   blocking: boolean;
   /** A signpost: where its road goes, shown above it. */
   label?: string;
+  /** A market stall: which of the looks (its awning and its goods), 0 to MARKET_STALL_LOOKS - 1. */
+  look?: number;
+  /** A market stall: which way its front faces (radians, 0 is east). */
+  facing?: number;
 }
 
-const RADIUS: Record<LandmarkType, number> = { fountain: 32, well: 16, marketStall: 22, statue: 16, lighthouse: 30, campfire: 16, signpost: 11 };
+/** How many different market stalls there are. */
+export const MARKET_STALL_LOOKS = 6;
+
+const RADIUS: Record<LandmarkType, number> = { fountain: 45, well: 16, marketStall: 20, lighthouse: 30, campfire: 16, signpost: 11 };
 
 const at = (type: LandmarkType, tileX: number, tileY: number, label?: string): Landmark => ({
   type,
@@ -30,18 +37,38 @@ const at = (type: LandmarkType, tileX: number, tileY: number, label?: string): L
   ...(label ? { label } : {}),
 });
 
+/** The middle of the square of the town (in units): the fountain stands there. */
+export const SQUARE_CENTER = { x: 7670, y: 6870 };
+
+/**
+ * The market: stalls on the grass around the square, three between every two streets, facing the square, each with
+ * another look than its neighbours.
+ */
+const MARKET: Landmark[] = [0, 1, 2, 3].flatMap((quarter) =>
+  [24, 45, 66].map((degrees, i) => {
+    const angle = ((quarter * 90 + degrees) * Math.PI) / 180;
+    return {
+      type: "marketStall" as const,
+      x: Math.round(SQUARE_CENTER.x + Math.sin(angle) * 218),
+      y: Math.round(SQUARE_CENTER.y - Math.cos(angle) * 218),
+      radius: RADIUS.marketStall,
+      blocking: true,
+      look: (quarter * 3 + i) % MARKET_STALL_LOOKS,
+      facing: Math.atan2(Math.cos(angle), -Math.sin(angle)),
+    };
+  }),
+);
+
 export const LANDMARKS: readonly Landmark[] = [
-  at("fountain", 780, 690),
-  at("well", 719, 693),
-  at("marketStall", 757, 666),
-  at("marketStall", 749, 697),
-  at("statue", 879, 678),
+  { type: "fountain", ...SQUARE_CENTER, radius: RADIUS.fountain, blocking: true },
+  at("well", 757, 642),
+  ...MARKET,
   at("lighthouse", 967, 685),
   at("campfire", 550, 713),
-  at("signpost", 773, 586, "Stonecrown"),
-  at("signpost", 760, 762, "Driftmoor Coast"),
-  at("signpost", 698, 693, "Eldergrove"),
-  at("signpost", 864, 693, "Beach and pier"),
+  // Just outside the gates, beside the road.
+  at("signpost", 774, 569, "Stonecrown"),
+  at("signpost", 774, 778, "Driftmoor Coast"),
+  at("signpost", 682, 679, "Eldergrove"),
 ];
 
 export function mapLandmarks(map: GameMap): readonly Landmark[] {

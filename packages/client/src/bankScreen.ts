@@ -14,8 +14,6 @@ const SLOT_GAP = 3;
 const PADDING = 10;
 const TITLE_HEIGHT = 34;
 const MARGIN = 12;
-/** Below the stats panel in the top left corner. */
-const TOP = 110;
 const BUTTON = { width: 96, height: 24 };
 const COLORS = {
   background: "rgba(0, 0, 0, 0.6)",
@@ -42,13 +40,14 @@ export interface BankLayout {
 }
 
 /** Where everything of a bank with this many slots goes on a screen of width x height. */
-export function bankLayout(_width: number, height: number, slotCount: number): BankLayout {
+export function bankLayout(width: number, height: number, slotCount: number): BankLayout {
   const rows = Math.max(1, Math.ceil(slotCount / BANK_COLUMNS));
   const gridWidth = BANK_COLUMNS * SLOT_SIZE + (BANK_COLUMNS - 1) * SLOT_GAP;
   const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
   const panelWidth = gridWidth + 2 * PADDING;
   const panelHeight = TITLE_HEIGHT + gridHeight + PADDING;
-  const panel = { x: MARGIN, y: Math.max(Math.min(TOP, height - panelHeight), Math.round((height - panelHeight) / 2)), width: panelWidth, height: panelHeight };
+  // In the middle of the screen.
+  const panel = { x: Math.max(MARGIN, Math.round((width - panelWidth) / 2)), y: Math.max(MARGIN, Math.round((height - panelHeight) / 2)), width: panelWidth, height: panelHeight };
   const gridX = panel.x + PADDING;
   const gridY = panel.y + TITLE_HEIGHT;
   return {

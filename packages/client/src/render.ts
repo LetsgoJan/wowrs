@@ -30,6 +30,7 @@ import { shakeOffset } from "./shake";
 import { drawZoneTitle } from "./zoneTitle";
 import { drawStatsPanel } from "./statsPanel";
 import { drawTerrain } from "./terrain";
+import { drawFountainWater } from "./landmarkSprites";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 import { drawNpc } from "./npcSprites";
@@ -132,6 +133,7 @@ export function render(
   drawTerrain(ctx, map, camX, camY, width, height, work);
   if (work) drawWork(ctx, work, timeMs);
   drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
+  drawFountainWater(ctx, map, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);
