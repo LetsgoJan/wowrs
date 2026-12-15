@@ -864,8 +864,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   spells) is drawn darker, with a small yellow padlock in the ball above the key number.
 - Matchups: in every elemental spell but the active one, small, right of the lock and the key number and halfway
   between them in height, stands how the active element
-  does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "-50%"
-  or "-25%" when it deals that much more damage to the active element. They change when switching element.
+  does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "+50%"
+  or "+25%" when it deals that much more damage to the active element. They change when switching element.
 - Unlocking a spell at its altar: its padlock trembles and grows to 5 times its size in 1.3 seconds, over
   the other spells, and then bursts into pieces with a flash. Only then the spell is drawn as unlocked
   (it can be used right away). The spells the Wizard lends are unlocked without this animation.
@@ -1067,8 +1067,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   stack. The items come from the jobs (see Jobs) and the Wizard's shop (see Elemental spells).
   Shift + click on a slot drops its item (it is gone; not the teleport scroll). Clicking a slot
   without Shift uses its item, if it can be used (health potion, teleport scroll). Hovering over
-  such an item with the mouse shows a tooltip: "Click to drink" (health potion) or "Click to use"
-  (teleport scroll). Every item is drawn in its slot as a small picture made of simple shapes.
+  an item with the mouse shows a tooltip with its name, and for an item that can be used what a
+  click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
@@ -1116,8 +1116,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   seconds. Processing jobs (smelting, cooking, brewing) need a raw item instead, which they take
   from their own supply object (they never use the items of other jobs): starting one without its
   raw item shows e.g. "You need iron ore. Take some from the crate." A success turns one raw item
-  into the job's item (in the same slot); a fail loses the raw item (slag, burnt meat, a burst
-  barrel). An attempt that stops (walking away, ...) keeps it. Raw items are worth nothing and
+  into the job's item (in the same slot); a fail loses the raw item (slag, a burst barrel; cooking
+  turns it into burnt meat instead). An attempt that stops (walking away, ...) keeps it. Raw items are worth nothing and
   cannot be handed in anywhere.
 
   | Job | Item | Raw item (supply object) | Deposit object |
@@ -1204,7 +1204,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Cooking: E at the fireplace in the kitchen puts a piece of raw meat on the fire. It slowly turns
   from red (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
   3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E
-  earlier, or no E before it is black: it burns (fail). The cook sees the steak lying over the fire; while
+  earlier takes it off the fire: the player keeps the raw meat (no XP). No E before it is black: it
+  burns (fail), and the raw meat becomes burnt meat (in the same slot). Burnt meat is worth nothing,
+  cannot be handed in anywhere and can be dropped. The cook sees the steak lying over the fire; while
   it is golden brown a yellow glow pulses around it.
 - Ice sawing: spots on the frozen lake are marked with a small saw. E at one shows a dotted line
   on the ice, starting at the player: 3 straight pieces at angles, 240 units in total. Follow it:
