@@ -10,6 +10,7 @@ import {
   INVENTORY_SLOTS,
   JOBS,
   JOB_IDS,
+  ITEMS,
   JOB_ITEMS,
   JOB_NPCS,
   MAPS,
@@ -166,7 +167,7 @@ export function specials(t: NpcType): string {
   if (t.constantRegenPercent) found.push(`Heals ${t.constantRegenPercent}% per second, also in a fight`);
   if (t.herdRange) found.push("Calls others of its kind that are near");
   if (t.answersNest) found.push("Comes when you get near a crow nest");
-  if (t.name === "Giant") found.push("Never attacks first. Leave it alone");
+  if (t.spares) found.push(`Leaves you alone while you carry the ${ITEMS[t.spares].name}`);
   return found.join(". ");
 }
 
@@ -270,6 +271,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Near a Wizard you can use all of them. Walk away, and they lock again, but you keep the element you chose last. So before you leave, pick the one you need.`,
       "To unlock a spell for good, touch the altar of its element. All seven altars are in Frelyord. This is how they lie, seen from where you arrive:",
       { table: { head: ["Altar", "Direction"], rows: altarRows() } },
+      "Each altar lies deep inside its own land, and the way there is hard. Go with a higher level or with health potions. A Giant guards the way to the earth altar: he leaves alone whoever carries his lost ring.",
     ],
   },
   {
@@ -329,7 +331,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
             ["Eldergrove", "1 to 35", "West of the town. A forest like a maze, harder the further west you go. On the main path you are safe"],
             ["Stonecrown", "40 to 55", "North of the town. Valleys between the rocks. On the roads you are not safe"],
             ["Frostpeak", "40 to 55", "North of Stonecrown. Snow, a glacier, a fortress, and the nest of the Dragon"],
-            ["Frelyord", "25 to 40", "The other land, with the seven altars. Deep inside live creatures that are much stronger"],
+            ["Frelyord", "25 to 60", "The other land, with the seven altars. Each lies deep inside a land of its own: a maze of forest, a swamp, burning fields, volcanoes that fire, canyons with a Giant, snowy passes and islands. The closer to an altar, the stronger the creatures"],
           ],
         },
       },

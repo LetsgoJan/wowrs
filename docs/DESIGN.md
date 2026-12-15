@@ -20,7 +20,9 @@
 - No passage on the town map is narrower than a ball (2 tiles): a ball can walk to every NPC, job and place.
 - Every map is built from an image: Frelyord from docs/frelyord.png (800 x 800 pixels), the starter
   town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
-  `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps.
+  `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps. The image of Frelyord is not drawn
+  by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
+  (`npm run generate:frelyord -w @wowrs/shared` draws it and generates the map).
 - Pixel colors:
 
   | Color | Meaning | Walkable |
@@ -74,7 +76,7 @@
   | #b348eb | Bog Troll spawn | yes |
   | #7e14b4 | Hydra spawn | yes |
   | #a5751c | crow nest (see NPC specials) | yes |
-  | #f1e311 | fire spitter (see Hazards) | as the terrain around it (lava) |
+  | #f1e311 | fire spitter (see Hazards) | as the terrain around it (an active volcano) |
   | #e879d6 | player spawn | yes |
   | #6a1b9a | wizard spawn (see Elemental spells) | yes (the Wizard stands on it) |
   | #a0522d | house | no |
@@ -121,6 +123,11 @@
   | #c1121f | Dragon spawn | yes |
   | #2b7a78 | Deep Crawler spawn (see NPCs) | yes |
   | #1c4e63 | Tide Brute spawn | yes |
+  | #ff7043 | Fire Imp spawn (see NPCs) | yes |
+  | #ff3d00 | Fire Elemental spawn | yes |
+  | #bf360c | Magma Golem spawn | yes |
+  | #33691e | Elder Ent spawn | yes |
+  | #9e9e9e | Granite Golem spawn | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -298,8 +305,9 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- There are four zones now: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Outside them, on the map of the
-  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Each has its own music (see Audio). A zone can have any shape: its
+- On the map of the town there are four zones: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Outside them, on the map of the
+  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Each has its own music (see Audio).
+  In Frelyord every biome is a zone (see Frelyord); the meadow in the middle is in none, and the zones of Frelyord have the music of Frelyord. A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
   are in no zone.
@@ -394,6 +402,52 @@
 - NPCs (42): 14 Storm Spirits on the glacier and the high snow, 9 Mountain Trolls, 9 Stone Golems in the
   fortress and in stony glades, 7 Snow Leopards, 2 Mountain Goats and the Dragon in its nest.
 
+## Frelyord
+- Frelyord is a magic land, a round island in the sea. In the middle is a safe meadow (radius 46 tiles) with
+  the player spawn and the Wizard on a small square of stone; there are no NPCs in it. Around it lie seven biomes, like
+  the slices of a pie, one for every element. Ridges of rock (of snowy mountains next to the Rimefrost, of inactive
+  volcanoes between the Cinderfields and the Ashen Peaks) keep them apart: a biome is only entered from the meadow,
+  where a road of ground leads into each.
+- The altar of every element stands deep inside its biome, about 335 tiles from the middle. The altars are hard to
+  reach, each for its own reason, and it gets harder on the way: the NPCs at the edge of a biome have a total level of
+  about 26 to 38, those near the altar about 55 to 67 (in every biome the NPCs of each third of the way are stronger on
+  average than those of the third before). Players are meant to come here only a few times, to unlock their spells: it
+  may be very hard. A higher level or health potions make it easier.
+- Every biome is a zone. Clockwise from the north:
+  - The Shattered Isles (water): sea, with three chains of sand and shallow water islands that lead from the beach of the
+    meadow to the island of the altar. The NPCs on the three ways are of about the same level, but each way has other
+    elements: water and ice on the western one (Crabs, Snow Foxes, Sea Lions, Wolves, Sharks, Yetis), earth and
+    nature in the middle (Goblins, Swamp Toads, Turtles, Ents, Bog Trolls, Gollums), fire, steam and lava on the eastern
+    one (Fire Imps, Crows, Lava Gollums, Fire Elementals). So which way is easiest depends on the element of the
+    player. Water Spirits and a Shark guard the altar.
+  - Mistmire (steam): a swamp that is a mess: firm ground between pools of deep and shallow water and clumps of
+    trees, with dark grass. One narrow way winds through to the altar; the rest has dead ends and pockets that cannot
+    be reached. Bog Trolls stand on the narrow way, the Hydra waits before the altar, swarms of Mosquitoes, Leeches in
+    the shallow water, Frogs, Swamp Toads, and Crows with two crow nests.
+  - The Thornwood (nature): a maze of corridors (4 tiles wide) between walls of forest, made with a maze algorithm,
+    with a few extra openings and 14 clearings of light grass. The altar stands in a clearing deep inside. Goblins
+    and Wolves near the meadow, Ents further in, Elder Ents deep inside, on the corridors and in the clearings.
+  - The Cinderfields (fire): burning floor (super hot floor, see Hazards) almost everywhere, with small islands of hot
+    floor that does not burn, active volcanoes with fire spitters, and pools of lava. A player crosses it from island
+    to island and heals on them; there is always a way to the altar with at most 50 tiles of burning floor at a time.
+    The deeper in, the further apart the islands. Fire Imps and Fire Elementals live on the burning floor (they
+    cannot walk onto the islands).
+  - The Ashen Peaks (lava): a mass of dead volcanoes with three valleys of hot floor to the crater of the altar, and two
+    crossings between them. Active volcanoes with fire spitters stand along the valleys and keep firing. Lava
+    Gollums, and deeper in Magma Golems, in the valleys and in small craters along them.
+  - Giant's Reach (earth): canyons of ground in the rock, branching into side canyons that end in glades of stone
+    (most are dead ends). Goblins, Gollums and Turtles live there. The main canyon narrows to a pass of ground (5
+    tiles wide), and beside it, in a niche, stands the Giant (see NPC specials). Behind the pass is a high plateau of
+    stone with rocks on it and the altar, guarded by Granite Golems.
+  - The Rimefrost (ice): snowy mountains with narrow, winding passes of snowy ground between four wide plains of
+    snow, and the altar on a fifth. Snow slows (see Hazards), and so do the Frost Wraiths on the passes and the
+    plains; Yetis freeze. Snow Foxes on the first plain, then Frost Wraiths and Yetis, then Mammoths. A side valley
+    from the third plain ends in a dead end where the Baby Giant keeps the Giant's Ring.
+- The Giant's Ring: every player who fought a Baby Giant when it is defeated, and has no Giant's Ring yet, gets one
+  (in the first free slot: "You found the Giant's Ring! The Giant in Giant's Reach will know it."; with a full
+  inventory "The Baby Giant dropped a big ring, but your inventory is full." and no ring). It stays in the inventory
+  like the items of quests: it cannot be dropped or put in the bank. It is drawn as a big gold ring with a brown stone.
+
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
   hitting something at an angle slides along it (along a wall, around another ball, into a corner).
@@ -414,7 +468,7 @@
   and in random directions. A bullet flies at 400 units per second over all terrain and disappears
   after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 75
   damage (no elemental bonus) and the bullet is gone. This is damage like any other. A fire spitter
-  is drawn as a yellow ball in the lava; bullets as small yellow balls with an orange edge.
+  stands on an active volcano (in the Cinderfields and the Ashen Peaks, see Frelyord) and is drawn as a yellow ball; bullets as small yellow balls with an orange edge.
   The server decides shots and hits; clients get only when and where each bullet was fired and
   when it hit, and draw its flight themselves (with the same delay as the balls).
 
@@ -449,7 +503,11 @@
   Shark: a pointed grey body with fins and a forked tail. Mosquito: a tiny dark body with
   see-through wings, thin legs and a long sting. Leech: a dark worm of round segments with a
   sucker. Swamp Toad: like the Frog but bigger, olive and warty. Bog Troll: a big green man with a
-  long nose and moss on his shoulders. Hydra: a round body with five necks with heads fanning out.
+  long nose and moss on his shoulders. Hydra: a round body with five necks with heads fanning out. Fire Imp: a
+  small red devil with bat wings, a thin tail and two horns. Fire Elemental: a living flame, tongues of fire behind a
+  glowing core. Magma Golem: like the Stone Golem, of black rock with glowing cracks. Elder Ent: like the Ent, but
+  bigger and darker, with thick branch arms and a few autumn leaves. Granite Golem: like the Stone Golem, of speckled
+  pale granite with blue eyes.
 - Players and NPCs face the direction they last moved in (down before they have moved). This is
   only visual.
 
@@ -464,7 +522,7 @@
 | Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
 | Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
 | Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 49, every other element level 1 | 55 |
-| Giant | 26 | 100,000 | 5% | 0 | 500 | 100 | 0 | 300 | earth; earth level 99, every other element level 1 | 105 |
+| Giant | 26 | 100,000 | 5% | 0 | 500 | 300 | 200 | 400 | earth; earth level 99, every other element level 1 | 105 |
 | Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 150 | 400 | ice; ice level 24, every other element level 1 | 30 |
 | Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice; ice level 33, every other element level 1 | 39 |
 | Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 100 | 300 | ice; ice level 43, every other element level 1 | 49 |
@@ -479,13 +537,24 @@
 | Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 100 | 300 | nature; nature level 31, every other element level 1 | 37 |
 | Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth; earth level 42, every other element level 1 | 48 |
 | Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 150 | 300 | nature; nature level 61, every other element level 1 | 67 |
+| Fire Imp | 7 | 520 | 5% | 0 | 24 | 230 | 150 | 400 | fire; fire level 32, every other element level 1 | 38 |
+| Fire Elemental | 13 | 2,400 | 5% | 0 | 95 per hit | 130 | 150 | 350 | fire; fire level 56, every other element level 1 | 62 |
+| Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava; lava level 58, every other element level 1 | 64 |
+| Elder Ent | 17 | 3,000 | 5% | 0 | 40 | 120 | 200 | 300 | nature; nature level 56, every other element level 1 | 62 |
+| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 100 | 300 | earth; earth level 58, every other element level 1 | 64 |
 
-- The NPCs of Frelyord are meant for players with a total level of about 175 to 280 (on average
-  level 25 to 40 in every element). An NPC's level and stats were derived from the first, low
+- The NPCs of Frelyord get stronger on the way to the altars (see Frelyord): from a total level of about 26 at the edge
+  of a biome to about 67 near the altars. The last five of the table live only near the altars, in the hearts of the
+  biomes. An NPC's level and stats were derived from the first, low
   level version of the table: new level = 20 + (old level - 1) x 0.75 (rounded), and its max health
   and attack were multiplied by how much a player's max health and attack grow from the old level
   to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
-  and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same.
+  and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same. The five NPCs of the
+  hearts of the biomes were made later, in line with the others.
+- Fire Imp: each hit (it fights continuously) sets the target burning: 5 damage per second for 3 seconds. Fire
+  Elemental: one hit every 2 seconds, that burns 10 per second for 4 seconds. Magma Golem: one hit every 3 seconds,
+  that burns 8 per second for 4 seconds. Granite Golem: one hit every 3 seconds. Burns work like those of the Lava
+  Gollum (see NPC specials).
 - Baby NPCs live only around the starter town and on the near parts of the Driftmoor Coast and Eldergrove (see Zones): weak, small versions of NPCs of
   Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
   swarms like the Mosquito) and are drawn the same, 25% smaller.
@@ -543,8 +612,9 @@
   The slow ends when the Ent no longer has aggro on you (it returns home or dies).
 - Frost Wraith: like the Ent, but the player it has aggro on moves 40% slower. It multiplies with
   the other slows like theirs.
-- Giant: meant to be befriended rather than defeated (how is an open question). Its aggro range is 0,
-  so it never chases anyone, but it fights back like any NPC when a player touches it.
+- Giant: meant to be befriended rather than defeated. He guards the pass to the earth altar (see Frelyord): he is
+  faster than a player (300) and chases every player within 200 units, so nobody runs past him. A player who carries
+  the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them, and touching him starts no fight.
 - Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
   within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
   several). This keeps happening while the player stays within 200 units, so Crows that gave up
@@ -970,7 +1040,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
   tune; outside the town other instruments take turns with the lute and the flute. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
-  lonelier tune (about 3 minutes), where a fiddle answers the flute. Every zone has its own tune (2 to 3 minutes):
+  lonelier tune (about 3 minutes), where a fiddle answers the flute; the zones of Frelyord have it too. Every zone of the
+  town map has its own tune (2 to 3 minutes):
   - the Driftmoor Coast: a lament that sways like the sea, mostly on a fiddle;
   - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
   - Stonecrown: a firm, dark march, with a horn and a drum;
@@ -1101,7 +1172,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
   all" moves every item that may go in, while there is room. "Your bank is full." / "Your inventory is full." when there
   is no room. E, Escape or walking away from the Banker (more than 50 units) closes it.
-- The teleport scroll and the items of quests stay in the inventory ("This stays in your inventory."): the game looks
+- The teleport scroll, the items of quests and the Giant's Ring stay in the inventory ("This stays in your inventory."): the game looks
   for them there.
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
   for guests.
@@ -1402,7 +1473,6 @@ They took the village and are still there. The steps:
 - Every change is written in the log of the server, with who did it (never a PIN). Nothing can be undone.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- How do you befriend the Giant, and what does that do?
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
   and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
