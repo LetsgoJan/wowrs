@@ -179,7 +179,9 @@
   (two terrains that only touch diagonally) and the edge of the map are left square. Everything
   drawn along an edge follows this shape: the shore and its foam, the border lines between grass
   types, the tufts of grass and the shadows of the rock, the volcanoes and the snowy mountains.
-  This is only visual: the game rules (blocking, NPC borders, hazards) still use the tiles.
+  The game rules use the same shape: what blocks a ball, the borders of NPCs, and the floor under the center of a
+  ball (super hot floor, snow, the frozen lake of ice sawing, the floor of an NPC). Filled corners are only in
+  inner corners, where a ball does not fit anyway, so no passage gets narrower than in the tiles.
 - Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
 - Altars do nothing yet. An altar is a round stone of radius 18 on the center of its tile: players
@@ -387,6 +389,8 @@
 - Every collision slides: a ball moving straight into something stops against it; a ball
   hitting something at an angle slides along it (along a wall, around another ball, into a corner).
   Moving away is always possible.
+- Terrain blocks in the shape it is drawn (see Map: the cut corners), so a ball slides evenly along a
+  slanted wall or shore instead of bumping on the tiles.
 - Players are blocked by blocking terrain, by NPCs and by altars. Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
   behaviour), by players, by other NPCs and by altars.
