@@ -27,10 +27,10 @@ export class StateMessages {
     return this.byId.get(id);
   }
 
-  /** The state message for a player that looks at `center` on a screen of size `view`. */
-  messageFor(center: { x: number; y: number }, view: ViewSize): string {
+  /** The state message for a player that looks at `center` on a screen of size `view`, without the balls that are not there for it. */
+  messageFor(center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string {
     const { balls, shots, ...rest } = this.state;
-    const near = balls.filter((b) => inView(center, view, b)).map((b) => this.ballJson(b));
+    const near = balls.filter((b) => !hidden.has(b.id) && inView(center, view, b)).map((b) => this.ballJson(b));
     const head = {
       type: "state",
       ...rest,

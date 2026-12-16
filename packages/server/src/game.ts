@@ -215,6 +215,11 @@ export class Game {
     return MAP_IDS.flatMap((m) => this.worlds[m].takePlayerDeaths());
   }
 
+  /** The ids of the NPCs that are not there for a player (see World.hiddenFrom). */
+  hiddenFrom(id: string): ReadonlySet<string> {
+    return this.worldOf(id)?.hiddenFrom(id) ?? new Set();
+  }
+
   /** What happened on every map this tick: server time, all balls and the fire bullets. */
   takeStates(): { mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }[] {
     return MAP_IDS.map((m) => {

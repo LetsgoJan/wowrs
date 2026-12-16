@@ -77,7 +77,7 @@ const SUMMARY: Record<SummaryPicture, (ctx: Ctx) => void> = {
     ctx.scale(1.25, 1.25);
     drawAltar(ctx, "ice", 0, 0);
   },
-  quest: (ctx) => drawItem(ctx, "drownedBell", 0, 0, 50),
+  quest: (ctx) => drawItem(ctx, "salvage", 0, 0, 50),
   heart: (ctx) => {
     ctx.beginPath();
     ctx.moveTo(0, 9);

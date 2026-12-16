@@ -1,5 +1,5 @@
 import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@wowrs/shared";
-import type { DrownedBellState } from "./drownedBellState";
+import type { FortyPacesState } from "./fortyPacesState";
 import { World, type Random } from "./world";
 
 /** Shared setup for the tests of the quests: the town with the people of the quests, without other NPCs. */
@@ -8,7 +8,7 @@ export interface QuestPlayer {
   world: World;
   id: string;
   /** The state of the quest (saved progress: a copy). */
-  state(): DrownedBellState | undefined;
+  state(): FortyPacesState | undefined;
   view(): ReturnType<NonNullable<ReturnType<World["ownState"]>>["quests"]["at"]>;
   dialog(): { speaker: string; text: string; options: string[] } | null;
   hint(): string | null;
@@ -24,7 +24,7 @@ export interface QuestPlayer {
 export function questPlayer(
   world: World,
   place: Pick<QuestPlace, "x" | "y">,
-  options: { id?: string; state?: DrownedBellState; inventory?: Inventory; level?: number; element?: Element; coins?: number; health?: number } = {},
+  options: { id?: string; state?: FortyPacesState; inventory?: Inventory; level?: number; element?: Element; coins?: number; health?: number } = {},
 ): QuestPlayer {
   const id = options.id ?? "a";
   const before = world.progress(id);
@@ -41,7 +41,7 @@ export function questPlayer(
       inventory: options.inventory ?? before?.inventory ?? emptyInventory(),
       teleportUnlocked: false,
       scrollBought: false,
-      quests: options.state ? { drownedBell: options.state } : before?.quests,
+      quests: options.state ? { fortyPaces: options.state } : before?.quests,
     },
   });
   const own = () => world.ownState(id)!;
@@ -54,7 +54,7 @@ export function questPlayer(
   return {
     world,
     id,
-    state: () => world.progress(id)?.quests?.drownedBell,
+    state: () => world.progress(id)?.quests?.fortyPaces,
     view: () => own().quests.at(0),
     dialog,
     hint: () => own().hint,

@@ -124,8 +124,6 @@ describe("stats", () => {
       "Baby Crow": 800,
       "Baby Crab": 300,
       "Baby Snow Fox": 400,
-      "Deep Crawler": 300,
-      "Tide Brute": 300,
     });
   });
 
@@ -154,8 +152,6 @@ describe("stats", () => {
     expect(row("Leech")).toEqual([325, 12, 100, 60, "water", 25, "leechSpawn"]);
     expect(row("Swamp Toad")).toEqual([460, 16, 150, 100, "nature", 31, "swampToadSpawn"]);
     expect(row("Bog Troll")).toEqual([1240, 46, 120, 100, "earth", 42, "bogTrollSpawn"]);
-    expect(row("Deep Crawler")).toEqual([330, 16, 140, 90, "water", 21, "deepCrawlerSpawn"]);
-    expect(row("Tide Brute")).toEqual([620, 22, 110, 90, "water", 25, "tideBruteSpawn"]);
     expect(row("Hydra")).toEqual([4420, 55, 90, 150, "nature", 61, "hydraSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);

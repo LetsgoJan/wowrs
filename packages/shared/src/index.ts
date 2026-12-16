@@ -23,7 +23,7 @@ export * from "./view";
 export * from "./bullets";
 export * from "./spells";
 export * from "./quests";
-export * from "./drownedBell";
+export * from "./fortyPaces";
 export * from "./board";
 export * from "./bank";
 export * from "./leaderboard";

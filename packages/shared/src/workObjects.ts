@@ -2,7 +2,7 @@ import { tileCenter, type GameMap, type Marker } from "./map";
 import { mapAltars } from "./spells";
 import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
-import { questObstacles } from "./drownedBell";
+import { questObstacles } from "./fortyPaces";
 import { boardObstacles } from "./board";
 import { BANK_SIGN } from "./bank";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";

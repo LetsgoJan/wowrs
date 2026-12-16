@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   MAP_LEGEND,
   NPC_TYPES,
-  MOUNTAIN_NPCS, VILLAGE_MONSTERS,
+  MOUNTAIN_NPCS,
   TILE_SIZE,
   FRELYORD_MAP,
   TOWN_MAP,
@@ -127,8 +127,6 @@ describe("map legend", () => {
       mountainTrollSpawn: "#3f7052",
       stoneGolemSpawn: "#93877a",
       dragonSpawn: "#c1121f",
-      deepCrawlerSpawn: "#2b7a78",
-      tideBruteSpawn: "#1c4e63",
       fireImpSpawn: "#ff7043",
       fireElementalSpawn: "#ff3d00",
       magmaGolemSpawn: "#bf360c",
@@ -240,8 +238,8 @@ describe("FRELYORD_MAP", () => {
     expect(FRELYORD_MAP.height).toBe(800);
   });
 
-  it("has a spawn marker for every NPC type, except the baby NPCs, the NPCs of Stonecrown and the sea monsters", () => {
-    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name) || VILLAGE_MONSTERS.includes(name);
+  it("has a spawn marker for every NPC type, except the baby NPCs and the NPCs of Stonecrown", () => {
+    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name);
     for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !elsewhere(t.name)]);
   });
 

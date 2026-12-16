@@ -75,6 +75,21 @@ function gollumLike(s: Shapes, skin: string, body: string, eyes: string) {
   bothSides((side) => s.circle(0.36, side * 0.16, 0.11, eyes));
 }
 
+/** One of the people of the fishing village: plain clothes, with a shawl or a cap. */
+function villager(clothes: string, head: string, wears: "shawl" | "cap"): NpcDrawing {
+  return (s) => {
+    humanoid(s, clothes, SKIN);
+    if (wears === "shawl") {
+      s.poly([0.1, -0.8, -0.65, 0, 0.1, 0.8, -0.1, 0], head);
+      s.circle(-0.05, 0, 0.46, head);
+      s.circle(0.1, 0, 0.3, SKIN);
+    } else {
+      s.circle(-0.06, 0, 0.44, head);
+      s.poly([0.25, -0.3, 0.58, -0.2, 0.58, 0.2, 0.25, 0.3], head);
+    }
+  };
+}
+
 export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
   Wizard: (s) => {
     // A purple robe, a staff with a glowing orb held forward, and a wide pointed hat with a star.
@@ -93,31 +108,36 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(-0.05, 0, 0.42, "#1f1f1f");
     s.circle(-0.05, 0, 0.3, "#333");
   },
-  // The people and the monsters of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md).
-  Bess: (s) => {
-    // The captain of the outpost: a dark red coat with gold, and a wide black hat with a feather.
-    humanoid(s, "#8e1f2f", SKIN);
-    bothSides((side) => s.circle(-0.02, side * 0.82, 0.14, "#e0b84c"));
-    s.ellipse(-0.05, 0, 0.42, 0.72, "#23201f");
-    s.circle(-0.05, 0, 0.34, "#37322f");
-    s.poly([-0.1, 0.3, -0.75, 0.62, -0.6, 0.3], "#f5f5f5");
+  // The people of the quest "Forty Paces" (see Quests in docs/DESIGN.md).
+  Aldous: (s) => {
+    // An old man in an oilskin coat, with white hair around a bald head and a small lantern.
+    humanoid(s, "#b08a2e", SKIN);
+    s.circle(0.85, 0.7, 0.17, "#ffd54f");
+    s.circle(-0.1, 0, 0.5, "#eceff1");
+    s.circle(0.03, 0, 0.38, SKIN);
   },
-  Pirate: (s) => {
-    // A striped shirt, a red headscarf with its knot behind, and a cutlass.
-    s.line([0.6, 0.72, 1.2, 0.5], 0.1, "#cfd8dc");
-    humanoid(s, "#eceff1", SKIN);
-    for (const y of [-0.8, -0.6, 0.6, 0.8]) s.line([-0.25, y, 0.25, y], 0.08, "#37474f");
-    s.poly([-0.4, -0.1, -0.85, -0.25, -0.85, 0.25, -0.4, 0.1], "#b71c1c");
-    s.circle(-0.08, 0, 0.45, "#d32f2f");
+  Maud: (s) => {
+    // A dark dress with a white apron, and grey hair in a bun.
+    humanoid(s, "#4a4458", SKIN);
+    s.ellipse(0.32, 0, 0.2, 0.45, "#f5f5f5");
+    s.circle(-0.5, 0, 0.2, "#9e9e9e");
+    s.circle(-0.08, 0, 0.46, "#b0b0b0");
   },
-  Rackham: (s) => {
-    // A captain without a ship: a worn blue coat, a three-cornered hat and an empty bottle.
-    s.circle(0.88, 0.7, 0.17, "#5d8a5a");
-    humanoid(s, "#34506b", SKIN);
-    s.line([-0.35, -0.5, -0.35, 0.5], 0.08, "#1f3346");
-    s.poly([-0.5, -0.55, 0.3, -0.42, 0.5, 0, 0.3, 0.42, -0.5, 0.55], "#4a3a2c");
-    s.circle(0, 0, 0.3, "#62503f");
+  Joren: (s) => {
+    // A broad fisherman in a blue sweater, with a knitted cap and a coil of rope.
+    s.circle(0.85, 0.66, 0.22, "#c9a86a");
+    humanoid(s, "#2f4f74", SKIN);
+    s.circle(-0.08, 0, 0.46, "#7a2f2f");
+    s.circle(-0.08, 0, 0.16, "#a34a4a");
   },
+  Hilda: villager("#6b4a3a", "#c8c2b8", "shawl"),
+  Osric: villager("#50604a", "#5a4632", "cap"),
+  Greta: villager("#8a5a5a", "#e8e0d0", "shawl"),
+  Tobias: villager("#4d6a7a", "#8a6a3a", "cap"),
+  Wenna: villager("#5a4a6e", "#7d5a6e", "shawl"),
+  Pell: villager("#7a6a3a", "#3f3f3f", "cap"),
+  Edda: villager("#3f6a62", "#a5b8b0", "shawl"),
+  Corin: villager("#6a5a4a", "#8f3f3a", "cap"),
   // The sea monsters (see NPC_RACES): dark sea colors, with coral and eyes that glow green.
   "Drowned Sailor": (s) => {
     // A pale blue sailor with seaweed on his shoulders and arms that reach out.

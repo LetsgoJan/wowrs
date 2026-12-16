@@ -1,4 +1,4 @@
-import { BELL_QUEST_ITEMS } from "./drownedBellState";
+import { QUEST_ONLY_ITEMS, STEP } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
@@ -100,8 +100,8 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
 
   const quests = parseQuests(raw.quests);
   const bank = parseBank(raw.bank);
-  // Items of a quest the player does not have (it begins again when its story changed) are gone.
-  const inventory = parseInventory(raw.inventory).map((item) => (item && !quests?.drownedBell && BELL_QUEST_ITEMS.includes(item) ? null : item));
+  // A crate of the Grey Gull only exists while the player brings it to the village.
+  const inventory = parseInventory(raw.inventory).map((item) => (item && quests?.fortyPaces?.step !== STEP.haul && QUEST_ONLY_ITEMS.includes(item) ? null : item));
   return {
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),

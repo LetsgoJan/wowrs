@@ -467,6 +467,12 @@ export class World {
     });
   }
 
+  /** The ids of the NPCs that are not there for a player: its quest is at another point of the story. */
+  hiddenFrom(id: string): ReadonlySet<string> {
+    const ball = this.balls.get(id);
+    return new Set(ball && !ball.isNpc ? this.quests.hidden(ball) : []);
+  }
+
   /** Spawns the people of the quests on this map. Like the job NPCs they are friendly. */
   spawnQuestNpcs(): void {
     this.quests.spawnNpcs();
@@ -598,7 +604,8 @@ export class World {
       if (count === 0) continue;
       p.stepBudget = Math.max(0, p.stepBudget - count);
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
-      const obstacles = [...npcs, ...this.obstacles];
+      const hidden = this.hiddenFrom(p.id);
+      const obstacles = [...npcs.filter((npc) => !hidden.has(npc.id)), ...this.obstacles];
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
         this.work.moved(p, step.input);

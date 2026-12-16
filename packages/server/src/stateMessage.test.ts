@@ -44,6 +44,12 @@ describe("state messages", () => {
     expect(read(new StateMessages(state).messageFor({ x: 0, y: 0 }, VIEW)).shots.map((s) => s.id)).toEqual([1]);
   });
 
+  it("leave out the balls that are not there for the player", () => {
+    const { ids, state } = stateWith([[0, 0], [10, 0]]);
+    const msg = read(new StateMessages(state).messageFor({ x: 0, y: 0 }, VIEW, new Set([ids[0]])));
+    expect(msg.balls.map((b) => b.id)).toEqual([ids[1]]);
+  });
+
   it("knows where a player is", () => {
     const { ids, state } = stateWith([[12, 34]]);
     expect(new StateMessages(state).placeOf(ids[0])).toMatchObject({ x: 12, y: 34 });

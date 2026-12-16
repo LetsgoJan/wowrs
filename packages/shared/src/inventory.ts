@@ -22,9 +22,7 @@ export const ITEM_TYPES = [
   "barrelOfAle",
   "healthPotion",
   "teleportScroll",
-  "bellPiece",
-  "drownedBell",
-  "bellClapper",
+  "salvage",
   "driftmoorShell",
   "giantsRing",
 ] as const;
@@ -45,9 +43,7 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   barrelOfAle: { name: "Barrel of ale", plural: "barrels of ale" },
   healthPotion: { name: "Health potion", plural: "health potions" },
   teleportScroll: { name: "Teleport scroll", plural: "teleport scrolls" },
-  bellPiece: { name: "Piece of a bell", plural: "pieces of a bell" },
-  drownedBell: { name: "The drowned bell", plural: "drowned bells" },
-  bellClapper: { name: "Bell clapper", plural: "bell clappers" },
+  salvage: { name: "Crate of the Grey Gull", plural: "crates of the Grey Gull" },
   driftmoorShell: { name: "Driftmoor Shell", plural: "Driftmoor Shells" },
   giantsRing: { name: "Giant's Ring", plural: "Giant's Rings" },
 };

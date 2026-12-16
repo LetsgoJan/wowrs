@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { STONE_CARVINGS } from "@wowrs/shared";
-import { CARVING_LINES } from "./questPlaces";
+import { HIGH_LAMP, LOW_LAMP, TURNED_LAMP, VILLAGE_PLACE } from "@wowrs/shared";
+import { beamEnd } from "./questPlaces";
 
-describe("the carvings in the stone circle", () => {
-  it("are all different lines that fit on their stone", () => {
-    expect(new Set(STONE_CARVINGS.map((c) => JSON.stringify(CARVING_LINES[c]))).size).toBe(9);
-    for (const line of Object.values(CARVING_LINES).flat()) {
-      expect(line.length % 2).toBe(0);
-      for (const n of line) expect(Math.abs(n)).toBeLessThanOrEqual(1);
-    }
+const direction = (to: { x: number; y: number }) => Math.atan2(to.y - HIGH_LAMP.y, to.x - HIGH_LAMP.x);
+
+describe("the lights on the cape", () => {
+  it("point out to sea, and at the village when the low lamp is turned", () => {
+    expect(direction(beamEnd(LOW_LAMP))).toBeCloseTo(Math.PI / 2, 1); // south
+    expect(Math.abs(direction(beamEnd(TURNED_LAMP)) - direction(VILLAGE_PLACE))).toBeLessThan(0.05);
   });
 });

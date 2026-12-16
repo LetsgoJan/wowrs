@@ -42,12 +42,12 @@ export const USABLE_ITEMS: readonly ItemType[] = ["healthPotion", "teleportScrol
 /** What hovering over an item in the inventory says: "Click to drink", or null when it cannot be used. */
 export function useHint(item: ItemType): string | null {
   if (!USABLE_ITEMS.includes(item)) return null;
-  if (item === "driftmoorShell") return "Click to go to the bell on the cape";
+  if (item === "driftmoorShell") return "Click to go to the lamps on the cape";
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
 /** Items that cannot be dropped: the teleport scroll and the items of the quests. */
-export const UNDROPPABLE_ITEMS: readonly ItemType[] = ["teleportScroll", "bellPiece", "drownedBell", "bellClapper", "driftmoorShell", "giantsRing"];
+export const UNDROPPABLE_ITEMS: readonly ItemType[] = ["teleportScroll", "salvage", "driftmoorShell", "giantsRing"];
 
 export const SHOP_NOTICES = {
   notEnoughCoins: "Not enough coins.",

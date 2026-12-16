@@ -298,7 +298,7 @@ setInterval(() => {
     const state = mapId && states.get(mapId);
     if (!state) continue; // not in the game yet
     const center = state.placeOf(id) ?? died;
-    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW));
+    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW, world.hiddenFrom(id)));
   }
 
   // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).

@@ -57,7 +57,7 @@ export const SOUND_IDS = [
   // The world.
   "treeFall",
   "rockCrumble",
-  "toll",
+  "seaRises",
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
@@ -98,11 +98,11 @@ function lockRattle(step: number): SoundRecipe {
 }
 
 export const SOUNDS: Record<SoundId, SoundRecipe> = {
-  // A big, old bell.
-  toll: (o) => {
-    for (const [freq, volume, duration] of [[147, 0.4, 3], [294, 0.25, 2.4], [352, 0.16, 1.8], [441, 0.1, 1.2], [784, 0.07, 0.7]]) {
-      o.tone({ freq, duration, volume });
-    }
+  // The sea comes up: a low, swelling growl with a wave over it.
+  seaRises: (o) => {
+    o.tone({ freq: 55, freqEnd: 82, duration: 2.6, volume: 0.5, wave: "triangle" });
+    o.tone({ freq: 58, freqEnd: 78, duration: 2.6, volume: 0.4, wave: "triangle" });
+    o.noise({ duration: 2.8, volume: 0.4, filter: "lowpass", freq: 250, freqEnd: 1400, attack: 1.2 });
   },
   // A dull thump.
   hit: (o) => {

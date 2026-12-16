@@ -74,7 +74,7 @@ export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; te
   { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
   { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
   { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
-  { picture: "quest", title: "The quest", text: "Level 20+: Bess, pirate island in the south" },
+  { picture: "quest", title: "The quest", text: "Level 20+: the cape on the coast in the south" },
 ];
 
 /** The keys that the screen does not show by itself. */
@@ -89,7 +89,7 @@ export const SUMMARY_KEYS: readonly { keys: string; does: string }[] = [
 /** Where to be at which average level, with a creature that lives there. */
 export const SUMMARY_PLACES: readonly { level: string; place: string; npc: string }[] = [
   { level: "1+", place: "Around the town", npc: "Baby Goblin" },
-  { level: "20+", place: "Driftmoor Coast", npc: "Deep Crawler" },
+  { level: "20+", place: "Driftmoor Coast", npc: "Crab" },
   { level: "25+", place: "Frelyord", npc: "Wolf" },
   { level: "40+", place: "The mountains", npc: "Stone Golem" },
 ];
@@ -176,14 +176,12 @@ const MOUNTAIN_NPCS = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit",
 export const CREATURE_PLACES: readonly { place: string; text: string; types: readonly NpcType[] }[] = (() => {
   const isBaby = (t: NpcType) => t.name.startsWith("Baby ") && t.name !== "Baby Giant";
   const inMountains = (t: NpcType) => MOUNTAIN_NPCS.includes(t.name);
-  const isSeaMonster = (t: NpcType) => t.race === "seaMonster";
   return [
     { place: "Near the town", text: "Around the town, and on the near parts of the Driftmoor Coast and Eldergrove.", types: NPC_TYPES.filter(isBaby) },
-    { place: "The fishing village", text: "On the Driftmoor Coast. Sea monsters walk everywhere you can walk.", types: NPC_TYPES.filter(isSeaMonster) },
     {
       place: "Frelyord",
       text: "Some also live closer to the town: Goblins, Crabs and Crows on the Driftmoor Coast, and Goblins, Mosquitoes, Crows, Wolves and Ents in Eldergrove.",
-      types: NPC_TYPES.filter((t) => !isBaby(t) && !inMountains(t) && !isSeaMonster(t)),
+      types: NPC_TYPES.filter((t) => !isBaby(t) && !inMountains(t)),
     },
     { place: "Stonecrown and Frostpeak", text: "The mountains in the north.", types: NPC_TYPES.filter(inMountains) },
   ].map((group) => ({ ...group, types: group.types.toSorted((a, b) => npcLevel(a) - npcLevel(b)) }));
@@ -327,7 +325,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           head: ["Place", "Average level", "What is there"],
           rows: [
             ["The town", "Any", "Safe inside the wall. The Wizard, the smithy, the kitchen and the brewery. Outside the wall live small creatures"],
-            ["Driftmoor Coast", "1 to 25", "South of the town. A coast with a moor, a fishing village full of sea monsters and an island of pirates. On the road you are safe"],
+            ["Driftmoor Coast", "1 to 25", "South of the town. A coast with a moor, a cape, a fishing village and an island with empty huts. On the road you are safe"],
             ["Eldergrove", "1 to 35", "West of the town. A forest like a maze, harder the further west you go. On the main path you are safe"],
             ["Stonecrown", "40 to 55", "North of the town. Valleys between the rocks. On the roads you are not safe"],
             ["Frostpeak", "40 to 55", "North of Stonecrown. Snow, a glacier, a fortress, and the nest of the Dragon"],
@@ -357,10 +355,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Quests",
     blocks: [
-      "A quest is a story with puzzles. The quest log (Q) keeps what you found out, but not what to do next: that is up to you. Read what people say.",
+      "A quest is a story. The quest log (Q) keeps what you saw and heard, but not what it means or what to do next: that is up to you. Read what people say, and look around.",
       "Press E at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
-      "Some things, like a clue or a piece of something, are different for every player. Copying from a friend does not work.",
-      "The Drowned Bell begins with Bess, in the pirate outpost: an island off the Driftmoor Coast, that you reach over a strip of shallow water. Come with an average level of 20 or more. The road past the fishing village is safe, the village is not.",
+      "The story is your own. How far you are decides who and what you see: somebody who talks to you may be nowhere to be seen for a friend.",
+      "Forty Paces begins on the cape of the Driftmoor Coast, after a storm. Follow the south road out of the town. Come with an average level of 20 or more, and with friends if you like: everybody can fight along.",
     ],
   },
   {

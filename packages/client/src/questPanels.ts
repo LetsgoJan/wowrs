@@ -11,7 +11,7 @@ export interface LogBlock {
 /** What the quest log shows for the quests of a player, from top to bottom. */
 export function questLogBlocks(quests: readonly QuestView[]): LogBlock[] {
   if (quests.length === 0) {
-    return [{ kind: "text", text: "You have no quests yet. They say a pirate on the island off the Driftmoor Coast, south of the town, is looking for somebody." }];
+    return [{ kind: "text", text: "You have no quests yet. They say a ship was lost last night, on the Driftmoor Coast south of the town." }];
   }
   const blocks: LogBlock[] = [];
   for (const q of quests) {

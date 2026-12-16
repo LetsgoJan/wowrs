@@ -49,13 +49,6 @@ function steakIcon(ctx: Ctx, meat: string, fat: string): void {
   circle(ctx, 0.25, -0.05, 0.12, "#f3e5d8");
 }
 
-/** A bell with its mouth down. */
-function bellIcon(ctx: Ctx, fill: string, band: string): void {
-  poly(ctx, [-0.25, -0.55, 0.25, -0.55, 0.42, 0.1, 0.68, 0.5, -0.68, 0.5, -0.42, 0.1], fill);
-  shape(ctx, () => ctx.rect(-0.12, -0.78, 0.24, 0.22), "#6d4c41");
-  shape(ctx, () => ctx.rect(-0.42, 0.08, 0.84, 0.1), band);
-}
-
 const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
   fish: fishIcon,
   log: (ctx) => {
@@ -94,16 +87,11 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.22, 0.58, "#d7263d");
     circle(ctx, -0.2, 0.05, 0.12, "#f5a3ad");
   },
-  // A curved piece of the green bell, with a bright, jagged edge.
-  bellPiece: (ctx) => {
-    poly(ctx, [-0.65, 0.5, -0.4, -0.05, 0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.35, 0.2, -0.3, 0.65], "#5f9c84");
-    poly(ctx, [0.1, -0.5, 0.3, -0.2, 0.6, -0.3, 0.42, 0.05, 0.1, -0.15], "#b5dccb");
-  },
-  // An iron rod with an eye above and a ball below.
-  bellClapper: (ctx) => {
-    circle(ctx, 0, -0.62, 0.2, "#8f9ba3");
-    shape(ctx, () => ctx.rect(-0.09, -0.5, 0.18, 0.8), "#8f9ba3");
-    circle(ctx, 0, 0.45, 0.33, "#b0bec5");
+  // A wooden crate with a cross of planks and a grey gull on it.
+  salvage: (ctx) => {
+    poly(ctx, [-0.7, -0.6, 0.7, -0.6, 0.7, 0.65, -0.7, 0.65], "#a97c48");
+    for (const y of [-0.6, 0.45]) shape(ctx, () => ctx.rect(-0.7, y, 1.4, 0.2), "#7a5230");
+    poly(ctx, [-0.5, -0.12, -0.2, -0.22, 0, 0.02, 0.2, -0.22, 0.5, -0.12, 0.2, -0.02, 0, 0.24, -0.2, -0.02], "#e3e6e8");
   },
   // A pink spiral shell with its point up.
   driftmoorShell: (ctx) => {
@@ -113,7 +101,6 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     ellipse(ctx, 0.2, 0.36, 0.32, 0.2, "#8e4a63", -0.4);
   },
   // Green with age.
-  drownedBell: (ctx) => bellIcon(ctx, "#5f9c84", "#3f6f5f"),
   // A rolled-up parchment with a purple ribbon.
   teleportScroll: (ctx) => {
     shape(ctx, () => ctx.rect(-0.55, -0.32, 1.1, 0.64), "#ecd9a8");

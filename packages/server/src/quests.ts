@@ -1,10 +1,10 @@
 import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { Banker } from "./bank";
-import { DrownedBell } from "./drownedBell";
+import { FortyPaces } from "./fortyPaces";
+import { fortyPacesView } from "./fortyPacesLog";
+import { parseFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { GiantsRing } from "./giantsRing";
-import { drownedBellView } from "./drownedBellLog";
-import { parseDrownedBell, type DrownedBellState } from "./drownedBellState";
 import type { KeyAction } from "./jobGames";
 import { distanceToSpot, type JobEvent } from "./jobs";
 
@@ -16,7 +16,7 @@ import { distanceToSpot, type JobEvent } from "./jobs";
 
 /** How far a player is in each quest it has. */
 export interface QuestStates {
-  drownedBell?: DrownedBellState;
+  fortyPaces?: FortyPacesState;
 }
 
 /** A page of a dialog: a text and the answers to choose from. */
@@ -63,6 +63,8 @@ export interface Quest {
   /** An NPC on this map was defeated by these players. */
   defeated(npc: Ball, players: readonly Ball[]): void;
   tick(dtMs: number): void;
+  /** The ids of the balls that are not there for this player: it does not see them, and walks through them. */
+  hidden?(player: Ball): string[];
 }
 
 /** A page with only a button to go on (to the next page) or to close it. */
@@ -72,15 +74,15 @@ export function say(speaker: string, text: string, button = "Goodbye", next?: Di
 
 /** The quests a player has, as its quest log shows them. */
 export function questViews(player: Ball): QuestView[] {
-  const state = player.quests?.drownedBell;
-  return state ? [drownedBellView(state)] : [];
+  const state = player.quests?.fortyPaces;
+  return state ? [fortyPacesView(state)] : [];
 }
 
 /** Reads saved quests defensively: what is not right is left out. Undefined when there are none. */
 export function parseQuests(raw: unknown): QuestStates | undefined {
   if (typeof raw !== "object" || raw === null) return undefined;
-  const drownedBell = parseDrownedBell((raw as Record<string, unknown>).drownedBell);
-  return drownedBell ? { drownedBell } : undefined;
+  const fortyPaces = parseFortyPaces((raw as Record<string, unknown>).fortyPaces);
+  return fortyPaces ? { fortyPaces } : undefined;
 }
 
 /** The quests on one map, and the dialogs the players there are in. */
@@ -91,7 +93,7 @@ export class Quests {
   constructor(map: GameMap, world: QuestWorld) {
     // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
     // The Giant's Ring has no places: it comes from Baby Giants, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new DrownedBell(world), new Banker(world)] : []), new GiantsRing(world)];
+    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new Banker(world)] : []), new GiantsRing(world)];
   }
 
   spawnNpcs(): void {
@@ -107,6 +109,11 @@ export class Quests {
         act: () => this.open(player, act() ?? null, place),
       })),
     );
+  }
+
+  /** The ids of the balls that are not there for this player. */
+  hidden(player: Ball): string[] {
+    return this.quests.flatMap((quest) => quest.hidden?.(player) ?? []);
   }
 
   dialogOf(id: string): DialogView | null {

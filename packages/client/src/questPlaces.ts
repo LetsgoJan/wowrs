@@ -1,9 +1,9 @@
-import { BELL_PLACE, CABIN_DOOR, CIRCLE_PLACE, COVE_PLACES, MAPS, MAREN_DOOR, PIRATE_PLACES, STONE_CARVINGS, STONE_PLACES, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BODY_PLACE, CART_PLACE, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, TURNED_LAMP, WORN_SPOT, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
- * The places of the quest "The Drowned Bell" (see Quests in docs/DESIGN.md), made of simple shapes
- * in world coordinates: the hiding places in the cove, the locked room on the wreck, the light in
- * Maren's house, the frame of the bell, and the carvings in the stone circle.
+ * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in
+ * world coordinates: the lamps on the cape and what lies there, the hatch of the Grey Gull, and
+ * what is on the beach next to it.
  */
 
 type Ctx = CanvasRenderingContext2D;
@@ -17,114 +17,132 @@ function box(ctx: Ctx, x: number, y: number, w: number, h: number, fill: string)
   ctx.strokeRect(x, y, w, h);
 }
 
-function dot(ctx: Ctx, x: number, y: number, r: number, fill: string): void {
+function ellipse(ctx: Ctx, x: number, y: number, rx: number, ry: number, fill: string, outline = true): void {
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
+  if (!outline) return;
   ctx.strokeStyle = OUTLINE;
   ctx.lineWidth = 1;
   ctx.stroke();
 }
 
-/** The chest, seen from above: a wooden lid with iron bands and a lock. */
-function drawChest(ctx: Ctx, { x, y }: QuestPlace): void {
-  box(ctx, x - 14, y - 10, 28, 20, "#7a4f2a");
-  for (const dx of [-11, 8]) box(ctx, x + dx, y - 10, 3, 20, "#5f6b73");
-  dot(ctx, x, y + 7, 2.2, "#e0b84c");
-}
+const dot = (ctx: Ctx, x: number, y: number, r: number, fill: string) => ellipse(ctx, x, y, r, r, fill);
 
-/** A barrel on its end: an iron ring around the planks of its lid. */
-function drawBarrel(ctx: Ctx, { x, y, radius }: QuestPlace): void {
-  dot(ctx, x, y, radius, "#5f6b73");
-  dot(ctx, x, y, radius - 2, "#8a5a30");
-  ctx.beginPath();
-  for (const dx of [-3, 0, 3]) {
-    ctx.moveTo(x + dx, y - radius + 3);
-    ctx.lineTo(x + dx, y + radius - 3);
-  }
-  ctx.stroke();
-}
-
-/** A crate: planks with a cross over them. */
-function drawCrate(ctx: Ctx, { x, y, radius }: QuestPlace): void {
-  box(ctx, x - radius, y - radius, radius * 2, radius * 2, "#b08a56");
-  ctx.beginPath();
-  ctx.moveTo(x - radius, y - radius);
-  ctx.lineTo(x + radius, y + radius);
-  ctx.moveTo(x + radius, y - radius);
-  ctx.lineTo(x - radius, y + radius);
-  ctx.lineWidth = 2;
-  ctx.stroke();
-}
-
-/** The door of the locked room on the deck of the wreck: iron bands and four dials. */
-function drawCabinDoor(ctx: Ctx, { x, y }: QuestPlace): void {
-  box(ctx, x - 13, y - 9, 26, 18, "#4a2f1a");
-  for (const dx of [-12, 9]) box(ctx, x + dx, y - 9, 3, 18, "#5f6b73");
-  for (let i = 0; i < 4; i++) dot(ctx, x - 5 + i * 3.4, y, 1.5, "#e0b84c");
-}
-
-/** A light behind the shutters, next to the door: somebody is at home. */
-function drawHiddenLight(ctx: Ctx, { x, y }: QuestPlace, timeMs: number): void {
-  const at = { x: x - 38, y: y - 16 };
-  const r = 22 + Math.sin(timeMs / 190) + Math.sin(timeMs / 77);
-  const light = ctx.createRadialGradient(at.x, at.y, 2, at.x, at.y, r);
-  light.addColorStop(0, "rgba(255, 202, 80, 0.75)");
-  light.addColorStop(1, "rgba(255, 202, 80, 0)");
-  ctx.fillStyle = light;
-  ctx.fillRect(at.x - r, at.y - r, r * 2, r * 2);
-}
-
-/** The bell, from above. */
-function drawBell(ctx: Ctx, { x, y }: QuestPlace): void {
-  dot(ctx, x, y, 10, "#5f9c84");
-  dot(ctx, x, y, 6, "#7fbfa4");
-}
-
-/** The blue light of the stone circle, around a stone or the bell. */
-function drawGlow(ctx: Ctx, { x, y }: QuestPlace, r: number): void {
-  const light = ctx.createRadialGradient(x, y, 4, x, y, r);
-  light.addColorStop(0, "rgba(128, 222, 234, 0.75)");
-  light.addColorStop(1, "rgba(128, 222, 234, 0)");
+/** The warm light around a lamp, that flickers a little. */
+function drawGlow(ctx: Ctx, { x, y }: QuestPlace, size: number, timeMs: number): void {
+  const r = size + Math.sin(timeMs / 190) + Math.sin(timeMs / 77);
+  const light = ctx.createRadialGradient(x, y, 2, x, y, r);
+  light.addColorStop(0, "rgba(255, 214, 110, 0.8)");
+  light.addColorStop(1, "rgba(255, 214, 110, 0)");
   ctx.fillStyle = light;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** The frame on the cape, from above: two posts and a beam, and the bell below it when it hangs there. */
-function drawBellFrame(ctx: Ctx, place: QuestPlace, hangs: boolean): void {
-  const { x, y } = place;
-  if (hangs) drawBell(ctx, place);
-  box(ctx, x - 17, y - 2.5, 34, 5, "#6d4c2f");
-  for (const dx of [-18, 13]) box(ctx, x + dx, y - 7, 5, 14, "#553a22");
+/** How far the line of the two lights can be seen over the ground (units). */
+const BEAM_LENGTH = 420;
+
+/** Where the lights point: from the high lamp over the low one, out to sea or to the land. */
+export function beamEnd(low: QuestPlace): { x: number; y: number } {
+  const [dx, dy] = [low.x - HIGH_LAMP.x, low.y - HIGH_LAMP.y];
+  const length = Math.hypot(dx, dy);
+  return { x: HIGH_LAMP.x + (dx / length) * BEAM_LENGTH, y: HIGH_LAMP.y + (dy / length) * BEAM_LENGTH };
 }
 
-/** The carvings, as lines within -1 to 1: [x0, y0, x1, y1, ...] per line. */
-export const CARVING_LINES: Record<(typeof STONE_CARVINGS)[number], readonly (readonly number[])[]> = {
-  Moon: [[0.35, -0.8, -0.35, -0.55, -0.6, 0, -0.35, 0.55, 0.35, 0.8, -0.02, 0.4, -0.12, 0, -0.02, -0.4, 0.35, -0.8]],
-  Anchor: [[0, -0.8, 0, 0.8], [-0.35, -0.45, 0.35, -0.45], [-0.7, 0.2, -0.45, 0.6, 0, 0.8, 0.45, 0.6, 0.7, 0.2]],
-  Gull: [[-0.85, 0.1, -0.5, -0.35, 0, 0.15, 0.5, -0.35, 0.85, 0.1]],
-  Sun: [[-0.4, 0, -0.28, -0.28, 0, -0.4, 0.28, -0.28, 0.4, 0, 0.28, 0.28, 0, 0.4, -0.28, 0.28, -0.4, 0], [0, -0.6, 0, -0.9], [0, 0.6, 0, 0.9], [-0.6, 0, -0.9, 0], [0.6, 0, 0.9, 0]],
-  Fish: [[0.8, -0.4, 0.3, 0.05, -0.2, 0.4, -0.8, 0, -0.2, -0.4, 0.3, -0.05, 0.8, 0.4, 0.8, -0.4]],
-  Bell: [[-0.65, 0.5, -0.4, 0.1, -0.3, -0.5, 0.3, -0.5, 0.4, 0.1, 0.65, 0.5, -0.65, 0.5], [0, 0.5, 0, 0.8]],
-  Star: [[0, -0.85, 0.5, 0.7, -0.8, -0.25, 0.8, -0.25, -0.5, 0.7, 0, -0.85]],
-  Crab: [[-0.4, 0.4, -0.5, 0, 0, -0.2, 0.5, 0, 0.4, 0.4, -0.4, 0.4], [-0.5, 0, -0.8, -0.5, -0.45, -0.7], [0.5, 0, 0.8, -0.5, 0.45, -0.7]],
-  Wave: [[-0.85, -0.2, -0.5, -0.5, -0.1, -0.2, 0.25, -0.5, 0.65, -0.2, 0.85, -0.4], [-0.85, 0.4, -0.5, 0.1, -0.1, 0.4, 0.25, 0.1, 0.65, 0.4, 0.85, 0.2]],
-};
-const CARVING_SIZE = 10;
+/** A pale beam over the ground, that gets wider and fainter. */
+function drawBeam(ctx: Ctx, low: QuestPlace): void {
+  const end = beamEnd(low);
+  const light = ctx.createLinearGradient(HIGH_LAMP.x, HIGH_LAMP.y, end.x, end.y);
+  light.addColorStop(0, "rgba(255, 236, 170, 0.35)");
+  light.addColorStop(1, "rgba(255, 236, 170, 0)");
+  // Across the beam, one unit long.
+  const [ax, ay] = [-(end.y - HIGH_LAMP.y) / BEAM_LENGTH, (end.x - HIGH_LAMP.x) / BEAM_LENGTH];
+  ctx.beginPath();
+  ctx.moveTo(HIGH_LAMP.x - ax * 3, HIGH_LAMP.y - ay * 3);
+  ctx.lineTo(end.x - ax * 24, end.y - ay * 24);
+  ctx.lineTo(end.x + ax * 24, end.y + ay * 24);
+  ctx.lineTo(HIGH_LAMP.x + ax * 3, HIGH_LAMP.y + ay * 3);
+  ctx.fillStyle = light;
+  ctx.fill();
+}
 
-function drawCarving(ctx: Ctx, index: number, glows: boolean, timeMs: number): void {
-  const { x, y } = STONE_PLACES[index];
-  if (glows) drawGlow(ctx, STONE_PLACES[index], 26 + 2 * Math.sin(timeMs / 350 + index));
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  for (const line of CARVING_LINES[STONE_CARVINGS[index]]) {
-    ctx.beginPath();
-    for (let i = 0; i < line.length; i += 2) ctx.lineTo(x + line[i] * CARVING_SIZE, y + line[i + 1] * CARVING_SIZE);
-    ctx.lineWidth = 2.2;
-    ctx.strokeStyle = glows ? "#e0ffff" : "rgba(30, 26, 22, 0.75)";
-    ctx.stroke();
+/** A spot where a lamp stood so often that no grass grows there. */
+function drawWornSpot(ctx: Ctx, { x, y }: QuestPlace): void {
+  ellipse(ctx, x, y, 12, 10, "rgba(117, 94, 36, 0.75)", false);
+}
+
+/** The high lamp, from above: a lantern on a post with four legs. */
+function drawHighLamp(ctx: Ctx, lamp: QuestPlace, timeMs: number): void {
+  const { x, y } = lamp;
+  for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(ctx, x + dx * 9 - 2, y + dy * 9 - 2, 4, 4, "#553a22");
+  drawGlow(ctx, lamp, 46, timeMs);
+  box(ctx, x - 8, y - 8, 16, 16, "#6d4c2f");
+  dot(ctx, x, y, 5, "#ffe082");
+}
+
+/** The low lamp: a lantern with a handle. */
+function drawLowLamp(ctx: Ctx, lamp: QuestPlace, timeMs: number): void {
+  const { x, y } = lamp;
+  drawGlow(ctx, lamp, 34, timeMs + 500);
+  dot(ctx, x, y, 7, "#5f6b73");
+  dot(ctx, x, y, 4, "#ffe082");
+  ctx.beginPath();
+  ctx.arc(x, y, 9, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/** Letters in a row below the high lamp, each under a stone. Without the twelfth there is an open place. */
+function drawLetters(ctx: Ctx, count: number): void {
+  for (let i = 0; i < 13; i++) {
+    if (i === 11 && count < 13) continue;
+    const x = HIGH_LAMP.x - 66 + i * 11;
+    const y = HIGH_LAMP.y + 24;
+    box(ctx, x - 3.5, y - 5, 7, 10, "#f3ead2");
+    dot(ctx, x, y, 2, "#8a857d");
   }
+}
+
+/** The hatch on the deck of the wreck, half open. */
+function drawHatch(ctx: Ctx, { x, y }: QuestPlace): void {
+  box(ctx, x - 13, y - 9, 26, 18, "#14100c");
+  box(ctx, x - 13, y - 12, 26, 7, "#6d4c2f");
+  for (const dx of [-9, 6]) box(ctx, x + dx, y - 12, 3, 7, "#5f6b73");
+}
+
+/** A young woman on her back in the sand: a long blue coat, dark hair. */
+function drawBody(ctx: Ctx, { x, y }: QuestPlace): void {
+  ellipse(ctx, x, y + 1, 19, 9, "rgba(60, 50, 30, 0.25)", false);
+  for (const dy of [-2.5, 2.5]) box(ctx, x + 9, y + dy - 1.5, 8, 3, "#3b2a20");
+  ellipse(ctx, x + 2, y, 11, 6, "#3f5a78");
+  ellipse(ctx, x - 12, y, 6, 6.5, "#3a2618");
+  dot(ctx, x - 11, y, 4, "#e6cdb5");
+}
+
+/** A handcart with a sail over what is in it. */
+function drawCart(ctx: Ctx, { x, y }: QuestPlace): void {
+  for (const dy of [-11, 8]) box(ctx, x - 6, y + dy, 12, 3, "#3b2a1a");
+  for (const dy of [-5, 4]) box(ctx, x + 14, y + dy, 13, 2, "#8a5a30");
+  box(ctx, x - 14, y - 8, 28, 16, "#8a5a30");
+  box(ctx, x - 11, y - 6, 18, 12, "#d8cfb8");
+}
+
+/** Draws the places of the quest on the town map; `quest` is how far the own player is. */
+export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
+  if (map !== MAPS.town) return;
+  ctx.save();
+  drawHatch(ctx, HOLD_PLACE);
+  if (quest?.bodyOnBeach) drawBody(ctx, BODY_PLACE);
+  if (quest?.cartOnBeach) drawCart(ctx, CART_PLACE);
+  const low = quest?.lampsTurned ? TURNED_LAMP : LOW_LAMP;
+  drawWornSpot(ctx, LOW_LAMP);
+  drawWornSpot(ctx, WORN_SPOT);
+  drawBeam(ctx, low);
+  if (quest && quest.lettersAtLamps > 0) drawLetters(ctx, quest.lettersAtLamps);
+  drawHighLamp(ctx, HIGH_LAMP, timeMs);
+  drawLowLamp(ctx, low, timeMs);
+  ctx.restore();
 }
 
 /** The shield of water around the Tide Warden: rings that swell and turn. */
@@ -141,48 +159,6 @@ export function drawShield(ctx: Ctx, x: number, y: number, radius: number, timeM
     ctx.lineWidth = 3;
     ctx.strokeStyle = i === 1 ? "rgba(255, 255, 255, 0.85)" : "rgba(41, 182, 246, 0.9)";
     ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/** "Z z z" that rises from the pirates, for a player that gave them enough ale. Goes over the balls. */
-export function drawSnoring(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
-  if (map !== MAPS.town || !quest?.piratesAsleep) return;
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.lineJoin = "round";
-  PIRATE_PLACES.forEach(({ x, y }, pirate) => {
-    for (let i = 0; i < 3; i++) {
-      const t = (timeMs / 2400 + i / 3 + pirate / 6) % 1; // 0: at his head, 1: gone
-      ctx.globalAlpha = Math.sin(t * Math.PI);
-      ctx.font = `bold ${Math.round(11 + t * 9)}px system-ui, sans-serif`;
-      const at = { x: x + 14 + t * 14 + Math.sin(t * 7) * 3, y: y - 4 - t * 34 };
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = OUTLINE;
-      ctx.strokeText("Z", at.x, at.y);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("Z", at.x, at.y);
-    }
-  });
-  ctx.restore();
-}
-
-/** Draws the places of the quest on the town map; `quest` is how far the own player is. */
-export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
-  if (map !== MAPS.town) return;
-  ctx.save();
-  const [chest, barrel, crate] = COVE_PLACES;
-  drawChest(ctx, chest);
-  drawBarrel(ctx, barrel);
-  drawCrate(ctx, crate);
-  drawCabinDoor(ctx, CABIN_DOOR);
-  if (!quest?.ending) drawHiddenLight(ctx, MAREN_DOOR, timeMs);
-  // Only who hung the bell sees it.
-  drawBellFrame(ctx, BELL_PLACE, quest?.bellHangs === true);
-  STONE_PLACES.forEach((_, i) => drawCarving(ctx, i, quest?.glowing.includes(i) ?? false, timeMs));
-  if (quest?.bellInCircle) {
-    if (quest.glowing.length === STONE_CARVINGS.length) drawGlow(ctx, CIRCLE_PLACE, 30 + 3 * Math.sin(timeMs / 350));
-    drawBell(ctx, CIRCLE_PLACE);
   }
   ctx.restore();
 }

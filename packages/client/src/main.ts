@@ -436,8 +436,6 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "chime" });
     } else if (msg.type === "quests") {
-      // A stone of the circle that glows.
-      if ((msg.quests[0]?.glowing.length ?? 0) > (quests[0]?.glowing.length ?? 0) && quests.length > 0) sounds.add({ sound: "ding" });
       quests = msg.quests;
       questLog.update(quests);
     } else if (msg.type === "dialog") {
@@ -661,7 +659,7 @@ function frame() {
         inventory: inventoryScreen.open ? possessions : null,
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
-        quest: quests.find((q) => q.id === "drownedBell") ?? null,
+        quest: quests.find((q) => q.id === "fortyPaces") ?? null,
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.

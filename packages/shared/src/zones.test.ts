@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isBlocked, terrainAt, tileCenter } from "./map";
 import { MAPS, TOWN_MAP } from "./maps";
-import { NPC_TYPES, MOUNTAIN_NPCS, VILLAGE_MONSTERS } from "./npcs";
+import { NPC_TYPES, MOUNTAIN_NPCS } from "./npcs";
 import { TOWN_NAME, ZONES, insideOutline, placeNameAt, zoneAt } from "./zones";
 
 /** Tile columns in the tests of the Driftmoor Coast count from here, about its west edge. */
@@ -190,24 +190,20 @@ describe("the Driftmoor Coast", () => {
   });
 
   it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
-    expect(spawns.length).toBe(68);
+    expect(spawns.length).toBe(56);
     for (const m of spawns) {
       const type = NPC_TYPES.find((t) => t.spawnMarker === m.type)!;
       expect(canReach(m.tileX, m.tileY)).toBe(true);
       if (type.name.startsWith("Baby ")) expect([m.tileX > 250, m.tileY < 640]).toEqual([true, true]);
-      else if (!VILLAGE_MONSTERS.includes(type.name)) expect(m.tileX < 255 || m.tileY > 655).toBe(true);
+      else expect(m.tileX < 255 || m.tileY > 655).toBe(true);
     }
   });
 
-  it("has sea monsters all over the fishing village, and no weak NPCs near them", () => {
-    const monsters = spawns.filter((m) => ["deepCrawlerSpawn", "tideBruteSpawn"].includes(m.type));
-    expect(monsters).toHaveLength(12);
-    for (const m of monsters) expect([m.tileX > 340 && m.tileX < 400, m.tileY > 540 && m.tileY < 610]).toEqual([true, true]);
-    const babies = spawns.filter((m) => m.type.startsWith("baby"));
-    for (const b of babies) for (const m of monsters) expect(Math.hypot(b.tileX - m.tileX, b.tileY - m.tileY)).toBeGreaterThan(30);
+  it("has a fishing village without monsters: nothing on it attacks a player", () => {
+    for (const m of spawns) expect(m.tileX > 320 && m.tileX < 372 && m.tileY > 545 && m.tileY < 605).toBe(false);
   });
 
-  it("has a pirate outpost on the island, with huts and a ship, that can be walked to", () => {
+  it("has the old pirate outpost on the island, with huts and a ship, that can be walked to", () => {
     for (const [x, y] of [[868, 1190], [935, 1190]]) expect([x, y, canReach(x - EAST, y - NORTH), zoneAt("town", tileCenter(x), tileCenter(y))?.name]).toEqual([x, y, true, "Driftmoor Coast"]);
     expect([terrainAt(TOWN_MAP, 849, 1174), terrainAt(TOWN_MAP, 931, 1199)]).toEqual(["house", "ship"]);
   });

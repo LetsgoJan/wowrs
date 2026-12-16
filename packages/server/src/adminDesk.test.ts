@@ -129,7 +129,7 @@ describe("the admin window", () => {
       [{ element: "wood" }, "Active element: choose one of fire, lava, earth, nature, ice, water, steam."],
       [{ inventory: '["sword"]' }, 'Inventory: "sword" is not an item.'],
       [{ inventory: "[" }, "Inventory: this is not valid JSON."],
-      [{ inventory: '["bellPiece"]' }, "The inventory has items of The Drowned Bell, but the character does not have that quest. Take them out too, or give it the quest."],
+      [{ inventory: '["salvage"]' }, "The inventory has a crate of the Grey Gull, but the character is not at that step of Forty Paces. Take it out too, or change the quest."],
       [{ quests: '{"other": {}}' }, "Quests: this is not a valid state of the quests."],
       [{ bank: '["teleportScroll"]' }, 'Bank: "teleportScroll" cannot be in a bank.'],
       [{ bank: "{}" }, "Bank: fill in nothing, or a list of at most 140 items."],

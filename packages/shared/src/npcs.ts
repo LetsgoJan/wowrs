@@ -5,7 +5,7 @@ import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
 import type { ItemType } from "./inventory";
-import { QUEST_NPC_NAMES } from "./drownedBell";
+import { QUEST_NPC_NAMES } from "./fortyPaces";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 /** The races of NPCs, and what is special about all of them. */
@@ -438,28 +438,6 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     spawnMarker: "dragonSpawn",
   },
   {
-    name: "Deep Crawler",
-    race: "seaMonster",
-    radius: 9,
-    element: "water",
-    stats: npcStats(330, 16, xpWithLevel("water", 21)),
-    speed: 140,
-    aggroRange: 90,
-    leashRange: DEFAULT_NPC_LEASH_RANGE,
-    spawnMarker: "deepCrawlerSpawn",
-  },
-  {
-    name: "Tide Brute",
-    race: "seaMonster",
-    radius: 14,
-    element: "water",
-    stats: npcStats(620, 22, xpWithLevel("water", 25)),
-    speed: 110,
-    aggroRange: 90,
-    leashRange: DEFAULT_NPC_LEASH_RANGE,
-    spawnMarker: "tideBruteSpawn",
-  },
-  {
     // The deep Frelyord (see Frelyord in docs/DESIGN.md): the heart of the biomes.
     name: "Fire Imp",
     radius: 7,
@@ -523,9 +501,6 @@ export const HEART_NPCS: readonly string[] = ["Fire Imp", "Fire Elemental", "Mag
 
 /** The names of the NPC types that live only in the mountains: Stonecrown and Frostpeak. */
 export const MOUNTAIN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
-
-/** The sea monsters that live in the fishing village on the Driftmoor Coast. */
-export const VILLAGE_MONSTERS: readonly string[] = ["Deep Crawler", "Tide Brute"];
 
 /** How much smaller a baby NPC is than the grown-up version. */
 export const BABY_SIZE = 0.75;

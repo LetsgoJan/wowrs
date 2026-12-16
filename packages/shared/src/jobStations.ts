@@ -101,7 +101,7 @@ export const JOB_NPCS: Record<JobId, { name: string; marker: Marker; speech: str
     name: "Fisher",
     marker: "fisherSpawn",
     speech:
-      "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins. And stay out of the village in the south. The bell there has gone quiet, and something else has not.",
+      "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins. They have bad luck with ships, down in the village on the coast. Good people, though. There is always soup.",
   },
   woodcutting: {
     name: "Woodcutter",

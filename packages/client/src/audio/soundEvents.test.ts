@@ -66,13 +66,13 @@ describe("sounds of the balls", () => {
     expect(ballSounds([...before, wizard], [...now, wizard], "a")).toEqual([{ sound: "spellAvailable" }]);
   });
 
-  it("the bell on the cape rings when the Tide Warden comes and when his shield breaks", () => {
+  it("the sea rises when the Tide Warden comes, and splashes when his shield comes and goes", () => {
     const warden = (changes = {}) => ({ ...ball("w", changes), name: "Tide Warden", isNpc: true });
     const sounds = (before: BallState[], now: BallState[]) => ballSounds(before, now, "a").map((e) => e.sound);
-    expect(sounds([], [warden()])).toEqual(["toll"]);
+    expect(sounds([], [warden()])).toEqual(["seaRises"]);
     expect(sounds([warden()], [warden()])).toEqual([]);
     expect(sounds([warden()], [warden({ shielded: true })])).toEqual(["splash"]);
-    expect(sounds([warden({ shielded: true })], [warden()])).toEqual(["toll"]);
+    expect(sounds([warden({ shielded: true })], [warden()])).toEqual(["splash"]);
   });
 
   it("a spell being unlocked at its altar rattles in steps for the own player, and no further when it is stopped", () => {
