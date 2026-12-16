@@ -123,6 +123,38 @@ describe("the river", () => {
   });
 });
 
+describe("the ponds", () => {
+  it("are deep water: shallow water only lies along deep water (shores, fords and sandbanks)", () => {
+    const { width, height } = TOWN_MAP;
+    const around = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    const seen = new Uint8Array(width * height);
+    const shallowPonds: number[][] = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (seen[y * width + x] || terrainAt(TOWN_MAP, x, y) !== "shallowWater") continue;
+        let touchesDeep = false;
+        const queue = [[x, y]];
+        seen[y * width + x] = 1;
+        while (queue.length > 0) {
+          const [cx, cy] = queue.pop()!;
+          for (const [dx, dy] of around) {
+            const [nx, ny] = [cx + dx, cy + dy];
+            const t = terrainAt(TOWN_MAP, nx, ny);
+            if (t === "water") touchesDeep = true;
+            if (t !== "shallowWater" || seen[ny * width + nx]) continue;
+            seen[ny * width + nx] = 1;
+            queue.push([nx, ny]);
+          }
+        }
+        if (!touchesDeep) shallowPonds.push([x, y]);
+      }
+    }
+    expect(shallowPonds).toEqual([]);
+    // A pond on the moor and one in the swamp.
+    for (const [x, y] of [[637, 1002], [97, 927]]) expect([x, y, terrainAt(TOWN_MAP, x, y)]).toEqual([x, y, "water"]);
+  });
+});
+
 describe("the mountains north of the town", () => {
   it("have the quarry west of the street and the frozen lake east of it, both within reach of a ball", () => {
     const { width } = TOWN_MAP;

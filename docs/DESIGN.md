@@ -332,7 +332,7 @@
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
   village and along the moor to the far west, and from there into Eldergrove. A side road goes onto the cape.
 - The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
-  shallow pools. In the middle lies the moor (dark grass). Forest closes the north and west side.
+  ponds of deep water (they block). In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Sea monsters have taken it (see NPCs and Quests);
@@ -369,7 +369,7 @@
     shallow water;
   - the abandoned lumber camp: three huts around a bare yard, in the north-east;
   - the ruin: broken stone walls around a floor of stones, in the north-west;
-  - the swamp: dark grass with shallow pools and clumps of trees, deep in the west.
+  - the swamp: dark grass with pools of deep water (they block) and clumps of trees, deep in the west.
 
 - NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
   Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
