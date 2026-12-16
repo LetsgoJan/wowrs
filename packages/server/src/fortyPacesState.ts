@@ -32,6 +32,8 @@ export interface FortyPacesState {
   version: typeof VERSION;
   /** The step the player is at (see STEP). */
   step: number;
+  /** The player left the village after Joren asked: everybody but Aldous is at the wreck. */
+  left: boolean;
   /** The player saw the sea come into the village. From then on its people are gone, for this player. */
   attacked: boolean;
   /** The player has the twelfth letter. */
@@ -44,7 +46,7 @@ export interface FortyPacesState {
 }
 
 export function startFortyPaces(): FortyPacesState {
-  return { version: VERSION, step: STEP.search, attacked: false, twelfth: false, laid: false, lampBack: false, ending: null };
+  return { version: VERSION, step: STEP.search, left: false, attacked: false, twelfth: false, laid: false, lampBack: false, ending: null };
 }
 
 /** Reads a saved state; undefined when it is missing or not right. */
@@ -57,6 +59,7 @@ export function parseFortyPaces(raw: unknown): FortyPacesState | undefined {
   return {
     version: VERSION,
     step: s.step,
+    left: s.left === true,
     attacked: s.attacked === true || s.step > STEP.haul,
     twelfth: s.twelfth === true,
     laid: s.laid === true,

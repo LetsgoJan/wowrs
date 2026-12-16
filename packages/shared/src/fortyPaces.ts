@@ -85,6 +85,9 @@ export const SHELL_PLACE = { x: tileCenter(708), y: tileCenter(1190) };
 export const LANDING_PLACES: readonly QuestPlace[] = [place(892, 984, 10), place(893, 962, 10), place(891, 990, 10), place(894, 958, 10)];
 export const WARDEN_PLACE = place(888, 982, 24);
 
+/** On the pier: who finished the quest can call the Tide Warden here. */
+export const SUMMON_PLACE = place(896, 978, 6);
+
 /** The things of the quest that nothing can move through. */
 export function questObstacles(map: GameMap): QuestPlace[] {
   return map === TOWN_MAP ? [HIGH_LAMP] : [];

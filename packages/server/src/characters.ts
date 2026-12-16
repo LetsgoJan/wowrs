@@ -137,9 +137,9 @@ export class Characters {
   }
 
   /** What a dead player still looks at: where it died. */
-  diedAt(id: string): { mapId: MapId; x: number; y: number } | undefined {
+  diedAt(id: string): { mapId: MapId; x: number; y: number; quests: SavedProgress["quests"] } | undefined {
     const death = this.dead.get(id);
-    return death && { mapId: death.mapId, x: death.x, y: death.y };
+    return death && { mapId: death.mapId, x: death.x, y: death.y, quests: death.progress.quests };
   }
 
   /** The name and element of a player, dead or alive (for the chat). */

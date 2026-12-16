@@ -1,112 +1,169 @@
 import { describe, it, expect } from "vitest";
-import { DROWNED_SAILOR, MAUD, NO_INPUT, SEA_MONSTER_NAMES, TIDE_WARDEN, VILLAGE_PLACE, emptyInventory, type Element, type Inventory } from "@wowrs/shared";
+import { DROWNED_SAILOR, MAUD, NO_INPUT, RECALL_MS, SEA_MONSTER_NAMES, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, emptyInventory, type Element, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
+import { Game } from "./game";
 import { holdKeys } from "./testKeys";
-import { beside, questPlayer, questWorld } from "./testQuest";
+import { beside, questPlayer } from "./testQuest";
 import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, SEA_WAITS_MS, WARDEN_PHASES } from "./villageAttack";
-import type { World } from "./world";
 
 const home = beside(VILLAGE_PLACE, 60, 60);
-const FAR = beside(VILLAGE_PLACE, -3000, 0);
 const haul = (changes: Partial<FortyPacesState> = {}): FortyPacesState => ({ ...startFortyPaces(), step: STEP.haul, ...changes });
+const finished = (): FortyPacesState => haul({ step: STEP.done, attacked: true, ending: "treasure" });
 const crate = (): Inventory => emptyInventory().map((_, i) => (i === 0 ? "salvage" : null));
+const newGame = () => new Game(() => 0.5);
 
-const monsters = (world: World) => world.snapshot().filter((b) => SEA_MONSTER_NAMES.includes(b.name));
-const warden = (world: World) => world.snapshot().find((b) => b.name === TIDE_WARDEN);
-const run = (world: World, ms: number) => {
-  for (let t = 0; t < ms; t += 50) world.tick(50);
+/** What is around a player: the balls of the world it is in. */
+const balls = (game: Game, id = "a") => game.worldOf(id)!.snapshot();
+const monsters = (game: Game, id = "a") => balls(game, id).filter((b) => SEA_MONSTER_NAMES.includes(b.name));
+const warden = (game: Game, id = "a") => balls(game, id).find((b) => b.name === TIDE_WARDEN);
+const inBattle = (game: Game, id = "a") => game.hasBall(id) && game.worldOf(id) !== game.worlds.town;
+const run = (game: Game, ms: number) => {
+  for (let t = 0; t < ms; t += 50) game.tick(50);
+};
+/** Brings a crate home. */
+function comeHome(game: Game, id = "a", state = haul(), level = 60) {
+  const p = questPlayer(game, home, { id, state, inventory: crate(), level });
+  game.tick(50);
+  return p;
+}
+const kill = (game: Game, list: { id: string }[], id = "a") => {
+  for (const b of list) game.worldOf(id)!.damage(b.id, 1e6);
 };
 /** Ends the first wave and waits for the Tide Warden. */
-function toWarden(world: World) {
-  for (const b of monsters(world)) world.damage(b.id, 1e6);
-  run(world, QUIET_MS + 200);
+function toWarden(game: Game) {
+  kill(game, monsters(game));
+  run(game, QUIET_MS + 200);
 }
 /** Beats the Tide Warden, with all his shields. */
-function beatWarden(world: World) {
-  for (let i = 0; i < 10 && warden(world); i++) {
-    for (const b of monsters(world)) if (b.name === DROWNED_SAILOR) world.damage(b.id, 1e6);
-    world.tick(50);
-    world.damage(warden(world)!.id, 450);
-    world.tick(50);
+function beatWarden(game: Game) {
+  for (let i = 0; i < 10 && warden(game); i++) {
+    kill(game, monsters(game).filter((b) => b.name === DROWNED_SAILOR));
+    game.tick(50);
+    const boss = warden(game);
+    if (boss) game.worldOf("a")!.damage(boss.id, 450);
+    game.tick(50);
   }
+  run(game, 100);
 }
 
 describe("the attack on the village", () => {
   it("begins when a player brings a crate home, and not without one", () => {
-    const world = questWorld();
-    const p = questPlayer(world, home, { state: haul(), level: 60 });
-    run(world, 500);
-    expect([monsters(world).length, p.state()!.attacked]).toEqual([0, false]);
-    questPlayer(world, home, { inventory: crate() });
-    world.tick(50);
-    expect(monsters(world)).toHaveLength(FIRST_WAVE.length);
-    expect([p.state()!.attacked, p.inventory()[0]]).toEqual([true, null]);
-    expect(world.snapshot().some((b) => b.name === "Greta" && b.x > 8000 && b.y < 10_000)).toBe(false); // nobody stands outside
-    run(world, 4000);
-    expect(monsters(world).some((b) => b.inCombat)).toBe(true); // they reach the player
+    const game = newGame();
+    const p = questPlayer(game, home, { state: haul(), level: 60 });
+    run(game, 500);
+    expect([inBattle(game), p.state()!.attacked]).toEqual([false, false]);
+    comeHome(game);
+    expect([inBattle(game), p.state()!.attacked, p.inventory()[0]]).toEqual([true, true, null]);
+    expect(balls(game).map((b) => b.name).sort()).toEqual(["Player a", ...FIRST_WAVE.map((t) => t.name)].sort());
+    run(game, 4000);
+    expect(monsters(game).some((b) => b.inCombat)).toBe(true); // they reach the player
+  });
+
+  it("is private: others do not see it, and every player has its own", () => {
+    const game = newGame();
+    questPlayer(game, beside(home, 40, 0), { id: "b" });
+    comeHome(game);
+    expect(inBattle(game, "b")).toBe(false);
+    expect([monsters(game, "b"), balls(game, "b").some((x) => x.id === "a")]).toEqual([[], false]);
+    expect([...game.takeBattleStates()].map(([id, s]) => [id, s.private, s.mapId])).toEqual([["a", true, "town"]]);
+    comeHome(game, "c");
+    expect(game.worldOf("c")).not.toBe(game.worldOf("a"));
+    kill(game, monsters(game, "c"), "c");
+    game.tick(50);
+    expect([monsters(game, "c").length, monsters(game).length]).toEqual([0, FIRST_WAVE.length]);
+    expect(game.validatePlayerName("Player a").ok).toBe(false); // it is still in the game
+  });
+
+  it("the player stays at the same place, and hears what happens", () => {
+    const game = newGame();
+    comeHome(game);
+    const me = balls(game).find((b) => b.id === "a")!;
+    expect(Math.hypot(me.x - home.x, me.y - home.y)).toBeLessThan(15);
+    expect(game.ownState("a")!.events).toEqual([expect.objectContaining({ type: "questNews" })]);
   });
 
   it("the Tide Warden comes after the first wave, and after a moment of quiet", () => {
-    const world = questWorld();
-    questPlayer(world, home, { state: haul(), inventory: crate(), level: 60 });
-    world.tick(50);
-    for (const b of monsters(world)) world.damage(b.id, 1e6);
-    run(world, QUIET_MS - 200);
-    expect(monsters(world)).toEqual([]);
-    run(world, 400);
-    expect(monsters(world).map((b) => b.name)).toEqual([TIDE_WARDEN]);
-    run(world, 6000);
-    expect(warden(world)!.inCombat).toBe(true);
+    const game = newGame();
+    comeHome(game);
+    kill(game, monsters(game));
+    run(game, QUIET_MS - 200);
+    expect(monsters(game)).toEqual([]);
+    run(game, 400);
+    expect(monsters(game).map((b) => b.name)).toEqual([TIDE_WARDEN]);
+    run(game, 6000);
+    expect(warden(game)!.inCombat).toBe(true);
   });
 
   it("he has three phases: his shield holds as long as his sailors are there", () => {
-    const world = questWorld();
-    questPlayer(world, beside(VILLAGE_PLACE, -150, 0), { state: haul(), inventory: crate(), level: 60 });
-    world.tick(50);
-    toWarden(world);
+    const game = newGame();
+    comeHome(game);
+    toWarden(game);
     for (let phase = 1; phase < WARDEN_PHASES.length; phase++) {
-      world.damage(warden(world)!.id, 450);
-      world.tick(50);
-      expect([warden(world)!.shielded, warden(world)!.attack]).toEqual([true, WARDEN_PHASES[phase - 1].attack]);
-      const sailors = monsters(world).filter((b) => b.name === DROWNED_SAILOR);
+      game.worldOf("a")!.damage(warden(game)!.id, 450);
+      game.tick(50);
+      expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([true, WARDEN_PHASES[phase - 1].attack]);
+      const sailors = monsters(game).filter((b) => b.name === DROWNED_SAILOR);
       expect(sailors).toHaveLength(2);
-      world.damage(sailors[0].id, 1e6);
-      run(world, 100);
-      expect(warden(world)!.shielded).toBe(true);
-      for (const b of sailors) world.damage(b.id, 1e6);
-      run(world, 100);
-      expect([warden(world)!.shielded, warden(world)!.attack]).toEqual([undefined, WARDEN_PHASES[phase].attack]);
+      kill(game, [sailors[0]]);
+      run(game, 100);
+      expect(warden(game)!.shielded).toBe(true);
+      kill(game, sailors);
+      run(game, 100);
+      expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([undefined, WARDEN_PHASES[phase].attack]);
     }
   });
 
-  it("when he is beaten, who brought a crate goes on; for others the village is as it was", () => {
-    const world = questWorld();
-    const a = questPlayer(world, home, { state: haul(), inventory: crate(), level: 60 });
-    const helper = questPlayer(world, beside(home, 40, 0), { id: "b", level: 60 });
-    const early = questPlayer(world, beside(home, 0, 40), { id: "c", state: haul(), level: 60 });
-    world.tick(50);
-    toWarden(world);
-    beatWarden(world);
-    expect(monsters(world)).toEqual([]);
-    expect([a.state()!.step, helper.state(), early.state()!.step]).toEqual([STEP.confession, undefined, STEP.haul]);
-    const names = (id: string) => world.snapshot().filter((n) => n.isNpc && !world.hiddenFrom(id).has(n.id) && Math.hypot(n.x - VILLAGE_PLACE.x, n.y - VILLAGE_PLACE.y) < 400).map((n) => n.name);
-    expect(names("a")).toEqual([MAUD]);
-    expect(names("b")).toHaveLength(10);
+  it("when he is beaten the player is back in the shared village, where only Maud is left", () => {
+    const game = newGame();
+    const p = comeHome(game);
+    toWarden(game);
+    game.ownState("a");
+    beatWarden(game);
+    expect([inBattle(game), p.state()!.step]).toEqual([false, STEP.confession]);
+    expect(game.ownState("a")!.events.some((e) => e.type === "questNews" && e.text.includes("salt water"))).toBe(true);
+    const names = balls(game).filter((n) => n.isNpc && !game.hiddenFrom("a").has(n.id) && Math.hypot(n.x - VILLAGE_PLACE.x, n.y - VILLAGE_PLACE.y) < 400).map((n) => n.name);
+    expect(names).toEqual([MAUD]);
+    expect(game.takeBattleStates().size).toBe(0);
   });
 
-  it("the sea goes back when everybody is gone, and comes again with another crate", () => {
-    const world = questWorld();
-    const p = questPlayer(world, home, { state: haul(), inventory: crate(), level: 60 });
-    world.tick(50);
-    questPlayer(world, FAR);
-    run(world, SEA_WAITS_MS - 200);
-    expect(monsters(world).length).toBeGreaterThan(0);
-    run(world, 400);
-    expect(monsters(world)).toEqual([]);
+  it("the sea goes back when the player walks away, and comes again with another crate", () => {
+    const game = newGame();
+    const p = comeHome(game);
+    const ball = game.worldOf("a")!.takePlayer("a")!;
+    ball.x -= 3000;
+    const battle = [...(game as unknown as { battles: Map<string, { world: Game["worlds"]["town"] }> }).battles.values()][0].world;
+    battle.putPlayer(ball);
+    run(game, SEA_WAITS_MS - 200);
+    expect(inBattle(game)).toBe(true);
+    run(game, 400);
+    expect(inBattle(game)).toBe(false);
     expect(p.state()).toMatchObject({ step: STEP.haul, attacked: true });
-    questPlayer(world, home, { inventory: crate() });
-    world.tick(50);
-    expect(monsters(world)).toHaveLength(FIRST_WAVE.length);
+    comeHome(game, "a", p.state());
+    expect(monsters(game)).toHaveLength(FIRST_WAVE.length);
+  });
+
+  it("is over for a player that dies, recalls or disconnects", () => {
+    const game = newGame();
+    comeHome(game);
+    game.damage("a", 1e6);
+    expect(game.takeDeaths()).toEqual(["a"]);
+    const [death] = game.takePlayerDeaths();
+    expect([death.mapId, death.progress.quests!.fortyPaces!.step]).toEqual(["town", STEP.haul]);
+    // Who is dead sees the village like it is for its story, not the people of everybody.
+    expect(game.hiddenFor("town", { ...death, quests: death.progress.quests }).size).toBeGreaterThan(20);
+    game.tick(50);
+    expect(game.takeBattleStates().size).toBe(0);
+
+    comeHome(game, "b");
+    kill(game, monsters(game, "b"), "b");
+    game.startRecall("b");
+    run(game, RECALL_MS + 100);
+    expect([game.hasBall("b"), inBattle(game, "b")]).toEqual([true, false]);
+
+    comeHome(game, "c");
+    game.removePlayer("c");
+    game.tick(50);
+    expect([game.hasBall("c"), game.takeBattleStates().size]).toEqual([false, 0]);
   });
 
   it("all of them are sea monsters", () => {
@@ -115,31 +172,53 @@ describe("the attack on the village", () => {
   });
 });
 
-/** Plays out the whole attack: the players stand still in the village, without potions. */
-export function playAttack(level: number, element: Element, players = 1) {
-  const world = questWorld();
-  const party = Array.from({ length: players }, (_, i) =>
-    questPlayer(world, beside(home, i * 25, 0), { id: `p${i}`, state: haul(), inventory: crate(), level, element }),
-  );
-  for (const p of party) holdKeys(world, p.id, NO_INPUT);
-  world.tick(50);
+describe("summoning the Warden", () => {
+  it("who finished the quest can do it on the pier, as often as it wants, without a new reward", () => {
+    const game = newGame();
+    const p = questPlayer(game, SUMMON_PLACE, { state: finished(), level: 60, coins: 5 });
+    for (let i = 0; i < 2; i++) {
+      game.tick(50);
+      p.act();
+      p.choose("Leave it");
+      p.act();
+      p.choose("Summon");
+      game.tick(50);
+      expect([inBattle(game), monsters(game).length]).toEqual([true, FIRST_WAVE.length]);
+      toWarden(game);
+      beatWarden(game);
+      expect([inBattle(game), p.state()]).toEqual([false, finished()]);
+      expect([game.progress("a")!.coins, p.inventory().every((item) => item === null)]).toEqual([5, true]);
+    }
+  });
+
+  it("nobody else can", () => {
+    const game = newGame();
+    expect(questPlayer(game, SUMMON_PLACE).hint()).toBeNull();
+    expect(questPlayer(game, SUMMON_PLACE, { state: haul({ step: STEP.confession, attacked: true }) }).hint()).toBeNull();
+  });
+});
+
+/** Plays out the whole attack: the player stands still in the village, without potions. */
+function playAttack(level: number, element: Element) {
+  const game = newGame();
+  const p = questPlayer(game, home, { state: haul(), inventory: crate(), level, element });
+  holdKeys(game, p.id, NO_INPUT);
   let ms = 0;
-  const won = () => party.some((p) => p.state()?.step === STEP.confession);
-  while (!won() && party.some((p) => world.hasBall(p.id)) && ms < 400_000) {
-    world.tick(50);
+  const won = () => p.state()?.step === STEP.confession;
+  while (!won() && game.hasBall(p.id) && ms < 400_000) {
+    game.tick(50);
     ms += 50;
   }
-  const first = world.snapshot().find((b) => b.id === "p0");
-  return { won: won(), left: first ? first.health / first.maxHealth : 0, seconds: ms / 1000 };
+  const me = game.hasBall("a") ? balls(game).find((b) => b.id === "a") : undefined;
+  return { won: won(), left: me ? me.health / me.maxHealth : 0 };
 }
 
 describe("the balance of the attack", () => {
-  it("one player at an average level of 22 wins with fire, but only just; without it needs help", () => {
+  it("a player at an average level of 22 wins with fire, but only just, and not without elemental bonus", () => {
     const fire = playAttack(22, "fire");
     expect(fire.won).toBe(true);
     expect(fire.left).toBeLessThan(0.4);
     expect(playAttack(22, "water").won).toBe(false);
-    expect(playAttack(22, "water", 2).won).toBe(true);
   });
 
   it("is too much for a beginner, and no danger at level 40", () => {

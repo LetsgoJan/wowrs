@@ -150,9 +150,9 @@ export type ServerMessage =
    * The map of the player after a tick: which map, its server time (ms), the balls near the player's
    * screen (see view.ts), and the
    * fire bullets fired near it and the bullets that hit something during this tick (clients draw the
-   * bullets themselves).
+   * bullets themselves). `private`: a battle in a copy of the map, for this player alone.
    */
-  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }
+  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

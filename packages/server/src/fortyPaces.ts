@@ -9,6 +9,7 @@ import {
   JOREN,
   LOW_LAMP,
   MAUD,
+  SUMMON_PLACE,
   TALK_HINT,
   TURNED_LAMP,
   VILLAGE_PLACE,
@@ -20,12 +21,11 @@ import {
   type Villager,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { PERSON_SPOTS, whereIs, type Spot } from "./fortyPacesPeople";
+import { PERSON_SPOTS, SIGHT, whereIs, type Spot } from "./fortyPacesPeople";
 import { STEP, lampsTurned, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { THIRTEENTH_LETTER, TWELFTH_LETTER, jorenAtNight, maudAtNight, villagerTalks } from "./fortyPacesTexts";
 import { inventoryOf } from "./jobs";
-import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
-import { VillageAttack } from "./villageAttack";
+import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
 
 /** The quest "Forty Paces" (see Quests in docs/DESIGN.md): what happens at its places. */
 
@@ -48,30 +48,24 @@ function scene(pages: readonly Page[], end: () => Dialog | null): Dialog {
 export class FortyPaces implements Quest {
   /** The balls of the people: every person has one at each of its spots, and a player sees at most one of them. */
   private people: { id: string; name: string; spot: Spot }[] = [];
-  private attack: VillageAttack;
   private world: QuestWorld;
 
   constructor(world: QuestWorld) {
     this.world = world;
-    this.attack = new VillageAttack(world, (victors) => this.attackEnds(victors));
   }
 
   spawnNpcs(): void {
-    this.spawnPeople(PERSON_SPOTS);
+    for (const { name, spot, place } of PERSON_SPOTS) this.people.push({ id: this.world.spawnFriendly(name, place.x, place.y), name, spot });
   }
 
-  private spawnPeople(spots: typeof PERSON_SPOTS): void {
-    for (const { name, spot, place } of spots) this.people.push({ id: this.world.spawnFriendly(name, place.x, place.y), name, spot });
-  }
-
-  hidden(player: Ball): string[] {
-    const s = player.quests?.fortyPaces;
-    return this.people.filter((p) => whereIs(p.name, s, player) !== p.spot).map((p) => p.id);
+  hidden(viewer: Viewer): string[] {
+    const s = viewer.quests?.fortyPaces;
+    return this.people.filter((p) => whereIs(p.name, s, viewer) !== p.spot).map((p) => p.id);
   }
 
   actions(player: Ball): QuestAction[] {
     const s = player.quests?.fortyPaces;
-    const people = PERSON_SPOTS.filter(({ name, spot }) => whereIs(name, s, player) === spot && !(spot === "village" && this.attack.isOn()));
+    const people = PERSON_SPOTS.filter(({ name, spot }) => whereIs(name, s, player) === spot);
     return [
       ...people.map(({ name, spot, place }) => ({ place, hint: TALK_HINT, act: () => this.talk(player, s, name, spot) })),
       ...lampActions(s),
@@ -95,38 +89,32 @@ export class FortyPaces implements Quest {
           ...(s.attacked ? [] : [{ place: CART_PLACE, hint: "Press E to look in the cart", act: lookInCart }]),
           ...(countItem(inventoryOf(player), "salvage") > 0 ? [] : [{ place: HOLD_PLACE, hint: "Press E to climb into the hold", act: () => this.enterHold(player, s) }]),
         ];
+      case STEP.done:
+        return [{ place: SUMMON_PLACE, hint: "Press E to summon the Warden", act: () => this.summon(player) }];
       default:
         return [];
     }
   }
 
-  defeated(npc: Ball): void {
-    this.attack.defeated(npc);
+  /** Who finished the quest can fight the sea again, as often as it wants. */
+  private summon(player: Ball): Dialog {
+    return {
+      speaker: "The pier",
+      text: "A lantern hangs on the last post. Turned to the land, it shines into an empty village. The water under the planks is very still.",
+      options: [{ text: "Summon the Warden.", choose: () => this.world.enterBattle(player.id) }, { text: "Leave it." }],
+    };
   }
 
-  tick(dtMs: number): void {
-    for (const player of this.world.playersNear(VILLAGE_PLACE, HOME_RANGE)) {
+  defeated(): void {}
+
+  tick(): void {
+    for (const player of this.world.playersNear(VILLAGE_PLACE, Infinity)) {
       const s = player.quests?.fortyPaces;
-      if (s?.step === STEP.haul && removeItem(inventoryOf(player), "salvage")) this.seaComes(s);
-    }
-    this.attack.tick(dtMs);
-  }
-
-  /** A player comes home with a crate: the attack begins, or it walks into one that is going on. */
-  private seaComes(s: FortyPacesState): void {
-    s.attacked = true;
-    if (this.attack.isOn()) return;
-    // Nobody stands outside any more, for anybody.
-    for (const p of this.people) if (p.spot === "village") this.world.remove(p.id);
-    this.people = this.people.filter((p) => p.spot !== "village");
-    this.attack.start();
-  }
-
-  private attackEnds(victors: Ball[]): void {
-    this.spawnPeople(PERSON_SPOTS.filter((p) => p.spot === "village"));
-    for (const player of victors) {
-      const s = player.quests?.fortyPaces;
-      if (s?.step === STEP.haul && s.attacked) s.step = STEP.confession;
+      if (!s) continue;
+      const distance = Math.hypot(player.x - VILLAGE_PLACE.x, player.y - VILLAGE_PLACE.y);
+      if (s.step === STEP.wreck && distance > SIGHT) s.left = true;
+      // Home with a crate: the sea comes, for this player alone.
+      if (s.step === STEP.haul && distance <= HOME_RANGE && removeItem(inventoryOf(player), "salvage")) this.world.enterBattle(player.id);
     }
   }
 
@@ -319,6 +307,13 @@ function aldousAsks(player: Ball): Dialog {
 function aldousInVillage(s: FortyPacesState): Dialog {
   if (s.step === STEP.maud) return atMaudsDoor(s);
   if (s.step === STEP.joren) return aldousAndJoren(s);
+  if (s.left) {
+    return say(
+      ALDOUS,
+      "(He stands in the empty street as if he wants to hit something, and there is nobody left to hit.)\nEvery cart. They took every cart there is. ...What are you looking at? Go. Bring it home, all of it.",
+      "Leave him",
+    );
+  }
   return say(ALDOUS, "Go with them. Carry something heavy.", "Leave him");
 }
 
@@ -472,5 +467,5 @@ function jorenTalks(s: FortyPacesState | undefined, spot: Spot): Dialog {
   if (s.step === STEP.joren) return aldousAndJoren(s);
   if (s.step === STEP.asked) return jorenAsks(s);
   if (spot === "wreck") return say(JOREN, "Down in the hold. The heavy ones are the good ones. Then up the road with it, before the water is back.", "Go");
-  return say(JOREN, s.step === STEP.wreck ? "Go ahead. We are right behind you with the carts." : "Bring it to the square. We made it through another winter.", "Go");
+  return say(JOREN, "Go ahead. We are right behind you with the carts.", "Go");
 }

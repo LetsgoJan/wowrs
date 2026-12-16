@@ -4,9 +4,6 @@ import {
   STARTER_MAP,
   otherMap,
   validateName,
-  type BallState,
-  type BulletHit,
-  type BulletShot,
   type Element,
   type ItemType,
   SHOP_NOTICES,
@@ -15,20 +12,28 @@ import {
   type MoveInput,
   type NameResult,
   type PlayerPossessions,
-  type WorkState,
 } from "@wowrs/shared";
 import type { SavedProgress } from "./progress";
+import type { Viewer } from "./quests";
+import type { MapState } from "./stateMessage";
+import { VillageAttack } from "./villageAttack";
 import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
  * player is on, passes player actions to that World, and moves players between maps when they
- * teleport at a Wizard or recall.
+ * teleport at a Wizard or recall. A player that fights the sea in the fishing village does that in a
+ * private copy of the town map (see Forty Paces in docs/DESIGN.md).
  */
 export class Game {
+  /** The maps all players share. */
   readonly worlds: Record<MapId, World>;
+  /** The private battles, by the id of the player in it. */
+  private battles = new Map<string, { world: World; attack: VillageAttack }>();
+  private random: Random;
 
   constructor(random: Random = Math.random, maps: Record<MapId, GameMap> = MAPS) {
+    this.random = random;
     this.worlds = Object.fromEntries(MAP_IDS.map((id) => [id, new World(random, maps[id], id)])) as Record<MapId, World>;
     for (const world of Object.values(this.worlds)) {
       world.spawnNpcs();
@@ -40,7 +45,11 @@ export class Game {
 
   /** The World a player is in, or undefined. */
   worldOf(id: string): World | undefined {
-    return MAP_IDS.map((m) => this.worlds[m]).find((w) => w.hasBall(id));
+    return this.allWorlds().find((w) => w.hasBall(id));
+  }
+
+  private allWorlds(): World[] {
+    return [...MAP_IDS.map((m) => this.worlds[m]), ...[...this.battles.values()].map((b) => b.world)];
   }
 
   /** The map a player is on, or undefined. */
@@ -54,7 +63,7 @@ export class Game {
 
   /** Checks a player name against the rules and the names of the players on every map. */
   validatePlayerName(rawName: string): NameResult {
-    return validateName(rawName, MAP_IDS.flatMap((m) => this.worlds[m].playerNames()));
+    return validateName(rawName, this.allWorlds().flatMap((w) => w.playerNames()));
   }
 
   randomElement(): Element {
@@ -88,8 +97,8 @@ export class Game {
 
   /** The id of the player with this name on any map, or undefined. */
   playerId(name: string): string | undefined {
-    for (const m of MAP_IDS) {
-      const id = this.worlds[m].playerId(name);
+    for (const world of this.allWorlds()) {
+      const id = world.playerId(name);
       if (id !== undefined) return id;
     }
     return undefined;
@@ -201,18 +210,42 @@ export class Game {
   }
 
   tick(dtMs: number): void {
-    for (const m of MAP_IDS) this.worlds[m].tick(dtMs);
-    for (const m of MAP_IDS) {
-      for (const ball of this.worlds[m].takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
+    this.endBattles();
+    const worlds = this.allWorlds();
+    for (const world of worlds) world.tick(dtMs);
+    for (const world of worlds) {
+      for (const ball of world.takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
+    }
+    for (const m of MAP_IDS) for (const id of this.worlds[m].takeToBattle()) this.startBattle(id, this.worlds[m]);
+  }
+
+  /** A player goes on, at the same place, in its own copy of the map: only it and the sea monsters are there. */
+  private startBattle(id: string, from: World): void {
+    if (!from.hasBall(id)) return;
+    let attack!: VillageAttack;
+    const world = new World(this.random, from.map, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
+    movePlayer(id, from, world);
+    this.battles.set(id, { world, attack });
+    attack.start();
+  }
+
+  /** Players whose battle is over go back to the shared map. Battles that their player left (dead, recalled, disconnected) are gone. */
+  private endBattles(): void {
+    for (const [id, { world, attack }] of this.battles) {
+      if (world.hasBall(id)) {
+        if (attack.isOn()) continue;
+        movePlayer(id, world, this.worlds[world.mapId]);
+      }
+      this.battles.delete(id);
     }
   }
 
   takeDeaths(): string[] {
-    return MAP_IDS.flatMap((m) => this.worlds[m].takeDeaths());
+    return this.allWorlds().flatMap((w) => w.takeDeaths());
   }
 
   takePlayerDeaths(): PlayerDeath[] {
-    return MAP_IDS.flatMap((m) => this.worlds[m].takePlayerDeaths());
+    return this.allWorlds().flatMap((w) => w.takePlayerDeaths());
   }
 
   /** The ids of the NPCs that are not there for a player (see World.hiddenFrom). */
@@ -220,11 +253,30 @@ export class Game {
     return this.worldOf(id)?.hiddenFrom(id) ?? new Set();
   }
 
-  /** What happened on every map this tick: server time, all balls and the fire bullets. */
-  takeStates(): { mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState }[] {
-    return MAP_IDS.map((m) => {
-      const world = this.worlds[m];
-      return { mapId: m, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents(), work: world.workState() };
-    });
+  /** The same for a dead player, that still looks at the place where it died. */
+  hiddenFor(mapId: MapId, viewer: Viewer): ReadonlySet<string> {
+    return this.worlds[mapId].hiddenFor(viewer);
   }
+
+  /** What happened on every shared map this tick: server time, all balls and the fire bullets. */
+  takeStates(): MapState[] {
+    return MAP_IDS.map((m) => takeState(this.worlds[m]));
+  }
+
+  /** The same for the private battles, by the id of the player in it. */
+  takeBattleStates(): Map<string, MapState> {
+    return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world }]) => [id, { ...takeState(world), private: true }]));
+  }
+}
+
+function takeState(world: World): MapState {
+  return { mapId: world.mapId, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents(), work: world.workState() };
+}
+
+/** Moves a player to another copy of its map, with what it still has to be told. */
+function movePlayer(id: string, from: World, to: World): void {
+  const ball = from.takePlayer(id);
+  if (!ball) return;
+  to.putPlayer(ball);
+  for (const event of from.jobs.takeEvents(id)) to.jobs.tell(id, event);
 }

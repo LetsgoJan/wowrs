@@ -106,6 +106,8 @@ let socket: WebSocket | null = null;
 let myId: string | null = null;
 /** The map the player is on (from the server's state). */
 let mapId: MapId | null = null;
+/** Is the own player in a private battle? */
+let inPrivate = false;
 /** Predicts the own ball, so moving responds right away (new for every connection). */
 let predictor = new Predictor();
 const snapshots = new SnapshotBuffer();
@@ -484,7 +486,14 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
         snapshots.clear();
         bullets.clear();
         predictor.changeMap(MAPS[mapId]);
+      } else if (inPrivate !== (msg.private ?? false)) {
+        // Into or out of a private battle: the same place, but other balls and another clock.
+        lastBalls = null;
+        bulletSounds.clear();
+        snapshots.clear();
+        bullets.clear();
       }
+      inPrivate = msg.private ?? false;
       snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now);

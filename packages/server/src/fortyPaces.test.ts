@@ -153,6 +153,25 @@ describe("Forty Paces: the misunderstanding", () => {
 });
 
 describe("Forty Paces: the plunder", () => {
+  it("when the player comes back to the village only an angry Aldous is there", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearJoren, { state: at(STEP.wreck) });
+    world.tick(50);
+    expect(p.state()!.left).toBe(false);
+    questPlayer(world, atHold);
+    world.tick(50);
+    questPlayer(world, beside(VILLAGE_SPOTS[ALDOUS], 22, 0));
+    expect(seen(world, VILLAGE_PLACE)).toEqual([ALDOUS]);
+    p.act();
+    expect(p.read()).toContain("They took every cart");
+  });
+
+  it("on the way home with the crate nobody is outside", () => {
+    const world = questWorld();
+    questPlayer(world, beside(VILLAGE_PLACE, -300, 0), { state: at(STEP.haul, { left: true }) });
+    expect(seen(world, VILLAGE_PLACE)).toEqual([]);
+  });
+
   it("the village goes to the wreck, without Aldous, and never before the eyes of the player", () => {
     const world = questWorld();
     questPlayer(world, nearJoren, { state: at(STEP.wreck) });

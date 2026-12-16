@@ -291,14 +291,16 @@ setInterval(() => {
 
   // Every player gets what is near it on its map; a dead one what is near the place where it died.
   const states = new Map(world.takeStates().map((s) => [s.mapId, new StateMessages(s)]));
+  const battles = world.takeBattleStates();
   for (const [id, socket] of sockets) {
     if (socket.readyState !== WebSocket.OPEN) continue;
     const died = characters.diedAt(id);
     const mapId = world.mapOf(id) ?? died?.mapId;
-    const state = mapId && states.get(mapId);
+    const battle = battles.get(id);
+    const state = battle ? new StateMessages(battle) : mapId && states.get(mapId);
     if (!state) continue; // not in the game yet
     const center = state.placeOf(id) ?? died;
-    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW, world.hiddenFrom(id)));
+    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, died) : world.hiddenFrom(id)));
   }
 
   // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).

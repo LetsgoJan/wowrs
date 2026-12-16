@@ -8,6 +8,8 @@ export interface MapState {
   shots: BulletShot[];
   hits: BulletHit[];
   work: WorkState;
+  /** Only there in a private battle. */
+  private?: true;
 }
 
 /**

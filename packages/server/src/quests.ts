@@ -47,6 +47,8 @@ export interface QuestWorld {
   spawnFriendly(name: string, x: number, y: number): string;
   /** Spawns an NPC that does not come back when it is defeated; returns its id. */
   callNpc(type: CalledNpcType, x: number, y: number): string;
+  /** The player goes on in a private copy of the village, where the sea attacks (see VillageAttack). */
+  enterBattle(id: string): void;
   /** The ball with this id, while it is in the world. */
   ball(id: string): Ball | undefined;
   /** Takes an NPC out of the world. */
@@ -64,8 +66,11 @@ export interface Quest {
   defeated(npc: Ball, players: readonly Ball[]): void;
   tick(dtMs: number): void;
   /** The ids of the balls that are not there for this player: it does not see them, and walks through them. */
-  hidden?(player: Ball): string[];
+  hidden?(viewer: Viewer): string[];
 }
+
+/** Who looks at the world: a player, also a dead one. */
+export type Viewer = Pick<Ball, "x" | "y" | "quests">;
 
 /** A page with only a button to go on (to the next page) or to close it. */
 export function say(speaker: string, text: string, button = "Goodbye", next?: DialogOption["choose"]): Dialog {
@@ -90,7 +95,12 @@ export class Quests {
   private quests: Quest[];
   private dialogs = new Map<string, { dialog: Dialog; place: QuestPlace }>();
 
-  constructor(map: GameMap, world: QuestWorld) {
+  /** `quests`: other quests than those of the map (for a private battle). */
+  constructor(map: GameMap, world: QuestWorld, quests?: readonly Quest[]) {
+    if (quests) {
+      this.quests = [...quests];
+      return;
+    }
     // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
     // The Giant's Ring has no places: it comes from Baby Giants, wherever they are.
     this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new Banker(world)] : []), new GiantsRing(world)];
@@ -112,8 +122,8 @@ export class Quests {
   }
 
   /** The ids of the balls that are not there for this player. */
-  hidden(player: Ball): string[] {
-    return this.quests.flatMap((quest) => quest.hidden?.(player) ?? []);
+  hidden(viewer: Viewer): string[] {
+    return this.quests.flatMap((quest) => quest.hidden?.(viewer) ?? []);
   }
 
   dialogOf(id: string): DialogView | null {

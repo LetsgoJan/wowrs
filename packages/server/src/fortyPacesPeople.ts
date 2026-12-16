@@ -30,7 +30,8 @@ export function whereIs(name: string, s: FortyPacesState | undefined, player: At
     return step <= STEP.wreck ? "village" : null;
   }
   if (step <= STEP.asked) return "village";
-  if (step === STEP.wreck) return near(player, VILLAGE_PLACE) ? "village" : "wreck";
+  if (step === STEP.wreck) return s?.left || !near(player, VILLAGE_PLACE) ? "wreck" : "village";
   if (s?.attacked) return name === MAUD && step === STEP.confession ? "village" : null;
-  return near(player, HOLD_PLACE) ? "wreck" : "village";
+  // On the way home with the crate: they went ahead, and are in their houses.
+  return near(player, HOLD_PLACE) ? "wreck" : null;
 }

@@ -1,11 +1,11 @@
 import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@wowrs/shared";
 import type { FortyPacesState } from "./fortyPacesState";
+import type { Game } from "./game";
 import { World, type Random } from "./world";
 
 /** Shared setup for the tests of the quests: the town with the people of the quests, without other NPCs. */
 
 export interface QuestPlayer {
-  world: World;
   id: string;
   /** The state of the quest (saved progress: a copy). */
   state(): FortyPacesState | undefined;
@@ -22,7 +22,7 @@ export interface QuestPlayer {
 
 /** Puts a player right next to a place (its edge), with this state of the quest. Another call for the same id moves it. */
 export function questPlayer(
-  world: World,
+  world: World | Game,
   place: Pick<QuestPlace, "x" | "y">,
   options: { id?: string; state?: FortyPacesState; inventory?: Inventory; level?: number; element?: Element; coins?: number; health?: number } = {},
 ): QuestPlayer {
@@ -52,7 +52,6 @@ export function questPlayer(
     world.answer(id, i);
   };
   return {
-    world,
     id,
     state: () => world.progress(id)?.quests?.fortyPaces,
     view: () => own().quests.at(0),

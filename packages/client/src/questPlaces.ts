@@ -1,4 +1,4 @@
-import { BODY_PLACE, CART_PLACE, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, TURNED_LAMP, WORN_SPOT, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BODY_PLACE, CART_PLACE, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, TURNED_LAMP, WORN_SPOT, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
  * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in
@@ -128,12 +128,20 @@ function drawCart(ctx: Ctx, { x, y }: QuestPlace): void {
   box(ctx, x - 11, y - 6, 18, 12, "#d8cfb8");
 }
 
+/** The lantern on the last post of the pier, where the Tide Warden can be called. */
+function drawPierLantern(ctx: Ctx, place: QuestPlace, timeMs: number): void {
+  drawGlow(ctx, place, 28, timeMs + 900);
+  box(ctx, place.x - 6, place.y - 6, 12, 12, "#553a22");
+  dot(ctx, place.x, place.y, 4, "#80deea");
+}
+
 /** Draws the places of the quest on the town map; `quest` is how far the own player is. */
 export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
   if (map !== MAPS.town) return;
   ctx.save();
   drawHatch(ctx, HOLD_PLACE);
   if (quest?.bodyOnBeach) drawBody(ctx, BODY_PLACE);
+  if (quest?.done) drawPierLantern(ctx, SUMMON_PLACE, timeMs);
   if (quest?.cartOnBeach) drawCart(ctx, CART_PLACE);
   const low = quest?.lampsTurned ? TURNED_LAMP : LOW_LAMP;
   drawWornSpot(ctx, LOW_LAMP);

@@ -71,7 +71,7 @@ import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import type { JobEvent, Jobs } from "./jobs";
 import { JobSystems } from "./jobGames";
-import { Quests, questViews } from "./quests";
+import { Quests, questViews, type Quest, type QuestWorld, type Viewer } from "./quests";
 
 export interface AddPlayerOptions {
   /** Base stats of a new character (tests use this for other XP or regen). */
@@ -150,7 +150,11 @@ export class World {
   /** The quests with places on this map. */
   private quests: Quests;
 
-  constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord") {
+  /** Players that go to a private battle (see Game). */
+  private toBattle: string[] = [];
+
+  /** `makeQuests`: other quests than those of the map (for a private battle). */
+  constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord", makeQuests?: (world: QuestWorld) => Quest[]) {
     this.random = random;
     this.map = map;
     this.mapId = mapId;
@@ -164,15 +168,17 @@ export class World {
     this.altars = mapAltars(map);
     this.obstacles = mapObstacles(map);
     this.work = new JobSystems(map, random);
-    this.quests = new Quests(map, {
+    const questWorld: QuestWorld = {
       random,
       tell: (id, event) => this.jobs.tell(id, event),
       spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
       callNpc: (type, x, y) => this.callNpc(type, x, y),
+      enterBattle: (id) => void this.toBattle.push(id),
       ball: (id) => this.balls.get(id),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
-    });
+    };
+    this.quests = new Quests(map, questWorld, makeQuests?.(questWorld));
     this.work.extraActions = (player) => this.quests.actions(player);
   }
 
@@ -221,6 +227,18 @@ export class World {
     ball.vy = 0;
     delete ball.recalling;
     this.balls.set(ball.id, ball);
+  }
+
+  /** Puts a player taken out of another copy of this map into this one, where it is. */
+  putPlayer(ball: Ball): void {
+    this.balls.set(ball.id, ball);
+  }
+
+  /** The ids of the players that go to a private battle, since the previous call. */
+  takeToBattle(): string[] {
+    const ids = this.toBattle;
+    this.toBattle = [];
+    return ids;
   }
 
   /** A player starts a recall, to a place in the starter town (otherwise its player spawn). Walking (in a movement step after this) or damage stops it. */
@@ -470,7 +488,12 @@ export class World {
   /** The ids of the NPCs that are not there for a player: its quest is at another point of the story. */
   hiddenFrom(id: string): ReadonlySet<string> {
     const ball = this.balls.get(id);
-    return new Set(ball && !ball.isNpc ? this.quests.hidden(ball) : []);
+    return ball && !ball.isNpc ? this.hiddenFor(ball) : new Set();
+  }
+
+  /** The same for who looks at this map without being there: a dead player. */
+  hiddenFor(viewer: Viewer): ReadonlySet<string> {
+    return new Set(this.quests.hidden(viewer));
   }
 
   /** Spawns the people of the quests on this map. Like the job NPCs they are friendly. */
