@@ -203,6 +203,69 @@ describe("Frelyord", () => {
     expect(burningTiles / tiles).toBeGreaterThan(0.75);
   });
 
+  /** The corners a ball can reach from `from`, staying on those that are `open`. */
+  function walk(from: number, open: (corner: number) => boolean): Uint8Array {
+    const seen = new Uint8Array(SIZE * SIZE);
+    seen[from] = 1;
+    const queue = [from];
+    while (queue.length) {
+      const i = queue.pop()!;
+      for (const j of [i + 1, i - 1, i + SIZE, i - SIZE]) {
+        if (seen[j] || !reach[j] || !open(j)) continue;
+        seen[j] = 1;
+        queue.push(j);
+      }
+    }
+    return seen;
+  }
+  const corner = (m: { tileX: number; tileY: number }) => m.tileY * SIZE + m.tileX;
+  /** The corners that can be reached in these, split in groups that hang together. */
+  function groups(corners: readonly number[]): Set<number>[] {
+    const left = new Set(corners.filter((i) => reach[i]));
+    const result: Set<number>[] = [];
+    while (left.size) {
+      const [first] = left;
+      const seen = walk(first, (i) => left.has(i));
+      const found = new Set([...left].filter((i) => seen[i]));
+      for (const i of found) left.delete(i);
+      result.push(found);
+    }
+    return result;
+  }
+  const cornersWhere = (test: (x: number, y: number) => boolean) => Array.from({ length: SIZE * SIZE }, (_, i) => i).filter((i) => test(i % SIZE, Math.floor(i / SIZE)));
+
+  it("in the Shattered Isles each of the three ways leads from the meadow to the altar", () => {
+    const halfway = cornersWhere((x, y) => {
+      const at = biomeAt(x, y);
+      return at.biome === 0 && at.distance >= 190 && at.distance < 193;
+    });
+    const ways = groups(halfway);
+    expect(ways).toHaveLength(3);
+    const closed = new Set(halfway);
+    for (const way of ways) {
+      const seen = walk(corner(spawn), (i) => !closed.has(i) || way.has(i));
+      expect(seen[corner(altar("water"))]).toBe(1);
+    }
+  });
+
+  it("in Giant's Reach every glade before the pass has a way on: no dead ends", () => {
+    const earth = FRELYORD_BIOMES.findIndex((b) => b.element === "earth");
+    const isGlade = new Set(
+      cornersWhere((x, y) => {
+        const at = biomeAt(x, y);
+        return at.biome === earth && at.distance > MEADOW_RADIUS + 5 && at.distance < 225 && terrainAt(map, x, y) === "stone";
+      }),
+    );
+    const glades = groups([...isGlade]).filter((g) => g.size > 20);
+    expect(glades.length).toBeGreaterThanOrEqual(8);
+    for (const glade of glades) {
+      // Just outside the glade there are at least two separate ways.
+      const [cx, cy] = [...glade].reduce(([x, y], i) => [x + (i % SIZE) / glade.size, y + Math.floor(i / SIZE) / glade.size], [0, 0]);
+      const around = cornersWhere((x, y) => Math.abs(Math.hypot(x - cx, y - cy) - 11) < 1.5);
+      expect([Math.round(cx), Math.round(cy), groups(around).length >= 2]).toEqual([Math.round(cx), Math.round(cy), true]);
+    }
+  });
+
   it("on the way to the water altar there are NPCs of every element", () => {
     const elements = new Set(
       npcMarkers.filter((m) => FRELYORD_BIOMES[biomeOf(m).biome].element === "water").map((m) => npcTypeOf.get(m.type)!.element),

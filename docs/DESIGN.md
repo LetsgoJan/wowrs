@@ -421,7 +421,7 @@
   may be very hard. A higher level or health potions make it easier.
 - Every biome is a zone. Clockwise from the north:
   - The Shattered Isles (water): sea, with three chains of sand and shallow water islands that lead from the beach of the
-    meadow to the island of the altar. The NPCs on the three ways are of about the same level, but each way has other
+    meadow to the island of the altar. All three can be walked from begin to end. The NPCs on the three ways are of about the same level, but each way has other
     elements: water and ice on the western one (Crabs, Snow Foxes, Sea Lions, Wolves, Sharks, Yetis), earth and
     nature in the middle (Goblins, Swamp Toads, Turtles, Ents, Bog Trolls, Gollums), fire, steam and lava on the eastern
     one (Fire Imps, Crows, Lava Gollums, Fire Elementals). So which way is easiest depends on the element of the
@@ -443,8 +443,8 @@
   - The Ashen Peaks (lava): a mass of dead volcanoes with three valleys of hot floor to the crater of the altar, and two
     crossings between them. Active volcanoes with fire spitters stand along the valleys and keep firing. Lava
     Gollums, and deeper in Magma Golems, in the valleys and in small craters along them.
-  - Giant's Reach (earth): canyons of ground in the rock, branching into side canyons that end in glades of stone
-    (most are dead ends). Goblins, Gollums and Turtles live there. The main canyon narrows to a pass of ground (5
+  - Giant's Reach (earth): a main canyon of ground in the rock, and four side canyons with glades of stone. Every side canyon comes back to
+    the main one further on: there are no dead ends, only longer and shorter ways. Goblins, Gollums and Turtles live there. The main canyon narrows to a pass of ground (5
     tiles wide), and beside it, in a niche, stands the Giant (see NPC specials). Behind the pass is a high plateau of
     stone with rocks on it and the altar, guarded by Granite Golems.
   - The Rimefrost (ice): snowy mountains with narrow, winding passes of snowy ground between four wide plains of

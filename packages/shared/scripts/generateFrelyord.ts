@@ -36,7 +36,7 @@ function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const random = mulberry32(20261215);
+let random = mulberry32(20261215);
 const between = (a: number, b: number) => a + random() * (b - a);
 
 function hash(x: number, y: number, salt: number): number {
@@ -115,6 +115,19 @@ function trail(biome: number, from: number, to: number, side: (d: number) => num
     points.push({ x: p.x + right.x * side(d), y: p.y + right.y * side(d) });
   }
   return points;
+}
+
+/** The point itself, or when it is less than `room` tiles from the border of biome `biome`: moved to the middle until it is not. */
+function awayFromRidge(biome: number, p: { x: number; y: number }, room: number): { x: number; y: number } {
+  const direction = biomeDirection(biome);
+  const right = { x: Math.cos(direction), y: Math.sin(direction) };
+  const side = (p.x - 400) * right.x + (p.y - 400) * right.y;
+  for (let moved = 0; moved < Math.abs(side); moved += 0.5) {
+    const q = { x: p.x - Math.sign(side) * moved * right.x, y: p.y - Math.sign(side) * moved * right.y };
+    const at = biomeAt(q.x, q.y);
+    if (at.biome === biome && at.toBorder >= room) return q;
+  }
+  return { x: p.x - side * right.x, y: p.y - side * right.y };
 }
 
 /** A point `side` tiles to the right of the middle of biome `biome`, `d` tiles from the center. */
@@ -279,7 +292,7 @@ const ICE = 6;
 
 /** The Shattered Isles: sea, with three chains of sand and shallow water to the island of the altar. */
 const waterRoutes = [-1, 0, 1].map((k) =>
-  trail(WATER, MEADOW_RADIUS + 10, ALTAR_DISTANCE - 18, (d) => (k * (24 + 52 * Math.sin((Math.PI * (d - 50)) / 280)) + 7 * Math.sin(d / 17 + k * 3)) * Math.min(1, (d - MEADOW_RADIUS) / 45, (ALTAR_DISTANCE - 10 - d) / 40)),
+  trail(WATER, MEADOW_RADIUS + 10, ALTAR_DISTANCE - 18, (d) => (k * (24 + 52 * Math.sin((Math.PI * (d - 50)) / 280)) + 7 * Math.sin(d / 17 + k * 3)) * Math.min(1, (d - MEADOW_RADIUS) / 45, (ALTAR_DISTANCE - 10 - d) / 40)).map((p) => awayFromRidge(WATER, p, 14)),
 );
 const water: Biome = {
   paint() {
@@ -624,7 +637,7 @@ const lava: Biome = {
   },
 };
 
-/** Giant's Reach: canyons in the rock, with dead ends to stony glades; one narrow pass, where the Giant stands, leads to the high plateau of the altar. */
+/** Giant's Reach: canyons in the rock; side canyons with stony glades leave the main one and come back to it further on; one narrow pass, where the Giant stands, leads to the high plateau of the altar. */
 /** The Giant stands beside the narrow pass here; it is ground from here to PLATEAU_DISTANCE, so he can chase players all along it. */
 export const GIANT_PASS_DISTANCE = 228;
 const PLATEAU_DISTANCE = 276;
@@ -638,6 +651,37 @@ function giantNiche(): { x: number; y: number; door: { x: number; y: number } } 
   const len = Math.hypot(next.x - door.x, next.y - door.y);
   return { x: door.x - ((next.y - door.y) / len) * 8, y: door.y + ((next.x - door.x) / len) * 8, door };
 }
+/** On the main canyon itself. */
+const MAIN = "main";
+/** A point of a side canyon: how deep in the biome, how far to the right of its middle, and how big the glade is there. */
+type CanyonPoint = readonly [d: number, side: number | typeof MAIN, glade?: number];
+/** The side canyons, all before the pass. They begin and end on the main canyon or on another side canyon: none is a dead end. */
+const SIDE_CANYONS: readonly { points: readonly CanyonPoint[] }[] = [
+  // Early to the left, and back where the main canyon swings to that side.
+  { points: [[68, MAIN], [92, -22, 6], [118, -34, 7], [146, MAIN]] },
+  // The long way on the right, with a way back halfway.
+  { points: [[98, MAIN], [122, 34, 7], [152, 44, 8], [184, 52, 8], [206, 26, 7], [219, MAIN]] },
+  { points: [[152, 44], [162, 4, 7], [172, MAIN]] },
+  // A shorter one deep on the left.
+  { points: [[172, MAIN], [188, -66, 7], [208, -50, 7], [215, MAIN]] },
+];
+function canyonPoint([d, side]: CanyonPoint): { x: number; y: number } {
+  return side === MAIN ? earthRoute.find((p) => Math.hypot(p.x - 400, p.y - 400) >= d)! : spot(EARTH, d, side);
+}
+/** The line through these points, with a point about every 3 tiles that is moved a little, so it winds. */
+function winding(points: readonly { x: number; y: number }[]): { x: number; y: number }[] {
+  const line = [points[0]];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3);
+    for (let n = 1; n <= steps; n++) {
+      const [x, y] = [a.x + ((b.x - a.x) * n) / steps, a.y + ((b.y - a.y) * n) / steps];
+      const bend = 22 * Math.sin((Math.PI * n) / steps);
+      line.push({ x: x + (noise(x, y, 18, 41) - 0.5) * bend, y: y + (noise(x, y, 18, 42) - 0.5) * bend });
+    }
+  }
+  return line;
+}
 const earth: Biome = {
   paint() {
     fill(EARTH, "rock");
@@ -648,31 +692,15 @@ const earth: Biome = {
     const niche = giantNiche();
     stroke(EARTH, [niche.door, niche], 2.5, "ground");
     disk(EARTH, niche.x, niche.y, 5, "ground");
-    // Side canyons, branching again, to glades of stone; most are dead ends. All before the pass.
-    const isOwn = own(EARTH);
-    const canyon = (from: { x: number; y: number }, angle: number, length: number, generation: number) => {
-      // Shorter until it ends inside the biome, before the pass, and not too close to the edge.
-      const endAt = (l: number) => ({ x: from.x + Math.sin(angle) * l, y: from.y - Math.cos(angle) * l });
-      const fine = (e: { x: number; y: number }) =>
-        [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].every(([dx, dy]) => isOwn(Math.round(e.x + dx), Math.round(e.y + dy))) &&
-        distanceOf[index(Math.round(e.x), Math.round(e.y))] < GIANT_PASS_DISTANCE - 10;
-      while (length > 14 && !fine(endAt(length))) length *= 0.85;
-      if (length <= 14) return;
-      const end = endAt(length);
-      const bend = { x: (from.x + end.x) / 2 + between(-7, 7), y: (from.y + end.y) / 2 + between(-7, 7) };
-      stroke(EARTH, [from, bend, end], 2.5, "ground");
-      if (generation < 2 && random() < 0.6) {
-        canyon(bend, angle + (random() < 0.5 ? -1 : 1) * between(0.6, 1.1), length * between(0.5, 0.8), generation + 1);
+    // Side canyons: every one of them leads on.
+    for (const { points } of SIDE_CANYONS) stroke(EARTH, winding(points.map(canyonPoint)), 2.5, "ground");
+    for (const { points } of SIDE_CANYONS) {
+      for (const [d, side, r] of points) {
+        if (side === MAIN || !r) continue;
+        const p = canyonPoint([d, side]);
+        disk(EARTH, p.x, p.y, r, "stone");
+        glades.push({ ...p, d: distanceOf[index(Math.round(p.x), Math.round(p.y))] });
       }
-      if (random() < 0.7) {
-        disk(EARTH, end.x, end.y, between(6, 9), "stone");
-        glades.push({ ...end, d: distanceOf[index(Math.round(end.x), Math.round(end.y))] });
-      }
-    };
-    for (let i = 6, side = 1; i < earthRoute.length - 12; i += 4, side = -side) {
-      const from = earthRoute[i];
-      if (Math.hypot(from.x - 400, from.y - 400) > GIANT_PASS_DISTANCE - 30) break;
-      canyon(from, biomeDirection(EARTH) + side * between(0.9, 1.9), between(35, 95), 0);
     }
     // The plateau behind the pass: stone, with rocks standing on it.
     const a = altarOf(EARTH);
@@ -764,7 +792,22 @@ const ringValleyEnd = { x: 0, y: 0 };
 
 const BIOMES: Record<number, Biome> = { [WATER]: water, [STEAM]: steam, [NATURE]: nature, [FIRE]: fire, [LAVA]: lava, [EARTH]: earth, [ICE]: ice };
 
-for (const b of Object.values(BIOMES)) b.paint();
+/** The seeds of every biome, for its terrain and for its NPCs: a change in one biome leaves the others as they are. */
+const SEEDS: readonly (readonly [paint: number, populate: number])[] = [
+  [20261215, 3241463127],
+  [20261215, 1297754199],
+  [20261215, 2389517355],
+  [3550350238, 3479848501],
+  [1865061993, 3720460689],
+  [1865061993, 3336813507],
+  [2169615378, 1482518794],
+];
+const ALTAR_SEED = 3305404324;
+
+Object.values(BIOMES).forEach((b, i) => {
+  random = mulberry32(SEEDS[i][0]);
+  b.paint();
+});
 
 // The altars stand on the floor around them.
 const altarMarker: Record<FrelyordBiome, Marker> = {
@@ -780,12 +823,14 @@ const problems: string[] = [];
 markers.set(index(FRELYORD_SPAWN.x, FRELYORD_SPAWN.y), "playerSpawn");
 markers.set(index(FRELYORD_SPAWN.x, FRELYORD_SPAWN.y - 4), "wizardSpawn");
 reach = reachable();
+random = mulberry32(ALTAR_SEED);
 FRELYORD_BIOMES.forEach((b, i) => {
   const a = altarOf(i);
   if (!markNear(altarMarker[b.element], a.x, a.y, terrain[index(a.x, a.y)], false)) throw new Error(`no room for the ${b.element} altar`);
   if (!reach[index(a.x, a.y)] && !reach[index(a.x + 1, a.y + 1)]) problems.push(`the ${b.element} altar cannot be reached`);
 });
-for (const b of Object.values(BIOMES)) {
+for (const [i, b] of Object.values(BIOMES).entries()) {
+  random = mulberry32(SEEDS[i][1]);
   try {
     b.populate();
   } catch (e) {
