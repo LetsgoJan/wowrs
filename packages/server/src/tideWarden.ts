@@ -118,7 +118,7 @@ export class TideWarden {
     if (!warden.shielded && phasesLeft > 0 && warden.health <= (warden.maxHealth * phasesLeft) / WARDEN_PHASES.length) {
       warden.shielded = true;
       for (const dx of SAILOR_PLACES) this.sailors.push(this.world.callNpc(SAILOR_TYPE, warden.x + dx, warden.y));
-      this.tellAll("A shield of water! Ring the bell again to break it.");
+      this.tellAll("Water closes around the Tide Warden. Only the bell can reach him there.");
     }
     // Behind his shield he does not get health back.
     if (warden.shielded) warden.msSinceDamage = 0;

@@ -1354,6 +1354,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   Short messages and dialogs do not spell it out either.
 - Dialogs are short and to the point, with some small talk and now and then a small red herring. At most about one
   joke per five dialogs, unless a joke needs a build-up over several dialogs (like the thirsty pirates getting drunk).
+- People only tell what they saw, did or heard themselves, from their own point of view. They do not explain the motives of
+  somebody else or how everything fits together. Something is always left unsaid: the player puts the story together.
 - The people of a quest are friendly NPCs like the job NPCs: they cannot be fought, and their names are
   not allowed as player names.
 
@@ -1362,9 +1364,10 @@ In Driftmoor Coast, for players with an average level of 20 to 25 (a younger pla
 them).
 
 What everybody on the coast knows: the bell on the cape keeps the Tide Warden and his sea monsters asleep.
-It is told by the pirates, by the Fisher in the town and by the plate on the frame of the bell. Maren, from
+The pirates, the Fisher in the town and the plate on the frame of the bell only hint at it. Maren, from
 the fishing village, knew it too. A few months ago she sold the bell to Rackham, only for the money, and wanted
-to be gone before anybody noticed. The moment it was sold the sea monsters attacked, before she could leave.
+to be gone before anybody noticed (only she tells that herself). Rackham also knew what it was for: he wanted to sell it
+for a fortune on the black market, and to be away before disaster struck. The moment it was sold the sea monsters attacked, before she could leave.
 They took the village and are still there. The steps:
 1. The Missing Friend: Bess, in the pirate outpost, wonders why Rackham never came back from the fishing
    village. The quest begins when the player promises to find him.
@@ -1373,7 +1376,7 @@ They took the village and are still there. The steps:
    damaged ship that was wrecked after all. He also gives the first clue about the lock on board.
 3. The Wreck: everything below can be done in any order.
    - The pieces: the bell broke into three. The Goblins, the Crabs and the Crows of the Driftmoor Coast each have
-     one: a defeated one has it with a chance of 1 in 3, for every player that damaged it. The baby NPCs do not
+     one (Rackham only says: a goblin, something with wings, and something that left sideways): a defeated one has it with a chance of 1 in 3, for every player that damaged it. The baby NPCs do not
      have one. With a full inventory the piece is not taken (a message tells so).
    - The clues: the clapper is still on board, in a locked room with four symbols. Three clues together give their
      order; no two of them are enough. The order is different for every player. One clue is from Rackham, one from

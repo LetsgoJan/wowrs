@@ -63,15 +63,15 @@ describe("The Drowned Bell: the missing friend", () => {
     expect(p.view()).toMatchObject({ title: "The Drowned Bell", done: false, clues: [] });
   });
 
-  it("everybody can know what the bell was for: from the other pirates and the plate on the cape", () => {
+  it("everybody can guess what the bell was for: from the other pirates and the plate on the cape", () => {
     const world = questWorld();
     const p = questPlayer(world, beside(PIRATE_PLACES[0], -20, 0));
     p.act();
-    expect(p.read()).toContain("keeps the Tide Warden asleep");
+    expect(p.read()).toContain("Everybody on this coast knows what it was for");
     questPlayer(world, beside(BELL_PLACE, 0, -30));
     expect(p.hint()).toBe("Press E to read the plate");
     p.act();
-    expect(p.read()).toContain("keeps the Tide Warden and his sea monsters asleep");
+    expect(p.read()).toContain("As long as I sing, he sleeps");
   });
 });
 
@@ -88,10 +88,10 @@ describe("The Drowned Bell: the stranded ship", () => {
     expect(p.state()).toMatchObject({ step: STEP.wreck, clues: [CLUE.rackham] });
     expect(countItem(p.inventory(), "cookedMeat")).toBe(1);
     const told = p.read();
-    for (const part of ["Maren", "broke in three", "clapper is still on board", lockClues(p.state()!.lock)[CLUE.rackham]]) expect(told).toContain(part);
+    for (const part of ["Maren", "I knew what it was for", "in three pieces", "goblin", "wings", "sideways", "clapper is still on board", lockClues(p.state()!.lock)[CLUE.rackham]]) expect(told).toContain(part);
     p.act();
     p.choose("again");
-    expect(p.read()).toContain("broke in three"); // he tells it as often as you like, without more meat
+    expect(p.read()).toContain("in three pieces"); // he tells it as often as you like, without more meat
     expect(p.state()!.clues).toEqual([CLUE.rackham]);
   });
 
@@ -483,7 +483,7 @@ describe("The Drowned Bell: the one who sold it", () => {
   const choosing = (world: World, inventory = emptyInventory()) => {
     const p = questPlayer(world, nearMaren, { state: at(STEP.maren, { hung: true }), inventory, coins: 10 });
     p.act();
-    expect(p.read()).toContain("I knew what it was for");
+    expect(p.read()).toContain("Of course I knew what it was for");
     return p;
   };
 
