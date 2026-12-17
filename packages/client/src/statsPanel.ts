@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, regenPerSecond, type BallState } from "@wowrs/shared";
+import { ELEMENTS, ELEMENT_COLORS, regenPerSecond, type BallState } from "@wowrs/shared";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -38,7 +38,7 @@ export function healthText(p: BallState): string {
 
 /**
  * The lines below the health bar, top to bottom.
- * Compact: armour and attack only. Expanded (inspect mode): all stats.
+ * Compact: armour and attack only. Expanded (inspect mode): all stats, with the level of every element.
  */
 export function statLines(p: BallState, expanded: boolean): StatLine[] {
   const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
@@ -48,7 +48,7 @@ export function statLines(p: BallState, expanded: boolean): StatLine[] {
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
     armour,
     attack,
-    { text: `${capitalize(p.element)} (${p.elementLevels[p.element]})`, color: ELEMENT_COLORS[p.element] },
+    ...ELEMENTS.map((e) => ({ text: `${capitalize(e)} (${p.elementLevels[e]})${e === p.element ? " - active" : ""}`, color: ELEMENT_COLORS[e] })),
     { text: `Total level: ${p.totalLevel}`, color: COLORS.level },
   ];
 }

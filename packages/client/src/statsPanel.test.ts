@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, ELEMENT_COLORS, perElement, type BallState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, ELEMENTS, ELEMENT_COLORS, perElement, type BallState } from "@wowrs/shared";
 import { healthText, statLines } from "./statsPanel";
 
 function ball(extra: Partial<BallState> = {}): BallState {
@@ -41,18 +41,18 @@ describe("statsPanel", () => {
     expect(statLines(ball(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
   });
 
-  it("expanded (inspect mode): shows all lines in the right order and colors", () => {
+  it("expanded (inspect mode): shows all lines, with the level of every element, in the right order and colors", () => {
     const lines = statLines(ball({ elementLevels: { ...perElement(1), water: 4 } }), true);
     expect(lines.map((l) => l.text)).toEqual([
       "+5 HP/s",
       "Armour: 0",
       "Attack: 10",
-      "Water (4)",
+      ...ELEMENTS.map((e) => (e === "water" ? "Water (4) - active" : `${e[0].toUpperCase()}${e.slice(1)} (1)`)),
       "Total level: 7",
     ]);
     expect(lines[0].color).toBe("#66bb6a");
-    expect(lines[3].color).toBe(ELEMENT_COLORS.water);
-    expect(lines[4].color).toBe("#ffffff");
+    expect(lines.slice(3, 10).map((l) => l.color)).toEqual(ELEMENTS.map((e) => ELEMENT_COLORS[e]));
+    expect(lines[10].color).toBe("#ffffff");
   });
 
   it("shows regen in exact HP/s, depending on max health", () => {

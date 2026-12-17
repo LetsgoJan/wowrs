@@ -223,7 +223,7 @@ export function render(
   drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs);
   drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   if (me) drawStatsPanel(ctx, me, inspecting);
-  if (me) drawElementInfo(ctx, me.element, inspecting ? 1 : elementInfoAlpha);
+  if (me) drawElementInfo(ctx, me.element, elementInfoAlpha);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (notice) drawNotice(ctx, width, height, notice);

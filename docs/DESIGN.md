@@ -972,7 +972,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   2. Health regen in green, in exact HP per second (e.g. "+2.5 HP/s").
   3. Armour in blue.
   4. Attack in red.
-  5. Active element in the element's color, followed by its element level, e.g. "Water (1)".
+  5. Every element with its element level, each on its own line in the element's color, in the order of the elemental
+     spells, e.g. "Water (1)". The active one has " - active" behind it.
   6. Total level in white.
 - XP bar: when the player gains XP in an element, a purple progress bar appears below that
   element's ball in the elemental spells, with the current level of that element above it
@@ -999,7 +1000,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   +25%  Lava, Nature
   ```
   "Weak against" lists the elements that get a bonus against yours.
-  It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer.
+  It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer. Inspect mode does not show it.
 - Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
   about 380 pixels wide, in the same style as the stats panel. It shows the last 8 lines, the
   newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
@@ -1154,7 +1155,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.
 - While I is held: the stats panel is expanded, the level and XP bar of every element are
-  shown below the element balls, and the element info panel is shown. Nothing fades while I is held.
+  shown below the element balls. Nothing fades while I is held.
 - When I is released: the stats panel collapses, and all XP bars, level up popups and the element info
   panel disappear immediately (no fade). New XP, level ups and element switches after that are
   shown again as usual. Pressing I again shows everything again.
