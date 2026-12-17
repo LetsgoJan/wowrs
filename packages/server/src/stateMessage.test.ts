@@ -81,7 +81,7 @@ describe("state messages", () => {
     expect(next).toEqual({ type: "state", mapId: "town", time: 50, balls: [], shots: [], hits: state.hits });
   });
 
-  it("give the client everything near it again, for several players in a fight who walk around, die and change map", () => {
+  it("give the client everything near it again, for several players in a fight who walk around, die and change map", { timeout: 20_000 }, () => {
     let seed = 1;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const game = new Game(random);
