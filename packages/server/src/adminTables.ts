@@ -331,7 +331,7 @@ export class AdminTables {
     // Exactly what would be read back later: some items only exist with their quest.
     const read = parseProgress(serializeProgress(progress), progress.element);
     if (JSON.stringify(read.inventory) !== JSON.stringify(progress.inventory)) {
-      throw new AdminError("The inventory has a crate of the Grey Gull, but the character is not at that step of Forty Paces. Take it out too, or change the quest.");
+      throw new AdminError("The inventory has an item of Forty Paces, but the character is not at the step of that item. Take it out too, or change the quest.");
     }
     return read;
   }

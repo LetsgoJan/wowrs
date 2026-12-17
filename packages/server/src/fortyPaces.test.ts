@@ -91,9 +91,36 @@ describe("Forty Paces: the night of the storm", () => {
     const found = p.read();
     expect(found).toContain("Thirteen");
     expect(found).toContain(THIRTEENTH_LETTER);
-    expect(p.state()!.step).toBe(STEP.letter);
+    expect([p.state()!.step, p.inventory()[0]]).toEqual([STEP.letter, "gullLetter"]);
+    p.act();
+    expect(p.read()).toContain("closed her coat"); // one is enough
+    expect(p.inventory().filter(Boolean)).toHaveLength(1);
     expect(p.view()!.clues.map((c) => c.text)).toEqual([THIRTEENTH_LETTER]);
     expect(journal(p)).not.toMatch(/Linne|daughter/); // nobody said who she is
+  });
+
+  it("the letter needs a free slot, and stays in her coat until then", () => {
+    const world = questWorld();
+    const p = questPlayer(world, beside(BODY_PLACE, 20, 0), { state: at(STEP.search), inventory: FULL_OF_FISH });
+    p.act();
+    p.read();
+    expect([p.state()!.step, p.inventory()]).toEqual([STEP.search, FULL_OF_FISH]);
+    questPlayer(world, beside(BODY_PLACE, 20, 0), { inventory: emptyInventory() });
+    p.act();
+    p.read();
+    expect([p.state()!.step, p.inventory()[0]]).toEqual([STEP.letter, "gullLetter"]);
+  });
+
+  it("who has no letter, though the quest is at that step, can take it again", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearAldous, { state: at(STEP.letter) });
+    p.act();
+    expect(p.read()).toContain("look on the beach");
+    expect(p.state()!.step).toBe(STEP.letter);
+    questPlayer(world, beside(BODY_PLACE, 20, 0));
+    p.act();
+    p.read();
+    expect(p.inventory()[0]).toBe("gullLetter");
   });
 
   it("without the quest there is nothing to find there", () => {
@@ -103,14 +130,14 @@ describe("Forty Paces: the night of the storm", () => {
 
   it("Maud wants the letter; Aldous counts the gulls, and goes to the village when nobody looks", () => {
     const world = questWorld();
-    const p = questPlayer(world, nearMaud, { state: at(STEP.letter) });
+    const p = questPlayer(world, nearMaud, { state: at(STEP.letter), inventory: holding("fish", "gullLetter") });
     p.act();
     expect(p.read()).toContain("Give it to me");
     expect(seen(world, VILLAGE_PLACE)).not.toContain(ALDOUS);
     questPlayer(world, nearAldous);
     p.act();
     expect(p.read()).toContain("eleven at home");
-    expect(p.state()!.step).toBe(STEP.maud);
+    expect([p.state()!.step, p.inventory()]).toEqual([STEP.maud, holding("fish")]); // he keeps the letter
     expect(p.view()!.bodyOnBeach).toBe(false);
     expect(seen(world, ALDOUS_CAPE_SPOT)).toContain(ALDOUS); // still there, while the player is near
     questPlayer(world, nearMaud);

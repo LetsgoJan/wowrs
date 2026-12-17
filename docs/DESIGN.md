@@ -1377,8 +1377,10 @@ What happened (no single person tells all of this):
 The steps:
 1. The village is awake and wet, and everybody has an excuse. Aldous, on the cape, asks whether anybody is alive on the Grey Gull. The quest
    begins when the player promises to look.
-2. The ship is empty. On the beach east of it lies a young woman, with an unfinished letter with thirteen gulls.
-3. Aldous counts the gulls: he has eleven at home. The player reads him the letter. He goes to Maud.
+2. The ship is empty. On the beach east of it lies a young woman, with an unfinished letter with thirteen gulls. Taking the
+   letter puts it in the inventory (it needs a free slot).
+3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
+   inventory. He goes to Maud. Without the letter he only asks whether the player looked on the beach.
 4. In front of her door Aldous asks Maud about the missing letter, and then Joren. The player only listens.
 5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    From then on the lights on the cape point at the village, and nobody is outside in the village.
@@ -1419,6 +1421,8 @@ The attack on the village:
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
   from every map, is not used up and cannot be dropped.
+- The letter with thirteen gulls is an item: it takes a slot, cannot be dropped or put in the bank, and only exists during step 3. Its text
+  stays in the quest log. Who is at that step without it can take it on the beach again.
 - The crate of the Grey Gull takes a slot and cannot be dropped. It only exists during step 5 and 6.
 - Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamp (radius 8) is round and nothing
   can move through it.

@@ -1,4 +1,4 @@
-import { QUEST_ONLY_ITEMS, STEP } from "./fortyPacesState";
+import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
 
@@ -100,8 +100,8 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
 
   const quests = parseQuests(raw.quests);
   const bank = parseBank(raw.bank);
-  // A crate of the Grey Gull only exists while the player brings it to the village.
-  const inventory = parseInventory(raw.inventory).map((item) => (item && quests?.fortyPaces?.step !== STEP.haul && QUEST_ONLY_ITEMS.includes(item) ? null : item));
+  // The letter and the crate of Forty Paces only exist while the player brings them somewhere.
+  const inventory = parseInventory(raw.inventory).map((item) => (item && belongsInStep(item, quests?.fortyPaces) ? item : null));
   return {
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),

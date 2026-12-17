@@ -87,6 +87,21 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.22, 0.58, "#d7263d");
     circle(ctx, -0.2, 0.05, 0.12, "#f5a3ad");
   },
+  // A folded sheet with a row of little gulls at the top, and writing that stops halfway.
+  gullLetter: (ctx) => {
+    poly(ctx, [-0.6, -0.8, 0.6, -0.8, 0.6, 0.8, -0.6, 0.8], "#f1e6c8");
+    ctx.beginPath();
+    for (const x of [-0.36, 0, 0.36]) {
+      ctx.moveTo(x - 0.13, -0.6);
+      ctx.lineTo(x, -0.48);
+      ctx.lineTo(x + 0.13, -0.6);
+    }
+    for (const [y, end] of [[-0.2, 0.42], [0.05, 0.42], [0.3, -0.05]]) {
+      ctx.moveTo(-0.42, y);
+      ctx.lineTo(end, y);
+    }
+    ctx.stroke();
+  },
   // A wooden crate with a cross of planks and a grey gull on it.
   salvage: (ctx) => {
     poly(ctx, [-0.7, -0.6, 0.7, -0.6, 0.7, 0.65, -0.7, 0.65], "#a97c48");

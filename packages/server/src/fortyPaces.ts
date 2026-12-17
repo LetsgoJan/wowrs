@@ -81,7 +81,7 @@ export class FortyPaces implements Quest {
       case STEP.letter:
         return [
           { place: HOLD_PLACE, hint: "Press E to search the ship", act: searchShip },
-          { place: BODY_PLACE, hint: "Press E to look", act: () => findLetter(s) },
+          { place: BODY_PLACE, hint: "Press E to look", act: () => this.findLetter(player, s) },
         ];
       case STEP.wreck:
       case STEP.haul:
@@ -128,10 +128,28 @@ export class FortyPaces implements Quest {
   private maudTalks(player: Ball, s: FortyPacesState | undefined, spot: Spot): Dialog {
     if (spot === "wreck") return say(MAUD, "(She wrings out a sheet and does not look up.)\nSalt comes out, if you are quick.", "Walk on");
     if (!s || s.step === STEP.search) return maudAtNight();
+    if (s.step === STEP.letter && !hasLetter(player)) return maudAtNight();
     if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I do the letters here.", "I would rather keep it");
     if (s.step === STEP.maud) return atMaudsDoor(s);
     if (s.step === STEP.confession) return s.twelfth ? this.maudOffers(player, s) : this.maudConfesses(player, s);
     return say(MAUD, "I have nothing to say to you.", "Walk on");
+  }
+
+  /** The young woman on the beach, and the letter in her coat. It needs a free slot. */
+  private findLetter(player: Ball, s: FortyPacesState): Dialog {
+    if (hasLetter(player)) return say("The beach", "You closed her coat again. There is nothing else that you can do for her.", "Step back");
+    return scene(
+      [
+        ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes are made for the street, not for a ship.", "Look closer"],
+        ["The beach", "In her coat is a letter, folded into waxed cloth. It is dry. At the top of the page somebody drew a row of little gulls. Thirteen.", "Read it"],
+        ["The letter", THIRTEENTH_LETTER, "Take it with you"],
+      ],
+      () => {
+        if (addItem(inventoryOf(player), "gullLetter")) s.step = STEP.letter;
+        else this.world.tell(player.id, { type: "notice", text: INVENTORY_FULL });
+        return null;
+      },
+    );
   }
 
   /** Takes a crate out of the hold. After a lost fight it can be done again, and then the sea comes again. */
@@ -246,11 +264,16 @@ export class FortyPaces implements Quest {
   }
 }
 
+/** Does the player have the letter with the thirteen gulls? Who saved before it was an item can take it on the beach again. */
+function hasLetter(player: Ball): boolean {
+  return countItem(inventoryOf(player), "gullLetter") > 0;
+}
+
 /* ---- Aldous, his lamps and his house ---- */
 
 function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
   if (!s) return aldousAsks(player);
-  if (s.step === STEP.search) return say(ALDOUS, "Nobody? ...Did you look on the beach too? The sea does not keep everything it takes.", "I will look again");
+  if (s.step <= STEP.letter && !hasLetter(player)) return say(ALDOUS, "Nobody? ...Did you look on the beach too? The sea does not keep everything it takes.", "I will look again");
   if (s.step > STEP.letter) return say(ALDOUS, "Go ahead to Maud. I have to go by the beach first.");
   return scene(
     [
@@ -263,11 +286,12 @@ function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
       ],
       [ALDOUS, "I have eleven at home. ...What does it say?", "Read it to him"],
       ["The letter", THIRTEENTH_LETTER, "Fold it up"],
-      [ALDOUS, "(For a long time he only looks at the lamp.)\nThere was no last letter. There is one person who fetches my post.", "Who?"],
+      [ALDOUS, "(For a long time he only looks at the lamp.)\nThere was no last letter. There is one person who fetches my post.", "Give him the letter"],
     ],
     () => {
+      if (!removeItem(inventoryOf(player), "gullLetter")) return null;
       s.step = STEP.maud;
-      return say(ALDOUS, "Maud. You will find her in the village, in front of her door. Wait for me there. I have to go by the beach first.", "I will wait");
+      return say(ALDOUS, "(He puts it inside his coat, on the dry side.)\nMaud. You will find her in the village, in front of her door. Wait for me there. I have to go by the beach first.", "I will wait");
     },
   );
 }
@@ -385,20 +409,6 @@ function searchShip(): Dialog {
     "The Grey Gull",
     "The hatch hangs open. Nobody answers. Below deck hang eleven hammocks, and behind a curtain there is one bunk with clean sheets. Somebody paid for that one.",
     "Climb out",
-  );
-}
-
-function findLetter(s: FortyPacesState): Dialog {
-  if (s.step === STEP.letter) return say("The beach", "You closed her coat again. There is nothing else that you can do for her.", "Step back");
-  return scene(
-    [
-      ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes are made for the street, not for a ship.", "Look closer"],
-      ["The beach", "In her coat is a letter, folded into waxed cloth. It is dry. At the top of the page somebody drew a row of little gulls. Thirteen.", "Read it"],
-    ],
-    () => {
-      s.step = STEP.letter;
-      return say("The letter", THIRTEENTH_LETTER, "Take it with you");
-    },
   );
 }
 

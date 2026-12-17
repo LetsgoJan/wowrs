@@ -23,8 +23,14 @@ export const STEP = {
   done: 9,
 } as const;
 
-/** The items that only belong in the inventory during the quest. */
-export const QUEST_ONLY_ITEMS: readonly ItemType[] = ["salvage"];
+/** The items that only belong in the inventory during one step of the quest, with that step. */
+const QUEST_ITEM_STEPS: Partial<Record<ItemType, number>> = { gullLetter: STEP.letter, salvage: STEP.haul };
+
+/** Can a player have this item, with this state of the quest? */
+export function belongsInStep(item: ItemType, s: FortyPacesState | undefined): boolean {
+  const step = QUEST_ITEM_STEPS[item];
+  return step === undefined || step === s?.step;
+}
 
 const VERSION = 1;
 
