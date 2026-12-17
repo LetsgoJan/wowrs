@@ -1481,8 +1481,8 @@ The attack on the village:
 - Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
-  inventory, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces; the
-  teleport scroll and quest items cannot be in a bank. A guest keeps its name and gets no PIN.
+  inventory, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces.
+  A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN.
 - A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
   was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its
