@@ -68,7 +68,7 @@ export class FortyPaces implements Quest {
     const people = PERSON_SPOTS.filter(({ name, spot }) => whereIs(name, s, player) === spot);
     return [
       ...people.map(({ name, spot, place }) => ({ place, hint: TALK_HINT, act: () => this.talk(player, s, name, spot) })),
-      ...lampActions(s),
+      ...lampActions(player, s),
       ...(s ? this.stepActions(player, s) : []),
       { place: ALDOUS_DOOR, hint: "Press E to knock", act: () => knock(s) },
     ];
@@ -131,7 +131,7 @@ export class FortyPaces implements Quest {
     if (s.step === STEP.letter && !hasLetter(player)) return maudAtNight();
     if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I do the letters here.", "I would rather keep it");
     if (s.step === STEP.maud) return atMaudsDoor(s);
-    if (s.step === STEP.confession) return s.twelfth ? this.maudOffers(player, s) : this.maudConfesses(player, s);
+    if (s.step === STEP.confession) return s.twelfth ? this.maudGivesLetter(player, s) : this.maudConfesses(player, s);
     return say(MAUD, "I have nothing to say to you.", "Walk on");
   }
 
@@ -205,14 +205,21 @@ export class FortyPaces implements Quest {
       ],
       () => {
         s.twelfth = true;
-        return scene(
-          [
-            [MAUD, "(She takes it from behind the stove. It was never burned.)\nTwelve gulls. Keep it. I have read it often enough.", "Read it"],
-            ["The letter", TWELFTH_LETTER, "Fold it up"],
-          ],
-          () => this.maudOffers(player, s),
-        );
+        return this.maudGivesLetter(player, s);
       },
+    );
+  }
+
+  /** Maud gives the twelfth letter, which needs a free slot. After that, and not before, she makes her offer. */
+  private maudGivesLetter(player: Ball, s: FortyPacesState): Dialog {
+    const inventory = inventoryOf(player);
+    if (s.laid || countItem(inventory, "twelfthLetter") > 0) return this.maudOffers(player, s);
+    return scene(
+      [
+        [MAUD, "(She takes it from behind the stove. It was never burned.)\nTwelve gulls. Keep it. I have read it often enough.", "Read it"],
+        ["The letter", TWELFTH_LETTER, "Fold it up"],
+      ],
+      () => (addItem(inventory, "twelfthLetter") ? this.maudOffers(player, s) : noHandFree()),
     );
   }
 
@@ -246,7 +253,7 @@ export class FortyPaces implements Quest {
     const inventory = inventoryOf(player);
     const hasShell = countItem(inventory, "driftmoorShell") > 0;
     if (!hasShell && !addItem(inventory, "driftmoorShell")) {
-      return say(MAUD, "You have no hand free. Make some room in your inventory, and come back. I am not going anywhere.", "I will be back");
+      return noHandFree();
     }
     s.step = STEP.done;
     s.ending = ending;
@@ -263,6 +270,8 @@ export class FortyPaces implements Quest {
     return say("The village", "The chest is heavier than the crate was. Maud walks up the road without a coat, and does not look back.", "Look around", shell);
   }
 }
+
+const noHandFree = (): Dialog => say(MAUD, "You have no hand free. Make some room in your inventory, and come back. I am not going anywhere.", "I will be back");
 
 /** Does the player have the letter with the thirteen gulls? Who saved before it was an item can take it on the beach again. */
 function hasLetter(player: Ball): boolean {
@@ -354,10 +363,10 @@ function knock(s: FortyPacesState | undefined): Dialog {
 }
 
 /** What E does at the lamps on the cape. */
-function lampActions(s: FortyPacesState | undefined): QuestAction[] {
+function lampActions(player: Ball, s: FortyPacesState | undefined): QuestAction[] {
   const hint = "Press E to look at the lamps";
   if (s && s.step >= STEP.confession) {
-    const letters = { place: LOW_LAMP, hint, act: () => lettersAtLamps(s) };
+    const letters = { place: LOW_LAMP, hint, act: () => lettersAtLamps(player, s) };
     return lampsTurned(s) ? [letters, { place: TURNED_LAMP, hint: "Press E to look at the low lamp", act: () => turnedLamp(s) }] : [letters];
   }
   return lampsTurned(s) ? [LOW_LAMP, TURNED_LAMP].map((place) => ({ place, hint, act: lampsMoved })) : [{ place: LOW_LAMP, hint, act: lampsInOrder }];
@@ -380,12 +389,15 @@ function lampsMoved(): Dialog {
 }
 
 /** What Aldous left behind. */
-function lettersAtLamps(s: FortyPacesState): Dialog {
+function lettersAtLamps(player: Ball, s: FortyPacesState): Dialog {
   if (s.laid) return say("The lamps", "Thirteen letters under thirteen stones. The wind turns up the corners, but none of them goes.", "Step back");
   const text =
     "A coat hangs on the post of the high lamp. Below it letters lie in a row, each under a stone, in the order of their gulls. One, two, three. After the eleventh there is an open place. Then comes the last one.\nThere is one trail in the sand, down to the water.";
-  if (!s.twelfth) return say("The lamps", text, "Step back");
+  // Who finished the quest before the letter was an item can lay it there without it.
+  const hasIt = countItem(inventoryOf(player), "twelfthLetter") > 0;
+  if (!s.twelfth || (!hasIt && s.step !== STEP.done)) return say("The lamps", text, "Step back");
   const lay = () => {
+    removeItem(inventoryOf(player), "twelfthLetter");
     s.laid = true;
   };
   return { speaker: "The lamps", text, options: [{ text: "Lay the twelfth letter in the open place.", choose: lay }, { text: "Step back." }] };

@@ -57,9 +57,12 @@ describe("the state of a quest", () => {
     expect(saved.inventory.filter(Boolean)).toEqual(["fish", "driftmoorShell"]);
   });
 
-  it("the letter and the crate only stay with a player that brings them somewhere", () => {
+  it("the letters and the crate only stay with a player that brings them somewhere", () => {
     const load = (step: number, item = "salvage") => parseProgress(JSON.stringify({ quests: { fortyPaces: { ...startFortyPaces(), step } }, inventory: [item] }), "fire").inventory[0];
     expect([load(STEP.haul), load(STEP.wreck), load(STEP.confession)]).toEqual(["salvage", null, null]);
     expect([load(STEP.letter, "gullLetter"), load(STEP.search, "gullLetter"), load(STEP.maud, "gullLetter")]).toEqual(["gullLetter", null, null]);
+    const twelfth = (changes: object) =>
+      parseProgress(JSON.stringify({ quests: { fortyPaces: { ...startFortyPaces(), step: STEP.confession, ...changes } }, inventory: ["twelfthLetter"] }), "fire").inventory[0];
+    expect([twelfth({ twelfth: true }), twelfth({}), twelfth({ twelfth: true, laid: true })]).toEqual(["twelfthLetter", null, null]);
   });
 });

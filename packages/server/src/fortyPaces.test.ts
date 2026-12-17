@@ -261,6 +261,7 @@ describe("Forty Paces: Maud", () => {
     const told = p.read();
     for (const part of ["Forty paces", "no post", "They did not know", "turn the lamps", TWELFTH_LETTER]) expect(told).toContain(part);
     expect(p.state()!.twelfth).toBe(true);
+    expect(p.inventory()).toContain("twelfthLetter");
     expect(p.dialog()!.options).toHaveLength(3);
     return p;
   };
@@ -272,7 +273,7 @@ describe("Forty Paces: Maud", () => {
     p.act();
     p.choose("Take the chest");
     p.read();
-    expect([world.progress("a")!.coins, p.view()!.ending, p.view()!.done, p.inventory()[0]]).toEqual([10 + TREASURE_COINS, "treasure", true, "driftmoorShell"]);
+    expect([world.progress("a")!.coins, p.view()!.ending, p.view()!.done, p.inventory()]).toEqual([10 + TREASURE_COINS, "treasure", true, holding("twelfthLetter", "driftmoorShell")]);
     expect(p.hint()).toBeNull(); // she is gone
     expect(parseFortyPaces(p.state())).toEqual(p.state());
   });
@@ -287,17 +288,31 @@ describe("Forty Paces: Maud", () => {
     p.choose("Ice");
     const after = world.progress("a")!;
     expect(after.elementXp).toEqual({ ...before, ice: before.ice + DEATH_XP });
-    expect([after.coins, p.inventory()[0], p.view()!.ending]).toEqual([10, "driftmoorShell", "death"]);
+    expect([after.coins, p.inventory()[1], p.view()!.ending]).toEqual([10, "driftmoorShell", "death"]);
+  });
+
+  it("makes no offer until there is room for the twelfth letter, and does not tell everything again", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearMaud, { state: at(STEP.confession), inventory: FULL_OF_FISH });
+    p.act();
+    expect(p.read()).toContain("Make some room");
+    expect([p.dialog(), p.inventory()]).toEqual([null, FULL_OF_FISH]);
+    questPlayer(world, nearMaud, { inventory: emptyInventory() });
+    p.act();
+    const told = p.read();
+    expect(told).toContain(TWELFTH_LETTER);
+    expect(told).not.toContain("I lay under the table");
+    expect([p.inventory()[0], p.dialog()!.options.length]).toEqual(["twelfthLetter", 3]);
   });
 
   it("waits when there is no room for the shell, and gives no second one", () => {
     const world = questWorld();
-    const p = confessing(world, FULL_OF_FISH);
+    const p = confessing(world, FULL_OF_FISH.map((item, i) => (i === 0 ? null : item)));
     p.choose("Take the chest");
     expect(p.dialog()!.text).toContain("Make some room");
     expect([p.state()!.step, world.progress("a")!.coins]).toEqual([STEP.confession, 10]);
     p.read();
-    questPlayer(world, nearMaud, { inventory: emptyInventory().map((_, i) => (i === 3 ? "driftmoorShell" : "fish")) });
+    questPlayer(world, nearMaud, { inventory: emptyInventory().map((_, i) => (i === 3 ? "driftmoorShell" : i === 0 ? "twelfthLetter" : "fish")) });
     p.act();
     p.choose("Take the chest");
     expect(p.state()!.step).toBe(STEP.done);
@@ -312,14 +327,28 @@ describe("Forty Paces: the lamps afterwards", () => {
     expect(p.view()!.lettersAtLamps).toBe(12);
     p.act();
     expect(p.read()).toContain("open place");
-    questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.done, { ending: "death", twelfth: true }) });
+    questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.done, { ending: "death", twelfth: true }), inventory: holding("fish", "twelfthLetter") });
     p.act();
     p.choose("Lay the twelfth letter");
-    expect([p.state()!.laid, p.view()!.lettersAtLamps]).toEqual([true, 13]);
+    expect([p.state()!.laid, p.view()!.lettersAtLamps, p.inventory()]).toEqual([true, 13, holding("fish")]);
     questPlayer(world, beside(TURNED_LAMP, 20, 0));
     p.act();
     p.choose("Carry it back");
     expect([p.state()!.lampBack, p.view()!.lampsTurned, p.hint()]).toEqual([true, false, null]);
+  });
+});
+
+describe("Forty Paces: the twelfth letter at the lamps", () => {
+  it("can be laid there without the item only by who finished the quest, from before it was an item", () => {
+    const world = questWorld();
+    const p = questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.confession, { twelfth: true }) });
+    p.act();
+    expect(p.dialog()!.options).toHaveLength(1);
+    p.read();
+    questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.done, { ending: "treasure", twelfth: true }) });
+    p.act();
+    p.choose("Lay the twelfth letter");
+    expect(p.state()!.laid).toBe(true);
   });
 });
 

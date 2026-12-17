@@ -100,7 +100,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
 
   const quests = parseQuests(raw.quests);
   const bank = parseBank(raw.bank);
-  // The letter and the crate of Forty Paces only exist while the player brings them somewhere.
+  // The letters and the crate of Forty Paces only exist while the player brings them somewhere.
   const inventory = parseInventory(raw.inventory).map((item) => (item && belongsInStep(item, quests?.fortyPaces) ? item : null));
   return {
     ...(quests ? { quests } : {}),

@@ -1385,7 +1385,8 @@ The steps:
 5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    From then on the lights on the cape point at the village, and nobody is outside in the village.
 6. When the player is within 200 units of the middle of the village with the crate, the crate is gone and the sea comes, in a private battle (see below).
-7. After the Tide Warden only Maud is left. She confesses, and gives the player the twelfth letter. The player chooses, and it is final:
+7. After the Tide Warden only Maud is left. She confesses, and gives the player the twelfth letter, which needs a free slot: without one she
+   waits, and makes no offer yet. The player chooses, and it is final:
    - take the chest of the village and say it was a storm: 3,000 coins. Maud leaves;
    - kill her: 10,000 XP in an element of choice. She does not fight back.
    - Both give the Driftmoor Shell, if the player does not have one. It needs a free slot; without one Maud waits.
@@ -1423,6 +1424,8 @@ The attack on the village:
   from every map, is not used up and cannot be dropped.
 - The letter with thirteen gulls is an item: it takes a slot, cannot be dropped or put in the bank, and only exists during step 3. Its text
   stays in the quest log. Who is at that step without it can take it on the beach again.
+- The letter with twelve gulls is an item too, with the same rules. It exists from when Maud gives it until the player lays it at the lamps, also
+  after the quest. Who finished the quest before it was an item can lay it there without it.
 - The crate of the Grey Gull takes a slot and cannot be dropped. It only exists during step 5 and 6.
 - Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamp (radius 8) is round and nothing
   can move through it.

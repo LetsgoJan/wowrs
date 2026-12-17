@@ -23,15 +23,6 @@ export const STEP = {
   done: 9,
 } as const;
 
-/** The items that only belong in the inventory during one step of the quest, with that step. */
-const QUEST_ITEM_STEPS: Partial<Record<ItemType, number>> = { gullLetter: STEP.letter, salvage: STEP.haul };
-
-/** Can a player have this item, with this state of the quest? */
-export function belongsInStep(item: ItemType, s: FortyPacesState | undefined): boolean {
-  const step = QUEST_ITEM_STEPS[item];
-  return step === undefined || step === s?.step;
-}
-
 const VERSION = 1;
 
 export interface FortyPacesState {
@@ -42,7 +33,7 @@ export interface FortyPacesState {
   left: boolean;
   /** The player saw the sea come into the village. From then on its people are gone, for this player. */
   attacked: boolean;
-  /** The player has the twelfth letter. */
+  /** Maud told everything and took out the twelfth letter. */
   twelfth: boolean;
   /** The player laid the twelfth letter between the others, at the lamps. */
   laid: boolean;
@@ -77,4 +68,12 @@ export function parseFortyPaces(raw: unknown): FortyPacesState | undefined {
 /** Do the lights on the cape point at the village, for this player? */
 export function lampsTurned(s: FortyPacesState | undefined): boolean {
   return s !== undefined && s.step >= STEP.haul && !s.lampBack;
+}
+
+/** Can a player have this item, with this state of the quest? Some items only exist during a part of it. */
+export function belongsInStep(item: ItemType, s: FortyPacesState | undefined): boolean {
+  if (item === "gullLetter") return s?.step === STEP.letter;
+  if (item === "salvage") return s?.step === STEP.haul;
+  if (item === "twelfthLetter") return s !== undefined && s.twelfth && !s.laid;
+  return true;
 }
