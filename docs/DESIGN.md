@@ -1414,7 +1414,7 @@ The attack on the village:
   or can help, and other players in the village do not see the player. When it is over the player is back on the shared map, where it stands.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
   quiet for 12 seconds. Then the Tide Warden comes.
-- He has three phases, each a third of his health. His attack is 22, then 27, then 32, and in the last phase the player he chases walks
+- He has three phases, each a third of his health. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
   25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: he takes no damage (and does
   not regenerate) until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
@@ -1428,15 +1428,16 @@ The attack on the village:
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level |
   |---|---|---|---|---|---|
-  | Tide Warden | 24 | 2,160 | 22 / 27 / 32 | 150 | water 55 |
-  | Tide Brute | 14 | 595 | 19 | 110 | water 42 |
-  | Deep Crawler | 9 | 305 | 13 | 140 | water 38 |
-  | Drowned Sailor (first wave) | 9 | 160 | 8 | 130 | water 30 |
-  | Drowned Sailor (called by the Warden) | 9 | 160 | 8 | 230 | lava 30 |
+  | Tide Warden | 24 | 4,200 | 65 / 95 / 130 | 150 | water 75 |
+  | Tide Brute | 14 | 1,700 | 65 | 110 | water 60 |
+  | Deep Crawler | 9 | 900 | 50 | 140 | water 54 |
+  | Drowned Sailor (first wave) | 9 | 400 | 27 | 130 | water 48 |
+  | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights): standing still and without potions, one player with level 40 in every element wins,
-  but only just, with nature, and with steam while the sailors of the Warden are there. Who keeps to nature loses at that level.
+- Balance (a test plays out these fights): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
+  player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
+  the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
   from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.

@@ -44,20 +44,20 @@ function seaMonster(name: string, radius: number, maxHealth: number, attack: num
 
 /** His attack (per second) and how much slower the player he chases walks, per phase. */
 export const WARDEN_PHASES = [
-  { attack: 22, aggroSlowPercent: 0 },
-  { attack: 27, aggroSlowPercent: 0 },
-  { attack: 32, aggroSlowPercent: 25 },
+  { attack: 65, aggroSlowPercent: 0 },
+  { attack: 95, aggroSlowPercent: 0 },
+  { attack: 130, aggroSlowPercent: 25 },
 ] as const;
 
-export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 2160, WARDEN_PHASES[0].attack, 55, 150);
-export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 160, 8, 30, 130);
+export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 4200, WARDEN_PHASES[0].attack, 75, 150);
+export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, 130);
 /**
  * The sailors that the Tide Warden calls. They are lava: nature is the best element against him, but the worst
  * against them. They are faster than a player, so nobody outruns them.
  */
-export const WARDEN_SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 160, 8, 30, MOVE_SPEED * 1.15, "lava");
-export const CRAWLER_TYPE = seaMonster(DEEP_CRAWLER, 9, 305, 13, 38, 140);
-export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 595, 19, 42, 110);
+export const WARDEN_SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, MOVE_SPEED * 1.15, "lava");
+export const CRAWLER_TYPE = seaMonster(DEEP_CRAWLER, 9, 900, 50, 54, 140);
+export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 1700, 65, 60, 110);
 export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, WARDEN_SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
 
 /** The chance that the Tide Warden leaves a Water Talisman, every time he is beaten. */

@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { DROWNED_SAILOR, ELEMENTS, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, elementDamageMultiplier, emptyInventory, type Element, type Inventory } from "@wowrs/shared";
+import { DROWNED_SAILOR, ELEMENTS, MAPS, MAUD, MOVE_SPEED, RECALL_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
+import { parseProgress } from "./progress";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
 import { testPlayer } from "./testBalls";
-import { chooseSpell } from "./testWorld";
+import { CENTER, chooseSpell, testWorld } from "./testWorld";
 import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, SEA_WAITS_MS, TALISMAN_CHANCE, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 import { World } from "./world";
 
@@ -238,33 +239,78 @@ describe("summoning the Warden", () => {
   });
 });
 
-/** Plays out the whole attack: the player stands still in the village, without potions. With `againstSailors` it switches to that element while the sailors of the Warden are there. */
-function playAttack(level: number, element: Element, againstSailors = element) {
-  const game = newGame();
-  const p = questPlayer(game, home, { state: haul(), inventory: crate(), level, element });
-  holdKeys(game, p.id, NO_INPUT);
-  let ms = 0;
-  const won = () => p.state()?.step === STEP.confession;
-  while (!won() && game.hasBall(p.id) && ms < 400_000) {
-    if (inBattle(game)) chooseSpell(game.worldOf(p.id)!, p.id, warden(game)?.shielded ? againstSailors : element);
-    game.tick(50);
-    ms += 50;
-  }
-  const me = game.hasBall("a") ? balls(game).find((b) => b.id === "a") : undefined;
-  return { won: won(), left: me ? me.health / me.maxHealth : 0 };
+const potionsLeft = (world: World) => countItem(world.possessions("a")!.inventory, "healthPotion");
+
+/** Alice with this level in every element and this many health potions. */
+function addFighter(world: World, level: number, potions: number, x: number, y: number) {
+  const inventory = emptyInventory().map((_, i) => (i < potions ? ("healthPotion" as const) : null));
+  const progress = { ...parseProgress("{}", "nature"), elementXp: perElement(xpForLevel(level)), unlockedSpells: [...ELEMENTS], mapId: world.mapId, position: { x, y }, inventory };
+  world.addPlayer("a", "Alice", { progress });
 }
 
-describe("the balance of the attack", () => {
-  it("a player at an average level of 40 wins, but only just, with nature and with steam against the sailors of the Warden, and not with one of the two bonuses missing", () => {
-    const both = playAttack(40, "nature", "steam");
-    expect(both.won).toBe(true);
-    expect(both.left).toBeLessThan(0.2);
-    expect(playAttack(40, "nature").won).toBe(false);
-    expect(playAttack(40, "water").won).toBe(false);
-  });
+/** Drinks a potion when the health is at or below this part of the max (the server refuses it during the cooldown). */
+function drink(world: World, below: number) {
+  const me = world.snapshot().find((b) => b.id === "a");
+  const slot = world.possessions("a")?.inventory.indexOf("healthPotion") ?? -1;
+  if (me && slot >= 0 && me.health <= me.maxHealth * below) world.useItem("a", slot);
+}
 
-  it("is too much at level 36, and no danger at level 60", () => {
-    expect(playAttack(36, "nature", "steam").won).toBe(false);
-    expect(playAttack(60, "water").won).toBe(true);
-  });
+/** Fights one monster with nature from full health, and drinks only when it gets dangerous; returns the potions left, or null when it lost. */
+function duel(type: CalledNpcType, level: number, potions: number): number | null {
+  const world = testWorld();
+  addFighter(world, level, potions, CENTER, CENTER);
+  const id = world.spawnNpcAt({ ...type, spawnMarker: "goblinSpawn" }, CENTER + type.radius + 10, CENTER);
+  for (let i = 0; i < 8000 && world.hasBall(id) && world.hasBall("a"); i++) {
+    drink(world, 0.35);
+    world.tick(50);
+  }
+  return world.hasBall("a") && !world.hasBall(id) ? potionsLeft(world) : null;
+}
+
+/**
+ * Plays the attack like a good player: an inventory full of potions, the first wave one by one with a rest after each, nature
+ * against the Warden, steam against his sailors, and a rest after each shield.
+ */
+function playWell(level: number): { won: boolean; potions: number } {
+  let potions = emptyInventory().length;
+  for (const type of FIRST_WAVE) {
+    const left = duel(type, level, potions);
+    if (left === null) return { won: false, potions: 0 };
+    potions = left;
+  }
+  let attack!: VillageAttack;
+  const world = new World(() => 0.5, MAPS.town, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
+  addFighter(world, level, potions, home.x, home.y);
+  attack.start();
+  world.tick(50);
+  for (const b of world.snapshot()) if (b.isNpc) world.damage(b.id, 1e6); // the first wave was fought above
+  let shielded = false;
+  for (let i = 0; i < 20_000 && attack.isOn() && world.hasBall("a"); i++) {
+    const boss = world.snapshot().find((b) => b.name === TIDE_WARDEN);
+    if (shielded && boss && !boss.shielded) {
+      const me = world.takePlayer("a")!;
+      me.health = me.maxHealth;
+      world.putPlayer(me);
+    }
+    shielded = !!boss?.shielded;
+    world.setElement("a", shielded ? "steam" : "nature");
+    drink(world, 0.8);
+    world.tick(50);
+  }
+  return world.hasBall("a") && !attack.isOn() ? { won: true, potions: potionsLeft(world) } : { won: false, potions: 0 };
+}
+
+describe("the balance of the attack, for who fights the monsters one by one and has an inventory full of health potions", () => {
+  it("at an average level of 40 it is just possible: every potion is needed", () => {
+    expect(playWell(40)).toEqual({ won: true, potions: 0 });
+  }, 30_000);
+
+  it("is too much at level 20, 30 and 39", () => {
+    for (const level of [20, 30, 39]) expect(playWell(level).won).toBe(false);
+  }, 30_000);
+
+  it("leaves room at level 50", () => {
+    const { won, potions } = playWell(50);
+    expect([won, potions > 0]).toEqual([true, true]);
+  }, 30_000);
 });
