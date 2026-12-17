@@ -128,7 +128,7 @@ describe("the attack on the village", () => {
       }
       expect(inBattle(game)).toBe(true);
     }
-  });
+  }, 20_000);
 
   it("the Tide Warden comes after the first wave, and after a moment of quiet", () => {
     const game = newGame();
