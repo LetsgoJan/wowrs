@@ -14,10 +14,10 @@ import {
   RECALL_MS,
   SHELL_PLACE,
   TILE_SIZE,
-  TURNED_LAMP,
   VILLAGERS,
   VILLAGE_PLACE,
   VILLAGE_SPOTS,
+  WESTERN_LIGHTS,
   WRECK_SPOTS,
   emptyInventory,
   isBlocked,
@@ -77,7 +77,7 @@ describe("Forty Paces: the night of the storm", () => {
     p.read();
     p.choose("I will look");
     expect(p.state()).toEqual(startFortyPaces());
-    expect(p.view()).toMatchObject({ title: "Forty Paces", done: false, bodyOnBeach: true, lampsTurned: false });
+    expect(p.view()).toMatchObject({ title: "Forty Paces", done: false, bodyOnBeach: true });
   });
 
   it("the ship is empty, and on the beach lies a woman with a letter", () => {
@@ -208,7 +208,7 @@ describe("Forty Paces: the plunder", () => {
     expect(seen(world, VILLAGE_PLACE)).toEqual([ALDOUS]);
   });
 
-  it("the crate needs a free slot, and when the player has it the lights have moved", () => {
+  it("the crate needs a free slot, and when the player has it Aldous has called the sea, and the lamps stand where they stood", () => {
     const world = questWorld();
     const p = questPlayer(world, atHold, { state: at(STEP.wreck), inventory: FULL_OF_FISH });
     p.act();
@@ -217,12 +217,12 @@ describe("Forty Paces: the plunder", () => {
     questPlayer(world, atHold, { inventory: emptyInventory() });
     p.act();
     p.choose("Take a crate");
-    expect([p.state()!.step, p.inventory()[0], p.view()!.lampsTurned]).toEqual([STEP.haul, "salvage", true]);
+    expect([p.state()!.step, p.inventory()[0]]).toEqual([STEP.haul, "salvage"]);
     expect(p.hint()).toBeNull(); // one is enough
     expect(seen(world, HOLD_PLACE)).toHaveLength(10); // nobody vanishes while the player looks
     questPlayer(world, beside(LOW_LAMP, 20, 0));
     p.act();
-    expect(p.read()).toContain("you look at the village");
+    expect(p.read()).toMatch(/each on its own spot.*carried something heavy/s);
     expect(seen(world, ALDOUS_CAPE_SPOT)).toEqual([]);
   });
 
@@ -259,7 +259,7 @@ describe("Forty Paces: Maud", () => {
     expect(seen(world, VILLAGE_PLACE)).toEqual([MAUD]);
     p.act();
     const told = p.read();
-    for (const part of ["Forty paces", "no post", "They did not know", "turn the lamps", TWELFTH_LETTER]) expect(told).toContain(part);
+    for (const part of ["Forty paces", "no post", "They did not know", "say the names", TWELFTH_LETTER]) expect(told).toContain(part);
     expect(p.state()!.twelfth).toBe(true);
     expect(p.inventory()).toContain("twelfthLetter");
     expect(p.dialog()!.options).toHaveLength(3);
@@ -321,7 +321,7 @@ describe("Forty Paces: Maud", () => {
 });
 
 describe("Forty Paces: the lamps afterwards", () => {
-  it("the letters lie there with an open place, and the low lamp can be put back", () => {
+  it("the letters lie there with an open place for the twelfth", () => {
     const world = questWorld();
     const p = questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.confession) });
     expect(p.view()!.lettersAtLamps).toBe(12);
@@ -331,10 +331,6 @@ describe("Forty Paces: the lamps afterwards", () => {
     p.act();
     p.choose("Lay the twelfth letter");
     expect([p.state()!.laid, p.view()!.lettersAtLamps, p.inventory()]).toEqual([true, 13, holding("fish")]);
-    questPlayer(world, beside(TURNED_LAMP, 20, 0));
-    p.act();
-    p.choose("Carry it back");
-    expect([p.state()!.lampBack, p.view()!.lampsTurned, p.hint()]).toEqual([true, false, null]);
   });
 });
 
@@ -377,7 +373,7 @@ describe("the places of Forty Paces", () => {
     for (const { name, spot, place } of PERSON_SPOTS) {
       for (const [dx, dy] of [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]]) expect([name, spot, free(place.x + dx, place.y + dy)]).toEqual([name, spot, true]);
     }
-    for (const place of [ALDOUS_DOOR, HOLD_PLACE, BODY_PLACE, CART_PLACE, LOW_LAMP, TURNED_LAMP, HIGH_LAMP]) {
+    for (const place of [ALDOUS_DOOR, HOLD_PLACE, BODY_PLACE, CART_PLACE, LOW_LAMP, HIGH_LAMP, WESTERN_LIGHTS.high, WESTERN_LIGHTS.low]) {
       expect([[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => free(place.x + dx * (place.radius + 15), place.y + dy * (place.radius + 15)))).toBe(true);
     }
   });

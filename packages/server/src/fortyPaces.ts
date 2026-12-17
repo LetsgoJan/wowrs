@@ -11,7 +11,6 @@ import {
   MAUD,
   SUMMON_PLACE,
   TALK_HINT,
-  TURNED_LAMP,
   VILLAGE_PLACE,
   addItem,
   countItem,
@@ -22,7 +21,7 @@ import {
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { PERSON_SPOTS, SIGHT, whereIs, type Spot } from "./fortyPacesPeople";
-import { STEP, lampsTurned, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
+import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { THIRTEENTH_LETTER, TWELFTH_LETTER, jorenAtNight, maudAtNight, villagerTalks } from "./fortyPacesTexts";
 import { inventoryOf } from "./jobs";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
@@ -100,7 +99,7 @@ export class FortyPaces implements Quest {
   private summon(player: Ball): Dialog {
     return {
       speaker: "The pier",
-      text: "A lantern hangs on the last post. Turned to the land, it shines into an empty village. The water under the planks is very still.",
+      text: "A lantern hangs on the last post, in front of an empty village. The water under the planks is very still, as if it waits for a name.",
       options: [{ text: "Summon the Warden.", choose: () => this.world.enterBattle(player.id) }, { text: "Leave it." }],
     };
   }
@@ -161,7 +160,7 @@ export class FortyPaces implements Quest {
         return;
       }
       s.step = STEP.haul;
-      if (!s.attacked) this.world.tell(player.id, { type: "questNews", text: "Far away on the cape, the two lights do not stand the way they did." });
+      if (!s.attacked) this.world.tell(player.id, { type: "questNews", text: "Far away on the cape somebody calls names over the water, one after the other." });
     };
     return {
       speaker: "The hold",
@@ -195,11 +194,11 @@ export class FortyPaces implements Quest {
         [
           MAUD,
           "You saw how he looked at me. I could not stand there alone. They did not know about her, not one of them. It was one word. I still do not understand why he believed it so quickly.",
-          "And the lights?",
+          "What did he do?",
         ],
         [
           MAUD,
-          "His grandfather told all of us the same story, when we were small. What comes when you turn the lamps to the land. You give the sea somebody you love, and then you say the names. Mine first, I think. I wonder whether he said his own.",
+          "His grandfather told all of us the same story, when we were small. What comes when you call it. You give the sea somebody you love, and then you say the names. He carried her into the water himself. And then mine first, I think. I wonder whether he said his own.",
           "Where is the letter?",
         ],
       ],
@@ -239,7 +238,7 @@ export class FortyPaces implements Quest {
   private killMaud(player: Ball, s: FortyPacesState): Dialog {
     return {
       speaker: MAUD,
-      text: "(She does not run. She sits down, and pulls her apron straight.)\nWill you put the lamp back, afterwards? There are ships.\n(Choose the element that gets the XP.)",
+      text: "(She does not run. She sits down, and pulls her apron straight.)\nWill you keep the lamps burning, afterwards? There are ships.\n(Choose the element that gets the XP.)",
       options: ELEMENTS.map((element) => ({
         text: element.charAt(0).toUpperCase() + element.slice(1),
         choose: () => this.finish(player, s, "death", element),
@@ -311,7 +310,7 @@ function aldousAsks(player: Ball): Dialog {
     [
       [
         ALDOUS,
-        "You are standing in the light. ...There. Every ship to the town steers by these two. As long as one lamp stands right above the other, you are in the channel, and you are safe.",
+        "You are standing in the light. ...There. Every ship to the town steers by these two. First by the pair on the rocks in the west, and then by mine. As long as one lamp stands right above the other, you are in the channel, and you are safe.",
         "There is a ship on the beach",
       ],
       [
@@ -328,7 +327,7 @@ function aldousAsks(player: Ball): Dialog {
           text: "I will look.",
           choose: () => {
             (player.quests ??= {}).fortyPaces ??= startFortyPaces();
-            return say(ALDOUS, "She lies to the east of the cape. (Press Q to open your quest log.)", "Go");
+            return say(ALDOUS, "She lies on the beach, to the west of the cape. (Press Q to open your quest log.)", "Go");
           },
         },
         { text: "Not tonight." },
@@ -364,26 +363,23 @@ function knock(s: FortyPacesState | undefined): Dialog {
 
 /** What E does at the lamps on the cape. */
 function lampActions(player: Ball, s: FortyPacesState | undefined): QuestAction[] {
-  const hint = "Press E to look at the lamps";
-  if (s && s.step >= STEP.confession) {
-    const letters = { place: LOW_LAMP, hint, act: () => lettersAtLamps(player, s) };
-    return lampsTurned(s) ? [letters, { place: TURNED_LAMP, hint: "Press E to look at the low lamp", act: () => turnedLamp(s) }] : [letters];
-  }
-  return lampsTurned(s) ? [LOW_LAMP, TURNED_LAMP].map((place) => ({ place, hint, act: lampsMoved })) : [{ place: LOW_LAMP, hint, act: lampsInOrder }];
+  const act = () => (s && s.step >= STEP.confession ? lettersAtLamps(player, s) : s?.step === STEP.haul ? lampsAlone() : lampsInOrder());
+  return [{ place: LOW_LAMP, hint: "Press E to look at the lamps", act }];
 }
 
 function lampsInOrder(): Dialog {
   return say(
     "The lamps",
-    "A high lamp on a post, that stands fast, and a low one with a handle. There are two worn spots in the grass, forty paces apart. The low lamp stands on one of them.",
+    "A high lamp on a post, that stands fast, and a low one with a handle. There are two worn spots in the stone, forty paces apart. The low lamp stands on one of them.",
     "Step back",
   );
 }
 
-function lampsMoved(): Dialog {
+/** Aldous gave Linne to the sea, and said the names. */
+function lampsAlone(): Dialog {
   return say(
     "The lamps",
-    "The low lamp stands on the land side now, in grass where no lamp ever stood. Look along the two of them, and you look at the village.\nIn the sand a pair of feet went down to the water. They sank in deep. The same feet came back, and on the way back they did not.",
+    "Both lamps burn, each on its own spot, and nobody is with them.\nA trail of wet sand goes over the stone, down to the water. They are the steps of somebody who carried something heavy. At the edge lies a sheet, one of the good ones, folded very straight.",
     "Step back",
   );
 }
@@ -392,7 +388,7 @@ function lampsMoved(): Dialog {
 function lettersAtLamps(player: Ball, s: FortyPacesState): Dialog {
   if (s.laid) return say("The lamps", "Thirteen letters under thirteen stones. The wind turns up the corners, but none of them goes.", "Step back");
   const text =
-    "A coat hangs on the post of the high lamp. Below it letters lie in a row, each under a stone, in the order of their gulls. One, two, three. After the eleventh there is an open place. Then comes the last one.\nThere is one trail in the sand, down to the water.";
+    "A coat hangs on the post of the high lamp. Below it letters lie in a row, each under a stone, in the order of their gulls. One, two, three. After the eleventh there is an open place. Then comes the last one.\nThere is one trail of sand over the stone, down to the water.";
   // Who finished the quest before the letter was an item can lay it there without it.
   const hasIt = countItem(inventoryOf(player), "twelfthLetter") > 0;
   if (!s.twelfth || (!hasIt && s.step !== STEP.done)) return say("The lamps", text, "Step back");
@@ -401,17 +397,6 @@ function lettersAtLamps(player: Ball, s: FortyPacesState): Dialog {
     s.laid = true;
   };
   return { speaker: "The lamps", text, options: [{ text: "Lay the twelfth letter in the open place.", choose: lay }, { text: "Step back." }] };
-}
-
-function turnedLamp(s: FortyPacesState): Dialog {
-  const carryBack = () => {
-    s.lampBack = true;
-  };
-  return {
-    speaker: "The low lamp",
-    text: "It still burns, and it still shows the way to the village. The handle is worn smooth by one hand.",
-    options: [{ text: "Carry it back to its old spot.", choose: carryBack }, { text: "Leave it." }],
-  };
 }
 
 /* ---- The beach and the wreck ---- */

@@ -1,12 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { HIGH_LAMP, LOW_LAMP, TURNED_LAMP, VILLAGE_PLACE } from "@wowrs/shared";
+import { CAPE_LIGHTS, MAPS, TILE_SIZE, WESTERN_LIGHTS, terrainAt } from "@wowrs/shared";
 import { beamEnd } from "./questPlaces";
 
-const direction = (to: { x: number; y: number }) => Math.atan2(to.y - HIGH_LAMP.y, to.x - HIGH_LAMP.x);
-
-describe("the lights on the cape", () => {
-  it("point out to sea, and at the village when the low lamp is turned", () => {
-    expect(direction(beamEnd(LOW_LAMP))).toBeCloseTo(Math.PI / 2, 1); // south
-    expect(Math.abs(direction(beamEnd(TURNED_LAMP)) - direction(VILLAGE_PLACE))).toBeLessThan(0.05);
+describe("the leading lights", () => {
+  it("shine from the high lamp over the low one, out over the water", () => {
+    for (const lights of [WESTERN_LIGHTS, CAPE_LIGHTS]) {
+      const { high, low } = lights;
+      const end = beamEnd(lights);
+      expect(Math.atan2(end.y - high.y, end.x - high.x)).toBeCloseTo(Math.atan2(low.y - high.y, low.x - high.x));
+      expect(terrainAt(MAPS.town, Math.floor(end.x / TILE_SIZE), Math.floor(end.y / TILE_SIZE))).toBe("water");
+    }
   });
 });

@@ -1,8 +1,8 @@
-import { BODY_PLACE, CART_PLACE, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, TURNED_LAMP, WORN_SPOT, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BODY_PLACE, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, WESTERN_LIGHTS, WORN_SPOT, type GameMap, type LeadingLights, type QuestPlace, type QuestView } from "@wowrs/shared";
 
 /**
  * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in
- * world coordinates: the lamps on the cape and what lies there, the hatch of the Grey Gull, and
+ * world coordinates: the two pairs of lamps and what lies at those on the cape, the hatch of the Grey Gull, and
  * what is on the beach next to it.
  */
 
@@ -43,33 +43,34 @@ function drawGlow(ctx: Ctx, { x, y }: QuestPlace, size: number, timeMs: number):
 /** How far the line of the two lights can be seen over the ground (units). */
 const BEAM_LENGTH = 420;
 
-/** Where the lights point: from the high lamp over the low one, out to sea or to the land. */
-export function beamEnd(low: QuestPlace): { x: number; y: number } {
-  const [dx, dy] = [low.x - HIGH_LAMP.x, low.y - HIGH_LAMP.y];
+/** Where the lights point: from the high lamp over the low one, along the channel. */
+export function beamEnd({ high, low }: LeadingLights): { x: number; y: number } {
+  const [dx, dy] = [low.x - high.x, low.y - high.y];
   const length = Math.hypot(dx, dy);
-  return { x: HIGH_LAMP.x + (dx / length) * BEAM_LENGTH, y: HIGH_LAMP.y + (dy / length) * BEAM_LENGTH };
+  return { x: high.x + (dx / length) * BEAM_LENGTH, y: high.y + (dy / length) * BEAM_LENGTH };
 }
 
 /** A pale beam over the ground, that gets wider and fainter. */
-function drawBeam(ctx: Ctx, low: QuestPlace): void {
-  const end = beamEnd(low);
-  const light = ctx.createLinearGradient(HIGH_LAMP.x, HIGH_LAMP.y, end.x, end.y);
+function drawBeam(ctx: Ctx, lights: LeadingLights): void {
+  const end = beamEnd(lights);
+  const { x, y } = lights.high;
+  const light = ctx.createLinearGradient(x, y, end.x, end.y);
   light.addColorStop(0, "rgba(255, 236, 170, 0.35)");
   light.addColorStop(1, "rgba(255, 236, 170, 0)");
   // Across the beam, one unit long.
-  const [ax, ay] = [-(end.y - HIGH_LAMP.y) / BEAM_LENGTH, (end.x - HIGH_LAMP.x) / BEAM_LENGTH];
+  const [ax, ay] = [-(end.y - y) / BEAM_LENGTH, (end.x - x) / BEAM_LENGTH];
   ctx.beginPath();
-  ctx.moveTo(HIGH_LAMP.x - ax * 3, HIGH_LAMP.y - ay * 3);
+  ctx.moveTo(x - ax * 3, y - ay * 3);
   ctx.lineTo(end.x - ax * 24, end.y - ay * 24);
   ctx.lineTo(end.x + ax * 24, end.y + ay * 24);
-  ctx.lineTo(HIGH_LAMP.x + ax * 3, HIGH_LAMP.y + ay * 3);
+  ctx.lineTo(x + ax * 3, y + ay * 3);
   ctx.fillStyle = light;
   ctx.fill();
 }
 
-/** A spot where a lamp stood so often that no grass grows there. */
+/** A spot where a lamp stood so often that the stone is smooth and pale there. */
 function drawWornSpot(ctx: Ctx, { x, y }: QuestPlace): void {
-  ellipse(ctx, x, y, 12, 10, "rgba(117, 94, 36, 0.75)", false);
+  ellipse(ctx, x, y, 12, 10, "rgba(176, 168, 152, 0.55)", false);
 }
 
 /** The high lamp, from above: a lantern on a post with four legs. */
@@ -143,13 +144,14 @@ export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null,
   if (quest?.bodyOnBeach) drawBody(ctx, BODY_PLACE);
   if (quest?.done) drawPierLantern(ctx, SUMMON_PLACE, timeMs);
   if (quest?.cartOnBeach) drawCart(ctx, CART_PLACE);
-  const low = quest?.lampsTurned ? TURNED_LAMP : LOW_LAMP;
   drawWornSpot(ctx, LOW_LAMP);
   drawWornSpot(ctx, WORN_SPOT);
-  drawBeam(ctx, low);
+  for (const lights of [WESTERN_LIGHTS, CAPE_LIGHTS]) drawBeam(ctx, lights);
   if (quest && quest.lettersAtLamps > 0) drawLetters(ctx, quest.lettersAtLamps);
-  drawHighLamp(ctx, HIGH_LAMP, timeMs);
-  drawLowLamp(ctx, low, timeMs);
+  for (const { high, low } of [WESTERN_LIGHTS, CAPE_LIGHTS]) {
+    drawHighLamp(ctx, high, timeMs);
+    drawLowLamp(ctx, low, timeMs);
+  }
   ctx.restore();
 }
 

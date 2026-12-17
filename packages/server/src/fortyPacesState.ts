@@ -37,13 +37,11 @@ export interface FortyPacesState {
   twelfth: boolean;
   /** The player laid the twelfth letter between the others, at the lamps. */
   laid: boolean;
-  /** The player put the low lamp back. */
-  lampBack: boolean;
   ending: QuestEnding | null;
 }
 
 export function startFortyPaces(): FortyPacesState {
-  return { version: VERSION, step: STEP.search, left: false, attacked: false, twelfth: false, laid: false, lampBack: false, ending: null };
+  return { version: VERSION, step: STEP.search, left: false, attacked: false, twelfth: false, laid: false, ending: null };
 }
 
 /** Reads a saved state; undefined when it is missing or not right. */
@@ -60,14 +58,8 @@ export function parseFortyPaces(raw: unknown): FortyPacesState | undefined {
     attacked: s.attacked === true || s.step > STEP.haul,
     twelfth: s.twelfth === true,
     laid: s.laid === true,
-    lampBack: s.lampBack === true,
     ending,
   };
-}
-
-/** Do the lights on the cape point at the village, for this player? */
-export function lampsTurned(s: FortyPacesState | undefined): boolean {
-  return s !== undefined && s.step >= STEP.haul && !s.lampBack;
 }
 
 /** Can a player have this item, with this state of the quest? Some items only exist during a part of it. */

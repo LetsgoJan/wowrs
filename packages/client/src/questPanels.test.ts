@@ -8,7 +8,6 @@ const quest: QuestView = {
   journal: ["Somebody lost a bell.", "It was not me."],
   clues: [{ title: "Logbook page", text: "First the Moon." }],
   done: false,
-  lampsTurned: false,
   bodyOnBeach: false,
   cartOnBeach: false,
   lettersAtLamps: 0,

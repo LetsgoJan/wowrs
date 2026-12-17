@@ -128,6 +128,8 @@
   | #bf360c | Magma Golem spawn | yes |
   | #33691e | Elder Ent spawn | yes |
   | #9e9e9e | Granite Golem spawn | yes |
+  | #8f6910 | high lamp (see Quests) | no (the lamp) |
+  | #c49832 | low lamp (see Quests) | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -326,28 +328,28 @@
 - The land south of the town, on the same map (from about tile row 830 down, tile column 490 to 980): about 400 x 400 tiles of land,
   where the quest Forty Paces takes place (see Quests).
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
-  Eldergrove. Halfway a cape sticks out to the south, with sea on three sides. The strip of
-  shallow water is wider in some places. In the sea lie one big and three small islands; a sandbank of shallow water
-  leads to the big one, the others cannot be reached.
+  Eldergrove. Halfway a cape of stone and rock sticks out to the south, with sea on three sides. West of it
+  a big mass of rock lies in the sea, close to the beach: ships go through the pass between them. The strip of
+  shallow water is wider in some places. In the sea lie a big and a small island; a sandbank of shallow water
+  leads to the big one, the small one cannot be reached.
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
-  village and along the moor to the far west, and from there into Eldergrove. A side road goes onto the cape.
-- The land is grass, with light meadows by the village and on the cape, groves, ridges of rock and
+  village and along the moor to the beach west of the cape. From there the way to Eldergrove goes over the beach.
+  A side road goes to the cape; the way onto it is east of the rocks at its end.
+- The land is grass, with light meadows by the village, groves, ridges of rock and
   ponds of deep water (they block). In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
-  - the Grey Gull: a wreck broken in two on the beach of the bay east of the cape;
-  - the two lamps, at the end of the road on the cape (see Quests);
-  - the hidden cove, in the bay west of the cape: a small beach behind a wall of rock, with one narrow
-    way in on the land side;
+  - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
+  - two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
     end of a path.
-- NPCs (56 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+- NPCs (40 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
   Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
-  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape and the grass in the
-  west. They live away from the roads: a player on the coast road or the road to the cape does not come
+  Frelyord: 12 Goblins on the moor, 4 Crabs on the beaches and 2 Crows on the grass.
+  They live away from the roads: a player on the coast road, the beach to the west or the cape does not come
   within their aggro range.
 
 ### Eldergrove
@@ -356,13 +358,13 @@
 - Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
   dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
   the west it is dark grass; in between they run into each other.
-- There are two roads in: the west road of the town, past the woodcutter, and the coast road of the
-  Driftmoor Coast. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: two
+- There are two roads in: the west road of the town, past the woodcutter, and the beach of the
+  Driftmoor Coast, where a road goes into the forest. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: two
   to the grass around the town, north and south of the woodcutter's clearing, and from the southern one a
   branch to the Driftmoor Coast. Two more passages go to the Driftmoor Coast further south. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
 - Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
-  goes on from the beach of the Driftmoor Coast. A small island in the sea cannot be reached.
+  goes on from the beach of the Driftmoor Coast. A small island and the rocks in the sea cannot be reached.
 - Places:
   - the ancient tree: one giant tree (a crown of about 19 tiles across, drawn by the client on a round
     block of forest) in the middle of a large light glade, at the heart of the loop;
@@ -372,8 +374,8 @@
   - the ruin: broken stone walls around a floor of stones, in the north-west;
   - the swamp: dark grass with pools of deep water (they block) and clumps of trees, deep in the west.
 
-- NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
-  Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
+- NPCs (55 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 3
+  Baby Crows. In the middle: 8 Goblins, 9 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
   All but the baby NPCs live away from the main path: a player on it does not come within their aggro
   range. There are none near the ancient tree or on the island in the lake.
 
@@ -1365,9 +1367,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 In Driftmoor Coast, for players with an average level of 20 or more (Aldous says so when he asks).
 
 What happened (no single person tells all of this):
-- Ships to the town steer by two leading lights on the cape: a high lamp that stands fast and a low one that can be lifted. One right
-  above the other means: you are in the channel. Eleven people live in the fishing village. A few times a year they move the low lamp
-  forty paces. A ship then runs onto the sand, the village saves the crew and gives them soup, and takes a part of the cargo. In the
+- Ships to the town steer by leading lights: a high lamp that stands fast and a low one that can be lifted. One right
+  above the other means: you are in the channel. There are two pairs. The western pair leads a ship from the sea to the coast, until
+  the pair on the cape stands in line; that one leads it on, through the pass. Eleven people live in the fishing village. A few times a year they move the low lamp
+  on the cape forty paces. A ship then runs onto the sand, the village saves the crew and gives them soup, and takes a part of the cargo. In the
   morning the lamp is back. Nobody ever died of it.
 - Aldous keeps the lamps and cannot read. His daughter Linne works for a company that insures ships. Maud fetches the post and
   reads him her letters. At the top of each letter Linne draws little gulls, one more than on the last, so that he sees when he misses one.
@@ -1376,18 +1379,20 @@ What happened (no single person tells all of this):
 - Maud tells Aldous that everybody knew. Joren, his oldest friend, thinks that he asks about the danger of the trick, and says: "We all
   knew that it could happen one day." So Aldous believes it.
 - While the village empties the wreck, Aldous does what his grandfather told him never to do: he gives Linne to the sea, names the
-  village, and turns the lights to the land. The Tide Warden comes to collect the debt.
+  village. He carries her body into the water and says the names: that calls the Tide Warden, who comes to collect the debt. The lamps
+  have nothing to do with it: moving them only wrecks ships.
 
 The steps:
 1. The village is awake and wet, and everybody has an excuse. Aldous, on the cape, asks whether anybody is alive on the Grey Gull. The quest
    begins when the player promises to look.
-2. The ship is empty. On the beach east of it lies a young woman, with an unfinished letter with thirteen gulls. Taking the
+2. The ship is empty. On the beach next to it lies a young woman, with an unfinished letter with thirteen gulls. Taking the
    letter puts it in the inventory (it needs a free slot).
 3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
    inventory. He goes to Maud. Without the letter he only asks whether the player looked on the beach.
 4. In front of her door Aldous asks Maud about the missing letter, and then Joren. The player only listens.
 5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
-   From then on the lights on the cape point at the village, and nobody is outside in the village.
+   Then Aldous gives Linne to the sea and says the names: the player hears somebody call names over the water. The lamps stay where
+   they are. Nobody is outside in the village any more.
 6. When the player is within 200 units of the middle of the village with the crate, the crate is gone and the sea comes, in a private battle (see below).
 7. After the Tide Warden only Maud is left. She confesses, and gives the player the twelfth letter, which needs a free slot: without one she
    waits, and makes no offer yet. The player chooses, and it is final:
@@ -1396,8 +1401,8 @@ The steps:
    - Both give the Driftmoor Shell, if the player does not have one. It needs a free slot; without one Maud waits.
 
 Things to notice, that nobody points out: the two worn spots at the lamps, the bunk with clean sheets on the ship, the name plate of another ship in
-the handcart, Tobias and his forty paces, the door of Aldous' house, and the footprints at the turned lamps. After the fight the letters lie at
-the lamps in a row, with an open place: the player can lay the twelfth there, and can carry the low lamp back. There is no reward for that.
+the handcart, Tobias and his forty paces, the door of Aldous' house, and the trail of wet sand from the lamps to the water. After the fight the letters lie at
+the lamps in a row, with an open place: the player can lay the twelfth there. There is no reward for that.
 
 The attack on the village:
 - It is a private battle: the player goes on at the same place, but in its own copy of the map, with only the sea monsters. Nobody else sees it
@@ -1431,8 +1436,9 @@ The attack on the village:
 - The letter with twelve gulls is an item too, with the same rules. It exists from when Maud gives it until the player lays it at the lamps, also
   after the quest. Who finished the quest before it was an item can lay it there without it.
 - The crate of the Grey Gull takes a slot and cannot be dropped. It only exists during step 5 and 6.
-- Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamp (radius 8) is round and nothing
-  can move through it.
+- Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamps (radius 8) are round and nothing
+  can move through them. The lamps stand on their markers on the map image. The other worn spot is where the low lamp of the cape leads ships onto the beach of the
+  Grey Gull.
 - This quest replaced The Drowned Bell. Who did that one, or was busy with it, can do this one from the beginning; its items are gone,
   except the Driftmoor Shell.
 

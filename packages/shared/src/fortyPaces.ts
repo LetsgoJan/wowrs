@@ -47,39 +47,57 @@ export const VILLAGE_SPOTS: Record<string, QuestPlace> = {
 };
 /** The same people on the beach next to the wreck. Aldous does not come. */
 export const WRECK_SPOTS: Record<string, QuestPlace> = {
-  [JOREN]: place(788, 1077, 10),
-  [MAUD]: place(778, 1076, 10),
-  Hilda: place(794, 1074, 10),
-  Osric: place(773, 1080, 10),
-  Greta: place(812, 1079, 10),
-  Tobias: place(800, 1076, 10),
-  Wenna: place(804, 1074, 10),
-  Pell: place(792, 1080, 10),
-  Edda: place(798, 1080, 10),
-  Corin: place(784, 1074, 10),
+  [JOREN]: place(587, 1063, 10),
+  [MAUD]: place(577, 1062, 10),
+  Hilda: place(593, 1060, 10),
+  Osric: place(572, 1066, 10),
+  Greta: place(611, 1065, 10),
+  Tobias: place(599, 1062, 10),
+  Wenna: place(603, 1060, 10),
+  Pell: place(591, 1066, 10),
+  Edda: place(597, 1066, 10),
+  Corin: place(583, 1060, 10),
 };
-/** Aldous with his lamps, at the end of the road on the cape. */
-export const ALDOUS_CAPE_SPOT = place(707, 1195, 10);
+/** Aldous with his lamps, at the end of the cape. */
+export const ALDOUS_CAPE_SPOT = place(709, 1201, 10);
 /** The door of his house in the village. */
 export const ALDOUS_DOOR = place(832, 986, 10);
 
 /** The hold of the Grey Gull. */
-export const HOLD_PLACE = place(782, 1085, 15);
+export const HOLD_PLACE = place(581, 1071, 15);
 /** Where the sea left the young woman. */
-export const BODY_PLACE = place(807, 1080, 8);
+export const BODY_PLACE = place(606, 1066, 8);
 /** The handcart of the village, on the beach during the plunder. */
-export const CART_PLACE = place(807, 1072, 10);
+export const CART_PLACE = place(606, 1058, 10);
 
-/** The leading lights: the high lamp stands fast, the low one can be lifted. */
-export const HIGH_LAMP = place(713, 1185, 8);
-/** Where the low lamp belongs, and the other worn spot in the grass. */
-export const LOW_LAMP = place(713, 1200, 7);
-export const WORN_SPOT = place(696, 1200, 7);
-/** Where the low lamp stands when the lights point at the village. */
-export const TURNED_LAMP = place(721, 1173, 7);
+/**
+ * Two leading lights: the high lamp stands fast, the low one can be lifted. Who sees one right above
+ * the other is in the channel: on the line from the high lamp over the low one, out to sea.
+ */
+export interface LeadingLights {
+  high: QuestPlace;
+  low: QuestPlace;
+}
 
-/** Where the Driftmoor Shell brings a player: on the road of the cape, near the lamps. */
-export const SHELL_PLACE = { x: tileCenter(708), y: tileCenter(1190) };
+/** The pairs of lamps on a map, from its markers, from west to east. Each high lamp belongs to the low lamp nearest to it. */
+export function leadingLights(map: GameMap): LeadingLights[] {
+  const lamps = (type: "highLamp" | "lowLamp", radius: number) => map.markers.filter((m) => m.type === type).map((m) => place(m.tileX, m.tileY, radius));
+  const lows = lamps("lowLamp", 7);
+  const distance = (a: QuestPlace, b: QuestPlace) => Math.hypot(a.x - b.x, a.y - b.y);
+  return lamps("highLamp", 8)
+    .map((high) => ({ high, low: lows.reduce((best, low) => (distance(high, low) < distance(high, best) ? low : best)) }))
+    .sort((a, b) => a.high.x - b.high.x);
+}
+
+/** The western lights lead a ship from the sea to the coast, and those on the cape from there through the pass. */
+export const [WESTERN_LIGHTS, CAPE_LIGHTS] = leadingLights(TOWN_MAP);
+/** The lamps of Aldous, on the cape. */
+export const { high: HIGH_LAMP, low: LOW_LAMP } = CAPE_LIGHTS;
+/** The other worn spot on the cape: with the low lamp here, the lights lead a ship onto the beach where the Grey Gull lies. */
+export const WORN_SPOT = place(705, 1188, 7);
+
+/** Where the Driftmoor Shell brings a player: on the cape, near the lamps. */
+export const SHELL_PLACE = { x: tileCenter(711), y: tileCenter(1192) };
 
 /** Where the sea monsters and the Tide Warden come out of the sea, in the shallow water next to the pier. */
 export const LANDING_PLACES: readonly QuestPlace[] = [place(892, 984, 10), place(893, 962, 10), place(891, 990, 10), place(894, 958, 10)];
@@ -90,5 +108,5 @@ export const SUMMON_PLACE = place(896, 978, 6);
 
 /** The things of the quest that nothing can move through. */
 export function questObstacles(map: GameMap): QuestPlace[] {
-  return map === TOWN_MAP ? [HIGH_LAMP] : [];
+  return map === TOWN_MAP ? [WESTERN_LIGHTS.high, CAPE_LIGHTS.high] : [];
 }

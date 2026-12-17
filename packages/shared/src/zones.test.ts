@@ -96,8 +96,8 @@ describe("the town map", () => {
     }
     const reached = (x: number, y: number) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => seen[(y + dy) * width + x + dx] === 1);
     for (const m of markers.filter((m) => !isBlocked(TOWN_MAP, m.tileX, m.tileY))) expect([m.type, m.tileX, m.tileY, reached(m.tileX, m.tileY)]).toEqual([m.type, m.tileX, m.tileY, true]);
-    // The ancient tree, the lake and its island, the lumber camp, the ruin, the swamp, the stone circle, the cape, the cove, the mine and the glacier.
-    for (const [x, y] of [[300, 830], [308, 622], [334, 586], [438, 590], [52, 656], [71, 918], [588, 960], [708, 1190], [576, 1146], [52, 309], [148, 112]]) {
+    // The ancient tree, the lake and its island, the lumber camp, the ruin, the swamp, the stone circle, the lamps on the cape, the beach of the wreck, the mine and the glacier.
+    for (const [x, y] of [[300, 830], [308, 622], [334, 586], [438, 590], [52, 656], [71, 918], [588, 960], [711, 1192], [581, 1066], [52, 309], [148, 112]]) {
       expect([x, y, reached(x, y)]).toEqual([x, y, true]);
     }
   });
@@ -177,20 +177,14 @@ describe("the Driftmoor Coast", () => {
   const canReach = (x: number, y: number) => reach[tileAt(EAST + x, y)] === 1;
   const spawns = spawnsOf("Driftmoor Coast").map((m) => ({ ...m, tileX: m.tileX - EAST, tileY: m.tileY - NORTH }));
 
-  it("can be walked from the town to the cape, the village, the cove, the stone circle, the island, the west end and the beach", () => {
-    for (const [x, y] of [[218, 790], [366, 570], [86, 746], [98, 560], [334, 756], [36, 748], [400, 430], [276, 440]]) {
+  it("can be walked from the town to the cape, the village, the beach of the wreck, the western lamps, the stone circle, the island and the beach", () => {
+    for (const [x, y] of [[221, 792], [366, 570], [91, 666], [7, 680], [98, 560], [334, 756], [400, 430], [276, 440]]) {
       expect([x, y, canReach(x, y)]).toEqual([x, y, true]);
     }
   });
 
-  it("has only one way into the hidden cove", () => {
-    const closed = reachable((x, y) => Math.hypot(x - EAST - 68, y - NORTH - 743) < 6);
-    expect(closed[tileAt(EAST + 36, 748)]).toBe(1); // the road goes on
-    expect(closed[tileAt(EAST + 86, 746)]).toBe(0);
-  });
-
   it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
-    expect(spawns.length).toBe(56);
+    expect(spawns.length).toBe(40);
     for (const m of spawns) {
       const type = NPC_TYPES.find((t) => t.spawnMarker === m.type)!;
       expect(canReach(m.tileX, m.tileY)).toBe(true);
@@ -208,20 +202,22 @@ describe("the Driftmoor Coast", () => {
     expect([terrainAt(TOWN_MAP, 849, 1174), terrainAt(TOWN_MAP, 931, 1199)]).toEqual(["house", "ship"]);
   });
 
-  it("keeps the strong NPCs away from the road: it can be walked to the west end and the cape without aggro", () => {
+  it("keeps the strong NPCs away from the road: the road, the beach to the west and the cape can be walked without aggro", () => {
     const strong = spawns.map((m) => ({ ...m, npc: NPC_TYPES.find((t) => t.spawnMarker === m.type)! })).filter((m) => !m.npc.name.startsWith("Baby "));
-    for (const [x, y] of [[319, 490], [338, 535], [330, 560], [323, 575], [322, 595], [326, 610], [326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [150, 674], [112, 680], [78, 704], [54, 730], [36, 748], [222, 694], [212, 728], [220, 762], [218, 790]]) {
-      expect(terrainAt(TOWN_MAP, EAST + x, NORTH + y)).toBe("ground");
+    for (const [x, y] of [[319, 490], [338, 535], [330, 560], [323, 575], [322, 595], [326, 610], [326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [222, 694], [214, 720]]) expect([x, y, terrainAt(TOWN_MAP, EAST + x, NORTH + y)]).toEqual([x, y, "ground"]);
+    // The road, then over the beach to the west, and onto the cape to the lamps.
+    for (const [x, y] of [[319, 490], [338, 535], [330, 560], [323, 575], [322, 595], [326, 610], [326, 622], [312, 650], [272, 662], [232, 666], [190, 678], [150, 674], [120, 668], [91, 664], [50, 662], [20, 662], [5, 680], [222, 694], [214, 720], [240, 726], [242, 740], [224, 755], [225, 775], [221, 792]]) {
+      expect([x, y, canReach(x, y)]).toEqual([x, y, true]);
       for (const m of strong) expect(Math.hypot(m.tileX - x, m.tileY - y) * 10).toBeGreaterThan(m.npc.aggroRange);
     }
   });
 });
 
-/** Places all along the main path of Eldergrove: the west road, the loop and the coast road. */
+/** Places all along the main path of Eldergrove: the west road, the loop, and the road to the beach. */
 const MAIN_PATH = [
   [470, 290], [431, 315], [411, 340], [374, 305], [317, 274], [278, 259], [226, 274], [160, 308], [136, 362], [119, 434],
   [100, 480], [152, 521], [197, 585], [258, 601], [314, 600], [368, 581], [410, 554], [430, 477], [440, 412], [407, 362],
-  [474, 736], [437, 720], [426, 689], [389, 640], [390, 586],
+  [426, 689], [389, 640], [390, 586],
 ];
 
 /** The two passes between Eldergrove and Stonecrown (tiles). */
@@ -230,7 +226,7 @@ const ELDERGROVE_PASSES: [number, number][] = [[68, 467], [304, 456]];
 /** The places where players can walk into Eldergrove (tiles). */
 const ELDERGROVE_WAYS: [number, number][] = [
   [483, 692], // the west road of the town
-  [490, 1140], // the coast road
+  [479, 1080], // the beach
   [650, 605], // the narrow passages to the town ...
   [654, 789],
   [594, 852], // ... and to the Driftmoor Coast
@@ -253,8 +249,8 @@ describe("Eldergrove", () => {
   it("is the forest west of the town and the Driftmoor Coast", () => {
     expect(zoneOf(470, 690)).toBe("Eldergrove"); // the west road
     expect(zoneOf(557, 715)).toBeUndefined(); // the woodcutter's clearing
-    expect(zoneOf(480, 1138)).toBe("Eldergrove"); // the coast road
-    expect(zoneOf(500, 1138)).toBe("Driftmoor Coast");
+    expect(zoneOf(470, 1085)).toBe("Eldergrove"); // the beach
+    expect(zoneOf(490, 1075)).toBe("Driftmoor Coast");
     expect([zoneOf(560, 609), zoneOf(560, 811)]).toEqual(["Eldergrove", "Eldergrove"]); // its strips towards the town
   });
 
@@ -269,16 +265,16 @@ describe("Eldergrove", () => {
     expect(onlyThrough("Eldergrove", [])[tileAt(300, 430)]).toBe(0);
   });
 
-  it("has no places that are closed off, except its island in the sea", () => {
+  it("has no places that are closed off, except its island and the rocks in the sea", () => {
     let closed = 0;
-    for (let y = 0; y < 805; y++) for (let x = 0; x < 660; x++) if (zoneOf(x, NORTH + y) === "Eldergrove" && !isBlocked(TOWN_MAP, x, NORTH + y) && !canReach(x, y)) closed++;
+    for (let y = 0; y < 805; y++) for (let x = 0; x < 660; x++) if (zoneOf(x, NORTH + y) === "Eldergrove" && !isBlocked(TOWN_MAP, x, NORTH + y) && !canReach(x, y) && terrainAt(TOWN_MAP, x, NORTH + y) !== "stone") closed++;
     expect(closed).toBe(0);
   });
 
   const spawns = spawnsOf("Eldergrove").map((m) => ({ ...m, tileY: m.tileY - NORTH }));
 
   it("has NPCs that players can reach: weak ones in the east, stronger ones in the middle, wolves and ents deep in the west", () => {
-    expect(spawns).toHaveLength(59);
+    expect(spawns).toHaveLength(55);
     for (const { npc, tileX, tileY } of spawns) {
       expect([tileX, tileY, canReach(tileX, tileY)]).toEqual([tileX, tileY, true]);
       const part = tileX > 390 ? "east" : tileX > 180 ? "middle" : "west";

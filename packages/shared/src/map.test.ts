@@ -132,6 +132,8 @@ describe("map legend", () => {
       magmaGolemSpawn: "#bf360c",
       elderEntSpawn: "#33691e",
       graniteGolemSpawn: "#9e9e9e",
+      highLamp: "#8f6910",
+      lowLamp: "#c49832",
     });
   });
 

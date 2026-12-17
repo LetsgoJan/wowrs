@@ -111,6 +111,8 @@ export const MARKERS = [
   "magmaGolemSpawn",
   "elderEntSpawn",
   "graniteGolemSpawn",
+  "highLamp",
+  "lowLamp",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -245,6 +247,8 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "magmaGolemSpawn", color: "#bf360c", code: "Γ" },
   { item: "elderEntSpawn", color: "#33691e", code: "Δ" },
   { item: "graniteGolemSpawn", color: "#9e9e9e", code: "Θ" },
+  { item: "highLamp", color: "#8f6910", code: "Λ" },
+  { item: "lowLamp", color: "#c49832", code: "Ξ" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */

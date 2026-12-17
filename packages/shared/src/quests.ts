@@ -21,8 +21,6 @@ export interface QuestView {
   /** The letters the player has read. */
   clues: QuestClue[];
   done: boolean;
-  /** The lights on the cape point at the village, for this player. */
-  lampsTurned: boolean;
   /** The young woman lies on the beach. */
   bodyOnBeach: boolean;
   /** The handcart of the village stands near the wreck. */
