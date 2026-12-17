@@ -29,6 +29,7 @@ import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
 import { SOUNDS } from "./audio/sounds";
 import { Soundscape } from "./audio/soundscape";
+import { BattlePart } from "./audio/tuneChoice";
 import { loadVolumes, saveVolumes } from "./audio/volumes";
 import { Menu } from "./menu";
 import { SoundPlayer } from "./audio/player";
@@ -145,10 +146,11 @@ const sounds = new SoundPlayer(synth);
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
 /** The own ball as it was when the player died, until it respawns: the view stays there. */
 let fallen: BallState | null = null;
-/** Plays the music, by where the own ball is. */
+const battlePart = new BattlePart();
+/** Plays the music, by where the own ball is and its battle. */
 new Soundscape(synth, () => {
   const me = lastBalls?.find((b) => b.id === myId) ?? fallen;
-  return me && mapId ? { mapId, x: me.x, y: me.y } : null;
+  return me && mapId ? { mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
 });
 const bulletSounds = new BulletSounds();
 let lastBalls: BallState[] | null = null;
@@ -502,6 +504,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
         bullets.clear();
       }
       inPrivate = msg.private ?? false;
+      battlePart.update(inPrivate, msg.balls);
       snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now, possessions?.inventory);

@@ -1,5 +1,5 @@
 /**
- * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, written down as chords and a
+ * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, and two for the battle with the sea, written down as chords and a
  * melody per bar. A lute plays the chords note by note, a flute the melody, over a soft drone. Outside
  * the town other instruments take turns with them; the lute is in every tune.
  */
@@ -44,6 +44,8 @@ export interface Tune {
   /** How hard the drum is hit (null is a rest), evenly over a bar, in sections with a drum. */
   drum?: (number | null)[];
   sections: Section[];
+  /** Silence before it starts again (s), if it is not the usual one. */
+  pause?: number;
 }
 
 /** The notes of a chord from low to high, as the lute has them under the fingers. */
@@ -136,6 +138,32 @@ const SNOW_B: Section = {
 };
 const SNOW_LUTE: Section = { chords: "Bm F#m G D Em Bm A Bm" };
 
+// The sea attacks the village: slow and threatening, a drum, a horn far away and the bells of a drowned church, on D with a low second.
+const SEA_A: Section = {
+  chords: "Dm Dm Eb Dm Gm Dm Eb A",
+  melody: "D5:3 Eb5:1 | D5:4 | G4:2 Bb4:2 | A4:4 | Bb4:3 A4:1 | F5:2 D5:2 | Eb5:3 D5:1 | C#5:4",
+};
+const SEA_B: Section = {
+  chords: "Bb Gm Eb Dm Bb Gm A A",
+  melody: "F5:2 D5:2 | Bb4:4 | G4:2 Eb5:2 | D5:4 | F5:3 D5:1 | G5:2 Bb4:2 | E5:2 C#5:2 | A4:4",
+};
+const SEA_LUTE: Section = { chords: "Dm Eb Dm Dm Gm Eb A A" };
+
+// The Tide Warden: the same notes, but fast and loud, with a drum that does not stop.
+const WARDEN_A: Section = {
+  chords: "Dm Dm Eb Dm Bb Gm A Dm",
+  melody: "D5:1.5 D5:.5 F5:1 E5:1 | D5:3 A4:1 | Eb5:1.5 Eb5:.5 G5:1 F5:1 | D5:4 | Bb5:2 A5:1 G5:1 | G5:1.5 F5:.5 D5:2 | C#5:1 E5:1 A5:2 | D5:4",
+};
+const WARDEN_B: Section = {
+  chords: "Bb C Dm Dm Gm Eb A A",
+  melody: "D5:.5 F5:.5 Bb5:1 A5:1 F5:1 | E5:.5 G5:.5 C5:1 E5:1 G5:1 | F5:1 E5:.5 D5:.5 A5:2 | A4:4 | G5:1 F5:.5 Eb5:.5 D5:1 Bb4:1 | Eb5:1.5 D5:.5 Bb4:2 | C#5:1 E5:1 G5:1 E5:1 | A5:4",
+};
+const WARDEN_C: Section = {
+  chords: "Dm F Gm Bb Eb Gm A Dm",
+  melody: "A4:1 D5:1 F5:2 | A5:1.5 G5:.5 F5:2 | Bb5:1 A5:1 G5:2 | F5:1 D5:1 Bb4:2 | G5:1.5 F5:.5 Eb5:2 | D5:1 Eb5:1 G5:2 | E5:1 C#5:1 A4:2 | D5:4",
+};
+const WARDEN_LUTE: Section = { chords: "Dm Dm Eb Dm Gm Dm A A" };
+
 export const TUNES = {
   town: {
     beats: 3,
@@ -226,6 +254,46 @@ export const TUNES = {
     ],
     // Bells like ice, and a lonely flute.
     sections: [{ chords: "Bm G D Bm" }, { ...SNOW_A, lead: "bells" }, SNOW_LUTE, SNOW_B, { ...SNOW_LUTE, plucked: "harp" }],
+  },
+  seaAttack: {
+    beats: 4,
+    beat: 0.6,
+    drone: ["A2", "D3"],
+    patterns: [
+      [0, null, null, 0, 1, null, null, null],
+      [0, null, 2, null, 1, null, 0, null],
+    ],
+    drum: [1, null, null, 0.5, 0.8, null, null, null],
+    sections: [
+      { ...SEA_A, lead: "horn", drum: true },
+      { ...SEA_B, lead: "bells", drum: true },
+      { ...SEA_LUTE, drum: true },
+      { ...SEA_A, lead: "horn", drum: true },
+      { ...SEA_B, lead: "fiddle", drum: true },
+    ],
+    pause: 0,
+  },
+  tideWarden: {
+    beats: 4,
+    beat: 0.4,
+    drone: ["A2", "D3"],
+    patterns: [
+      [0, 0, 1, 0, 2, 0, 1, 3],
+      [0, 0, 2, 1, 3, 2, 1, 0],
+    ],
+    drum: [1.2, 0.4, 0.6, 0.4, 1.1, 0.4, 0.7, 0.7],
+    // Bells toll, then the horn and the fiddle take turns.
+    sections: [
+      { chords: "Dm Dm Eb A", melody: "D4:4 | D4:4 | Eb4:4 | A4:4", lead: "bells", drum: true },
+      { ...WARDEN_A, lead: "horn", drum: true },
+      { ...WARDEN_B, lead: "fiddle", drum: true },
+      { ...WARDEN_LUTE, drum: true },
+      { ...WARDEN_A, lead: "fiddle", drum: true },
+      { ...WARDEN_C, lead: "horn", drum: true },
+      { ...WARDEN_B, lead: "horn", drum: true },
+      { ...WARDEN_C, lead: "fiddle", drum: true },
+    ],
+    pause: 0,
   },
 } satisfies Record<string, Tune>;
 export type TuneId = keyof typeof TUNES;

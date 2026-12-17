@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MAP_IDS, ZONES } from "@wowrs/shared";
-import { TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
+import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
   it("is another one in every zone of the town map and on every map; the zones of Frelyord have that of Frelyord", () => {
@@ -41,6 +41,24 @@ describe("changing the tune", () => {
     expect(choice.update(3000, forest)).toBe("eldergrove");
     expect(choice.update(6000, rock)).toBe("eldergrove");
     expect(choice.update(6000 + ZONE_TUNE_AFTER_MS, rock)).toBe("stonecrown");
+  });
+
+  it("changes right away when a battle begins, when the Tide Warden comes and when it is over", () => {
+    const choice = new TuneChoice();
+    const coast = { mapId: "town", zone: "Driftmoor Coast" } as const;
+    expect(choice.update(0, coast)).toBe("driftmoor");
+    expect(choice.update(250, { ...coast, battle: "sea" })).toBe("seaAttack");
+    expect(choice.update(500, { ...coast, battle: "warden" })).toBe("tideWarden");
+    expect(choice.update(750, { ...coast, battle: null })).toBe("driftmoor");
+  });
+
+  it("the Tide Warden keeps his tune until the player leaves the battle", () => {
+    const part = new BattlePart();
+    const parts = ([[false, []], [true, ["Tide Brute"]], [true, ["Tide Warden"]], [true, []], [false, []], [true, []]] as const).map(([inBattle, names]) => {
+      part.update(inBattle, names.map((name) => ({ name })));
+      return part.current;
+    });
+    expect(parts).toEqual([null, "sea", "warden", "warden", null, "sea"]);
   });
 
   it("changes right away on another map", () => {

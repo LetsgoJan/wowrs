@@ -1,13 +1,14 @@
 import { zoneAt, type MapId } from "@wowrs/shared";
 import { Music } from "./music";
 import type { Synth } from "./synth";
-import { TuneChoice } from "./tuneChoice";
+import { TuneChoice, type Battle } from "./tuneChoice";
 
 /** Where the player is, or null on the title screen. */
 export interface Listener {
   mapId: MapId;
   x: number;
   y: number;
+  battle: Battle | null;
 }
 
 const UPDATE_MS = 250;
@@ -24,7 +25,7 @@ export class Soundscape {
       if (!audio) return;
       this.music ??= new Music(audio.ctx, audio.outputs.music);
       const at = listener();
-      this.music.update(this.tunes.update(performance.now(), at && { mapId: at.mapId, zone: zoneAt(at.mapId, at.x, at.y)?.name ?? null }));
+      this.music.update(this.tunes.update(performance.now(), at && { mapId: at.mapId, zone: zoneAt(at.mapId, at.x, at.y)?.name ?? null, battle: at.battle }));
     }, UPDATE_MS);
   }
 }

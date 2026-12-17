@@ -1040,7 +1040,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   sound after a click).
 - There are two kinds of sound, each with its own volume in the settings (see Menu): music and sound
   effects. All other sounds below are sound effects.
-- Music: calm and medieval, a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
+- Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
   tune; outside the town other instruments take turns with the lute and the flute. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
   lonelier tune (about 3 minutes), where a fiddle answers the flute; the zones of Frelyord have it too. Every zone of the
@@ -1049,6 +1049,10 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
   - Stonecrown: a firm, dark march, with a horn and a drum;
   - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp.
+
+  The private battle in the fishing village (see Quests) has two tunes of its own: for the sea monsters a slow, threatening one with a drum,
+  a horn and bells, and from when the Tide Warden comes until the player leaves the battle a fast, heavy one (about 1.5 minutes) where the
+  horn and the fiddle take turns over a drum that does not stop. They fade over right away and start again without a silence.
 
   A tune starts again after 8 seconds of silence. Going to the other map fades over to its tune right away;
   walking into another zone (or out of one) does so after 4 seconds there, so the music does not keep

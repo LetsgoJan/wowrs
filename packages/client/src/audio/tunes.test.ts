@@ -50,6 +50,16 @@ describe.each(tunes)("the tune of %s", (_, tune) => {
   });
 });
 
+describe("the tunes of the battle", () => {
+  it("go on without a silence, with the drum in every bar; that of the Tide Warden is the fastest of all", () => {
+    for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) {
+      expect(tune.pause).toBe(0);
+      expect(tune.sections.every((s) => s.drum)).toBe(true);
+    }
+    expect(Math.min(...tunes.map(([, t]) => t.beat))).toBe(TUNES.tideWarden.beat);
+  });
+});
+
 describe("the instruments", () => {
   const of = (tune: Tune) => [...new Set(tuneNotes(tune).notes.map((n) => n.instrument))].sort();
 
@@ -63,5 +73,6 @@ describe("the instruments", () => {
     expect(of(TUNES.driftmoor)).toContain("fiddle");
     expect(of(TUNES.stonecrown)).toEqual(["drone", "drum", "flute", "horn", "lute"]);
     expect(of(TUNES.frostpeak)).toContain("bells");
+    for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) expect(of(tune)).toEqual(["bells", "drone", "drum", "fiddle", "horn", "lute"]);
   });
 });

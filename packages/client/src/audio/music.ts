@@ -1,5 +1,5 @@
 import { Instruments } from "./instruments";
-import { TUNES, tuneNotes, type Note, type TuneId } from "./tunes";
+import { TUNES, tuneNotes, type Note, type Tune, type TuneId } from "./tunes";
 
 /** Notes are given to the browser this long before they sound (s): enough when a tab in the background runs slowly. */
 const LOOK_AHEAD = 2;
@@ -62,8 +62,9 @@ export class Music {
         old.gain.setTargetAtTime(0, now, FADE / 4);
         setTimeout(() => old.disconnect(), (FADE + LOOK_AHEAD) * 1000);
       }
-      const { notes, length } = tuneNotes(TUNES[id]);
-      this.playing = { id, queue: new NoteQueue(notes, length + PAUSE, now + (old ? NEXT_TUNE_AFTER : 0.3)), bus: this.instruments.bus() };
+      const tune: Tune = TUNES[id];
+      const { notes, length } = tuneNotes(tune);
+      this.playing = { id, queue: new NoteQueue(notes, length + (tune.pause ?? PAUSE), now + (old ? NEXT_TUNE_AFTER : 0.3)), bus: this.instruments.bus() };
     }
     const { queue, bus } = this.playing!;
     for (const { note, at } of queue.take(now, now + LOOK_AHEAD)) {
