@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { DROWNED_SAILOR, MAUD, NO_INPUT, RECALL_MS, SEA_MONSTER_NAMES, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, emptyInventory, type Element, type Inventory } from "@wowrs/shared";
+import { DROWNED_SAILOR, ELEMENTS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, elementDamageMultiplier, emptyInventory, type Element, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
-import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, SEA_WAITS_MS, WARDEN_PHASES } from "./villageAttack";
+import { chooseSpell } from "./testWorld";
+import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, SEA_WAITS_MS, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 
 const home = beside(VILLAGE_PLACE, 60, 60);
 const haul = (changes: Partial<FortyPacesState> = {}): FortyPacesState => ({ ...startFortyPaces(), step: STEP.haul, ...changes });
@@ -103,7 +104,7 @@ describe("the attack on the village", () => {
       game.tick(50);
       expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([true, WARDEN_PHASES[phase - 1].attack]);
       const sailors = monsters(game).filter((b) => b.name === DROWNED_SAILOR);
-      expect(sailors).toHaveLength(2);
+      expect(sailors.map((b) => b.element)).toEqual(["lava", "lava"]);
       kill(game, [sailors[0]]);
       run(game, 100);
       expect(warden(game)!.shielded).toBe(true);
@@ -167,8 +168,15 @@ describe("the attack on the village", () => {
   });
 
   it("all of them are sea monsters", () => {
-    for (const t of SEA_MONSTER_TYPES) expect([t.name, t.race, t.element]).toEqual([t.name, "seaMonster", "water"]);
-    expect(SEA_MONSTER_TYPES.map((t) => t.name).sort()).toEqual([...SEA_MONSTER_NAMES].sort());
+    for (const t of SEA_MONSTER_TYPES) expect([t.name, t.race, t.element]).toEqual([t.name, "seaMonster", t === WARDEN_SAILOR_TYPE ? "lava" : "water"]);
+    expect([...new Set(SEA_MONSTER_TYPES.map((t) => t.name))].sort()).toEqual([...SEA_MONSTER_NAMES].sort());
+  });
+
+  it("the sailors of the Warden are strong where he is weak, and faster than a player", () => {
+    const best = ELEMENTS.find((e) => elementDamageMultiplier(e, WARDEN_TYPE.element) === STRONG_DAMAGE_MULTIPLIER)!;
+    expect(best).toBe("nature");
+    expect([elementDamageMultiplier(best, WARDEN_SAILOR_TYPE.element), elementDamageMultiplier(WARDEN_SAILOR_TYPE.element, best)]).toEqual([1, STRONG_DAMAGE_MULTIPLIER]);
+    expect(WARDEN_SAILOR_TYPE.speed).toBeGreaterThan(MOVE_SPEED);
   });
 });
 
@@ -198,14 +206,15 @@ describe("summoning the Warden", () => {
   });
 });
 
-/** Plays out the whole attack: the player stands still in the village, without potions. */
-function playAttack(level: number, element: Element) {
+/** Plays out the whole attack: the player stands still in the village, without potions. With `againstSailors` it switches to that element while the sailors of the Warden are there. */
+function playAttack(level: number, element: Element, againstSailors = element) {
   const game = newGame();
   const p = questPlayer(game, home, { state: haul(), inventory: crate(), level, element });
   holdKeys(game, p.id, NO_INPUT);
   let ms = 0;
   const won = () => p.state()?.step === STEP.confession;
   while (!won() && game.hasBall(p.id) && ms < 400_000) {
+    if (inBattle(game)) chooseSpell(game.worldOf(p.id)!, p.id, warden(game)?.shielded ? againstSailors : element);
     game.tick(50);
     ms += 50;
   }
@@ -214,15 +223,16 @@ function playAttack(level: number, element: Element) {
 }
 
 describe("the balance of the attack", () => {
-  it("a player at an average level of 22 wins with nature, but only just, and not without elemental bonus", () => {
-    const nature = playAttack(22, "nature");
-    expect(nature.won).toBe(true);
-    expect(nature.left).toBeLessThan(0.4);
+  it("a player at an average level of 22 wins, but only just, with nature and with steam against the sailors of the Warden, and not with one of the two bonuses missing", () => {
+    const both = playAttack(22, "nature", "steam");
+    expect(both.won).toBe(true);
+    expect(both.left).toBeLessThan(0.4);
+    expect(playAttack(22, "nature").won).toBe(false);
     expect(playAttack(22, "water").won).toBe(false);
   });
 
   it("is too much for a beginner, and no danger at level 40", () => {
-    expect(playAttack(14, "nature").won).toBe(false);
+    expect(playAttack(14, "nature", "steam").won).toBe(false);
     expect(playAttack(40, "water").won).toBe(true);
   });
 });

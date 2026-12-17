@@ -599,7 +599,7 @@
   takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
   52, or 5 around level 47, with the 50% bonus (water) wins.
-- Sea monsters are a race: NPCs of water from the bottom of the sea, drawn in dark sea colors with coral and eyes
+- Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They all walk on every terrain players can walk on. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
 - All NPCs have 5% health regen by default.
@@ -1411,23 +1411,25 @@ The attack on the village:
   quiet for 12 seconds. Then the Tide Warden comes.
 - He has three phases, each a third of his health. His attack is 14, then 17, then 20, and in the last phase the player he chases walks
   25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: he takes no damage (and does
-  not regenerate) until both are beaten.
+  not regenerate) until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
+  them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
 - Nobody respawns. The battle is lost when the player dies, recalls, disconnects, or is more than 900 units away from the village and the Tide
   Warden for 5 seconds. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again
   ("Press E to summon the Warden"), as often as it wants. There is no new reward, only the XP of the fight.
 
-  | Sea monster | Radius | Max health | Attack | Speed | Water level |
+  | Sea monster | Radius | Max health | Attack | Speed | Element level |
   |---|---|---|---|---|---|
-  | Tide Warden | 24 | 1,200 | 14 / 17 / 20 | 150 | 35 |
-  | Tide Brute | 14 | 330 | 12 | 110 | 25 |
-  | Deep Crawler | 9 | 170 | 8 | 140 | 21 |
-  | Drowned Sailor | 9 | 90 | 5 | 130 | 15 |
+  | Tide Warden | 24 | 1,200 | 14 / 17 / 20 | 150 | water 35 |
+  | Tide Brute | 14 | 330 | 12 | 110 | water 25 |
+  | Deep Crawler | 9 | 170 | 8 | 140 | water 21 |
+  | Drowned Sailor (first wave) | 9 | 90 | 5 | 130 | water 15 |
+  | Drowned Sailor (called by the Warden) | 9 | 90 | 5 | 230 | lava 15 |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every element wins with nature
-  (+50%), but only just, and loses without elemental bonus.
+- Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every element wins,
+  but only just, with nature, and with steam while the sailors of the Warden are there. Who keeps to nature loses at that level.
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
   from every map, is not used up and cannot be dropped.

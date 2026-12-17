@@ -2,6 +2,7 @@ import {
   DEEP_CRAWLER,
   DROWNED_SAILOR,
   LANDING_PLACES,
+  MOVE_SPEED,
   TIDE_BRUTE,
   TIDE_WARDEN,
   VILLAGE_PLACE,
@@ -9,6 +10,7 @@ import {
   perElement,
   xpForLevel,
   type CalledNpcType,
+  type Element,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { STEP } from "./fortyPacesState";
@@ -25,12 +27,12 @@ import type { Quest, QuestWorld } from "./quests";
 const AGGRO_RANGE = 650;
 const LEASH_RANGE = 1100;
 
-function seaMonster(name: string, radius: number, maxHealth: number, attack: number, level: number, speed: number): CalledNpcType {
+function seaMonster(name: string, radius: number, maxHealth: number, attack: number, level: number, speed: number, element: Element = "water"): CalledNpcType {
   return {
     name,
     radius,
-    element: "water",
-    stats: { maxHealth, regenPercent: 5, armour: 0, attack, elementXp: { ...perElement(0), water: xpForLevel(level) } },
+    element,
+    stats: { maxHealth, regenPercent: 5, armour: 0, attack, elementXp: { ...perElement(0), [element]: xpForLevel(level) } },
     speed,
     aggroRange: AGGRO_RANGE,
     leashRange: LEASH_RANGE,
@@ -47,9 +49,14 @@ export const WARDEN_PHASES = [
 
 export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 1200, WARDEN_PHASES[0].attack, 35, 150);
 export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 90, 5, 15, 130);
+/**
+ * The sailors that the Tide Warden calls. They are lava: nature is the best element against him, but the worst
+ * against them. They are faster than a player, so nobody outruns them.
+ */
+export const WARDEN_SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 90, 5, 15, MOVE_SPEED * 1.15, "lava");
 export const CRAWLER_TYPE = seaMonster(DEEP_CRAWLER, 9, 170, 8, 21, 140);
 export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 330, 12, 25, 110);
-export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
+export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, WARDEN_SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
 
 /** The first wave, one at each of LANDING_PLACES. */
 export const FIRST_WAVE = [CRAWLER_TYPE, SAILOR_TYPE, BRUTE_TYPE, SAILOR_TYPE] as const;
@@ -139,7 +146,7 @@ export class VillageAttack implements Quest {
     const phasesLeft = WARDEN_PHASES.length - 1 - this.phase;
     if (!warden.shielded && phasesLeft > 0 && warden.health <= (warden.maxHealth * phasesLeft) / WARDEN_PHASES.length) {
       warden.shielded = true;
-      for (const dx of SAILOR_PLACES) this.monsters.push(this.world.callNpc(SAILOR_TYPE, warden.x + dx, warden.y));
+      for (const dx of SAILOR_PLACES) this.monsters.push(this.world.callNpc(WARDEN_SAILOR_TYPE, warden.x + dx, warden.y));
       this.tell("Water closes around the Tide Warden. The drowned stand up for him.");
     } else if (warden.shielded && this.monsters.length === 0) {
       delete warden.shielded;
