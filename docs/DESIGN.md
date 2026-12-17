@@ -446,8 +446,9 @@
     crossings between them. Active volcanoes with fire spitters stand along the valleys and keep firing. Lava
     Gollums, and deeper in Magma Golems, in the valleys and in small craters along them.
   - Giant's Reach (earth): a main canyon of ground in the rock, and four side canyons with glades of stone. Every side canyon comes back to
-    the main one further on: there are no dead ends, only longer and shorter ways. Goblins, Gollums and Turtles live there. The main canyon narrows to a pass of ground (5
-    tiles wide), and beside it, in a niche, stands the Giant (see NPC specials). Behind the pass is a high plateau of
+    the main one further on: there are no dead ends, only longer and shorter ways. Goblins, Gollums and Turtles live there. The main canyon ends at a pass: a straight
+    corridor of ground, 32 tiles long and 6 wide, with stone at both ends. In a niche beside it stands the Giant (see NPC specials). He just
+    fits in the corridor, and no player fits beside him. Behind the pass is a high plateau of
     stone with rocks on it and the altar, guarded by Granite Golems.
   - The Rimefrost (ice): snowy mountains with narrow, winding passes of snowy ground between four wide plains of
     snow, and the altar on a fifth. Snow slows (see Hazards), and so do the Frost Wraiths on the passes and the
@@ -464,7 +465,8 @@
   Moving away is always possible.
 - Terrain blocks in the shape it is drawn (see Map: the cut corners), so a ball slides evenly along a
   slanted wall or shore instead of bumping on the tiles.
-- Players are blocked by blocking terrain, by NPCs and by altars. Players pass through each other.
+- Players are blocked by blocking terrain, by NPCs (but not by the Giant when they carry his ring) and by altars. Players pass
+  through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
   behaviour), by players, by other NPCs and by altars.
 
@@ -615,8 +617,10 @@
 - Frost Wraith: like the Ent, but the player it has aggro on moves 40% slower. It multiplies with
   the other slows like theirs.
 - Giant: meant to be befriended rather than defeated. He guards the pass to the earth altar (see Frelyord): he is
-  faster than a player (300) and chases every player within 200 units, so nobody runs past him. A player who carries
-  the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them, and touching him starts no fight.
+  faster than a player (300) and chases every player within 200 units, so he meets them in the corridor, which
+  he fills: nobody gets past him. He cannot leave the ground of the corridor and his niche, so he cannot be lured away. At home he stands
+  beside the corridor and leaves it free. A player who carries the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them,
+  touching him starts no fight, and they walk through each other, so a friend gets past him also while he chases somebody else.
 - Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
   within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
   several). This keeps happening while the player stays within 200 units, so Crows that gave up

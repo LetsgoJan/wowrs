@@ -9,6 +9,7 @@ import {
   stepPlayer,
   tileCenter,
   type BallState,
+  type Inventory,
   type MoveInput,
   type Mover,
 } from "@wowrs/shared";
@@ -45,6 +46,22 @@ function serverAfter(inputs: MoveInput[]): Mover {
   for (const input of inputs) stepPlayer(b, input, [], MAP);
   return b;
 }
+
+describe("a friend of the Giant", () => {
+  it("walks through him, and nobody else does", () => {
+    const giant = ball({ id: "giant", name: "Giant", isNpc: true, x: START + 60, radius: 26 });
+    const walk = (inventory: Inventory) => {
+      const p = new Predictor(MAP);
+      const me = ball();
+      p.serverState(me, [me, giant], 0, inventory);
+      p.setKeys(RIGHT);
+      for (let t = 50; t <= 1000; t += 50) p.update(t);
+      return p.position(1000)!.x;
+    };
+    expect(walk(["giantsRing"])).toBeGreaterThan(giant.x + 50);
+    expect(walk([])).toBeLessThan(giant.x - 35);
+  });
+});
 
 const steps = (n: number, input: MoveInput = RIGHT) => Array.from({ length: n }, () => input);
 

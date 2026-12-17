@@ -68,7 +68,7 @@ import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, moveNpc, playerSpeedFactor, spares, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import type { JobEvent, Jobs } from "./jobs";
@@ -644,7 +644,7 @@ export class World {
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
       const hidden = this.hiddenFrom(p.id);
       const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
-      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => !hidden.has(npc.id)), ...this.obstacles]);
+      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
         this.work.moved(p, step.input);
@@ -779,8 +779,11 @@ export class World {
     callCrows(this.nests, npcs, players);
     const obstacles = [...all, ...this.obstacles];
     for (const npc of npcs) {
-      if (!npc.brain || npc.brain.mode === "home") continue; // most NPCs stand still
-      moveNpc(npc, npc.brain, dtMs, players, obstaclesNear(npc, (npc.brain.speed * dtMs) / 1000, obstacles), this.map);
+      const brain = npc.brain;
+      if (!brain || brain.mode === "home") continue; // most NPCs stand still
+      // A friend of the Giant cannot hold him back either: they walk through each other.
+      const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
+      moveNpc(npc, brain, dtMs, players, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);

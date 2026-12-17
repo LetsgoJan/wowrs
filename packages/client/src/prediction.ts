@@ -2,11 +2,13 @@ import {
   MOVE_STEP_MS,
   NO_INPUT,
   FRELYORD_MAP,
+  NPC_TYPES,
   mapObstacles,
   stepPlayer,
   type BallState,
   type Circle,
   type GameMap,
+  type Inventory,
   type MoveInput,
   type Mover,
 } from "@wowrs/shared";
@@ -31,6 +33,9 @@ export const SNAP_DISTANCE = 60;
 const MAX_HISTORY = 300;
 /** After a long pause (e.g. a hidden tab) at most this much time is caught up in steps (ms). */
 const MAX_CATCH_UP_MS = 250;
+
+/** Per NPC that has friends (the Giant): the item they carry. Friends and the NPC walk through each other. */
+const FRIEND_ITEMS = new Map(NPC_TYPES.flatMap((t) => (t.spares ? [[t.name, t.spares] as const] : [])));
 
 /** A step to send to the server: its number and the keys held. */
 export interface Step {
@@ -112,13 +117,18 @@ export class Predictor {
   }
 
   /**
-   * A state from the server arrived at `now`: `me` is the own ball in it, `balls` all balls.
+   * A state from the server arrived at `now`: `me` is the own ball in it, `balls` all balls,
+   * `inventory` the own items.
    * The prediction starts again from the server's position and velocity.
    */
-  serverState(me: BallState, balls: readonly BallState[], now: number): void {
+  serverState(me: BallState, balls: readonly BallState[], now: number, inventory: Inventory = []): void {
     const shown = this.ball ? this.position(now) : null;
     this.speedFactor = me.speedFactor;
-    this.obstacles = [...balls.filter((b) => b.isNpc), ...this.fixedObstacles];
+    const isFriend = (npc: BallState) => {
+      const item = FRIEND_ITEMS.get(npc.name);
+      return item !== undefined && inventory.includes(item);
+    };
+    this.obstacles = [...balls.filter((b) => b.isNpc && !isFriend(b)), ...this.fixedObstacles];
     // Steps the server has run are done: forget them.
     this.history = this.history.filter((s) => s.seq > me.inputSeq);
     // A new ball (joined, teleported) has had no step yet: its steps start from here.

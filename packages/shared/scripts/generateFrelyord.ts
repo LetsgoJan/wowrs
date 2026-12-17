@@ -638,18 +638,22 @@ const lava: Biome = {
 };
 
 /** Giant's Reach: canyons in the rock; side canyons with stony glades leave the main one and come back to it further on; one narrow pass, where the Giant stands, leads to the high plateau of the altar. */
-/** The Giant stands beside the narrow pass here; it is ground from here to PLATEAU_DISTANCE, so he can chase players all along it. */
+/** The pass of the Giant begins here. */
 export const GIANT_PASS_DISTANCE = 228;
 const PLATEAU_DISTANCE = 276;
 const earthRoute = trail(EARTH, MEADOW_RADIUS, ALTAR_DISTANCE, (d) => (40 * Math.sin(d / 37) + 10 * Math.sin(d / 12 + 2)) * Math.min(1, (ALTAR_DISTANCE - d) / 90, (d - MEADOW_RADIUS) / 100));
 const glades: { x: number; y: number; d: number }[] = [];
-/** Where the Giant stands: in a niche 8 tiles beside the pass (`door` is where it opens onto the pass). */
-function giantNiche(): { x: number; y: number; door: { x: number; y: number } } {
-  const i = earthRoute.findIndex((p) => Math.hypot(p.x - 400, p.y - 400) >= GIANT_PASS_DISTANCE);
-  const door = earthRoute[i];
-  const next = earthRoute[i + 1];
-  const len = Math.hypot(next.x - door.x, next.y - door.y);
-  return { x: door.x - ((next.y - door.y) / len) * 8, y: door.y + ((next.x - door.x) / len) * 8, door };
+/**
+ * The pass of the Giant: a straight corridor to the west, from x `east` to `west` (not included), exactly PASS_WIDTH tiles
+ * wide. The Giant (52 units) fits in it, but no player (20 units) fits beside him. He waits in a niche on its north side, so the
+ * corridor is free while he is at home. Only the corridor and the niche are ground: the Giant cannot leave them, so nobody
+ * can lure him to a wider place and run around him.
+ */
+const PASS_WIDTH = 6;
+function giantPass(): { west: number; east: number; top: number; niche: { west: number; width: number; depth: number } } {
+  const door = earthRoute.find((p) => Math.hypot(p.x - 400, p.y - 400) >= GIANT_PASS_DISTANCE)!;
+  const east = Math.round(door.x);
+  return { west: east - 32, east, top: Math.round(door.y) - PASS_WIDTH / 2, niche: { west: east - 20, width: 7, depth: 6 } };
 }
 /** On the main canyon itself. */
 const MAIN = "main";
@@ -687,11 +691,18 @@ const earth: Biome = {
     fill(EARTH, "rock");
     // The main canyon, narrowing to the pass.
     stroke(EARTH, earthRoute.filter((p) => Math.hypot(p.x - 400, p.y - 400) < GIANT_PASS_DISTANCE - 6), 4, "ground");
-    stroke(EARTH, earthRoute.filter((p) => Math.hypot(p.x - 400, p.y - 400) >= GIANT_PASS_DISTANCE - 9 && Math.hypot(p.x - 400, p.y - 400) <= PLATEAU_DISTANCE + 2), 2, "ground");
-    // The Giant's niche beside the pass.
-    const niche = giantNiche();
-    stroke(EARTH, [niche.door, niche], 2.5, "ground");
-    disk(EARTH, niche.x, niche.y, 5, "ground");
+    // The pass of the Giant: stone, ground where he can walk, and stone again up to the plateau.
+    const pass = giantPass();
+    const middle = pass.top + PASS_WIDTH / 2;
+    const away = (p: { x: number; y: number }) => Math.hypot(p.x - 400, p.y - 400);
+    stroke(EARTH, [...earthRoute.filter((p) => away(p) >= GIANT_PASS_DISTANCE - 6 && away(p) < GIANT_PASS_DISTANCE), { x: pass.east + 3, y: middle }], 4, "stone");
+    stroke(EARTH, [{ x: pass.west - 2, y: middle }, ...earthRoute.filter((p) => p.x < pass.west - 6 && away(p) <= PLATEAU_DISTANCE + 2)], 2.5, "stone");
+    const box = (x0: number, x1: number, y0: number, y1: number, t: Terrain) => {
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) paint(EARTH, x, y, t);
+    };
+    box(pass.west, pass.east, pass.top - 1, pass.top + PASS_WIDTH + 1, "rock");
+    box(pass.west, pass.east, pass.top, pass.top + PASS_WIDTH, "ground");
+    box(pass.niche.west, pass.niche.west + pass.niche.width, pass.top - pass.niche.depth, pass.top, "ground");
     // Side canyons: every one of them leads on.
     for (const { points } of SIDE_CANYONS) stroke(EARTH, winding(points.map(canyonPoint)), 2.5, "ground");
     for (const { points } of SIDE_CANYONS) {
@@ -711,8 +722,8 @@ const earth: Biome = {
     disk(EARTH, a.x, a.y, 10, "stone");
   },
   populate() {
-    const niche = giantNiche();
-    if (!mark("giantSpawn", niche.x, niche.y, "ground")) throw new Error("no room for the Giant");
+    const { top, niche } = giantPass();
+    if (!mark("giantSpawn", niche.west + Math.floor(niche.width / 2), top - niche.depth / 2, "ground")) throw new Error("no room for the Giant");
     for (const g of glades) {
       if (!reach[index(Math.round(g.x), Math.round(g.y))]) continue;
       const band = Math.min(2, Math.floor(depth(g.d) * 3));

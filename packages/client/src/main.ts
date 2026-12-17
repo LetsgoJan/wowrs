@@ -499,7 +499,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       inPrivate = msg.private ?? false;
       snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
-      if (me) predictor.serverState(me, msg.balls, now);
+      if (me) predictor.serverState(me, msg.balls, now, possessions?.inventory);
       bullets.receive(msg.time, msg.shots, msg.hits);
       spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);

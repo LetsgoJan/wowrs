@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { NPC_TYPES, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Inventory, type NpcType } from "@wowrs/shared";
+import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Inventory, type NpcType } from "@wowrs/shared";
 import { CENTER, fixedRandom, hp, pos, testWorld } from "./testWorld";
-import type { World } from "./world";
+import { World } from "./world";
 import { holdKeys } from "./testKeys";
 
 const type = (name: string) => NPC_TYPES.find((t) => t.name === name)!;
@@ -52,12 +52,117 @@ describe("the Giant", () => {
     expect([g.x, g.y]).toEqual([CENTER + 150, CENTER]);
     // Walk into him.
     holdKeys(w, "a", { up: false, down: false, left: false, right: true });
-    run(w, 2000);
-    expect(pos(w).x).toBeGreaterThan(CENTER + 100);
+    run(w, 1500);
+    expect(pos(w).x).toBeGreaterThan(CENTER + 200); // right through him
+    holdKeys(w, "a", { up: false, down: false, left: true, right: false });
+    while (pos(w).x > CENTER + 150) w.tick(50);
+    holdKeys(w, "a", { up: false, down: false, left: false, right: false });
     const health = hp(w);
     const giantHealth = w.snapshot().find((b) => b.id === giant)!.health;
     run(w, 2000);
     expect([hp(w), w.snapshot().find((b) => b.id === giant)!.health, w.snapshot().find((b) => b.id === "a")!.inCombat]).toEqual([health, giantHealth, false]);
+  });
+});
+
+describe("the pass of the Giant, on the real map", () => {
+  const home = FRELYORD_MAP.markers.find((m) => m.type === "giantSpawn")!;
+  const [homeX, homeY] = [tileCenter(home.tileX), tileCenter(home.tileY)];
+  /** The middle of the corridor, and x on the stone at both ends of it: west leads to the altar. */
+  const middle = homeY + 55;
+  const east = homeX + 220;
+  const west = homeX - 190;
+  const giantOf = (w: World) => w.snapshot().find((b) => b.name === "Giant")!;
+
+  function passWorld(players: { id: string; x: number; y?: number; ring?: boolean }[]): World {
+    const w = new World(Math.random, FRELYORD_MAP, "frelyord");
+    w.spawnNpcAt(GIANT, homeX, homeY);
+    for (const { id, x, y = middle, ring } of players) {
+      w.addPlayer(id, `Player ${id}`, {
+        progress: {
+          elementXp: perElement(xpForLevel(99)),
+          unlockedSpells: [],
+          element: "nature",
+          mapId: "frelyord",
+          position: { x, y },
+          health: null,
+          coins: 0,
+          inventory: ring ? RING_INVENTORY : emptyInventory(),
+          teleportUnlocked: true,
+          scrollBought: true,
+        },
+      });
+    }
+    return w;
+  }
+  const keys = (dx: number, dy: number) => ({ up: dy < 0, down: dy > 0, left: dx < 0, right: dx > 0 });
+
+  it("nobody gets past him without the ring, from either side, however they run", () => {
+    for (const [from, to] of [[east, west], [west, east]]) {
+      const forward = Math.sign(to - from);
+      // Straight on, along either wall, weaving, and going back and forth to lure him.
+      const ways: ((t: number) => [number, number])[] = [
+        () => [forward, 0],
+        () => [forward, -1],
+        () => [forward, 1],
+        (t) => [forward, t % 400 < 200 ? -1 : 1],
+        (t) => [t % 1200 < 800 ? forward : -forward, t % 600 < 300 ? -1 : 1],
+        (t) => [t % 3000 < 1800 ? forward : -forward, 0],
+      ];
+      for (const way of ways) {
+        for (const y of [middle - 18, middle + 18]) {
+          const w = passWorld([{ id: "a", x: from, y }]);
+          expect(Math.abs(pos(w).x - from)).toBeLessThan(1); // not put somewhere else
+          let hit = false;
+          let left = Infinity;
+          for (let t = 0; t < 6000 && w.hasBall("a"); t += 50) {
+            w.heal("a"); // also who does not die from him cannot pass
+            holdKeys(w, "a", keys(...way(t)));
+            w.tick(50);
+            if (!w.hasBall("a")) break;
+            hit ||= w.snapshot().find((b) => b.id === "a")!.inCombat;
+            left = Math.min(left, (to - pos(w).x) * forward);
+          }
+          expect(left).toBeGreaterThan(60);
+          if (way === ways[0]) expect(hit).toBe(true); // he can reach the player
+        }
+      }
+    }
+  }, 20_000);
+
+  it("who carries the ring walks past him, also while he chases somebody else", () => {
+    const alone = passWorld([{ id: "a", x: east, ring: true }]);
+    holdKeys(alone, "a", keys(-1, 0));
+    run(alone, 2600);
+    expect(pos(alone).x).toBeLessThan(west);
+    expect([giantOf(alone).x, giantOf(alone).y]).toEqual([homeX, homeY]);
+
+    const together = passWorld([{ id: "a", x: east, ring: true }, { id: "b", x: east - 80 }]);
+    for (let t = 0; t < 2600; t += 50) {
+      together.heal("b");
+      if (t === 1000) holdKeys(together, "a", keys(-1, 0));
+      together.tick(50);
+    }
+    run(together, 1000);
+    expect(pos(together).x).toBeLessThan(west);
+  });
+
+  it("a friend in front of his niche does not keep him in", () => {
+    const w = passWorld([{ id: "a", x: homeX, y: homeY + 37, ring: true }, { id: "b", x: east }]);
+    holdKeys(w, "b", keys(-1, 0));
+    for (let t = 0; t < 5000 && w.hasBall("b"); t += 50) {
+      w.heal("b");
+      w.tick(50);
+      if (w.hasBall("b")) expect(pos(w, "b").x).toBeGreaterThan(homeX);
+    }
+  });
+
+  it("he goes home when the player is gone, and the way is free again", () => {
+    const w = passWorld([{ id: "b", x: east - 80 }]);
+    run(w, 600);
+    expect(giantOf(w).x).toBeGreaterThan(homeX + 50);
+    w.removePlayer("b");
+    run(w, 5000);
+    expect([giantOf(w).x, giantOf(w).y]).toEqual([homeX, homeY]);
   });
 });
 
