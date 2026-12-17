@@ -1,4 +1,4 @@
-import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, type BallState, type PlayerPossessions, type ShopArticle } from "@wowrs/shared";
+import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@wowrs/shared";
 import { drawItem } from "./itemIcons";
 
 /**
@@ -50,18 +50,13 @@ export function insideShop(width: number, height: number, x: number, y: number):
   return x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height;
 }
 
-/** Is an article sold out for this player? (The teleport scroll, once bought or used.) */
-export function soldOut(article: ShopArticle, possessions: PlayerPossessions): boolean {
-  return article.once && (possessions.scrollBought || possessions.teleportUnlocked);
-}
-
 /** Is the player within WIZARD_RANGE of a Wizard? The shop closes when it is not, and near it T teleports. */
 export function nearWizard(me: BallState, balls: readonly BallState[]): boolean {
   return balls.some((b) => b.name === WIZARD_NAME && b.friendly && Math.hypot(b.x - me.x, b.y - me.y) <= WIZARD_RANGE);
 }
 
-/** Draws the shop. Expects a context in screen coordinates. */
-export function drawShop(ctx: CanvasRenderingContext2D, width: number, height: number, possessions: PlayerPossessions): void {
+/** Draws the shop; `questDone`: the player finished Forty Paces. Expects a context in screen coordinates. */
+export function drawShop(ctx: CanvasRenderingContext2D, width: number, height: number, possessions: PlayerPossessions, questDone: boolean): void {
   const { panel, rows } = shopLayout(width, height);
   ctx.save();
   ctx.fillStyle = COLORS.background;
@@ -73,7 +68,7 @@ export function drawShop(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fillText("Wizard's shop", panel.x + panel.width / 2, panel.y + TITLE_HEIGHT / 2 + 2);
   SHOP_ARTICLES.forEach((article, i) => {
     const r = rows[i];
-    const sold = soldOut(article, possessions);
+    const sold = notForSale(article.item, { ...possessions, questDone })?.label;
     ctx.fillStyle = COLORS.row;
     ctx.fillRect(r.x, r.y, r.width, r.height);
     ctx.globalAlpha = sold ? 0.5 : 1;
@@ -85,7 +80,7 @@ export function drawShop(ctx: CanvasRenderingContext2D, width: number, height: n
     ctx.fillText(ITEMS[article.item].name, r.x + 16 + ICON_SIZE, r.y + r.height / 2);
     ctx.textAlign = "right";
     ctx.fillStyle = sold ? COLORS.sold : COLORS.price;
-    ctx.fillText(sold ? "Sold" : `${article.price.toLocaleString("en-US")} coins`, r.x + r.width - 8, r.y + r.height / 2);
+    ctx.fillText(sold ?? `${article.price.toLocaleString("en-US")} coins`, r.x + r.width - 8, r.y + r.height / 2);
   });
   ctx.restore();
 }

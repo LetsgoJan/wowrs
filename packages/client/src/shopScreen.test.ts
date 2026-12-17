@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, emptyInventory, type BallState } from "@wowrs/shared";
-import { articleAt, insideShop, nearWizard, shopLayout, soldOut } from "./shopScreen";
-
-const possessions = (teleportUnlocked: boolean, scrollBought: boolean) => ({ coins: 0, inventory: emptyInventory(), teleportUnlocked, scrollBought, bank: null });
+import { SHOP_ARTICLES, type BallState } from "@wowrs/shared";
+import { articleAt, insideShop, nearWizard, shopLayout } from "./shopScreen";
 
 describe("the shop screen", () => {
   it("is in the middle of the screen, with a row per article; clicking a row picks its article", () => {
@@ -15,12 +13,6 @@ describe("the shop screen", () => {
     expect(articleAt(1000, 800, panel.x + 1, panel.y + 1)).toBeNull(); // the title
     expect(insideShop(1000, 800, panel.x + 1, panel.y + 1)).toBe(true);
     expect(insideShop(1000, 800, 5, 5)).toBe(false);
-  });
-
-  it("shows the teleport scroll as sold once it was bought or used; potions never", () => {
-    const [potion, scroll] = SHOP_ARTICLES;
-    expect([soldOut(scroll, possessions(false, false)), soldOut(scroll, possessions(false, true)), soldOut(scroll, possessions(true, false))]).toEqual([false, true, true]);
-    expect(soldOut(potion, possessions(true, true))).toBe(false);
   });
 
   it("knows when the player is near a Wizard (the shop closes otherwise)", () => {

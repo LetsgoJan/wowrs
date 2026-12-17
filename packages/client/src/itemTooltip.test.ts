@@ -20,9 +20,10 @@ describe("the item tooltip", () => {
     inventory[0] = "healthPotion";
     inventory[1] = "teleportScroll";
     inventory[2] = "fish";
+    inventory[4] = "waterTalisman";
     const { slots } = inventoryLayout(W, H);
     const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, inventory);
-    expect([at(0), at(1), at(2), at(3)]).toEqual(["Health potion: click to drink", "Teleport scroll: click to use", "Fish", null]);
+    expect([at(0), at(1), at(2), at(3), at(4)]).toEqual(["Health potion: click to drink", "Teleport scroll: click to use", "Fish", null, "Water Talisman: 10% more water damage while you carry it"]);
     expect(tooltipAt(W, H, inside(slots[0]), false, null)).toBeNull();
   });
 

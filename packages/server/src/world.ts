@@ -61,7 +61,7 @@ import {
   type QuestView,
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
-import { buy, canDrop, coolDownPotions, useItem } from "./shop";
+import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { burnDamage, fight, poisonDamage, thaw } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
@@ -376,7 +376,7 @@ export class World {
   /** Drops (throws away) the item in a slot of a player's inventory. */
   dropItem(id: string, slot: number): void {
     const ball = this.balls.get(id);
-    if (ball?.inventory && slot >= 0 && slot < ball.inventory.length && canDrop(ball, slot)) ball.inventory[slot] = null;
+    if (ball && !ball.isNpc) dropItem(ball, slot);
   }
 
   /** A player buys one of an article in the Wizard's shop (only near a Wizard). */

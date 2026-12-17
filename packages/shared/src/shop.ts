@@ -1,4 +1,4 @@
-import type { ItemType } from "./inventory";
+import { ownsItem, type Inventory, type ItemType } from "./inventory";
 
 /** The Wizard's shop (see Elemental spells in docs/DESIGN.md). */
 
@@ -11,8 +11,6 @@ export interface ShopArticle {
   item: ItemType;
   /** Price in coins. */
   price: number;
-  /** Can be bought only once per character. */
-  once: boolean;
   /** What it does, shown when hovering over it in the shop. */
   description: string;
 }
@@ -21,19 +19,42 @@ export const SHOP_ARTICLES: readonly ShopArticle[] = [
   {
     item: "healthPotion",
     price: 100,
-    once: false,
     description: `Drink it to heal ${POTION_HEAL_PERCENT}% of your max health. You can drink one every ${POTION_COOLDOWN_MS / 1000} seconds.`,
   },
   {
     item: "teleportScroll",
     price: 1000,
-    once: true,
     description: "Use it to unlock teleporting for good: press T near a Wizard to go to the other map.",
+  },
+  {
+    item: "driftmoorShell",
+    price: 500,
+    description: "Blow on it to go to the lamps on the cape of the Driftmoor Coast. Only for who finished Forty Paces and lost the shell.",
   },
 ];
 
 export function shopArticle(item: ItemType): ShopArticle | undefined {
   return SHOP_ARTICLES.find((a) => a.item === item);
+}
+
+/** What of a player decides which articles it can buy. */
+export interface ShopCustomer {
+  inventory?: Inventory;
+  bank?: (ItemType | null)[] | null;
+  teleportUnlocked?: boolean;
+  scrollBought?: boolean;
+  /** It finished the quest Forty Paces. */
+  questDone: boolean;
+}
+
+/** Why a player cannot buy an article at all, whatever its coins: what its row shows and what it is told. Null: it can. */
+export function notForSale(item: ItemType, customer: ShopCustomer): { label: string; notice: string } | null {
+  if (item === "teleportScroll" && (customer.scrollBought || customer.teleportUnlocked)) return { label: "Sold", notice: SHOP_NOTICES.scrollOnce };
+  if (item === "driftmoorShell") {
+    if (ownsItem(item, customer)) return { label: "Owned", notice: SHOP_NOTICES.shellOwned };
+    if (!customer.questDone) return { label: "Locked", notice: SHOP_NOTICES.shellLocked };
+  }
+  return null;
 }
 
 /** Items that are used by clicking them in the inventory. */
@@ -46,13 +67,20 @@ export function useHint(item: ItemType): string | null {
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
-/** Items that cannot be dropped: the teleport scroll and the items of the quests. */
-export const UNDROPPABLE_ITEMS: readonly ItemType[] = ["teleportScroll", "gullLetter", "twelfthLetter", "salvage", "driftmoorShell", "giantsRing"];
+/** Who carries a Water Talisman deals this much more damage with water (more talismans do not add up). */
+export const WATER_TALISMAN_PERCENT = 10;
+
+/** What an item does just by being in the inventory, for its tooltip, or null. */
+export function carryEffect(item: ItemType): string | null {
+  return item === "waterTalisman" ? `${WATER_TALISMAN_PERCENT}% more water damage while you carry it` : null;
+}
 
 export const SHOP_NOTICES = {
   notEnoughCoins: "Not enough coins.",
   inventoryFull: "Your inventory is full.",
   scrollOnce: "You can only buy the teleport scroll once.",
+  shellOwned: "You already have a Driftmoor Shell.",
+  shellLocked: "Only who finished Forty Paces can buy a Driftmoor Shell.",
   fullHealth: "You are already at full health.",
   potionCooldown: "You can drink another potion in a moment.",
   teleportLocked: "Buy a teleport scroll from the Wizard first.",

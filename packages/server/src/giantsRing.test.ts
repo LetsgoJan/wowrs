@@ -174,7 +174,7 @@ describe("the Giant's Ring", () => {
     expect(w.hasBall(id)).toBe(false);
   }
 
-  it("comes from the Baby Giant: who fought it gets one, once, and cannot drop it", () => {
+  it("comes from the Baby Giant: who fought it gets one, once, and another after dropping it", () => {
     const w = world();
     defeatBabyGiant(w);
     expect(w.possessions("a")!.inventory.filter((i) => i === "giantsRing")).toHaveLength(1);
@@ -183,7 +183,9 @@ describe("the Giant's Ring", () => {
     expect(w.possessions("a")!.inventory.filter((i) => i === "giantsRing")).toHaveLength(1);
     const slot = w.possessions("a")!.inventory.indexOf("giantsRing");
     w.dropItem("a", slot);
-    expect(w.possessions("a")!.inventory[slot]).toBe("giantsRing");
+    expect(w.possessions("a")!.inventory[slot]).toBeNull();
+    defeatBabyGiant(w);
+    expect(w.possessions("a")!.inventory).toContain("giantsRing");
   });
 
   it("is not given with a full inventory, or for another NPC", () => {

@@ -1,4 +1,4 @@
-import { ITEMS, useHint, type Inventory } from "@wowrs/shared";
+import { ITEMS, carryEffect, useHint, type Inventory } from "@wowrs/shared";
 import { slotAt } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
@@ -24,7 +24,7 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   const slot = inventory ? slotAt(width, height, mouse.x, mouse.y) : null;
   const item = slot === null ? null : inventory?.[slot];
   if (!item) return null;
-  const hint = useHint(item);
+  const hint = useHint(item) ?? carryEffect(item);
   return hint ? `${ITEMS[item].name}: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}` : ITEMS[item].name;
 }
 

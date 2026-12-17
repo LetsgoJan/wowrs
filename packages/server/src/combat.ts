@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, elementDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, WATER_TALISMAN_PERCENT, elementDamageMultiplier } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
@@ -22,6 +22,8 @@ export function touching(a: Ball, b: Ball): boolean {
  *
  * Some NPCs (Sharks) deal more damage to targets with low health (bloodlust), judged by the
  * target's health at the start of the tick.
+ *
+ * A player that carries a Water Talisman deals more damage with water.
  *
  * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
  *
@@ -58,7 +60,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (!(share > 0)) continue;
     for (const target of list) {
       if (target.shielded) continue; // the Tide Warden behind his shield of water
-      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target);
+      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target) * talismanMultiplier(p);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
@@ -83,6 +85,11 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   }
 
   return damageTaken;
+}
+
+/** 1, or more for a player that fights with water and carries a Water Talisman. */
+function talismanMultiplier(attacker: Ball): number {
+  return attacker.element === "water" && attacker.inventory?.includes("waterTalisman") ? 1 + WATER_TALISMAN_PERCENT / 100 : 1;
 }
 
 /** 1, or more when the attacker has bloodlust and the target's health is low enough. */

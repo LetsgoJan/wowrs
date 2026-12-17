@@ -229,7 +229,7 @@ export function render(
   if (notice) drawNotice(ctx, width, height, notice);
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
-  if (own.shop) drawShop(ctx, width, height, own.shop);
+  if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
   if (own.bank) drawBank(ctx, width, height, own.bank);
   if (own.mouse) {
     const text =

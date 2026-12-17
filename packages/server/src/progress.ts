@@ -1,6 +1,6 @@
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
-import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type MapId, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
@@ -99,9 +99,10 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   }
 
   const quests = parseQuests(raw.quests);
-  const bank = parseBank(raw.bank);
   // The letters and the crate of Forty Paces only exist while the player brings them somewhere.
-  const inventory = parseInventory(raw.inventory).map((item) => (item && belongsInStep(item, quests?.fortyPaces) ? item : null));
+  const stillExists = (item: ItemType | null) => (item && belongsInStep(item, quests?.fortyPaces) ? item : null);
+  const bank = parseBank(raw.bank)?.map(stillExists);
+  const inventory = parseInventory(raw.inventory).map(stillExists);
   return {
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),

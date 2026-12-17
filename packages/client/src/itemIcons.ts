@@ -135,6 +135,13 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.1, 0.42, "#2b2b2b");
     ellipse(ctx, 0, -0.62, 0.26, 0.2, "#8d6e63");
   },
+  // A blue drop in a silver disc, on a cord.
+  waterTalisman: (ctx) => {
+    poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
+    circle(ctx, 0, 0.25, 0.62, "#cfd8dc");
+    circle(ctx, 0, 0.38, 0.28, "#1e63d6");
+    poly(ctx, [0, -0.2, 0.25, 0.28, -0.25, 0.28], "#1e63d6");
+  },
 };
 
 /** Draws the picture of an item centered on (x, y), `size` pixels big. */

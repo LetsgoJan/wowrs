@@ -14,6 +14,7 @@ import {
   VILLAGE_PLACE,
   addItem,
   countItem,
+  ownsItem,
   removeItem,
   type Element,
   type QuestEnding,
@@ -212,7 +213,7 @@ export class FortyPaces implements Quest {
   /** Maud gives the twelfth letter, which needs a free slot. After that, and not before, she makes her offer. */
   private maudGivesLetter(player: Ball, s: FortyPacesState): Dialog {
     const inventory = inventoryOf(player);
-    if (s.laid || countItem(inventory, "twelfthLetter") > 0) return this.maudOffers(player, s);
+    if (s.laid || ownsItem("twelfthLetter", player)) return this.maudOffers(player, s);
     return scene(
       [
         [MAUD, "(She takes it from behind the stove. It was never burned.)\nTwelve gulls. Keep it. I have read it often enough.", "Read it"],
@@ -250,7 +251,7 @@ export class FortyPaces implements Quest {
   private finish(player: Ball, s: FortyPacesState, ending: QuestEnding, element?: Element): Dialog | null {
     if (s.step !== STEP.confession) return null;
     const inventory = inventoryOf(player);
-    const hasShell = countItem(inventory, "driftmoorShell") > 0;
+    const hasShell = ownsItem("driftmoorShell", player);
     if (!hasShell && !addItem(inventory, "driftmoorShell")) {
       return noHandFree();
     }

@@ -131,7 +131,7 @@ describe("the admin window", () => {
       [{ inventory: "[" }, "Inventory: this is not valid JSON."],
       [{ inventory: '["salvage"]' }, "The inventory has an item of Forty Paces, but the character is not at the step of that item. Take it out too, or change the quest."],
       [{ quests: '{"other": {}}' }, "Quests: this is not a valid state of the quests."],
-      [{ bank: '["teleportScroll"]' }, 'Bank: "teleportScroll" cannot be in a bank.'],
+      [{ bank: '["sword"]' }, 'Bank: "sword" is not an item.'],
       [{ bank: "{}" }, "Bank: fill in nothing, or a list of at most 140 items."],
       [{ x: "5", y: "" }, "Fill in both x and y, or neither."],
       [{ map: "frelyord", x: "-5", y: "5" }, "Place x: fill in a number from 0."],

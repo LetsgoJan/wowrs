@@ -59,6 +59,8 @@ describe("the state of a quest", () => {
 
   it("the letters and the crate only stay with a player that brings them somewhere", () => {
     const load = (step: number, item = "salvage") => parseProgress(JSON.stringify({ quests: { fortyPaces: { ...startFortyPaces(), step } }, inventory: [item] }), "fire").inventory[0];
+    const inBank = (step: number) => parseProgress(JSON.stringify({ quests: { fortyPaces: { ...startFortyPaces(), step } }, bank: ["salvage", "fish"] }), "fire").bank!.slice(0, 2);
+    expect([inBank(STEP.haul), inBank(STEP.confession)]).toEqual([["salvage", "fish"], [null, "fish"]]);
     expect([load(STEP.haul), load(STEP.wreck), load(STEP.confession)]).toEqual(["salvage", null, null]);
     expect([load(STEP.letter, "gullLetter"), load(STEP.search, "gullLetter"), load(STEP.maud, "gullLetter")]).toEqual(["gullLetter", null, null]);
     const twelfth = (changes: object) =>

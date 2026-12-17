@@ -7,6 +7,8 @@ import {
   TIDE_WARDEN,
   VILLAGE_PLACE,
   WARDEN_PLACE,
+  addItem,
+  emptyInventory,
   perElement,
   xpForLevel,
   type CalledNpcType,
@@ -57,6 +59,9 @@ export const WARDEN_SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 160, 8, 30, MOVE
 export const CRAWLER_TYPE = seaMonster(DEEP_CRAWLER, 9, 305, 13, 38, 140);
 export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 595, 19, 42, 110);
 export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, WARDEN_SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
+
+/** The chance that the Tide Warden leaves a Water Talisman, every time he is beaten. */
+export const TALISMAN_CHANCE = 1 / 1000;
 
 /** The first wave, one at each of LANDING_PLACES. */
 export const FIRST_WAVE = [CRAWLER_TYPE, SAILOR_TYPE, BRUTE_TYPE, SAILOR_TYPE] as const;
@@ -165,7 +170,21 @@ export class VillageAttack implements Quest {
     this.tell("The Tide Warden falls apart into salt water. Nobody in the village makes a sound.");
     const s = this.player()?.quests?.fortyPaces;
     if (s?.step === STEP.haul) s.step = STEP.confession;
+    if (this.world.random() < TALISMAN_CHANCE) this.dropTalisman();
     this.end();
+  }
+
+  /** It goes into the inventory, or into the bank when that is full. */
+  private dropTalisman(): void {
+    const player = this.player();
+    if (!player) return;
+    if (addItem((player.inventory ??= emptyInventory()), "waterTalisman")) {
+      this.tell("Something blue stays behind in the wet sand. You found a Water Talisman!");
+    } else if (player.bank && addItem(player.bank, "waterTalisman")) {
+      this.tell("You found a Water Talisman! Your inventory is full: it is in your bank.");
+    } else {
+      this.tell("The Tide Warden left a Water Talisman, but you have no room for it, and the sea takes it back.");
+    }
   }
 
   private end(): void {

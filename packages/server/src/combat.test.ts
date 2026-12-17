@@ -204,6 +204,24 @@ describe("bloodlust (Sharks)", () => {
   });
 });
 
+describe("the Water Talisman", () => {
+  const dealt = (element: "water" | "earth", carried: ("waterTalisman" | null)[]) => {
+    const a = testPlayer("a", 500, 500, element);
+    a.inventory = carried;
+    const n = testGoblin("n", 500 + TOUCH, 500, element); // no elemental bonus
+    const damage = fight([a, n], 1000);
+    return [damage.get("n")!, damage.get("a")!];
+  };
+
+  it("adds 10% damage for who carries it and fights with water, once", () => {
+    expect(dealt("water", ["waterTalisman"])[0]).toBeCloseTo(11);
+    expect(dealt("water", ["waterTalisman", "waterTalisman"])[0]).toBeCloseTo(11);
+    expect(dealt("water", [null])[0]).toBeCloseTo(10);
+    expect(dealt("earth", ["waterTalisman"])[0]).toBeCloseTo(10);
+    expect(dealt("water", ["waterTalisman"])[1]).toBeCloseTo(dealt("water", [null])[1]);
+  });
+});
+
 describe("poison (Swamp Toads)", () => {
   const TOAD = testNpcType("Swamp Toad", 250, 10, { poison: { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } });
   const map = openMap(50);

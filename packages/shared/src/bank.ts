@@ -1,6 +1,5 @@
 import { tileCenter } from "./map";
 import { INVENTORY_SLOTS, isItemType, type Inventory, type ItemType } from "./inventory";
-import { UNDROPPABLE_ITEMS } from "./shop";
 
 /**
  * The bank in the starter town (see Bank in docs/DESIGN.md): the Banker opens an account, which keeps
@@ -22,15 +21,9 @@ export const BANK_UPGRADE_COST = 2000;
 export const BANK_MAX_SLOTS = 5 * BANK_SLOTS_STEP;
 
 export const BANK_FULL = "Your bank is full.";
-export const NOT_BANKABLE = "This stays in your inventory.";
 
 /** The slots of a bank, each with its item or null. Its length is the number of slots. */
 export type Bank = (ItemType | null)[];
-
-/** The teleport scroll and the items of the quests stay in the inventory: the game looks for them there. */
-export function isBankable(item: ItemType): boolean {
-  return !UNDROPPABLE_ITEMS.includes(item);
-}
 
 export function emptyBank(slots = BANK_SLOTS_STEP): Bank {
   return Array.from({ length: slots }, () => null);
@@ -47,7 +40,6 @@ export function parseBank(value: unknown): Bank | null {
 export function deposit(inventory: Inventory, bank: Bank, slot: number): string | null {
   const item = inventory[slot];
   if (!item) return null;
-  if (!isBankable(item)) return NOT_BANKABLE;
   const free = bank.indexOf(null);
   if (free < 0) return BANK_FULL;
   bank[free] = item;
@@ -55,11 +47,10 @@ export function deposit(inventory: Inventory, bank: Bank, slot: number): string 
   return null;
 }
 
-/** Moves every item that may go into the bank there, as long as there is room. Returns why not all, or null. */
+/** Moves every item into the bank, as long as there is room. Returns why not all, or null. */
 export function depositAll(inventory: Inventory, bank: Bank): string | null {
   for (let slot = 0; slot < inventory.length; slot++) {
-    const item = inventory[slot];
-    if (item && isBankable(item) && deposit(inventory, bank, slot) === BANK_FULL) return BANK_FULL;
+    if (deposit(inventory, bank, slot) === BANK_FULL) return BANK_FULL;
   }
   return null;
 }

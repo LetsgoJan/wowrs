@@ -2,13 +2,14 @@ import {
   POTION_COOLDOWN_MS,
   POTION_HEAL_PERCENT,
   SHOP_NOTICES,
-  UNDROPPABLE_ITEMS,
   addItem,
   freeSlots,
+  notForSale,
   shopArticle,
   type ItemType,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import { STEP } from "./fortyPacesState";
 
 /**
  * The Wizard's shop and the items it sells (see Elemental spells in docs/DESIGN.md). Each function
@@ -20,7 +21,8 @@ export function buy(player: Ball, item: ItemType): string | null {
   const article = shopArticle(item);
   const inventory = player.inventory;
   if (!article || !inventory) return null;
-  if (article.item === "teleportScroll" && (player.scrollBought || player.teleportUnlocked)) return SHOP_NOTICES.scrollOnce;
+  const refused = notForSale(item, { ...player, questDone: player.quests?.fortyPaces?.step === STEP.done });
+  if (refused) return refused.notice;
   if ((player.coins ?? 0) < article.price) return SHOP_NOTICES.notEnoughCoins;
   if (freeSlots(inventory) === 0) return SHOP_NOTICES.inventoryFull;
   addItem(inventory, article.item);
@@ -46,10 +48,12 @@ export function useItem(player: Ball, slot: number): string | null {
   return null;
 }
 
-/** Can the item in this slot be dropped? (Not the teleport scroll.) */
-export function canDrop(player: Ball, slot: number): boolean {
+/** A player drops the item in a slot: it is gone. Who drops the teleport scroll without using it can buy another. */
+export function dropItem(player: Ball, slot: number): void {
   const item = player.inventory?.[slot];
-  return !!item && !UNDROPPABLE_ITEMS.includes(item);
+  if (!player.inventory || !item) return;
+  player.inventory[slot] = null;
+  if (item === "teleportScroll") player.scrollBought = false;
 }
 
 /** The potion cooldown runs down. */

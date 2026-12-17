@@ -27,6 +27,7 @@ export const ITEM_TYPES = [
   "salvage",
   "driftmoorShell",
   "giantsRing",
+  "waterTalisman",
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
@@ -50,6 +51,7 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   salvage: { name: "Crate of the Grey Gull", plural: "crates of the Grey Gull" },
   driftmoorShell: { name: "Driftmoor Shell", plural: "Driftmoor Shells" },
   giantsRing: { name: "Giant's Ring", plural: "Giant's Rings" },
+  waterTalisman: { name: "Water Talisman", plural: "Water Talismans" },
 };
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */
@@ -71,6 +73,11 @@ export function freeSlots(inventory: Inventory): number {
 /** How many of an item the inventory holds. */
 export function countItem(inventory: Inventory, item: ItemType): number {
   return inventory.filter((slot) => slot === item).length;
+}
+
+/** Does a player have this item, in its inventory or its bank? */
+export function ownsItem(item: ItemType, owner: { inventory?: Inventory; bank?: (ItemType | null)[] | null }): boolean {
+  return (owner.inventory?.includes(item) ?? false) || (owner.bank?.includes(item) ?? false);
 }
 
 /** Puts an item in the first empty slot; false (and nothing changes) when the inventory is full. */
@@ -133,7 +140,7 @@ export interface PlayerPossessions {
   inventory: Inventory;
   /** Teleporting at a Wizard is unlocked (with a teleport scroll). */
   teleportUnlocked: boolean;
-  /** The teleport scroll was bought (it can be bought only once). */
+  /** The teleport scroll was bought (it can be bought only once, or again after dropping it unused). */
   scrollBought: boolean;
   /** The slots of its bank account, or null without one. */
   bank: (ItemType | null)[] | null;

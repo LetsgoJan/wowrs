@@ -458,8 +458,8 @@
     from the third plain ends in a dead end where the Baby Giant keeps the Giant's Ring.
 - The Giant's Ring: every player who fought a Baby Giant when it is defeated, and has no Giant's Ring yet, gets one
   (in the first free slot: "You found the Giant's Ring! The Giant in Giant's Reach will know it."; with a full
-  inventory "The Baby Giant dropped a big ring, but your inventory is full." and no ring). It stays in the inventory
-  like the items of quests: it cannot be dropped or put in the bank. It is drawn as a big gold ring with a brown stone.
+  inventory "The Baby Giant dropped a big ring, but your inventory is full." and no ring). It only works
+  in the inventory, not in the bank; who dropped it can get another from the Baby Giant. It is drawn as a big gold ring with a brown stone.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -746,12 +746,13 @@
   |---|---|---|
   | Health potion | 100 | as many as you like |
   | Teleport scroll | 1,000 | once per character; afterwards its row shows "Sold" |
+  | Driftmoor Shell | 500 | only for who finished Forty Paces ("Locked" before that) and has none, also not in the bank ("Owned") |
 
   - Clicking a row buys one: the coins are taken and the article goes into a free inventory slot.
     The server checks that the player is near a Wizard, has the coins, a free slot and, for the
-    scroll, never bought it before. Otherwise nothing happens and the player is told why (like a
-    job message): "Not enough coins.", "Your inventory is full." or "You can only buy the teleport
-    scroll once."
+    scroll, never bought it before (dropping it unused does not count). Otherwise nothing happens and the player is told why (like a
+    job message): "Not enough coins.", "Your inventory is full." "You can only buy the teleport
+    scroll once.", "You already have a Driftmoor Shell." or "Only who finished Forty Paces can buy a Driftmoor Shell."
   - Hovering over a row with the mouse shows a tooltip with what the article does (also when sold):
     - Health potion: "Drink it to heal 20% of your max health. You can drink one every 3 seconds."
     - Teleport scroll: "Use it to unlock teleporting for good: press T near a Wizard to go to the
@@ -764,7 +765,7 @@
     At full health it is not drunk: "You are already at full health.". It can be drunk while
     fighting. Healing does not restart the regeneration delay.
   - Teleport scroll: clicking it in the inventory uses it: teleporting is unlocked for good and the
-    scroll is gone. It cannot be dropped (Shift + click does nothing), so it cannot be lost.
+    scroll is gone. Who drops it without using it can buy another.
   - Shop articles are worth nothing at the deposit objects of the jobs. The health potion is drawn
     as a small round red flask with a cork, the teleport scroll as a rolled-up parchment with a
     purple ribbon.
@@ -1160,11 +1161,14 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ## Inventory and coins
 - Every player has an inventory of 28 slots (4 columns, 7 rows). One item per slot; items do not
-  stack. The items come from the jobs (see Jobs) and the Wizard's shop (see Elemental spells).
-  Shift + click on a slot drops its item (it is gone; not the teleport scroll). Clicking a slot
+  stack. The items come from the jobs (see Jobs), the Wizard's shop (see Elemental spells), quests and monsters.
+  Shift + click on a slot drops its item (it is gone; this works for every item). Clicking a slot
   without Shift uses its item, if it can be used (health potion, teleport scroll). Hovering over
   an item with the mouse shows a tooltip with its name, and for an item that can be used what a
   click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
+- Water Talisman: who carries it in the inventory (not in the bank) deals 10% more damage with water, on top of the elemental
+  bonus. More talismans do not add up. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
+  drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you carry it".
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
@@ -1185,10 +1189,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   button and the slots in rows of 14 (like the inventory: one item per slot, no stacking, a tooltip with the name). It
   opens with the inventory screen. A click on a bank slot moves its item to the first free slot of the inventory; a
   click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
-  all" moves every item that may go in, while there is room. "Your bank is full." / "Your inventory is full." when there
+  all" moves every item, while there is room. "Your bank is full." / "Your inventory is full." when there
   is no room. E, Escape or walking away from the Banker (more than 50 units) closes it.
-- The teleport scroll, the items of quests and the Giant's Ring stay in the inventory ("This stays in your inventory."): the game looks
-  for them there.
+- Every item can go into the bank. Items that do something (letters, the crate, the Giant's Ring, the Water Talisman) only do it in the
+  inventory. The letters and the crate of Forty Paces disappear, also from the bank, when their step of the quest is over (at the next
+  time the player joins).
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
   for guests.
 
@@ -1414,10 +1419,12 @@ The attack on the village:
   not regenerate) until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
+- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 1,000 (see Inventory and coins).
+  It goes into the inventory, or into the bank when that is full; without room in either it is lost, and the player is told so.
 - Nobody respawns. The battle is lost when the player dies, recalls, disconnects, or is more than 900 units away from the village and the Tide
   Warden for 5 seconds. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again
-  ("Press E to summon the Warden"), as often as it wants. There is no new reward, only the XP of the fight.
+  ("Press E to summon the Warden"), as often as it wants. The only new reward is the XP of the fight, and the chance of a Water Talisman.
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level |
   |---|---|---|---|---|---|
@@ -1432,12 +1439,12 @@ The attack on the village:
   but only just, with nature, and with steam while the sailors of the Warden are there. Who keeps to nature loses at that level.
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
-  from every map, is not used up and cannot be dropped.
-- The letter with thirteen gulls is an item: it takes a slot, cannot be dropped or put in the bank, and only exists during step 3. Its text
+  from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.
+- The letter with thirteen gulls is an item: it takes a slot and only exists during step 3. Its text
   stays in the quest log. Who is at that step without it can take it on the beach again.
 - The letter with twelve gulls is an item too, with the same rules. It exists from when Maud gives it until the player lays it at the lamps, also
   after the quest. Who finished the quest before it was an item can lay it there without it.
-- The crate of the Grey Gull takes a slot and cannot be dropped. It only exists during step 5 and 6.
+- The crate of the Grey Gull takes a slot. Who loses it can take another from the hold. It only exists during step 5 and 6.
 - Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamps (radius 8) are round and nothing
   can move through them. The lamps stand on their markers on the map image. The other worn spot is where the low lamp of the cape leads ships onto the beach of the
   Grey Gull.

@@ -1,4 +1,4 @@
-import { addItem, emptyInventory, type Inventory } from "@wowrs/shared";
+import { addItem, emptyInventory, ownsItem, type Inventory } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 
@@ -19,7 +19,7 @@ export class GiantsRing implements Quest {
     if (npc.name !== "Baby Giant") return;
     for (const player of players) {
       const inventory: Inventory = (player.inventory ??= emptyInventory());
-      if (inventory.includes("giantsRing")) continue;
+      if (ownsItem("giantsRing", player)) continue;
       if (!addItem(inventory, "giantsRing")) {
         this.world.tell(player.id, { type: "notice", text: "The Baby Giant dropped a big ring, but your inventory is full." });
         continue;

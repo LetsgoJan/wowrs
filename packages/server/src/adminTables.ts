@@ -19,7 +19,6 @@ import {
   isElement,
   isGuestName,
   BANK_MAX_SLOTS,
-  isBankable,
   isItemType,
   parseBank,
   type Bank,
@@ -506,8 +505,8 @@ function readBank(value: string): Bank | undefined {
   if (value.trim() === "") return undefined;
   const items = readJson("Bank", value);
   if (!Array.isArray(items) || items.length > BANK_MAX_SLOTS) throw new AdminError(`Bank: fill in nothing, or a list of at most ${BANK_MAX_SLOTS} items.`);
-  const wrong = items.find((item) => item !== null && (!isItemType(item) || !isBankable(item)));
-  if (wrong !== undefined) throw new AdminError(`Bank: ${shorten(JSON.stringify(wrong), 40)} cannot be in a bank.`);
+  const wrong = items.find((item) => item !== null && !isItemType(item));
+  if (wrong !== undefined) throw new AdminError(`Bank: ${shorten(JSON.stringify(wrong), 40)} is not an item.`);
   return parseBank(items) ?? undefined;
 }
 

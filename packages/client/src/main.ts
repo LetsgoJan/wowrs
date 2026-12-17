@@ -12,7 +12,7 @@ import {
   type BallState,
   CHAT_MAX_LENGTH,
   USABLE_ITEMS,
-  UNDROPPABLE_ITEMS,
+  notForSale,
   type JobView,
   type QuestView,
   type WorkState,
@@ -35,7 +35,7 @@ import { listenToKeyboard } from "./input";
 import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
 import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
 import type { ActionHint } from "./actionHint";
-import { ShopScreen, articleAt, insideShop, nearWizard, soldOut } from "./shopScreen";
+import { ShopScreen, articleAt, insideShop, nearWizard } from "./shopScreen";
 import { BankScreen, bankTarget, nearBanker } from "./bankScreen";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
@@ -589,7 +589,7 @@ canvas.addEventListener("mousedown", (e) => {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
     const article = articleAt(w, h, e.offsetX, e.offsetY);
-    if (article && !soldOut(article, possessions)) send({ type: "buy", item: article.item });
+    if (article && !notForSale(article.item, { ...possessions, questDone: quests.some((q) => q.id === "fortyPaces" && q.done) })) send({ type: "buy", item: article.item });
     return;
   }
   const ownBank = openBank();
@@ -612,7 +612,6 @@ canvas.addEventListener("mousedown", (e) => {
     // With the bank open a click puts the item into the bank (the server says so when it cannot).
     send({ type: "bankDeposit", slot });
   } else if (e.shiftKey) {
-    if (UNDROPPABLE_ITEMS.includes(item)) return; // the teleport scroll cannot be dropped
     send({ type: "dropItem", slot });
     droppedItem = true;
     sounds.add({ sound: "thud" });

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { NO_INPUT, POTION_COOLDOWN_MS, SHOP_NOTICES, countItem, emptyInventory, type Inventory } from "@wowrs/shared";
-import { buy, canDrop, coolDownPotions, useItem } from "./shop";
+import { startFortyPaces, STEP } from "./fortyPacesState";
+import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { holdKeys } from "./testKeys";
 import { testWorld } from "./testWorld";
@@ -33,6 +34,28 @@ describe("buying in the Wizard's shop", () => {
     unlocked.teleportUnlocked = true;
     expect(buy(unlocked, "teleportScroll")).toBe(SHOP_NOTICES.scrollOnce);
     expect(unlocked.coins).toBe(2500);
+  });
+
+  it("the teleport scroll can be bought again after dropping it unused", () => {
+    const p = shopper(2000);
+    buy(p, "teleportScroll");
+    dropItem(p, 0);
+    expect([p.inventory![0], p.scrollBought]).toEqual([null, false]);
+    expect(buy(p, "teleportScroll")).toBeNull();
+    expect(p.coins).toBe(0);
+  });
+
+  it("the Driftmoor Shell costs 500 coins, only for who finished Forty Paces and has none", () => {
+    const p = shopper(1200);
+    expect(buy(p, "driftmoorShell")).toBe(SHOP_NOTICES.shellLocked);
+    p.quests = { fortyPaces: { ...startFortyPaces(), step: STEP.done, ending: "treasure" } };
+    expect(buy(p, "driftmoorShell")).toBeNull();
+    expect([p.coins, countItem(p.inventory!, "driftmoorShell")]).toEqual([700, 1]);
+    expect(buy(p, "driftmoorShell")).toBe(SHOP_NOTICES.shellOwned);
+    p.inventory![0] = null;
+    p.bank = ["driftmoorShell"];
+    expect(buy(p, "driftmoorShell")).toBe(SHOP_NOTICES.shellOwned);
+    expect(p.coins).toBe(700);
   });
 
   it("needs a free slot", () => {
@@ -84,11 +107,9 @@ describe("using items", () => {
     expect(p.health).toBe(500);
   });
 
-  it("a teleport scroll unlocks teleporting for good and is gone; it cannot be dropped", () => {
+  it("a teleport scroll unlocks teleporting for good and is gone", () => {
     const p = shopper(0);
     p.inventory![0] = "teleportScroll";
-    p.inventory![1] = "fish";
-    expect([canDrop(p, 0), canDrop(p, 1), canDrop(p, 2)]).toEqual([false, true, false]);
     expect(useItem(p, 0)).toBeNull();
     expect([p.teleportUnlocked, p.inventory![0]]).toEqual([true, null]);
   });
@@ -146,12 +167,10 @@ describe("World: the Wizard's shop", () => {
     expect(countItem(world.possessions("a")!.inventory, "healthPotion")).toBe(1);
   });
 
-  it("the scroll cannot be dropped; using it unlocks teleporting, which is saved", () => {
+  it("using the scroll unlocks teleporting, which is saved", () => {
     const world = shopWorld(1000);
     world.buy("a", "teleportScroll");
     const slot = world.possessions("a")!.inventory.indexOf("teleportScroll");
-    world.dropItem("a", slot);
-    expect(world.possessions("a")!.inventory[slot]).toBe("teleportScroll");
     world.useItem("a", slot);
     expect(world.possessions("a")).toMatchObject({ coins: 0, teleportUnlocked: true, scrollBought: true });
     expect(world.progress("a")).toMatchObject({ teleportUnlocked: true, scrollBought: true });

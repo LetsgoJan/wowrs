@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, UNDROPPABLE_ITEMS, USABLE_ITEMS, shopArticle, useHint } from "./shop";
+import { SHOP_ARTICLES, SHOP_NOTICES, USABLE_ITEMS, carryEffect, notForSale, shopArticle, useHint } from "./shop";
 import { itemValue } from "./jobs";
 
 describe("the Wizard's shop", () => {
-  it("sells health potions for 100 coins and the teleport scroll once for 1000", () => {
+  it("sells health potions for 100 coins, the teleport scroll for 1000 and the Driftmoor Shell for 500", () => {
     expect(SHOP_ARTICLES).toMatchObject([
-      { item: "healthPotion", price: 100, once: false },
-      { item: "teleportScroll", price: 1000, once: true },
+      { item: "healthPotion", price: 100 },
+      { item: "teleportScroll", price: 1000 },
+      { item: "driftmoorShell", price: 500 },
     ]);
     expect(shopArticle("fish")).toBeUndefined();
   });
@@ -17,10 +18,21 @@ describe("the Wizard's shop", () => {
     expect([useHint("healthPotion"), useHint("teleportScroll"), useHint("fish")]).toEqual(["Click to drink", "Click to use", null]);
   });
 
-  it("its articles are used by clicking them, the scroll cannot be dropped, and they are worth nothing at deposits", () => {
+  it("its articles are used by clicking them, and they are worth nothing at deposits", () => {
     for (const a of SHOP_ARTICLES) expect(USABLE_ITEMS).toContain(a.item);
-    expect(UNDROPPABLE_ITEMS).toContain("teleportScroll");
-    expect(UNDROPPABLE_ITEMS).not.toContain("healthPotion");
     for (const a of SHOP_ARTICLES) expect(itemValue(a.item)).toBe(0);
+  });
+
+  it("sells the scroll once, and the shell only to who finished the quest and has none, also not in the bank", () => {
+    expect(notForSale("healthPotion", { questDone: false })).toBeNull();
+    expect(notForSale("teleportScroll", { questDone: false })).toBeNull();
+    for (const had of [{ scrollBought: true }, { teleportUnlocked: true }]) expect(notForSale("teleportScroll", { questDone: false, ...had })?.label).toBe("Sold");
+    expect(notForSale("driftmoorShell", { questDone: true })).toBeNull();
+    expect(notForSale("driftmoorShell", { questDone: false })).toEqual({ label: "Locked", notice: SHOP_NOTICES.shellLocked });
+    for (const has of [{ inventory: ["driftmoorShell" as const] }, { bank: ["driftmoorShell" as const] }]) expect(notForSale("driftmoorShell", { questDone: true, ...has })?.label).toBe("Owned");
+  });
+
+  it("tells what the Water Talisman does", () => {
+    expect([carryEffect("waterTalisman"), carryEffect("fish")]).toEqual(["10% more water damage while you carry it", null]);
   });
 });

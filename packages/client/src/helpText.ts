@@ -282,6 +282,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           rows: [
             [{ icon: { item: "healthPotion" }, text: "Health potion" }, number(potionPrice), shopArticle("healthPotion")!.description],
             [{ icon: { item: "teleportScroll" }, text: "Teleport scroll" }, number(scrollPrice), shopArticle("teleportScroll")!.description],
+            [{ icon: { item: "driftmoorShell" }, text: "Driftmoor Shell" }, number(shopArticle("driftmoorShell")!.price), shopArticle("driftmoorShell")!.description],
           ],
         },
       },

@@ -7,7 +7,7 @@ import {
   BANK_OPEN_COST,
   BANK_SLOTS_STEP,
   BANK_UPGRADE_COST,
-  NOT_BANKABLE,
+  ITEM_TYPES,
   TOWN_MAP,
   emptyBank,
   emptyInventory,
@@ -59,18 +59,27 @@ describe("the bank", () => {
     expect(talk().dialog!.options).toEqual(["Open my bank", "Goodbye"]);
   });
 
-  it("moves items between the inventory and the bank, but not the teleport scroll or quest items", () => {
+  it("moves items between the inventory and the bank", () => {
     const inventory = emptyInventory();
     inventory.splice(0, 3, "fish", "teleportScroll", "log");
     const { world } = setup(0, { inventory, bank: emptyBank() });
     world.bank("a", { type: "deposit", slot: 0 });
     world.bank("a", { type: "deposit", slot: 1 });
-    expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: NOT_BANKABLE });
-    expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, "teleportScroll", "log"]);
+    expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, null, "log"]);
     world.bank("a", { type: "depositAll" });
-    expect(world.possessions("a")!.bank!.slice(0, 3)).toEqual(["fish", "log", null]);
+    expect(world.possessions("a")!.bank!.slice(0, 3)).toEqual(["fish", "teleportScroll", "log"]);
     world.bank("a", { type: "withdraw", slot: 1 });
-    expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual(["log", "teleportScroll"]);
+    expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual(["teleportScroll", null]);
+  });
+
+  it("takes every kind of item, and every item can be dropped", () => {
+    const inventory = emptyInventory().map((_, i) => ITEM_TYPES[i] ?? null);
+    const { world } = setup(0, { inventory, bank: emptyBank() });
+    world.bank("a", { type: "depositAll" });
+    expect(world.possessions("a")).toMatchObject({ inventory: emptyInventory(), bank: inventory });
+    const other = setup(0, { inventory }).world;
+    inventory.forEach((_, slot) => other.dropItem("a", slot));
+    expect(other.possessions("a")!.inventory).toEqual(emptyInventory());
   });
 
   it("says so when the bank is full", () => {
