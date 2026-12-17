@@ -329,8 +329,9 @@
   where the quest Forty Paces takes place (see Quests).
 - The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
   Eldergrove. Halfway a cape of stone and rock sticks out to the south, with sea on three sides. West of it
-  a big mass of rock lies in the sea, close to the beach: ships go through the pass between them. The strip of
-  shallow water is wider in some places. In the sea lie a big and a small island; a sandbank of shallow water
+  a big mass of rock lies in the sea, close to the beach: ships go through the pass between them. Both sides of the pass are
+  ragged: points and coves of stone with cliffs of rock, boulders in the sea in front of them, and beaches with patches of shallow water.
+  The pass itself is deep water, at least 16 tiles wide. Elsewhere the strip of shallow water is wider in some places. In the sea lie a big and a small island; a sandbank of shallow water
   leads to the big one, the small one cannot be reached.
 - The south street of the town goes on as the old coast road: through the forest, past the fishing
   village and along the moor to the beach west of the cape. From there the way to Eldergrove goes over the beach.
