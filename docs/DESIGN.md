@@ -1364,7 +1364,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   not allowed as player names.
 
 ### Forty Paces
-In Driftmoor Coast, for players with an average level of 20 or more (Aldous says so when he asks).
+In Driftmoor Coast, for players with an average level of 40 or more (Aldous says so when he asks).
 
 What happened (no single person tells all of this):
 - Ships to the town steer by leading lights: a high lamp that stands fast and a low one that can be lifted. One right
@@ -1409,7 +1409,7 @@ The attack on the village:
   or can help, and other players in the village do not see the player. When it is over the player is back on the shared map, where it stands.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
   quiet for 12 seconds. Then the Tide Warden comes.
-- He has three phases, each a third of his health. His attack is 14, then 17, then 20, and in the last phase the player he chases walks
+- He has three phases, each a third of his health. His attack is 22, then 27, then 32, and in the last phase the player he chases walks
   25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: he takes no damage (and does
   not regenerate) until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
@@ -1421,14 +1421,14 @@ The attack on the village:
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level |
   |---|---|---|---|---|---|
-  | Tide Warden | 24 | 1,200 | 14 / 17 / 20 | 150 | water 35 |
-  | Tide Brute | 14 | 330 | 12 | 110 | water 25 |
-  | Deep Crawler | 9 | 170 | 8 | 140 | water 21 |
-  | Drowned Sailor (first wave) | 9 | 90 | 5 | 130 | water 15 |
-  | Drowned Sailor (called by the Warden) | 9 | 90 | 5 | 230 | lava 15 |
+  | Tide Warden | 24 | 2,160 | 22 / 27 / 32 | 150 | water 55 |
+  | Tide Brute | 14 | 595 | 19 | 110 | water 42 |
+  | Deep Crawler | 9 | 305 | 13 | 140 | water 38 |
+  | Drowned Sailor (first wave) | 9 | 160 | 8 | 130 | water 30 |
+  | Drowned Sailor (called by the Warden) | 9 | 160 | 8 | 230 | lava 30 |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every element wins,
+- Balance (a test plays out these fights): standing still and without potions, one player with level 40 in every element wins,
   but only just, with nature, and with steam while the sailors of the Warden are there. Who keeps to nature loses at that level.
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works

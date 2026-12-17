@@ -18,6 +18,8 @@ const balls = (game: Game, id = "a") => game.worldOf(id)!.snapshot();
 const monsters = (game: Game, id = "a") => balls(game, id).filter((b) => SEA_MONSTER_NAMES.includes(b.name));
 const warden = (game: Game, id = "a") => balls(game, id).find((b) => b.name === TIDE_WARDEN);
 const inBattle = (game: Game, id = "a") => game.hasBall(id) && game.worldOf(id) !== game.worlds.town;
+/** A bit more damage than one phase of the Tide Warden. */
+const PHASE_DAMAGE = WARDEN_TYPE.stats.maxHealth / WARDEN_PHASES.length + 30;
 const run = (game: Game, ms: number) => {
   for (let t = 0; t < ms; t += 50) game.tick(50);
 };
@@ -41,7 +43,7 @@ function beatWarden(game: Game) {
     kill(game, monsters(game).filter((b) => b.name === DROWNED_SAILOR));
     game.tick(50);
     const boss = warden(game);
-    if (boss) game.worldOf("a")!.damage(boss.id, 450);
+    if (boss) game.worldOf("a")!.damage(boss.id, PHASE_DAMAGE);
     game.tick(50);
   }
   run(game, 100);
@@ -100,7 +102,7 @@ describe("the attack on the village", () => {
     comeHome(game);
     toWarden(game);
     for (let phase = 1; phase < WARDEN_PHASES.length; phase++) {
-      game.worldOf("a")!.damage(warden(game)!.id, 450);
+      game.worldOf("a")!.damage(warden(game)!.id, PHASE_DAMAGE);
       game.tick(50);
       expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([true, WARDEN_PHASES[phase - 1].attack]);
       const sailors = monsters(game).filter((b) => b.name === DROWNED_SAILOR);
@@ -223,16 +225,16 @@ function playAttack(level: number, element: Element, againstSailors = element) {
 }
 
 describe("the balance of the attack", () => {
-  it("a player at an average level of 22 wins, but only just, with nature and with steam against the sailors of the Warden, and not with one of the two bonuses missing", () => {
-    const both = playAttack(22, "nature", "steam");
+  it("a player at an average level of 40 wins, but only just, with nature and with steam against the sailors of the Warden, and not with one of the two bonuses missing", () => {
+    const both = playAttack(40, "nature", "steam");
     expect(both.won).toBe(true);
-    expect(both.left).toBeLessThan(0.4);
-    expect(playAttack(22, "nature").won).toBe(false);
-    expect(playAttack(22, "water").won).toBe(false);
+    expect(both.left).toBeLessThan(0.2);
+    expect(playAttack(40, "nature").won).toBe(false);
+    expect(playAttack(40, "water").won).toBe(false);
   });
 
-  it("is too much for a beginner, and no danger at level 40", () => {
-    expect(playAttack(14, "nature", "steam").won).toBe(false);
-    expect(playAttack(40, "water").won).toBe(true);
+  it("is too much at level 36, and no danger at level 60", () => {
+    expect(playAttack(36, "nature", "steam").won).toBe(false);
+    expect(playAttack(60, "water").won).toBe(true);
   });
 });

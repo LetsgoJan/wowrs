@@ -74,7 +74,7 @@ export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; te
   { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
   { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
   { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
-  { picture: "quest", title: "The quest", text: "Level 20+: the cape on the coast in the south" },
+  { picture: "quest", title: "The quest", text: "Level 40+: the cape on the coast in the south" },
 ];
 
 /** The keys that the screen does not show by itself. */
@@ -358,7 +358,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       "A quest is a story. The quest log (Q) keeps what you saw and heard, but not what it means or what to do next: that is up to you. Read what people say, and look around.",
       "Press E at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
       "The story is your own. How far you are decides who and what you see: somebody who talks to you may be nowhere to be seen for a friend.",
-      "Forty Paces begins on the cape of the Driftmoor Coast, after a storm. Follow the south road out of the town. Come with an average level of 20 or more: nobody can help you in the last fight.",
+      "Forty Paces begins on the cape of the Driftmoor Coast, after a storm. Follow the south road out of the town. Come with an average level of 40 or more: nobody can help you in the last fight.",
     ],
   },
   {

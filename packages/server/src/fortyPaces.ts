@@ -321,7 +321,7 @@ function aldousAsks(player: Ball): Dialog {
     ],
     () => ({
       speaker: ALDOUS,
-      text: "No. And I cannot leave the lamps, not tonight. If somebody is still alive out there, I would like to know it. (This story is meant for an average level of 20 or more.)",
+      text: "No. And I cannot leave the lamps, not tonight. If somebody is still alive out there, I would like to know it. (This story is meant for an average level of 40 or more.)",
       options: [
         {
           text: "I will look.",
