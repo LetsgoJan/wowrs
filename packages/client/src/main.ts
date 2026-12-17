@@ -42,7 +42,6 @@ import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
 import { InspectMode } from "./inspect";
 import { serverUrl } from "./serverUrl";
-import { ElementInfoPopup } from "./elementInfo";
 import { ZoneTitle } from "./zoneTitle";
 import { SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
@@ -115,7 +114,6 @@ const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
 const levelUps = new LevelUpPopups();
-const elementInfo = new ElementInfoPopup();
 const spellUnlocks = new SpellUnlocks();
 const zoneTitle = new ZoneTitle();
 const bullets = new BulletView();
@@ -279,12 +277,11 @@ chatInput.addEventListener("keydown", (e) => {
 chatInput.addEventListener("blur", () => closeChat());
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
-// XP bars, level up popups and the element info panel.
+// XP bars and level up popups.
 const inspect = new InspectMode();
 inspect.onExit(() => {
   xpBars.dismiss();
   levelUps.dismiss();
-  elementInfo.dismiss();
 });
 
 function send(msg: ClientMessage): void {
@@ -305,7 +302,6 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   healthBars.clear();
   xpBars.clear();
   levelUps.clear();
-  elementInfo.clear();
   zoneTitle.clear();
   spellUnlocks.clear();
   bullets.clear();
@@ -648,7 +644,6 @@ function frame() {
     if (me) {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
-      elementInfo.update(now, me.element);
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
@@ -662,7 +657,6 @@ function frame() {
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),
       levelUps.visible(now),
-      elementInfo.alpha(now),
       inspect.active,
       now,
       predictor.facing(),

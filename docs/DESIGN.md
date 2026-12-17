@@ -987,20 +987,6 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   (with a black outline for readability). It slowly rises 60 pixels over 2 seconds, stays
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
-- Element info: every time the player switches element (not when joining), a panel appears in
-  the top left, just right of the stats panel (their tops level), in the same style as the stats panel. It shows the strengths and
-  weaknesses of the new element (see Combat), with element names in their own colors, e.g. for fire:
-  ```
-  Fire
-  Strong against:
-  +50%  Ice
-  +25%  Earth, Steam
-  Weak against:
-  +50%  Water
-  +25%  Lava, Nature
-  ```
-  "Weak against" lists the elements that get a bonus against yours.
-  It stays visible for 3 seconds, then fades out in 0.5 seconds. Switching again restarts the timer. Inspect mode does not show it.
 - Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
   about 380 pixels wide, in the same style as the stats panel. It shows the last 8 lines, the
   newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
@@ -1156,8 +1142,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 Hold I to inspect. Inspect mode is meant to be extended with more features later.
 - While I is held: the stats panel is expanded, the level and XP bar of every element are
   shown below the element balls. Nothing fades while I is held.
-- When I is released: the stats panel collapses, and all XP bars, level up popups and the element info
-  panel disappear immediately (no fade). New XP, level ups and element switches after that are
+- When I is released: the stats panel collapses, and all XP bars and level up popups
+  disappear immediately (no fade). New XP and level ups after that are
   shown again as usual. Pressing I again shows everything again.
 - Health bars are not affected by inspect mode.
 

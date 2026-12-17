@@ -3,9 +3,6 @@ import { ELEMENTS, ELEMENT_COLORS, regenPerSecond, type BallState } from "@wowrs
 const MARGIN = 12;
 const PADDING = 10;
 const WIDTH = 220;
-
-/** Where the stats panel is: top left (other panels are placed next to it). */
-export const STATS_PANEL = { left: MARGIN, top: MARGIN, width: WIDTH } as const;
 const BAR_HEIGHT = 22;
 const LINE_HEIGHT = 22;
 const FONT = "bold 16px system-ui, sans-serif";

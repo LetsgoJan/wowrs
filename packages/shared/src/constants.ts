@@ -107,12 +107,6 @@ export const LEVEL_UP_POPUP_RISE = 60;
 /** ...and the fraction of the duration after which it starts fading. */
 export const LEVEL_UP_POPUP_FADE_START = 0.4;
 
-/** Element info panel: visible this long after switching element, then it fades... */
-export const ELEMENT_INFO_SHOW_MS = 3000;
-
-/** ...and the fade takes this long. */
-export const ELEMENT_INFO_FADE_MS = 500;
-
 /** A player whose center is on super hot floor loses this percentage of max health per second. */
 export const SUPER_HOT_FLOOR_DAMAGE_PERCENT = 10;
 
