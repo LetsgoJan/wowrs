@@ -184,7 +184,7 @@ describe("the Driftmoor Coast", () => {
   });
 
   it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
-    expect(spawns.length).toBe(40);
+    expect(spawns.length).toBe(56);
     for (const m of spawns) {
       const type = NPC_TYPES.find((t) => t.spawnMarker === m.type)!;
       expect(canReach(m.tileX, m.tileY)).toBe(true);
@@ -274,7 +274,7 @@ describe("Eldergrove", () => {
   const spawns = spawnsOf("Eldergrove").map((m) => ({ ...m, tileY: m.tileY - NORTH }));
 
   it("has NPCs that players can reach: weak ones in the east, stronger ones in the middle, wolves and ents deep in the west", () => {
-    expect(spawns).toHaveLength(55);
+    expect(spawns).toHaveLength(59);
     for (const { npc, tileX, tileY } of spawns) {
       expect([tileX, tileY, canReach(tileX, tileY)]).toEqual([tileX, tileY, true]);
       const part = tileX > 390 ? "east" : tileX > 180 ? "middle" : "west";

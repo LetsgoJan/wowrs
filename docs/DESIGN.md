@@ -346,9 +346,9 @@
   - two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
     end of a path.
-- NPCs (40 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+- NPCs (56 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
   Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
-  Frelyord: 12 Goblins on the moor, 4 Crabs on the beaches and 2 Crows on the grass.
+  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape, the rocks and the beach in the west.
   They live away from the roads: a player on the coast road, the beach to the west or the cape does not come
   within their aggro range.
 
@@ -374,8 +374,8 @@
   - the ruin: broken stone walls around a floor of stones, in the north-west;
   - the swamp: dark grass with pools of deep water (they block) and clumps of trees, deep in the west.
 
-- NPCs (55 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 3
-  Baby Crows. In the middle: 8 Goblins, 9 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
+- NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
+  Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
   All but the baby NPCs live away from the main path: a player on it does not come within their aggro
   range. There are none near the ancient tree or on the island in the lake.
 
