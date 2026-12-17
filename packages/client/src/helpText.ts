@@ -314,7 +314,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
-      "Click an item to use it. Shift + click drops it, and then it is gone for good. The teleport scroll and the things you need for a quest cannot be dropped.",
+      "Click an item to use it. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
     ],
   },
   {
