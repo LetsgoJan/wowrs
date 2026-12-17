@@ -5,7 +5,6 @@ import {
   MOVE_SPEED,
   TIDE_BRUTE,
   TIDE_WARDEN,
-  VILLAGE_PLACE,
   WARDEN_PLACE,
   addItem,
   emptyInventory,
@@ -22,7 +21,7 @@ import type { Quest, QuestWorld } from "./quests";
  * The attack on the fishing village in "Forty Paces" (see Quests in docs/DESIGN.md). First the sea
  * monsters come out of the water, then the Tide Warden. He has three phases; between them he hides
  * behind a shield of water, that holds as long as the Drowned Sailors he called are there. It is a
- * private battle: one player fights it, in a copy of the map where nobody else is (see Game).
+ * private battle: one player fights it, in a copy of the village where nobody else is and that nothing can leave (see Game and BATTLE_MAP).
  */
 
 /** They come for whoever is in the village, and do not let go easily. */
@@ -71,11 +70,6 @@ export const QUIET_MS = 12_000;
 /** Where the sailors come when he puts up his shield (units from him). */
 const SAILOR_PLACES = [-45, 45];
 
-/** The player has to stay this near to the village, or to the Tide Warden (units). */
-export const ATTACK_RANGE = 900;
-/** The sea takes everything back when the player is not within ATTACK_RANGE for this long (ms). */
-export const SEA_WAITS_MS = 5000;
-
 export class VillageAttack implements Quest {
   private stage: "none" | "wave" | "quiet" | "warden" = "none";
   /** The monsters that are there now, without the Tide Warden. */
@@ -84,7 +78,6 @@ export class VillageAttack implements Quest {
   /** The phase he is in: an index in WARDEN_PHASES. */
   private phase = 0;
   private quietMs = 0;
-  private awayMs = 0;
   private world: QuestWorld;
   private playerId: string;
 
@@ -115,12 +108,6 @@ export class VillageAttack implements Quest {
 
   tick(dtMs: number): void {
     if (!this.isOn()) return;
-    this.awayMs = this.playerIsNear() ? 0 : this.awayMs + dtMs;
-    if (this.awayMs >= SEA_WAITS_MS) {
-      this.tell("Behind you the sea goes back to where it belongs.");
-      this.end();
-      return;
-    }
     this.monsters = this.monsters.filter((id) => this.world.ball(id) !== undefined);
     if (this.stage === "wave" && this.monsters.length === 0) {
       this.stage = "quiet";
@@ -196,12 +183,6 @@ export class VillageAttack implements Quest {
 
   private player(): Ball | undefined {
     return this.world.ball(this.playerId);
-  }
-
-  private playerIsNear(): boolean {
-    const player = this.player();
-    const warden = this.warden();
-    return player !== undefined && [VILLAGE_PLACE, ...(warden ? [warden] : [])].some((at) => Math.hypot(player.x - at.x, player.y - at.y) <= ATTACK_RANGE);
   }
 
   private tell(text: string): void {

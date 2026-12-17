@@ -57,6 +57,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   recalling?: { ms: number; fromSeq: number; to?: { x: number; y: number } };
   /** Only for players: unlocking the spell of the altar it touches; walking (in a step after fromSeq), damage or leaving the altar stops it. */
   unlocking?: { element: Element; ms: number; fromSeq: number };
+  /** Only for players on the way into or out of a private battle: the screen gets black (`out`, then Game moves it) or normal again (`in`). Until then it stands still and nothing can hurt it. */
+  crossing?: { phase: "out" | "in"; ms: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
 }

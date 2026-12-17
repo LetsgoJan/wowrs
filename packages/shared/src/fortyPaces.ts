@@ -1,3 +1,4 @@
+import { TILE_SIZE } from "./constants";
 import { tileCenter, type GameMap } from "./map";
 import { TOWN_MAP } from "./maps";
 
@@ -31,6 +32,12 @@ export const QUEST_NPC_NAMES: readonly string[] = [ALDOUS, MAUD, JOREN, ...VILLA
 
 /** The middle of the fishing village. */
 export const VILLAGE_PLACE = place(856, 968, 10);
+/** The copy of the town map in which a player fights the sea: nothing can leave the village and its beach (tiles 785-902, 917-1033). */
+export const BATTLE_MAP: GameMap = {
+  ...TOWN_MAP,
+  bounds: { left: 785 * TILE_SIZE, top: 917 * TILE_SIZE, right: 903 * TILE_SIZE, bottom: 1034 * TILE_SIZE },
+};
+
 /** The people in the village: Maud in front of her door, and Aldous and Joren close to her. */
 export const VILLAGE_SPOTS: Record<string, QuestPlace> = {
   [MAUD]: place(868, 952, 10),

@@ -11,6 +11,7 @@ import {
   type PlayerPossessions,
   type BallState,
   CHAT_MAX_LENGTH,
+  BATTLE_MAP,
   USABLE_ITEMS,
   notForSale,
   type JobView,
@@ -22,6 +23,7 @@ import {
 import { spellAt } from "./elementBar";
 import { InventoryScreen, insideInventory, slotAt } from "./inventoryScreen";
 import { PotionCooldown } from "./potionCooldown";
+import { ScreenFade } from "./screenFade";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
@@ -120,6 +122,7 @@ const bullets = new BulletView();
 const inventoryScreen = new InventoryScreen();
 const potionCooldown = new PotionCooldown();
 const notice = new Notice();
+const screenFade = new ScreenFade();
 const coinPopups = new CoinPopups();
 const speech = new SpeechBubbles();
 /** The own coins and inventory (from the server; null until it told us). */
@@ -308,6 +311,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   inspect.reset();
   inventoryScreen.reset();
   potionCooldown.clear();
+  screenFade.clear();
   notice.clear();
   coinPopups.clear();
   speech.clear();
@@ -403,6 +407,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       ws.close();
       showTitle(JOIN_ERROR_TEXT[msg.error]);
     } else if (msg.type === "died") {
+      screenFade.clear();
       sounds.add({ sound: "death" });
       showDeath();
     } else if (msg.type === "respawned") {
@@ -428,6 +433,8 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "buzz" });
+    } else if (msg.type === "fade") {
+      screenFade.start(performance.now());
     } else if (msg.type === "potionCooldown") {
       potionCooldown.start(msg.ms, performance.now());
     } else if (msg.type === "speech") {
@@ -486,7 +493,9 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
         bullets.clear();
         predictor.changeMap(MAPS[mapId]);
       } else if (inPrivate !== (msg.private ?? false)) {
-        // Into or out of a private battle: the same place, but other balls and another clock.
+        // Into or out of a private battle: the same place, but other balls, another clock and a wall around it.
+        screenFade.arrive(now);
+        predictor.changeMap(msg.private ? BATTLE_MAP : MAPS[mapId]);
         lastBalls = null;
         bulletSounds.clear();
         snapshots.clear();
@@ -665,6 +674,8 @@ function frame() {
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
         quest: quests.find((q) => q.id === "fortyPaces") ?? null,
+        wall: inPrivate ? BATTLE_MAP.bounds : null,
+        black: screenFade.alpha(now),
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.

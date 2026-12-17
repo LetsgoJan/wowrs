@@ -1,5 +1,5 @@
 import { ACCELERATION_MS, MOVE_SPEED, MOVE_STEP_MS, TILE_SIZE } from "./constants";
-import { BLOCKING_TERRAINS, worldSize, type GameMap } from "./map";
+import { BLOCKING_TERRAINS, mapBounds, type Bounds, type GameMap } from "./map";
 import { blockingShapes, closestOnPolygon, type TerrainBlocker } from "./terrainShape";
 import type { MoveInput } from "./protocol";
 
@@ -44,21 +44,26 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/** Puts a ball that sticks out of the bounds back against their edge. */
+export function keepInside(ball: Circle, { left, top, right, bottom }: Bounds): void {
+  ball.x = clamp(ball.x, left + ball.radius, right - ball.radius);
+  ball.y = clamp(ball.y, top + ball.radius, bottom - ball.radius);
+}
+
 /** Moves the ball by (dx, dy) as far as the surroundings allow, sliding along anything slanted. */
 export function moveBy(ball: Circle, dx: number, dy: number, around: Surroundings): void {
   const length = Math.hypot(dx, dy);
   if (length === 0) return;
   // Move at most half the radius at once, so a ball cannot pass through a thin wall.
   const steps = Math.ceil(length / (ball.radius / 2));
-  const size = worldSize(around.map);
+  const bounds = mapBounds(around.map);
   for (let i = 0; i < steps; i++) {
     ball.x += dx / steps;
     ball.y += dy / steps;
     for (let pass = 0; pass < RESOLVE_PASSES; pass++) {
       const pushedByBalls = pushOutOfBalls(ball, around.obstacles, dx, dy);
       const pushedByTiles = pushOutOfTerrain(ball, around.map, around.blocks);
-      ball.x = clamp(ball.x, ball.radius, size.width - ball.radius);
-      ball.y = clamp(ball.y, ball.radius, size.height - ball.radius);
+      keepInside(ball, bounds);
       if (!pushedByBalls && !pushedByTiles) break;
     }
   }

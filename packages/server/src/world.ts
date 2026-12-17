@@ -1,4 +1,6 @@
 import {
+  SCREEN_FADE_MS,
+  keepInside,
   BANKER_PLACE,
   BANK_RANGE,
   deposit,
@@ -165,9 +167,6 @@ export class World {
   /** See stateOf. */
   private npcStates = new WeakMap<Ball, { version: string; state: BallState }>();
 
-  /** Players that go to a private battle (see Game). */
-  private toBattle: string[] = [];
-
   /** `makeQuests`: other quests than those of the map (for a private battle). */
   constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord", makeQuests?: (world: QuestWorld) => Quest[]) {
     this.random = random;
@@ -188,7 +187,7 @@ export class World {
       tell: (id, event) => this.jobs.tell(id, event),
       spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
       callNpc: (type, x, y) => this.callNpc(type, x, y),
-      enterBattle: (id) => void this.toBattle.push(id),
+      enterBattle: (id) => this.startCrossing(id),
       ball: (id) => this.balls.get(id),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
@@ -244,22 +243,36 @@ export class World {
     this.balls.set(ball.id, ball);
   }
 
-  /** Puts a player taken out of another copy of this map into this one, where it is. */
+  /** Puts a player taken out of another copy of this map into this one, where it is. A player that was crossing arrives: its screen gets normal again. */
   putPlayer(ball: Ball): void {
+    if (ball.crossing) ball.crossing = { phase: "in", ms: 0 };
     this.balls.set(ball.id, ball);
   }
 
-  /** The ids of the players that go to a private battle, since the previous call. */
-  takeToBattle(): string[] {
-    const ids = this.toBattle;
-    this.toBattle = [];
-    return ids;
+  /** A player leaves for another copy of this map (into or out of a private battle): its screen gets black. */
+  startCrossing(id: string): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc || ball.crossing) return;
+    ball.crossing = { phase: "out", ms: 0 };
+    ball.vx = 0;
+    ball.vy = 0;
+    delete ball.recalling;
+    this.jobs.tell(id, { type: "fade" });
+  }
+
+  isCrossing(id: string): boolean {
+    return this.balls.get(id)?.crossing !== undefined;
+  }
+
+  /** The players whose screen is black now: Game moves them. */
+  crossed(): string[] {
+    return [...this.balls.values()].filter((b) => b.crossing?.phase === "out" && b.crossing.ms >= SCREEN_FADE_MS).map((b) => b.id);
   }
 
   /** A player starts a recall, to a place in the starter town (otherwise its player spawn). Walking (in a movement step after this) or damage stops it. */
   startRecall(id: string, to?: { x: number; y: number }): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.recalling) return;
+    if (!ball || ball.isNpc || ball.recalling || ball.crossing) return;
     ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq, ...(to ? { to } : {}) };
   }
 
@@ -361,7 +374,7 @@ export class World {
   /** The action key of jobs (E) pressed or released by a player. */
   jobKey(id: string, pressed: boolean): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
+    if (!ball || ball.isNpc || ball.crossing) return;
     // In a dialog E does not act in the world (it would start the dialog again).
     if (pressed && this.quests.dialogOf(id)) return;
     this.work.key(ball, pressed);
@@ -440,7 +453,7 @@ export class World {
     return {
       possessions,
       job: this.jobs.view(id),
-      hint: dialog ? null : this.work.hint(ball),
+      hint: dialog || ball.crossing ? null : this.work.hint(ball),
       quests: questViews(ball),
       dialog,
       events: this.jobs.takeEvents(id),
@@ -580,7 +593,8 @@ export class World {
   private callNpc(type: CalledNpcType, x: number, y: number): string {
     const id = `npc-${this.nextNpcId++}`;
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
-    npc.brain = createNpcBrain(type, x, y, this.map);
+    if (this.map.bounds) keepInside(npc, this.map.bounds);
+    npc.brain = createNpcBrain(type, npc.x, npc.y, this.map);
     this.balls.set(id, npc);
     return id;
   }
@@ -658,7 +672,7 @@ export class World {
 
   /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs and snow, debug fast; 0 while frozen. */
   private speedFactor(player: Ball, npcs: readonly Ball[]): number {
-    if (player.frozenMs !== undefined) return 0;
+    if (player.frozenMs !== undefined || player.crossing) return 0;
     return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * (player.debugFast ? DEBUG_FAST_FACTOR : 1);
   }
 
@@ -712,7 +726,7 @@ export class World {
    */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0) return;
+    if (!ball || amount <= 0 || ball.crossing) return;
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
     delete ball.recalling;
@@ -794,7 +808,12 @@ export class World {
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
-    for (const p of players) if (p.recalling) p.recalling.ms += dtMs;
+    for (const p of players) {
+      if (p.recalling) p.recalling.ms += dtMs;
+      if (!p.crossing) continue;
+      p.crossing.ms += dtMs;
+      if (p.crossing.phase === "in" && p.crossing.ms >= SCREEN_FADE_MS) delete p.crossing;
+    }
     this.finishUnlocks(players, dtMs);
     // Dead NPCs whose time has come are back from the end of this tick.
     this.respawnNpcs();
@@ -837,7 +856,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

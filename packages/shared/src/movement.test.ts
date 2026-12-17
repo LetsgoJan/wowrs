@@ -36,6 +36,16 @@ const TOUCH = 2 * BALL_RADIUS;
 const MAP = openMap(200); // 2000 x 2000 units of open ground
 const WORLD_SIZE = 2000;
 
+describe("the bounds of a map", () => {
+  it("stop a ball like the edge of the map does, and it slides along them", () => {
+    const map: GameMap = { ...MAP, bounds: { left: 400, top: 300, right: 700, bottom: 900 } };
+    const p = walk(testPlayer("a", 500, 500), { right: true, down: true }, 5000, [], map);
+    expect([p.x, p.y]).toEqual([700 - BALL_RADIUS, 900 - BALL_RADIUS]);
+    walk(p, { left: true, up: true }, 5000, [], map);
+    expect([p.x, p.y]).toEqual([400 + BALL_RADIUS, 300 + BALL_RADIUS]);
+  });
+});
+
 describe("stepPlayer: velocity", () => {
   it("accelerates from standing still to MOVE_SPEED in ACCELERATION_MS", () => {
     const p = walk(testPlayer("a", 500, 500), { right: true }, ACCELERATION_MS / 2);

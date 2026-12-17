@@ -98,6 +98,9 @@ export const XP_BAR_FADE_DELAY_MS = 3000;
 /** ...and the fade takes this long. */
 export const XP_BAR_FADE_MS = 500;
 
+/** Into and out of a private battle: the screen of the player gets black in this time, and normal again in this time (ms). */
+export const SCREEN_FADE_MS = 1500;
+
 /** Level up popup: total duration... */
 export const LEVEL_UP_POPUP_MS = 2000;
 

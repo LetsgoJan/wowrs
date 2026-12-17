@@ -151,7 +151,7 @@ export type ServerMessage =
    * The map of the player after a tick: which map, its server time (ms), the balls near the player's
    * screen (see view.ts), and the
    * fire bullets fired near it and the bullets that hit something during this tick (clients draw the
-   * bullets themselves). `private`: a battle in a copy of the map, for this player alone.
+   * bullets themselves). `private`: a battle in a copy of the map (BATTLE_MAP), for this player alone.
    * It has only what is different from the previous state message to this player (see stateDelta.ts):
    * `balls` are those that came near, `changed` what changed on the others, `gone` the ids of those that
    * are not near any more, and `work` is there when it changed.
@@ -169,6 +169,8 @@ export type ServerMessage =
   | { type: "notice"; text: string }
   /** Only to the player itself: it drank a potion, and can drink the next one after this time. */
   | { type: "potionCooldown"; ms: number }
+  /** Only to the player itself: it goes into or out of a private battle, its screen gets black (SCREEN_FADE_MS). In the state after that `private` changes. */
+  | { type: "fade" }
   /** Only to the player itself: a job attempt succeeded and gave this XP (and the job's item). */
   | { type: "jobReward"; job: JobId; xp: number }
   /** Only to the player itself: items were handed in for these coins. */
@@ -295,6 +297,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "accountError" ||
     msg.type === "state" ||
     msg.type === "died" ||
+    msg.type === "fade" ||
     msg.type === "respawned" ||
     msg.type === "you" ||
     msg.type === "notice" ||

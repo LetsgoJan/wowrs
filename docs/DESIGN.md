@@ -1386,7 +1386,7 @@ The steps:
 5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    Then Aldous gives Linne to the sea and says the names: the player hears somebody call names over the water. The lamps stay where
    they are. Nobody is outside in the village any more.
-6. When the player is within 200 units of the middle of the village with the crate, the crate is gone and the sea comes, in a private battle (see below).
+6. When the player is within 200 units of the middle of the village with the crate, the crate is gone, the screen gets black and the sea comes, in a private battle (see below).
 7. After the Tide Warden only Maud is left. She confesses, and gives the player the twelfth letter, which needs a free slot: without one she
    waits, and makes no offer yet. The player chooses, and it is final:
    - take the chest of the village and say it was a storm: 3,000 coins. Maud leaves;
@@ -1398,8 +1398,15 @@ the handcart, Tobias and his forty paces, the door of Aldous' house, and the tra
 the lamps in a row, with an open place: the player can lay the twelfth there. There is no reward for that.
 
 The attack on the village:
-- It is a private battle: the player goes on at the same place, but in its own copy of the map, with only the sea monsters. Nobody else sees it
-  or can help, and other players in the village do not see the player. When it is over the player is back on the shared map, where it stands.
+- It is a private battle: the player goes on at the same place, but in its own copy of the village, with only the sea monsters. Nobody else
+  sees it or can help, and other players in the village do not see the player. Only the battle is private: in the rest of the quest players
+  at different steps see each other, and each sees its own people.
+- On the way in the screen of the player gets black in 1.5 seconds, and then normal again in 1.5 seconds. Until then the player stands still,
+  nothing can hurt it and it cannot use E or start a recall. The sea comes when the player sees everything. After a won battle it goes back to the
+  shared map in the same way, where it stands. Messages of the story stay readable on the black screen.
+- Nothing can leave the copy: around the village, its beach and the start of the pier (tile columns 785 to 902, rows 917 to 1033) is an
+  invisible wall, for the player and for the monsters. Within 80 units of it the part next to the player shows as a haze of blue, waving water,
+  stronger when the player is nearer.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
   quiet for 12 seconds. Then the Tide Warden comes.
 - He has three phases, each a third of his health. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
@@ -1409,9 +1416,8 @@ The attack on the village:
 - When he is beaten the player goes on to the next step.
 - Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 1,000 (see Inventory and coins).
   It goes into the inventory, or into the bank when that is full; without room in either it is lost, and the player is told so.
-- Nobody respawns. The battle is lost when the player dies, recalls, disconnects, or is more than 900 units away from the village and the Tide
-  Warden for 5 seconds. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
-- Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again
+- Nobody respawns. The battle is lost when the player dies, recalls or disconnects. Who dies starts again in the town, as always. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
+- Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again, with the same black screen
   ("Press E to summon the Warden"), as often as it wants. The only new reward is the XP of the fight, and the chance of a Water Talisman.
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level |

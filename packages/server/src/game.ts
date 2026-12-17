@@ -1,4 +1,5 @@
 import {
+  BATTLE_MAP,
   MAPS,
   MAP_IDS,
   STARTER_MAP,
@@ -28,8 +29,8 @@ import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Ran
 export class Game {
   /** The maps all players share. */
   readonly worlds: Record<MapId, World>;
-  /** The private battles, by the id of the player in it. */
-  private battles = new Map<string, { world: World; attack: VillageAttack }>();
+  /** The private battles, by the id of the player in it. `started`: the player sees everything, and the sea has come. */
+  private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
   private random: Random;
 
   constructor(random: Random = Math.random, maps: Record<MapId, GameMap> = MAPS) {
@@ -210,33 +211,42 @@ export class Game {
   }
 
   tick(dtMs: number): void {
-    this.endBattles();
+    this.updateBattles();
     const worlds = this.allWorlds();
     for (const world of worlds) world.tick(dtMs);
     for (const world of worlds) {
       for (const ball of world.takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
     }
-    for (const m of MAP_IDS) for (const id of this.worlds[m].takeToBattle()) this.startBattle(id, this.worlds[m]);
+    for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) this.startBattle(id, this.worlds[m]);
   }
 
-  /** A player goes on, at the same place, in its own copy of the map: only it and the sea monsters are there. */
+  /** A player goes on, at the same place, in its own copy of the village, that it cannot walk out of: only it and the sea monsters are there. */
   private startBattle(id: string, from: World): void {
-    if (!from.hasBall(id)) return;
     let attack!: VillageAttack;
-    const world = new World(this.random, from.map, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
+    const world = new World(this.random, BATTLE_MAP, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
     movePlayer(id, from, world);
-    this.battles.set(id, { world, attack });
-    attack.start();
+    this.battles.set(id, { world, attack, started: false });
   }
 
-  /** Players whose battle is over go back to the shared map. Battles that their player left (dead, recalled, disconnected) are gone. */
-  private endBattles(): void {
-    for (const [id, { world, attack }] of this.battles) {
-      if (world.hasBall(id)) {
-        if (attack.isOn()) continue;
+  /**
+   * The sea comes when its player sees everything. Players whose battle is over go back to the shared map, again with a
+   * black screen in between. Battles that their player left (dead, recalled, disconnected) are gone.
+   */
+  private updateBattles(): void {
+    for (const [id, battle] of this.battles) {
+      const { world, attack } = battle;
+      if (!world.hasBall(id)) {
+        this.battles.delete(id);
+      } else if (!battle.started) {
+        if (world.isCrossing(id)) continue;
+        battle.started = true;
+        attack.start();
+      } else if (world.crossed().includes(id)) {
         movePlayer(id, world, this.worlds[world.mapId]);
+        this.battles.delete(id);
+      } else if (!attack.isOn()) {
+        world.startCrossing(id);
       }
-      this.battles.delete(id);
     }
   }
 

@@ -60,6 +60,8 @@ const STARTED_BY_BUMP: readonly JobId[] = ["mining"];
 export type JobEvent =
   | { type: "notice"; text: string }
   | { type: "potionCooldown"; ms: number }
+  /** The player goes into or out of a private battle: its screen gets black. */
+  | { type: "fade" }
   /** A successful attempt gave this XP (and the job's item). */
   | { type: "reward"; job: JobId; xp: number }
   /** Items were handed in for these coins. */

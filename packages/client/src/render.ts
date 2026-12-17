@@ -6,7 +6,7 @@ import {
   ELEMENT_COLORS,
   worldSize,
   type Element,
-  type BallState,
+  type BallState, type Bounds,
   type Bank,
   type PlayerPossessions,
   type JobView,
@@ -28,6 +28,7 @@ import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
 import { drawZoneTitle } from "./zoneTitle";
 import { drawStatsPanel } from "./statsPanel";
+import { drawBattleWall } from "./battleWall";
 import { drawTerrain } from "./terrain";
 import { drawFountainWater } from "./landmarkSprites";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
@@ -73,6 +74,10 @@ export interface OwnOverlay {
   shop?: PlayerPossessions | null;
   /** The own bank, when its window is open. */
   bank?: Bank | null;
+  /** The edges of the private battle the player is in, or null. */
+  wall?: Bounds | null;
+  /** How black the screen is (into and out of a private battle): 0 to 1. */
+  black?: number;
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
   /** The global chat: its lines, and whether the line to type in is open. */
@@ -214,6 +219,8 @@ export function render(
     ctx.stroke();
   }
 
+  if (me && own.wall) drawBattleWall(ctx, me, own.wall, timeMs);
+
   // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Inspect mode shows every level and XP bar, without fading.
@@ -223,7 +230,6 @@ export function render(
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
-  if (notice) drawNotice(ctx, width, height, notice);
   if (own.chat) drawChatBox(ctx, width, height, own.chat.lines, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
@@ -234,6 +240,12 @@ export function render(
       tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);
     if (text) drawTooltip(ctx, width, height, own.mouse, text);
   }
+  if (own.black) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${own.black})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+  // What the story tells stays readable on a black screen.
+  if (notice) drawNotice(ctx, width, height, notice);
 }
 
 /** Health bar below the ball: red = lost, green = remaining. */

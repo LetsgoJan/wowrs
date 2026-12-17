@@ -275,6 +275,15 @@ export interface GameMap {
   /** Terrain per tile, row by row. */
   terrain: Terrain[];
   markers: MapMarker[];
+  /** Nothing can move out of this part of the map (world units); without it, the whole map. */
+  bounds?: Bounds;
+}
+
+export interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
 }
 
 /** Run-length encoding of tile codes: every code is followed by its count (omitted when 1). */
@@ -367,6 +376,12 @@ export function tileCenter(tile: number): number {
 /** Size of the world in units. */
 export function worldSize(map: GameMap): { width: number; height: number } {
   return { width: map.width * TILE_SIZE, height: map.height * TILE_SIZE };
+}
+
+/** Where balls can be on a map: its `bounds`, or all of it. */
+export function mapBounds(map: GameMap): Bounds {
+  const { width, height } = worldSize(map);
+  return map.bounds ?? { left: 0, top: 0, right: width, bottom: height };
 }
 
 /** Where players appear: the center of the player spawn tile. */

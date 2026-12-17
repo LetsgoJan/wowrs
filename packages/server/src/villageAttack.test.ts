@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DROWNED_SAILOR, ELEMENTS, MAPS, MAUD, MOVE_SPEED, RECALL_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
@@ -7,7 +7,7 @@ import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
 import { testPlayer } from "./testBalls";
 import { CENTER, chooseSpell, testWorld } from "./testWorld";
-import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, SEA_WAITS_MS, TALISMAN_CHANCE, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
+import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, TALISMAN_CHANCE, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 import { World } from "./world";
 
 const home = beside(VILLAGE_PLACE, 60, 60);
@@ -26,10 +26,12 @@ const PHASE_DAMAGE = WARDEN_TYPE.stats.maxHealth / WARDEN_PHASES.length + 30;
 const run = (game: Game, ms: number) => {
   for (let t = 0; t < ms; t += 50) game.tick(50);
 };
+/** The screen gets black, the player is in the other copy of the village, and the screen gets normal again. */
+const cross = (game: Game) => run(game, 2 * SCREEN_FADE_MS + 200);
 /** Brings a crate home. */
 function comeHome(game: Game, id = "a", state = haul(), level = 60) {
   const p = questPlayer(game, home, { id, state, inventory: crate(), level });
-  game.tick(50);
+  cross(game);
   return p;
 }
 const kill = (game: Game, list: { id: string }[], id = "a") => {
@@ -49,7 +51,7 @@ function beatWarden(game: Game) {
     if (boss) game.worldOf("a")!.damage(boss.id, PHASE_DAMAGE);
     game.tick(50);
   }
-  run(game, 100);
+  cross(game);
 }
 
 describe("the attack on the village", () => {
@@ -80,12 +82,52 @@ describe("the attack on the village", () => {
     expect(game.validatePlayerName("Player a").ok).toBe(false); // it is still in the game
   });
 
-  it("the player stays at the same place, and hears what happens", () => {
+  it("the player stays at the same place, its screen gets black, and it hears what happens", () => {
     const game = newGame();
     comeHome(game);
     const me = balls(game).find((b) => b.id === "a")!;
     expect(Math.hypot(me.x - home.x, me.y - home.y)).toBeLessThan(15);
-    expect(game.ownState("a")!.events).toEqual([expect.objectContaining({ type: "questNews" })]);
+    expect(game.ownState("a")!.events).toEqual([{ type: "fade" }, expect.objectContaining({ type: "questNews" })]);
+  });
+
+  it("on the way in and out the player stands still and nothing hurts it; the sea only comes when it sees everything", () => {
+    const game = newGame();
+    const p = questPlayer(game, home, { state: haul(), inventory: crate(), level: 60 });
+    const place = () => (({ x, y, health }) => ({ x, y, health }))(balls(game).find((b) => b.id === "a")!);
+    game.tick(50);
+    const start = place();
+    holdKeys(game, "a", { ...NO_INPUT, left: true });
+    run(game, SCREEN_FADE_MS - 150);
+    game.damage("a", 50);
+    game.startRecall("a");
+    expect([inBattle(game), p.hint(), place()]).toEqual([false, null, start]);
+    run(game, 300);
+    expect([inBattle(game), monsters(game), place()]).toEqual([true, [], start]);
+    run(game, SCREEN_FADE_MS);
+    expect(monsters(game)).toHaveLength(FIRST_WAVE.length);
+    run(game, 500);
+    expect(place().x).toBeLessThan(start.x);
+  });
+
+  it("nobody can leave the village during the battle: not the player and not the monsters", () => {
+    const { left, top, right, bottom } = BATTLE_MAP.bounds!;
+    for (const key of ["left", "up", "down", "right"] as const) {
+      const game = newGame();
+      comeHome(game);
+      game.worldOf("a")!.heal("a");
+      holdKeys(game, "a", { ...NO_INPUT, [key]: true });
+      for (let i = 0; i < 400 && game.hasBall("a"); i++) {
+        game.worldOf("a")!.heal("a");
+        game.tick(50);
+        for (const b of balls(game)) {
+          expect(b.x - b.radius).toBeGreaterThanOrEqual(left - 1e-6);
+          expect(b.x + b.radius).toBeLessThanOrEqual(right + 1e-6);
+          expect(b.y - b.radius).toBeGreaterThanOrEqual(top - 1e-6);
+          expect(b.y + b.radius).toBeLessThanOrEqual(bottom + 1e-6);
+        }
+      }
+      expect(inBattle(game)).toBe(true);
+    }
   });
 
   it("the Tide Warden comes after the first wave, and after a moment of quiet", () => {
@@ -132,16 +174,12 @@ describe("the attack on the village", () => {
     expect(game.takeBattleStates().size).toBe(0);
   });
 
-  it("the sea goes back when the player walks away, and comes again with another crate", () => {
+  it("the sea comes again with another crate, for who left with a recall", () => {
     const game = newGame();
     const p = comeHome(game);
-    const ball = game.worldOf("a")!.takePlayer("a")!;
-    ball.x -= 3000;
-    const battle = [...(game as unknown as { battles: Map<string, { world: Game["worlds"]["town"] }> }).battles.values()][0].world;
-    battle.putPlayer(ball);
-    run(game, SEA_WAITS_MS - 200);
-    expect(inBattle(game)).toBe(true);
-    run(game, 400);
+    kill(game, monsters(game));
+    game.startRecall("a");
+    run(game, RECALL_MS + 100);
     expect(inBattle(game)).toBe(false);
     expect(p.state()).toMatchObject({ step: STEP.haul, attacked: true });
     comeHome(game, "a", p.state());
@@ -218,12 +256,11 @@ describe("summoning the Warden", () => {
     const game = newGame();
     const p = questPlayer(game, SUMMON_PLACE, { state: finished(), level: 60, coins: 5 });
     for (let i = 0; i < 2; i++) {
-      game.tick(50);
       p.act();
       p.choose("Leave it");
       p.act();
       p.choose("Summon");
-      game.tick(50);
+      cross(game);
       expect([inBattle(game), monsters(game).length]).toEqual([true, FIRST_WAVE.length]);
       toWarden(game);
       beatWarden(game);
@@ -279,7 +316,7 @@ function playWell(level: number): { won: boolean; potions: number } {
     potions = left;
   }
   let attack!: VillageAttack;
-  const world = new World(() => 0.5, MAPS.town, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
+  const world = new World(() => 0.5, BATTLE_MAP, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
   addFighter(world, level, potions, home.x, home.y);
   attack.start();
   world.tick(50);

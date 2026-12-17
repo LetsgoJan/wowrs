@@ -47,7 +47,7 @@ export interface QuestWorld {
   spawnFriendly(name: string, x: number, y: number): string;
   /** Spawns an NPC that does not come back when it is defeated; returns its id. */
   callNpc(type: CalledNpcType, x: number, y: number): string;
-  /** The player goes on in a private copy of the village, where the sea attacks (see VillageAttack). */
+  /** The screen of the player gets black, and it goes on in a private copy of the village, where the sea attacks (see VillageAttack). */
   enterBattle(id: string): void;
   /** The ball with this id, while it is in the world. */
   ball(id: string): Ball | undefined;
