@@ -18,6 +18,7 @@ import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
 import { drawStation } from "./stationSprites";
 import { drawBoard } from "./boardSprite";
+import { drawFishingGear } from "./fishingGear";
 import { drawLandmarks } from "./landmarkSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
@@ -292,6 +293,7 @@ export function drawTerrain(
   for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
   for (const s of stationsOf(map)) drawStation(ctx, s);
   drawBoard(ctx, map);
+  drawFishingGear(ctx, map, camX, camY, width, height);
   drawLandmarks(ctx, map);
   drawPlaceLabels(ctx, map);
 }

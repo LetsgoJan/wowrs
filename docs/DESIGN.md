@@ -340,7 +340,8 @@
   ponds of deep water (they block). In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
-    end is broken off in the sea. Eleven people live there (see Quests), and no monsters;
+    end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
+    the pier, and everywhere are nets, racks with fish that dry, lobster pots, baskets, buoys and an anchor: only to look at, they block nothing;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
   - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
