@@ -214,15 +214,15 @@ function playAttack(level: number, element: Element) {
 }
 
 describe("the balance of the attack", () => {
-  it("a player at an average level of 22 wins with fire, but only just, and not without elemental bonus", () => {
-    const fire = playAttack(22, "fire");
-    expect(fire.won).toBe(true);
-    expect(fire.left).toBeLessThan(0.4);
+  it("a player at an average level of 22 wins with nature, but only just, and not without elemental bonus", () => {
+    const nature = playAttack(22, "nature");
+    expect(nature.won).toBe(true);
+    expect(nature.left).toBeLessThan(0.4);
     expect(playAttack(22, "water").won).toBe(false);
   });
 
   it("is too much for a beginner, and no danger at level 40", () => {
-    expect(playAttack(14, "fire").won).toBe(false);
+    expect(playAttack(14, "nature").won).toBe(false);
     expect(playAttack(40, "water").won).toBe(true);
   });
 });

@@ -24,15 +24,18 @@ export function elementForKey(key: string): Element | null {
   return ELEMENTS[index];
 }
 
-/** Damage bonuses: the element each element is strong (+50%) and good (+25%) against. */
+/**
+ * Damage bonuses: the element each element is strong (+50%) and good (+25%) against. They form a circle:
+ * each is strong against the next one, and good against the two after that.
+ */
 export const ELEMENT_ADVANTAGES: Record<Element, { strong: Element; good: readonly Element[] }> = {
-  fire: { strong: "water", good: ["earth", "steam"] },
-  water: { strong: "earth", good: ["steam", "lava"] },
+  fire: { strong: "ice", good: ["earth", "steam"] },
+  ice: { strong: "earth", good: ["steam", "lava"] },
   earth: { strong: "steam", good: ["lava", "nature"] },
-  steam: { strong: "lava", good: ["nature", "ice"] },
-  lava: { strong: "nature", good: ["ice", "fire"] },
-  nature: { strong: "ice", good: ["fire", "water"] },
-  ice: { strong: "fire", good: ["water", "earth"] },
+  steam: { strong: "lava", good: ["nature", "water"] },
+  lava: { strong: "nature", good: ["water", "fire"] },
+  nature: { strong: "water", good: ["fire", "ice"] },
+  water: { strong: "fire", good: ["ice", "earth"] },
 };
 
 export const STRONG_DAMAGE_MULTIPLIER = 1.5;

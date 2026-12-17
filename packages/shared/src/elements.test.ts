@@ -24,13 +24,13 @@ describe("elements", () => {
 
 describe("elemental damage bonus", () => {
   it.each([
-    ["fire", "water", "earth", "steam"],
-    ["water", "earth", "steam", "lava"],
+    ["fire", "ice", "earth", "steam"],
+    ["ice", "earth", "steam", "lava"],
     ["earth", "steam", "lava", "nature"],
-    ["steam", "lava", "nature", "ice"],
-    ["lava", "nature", "ice", "fire"],
-    ["nature", "ice", "fire", "water"],
-    ["ice", "fire", "water", "earth"],
+    ["steam", "lava", "nature", "water"],
+    ["lava", "nature", "water", "fire"],
+    ["nature", "water", "fire", "ice"],
+    ["water", "fire", "ice", "earth"],
   ] as const)("%s: +50%% vs %s, +25%% vs %s and %s, +0%% vs the rest", (attacker, strong, good1, good2) => {
     for (const defender of ELEMENTS) {
       const expected = defender === strong ? 1.5 : defender === good1 || defender === good2 ? 1.25 : 1;
@@ -46,8 +46,8 @@ describe("elemental damage bonus", () => {
 describe("elementMatchups", () => {
   it("lists strengths and weaknesses of fire", () => {
     expect(elementMatchups("fire")).toEqual({
-      strongAgainst: { plus50: ["water"], plus25: ["earth", "steam"] },
-      weakAgainst: { plus50: ["ice"], plus25: ["lava", "nature"] },
+      strongAgainst: { plus50: ["ice"], plus25: ["earth", "steam"] },
+      weakAgainst: { plus50: ["water"], plus25: ["lava", "nature"] },
     });
   });
 

@@ -74,9 +74,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
   });
 
   it("the Dragon is for a group: one player loses, four with the right element win", () => {
-    expect(fight("Dragon", 55, "ice").won).toBe(false);
-    expect(fight("Dragon", 50, "ice", 2).won).toBe(false);
-    const group = fight("Dragon", 52, "ice", 4);
+    expect(fight("Dragon", 55, "water").won).toBe(false);
+    expect(fight("Dragon", 50, "water", 2).won).toBe(false);
+    const group = fight("Dragon", 52, "water", 4);
     expect([group.won, group.alive]).toEqual([true, 4]);
   });
 });

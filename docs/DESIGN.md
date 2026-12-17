@@ -598,7 +598,7 @@
   a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus (the Snow Leopard
   takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
-  52, or 5 around level 47, with the 50% bonus (ice) wins.
+  52, or 5 around level 47, with the 50% bonus (water) wins.
 - Sea monsters are a race: NPCs of water from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They all walk on every terrain players can walk on. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
@@ -909,15 +909,15 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 
   | Element | +50% damage against | +25% damage against |
   |---|---|---|
-  | fire | water | earth, steam |
-  | water | earth | steam, lava |
+  | fire | ice | earth, steam |
+  | ice | earth | steam, lava |
   | earth | steam | lava, nature |
-  | steam | lava | nature, ice |
-  | lava | nature | ice, fire |
-  | nature | ice | fire, water |
-  | ice | fire | water, earth |
+  | steam | lava | nature, water |
+  | lava | nature | water, fire |
+  | nature | water | fire, ice |
+  | water | fire | ice, earth |
 
-  Against every other element (including its own) the bonus is 0%.
+  The elements form a circle: each has +50% against the next one and +25% against the two after that. Against every other element (including its own) the bonus is 0%.
 - Armour does nothing yet.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
 - A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
@@ -990,10 +990,10 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   ```
   Fire
   Strong against:
-  +50%  Water
+  +50%  Ice
   +25%  Earth, Steam
   Weak against:
-  +50%  Ice
+  +50%  Water
   +25%  Lava, Nature
   ```
   "Weak against" lists the elements that get a bonus against yours.
@@ -1426,7 +1426,7 @@ The attack on the village:
   | Drowned Sailor | 9 | 90 | 5 | 130 | 15 |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every element wins with fire
+- Balance (a test plays out these fights): standing still and without potions, one player with level 22 in every element wins with nature
   (+50%), but only just, and loses without elemental bonus.
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works

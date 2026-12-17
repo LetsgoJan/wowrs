@@ -50,8 +50,8 @@ describe("fight", () => {
   });
 
   it("applies the elemental bonus per target", () => {
-    const a = testPlayer("a", 500, 500, "water");
-    const n = testGoblin("n", 500 + TOUCH, 500); // water vs earth: +50%
+    const a = testPlayer("a", 500, 500, "ice");
+    const n = testGoblin("n", 500 + TOUCH, 500); // ice vs earth: +50%
     expect(fight([a, n], 1000).get("n")).toBeCloseTo(15);
   });
 });
@@ -195,11 +195,11 @@ describe("bloodlust (Sharks)", () => {
   });
 
   it("multiplies with the elemental bonus", () => {
-    const a = testPlayer("a", 500, 500, "steam"); // water vs steam: +25%
+    const a = testPlayer("a", 500, 500, "steam"); // ice vs steam: +25%
     a.maxHealth = 1000;
     a.health = 100;
     const n = sharkAt(500 + TOUCH);
-    n.element = "water";
+    n.element = "ice";
     expect(fight([a, n], 100).get("a")).toBeCloseTo(6 * 1.25 * 1.5);
   });
 });

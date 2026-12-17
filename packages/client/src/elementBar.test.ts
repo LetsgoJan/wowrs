@@ -75,9 +75,9 @@ describe("spell parts", () => {
 
 describe("the matchup in a spell", () => {
   it("is the bonus on your damage, or below 0 the bonus of the other element against you", () => {
-    expect(matchupPercent("fire", "water")).toBe(50);
+    expect(matchupPercent("fire", "ice")).toBe(50);
     expect(matchupPercent("fire", "earth")).toBe(25);
-    expect(matchupPercent("fire", "ice")).toBe(-50);
+    expect(matchupPercent("fire", "water")).toBe(-50);
     expect(matchupPercent("fire", "lava")).toBe(-25);
     expect(matchupPercent("fire", "fire")).toBe(0);
   });

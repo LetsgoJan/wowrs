@@ -52,14 +52,14 @@ describe("elementInfoLines", () => {
     expect(text).toEqual([
       "Fire",
       "Strong against:",
-      "+50%  Water",
+      "+50%  Ice",
       "+25%  Earth, Steam",
       "Weak against:",
-      "+50%  Ice",
+      "+50%  Water",
       "+25%  Lava, Nature",
     ]);
-    const water = elementInfoLines("fire")[2].find((s) => s.text === "Water")!;
-    expect(water.color).toBe(ELEMENT_COLORS.water);
+    const ice = elementInfoLines("fire")[2].find((s) => s.text === "Ice")!;
+    expect(ice.color).toBe(ELEMENT_COLORS.ice);
   });
 });
 

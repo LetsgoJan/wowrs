@@ -303,10 +303,10 @@ describe("World: elemental damage bonus", () => {
     };
   }
 
-  it("+50% damage: water vs earth", () => {
-    const { goblin, player } = fightAs("water");
+  it("+50% damage: ice vs earth", () => {
+    const { goblin, player } = fightAs("ice");
     expect(goblin.health).toBeCloseTo(50 - 15);
-    expect(player.elementXp.water).toBeCloseTo(15); // XP follows the damage actually dealt
+    expect(player.elementXp.ice).toBeCloseTo(15); // XP follows the damage actually dealt
   });
 
   it("+25% damage: fire vs earth", () => {
@@ -326,13 +326,13 @@ describe("World: elemental damage bonus", () => {
   it("applies the bonus per target when the attack is split", () => {
     const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
-    chooseSpell(world, "a", "water");
+    chooseSpell(world, "a", "ice");
     const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     const fireGoblin = world.spawnNpcAt({ ...GOBLIN, element: "fire" }, CENTER - TOUCH, CENTER);
     world.tick(1000);
     const health = (id: string) => world.snapshot().find((p) => p.id === id)!.health;
-    expect(health(earthGoblin)).toBeCloseTo(50 - 5 * 1.5); // water vs earth: +50%
-    expect(health(fireGoblin)).toBeCloseTo(50 - 5); // water vs fire: no bonus
+    expect(health(earthGoblin)).toBeCloseTo(50 - 5 * 1.5); // ice vs earth: +50%
+    expect(health(fireGoblin)).toBeCloseTo(50 - 5); // ice vs fire: no bonus
   });
 });
 

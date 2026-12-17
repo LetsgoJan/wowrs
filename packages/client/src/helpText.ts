@@ -340,7 +340,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       "Attack is per second, unless it says otherwise. With each element stands the level.",
       ...CREATURE_PLACES.flatMap(({ place, text, types }) => [{ heading: place }, text, creatureTable(types)]),
-      "The Dragon is too strong for one player. Come with four or more, and use ice.",
+      `The Dragon is too strong for one player. Come with four or more, and use ${elementMatchups("fire").weakAgainst.plus50[0]}.`,
     ],
   },
   {
