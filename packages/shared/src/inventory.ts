@@ -46,7 +46,7 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   barrelOfAle: { name: "Barrel of ale", plural: "barrels of ale" },
   healthPotion: { name: "Health potion", plural: "health potions" },
   teleportScroll: { name: "Teleport scroll", plural: "teleport scrolls" },
-  gullLetter: { name: "Letter with thirteen gulls", plural: "letters with thirteen gulls" },
+  gullLetter: { name: "Unfinished letter", plural: "unfinished letters" },
   twelfthLetter: { name: "Letter with twelve gulls", plural: "letters with twelve gulls" },
   salvage: { name: "Crate of the Grey Gull", plural: "crates of the Grey Gull" },
   driftmoorShell: { name: "Driftmoor Shell", plural: "Driftmoor Shells" },

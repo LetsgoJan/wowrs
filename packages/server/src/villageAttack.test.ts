@@ -194,7 +194,7 @@ describe("the attack on the village", () => {
     const [death] = game.takePlayerDeaths();
     expect([death.mapId, death.progress.quests!.fortyPaces!.step]).toEqual(["town", STEP.haul]);
     // Who is dead sees the village like it is for its story, not the people of everybody.
-    expect(game.hiddenFor("town", { ...death, quests: death.progress.quests }).size).toBeGreaterThan(20);
+    expect(game.hiddenFor("town", { ...death, quests: death.progress.quests }).size).toBeGreaterThan(15);
     game.tick(50);
     expect(game.takeBattleStates().size).toBe(0);
 

@@ -27,11 +27,6 @@ const LINES: Record<Villager, Lines> = {
     known: "His own daughter. And he stood out there all night, with his lamps.",
     wreck: "We gave them all back to the sea this morning. The captain, the boys, all of them. That is how it is done here. All but her. He has her at home.",
   },
-  Osric: {
-    night: "You shouldn't be out in this. We only went to look at the boats.",
-    known: "Nobody drowns here. You have to understand that. Not one, ever.",
-    wreck: "Nobody ever drowned before. Ask anybody.",
-  },
   Greta: {
     night: "I have soup for twelve men, and nobody came to eat it. Do you want some?",
     known: "I took him soup. He didn't open the door.",
@@ -41,11 +36,6 @@ const LINES: Record<Villager, Lines> = {
     night: "I said the wind was turning. I said so! ...I mean, anybody could see that.",
     known: "Don't look at me like that.",
     wreck: "Forty paces. My father always said thirty was enough, but with that wind...",
-  },
-  Wenna: {
-    night: "Ask Joren. Joren knows what we... what happened.",
-    known: "We don't talk about it out here.",
-    wreck: "Take the other end, will you? And don't listen to Tobias. He talks when he's tired.",
   },
   Pell: {
     night: "What was she carrying? The ship, I mean. I'm only asking.",
@@ -66,7 +56,7 @@ const LINES: Record<Villager, Lines> = {
 
 export function villagerTalks(name: Villager, when: keyof Lines): Dialog {
   const text = LINES[name][when];
-  if (name === "Tobias" && when === "wreck") return say(name, text, "Forty paces?", () => say("Wenna", "Tobias. Carry.", "Walk on"));
+  if (name === "Tobias" && when === "wreck") return say(name, text, "Forty paces?", () => say("Hilda", "Tobias. Carry.", "Walk on"));
   return say(name, text, "Walk on");
 }
 

@@ -89,7 +89,8 @@ describe("Forty Paces: the night of the storm", () => {
     questPlayer(world, beside(BODY_PLACE, 20, 0));
     p.act();
     const found = p.read();
-    expect(found).toContain("Thirteen");
+    expect(found).toContain("little gulls");
+    expect(found).not.toMatch(/thirteen/i); // the player can count them
     expect(found).toContain(THIRTEENTH_LETTER);
     expect([p.state()!.step, p.inventory()[0]]).toEqual([STEP.letter, "gullLetter"]);
     p.act();
@@ -202,7 +203,7 @@ describe("Forty Paces: the plunder", () => {
   it("the village goes to the wreck, without Aldous, and never before the eyes of the player", () => {
     const world = questWorld();
     questPlayer(world, nearJoren, { state: at(STEP.wreck) });
-    expect(seen(world, VILLAGE_PLACE)).toHaveLength(11);
+    expect(seen(world, VILLAGE_PLACE)).toHaveLength(9);
     questPlayer(world, atHold);
     expect(seen(world, HOLD_PLACE)).toEqual(Object.keys(WRECK_SPOTS).sort());
     expect(seen(world, VILLAGE_PLACE)).toEqual([ALDOUS]);
@@ -219,7 +220,7 @@ describe("Forty Paces: the plunder", () => {
     p.choose("Take a crate");
     expect([p.state()!.step, p.inventory()[0]]).toEqual([STEP.haul, "salvage"]);
     expect(p.hint()).toBeNull(); // one is enough
-    expect(seen(world, HOLD_PLACE)).toHaveLength(10); // nobody vanishes while the player looks
+    expect(seen(world, HOLD_PLACE)).toHaveLength(8); // nobody vanishes while the player looks
     questPlayer(world, beside(LOW_LAMP, 20, 0));
     p.act();
     expect(p.read()).toMatch(/each on its own spot.*carried something heavy/s);
@@ -237,7 +238,7 @@ describe("Forty Paces: the plunder", () => {
     expect(look(beside(CART_PLACE, 0, -20))).toContain("MARIGOLD");
     expect(look(beside(WRECK_SPOTS.Tobias, -22, 0))).toContain("Forty paces");
     expect(look(beside(LOW_LAMP, 20, 0))).toContain("two worn spots");
-    expect(look(beside(ALDOUS_DOOR, 20, 0), at(STEP.asked))).toContain("None comes out");
+    expect(look(beside(ALDOUS_DOOR, 20, 0), at(STEP.asked))).toContain("trail of wet sand goes in");
     expect(look(beside(ALDOUS_DOOR, 20, 0), at(STEP.haul))).toContain("towards the cape");
   });
 });
@@ -248,7 +249,7 @@ describe("Forty Paces: what every player sees", () => {
     questPlayer(world, nearMaud, { state: at(STEP.done, { ending: "treasure" }) });
     questPlayer(world, beside(VILLAGE_SPOTS.Edda, 30, 0), { id: "b" });
     expect(seen(world, VILLAGE_PLACE, "a")).toEqual([]);
-    expect(seen(world, VILLAGE_PLACE, "b")).toHaveLength(10);
+    expect(seen(world, VILLAGE_PLACE, "b")).toHaveLength(8);
     expect(seen(world, ALDOUS_CAPE_SPOT, "b")).toEqual([ALDOUS]);
   });
 });

@@ -140,8 +140,8 @@ export class FortyPaces implements Quest {
     if (hasLetter(player)) return say("The beach", "You closed her coat again. There is nothing more you can do for her.", "Step back");
     return scene(
       [
-        ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes were made for the street, not for a ship.", "Look closer"],
-        ["The beach", "In her coat is a letter, folded into waxed cloth. It is dry. At the top of the page somebody drew a row of little gulls. Thirteen.", "Read it"],
+        ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes look fancy, made for city life, not for a ship.", "Look closer"],
+        ["The beach", "In her coat is a letter, folded into waxed cloth. It is dry. At the top of the page somebody drew a row of little gulls.", "Read it"],
         ["The letter", THIRTEENTH_LETTER, "Take it with you"],
       ],
       () => {
@@ -290,10 +290,10 @@ function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
       [ALDOUS, "We have no young women here. They all left. ...What's that you've got there?", "A letter"],
       [
         ALDOUS,
-        "I can't read. Show me anyway.\n(He holds it next to the lamp. He does not look at the words. His finger goes along the top of the page, from gull to gull. Then it does that again.)",
+        "I can't read. But show me anyway!\n(He holds it next to the lamp. He does not look at the words. His finger goes along the top of the page, from gull to gull. Then it does that again.)",
         "Thirteen",
       ],
-      [ALDOUS, "I have eleven at home. ...What does it say?", "Read it to him"],
+      [ALDOUS, "I have eleven at home. ...What does the letter say? Can you read it to me?", "Read it to him"],
       ["The letter", THIRTEENTH_LETTER, "Fold it up"],
       [ALDOUS, "I never got that last letter. ...Only one person fetches my post.", "Give him the letter"],
     ],
@@ -311,7 +311,7 @@ function aldousAsks(player: Ball): Dialog {
     [
       [
         ALDOUS,
-        "You're standing in the light. ...There. Every ship to the town steers by these two. First by the pair on the rocks in the west, and then by mine. As long as one lamp stands right above the other, you're in the channel, and you're safe.",
+        "You're standing in the light. ...There. Every ship to the town steers by these two. First by the pair on the rocks in the west, and then by mine. As long as a ship keeps one lamp right above the other, it's in the channel, and safe from the cliffs.",
         "There's a ship on the beach",
       ],
       [
@@ -322,7 +322,7 @@ function aldousAsks(player: Ball): Dialog {
     ],
     () => ({
       speaker: ALDOUS,
-      text: "No. And I can't leave the lamps, not tonight. If anybody is still alive out there, I want to know. (This story is meant for an average level of 40 or more.)",
+      text: "No. And I can't leave the lamps, not tonight. If anybody is still alive out there, I want to know. (This story is meant for an average level of 35 or more.)",
       options: [
         {
           text: "I'll look.",
@@ -354,7 +354,7 @@ function knock(s: FortyPacesState | undefined): Dialog {
   if (!s || s.step <= STEP.letter) {
     return say("A locked door", "Nobody is home. Through the window you see a table with one chair. On the shelf above it lies a small pile of letters, very straight.", "Walk away");
   }
-  if (s.step < STEP.haul) return say("The house of Aldous", "The door is locked. A trail of wet sand goes in under it. None comes out.", "Walk away");
+  if (s.step < STEP.haul) return say("The house of Aldous", "The door is locked. A trail of wet sand goes in under it.", "Walk away");
   return say(
     "The house of Aldous",
     "The door is open. The bed is made with the good sheets, and in the middle they are wet. The shelf is empty. A trail of wet sand goes out of the door, towards the cape.",

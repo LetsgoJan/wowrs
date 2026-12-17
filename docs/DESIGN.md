@@ -1362,12 +1362,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   not allowed as player names.
 
 ### Forty Paces
-In Driftmoor Coast, for players with an average level of 40 or more (Aldous says so when he asks).
+In Driftmoor Coast, for players with an average level of 35 or more (Aldous says so when he asks).
 
 What happened (no single person tells all of this):
 - Ships to the town steer by leading lights: a high lamp that stands fast and a low one that can be lifted. One right
   above the other means: you are in the channel. There are two pairs. The western pair leads a ship from the sea to the coast, until
-  the pair on the cape stands in line; that one leads it on, through the pass. Eleven people live in the fishing village. A few times a year they move the low lamp
+  the pair on the cape stands in line; that one leads it on, through the pass. Nine people live in the fishing village. A few times a year they move the low lamp
   on the cape forty paces. A ship then runs onto the sand, the village saves the crew and gives them soup, and takes a part of the cargo. In the
   morning the lamp is back. Nobody ever died of it.
 - Aldous keeps the lamps and cannot read. His daughter Linne works for a company that insures ships. Maud fetches the post and
@@ -1383,7 +1383,7 @@ What happened (no single person tells all of this):
 The steps:
 1. The village is awake and wet, and everybody has an excuse. Aldous, on the cape, asks whether anybody is alive on the Grey Gull. The quest
    begins when the player promises to look.
-2. The ship is empty. On the beach next to it lies a young woman, with an unfinished letter with thirteen gulls. Taking the
+2. The ship is empty. On the beach next to it lies a young woman, with an unfinished letter. Above it is a row of little gulls: there are thirteen, but nobody says so yet. Taking the
    letter puts it in the inventory (it needs a free slot).
 3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
    inventory. He goes to Maud. Without the letter he only asks whether the player looked on the beach.
@@ -1440,7 +1440,7 @@ The attack on the village:
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
   from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.
-- The letter with thirteen gulls is an item: it takes a slot and only exists during step 3. Its text
+- The unfinished letter (with thirteen gulls) is an item: it takes a slot and only exists during step 3. Its text
   stays in the quest log. Who is at that step without it can take it on the beach again.
 - The letter with twelve gulls is an item too, with the same rules. It exists from when Maud gives it until the player lays it at the lamps, also
   after the quest. Who finished the quest before it was an item can lay it there without it.

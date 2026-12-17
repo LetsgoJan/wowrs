@@ -18,7 +18,7 @@ const ENTRIES: readonly { from: number; text: string }[] = [
     from: STEP.search,
     text: "The Grey Gull lies broken on the beach of the Driftmoor Coast. Aldous keeps the two lamps on the cape. He cannot leave them, and he wants to know whether anybody is alive.",
   },
-  { from: STEP.letter, text: "On the beach lay a young woman, dead, in shoes for the street. In her coat was an unfinished letter. Thirteen little gulls are drawn above it." },
+  { from: STEP.letter, text: "On the beach lay a young woman, dead, in fancy shoes. In her coat was an unfinished letter. A row of little gulls is drawn above it." },
   { from: STEP.maud, text: "Aldous cannot read. He counted the gulls twice. At home he has eleven. Maud fetches his letters." },
   { from: STEP.joren, text: "Maud knew that his daughter was coming home. She says that she burned the letter, and that everybody knew." },
   { from: STEP.asked, text: 'Joren told Aldous: "We all knew it could happen one day."' },
@@ -38,7 +38,7 @@ export function journal(s: FortyPacesState): string[] {
 
 function letters(s: FortyPacesState): QuestClue[] {
   return [
-    ...(s.step >= STEP.letter ? [{ title: "The letter with thirteen gulls", text: THIRTEENTH_LETTER }] : []),
+    ...(s.step >= STEP.letter ? [{ title: "The unfinished letter", text: THIRTEENTH_LETTER }] : []),
     ...(s.twelfth ? [{ title: "The letter with twelve gulls", text: TWELFTH_LETTER }] : []),
   ];
 }

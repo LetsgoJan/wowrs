@@ -19,8 +19,8 @@ const place = (tileX: number, tileY: number, radius: number): QuestPlace => ({ x
 export const ALDOUS = "Aldous";
 export const MAUD = "Maud";
 export const JOREN = "Joren";
-/** The other eight people of the fishing village. */
-export const VILLAGERS = ["Hilda", "Osric", "Greta", "Tobias", "Wenna", "Pell", "Edda", "Corin"] as const;
+/** The other six people of the fishing village. */
+export const VILLAGERS = ["Hilda", "Greta", "Tobias", "Pell", "Edda", "Corin"] as const;
 export type Villager = (typeof VILLAGERS)[number];
 
 export const TIDE_WARDEN = "Tide Warden";
@@ -44,10 +44,8 @@ export const VILLAGE_SPOTS: Record<string, QuestPlace> = {
   [ALDOUS]: place(864, 956, 10),
   [JOREN]: place(861, 962, 10),
   Hilda: place(855, 967, 10),
-  Osric: place(847, 957, 10),
   Greta: place(846, 968, 10),
   Tobias: place(862, 975, 10),
-  Wenna: place(852, 973, 10),
   Pell: place(871, 971, 10),
   Edda: place(838, 980, 10),
   Corin: place(858, 985, 10),
@@ -57,10 +55,8 @@ export const WRECK_SPOTS: Record<string, QuestPlace> = {
   [JOREN]: place(587, 1063, 10),
   [MAUD]: place(577, 1062, 10),
   Hilda: place(593, 1060, 10),
-  Osric: place(572, 1066, 10),
   Greta: place(611, 1065, 10),
   Tobias: place(599, 1062, 10),
-  Wenna: place(603, 1060, 10),
   Pell: place(591, 1066, 10),
   Edda: place(597, 1066, 10),
   Corin: place(583, 1060, 10),

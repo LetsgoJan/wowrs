@@ -131,10 +131,8 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(-0.08, 0, 0.16, "#a34a4a");
   },
   Hilda: villager("#6b4a3a", "#c8c2b8", "shawl"),
-  Osric: villager("#50604a", "#5a4632", "cap"),
   Greta: villager("#8a5a5a", "#e8e0d0", "shawl"),
   Tobias: villager("#4d6a7a", "#8a6a3a", "cap"),
-  Wenna: villager("#5a4a6e", "#7d5a6e", "shawl"),
   Pell: villager("#7a6a3a", "#3f3f3f", "cap"),
   Edda: villager("#3f6a62", "#a5b8b0", "shawl"),
   Corin: villager("#6a5a4a", "#8f3f3a", "cap"),
