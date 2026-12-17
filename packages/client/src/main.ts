@@ -6,6 +6,7 @@ import {
   placeNameAt,
   type MapId,
   parseServerMessage,
+  StateReceiver,
   type ClientMessage,
   type PlayerPossessions,
   type BallState,
@@ -356,9 +357,11 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
   ws.addEventListener("open", () => {
     ws.send(JSON.stringify(join));
   });
+  const states = new StateReceiver();
   ws.addEventListener("message", (event) => {
-    const msg = parseServerMessage(String(event.data));
-    if (!msg) return;
+    const received = parseServerMessage(String(event.data));
+    if (!received) return;
+    const msg = received.type === "state" ? states.receive(received) : received;
     if (msg.type === "joined") {
       myId = msg.id;
       mapId = null;

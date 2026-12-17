@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { BULLET_RANGE, VIEW_MARGIN, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
-import { StateMessages } from "./stateMessage";
+import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
+import { SentState, StateMessages } from "./stateMessage";
+import { Game } from "./game";
 import { World } from "./world";
 import { TEST_MAP } from "./testWorld";
 import { GOBLIN } from "./testBalls";
@@ -15,7 +16,7 @@ const OUTSIDE = 50 + VIEW_MARGIN + 1;
 function stateWith(goblins: [number, number][], shots: BulletShot[] = []) {
   const world = new World(Math.random, TEST_MAP);
   const ids = goblins.map(([x, y]) => world.spawnNpcAt(GOBLIN, x, y));
-  return { ids, state: { mapId: "town" as const, time: 50, balls: world.snapshot(), jsonOf: (id: string) => world.jsonOf(id), shots, hits: [{ id: 9, time: 40 }], work: world.workState() } };
+  return { ids, state: { mapId: "town" as const, time: 50, balls: world.snapshot(), stateOf: (id: string) => world.stateOf(id), shots, hits: [{ id: 9, time: 40 }], work: world.workState() } };
 }
 
 const read = (json: string) => parseServerMessage(json) as State;
@@ -23,7 +24,7 @@ const read = (json: string) => parseServerMessage(json) as State;
 describe("state messages", () => {
   it("have only the balls near the screen of the player, exactly as they are", () => {
     const { ids, state } = stateWith([[0, 0], [INSIDE, 0], [OUTSIDE, 0], [0, OUTSIDE]]);
-    const msg = read(new StateMessages(state).messageFor({ x: 0, y: 0 }, VIEW));
+    const msg = read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW));
     const near = state.balls.filter((b) => b.id === ids[0] || b.id === ids[1]);
     expect(near).toHaveLength(2);
     expect(msg).toEqual({ type: "state", ...JSON.parse(JSON.stringify({ ...state, balls: near })) });
@@ -32,7 +33,7 @@ describe("state messages", () => {
   it("differ per player, and a larger screen gets more", () => {
     const { ids, state } = stateWith([[0, 0], [OUTSIDE, 0]]);
     const messages = new StateMessages(state);
-    const seen = (x: number, view = VIEW) => read(messages.messageFor({ x, y: 0 }, view)).balls.map((b) => b.id).filter((id) => ids.includes(id));
+    const seen = (x: number, view = VIEW) => read(messages.messageFor(new SentState(), { x, y: 0 }, view)).balls.map((b) => b.id).filter((id) => ids.includes(id));
     expect(seen(0)).toEqual([ids[0]]);
     expect(seen(OUTSIDE)).toEqual([ids[1]]);
     expect(seen(0, { width: 200, height: 100 })).toEqual(ids);
@@ -41,12 +42,12 @@ describe("state messages", () => {
   it("have the bullets that can fly into view", () => {
     const shot = (id: number, x: number): BulletShot => ({ id, x, y: 0, dx: -1, dy: 0, firedAt: 10 });
     const { state } = stateWith([], [shot(1, INSIDE + BULLET_RANGE), shot(2, OUTSIDE + BULLET_RANGE)]);
-    expect(read(new StateMessages(state).messageFor({ x: 0, y: 0 }, VIEW)).shots.map((s) => s.id)).toEqual([1]);
+    expect(read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW)).shots.map((s) => s.id)).toEqual([1]);
   });
 
   it("leave out the balls that are not there for the player", () => {
     const { ids, state } = stateWith([[0, 0], [10, 0]]);
-    const msg = read(new StateMessages(state).messageFor({ x: 0, y: 0 }, VIEW, new Set([ids[0]])));
+    const msg = read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW, new Set([ids[0]])));
     expect(msg.balls.map((b) => b.id)).toEqual([ids[1]]);
   });
 
@@ -59,7 +60,7 @@ describe("state messages", () => {
   it("have the new state of an NPC that changed after an earlier message", () => {
     const world = new World(Math.random, TEST_MAP);
     const id = world.spawnNpcAt(GOBLIN, 500, 500);
-    const same = () => expect(JSON.parse(world.jsonOf(id))).toEqual(JSON.parse(JSON.stringify(world.snapshot()[0])));
+    const same = () => expect(JSON.parse(JSON.stringify(world.stateOf(id)))).toEqual(JSON.parse(JSON.stringify(world.snapshot()[0])));
     same();
     world.damage(id, 5);
     same();
@@ -68,7 +69,64 @@ describe("state messages", () => {
     const near = world.spawnNpcAt(GOBLIN, at.x + 30, at.y);
     for (let i = 0; i < 20; i++) {
       world.tick(50);
-      expect(JSON.parse(world.jsonOf(near))).toEqual(JSON.parse(JSON.stringify(world.snapshot().find((b) => b.id === near))));
+      expect(JSON.parse(JSON.stringify(world.stateOf(near)))).toEqual(JSON.parse(JSON.stringify(world.snapshot().find((b) => b.id === near))));
     }
   });
+
+  it("say nothing about what stays the same", () => {
+    const { state } = stateWith([[0, 0]]);
+    const sent = new SentState();
+    new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW);
+    const next = read(new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW));
+    expect(next).toEqual({ type: "state", mapId: "town", time: 50, balls: [], shots: [], hits: state.hits });
+  });
+
+  it("give the client everything near it again, for several players in a fight who walk around, die and change map", () => {
+    let seed = 1;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const game = new Game(random);
+    const ids = ["a", "b", "c"];
+    const clients = ids.map((id) => ({ id, sent: new SentState(), receiver: new StateReceiver(), seq: 0 }));
+    let changes = 0;
+    for (let tick = 0; tick < 600; tick++) {
+      if (tick % 150 === 0) {
+        // Everybody on another map, in a busy place; c stays behind in the town.
+        for (const id of ids) game.removePlayer(id);
+        const mapId = tick % 300 === 0 ? "frelyord" : "town";
+        ids.forEach((id, i) => game.addPlayer(id, `Player ${id}`, { progress: { ...progressAt(mapId, 5705 + i * 20, 4365), ...(i === 2 ? { mapId: "town" } : {}) } }));
+      }
+      for (const c of clients) for (let i = 0; i < 3; i++) game.setInput(c.id, { up: tick % 80 < 20, down: tick % 80 > 60, left: tick % 50 < 25, right: tick % 50 >= 25 }, ++c.seq);
+      game.tick(50);
+      const states = new Map(game.takeStates().map((s) => [s.mapId, { map: s, messages: new StateMessages(s) }]));
+      for (const c of clients) {
+        const mapId = game.mapOf(c.id);
+        if (!mapId) continue; // dead
+        const { map, messages } = states.get(mapId)!;
+        const center = messages.placeOf(c.id)!;
+        const msg = read(messages.messageFor(c.sent, center, VIEW));
+        changes += msg.changed?.length ?? 0;
+        const got = c.receiver.receive(msg);
+        const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
+        const expected = game.worlds[mapId].snapshot().filter((b) => inView(center, VIEW, b));
+        expect([...got.balls].sort(byId)).toEqual(JSON.parse(JSON.stringify(expected.sort(byId))));
+        expect(got.work).toEqual(JSON.parse(JSON.stringify(map.work)));
+      }
+    }
+    expect(changes).toBeGreaterThan(100);
+  });
 });
+
+function progressAt(mapId: "frelyord" | "town", x: number, y: number) {
+  return {
+    elementXp: { earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 },
+    unlockedSpells: [],
+    element: "fire" as const,
+    mapId,
+    position: { x, y },
+    health: null,
+    coins: 0,
+    inventory: emptyInventory(),
+    teleportUnlocked: false,
+    scrollBought: false,
+  };
+}

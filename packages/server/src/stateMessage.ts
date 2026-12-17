@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, inView, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, type BallState, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
 
 /** Everything on one map after a tick. */
 export interface MapState {
@@ -6,8 +6,8 @@ export interface MapState {
   time: number;
   /** Where every ball is. */
   balls: readonly { id: string; x: number; y: number }[];
-  /** The BallState of the ball with this id, in JSON. Only asked for balls that a player sees, before the next tick. */
-  jsonOf: (id: string) => string;
+  /** What clients see of the ball with this id. Only asked for balls that a player sees, before the next tick. */
+  stateOf: (id: string) => BallState;
   shots: BulletShot[];
   hits: BulletHit[];
   work: WorkState;
@@ -15,16 +15,26 @@ export interface MapState {
   private?: true;
 }
 
+/** What a player was sent before: its next state message has only what is different (see stateDelta.ts). */
+export class SentState {
+  balls = new Map<string, BallState>();
+  work = "";
+}
+
 /**
  * Makes the state messages of one map for one tick. Every player gets only the balls near its
- * screen. A ball is turned into JSON at most once, however many players see it.
+ * screen, and of those only what changed. The work for a ball is done once, however many players see it.
  */
 export class StateMessages {
-  private json = new Map<string, string>();
+  private states = new Map<string, BallState>();
+  /** What changed on a ball, in JSON, by the state that a player had of it ("": nothing). */
+  private changes = new Map<BallState, string>();
   private byId: Map<string, { x: number; y: number }>;
+  private work: string;
 
   constructor(private state: MapState) {
     this.byId = new Map(state.balls.map((b) => [b.id, b]));
+    this.work = JSON.stringify(state.work);
   }
 
   /** Where the ball with this id is. */
@@ -32,24 +42,57 @@ export class StateMessages {
     return this.byId.get(id);
   }
 
-  /** The state message for a player that looks at `center` on a screen of size `view`, without the balls that are not there for it. */
-  messageFor(center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string {
-    const { balls, jsonOf: _jsonOf, shots, ...rest } = this.state;
-    const near = balls.filter((b) => !hidden.has(b.id) && inView(center, view, b)).map((b) => this.ballJson(b.id));
+  /**
+   * The state message for a player that looks at `center` on a screen of size `view`, without the balls that are not
+   * there for it. `sent` is what it was sent before, and is brought up to date: the message has to be sent.
+   */
+  messageFor(sent: SentState, center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string {
+    const { mapId, time, hits, shots } = this.state;
+    const near = new Map<string, BallState>();
+    const whole: BallState[] = [];
+    const changed: string[] = [];
+    for (const b of this.state.balls) {
+      if (!inView(center, view, b) || hidden.has(b.id)) continue;
+      const state = this.stateOf(b.id);
+      near.set(b.id, state);
+      const before = sent.balls.get(b.id);
+      if (!before) whole.push(state);
+      else if (before !== state) {
+        const change = this.changeJson(before, state);
+        if (change) changed.push(change);
+      }
+    }
+    const gone = [...sent.balls.keys()].filter((id) => !near.has(id));
     const head = {
       type: "state",
-      ...rest,
+      mapId,
+      time,
+      ...(this.state.private ? { private: true as const } : {}),
+      hits,
       // A bullet fired outside the view can fly into it.
       shots: shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE)),
-    } satisfies Omit<Extract<ServerMessage, { type: "state" }>, "balls">;
-    return `${JSON.stringify(head).slice(0, -1)},"balls":[${near.join(",")}]}`;
+      balls: whole,
+      ...(gone.length > 0 ? { gone } : {}),
+    } satisfies Extract<ServerMessage, { type: "state" }>;
+    let json = JSON.stringify(head).slice(0, -1);
+    if (changed.length > 0) json += `,"changed":[${changed.join(",")}]`;
+    if (sent.work !== this.work) json += `,"work":${this.work}`;
+    sent.balls = near;
+    sent.work = this.work;
+    return `${json}}`;
   }
 
-  private ballJson(id: string): string {
-    let json = this.json.get(id);
+  private stateOf(id: string): BallState {
+    let state = this.states.get(id);
+    if (!state) this.states.set(id, (state = this.state.stateOf(id)));
+    return state;
+  }
+
+  private changeJson(before: BallState, now: BallState): string {
+    let json = this.changes.get(before);
     if (json === undefined) {
-      json = this.state.jsonOf(id);
-      this.json.set(id, json);
+      const change = ballChange(before, now);
+      this.changes.set(before, (json = change ? JSON.stringify(change) : ""));
     }
     return json;
   }

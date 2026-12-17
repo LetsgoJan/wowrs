@@ -15,6 +15,8 @@
   what is near it: the balls on its screen and up to 300 units outside it (on every side), and the
   fire bullets that can fly into that. A dead player gets what is near the place where it died. The
   client tells how large its screen is (1920 x 1080 until then, at most 5120 x 2880).
+  To save data, a message has only what changed since the previous one to that player: a ball is sent whole
+  when it comes near, after that only its values that changed, and nothing while it stays the same.
 
 ## Map
 - No passage on the town map is narrower than a ball (2 tiles): a ball can walk to every NPC, job and place.

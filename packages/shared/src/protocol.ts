@@ -7,6 +7,7 @@ import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
 import type { ChatLine } from "./chat";
+import type { BallChange } from "./stateDelta";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { BANK_MAX_SLOTS } from "./bank";
@@ -151,8 +152,11 @@ export type ServerMessage =
    * screen (see view.ts), and the
    * fire bullets fired near it and the bullets that hit something during this tick (clients draw the
    * bullets themselves). `private`: a battle in a copy of the map, for this player alone.
+   * It has only what is different from the previous state message to this player (see stateDelta.ts):
+   * `balls` are those that came near, `changed` what changed on the others, `gone` the ids of those that
+   * are not near any more, and `work` is there when it changed.
    */
-  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; shots: BulletShot[]; hits: BulletHit[]; work: WorkState; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; changed?: BallChange[]; gone?: string[]; shots: BulletShot[]; hits: BulletHit[]; work?: WorkState; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

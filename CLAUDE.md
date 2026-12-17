@@ -30,6 +30,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
 
 ## Where things are
 - shared/protocol.ts: the messages between client and server.
+- shared/stateDelta.ts: state messages have only what changed; the client fills in the rest.
 - shared/frelyordMapData.ts, shared/townMapData.ts: generated from the map images; never edit or read them
   (map.ts parses them).
 - server/index.ts: the WebSocket server; game.ts: both maps and moving between them;

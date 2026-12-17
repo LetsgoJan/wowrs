@@ -16,7 +16,7 @@ import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
 import { scryptPins } from "./pins";
 import { Chat } from "./chat";
-import { StateMessages } from "./stateMessage";
+import { SentState, StateMessages } from "./stateMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
 /** Settings for this computer (not committed), e.g. DEV_ACCOUNTS; on Fly.io they are in fly.toml. */
@@ -59,6 +59,8 @@ function sendChat(line: ChatLine): void {
   for (const [id, socket] of sockets) if (chat.isMember(id) && socket.readyState === WebSocket.OPEN) socket.send(message);
 }
 
+/** What every connection was sent of the map, so it only gets what changed. */
+const sentStates = new Map<string, SentState>();
 /** The last coins-and-inventory message sent to each player, so it is only sent again when it changed. */
 const sentPossessions = new Map<string, string>();
 /** The last hint (what E does) sent to each player, so it is only sent again when it changed. */
@@ -253,6 +255,7 @@ wss.on("connection", (socket, req) => {
   socket.on("close", () => {
     sockets.delete(id);
     views.delete(id);
+    sentStates.delete(id);
     boardDesk.leave(id);
     adminDesk.leave(id);
     forgetSent(id);
@@ -300,7 +303,10 @@ setInterval(() => {
     const state = battle ? new StateMessages(battle) : mapId && states.get(mapId);
     if (!state) continue; // not in the game yet
     const center = state.placeOf(id) ?? died;
-    if (center) socket.send(state.messageFor(center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, died) : world.hiddenFrom(id)));
+    if (!center) continue;
+    let sent = sentStates.get(id);
+    if (!sent) sentStates.set(id, (sent = new SentState()));
+    socket.send(state.messageFor(sent, center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, died) : world.hiddenFrom(id)));
   }
 
   // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).

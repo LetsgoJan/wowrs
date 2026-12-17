@@ -162,8 +162,8 @@ export class World {
   /** The quests with places on this map. */
   private quests: Quests;
 
-  /** See jsonOf. */
-  private npcJson = new WeakMap<Ball, { version: string; json: string }>();
+  /** See stateOf. */
+  private npcStates = new WeakMap<Ball, { version: string; state: BallState }>();
 
   /** Players that go to a private battle (see Game). */
   private toBattle: string[] = [];
@@ -821,16 +821,16 @@ export class World {
   }
 
   /**
-   * The ball with this id as clients see it, in JSON. Most NPCs stand still and do not change: theirs is
-   * made again only when something that can change on an NPC did.
+   * The ball with this id as clients see it. Most NPCs stand still and do not change: they get the same
+   * object again until something that can change on an NPC did.
    */
-  jsonOf(id: string): string {
+  stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
-    if (!ball.isNpc) return JSON.stringify(this.describe(ball));
+    if (!ball.isNpc) return this.describe(ball);
     const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded}`;
-    let made = this.npcJson.get(ball);
-    if (made?.version !== version) this.npcJson.set(ball, (made = { version, json: JSON.stringify(this.describe(ball)) }));
-    return made.json;
+    let made = this.npcStates.get(ball);
+    if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
+    return made.state;
   }
 
   private describe(full: Ball): BallState {
