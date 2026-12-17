@@ -55,6 +55,10 @@ export interface NpcBrain {
   /** It walks on every terrain that does not block players instead. */
   walksAnywhere?: boolean;
   mode: NpcMode;
+  /** Stuck behind something on its way home: how long until it tries again (ms). */
+  stuckMs?: number;
+  /** On its way home: how far it was from home at the last check whether it is stuck, and how long ago that was (ms). */
+  progress?: { distance: number; ms: number };
   /** The player being chased. */
   targetId: string | null;
 }
@@ -63,6 +67,15 @@ export interface NpcBrain {
 export function spares(brain: Pick<NpcBrain, "spares"> | undefined, player: Ball): boolean {
   return brain?.spares !== undefined && (player.inventory?.includes(brain.spares) ?? false);
 }
+
+/**
+ * An NPC that is stuck on its way home tries again after this long. Trying every tick is a lot of work for
+ * the server: after a while there are many of them, and they can stay stuck for good.
+ */
+export const STUCK_RETRY_MS = 2000;
+/** Stuck: in this time (ms) it came less than STUCK_DISTANCE closer to home. Many slide back and forth, so one tick says too little. */
+const STUCK_CHECK_MS = 200;
+const STUCK_DISTANCE = 1;
 
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
@@ -100,6 +113,8 @@ export function createNpcBrain(
     floor,
     walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
     mode: "home",
+    stuckMs: undefined,
+    progress: undefined,
     targetId: null,
   };
 }
@@ -133,15 +148,16 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
  * Returns true when the NPC started chasing a player this way (by itself).
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): boolean {
-  players = players.filter((p) => !spares(brain, p));
   if (brain.mode === "chasing") {
-    const target = players.find((p) => p.id === brain.targetId);
+    const target = players.find((p) => p.id === brain.targetId && !spares(brain, p));
     if (target && distance(npc, target) <= brain.leashRange) return false;
     brain.mode = "returning";
     brain.targetId = null;
   }
   let nearest: Ball | null = null;
   for (const p of players) {
+    // Most players are far away: this is much faster than the distance.
+    if (Math.abs(p.x - npc.x) > brain.aggroRange || Math.abs(p.y - npc.y) > brain.aggroRange || spares(brain, p)) continue;
     const d = distance(npc, p);
     if (d <= brain.aggroRange && (!nearest || d < distance(npc, nearest))) nearest = p;
   }
@@ -168,12 +184,16 @@ export function moveNpc(
   let toY: number;
   let stopAt: number; // stop this far from the destination
   if (brain.mode === "chasing") {
+    brain.stuckMs = undefined;
+    brain.progress = undefined;
     const target = players.find((p) => p.id === brain.targetId);
     if (!target) return;
     toX = target.x;
     toY = target.y;
     stopAt = npc.radius + target.radius; // touching
   } else if (brain.mode === "returning") {
+    if (brain.stuckMs !== undefined && (brain.stuckMs -= dtMs) > 0) return;
+    brain.stuckMs = undefined;
     toX = brain.homeX;
     toY = brain.homeY;
     stopAt = 0;
@@ -189,11 +209,24 @@ export function moveNpc(
       obstacles,
       blocks: brain.walksAnywhere ? blockedForPlayers : npcBlocks(brain.floor),
     });
+    if (brain.mode === "returning") checkStuck(npc, brain, dist, dtMs);
   }
 
   if (brain.mode === "returning" && Math.hypot(brain.homeX - npc.x, brain.homeY - npc.y) < HOME_EPSILON) {
     npc.x = brain.homeX;
     npc.y = brain.homeY;
     brain.mode = "home";
+    brain.stuckMs = undefined;
+    brain.progress = undefined;
   }
+}
+
+/** After a step on its way home, from `before` away from it: an NPC that hardly comes closer rests for STUCK_RETRY_MS. */
+function checkStuck(npc: Ball, brain: NpcBrain, before: number, dtMs: number): void {
+  const progress = (brain.progress ??= { distance: before, ms: 0 });
+  progress.ms += dtMs;
+  if (progress.ms < STUCK_CHECK_MS) return;
+  const distance = Math.hypot(brain.homeX - npc.x, brain.homeY - npc.y);
+  if (distance >= HOME_EPSILON && progress.distance - distance < STUCK_DISTANCE) brain.stuckMs = STUCK_RETRY_MS;
+  brain.progress = undefined;
 }

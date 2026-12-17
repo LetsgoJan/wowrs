@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
-import { createNpcBrain, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
+import { STUCK_RETRY_MS, createNpcBrain, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
@@ -214,5 +214,46 @@ describe("playerSpeedFactor", () => {
     const returning = slower("r", null);
     returning.brain!.mode = "returning";
     expect(playerSpeedFactor("a", [slower("n", "a", 0), returning])).toBe(1);
+  });
+});
+
+describe("an NPC that is stuck on its way home", () => {
+  /** On its way home to the left, with a ball it cannot pass right in front of it. */
+  function stuckNpc() {
+    const npc = testNpc("n", 500, 500, MAP);
+    npc.x = 600;
+    npc.brain!.mode = "returning";
+    return { npc, brain: npc.brain!, wall: [{ x: 600 - TOUCH, y: 500, radius: BALL_RADIUS }] };
+  }
+  const move = (s: ReturnType<typeof stuckNpc>, ms: number, obstacles: typeof s.wall) => {
+    for (let t = 0; t < ms; t += 50) moveNpc(s.npc, s.brain, 50, [], obstacles, MAP);
+  };
+
+  it("rests, and goes on when the way is free at its next try", () => {
+    const s = stuckNpc();
+    move(s, 200, s.wall);
+    expect(s.brain.stuckMs).toBe(STUCK_RETRY_MS);
+    move(s, STUCK_RETRY_MS - 50, []);
+    expect(s.npc.x).toBeCloseTo(600);
+    move(s, 1000, []);
+    expect(s.npc).toMatchObject({ x: 500, y: 500 });
+    expect(s.brain.mode).toBe("home");
+  });
+
+  it("chases a player right away", () => {
+    const s = stuckNpc();
+    move(s, 200, s.wall);
+    const player = testPlayer("a", 680, 500);
+    updateNpcTarget(s.npc, s.brain, [player]);
+    moveNpc(s.npc, s.brain, 50, [player], s.wall, MAP);
+    expect(s.npc.x).toBeGreaterThan(600);
+    expect(s.brain.stuckMs).toBeUndefined();
+  });
+
+  it("does not rest while nothing is in its way", () => {
+    const s = stuckNpc();
+    move(s, 400, []);
+    expect(s.brain.stuckMs).toBeUndefined();
+    expect(s.npc.x).toBeLessThan(560);
   });
 });

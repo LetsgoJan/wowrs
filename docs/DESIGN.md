@@ -671,6 +671,7 @@
 - It stops when it touches the player; then they fight (see Combat).
 - Leash: when the chased player is further away from the NPC than its leash range (or died or left),
   the NPC runs back to its home in a straight line.
+- An NPC that is stuck on its way home (behind terrain or another ball) stands still and tries again every 2 seconds.
 - While running back it does not ignore players: a player within its aggro range is chased again.
 - Running back does not heal; health only comes back through normal regeneration.
 - Like players, NPCs regenerate while moving (chasing or running back).

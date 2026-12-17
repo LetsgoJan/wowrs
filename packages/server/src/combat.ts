@@ -4,7 +4,9 @@ import { spares, type NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
 export function touching(a: Ball, b: Ball): boolean {
-  return Math.hypot(a.x - b.x, a.y - b.y) <= a.radius + b.radius + COMBAT_CONTACT_TOLERANCE;
+  const reach = a.radius + b.radius + COMBAT_CONTACT_TOLERANCE;
+  // Most balls are far apart: Math.hypot is slow.
+  return Math.abs(a.x - b.x) <= reach && Math.abs(a.y - b.y) <= reach && Math.hypot(a.x - b.x, a.y - b.y) <= reach;
 }
 
 /**

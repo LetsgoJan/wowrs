@@ -270,7 +270,7 @@ export class Game {
 }
 
 function takeState(world: World): MapState {
-  return { mapId: world.mapId, time: world.time, balls: world.snapshot(), ...world.takeBulletEvents(), work: world.workState() };
+  return { mapId: world.mapId, time: world.time, balls: world.places(), jsonOf: (id) => world.jsonOf(id), ...world.takeBulletEvents(), work: world.workState() };
 }
 
 /** Moves a player to another copy of its map, with what it still has to be told. */

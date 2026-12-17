@@ -15,7 +15,7 @@ const OUTSIDE = 50 + VIEW_MARGIN + 1;
 function stateWith(goblins: [number, number][], shots: BulletShot[] = []) {
   const world = new World(Math.random, TEST_MAP);
   const ids = goblins.map(([x, y]) => world.spawnNpcAt(GOBLIN, x, y));
-  return { ids, state: { mapId: "town" as const, time: 50, balls: world.snapshot(), shots, hits: [{ id: 9, time: 40 }], work: world.workState() } };
+  return { ids, state: { mapId: "town" as const, time: 50, balls: world.snapshot(), jsonOf: (id: string) => world.jsonOf(id), shots, hits: [{ id: 9, time: 40 }], work: world.workState() } };
 }
 
 const read = (json: string) => parseServerMessage(json) as State;
@@ -54,5 +54,21 @@ describe("state messages", () => {
     const { ids, state } = stateWith([[12, 34]]);
     expect(new StateMessages(state).placeOf(ids[0])).toMatchObject({ x: 12, y: 34 });
     expect(new StateMessages(state).placeOf("nobody")).toBeUndefined();
+  });
+
+  it("have the new state of an NPC that changed after an earlier message", () => {
+    const world = new World(Math.random, TEST_MAP);
+    const id = world.spawnNpcAt(GOBLIN, 500, 500);
+    const same = () => expect(JSON.parse(world.jsonOf(id))).toEqual(JSON.parse(JSON.stringify(world.snapshot()[0])));
+    same();
+    world.damage(id, 5);
+    same();
+    world.addPlayer("a", "Alice");
+    const at = world.snapshot().find((b) => b.id === "a")!;
+    const near = world.spawnNpcAt(GOBLIN, at.x + 30, at.y);
+    for (let i = 0; i < 20; i++) {
+      world.tick(50);
+      expect(JSON.parse(world.jsonOf(near))).toEqual(JSON.parse(JSON.stringify(world.snapshot().find((b) => b.id === near))));
+    }
   });
 });

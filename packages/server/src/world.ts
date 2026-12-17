@@ -16,6 +16,7 @@ import {
   RECALL_MS,
   ALTAR_UNLOCK_MS,
   MAX_LATE_STEPS,
+  MOVE_SPEED,
   MOVE_STEP_MS,
   TICK_MS,
   DEFAULT_PLAYER_STATS,
@@ -47,6 +48,7 @@ import {
   type BallState,
   type BulletHit,
   type BulletShot,
+  type Circle,
   type Element,
   type GameMap,
   type MapId,
@@ -94,6 +96,16 @@ export interface PlayerDeath {
 function isWalking(ball: Ball): boolean {
   const { up, down, left, right } = ball.input;
   return up || down || left || right;
+}
+
+/** Balls further away than this, beyond what a ball can move now, cannot be in its way, also not after sliding along others. */
+const NEAR_MARGIN = 100;
+
+/** The obstacles that can be in the way of a ball that moves at most `reach`: checking collisions with all of them is slow. */
+function obstaclesNear(ball: Circle, reach: number, obstacles: readonly Circle[]): Circle[] {
+  // A square instead of a circle: Math.hypot is slow, and this runs for hundreds of balls per moving ball.
+  const range = ball.radius + reach + NEAR_MARGIN;
+  return obstacles.filter((o) => Math.abs(o.x - ball.x) <= range + o.radius && Math.abs(o.y - ball.y) <= range + o.radius);
 }
 
 /** What only the player itself is told. */
@@ -149,6 +161,9 @@ export class World {
   private work: JobSystems;
   /** The quests with places on this map. */
   private quests: Quests;
+
+  /** See jsonOf. */
+  private npcJson = new WeakMap<Ball, { version: string; json: string }>();
 
   /** Players that go to a private battle (see Game). */
   private toBattle: string[] = [];
@@ -628,7 +643,8 @@ export class World {
       p.stepBudget = Math.max(0, p.stepBudget - count);
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
       const hidden = this.hiddenFrom(p.id);
-      const obstacles = [...npcs.filter((npc) => !hidden.has(npc.id)), ...this.obstacles];
+      const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
+      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => !hidden.has(npc.id)), ...this.obstacles]);
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
         this.work.moved(p, step.input);
@@ -761,7 +777,11 @@ export class World {
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, players));
     callHerd(started, npcs);
     callCrows(this.nests, npcs, players);
-    for (const npc of npcs) if (npc.brain) moveNpc(npc, npc.brain, dtMs, players, [...all, ...this.obstacles], this.map);
+    const obstacles = [...all, ...this.obstacles];
+    for (const npc of npcs) {
+      if (!npc.brain || npc.brain.mode === "home") continue; // most NPCs stand still
+      moveNpc(npc, npc.brain, dtMs, players, obstaclesNear(npc, (npc.brain.speed * dtMs) / 1000, obstacles), this.map);
+    }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
@@ -790,22 +810,42 @@ export class World {
     return this.work.state();
   }
 
+  /** All balls as clients see them. Slow: the state messages describe only the balls that a player sees. */
   snapshot(): BallState[] {
-    const npcs = [...this.balls.values()].filter((b) => b.isNpc);
-    return [...this.balls.values()].map((full) => {
-      const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
-      const levels = elementLevels(ball.elementXp);
-      return {
-        ...ball,
-        availableSpells: this.availableSpells(full),
-        elementXp: { ...ball.elementXp },
-        elementLevels: levels,
-        totalLevel: totalLevel(levels),
-        frozen: _frozen !== undefined,
-        ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
-        ...(unlocking ? { unlocking: { element: unlocking.element, progress: Math.min(1, unlocking.ms / ALTAR_UNLOCK_MS) } } : {}),
-        speedFactor: full.isNpc ? 1 : this.speedFactor(full, npcs),
-      };
-    });
+    return [...this.balls.values()].map((b) => this.describe(b));
+  }
+
+  /** Where all balls are. */
+  places(): readonly { id: string; x: number; y: number }[] {
+    return [...this.balls.values()];
+  }
+
+  /**
+   * The ball with this id as clients see it, in JSON. Most NPCs stand still and do not change: theirs is
+   * made again only when something that can change on an NPC did.
+   */
+  jsonOf(id: string): string {
+    const ball = this.balls.get(id)!;
+    if (!ball.isNpc) return JSON.stringify(this.describe(ball));
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded}`;
+    let made = this.npcJson.get(ball);
+    if (made?.version !== version) this.npcJson.set(ball, (made = { version, json: JSON.stringify(this.describe(ball)) }));
+    return made.json;
+  }
+
+  private describe(full: Ball): BallState {
+    const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const levels = elementLevels(ball.elementXp);
+    return {
+      ...ball,
+      availableSpells: this.availableSpells(full),
+      elementXp: { ...ball.elementXp },
+      elementLevels: levels,
+      totalLevel: totalLevel(levels),
+      frozen: _frozen !== undefined,
+      ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
+      ...(unlocking ? { unlocking: { element: unlocking.element, progress: Math.min(1, unlocking.ms / ALTAR_UNLOCK_MS) } } : {}),
+      speedFactor: full.isNpc ? 1 : this.speedFactor(full, [...this.balls.values()]),
+    };
   }
 }
