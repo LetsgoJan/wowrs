@@ -105,8 +105,6 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
   },
   // Its writing stops halfway.
   gullLetter: (ctx) => letterIcon(ctx, "#f1e6c8", [[-0.2, 0.42], [0.05, 0.42], [0.3, -0.05]]),
-  // A full page, brown from the stove.
-  twelfthLetter: (ctx) => letterIcon(ctx, "#d9bd8b", [[-0.25, 0.42], [-0.05, 0.42], [0.15, 0.42], [0.35, 0.42], [0.58, -0.1]]),
   // A wooden crate with a cross of planks and a grey gull on it.
   salvage: (ctx) => {
     poly(ctx, [-0.7, -0.6, 0.7, -0.6, 0.7, 0.65, -0.7, 0.65], "#a97c48");

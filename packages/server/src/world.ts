@@ -188,6 +188,7 @@ export class World {
       spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
       callNpc: (type, x, y) => this.callNpc(type, x, y),
       enterBattle: (id) => this.startCrossing(id),
+      talking: (id) => this.quests.dialogOf(id) !== null,
       ball: (id) => this.balls.get(id),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),

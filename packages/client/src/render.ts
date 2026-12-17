@@ -1,6 +1,7 @@
 import {
   type ChatLine,
   type GameMap,
+  ALDOUS,
   BALL_RADIUS,
   BULLET_RADIUS,
   ELEMENT_COLORS,
@@ -17,7 +18,7 @@ import { drawInventory } from "./inventoryScreen";
 import type { VisibleCooldown } from "./potionCooldown";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
-import { drawQuestPlaces, drawShield } from "./questPlaces";
+import { drawCarriedBody, drawQuestPlaces, drawShield } from "./questPlaces";
 import { drawElementBar, drawRecallSpell } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
 import { drawChatBox } from "./chatBox";
@@ -165,6 +166,8 @@ export function render(
       ctx.strokeStyle = NPC_OUTLINE;
       ctx.stroke();
     }
+
+    if (p.name === ALDOUS && p.friendly && own.quest?.bodyCarried) drawCarriedBody(ctx, x, y, angle);
 
     ctx.globalAlpha = 1;
     if (p.shielded) drawShield(ctx, x, y, p.radius, timeMs);

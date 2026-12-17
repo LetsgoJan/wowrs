@@ -3,6 +3,7 @@ import {
   ALDOUS,
   ALDOUS_CAPE_SPOT,
   ALDOUS_DOOR,
+  ALDOUS_WALK,
   BODY_PLACE,
   CART_PLACE,
   HIGH_LAMP,
@@ -11,6 +12,7 @@ import {
   LOW_LAMP,
   MAPS,
   MAUD,
+  MOVE_SPEED,
   RECALL_MS,
   SHELL_PLACE,
   TILE_SIZE,
@@ -21,6 +23,8 @@ import {
   WRECK_SPOTS,
   emptyInventory,
   isBlocked,
+  pointAlong,
+  polylineLength,
   type Inventory,
   type ItemType,
 } from "@wowrs/shared";
@@ -28,13 +32,14 @@ import { DEATH_XP, TREASURE_COINS } from "./fortyPaces";
 import { PERSON_SPOTS } from "./fortyPacesPeople";
 import { STEP, parseFortyPaces, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { THIRTEENTH_LETTER, TWELFTH_LETTER } from "./fortyPacesTexts";
+import { INSIDE_MS } from "./fortyPacesWalks";
 import { Game } from "./game";
 import { beside, questPlayer, questWorld, type QuestPlayer } from "./testQuest";
 import type { World } from "./world";
 
 /** The state of a player at a step, with everything before it done. */
 function at(step: number, changes: Partial<FortyPacesState> = {}): FortyPacesState {
-  return { ...startFortyPaces(), step, attacked: step > STEP.haul, ...changes };
+  return { ...startFortyPaces(), step, linne: step >= STEP.maud ? "home" : "beach", attacked: step > STEP.haul, ...changes };
 }
 function holding(...items: (ItemType | null)[]): Inventory {
   return emptyInventory().map((_, i) => items[i] ?? null);
@@ -129,7 +134,7 @@ describe("Forty Paces: the night of the storm", () => {
     expect(p.hint()).toBeNull();
   });
 
-  it("Maud wants the letter; Aldous counts the gulls, and goes to the village when nobody looks", () => {
+  it("Maud wants the letter; Aldous counts the gulls, and keeps it", () => {
     const world = questWorld();
     const p = questPlayer(world, nearMaud, { state: at(STEP.letter), inventory: holding("fish", "gullLetter") });
     p.act();
@@ -139,11 +144,78 @@ describe("Forty Paces: the night of the storm", () => {
     p.act();
     expect(p.read()).toContain("eleven at home");
     expect([p.state()!.step, p.inventory()]).toEqual([STEP.maud, holding("fish")]); // he keeps the letter
-    expect(p.view()!.bodyOnBeach).toBe(false);
-    expect(seen(world, ALDOUS_CAPE_SPOT)).toContain(ALDOUS); // still there, while the player is near
+    expect(seen(world, ALDOUS_CAPE_SPOT)).toContain(ALDOUS);
+  });
+});
+
+describe("Forty Paces: Aldous walks", () => {
+  const aldous = (world: World, id = "a") => {
+    const hidden = world.hiddenFrom(id);
+    return world.snapshot().filter((b) => b.name === ALDOUS && !hidden.has(b.id));
+  };
+  const letterGiven = (world: World) => {
+    const p = questPlayer(world, nearAldous, { state: at(STEP.letter), inventory: holding("gullLetter") });
+    p.act();
+    for (let i = 0; i < 6; i++) p.choose(0);
+    return p;
+  };
+
+  it("when the talk is over he fetches Linne, carries her home, and goes to Maud, as fast as a player", () => {
+    const world = questWorld();
+    const p = letterGiven(world);
+    world.tick(50);
+    expect([p.state()!.step, aldous(world)[0].x]).toEqual([STEP.maud, ALDOUS_CAPE_SPOT.x]); // he waits for the end of the talk
+    p.choose("Go with him");
+    const seenAt: string[] = [];
+    let inside = 0;
+    let [last, ms] = [aldous(world)[0], 0];
+    for (; ms < 60_000 && (ms < 1000 || !seen(world, VILLAGE_PLACE).includes(ALDOUS) || last.x !== VILLAGE_SPOTS[ALDOUS].x); ms += 50) {
+      world.tick(50);
+      const [now, ...more] = aldous(world);
+      expect(more).toEqual([]);
+      if (!now) {
+        inside += 50;
+        continue;
+      }
+      expect(Math.hypot(now.x - last.x, now.y - last.y)).toBeLessThanOrEqual((MOVE_SPEED * 50) / 1000 + 1e-6);
+      last = now;
+      const v = p.view()!;
+      const where = v.bodyOnBeach ? "beach" : v.bodyCarried ? "carried" : "home";
+      if (seenAt.at(-1) !== where) seenAt.push(where);
+    }
+    expect(seenAt).toEqual(["beach", "carried", "home"]);
+    expect(inside).toBe(INSIDE_MS);
+    expect(ms).toBeGreaterThan(25_000);
+    expect(ms).toBeLessThan(40_000);
+    questPlayer(world, beside(VILLAGE_SPOTS[ALDOUS], 22, 0));
+    p.act();
+    expect(p.dialog()!.text).toContain("Thirteen, Maud");
+  });
+
+  it("only his own player sees him walk; Maud waits until he is there", () => {
+    const world = questWorld();
+    const p = letterGiven(world);
+    questPlayer(world, beside(ALDOUS_CAPE_SPOT, -60, 0), { id: "b" });
+    p.choose(0);
+    for (let i = 0; i < 40; i++) world.tick(50);
+    expect(aldous(world, "b").map((b) => b.x)).toEqual([ALDOUS_CAPE_SPOT.x]);
+    expect(aldous(world)[0].y).toBeLessThan(ALDOUS_CAPE_SPOT.y - 100);
     questPlayer(world, nearMaud);
+    p.act();
+    expect(p.read()).toContain("left his lamps");
+    expect(p.state()!.step).toBe(STEP.maud);
+    const before = world.snapshot().length;
+    world.removePlayer("a");
+    world.tick(50);
+    expect(world.snapshot()).toHaveLength(before - 2); // the player, and its Aldous
+  });
+
+  it("who comes back later finds him at Maud's door", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearMaud, { state: at(STEP.maud, { linne: "carried" }) });
+    world.tick(50);
+    expect(p.state()!.linne).toBe("home");
     expect(seen(world, VILLAGE_PLACE)).toContain(ALDOUS);
-    expect(seen(world, ALDOUS_CAPE_SPOT)).not.toContain(ALDOUS);
   });
 });
 
@@ -153,7 +225,7 @@ describe("Forty Paces: the misunderstanding", () => {
     const p = questPlayer(world, nearMaud, { state: at(STEP.maud) });
     p.act();
     const maud = p.read();
-    for (const part of ["I burned it", "stove", "Everybody."]) expect(maud).toContain(part);
+    for (const part of ["out of her apron", TWELFTH_LETTER, "Everybody."]) expect(maud).toContain(part);
     expect(p.state()!.step).toBe(STEP.joren);
     questPlayer(world, nearJoren);
     p.act();
@@ -260,9 +332,8 @@ describe("Forty Paces: Maud", () => {
     expect(seen(world, VILLAGE_PLACE)).toEqual([MAUD]);
     p.act();
     const told = p.read();
-    for (const part of ["Forty paces", "no post", "They didn't know", "say the names", TWELFTH_LETTER]) expect(told).toContain(part);
-    expect(p.state()!.twelfth).toBe(true);
-    expect(p.inventory()).toContain("twelfthLetter");
+    for (const part of ["Forty paces", "no post", "They didn't know", "say the names"]) expect(told).toContain(part);
+    expect(p.state()!.confessed).toBe(true);
     expect(p.dialog()!.options).toHaveLength(3);
     return p;
   };
@@ -274,7 +345,7 @@ describe("Forty Paces: Maud", () => {
     p.act();
     p.choose("Take the chest");
     p.read();
-    expect([world.progress("a")!.coins, p.view()!.ending, p.view()!.done, p.inventory()]).toEqual([10 + TREASURE_COINS, "treasure", true, holding("twelfthLetter", "driftmoorShell")]);
+    expect([world.progress("a")!.coins, p.view()!.ending, p.view()!.done, p.inventory()]).toEqual([10 + TREASURE_COINS, "treasure", true, holding("driftmoorShell")]);
     expect(p.hint()).toBeNull(); // she is gone
     expect(parseFortyPaces(p.state())).toEqual(p.state());
   });
@@ -289,31 +360,17 @@ describe("Forty Paces: Maud", () => {
     p.choose("Ice");
     const after = world.progress("a")!;
     expect(after.elementXp).toEqual({ ...before, ice: before.ice + DEATH_XP });
-    expect([after.coins, p.inventory()[1], p.view()!.ending]).toEqual([10, "driftmoorShell", "death"]);
-  });
-
-  it("makes no offer until there is room for the twelfth letter, and does not tell everything again", () => {
-    const world = questWorld();
-    const p = questPlayer(world, nearMaud, { state: at(STEP.confession), inventory: FULL_OF_FISH });
-    p.act();
-    expect(p.read()).toContain("Make some room");
-    expect([p.dialog(), p.inventory()]).toEqual([null, FULL_OF_FISH]);
-    questPlayer(world, nearMaud, { inventory: emptyInventory() });
-    p.act();
-    const told = p.read();
-    expect(told).toContain(TWELFTH_LETTER);
-    expect(told).not.toContain("I lay under the table");
-    expect([p.inventory()[0], p.dialog()!.options.length]).toEqual(["twelfthLetter", 3]);
+    expect([after.coins, p.inventory()[0], p.view()!.ending]).toEqual([10, "driftmoorShell", "death"]);
   });
 
   it("waits when there is no room for the shell, and gives no second one", () => {
     const world = questWorld();
-    const p = confessing(world, FULL_OF_FISH.map((item, i) => (i === 0 ? null : item)));
+    const p = confessing(world, FULL_OF_FISH);
     p.choose("Take the chest");
     expect(p.dialog()!.text).toContain("Make some room");
     expect([p.state()!.step, world.progress("a")!.coins]).toEqual([STEP.confession, 10]);
     p.read();
-    questPlayer(world, nearMaud, { inventory: emptyInventory().map((_, i) => (i === 3 ? "driftmoorShell" : i === 0 ? "twelfthLetter" : "fish")) });
+    questPlayer(world, nearMaud, { inventory: emptyInventory().map((_, i) => (i === 3 ? "driftmoorShell" : "fish")) });
     p.act();
     p.choose("Take the chest");
     expect(p.state()!.step).toBe(STEP.done);
@@ -322,30 +379,12 @@ describe("Forty Paces: Maud", () => {
 });
 
 describe("Forty Paces: the lamps afterwards", () => {
-  it("the letters lie there with an open place for the twelfth", () => {
+  it("all thirteen letters lie there", () => {
     const world = questWorld();
     const p = questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.confession) });
-    expect(p.view()!.lettersAtLamps).toBe(12);
+    expect(p.view()!.lettersAtLamps).toBe(true);
     p.act();
-    expect(p.read()).toContain("open place");
-    questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.done, { ending: "death", twelfth: true }), inventory: holding("fish", "twelfthLetter") });
-    p.act();
-    p.choose("Lay the twelfth letter");
-    expect([p.state()!.laid, p.view()!.lettersAtLamps, p.inventory()]).toEqual([true, 13, holding("fish")]);
-  });
-});
-
-describe("Forty Paces: the twelfth letter at the lamps", () => {
-  it("can be laid there without the item only by who finished the quest, from before it was an item", () => {
-    const world = questWorld();
-    const p = questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.confession, { twelfth: true }) });
-    p.act();
-    expect(p.dialog()!.options).toHaveLength(1);
-    p.read();
-    questPlayer(world, beside(LOW_LAMP, 20, 0), { state: at(STEP.done, { ending: "treasure", twelfth: true }) });
-    p.act();
-    p.choose("Lay the twelfth letter");
-    expect(p.state()!.laid).toBe(true);
+    expect(p.read()).toContain("thirteen letters lie in a row");
   });
 });
 
@@ -369,6 +408,15 @@ describe("the state of Forty Paces", () => {
 
 describe("the places of Forty Paces", () => {
   const free = (x: number, y: number) => !isBlocked(MAPS.town, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
+
+  it("the ways that people walk are free", () => {
+    for (const way of Object.values(ALDOUS_WALK)) {
+      for (let along = 0; along < polylineLength(way); along += 5) {
+        const { x, y } = pointAlong(way, along);
+        for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) expect([x, y, free(x + dx, y + dy)]).toEqual([x, y, true]);
+      }
+    }
+  });
 
   it("have room for the people, and for a player next to them", () => {
     for (const { name, spot, place } of PERSON_SPOTS) {

@@ -94,10 +94,9 @@ function drawLowLamp(ctx: Ctx, lamp: QuestPlace, timeMs: number): void {
   ctx.stroke();
 }
 
-/** Letters in a row below the high lamp, each under a stone. Without the twelfth there is an open place. */
-function drawLetters(ctx: Ctx, count: number): void {
+/** Letters in a row below the high lamp, each under a stone. */
+function drawLetters(ctx: Ctx): void {
   for (let i = 0; i < 13; i++) {
-    if (i === 11 && count < 13) continue;
     const x = HIGH_LAMP.x - 66 + i * 11;
     const y = HIGH_LAMP.y + 24;
     box(ctx, x - 3.5, y - 5, 7, 10, "#f3ead2");
@@ -119,6 +118,17 @@ function drawBody(ctx: Ctx, { x, y }: QuestPlace): void {
   ellipse(ctx, x + 2, y, 11, 6, "#3f5a78");
   ellipse(ctx, x - 12, y, 6, 6.5, "#3a2618");
   dot(ctx, x - 11, y, 4, "#e6cdb5");
+}
+
+/** The young woman across the arms of Aldous, who is at this place and faces this way. */
+export function drawCarriedBody(ctx: Ctx, x: number, y: number, angle: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.translate(11, 0);
+  ctx.rotate(Math.PI / 2);
+  drawBody(ctx, { x: 0, y: 0, radius: 0 });
+  ctx.restore();
 }
 
 /** A handcart with a sail over what is in it. */
@@ -147,7 +157,7 @@ export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null,
   drawWornSpot(ctx, LOW_LAMP);
   drawWornSpot(ctx, WORN_SPOT);
   for (const lights of [WESTERN_LIGHTS, CAPE_LIGHTS]) drawBeam(ctx, lights);
-  if (quest && quest.lettersAtLamps > 0) drawLetters(ctx, quest.lettersAtLamps);
+  if (quest?.lettersAtLamps) drawLetters(ctx);
   for (const { high, low } of [WESTERN_LIGHTS, CAPE_LIGHTS]) {
     drawHighLamp(ctx, high, timeMs);
     drawLowLamp(ctx, low, timeMs);

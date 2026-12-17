@@ -23,10 +23,12 @@ export interface QuestView {
   done: boolean;
   /** The young woman lies on the beach. */
   bodyOnBeach: boolean;
+  /** Aldous carries her home. */
+  bodyCarried: boolean;
   /** The handcart of the village stands near the wreck. */
   cartOnBeach: boolean;
-  /** How many letters lie at the lamps. */
-  lettersAtLamps: number;
+  /** The thirteen letters lie at the lamps. */
+  lettersAtLamps: boolean;
   /** How the player ended the quest. */
   ending: QuestEnding | null;
 }

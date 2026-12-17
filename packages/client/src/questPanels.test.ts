@@ -9,8 +9,9 @@ const quest: QuestView = {
   clues: [{ title: "Logbook page", text: "First the Moon." }],
   done: false,
   bodyOnBeach: false,
+  bodyCarried: false,
   cartOnBeach: false,
-  lettersAtLamps: 0,
+  lettersAtLamps: false,
   ending: null,
 };
 

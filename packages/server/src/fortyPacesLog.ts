@@ -20,7 +20,7 @@ const ENTRIES: readonly { from: number; text: string }[] = [
   },
   { from: STEP.letter, text: "On the beach lay a young woman, dead, in fancy shoes. In her coat was an unfinished letter. A row of little gulls is drawn above it." },
   { from: STEP.maud, text: "Aldous cannot read. He counted the gulls twice. At home he has eleven. Maud fetches his letters." },
-  { from: STEP.joren, text: "Maud knew that his daughter was coming home. She says that she burned the letter, and that everybody knew." },
+  { from: STEP.joren, text: "I read another letter to Aldous, with twelve gulls. Maud had it in her apron. She says that everybody knew." },
   { from: STEP.asked, text: 'Joren told Aldous: "We all knew it could happen one day."' },
   { from: STEP.wreck, text: "The whole village goes to the Grey Gull with handcarts. Aldous does not." },
   { from: STEP.haul, text: "When I climbed out of the hold, somebody far away called names over the water, one after the other." },
@@ -28,10 +28,10 @@ const ENTRIES: readonly { from: number; text: string }[] = [
 
 export function journal(s: FortyPacesState): string[] {
   const lines = ENTRIES.filter((e) => e.from <= s.step).map((e) => e.text);
+  if (s.step >= STEP.maud && s.linne !== "beach") lines.splice(3, 0, "Aldous left his lamps. He carried the young woman from the beach to his house.");
   if (s.attacked) lines.push("When I came back with the crate, the sea walked into the village.");
   if (s.step >= STEP.confession) lines.push("The Tide Warden is gone. So are the voices in the houses, except one.");
-  if (s.twelfth) lines.push("Maud told me what she did, and what she did not say. She never burned the letter.");
-  if (s.laid) lines.push("Thirteen letters lie in a row at the lamps.");
+  if (s.confessed) lines.push("Maud told me what she did, and what she did not say.");
   if (s.ending) lines.push(ENDINGS[s.ending]);
   return lines;
 }
@@ -39,7 +39,7 @@ export function journal(s: FortyPacesState): string[] {
 function letters(s: FortyPacesState): QuestClue[] {
   return [
     ...(s.step >= STEP.letter ? [{ title: "The unfinished letter", text: THIRTEENTH_LETTER }] : []),
-    ...(s.twelfth ? [{ title: "The letter with twelve gulls", text: TWELFTH_LETTER }] : []),
+    ...(s.step >= STEP.joren ? [{ title: "The letter with twelve gulls", text: TWELFTH_LETTER }] : []),
   ];
 }
 
@@ -50,9 +50,10 @@ export function fortyPacesView(s: FortyPacesState): QuestView {
     journal: journal(s),
     clues: letters(s),
     done: s.step === STEP.done,
-    bodyOnBeach: s.step === STEP.search || s.step === STEP.letter,
+    bodyOnBeach: s.step <= STEP.maud && s.linne === "beach",
+    bodyCarried: s.linne === "carried",
     cartOnBeach: s.step === STEP.wreck || (s.step === STEP.haul && !s.attacked),
-    lettersAtLamps: s.step < STEP.confession ? 0 : s.laid ? 13 : 12,
+    lettersAtLamps: s.step >= STEP.confession,
     ending: s.ending,
   };
 }

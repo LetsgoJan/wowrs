@@ -19,14 +19,14 @@ export const PERSON_SPOTS: readonly { name: string; spot: Spot; place: QuestPlac
 export const SIGHT = 900;
 
 type At = { x: number; y: number };
-const near = (player: At, place: At) => Math.hypot(player.x - place.x, player.y - place.y) <= SIGHT;
+export const near = (player: At, place: At) => Math.hypot(player.x - place.x, player.y - place.y) <= SIGHT;
 
-/** Where this person is for a player, or null: nowhere to be seen. */
-export function whereIs(name: string, s: FortyPacesState | undefined, player: At): Spot | null {
+/** At which spot this person stands for a player, or null: at none. `walking`: people are walking for this player (see Walks). */
+export function whereIs(name: string, s: FortyPacesState | undefined, player: At, walking: boolean): Spot | null {
   const step = s?.step ?? STEP.search;
   if (name === ALDOUS) {
     if (step <= STEP.letter) return "cape";
-    if (step === STEP.maud) return near(player, ALDOUS_CAPE_SPOT) ? "cape" : "village";
+    if (step === STEP.maud) return walking ? null : s?.linne === "home" ? "village" : "cape";
     return step <= STEP.wreck ? "village" : null;
   }
   if (step <= STEP.asked) return "village";

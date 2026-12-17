@@ -306,7 +306,7 @@ setInterval(() => {
     if (!center) continue;
     let sent = sentStates.get(id);
     if (!sent) sentStates.set(id, (sent = new SentState()));
-    socket.send(state.messageFor(sent, center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, died) : world.hiddenFrom(id)));
+    socket.send(state.messageFor(sent, center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, { ...died, id }) : world.hiddenFrom(id)));
   }
 
   // What only the player itself is told: job events, and its coins, inventory and job (only when they changed).

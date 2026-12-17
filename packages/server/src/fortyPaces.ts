@@ -1,5 +1,6 @@
 import {
   ALDOUS,
+  ALDOUS_CAPE_SPOT,
   ALDOUS_DOOR,
   BODY_PLACE,
   CART_PLACE,
@@ -21,8 +22,9 @@ import {
   type Villager,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { PERSON_SPOTS, SIGHT, whereIs, type Spot } from "./fortyPacesPeople";
+import { PERSON_SPOTS, SIGHT, near, whereIs, type Spot } from "./fortyPacesPeople";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
+import { Walks } from "./fortyPacesWalks";
 import { THIRTEENTH_LETTER, TWELFTH_LETTER, jorenAtNight, maudAtNight, villagerTalks } from "./fortyPacesTexts";
 import { inventoryOf } from "./jobs";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
@@ -49,9 +51,11 @@ export class FortyPaces implements Quest {
   /** The balls of the people: every person has one at each of its spots, and a player sees at most one of them. */
   private people: { id: string; name: string; spot: Spot }[] = [];
   private world: QuestWorld;
+  private walks: Walks;
 
   constructor(world: QuestWorld) {
     this.world = world;
+    this.walks = new Walks(world);
   }
 
   spawnNpcs(): void {
@@ -60,15 +64,17 @@ export class FortyPaces implements Quest {
 
   hidden(viewer: Viewer): string[] {
     const s = viewer.quests?.fortyPaces;
-    return this.people.filter((p) => whereIs(p.name, s, viewer) !== p.spot).map((p) => p.id);
+    const walking = this.walks.isOn(viewer.id);
+    return [...this.people.filter((p) => whereIs(p.name, s, viewer, walking) !== p.spot).map((p) => p.id), ...this.walks.hidden(viewer.id)];
   }
 
   actions(player: Ball): QuestAction[] {
     const s = player.quests?.fortyPaces;
-    const people = PERSON_SPOTS.filter(({ name, spot }) => whereIs(name, s, player) === spot);
+    const walking = this.walks.isOn(player.id);
+    const people = PERSON_SPOTS.filter(({ name, spot }) => whereIs(name, s, player, walking) === spot);
     return [
       ...people.map(({ name, spot, place }) => ({ place, hint: TALK_HINT, act: () => this.talk(player, s, name, spot) })),
-      ...lampActions(player, s),
+      ...lampActions(s),
       ...(s ? this.stepActions(player, s) : []),
       { place: ALDOUS_DOOR, hint: "Press E to knock", act: () => knock(s) },
     ];
@@ -107,10 +113,12 @@ export class FortyPaces implements Quest {
 
   defeated(): void {}
 
-  tick(): void {
+  tick(dtMs: number): void {
+    this.walks.forgetGone();
     for (const player of this.world.playersNear(VILLAGE_PLACE, Infinity)) {
       const s = player.quests?.fortyPaces;
       if (!s) continue;
+      this.walkOn(player, s, dtMs);
       const distance = Math.hypot(player.x - VILLAGE_PLACE.x, player.y - VILLAGE_PLACE.y);
       if (s.step === STEP.wreck && distance > SIGHT) s.left = true;
       // Home with a crate: the sea comes, for this player alone.
@@ -118,11 +126,21 @@ export class FortyPaces implements Quest {
     }
   }
 
+  /** Aldous begins to walk when the player closes the last talk on the cape. If nobody can follow him, he is there already. */
+  private walkOn(player: Ball, s: FortyPacesState, dtMs: number): void {
+    if (s.step === STEP.maud && s.linne !== "home" && !this.walks.isOn(player.id)) {
+      if (this.world.talking(player.id)) return;
+      if (s.linne === "beach" && near(player, ALDOUS_CAPE_SPOT)) this.walks.startAldous(player.id);
+      else s.linne = "home";
+    }
+    this.walks.tick(player, s, dtMs);
+  }
+
   private talk(player: Ball, s: FortyPacesState | undefined, name: string, spot: Spot): Dialog {
     if (name === ALDOUS) return spot === "cape" || !s ? aldousOnCape(player, s) : aldousInVillage(s);
     if (name === MAUD) return this.maudTalks(player, s, spot);
     if (name === JOREN) return jorenTalks(s, spot);
-    return villagerTalks(name as Villager, spot === "wreck" ? "wreck" : s && s.step >= STEP.maud ? "known" : "night");
+    return villagerTalks(name as Villager, spot === "wreck" ? "wreck" : s && s.step >= STEP.maud && s.linne === "home" ? "known" : "night");
   }
 
   private maudTalks(player: Ball, s: FortyPacesState | undefined, spot: Spot): Dialog {
@@ -130,8 +148,9 @@ export class FortyPaces implements Quest {
     if (!s || s.step === STEP.search) return maudAtNight();
     if (s.step === STEP.letter && !hasLetter(player)) return maudAtNight();
     if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I handle the letters here.", "I'd rather keep it");
+    if (s.step === STEP.maud && (s.linne !== "home" || this.walks.isOn(player.id))) return say(MAUD, "They say that he left his lamps. He never leaves his lamps. ...What did you tell him?", "Wait for him");
     if (s.step === STEP.maud) return atMaudsDoor(s);
-    if (s.step === STEP.confession) return s.twelfth ? this.maudGivesLetter(player, s) : this.maudConfesses(player, s);
+    if (s.step === STEP.confession) return s.confessed ? this.maudOffers(player, s) : this.maudConfesses(player, s);
     return say(MAUD, "I have nothing to say to you.", "Walk on");
   }
 
@@ -200,26 +219,13 @@ export class FortyPaces implements Quest {
         [
           MAUD,
           "His grandfather told all of us the same story, when we were small. What comes when you call it. You give the sea somebody you love, and then you say the names. He carried her into the water himself. Then he said the names. Mine first, I think. I wonder if he said his own.",
-          "Where is the letter?",
+          "Say nothing",
         ],
       ],
       () => {
-        s.twelfth = true;
-        return this.maudGivesLetter(player, s);
+        s.confessed = true;
+        return this.maudOffers(player, s);
       },
-    );
-  }
-
-  /** Maud gives the twelfth letter, which needs a free slot. After that, and not before, she makes her offer. */
-  private maudGivesLetter(player: Ball, s: FortyPacesState): Dialog {
-    const inventory = inventoryOf(player);
-    if (s.laid || ownsItem("twelfthLetter", player)) return this.maudOffers(player, s);
-    return scene(
-      [
-        [MAUD, "(She takes it from behind the stove.)\nTwelve gulls. Keep it. I've read it often enough.", "Read it"],
-        ["The letter", TWELFTH_LETTER, "Fold it up"],
-      ],
-      () => (addItem(inventory, "twelfthLetter") ? this.maudOffers(player, s) : noHandFree()),
     );
   }
 
@@ -283,7 +289,7 @@ function hasLetter(player: Ball): boolean {
 function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
   if (!s) return aldousAsks(player);
   if (s.step <= STEP.letter && !hasLetter(player)) return say(ALDOUS, "Nobody? ...Did you look on the beach too? The sea doesn't keep everything it takes.", "I'll look again");
-  if (s.step > STEP.letter) return say(ALDOUS, "Go ahead to Maud. I have to go by the beach first.");
+  if (s.step > STEP.letter) return say(ALDOUS, "Are you coming?", "Go with him");
   return scene(
     [
       [ALDOUS, "And? Is there anybody?", "A young woman. She is dead"],
@@ -300,7 +306,7 @@ function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
     () => {
       if (!removeItem(inventoryOf(player), "gullLetter")) return null;
       s.step = STEP.maud;
-      return say(ALDOUS, "Maud. You'll find her in the village, in front of her door. Wait for me there. I have to go by the beach first.", "I'll wait");
+      return say(ALDOUS, "(His face darkens.)\nMaud.\n...Screw these lamps. I'm bringing my girl home. And then I have somebody to pay a visit.", "Go with him");
     },
   );
 }
@@ -351,7 +357,7 @@ function aldousInVillage(s: FortyPacesState): Dialog {
 }
 
 function knock(s: FortyPacesState | undefined): Dialog {
-  if (!s || s.step <= STEP.letter) {
+  if (!s || s.linne !== "home") {
     return say("A locked door", "Nobody is home. Through the window you see a table with one chair. On the shelf above it lies a small pile of letters, very straight.", "Walk away");
   }
   if (s.step < STEP.haul) return say("The house of Aldous", "The door is locked. A trail of wet sand goes in under it.", "Walk away");
@@ -363,8 +369,8 @@ function knock(s: FortyPacesState | undefined): Dialog {
 }
 
 /** What E does at the lamps on the cape. */
-function lampActions(player: Ball, s: FortyPacesState | undefined): QuestAction[] {
-  const act = () => (s && s.step >= STEP.confession ? lettersAtLamps(player, s) : s?.step === STEP.haul ? lampsAlone() : lampsInOrder());
+function lampActions(s: FortyPacesState | undefined): QuestAction[] {
+  const act = () => (s && s.step >= STEP.confession ? lettersAtLamps() : s?.step === STEP.haul ? lampsAlone() : lampsInOrder());
   return [{ place: LOW_LAMP, hint: "Press E to look at the lamps", act }];
 }
 
@@ -386,18 +392,12 @@ function lampsAlone(): Dialog {
 }
 
 /** What Aldous left behind. */
-function lettersAtLamps(player: Ball, s: FortyPacesState): Dialog {
-  if (s.laid) return say("The lamps", "Thirteen letters under thirteen stones. The wind turns up the corners, but none of them goes.", "Step back");
-  const text =
-    "A coat hangs on the post of the high lamp. Below it letters lie in a row, each under a stone, in the order of their gulls. One, two, three. After the eleventh there is an open place. Then comes the last one.\nThere is one trail of sand over the stone, down to the water.";
-  // Who finished the quest before the letter was an item can lay it there without it.
-  const hasIt = countItem(inventoryOf(player), "twelfthLetter") > 0;
-  if (!s.twelfth || (!hasIt && s.step !== STEP.done)) return say("The lamps", text, "Step back");
-  const lay = () => {
-    removeItem(inventoryOf(player), "twelfthLetter");
-    s.laid = true;
-  };
-  return { speaker: "The lamps", text, options: [{ text: "Lay the twelfth letter in the open place.", choose: lay }, { text: "Step back." }] };
+function lettersAtLamps(): Dialog {
+  return say(
+    "The lamps",
+    "A coat hangs on the post of the high lamp. Below it thirteen letters lie in a row, each under a stone, in the order of their gulls. The wind turns up the corners, but none of them goes.\nThere is one trail of sand over the stone, down to the water.",
+    "Step back",
+  );
 }
 
 /* ---- The beach and the wreck ---- */
@@ -429,8 +429,10 @@ function atMaudsDoor(s: FortyPacesState): Dialog {
       [ALDOUS, "Nonsense! She must have written that she was coming home!", "Say nothing"],
       [MAUD, "Alright, she did write. But she didn't say when she would come! Or on which ship. I wanted to tell you. Then it was a week later, and then it was two.", "Say nothing"],
       [ALDOUS, "Give it to me.", "Say nothing"],
-      [MAUD, "I burned it.\n(She looks at her stove when she says that. It is cold, and swept clean.)", "Say nothing"],
-      [ALDOUS, "Who else knew?", "Say nothing"],
+      [MAUD, "(She takes a letter out of her apron. It has been folded and unfolded many times.)\nI wanted to talk to her first. That's all I wanted.", "Say nothing"],
+      [ALDOUS, "(He counts the gulls, and holds it out to you.)\nTwelve. ...Read it to me. Not too loud.", "Read it to him"],
+      ["The letter", TWELFTH_LETTER, "Fold it up"],
+      [ALDOUS, "(He puts it in his coat, with the other one.)\nWho else knew?", "Say nothing"],
       [MAUD, "Everybody.", "Look at Aldous"],
     ],
     () => {
@@ -470,7 +472,7 @@ function jorenAsks(s: FortyPacesState): Dialog {
 }
 
 function jorenTalks(s: FortyPacesState | undefined, spot: Spot): Dialog {
-  if (!s || s.step <= STEP.letter) return jorenAtNight();
+  if (!s || s.linne !== "home") return jorenAtNight();
   if (s.step === STEP.maud) return say(JOREN, "So it was Linne. ...I carried that girl on my shoulders.", "Walk on");
   if (s.step === STEP.joren) return aldousAndJoren(s);
   if (s.step === STEP.asked) return jorenAsks(s);

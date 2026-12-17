@@ -8,7 +8,7 @@ export const STEP = {
   search: 1,
   /** The player has the letter with the thirteen gulls. */
   letter: 2,
-  /** Aldous knows that a letter is missing: he goes to Maud. */
+  /** Aldous knows that a letter is missing: he brings Linne home, and goes to Maud. */
   maud: 3,
   /** He wants to hear it from Joren. */
   joren: 4,
@@ -24,6 +24,7 @@ export const STEP = {
 } as const;
 
 const VERSION = 1;
+const LINNE = ["beach", "carried", "home"] as const;
 
 export interface FortyPacesState {
   version: typeof VERSION;
@@ -33,15 +34,21 @@ export interface FortyPacesState {
   left: boolean;
   /** The player saw the sea come into the village. From then on its people are gone, for this player. */
   attacked: boolean;
-  /** Maud told everything and took out the twelfth letter. */
-  twelfth: boolean;
-  /** The player laid the twelfth letter between the others, at the lamps. */
-  laid: boolean;
+  /** Where the young woman from the beach is: Aldous carries her to his house. */
+  linne: (typeof LINNE)[number];
+  /** Maud told everything. */
+  confessed: boolean;
   ending: QuestEnding | null;
 }
 
 export function startFortyPaces(): FortyPacesState {
-  return { version: VERSION, step: STEP.search, left: false, attacked: false, twelfth: false, laid: false, ending: null };
+  return { version: VERSION, step: STEP.search, left: false, attacked: false, linne: "beach", confessed: false, ending: null };
+}
+
+/** Only while Aldous is on his way she can be somewhere else than the step tells. */
+function parseLinne(step: number, raw: unknown): FortyPacesState["linne"] {
+  if (step < STEP.maud) return "beach";
+  return step === STEP.maud ? (LINNE.find((l) => l === raw) ?? "home") : "home";
 }
 
 /** Reads a saved state; undefined when it is missing or not right. */
@@ -56,8 +63,8 @@ export function parseFortyPaces(raw: unknown): FortyPacesState | undefined {
     step: s.step,
     left: s.left === true,
     attacked: s.attacked === true || s.step > STEP.haul,
-    twelfth: s.twelfth === true,
-    laid: s.laid === true,
+    linne: parseLinne(s.step, s.linne),
+    confessed: s.confessed === true,
     ending,
   };
 }
@@ -66,6 +73,5 @@ export function parseFortyPaces(raw: unknown): FortyPacesState | undefined {
 export function belongsInStep(item: ItemType, s: FortyPacesState | undefined): boolean {
   if (item === "gullLetter") return s?.step === STEP.letter;
   if (item === "salvage") return s?.step === STEP.haul;
-  if (item === "twelfthLetter") return s !== undefined && s.twelfth && !s.laid;
   return true;
 }

@@ -63,8 +63,5 @@ describe("the state of a quest", () => {
     expect([inBank(STEP.haul), inBank(STEP.confession)]).toEqual([["salvage", "fish"], [null, "fish"]]);
     expect([load(STEP.haul), load(STEP.wreck), load(STEP.confession)]).toEqual(["salvage", null, null]);
     expect([load(STEP.letter, "gullLetter"), load(STEP.search, "gullLetter"), load(STEP.maud, "gullLetter")]).toEqual(["gullLetter", null, null]);
-    const twelfth = (changes: object) =>
-      parseProgress(JSON.stringify({ quests: { fortyPaces: { ...startFortyPaces(), step: STEP.confession, ...changes } }, inventory: ["twelfthLetter"] }), "fire").inventory[0];
-    expect([twelfth({ twelfth: true }), twelfth({}), twelfth({ twelfth: true, laid: true })]).toEqual(["twelfthLetter", null, null]);
   });
 });

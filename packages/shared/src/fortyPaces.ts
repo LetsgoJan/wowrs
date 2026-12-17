@@ -1,6 +1,7 @@
 import { TILE_SIZE } from "./constants";
 import { tileCenter, type GameMap } from "./map";
 import { TOWN_MAP } from "./maps";
+import type { Point } from "./polyline";
 
 /**
  * The quest "Forty Paces" in Driftmoor Coast (see Quests in docs/DESIGN.md): its places on the
@@ -65,6 +66,16 @@ export const WRECK_SPOTS: Record<string, QuestPlace> = {
 export const ALDOUS_CAPE_SPOT = place(709, 1201, 10);
 /** The door of his house in the village. */
 export const ALDOUS_DOOR = place(832, 986, 10);
+
+const line = (...tiles: [x: number, y: number][]): Point[] => tiles.map(([x, y]) => ({ x: tileCenter(x), y: tileCenter(y) }));
+/** The way from the beach at the wreck to the village, as far as the first houses. */
+const BEACH_TO_VILLAGE: [x: number, y: number][] = [[764, 1036], [802, 1025], [805, 1023], [809, 1019], [810, 1016], [812, 985], [815, 978], [819, 976]];
+/** How Aldous walks: from his lamps to the young woman on the beach, with her to his house, and then to Maud. */
+export const ALDOUS_WALK = {
+  toBeach: line([709, 1201], [732, 1154], [736, 1137], [733, 1131], [671, 1070], [606, 1069]),
+  toHome: line([606, 1069], ...BEACH_TO_VILLAGE, [829, 976], [831, 977], [833, 980], [832, 988]),
+  toMaud: line([832, 988], [864, 956]),
+};
 
 /** The hold of the Grey Gull. */
 export const HOLD_PLACE = place(581, 1071, 15);
