@@ -51,6 +51,15 @@ describe("elementMatchups", () => {
     });
   });
 
+  it("gives every element one strong and two good opponents, and the same number against it", () => {
+    for (const element of ELEMENTS) {
+      const { strongAgainst: s, weakAgainst: w } = elementMatchups(element);
+      expect([element, s.plus50.length, s.plus25.length, w.plus50.length, w.plus25.length]).toEqual([element, 1, 2, 1, 2]);
+      // Together with itself that is every element, once.
+      expect(new Set([element, ...s.plus50, ...s.plus25, ...w.plus50, ...w.plus25]).size).toBe(ELEMENTS.length);
+    }
+  });
+
   it("matches the damage multipliers for every element", () => {
     for (const element of ELEMENTS) {
       const m = elementMatchups(element);
