@@ -10,6 +10,7 @@ import {
   JOREN,
   LOW_LAMP,
   MAUD,
+  MAUD_DOOR,
   SUMMON_PLACE,
   TALK_HINT,
   VILLAGE_PLACE,
@@ -82,6 +83,11 @@ export class FortyPaces implements Quest {
 
   /** What a player can do at this step, besides talking. */
   private stepActions(player: Ball, s: FortyPacesState): QuestAction[] {
+    const maudInside = s.step === STEP.confession || (s.step === STEP.haul && s.attacked);
+    return [...(maudInside ? [{ place: MAUD_DOOR, hint: "Press E to knock", act: () => this.atMaudsHouse(player, s) }] : []), ...this.placesOfStep(player, s)];
+  }
+
+  private placesOfStep(player: Ball, s: FortyPacesState): QuestAction[] {
     switch (s.step) {
       case STEP.search:
       case STEP.letter:
@@ -126,12 +132,18 @@ export class FortyPaces implements Quest {
     }
   }
 
-  /** Aldous begins to walk when the player closes the last talk on the cape. If nobody can follow him, he is there already. */
+  /**
+   * Aldous begins to walk when the player closes the last talk on the cape. If nobody can follow him, he is there already.
+   * The village walks home with a player that took a crate out of the hold.
+   */
   private walkOn(player: Ball, s: FortyPacesState, dtMs: number): void {
     if (s.step === STEP.maud && s.linne !== "home" && !this.walks.isOn(player.id)) {
       if (this.world.talking(player.id)) return;
       if (s.linne === "beach" && near(player, ALDOUS_CAPE_SPOT)) this.walks.startAldous(player.id);
       else s.linne = "home";
+    }
+    if (s.step === STEP.haul && !s.attacked && !this.walks.isOn(player.id) && near(player, HOLD_PLACE) && countItem(inventoryOf(player), "salvage") > 0) {
+      this.walks.startVillage(player.id);
     }
     this.walks.tick(player, s, dtMs);
   }
@@ -150,7 +162,6 @@ export class FortyPaces implements Quest {
     if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I handle the letters here.", "I'd rather keep it");
     if (s.step === STEP.maud && (s.linne !== "home" || this.walks.isOn(player.id))) return say(MAUD, "They say that he left his lamps. He never leaves his lamps. ...What did you tell him?", "Wait for him");
     if (s.step === STEP.maud) return atMaudsDoor(s);
-    if (s.step === STEP.confession) return s.confessed ? this.maudOffers(player, s) : this.maudConfesses(player, s);
     return say(MAUD, "I have nothing to say to you.", "Walk on");
   }
 
@@ -191,34 +202,43 @@ export class FortyPaces implements Quest {
     };
   }
 
+  /** Maud is in her house. Only who has beaten the sea gets her to open the door, and to talk. */
+  private atMaudsHouse(player: Ball, s: FortyPacesState): Dialog {
+    if (s.step !== STEP.confession) return say("The house of Maud", "The door is bolted. Behind it somebody breathes, and then holds her breath.", "Walk away");
+    return s.confessed ? this.maudOffers(player, s) : this.maudConfesses(player, s);
+  }
+
   private maudConfesses(player: Ball, s: FortyPacesState): Dialog {
     return scene(
       [
-        [MAUD, "You are alive. I lay under the table. I counted the voices, one by one, as they stopped.", "Where are the others?"],
-        [MAUD, "There are no others.\nSit down. I want to say it once, to somebody who will leave again.", "Sit down"],
+        ["The house of Maud", "The door is bolted. Nobody answers, but behind it a chair moves.", "Maud. Open the door"],
+        [MAUD, "Go away. They're all dead. What more do you want?", "Open it, or I'll kick it in"],
+        [MAUD, "(The bolt slides back. She has a bread knife in her hand, and doesn't know what to do with it.)\nThere. Now you've seen me. Go.", "Not before you talk"],
+        [MAUD, "You read him that letter yourself. You know what we did.", "I want to hear it from you"],
         [
           MAUD,
-          "We move the low lamp. Forty paces. Then a ship comes in exactly as it should, and runs onto the sand. We fetch the crew, we give them soup, and at night we take what won't be missed. In the morning the lamp is back, and the captain thinks it was his own mistake. Nobody ever died of it.",
+          "Forty paces, that's all it is. Then a ship comes in exactly as it should, and runs onto the sand. We fetch the crew, we give them soup, and at night we take what won't be missed. In the morning the lamp is back, and the captain thinks it was his own mistake. Nobody ever died of it.",
           "Until the Grey Gull",
         ],
         [
           MAUD,
-          "Linne worked for the people who insure the ships. She had seen it in their books. She wrote that she was coming home, and that he had to stop. I read that, and I told him there was no post. I wanted to talk to her first.",
-          "But you moved the lamp again",
+          "She wrote that she knew, and that she was coming home. Was I supposed to read him that? I told him there was no post. I wanted to talk to her first. She would have listened to me.",
+          "And then you moved the lamp again",
         ],
         [
           MAUD,
-          "We did. I knew she could be on any ship that came. All I had to do was say so. But then I would have had to say the rest too. So I said nothing, and Aldous carried the lamp.",
-          "You said that everybody knew",
+          "The flour was finished. I knew she could be on any ship that came. All I had to do was say so. But then I would have had to say the rest too. So I said nothing, and Aldous carried the lamp.",
+          "You told him that everybody knew",
         ],
         [
           MAUD,
-          "You saw how he looked at me. I couldn't stand there alone. They didn't know about her, not one of them. It was one word. I still don't understand why he believed it so quickly.",
-          "What did he do?",
+          "You were there. You saw how he looked at me. I couldn't stand there alone. They didn't know she was coming, not one of them. It was one word. I thought he would go to Joren, and Joren would tell him that it wasn't true.",
+          "He did go to Joren",
         ],
+        [MAUD, "And? What did Joren say?\n...No. Don't tell me.", "What came out of the sea?"],
         [
           MAUD,
-          "His grandfather told all of us the same story, when we were small. What comes when you call it. You give the sea somebody you love, and then you say the names. He carried her into the water himself. Then he said the names. Mine first, I think. I wonder if he said his own.",
+          "His grandfather told all of us the same story, when we were small. You give the sea somebody you love, and then you say the names. I never believed it. ...They ran at it, all of them. With boat hooks. I ran the other way.",
           "Say nothing",
         ],
       ],

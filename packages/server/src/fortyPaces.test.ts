@@ -7,11 +7,13 @@ import {
   BODY_PLACE,
   CART_PLACE,
   HIGH_LAMP,
+  HOMECOMING_WALKS,
   HOLD_PLACE,
   JOREN,
   LOW_LAMP,
   MAPS,
   MAUD,
+  MAUD_DOOR,
   MOVE_SPEED,
   RECALL_MS,
   SHELL_PLACE,
@@ -266,10 +268,46 @@ describe("Forty Paces: the plunder", () => {
     expect(p.read()).toContain("They took every cart");
   });
 
-  it("on the way home with the crate nobody is outside", () => {
+  it("with the crate the whole village walks home together with the player, and waits for it", () => {
     const world = questWorld();
-    questPlayer(world, beside(VILLAGE_PLACE, -300, 0), { state: at(STEP.haul, { left: true }) });
+    const p = questPlayer(world, atHold, { state: at(STEP.wreck, { left: true }) });
+    p.act();
+    p.choose("Take a crate");
+    const walkers = () => {
+      const hidden = world.hiddenFrom("a");
+      return world.snapshot().filter((b) => b.name in HOMECOMING_WALKS && !hidden.has(b.id));
+    };
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 50) world.tick(50);
+    };
+    expect(walkers()).toHaveLength(8);
+    run(10_000);
+    const waiting = walkers();
+    expect(waiting).toHaveLength(8);
+    for (const w of waiting) expect(Math.hypot(w.x - HOLD_PLACE.x, w.y - HOLD_PLACE.y)).toBeLessThan(450);
+    expect(waiting.every((w) => w.x > WRECK_SPOTS[w.name].x)).toBe(true);
+    run(1000);
+    expect(walkers().map((w) => w.x)).toEqual(waiting.map((w) => w.x));
+    // The player walks along in jumps, as far as the edge of the village.
+    const way = HOMECOMING_WALKS[JOREN];
+    for (let along = 0; along < polylineLength(way) - 450; along += 200) {
+      const { x, y } = pointAlong(way, along);
+      questPlayer(world, { x, y });
+      run(1000);
+      for (const w of walkers()) expect(Math.hypot(w.x - x, w.y - y)).toBeLessThan(500);
+    }
+    run(5000);
+    expect(p.state()!.step).toBe(STEP.haul);
+    expect(seen(world, VILLAGE_PLACE)).toEqual(Object.keys(HOMECOMING_WALKS).sort());
+  });
+
+  it("after the sea came nobody is outside, and Maud does not open her door before the sea is beaten", () => {
+    const world = questWorld();
+    const p = questPlayer(world, beside(MAUD_DOOR, 25, 0), { state: at(STEP.haul, { left: true, attacked: true }) });
     expect(seen(world, VILLAGE_PLACE)).toEqual([]);
+    p.act();
+    expect(p.read()).toContain("bolted");
+    expect(p.state()!.confessed).toBe(false);
   });
 
   it("the village goes to the wreck, without Aldous, and never before the eyes of the player", () => {
@@ -329,7 +367,8 @@ describe("Forty Paces: what every player sees", () => {
 describe("Forty Paces: Maud", () => {
   const confessing = (world: World, inventory = emptyInventory()) => {
     const p = questPlayer(world, nearMaud, { state: at(STEP.confession), inventory, coins: 10 });
-    expect(seen(world, VILLAGE_PLACE)).toEqual([MAUD]);
+    expect(seen(world, VILLAGE_PLACE)).toEqual([]); // she is in her house
+    expect(p.hint()).toBe("Press E to knock");
     p.act();
     const told = p.read();
     for (const part of ["Forty paces", "no post", "They didn't know", "say the names"]) expect(told).toContain(part);
@@ -410,7 +449,7 @@ describe("the places of Forty Paces", () => {
   const free = (x: number, y: number) => !isBlocked(MAPS.town, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
 
   it("the ways that people walk are free", () => {
-    for (const way of Object.values(ALDOUS_WALK)) {
+    for (const way of [...Object.values(ALDOUS_WALK), ...Object.values(HOMECOMING_WALKS)]) {
       for (let along = 0; along < polylineLength(way); along += 5) {
         const { x, y } = pointAlong(way, along);
         for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) expect([x, y, free(x + dx, y + dy)]).toEqual([x, y, true]);

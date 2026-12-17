@@ -225,6 +225,7 @@ export class Game {
     let attack!: VillageAttack;
     const world = new World(this.random, BATTLE_MAP, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
     movePlayer(id, from, world);
+    attack.prepare();
     this.battles.set(id, { world, attack, started: false });
   }
 

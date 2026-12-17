@@ -1372,7 +1372,7 @@ What happened (no single person tells all of this):
   morning the lamp is back. Nobody ever died of it.
 - Aldous keeps the lamps and cannot read. His daughter Linne works for a company that insures ships. Maud fetches the post and
   reads him her letters. At the top of each letter Linne draws little gulls, one more than on the last, so that he sees when he misses one.
-- In the twelfth letter Linne writes that she knows about the lamp, and that she is coming home. Maud keeps it back. She also says
+- In the twelfth letter Linne writes that she knows about the lamp, and that she is coming home. Maud keeps it in her apron. She also says
   nothing when the village moves the lamp again, though Linne can be on any ship. The Grey Gull breaks in a storm, and everybody drowns.
 - Maud tells Aldous that everybody knew. Joren, his oldest friend, thinks that he asks about the danger of the trick, and says: "We all
   knew it could happen one day." So Aldous believes it.
@@ -1386,24 +1386,27 @@ The steps:
 2. The ship is empty. On the beach next to it lies a young woman, with an unfinished letter. Above it is a row of little gulls: there are thirteen, but nobody says so yet. Taking the
    letter puts it in the inventory (it needs a free slot).
 3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
-   inventory. He goes to Maud. Without the letter he only asks whether the player looked on the beach.
-4. In front of her door Aldous asks Maud about the missing letter, and then Joren. The player only listens.
+   inventory. Without the letter he only asks whether the player looked on the beach. When the talk is over he leaves his lamps:
+   he walks to the beach, carries Linne to his house, is inside for 3 seconds and goes to Maud. The player can follow him and
+   sees him walk, as fast as a player (200). He does not wait. If the player leaves the map or the game, he is at Maud's door already.
+4. In front of her door Aldous asks Maud about the missing letter. She gives it to him, and the player reads it to him. She says that
+   everybody knew. Then he asks Joren. The player only listens.
 5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    Then Aldous gives Linne to the sea and says the names: the player hears somebody call names over the water. The lamps stay where
-   they are. Nobody is outside in the village any more.
+   they are. The whole village walks home together with the player, as fast as a player. They wait when they are more than 350 units ahead.
 6. When the player is within 200 units of the middle of the village with the crate, the crate is gone, the screen gets black and the sea comes, in a private battle (see below).
-7. After the Tide Warden only Maud is left. She confesses, and gives the player the twelfth letter, which needs a free slot: without one she
-   waits, and makes no offer yet. The player chooses, and it is final:
+7. After the Tide Warden only Maud is left, in her house. The player knocks, and forces her to open the door and to talk (before he is
+   beaten she does not open). She confesses. The player chooses, and it is final:
    - take the chest of the village and say it was a storm: 3,000 coins. Maud leaves;
    - kill her: 10,000 XP in an element of choice. She does not fight back.
    - Both give the Driftmoor Shell, if the player does not have one. It needs a free slot; without one Maud waits.
 
 Things to notice, that nobody points out: the two worn spots at the lamps, the bunk with clean sheets on the ship, the name plate of another ship in
-the handcart, Tobias and his forty paces, the door of Aldous' house, and the trail of wet sand from the lamps to the water. After the fight the letters lie at
-the lamps in a row, with an open place: the player can lay the twelfth there. There is no reward for that.
+the handcart, Tobias and his forty paces, the door of Aldous' house, and the trail of wet sand from the lamps to the water. After the fight all thirteen letters lie at
+the lamps in a row.
 
 The attack on the village:
-- It is a private battle: the player goes on at the same place, but in its own copy of the village, with only the sea monsters. Nobody else
+- It is a private battle: the player goes on at the same place, but in its own copy of the village, with only the sea monsters and, the first time, the people of the village. Nobody else
   sees it or can help, and other players in the village do not see the player. Only the battle is private: in the rest of the quest players
   at different steps see each other, and each sees its own people.
 - On the way in the screen of the player gets black in 1.5 seconds, and then normal again in 1.5 seconds. Until then the player stands still,
@@ -1412,6 +1415,10 @@ The attack on the village:
 - Nothing can leave the copy: around the village, its beach and the start of the pier (tile columns 785 to 902, rows 917 to 1033) is an
   invisible wall, for the player and for the monsters. Within 80 units of it the part next to the player shows as a haze of blue, waving water,
   stronger when the player is nearer.
+- The first time the people that walked home with the player are there too. They run at the nearest monster of the first wave (70 health, attack
+  6, speed 190; a monster hits everybody of them that touches it with its full attack) and are dead within about 5 seconds; who still lives when the
+  Tide Warden comes drowns. They do about a tenth of the damage that the first wave can take. Maud does not fight: she runs into her
+  house and bolts the door. When the battle is fought again, or the Warden is summoned, the player is alone.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
   quiet for 12 seconds. Then the Tide Warden comes.
 - He has three phases, each a third of his health. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
@@ -1434,7 +1441,7 @@ The attack on the village:
   | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
+- Balance (a test plays out these fights; the user tried it, and for a real player it can be done from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
   the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
 
@@ -1442,8 +1449,7 @@ The attack on the village:
   from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.
 - The unfinished letter (with thirteen gulls) is an item: it takes a slot and only exists during step 3. Its text
   stays in the quest log. Who is at that step without it can take it on the beach again.
-- The letter with twelve gulls is an item too, with the same rules. It exists from when Maud gives it until the player lays it at the lamps, also
-  after the quest. Who finished the quest before it was an item can lay it there without it.
+- The letter with twelve gulls is not an item: Aldous keeps it. Its text is in the quest log after step 4.
 - The crate of the Grey Gull takes a slot. Who loses it can take another from the hold. It only exists during step 5 and 6.
 - Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamps (radius 8) are round and nothing
   can move through them. The lamps stand on their markers on the map image. The other worn spot is where the low lamp of the cape leads ships onto the beach of the

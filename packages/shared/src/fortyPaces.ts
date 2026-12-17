@@ -62,10 +62,16 @@ export const WRECK_SPOTS: Record<string, QuestPlace> = {
   Edda: place(597, 1066, 10),
   Corin: place(583, 1060, 10),
 };
+/** Where the people of the village go to when they come home from the wreck, and where the sea finds them. */
+export const HOMECOMING_SPOTS: Record<string, QuestPlace> = {
+  ...Object.fromEntries(Object.entries(VILLAGE_SPOTS).filter(([name]) => name !== ALDOUS)),
+  [MAUD]: place(860, 970, 10),
+};
 /** Aldous with his lamps, at the end of the cape. */
 export const ALDOUS_CAPE_SPOT = place(709, 1201, 10);
-/** The door of his house in the village. */
+/** The door of his house in the village, and that of Maud. */
 export const ALDOUS_DOOR = place(832, 986, 10);
+export const MAUD_DOOR = place(868, 952, 10);
 
 const line = (...tiles: [x: number, y: number][]): Point[] => tiles.map(([x, y]) => ({ x: tileCenter(x), y: tileCenter(y) }));
 /** The way from the beach at the wreck to the village, as far as the first houses. */
@@ -76,6 +82,11 @@ export const ALDOUS_WALK = {
   toHome: line([606, 1069], ...BEACH_TO_VILLAGE, [829, 976], [831, 977], [833, 980], [832, 988]),
   toMaud: line([832, 988], [864, 956]),
 };
+
+/** How the people of the village walk home from the wreck. */
+export const HOMECOMING_WALKS: Record<string, Point[]> = Object.fromEntries(
+  Object.entries(HOMECOMING_SPOTS).map(([name, { x, y }]) => [name, [{ x: WRECK_SPOTS[name].x, y: WRECK_SPOTS[name].y }, ...line([620, 1062], ...BEACH_TO_VILLAGE), { x, y }]]),
+);
 
 /** The hold of the Grey Gull. */
 export const HOLD_PLACE = place(581, 1071, 15);

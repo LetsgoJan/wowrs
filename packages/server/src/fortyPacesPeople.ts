@@ -1,4 +1,4 @@
-import { ALDOUS, ALDOUS_CAPE_SPOT, HOLD_PLACE, MAUD, VILLAGE_PLACE, VILLAGE_SPOTS, WRECK_SPOTS, type QuestPlace } from "@wowrs/shared";
+import { ALDOUS, ALDOUS_CAPE_SPOT, HOLD_PLACE, VILLAGE_PLACE, VILLAGE_SPOTS, WRECK_SPOTS, type QuestPlace } from "@wowrs/shared";
 import { STEP, type FortyPacesState } from "./fortyPacesState";
 
 /**
@@ -31,7 +31,6 @@ export function whereIs(name: string, s: FortyPacesState | undefined, player: At
   }
   if (step <= STEP.asked) return "village";
   if (step === STEP.wreck) return s?.left || !near(player, VILLAGE_PLACE) ? "wreck" : "village";
-  if (s?.attacked) return name === MAUD && step === STEP.confession ? "village" : null;
-  // On the way home with the crate: they went ahead, and are in their houses.
-  return near(player, HOLD_PLACE) ? "wreck" : null;
+  // With a crate they walk home together. After the sea came only Maud is left, behind her door.
+  return step === STEP.haul && !s?.attacked && !walking && near(player, HOLD_PLACE) ? "wreck" : null;
 }

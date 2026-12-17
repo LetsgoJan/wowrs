@@ -29,8 +29,8 @@ const ENTRIES: readonly { from: number; text: string }[] = [
 export function journal(s: FortyPacesState): string[] {
   const lines = ENTRIES.filter((e) => e.from <= s.step).map((e) => e.text);
   if (s.step >= STEP.maud && s.linne !== "beach") lines.splice(3, 0, "Aldous left his lamps. He carried the young woman from the beach to his house.");
-  if (s.attacked) lines.push("When I came back with the crate, the sea walked into the village.");
-  if (s.step >= STEP.confession) lines.push("The Tide Warden is gone. So are the voices in the houses, except one.");
+  if (s.attacked) lines.push("We came home with the crates, and the sea walked into the village. They ran at it, and did not come back. Maud bolted her door.");
+  if (s.step >= STEP.confession) lines.push("The Tide Warden is gone. It is quiet in the houses, except in one.");
   if (s.confessed) lines.push("Maud told me what she did, and what she did not say.");
   if (s.ending) lines.push(ENDINGS[s.ending]);
   return lines;

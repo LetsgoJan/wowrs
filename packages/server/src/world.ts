@@ -32,6 +32,8 @@ import {
   STARTER_MAP,
   POTION_COOLDOWN_MS,
   isBlockedAt,
+  blockedForPlayers,
+  moveBy,
   mapAltars,
   mapObstacles,
   stepPlayer,
@@ -190,6 +192,8 @@ export class World {
       enterBattle: (id) => this.startCrossing(id),
       talking: (id) => this.quests.dialogOf(id) !== null,
       ball: (id) => this.balls.get(id),
+      damage: (id, amount) => this.damage(id, amount),
+      walk: (id, to, distance) => this.walk(id, to, distance),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
@@ -537,6 +541,17 @@ export class World {
     npc.friendly = true;
     this.balls.set(id, npc);
     return id;
+  }
+
+  /** Moves a ball at most this far towards a point, until it is there. Other balls and blocking terrain are in its way. */
+  private walk(id: string, to: { x: number; y: number }, distance: number): void {
+    const ball = this.balls.get(id);
+    if (!ball) return;
+    const away = Math.hypot(to.x - ball.x, to.y - ball.y);
+    const step = Math.min(distance, away);
+    if (step <= 0) return;
+    const obstacles = obstaclesNear(ball, step, [...this.balls.values(), ...this.obstacles]);
+    moveBy(ball, ((to.x - ball.x) / away) * step, ((to.y - ball.y) / away) * step, { map: this.map, obstacles, blocks: blockedForPlayers });
   }
 
   /** The elemental spells a player can switch to now. Empty for NPCs. */

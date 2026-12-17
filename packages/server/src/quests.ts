@@ -53,6 +53,10 @@ export interface QuestWorld {
   talking(id: string): boolean;
   /** The ball with this id, while it is in the world. */
   ball(id: string): Ball | undefined;
+  /** Damages a ball; without health left it dies. */
+  damage(id: string, amount: number): void;
+  /** Moves a person or NPC this far towards a point, around what is in the way. */
+  walk(id: string, to: { x: number; y: number }, distance: number): void;
   /** Takes an NPC out of the world. */
   remove(id: string): void;
   /** The players within this distance (center to center). */

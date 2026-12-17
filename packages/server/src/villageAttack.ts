@@ -1,7 +1,10 @@
 import {
   DEEP_CRAWLER,
   DROWNED_SAILOR,
+  HOMECOMING_SPOTS,
   LANDING_PLACES,
+  MAUD,
+  MAUD_DOOR,
   MOVE_SPEED,
   TIDE_BRUTE,
   TIDE_WARDEN,
@@ -14,6 +17,7 @@ import {
   type Element,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
+import { touching } from "./combat";
 import { STEP } from "./fortyPacesState";
 import type { Quest, QuestWorld } from "./quests";
 
@@ -21,7 +25,8 @@ import type { Quest, QuestWorld } from "./quests";
  * The attack on the fishing village in "Forty Paces" (see Quests in docs/DESIGN.md). First the sea
  * monsters come out of the water, then the Tide Warden. He has three phases; between them he hides
  * behind a shield of water, that holds as long as the Drowned Sailors he called are there. It is a
- * private battle: one player fights it, in a copy of the village where nobody else is and that nothing can leave (see Game and BATTLE_MAP).
+ * private battle: one player fights it, in a copy of the village that nothing can leave (see Game and BATTLE_MAP).
+ * The first time the people of the village are there too: they fight along and soon die, and Maud runs into her house.
  */
 
 /** They come for whoever is in the village, and do not let go easily. */
@@ -67,6 +72,9 @@ export const FIRST_WAVE = [CRAWLER_TYPE, SAILOR_TYPE, BRUTE_TYPE, SAILOR_TYPE] a
 /** The quiet between the first wave and the Tide Warden (ms). */
 export const QUIET_MS = 12_000;
 
+/** The people of the village are no fighters: their health, attack (per second) and speed. */
+export const VILLAGER = { health: 70, attack: 6, speed: 190 } as const;
+
 /** Where the sailors come when he puts up his shield (units from him). */
 const SAILOR_PLACES = [-45, 45];
 
@@ -75,6 +83,10 @@ export class VillageAttack implements Quest {
   /** The monsters that are there now, without the Tide Warden. */
   private monsters: string[] = [];
   private wardenId: string | null = null;
+  /** The people of the village that still fight. */
+  private villagers: string[] = [];
+  /** Maud, until she is in her house. */
+  private maudId: string | null = null;
   /** The phase he is in: an index in WARDEN_PHASES. */
   private phase = 0;
   private quietMs = 0;
@@ -86,7 +98,7 @@ export class VillageAttack implements Quest {
     this.playerId = playerId;
   }
 
-  /** There are no people in the village during the attack, and nothing to do but fight. */
+  /** There is nothing to do but fight. */
   spawnNpcs(): void {}
   actions(): [] {
     return [];
@@ -96,18 +108,40 @@ export class VillageAttack implements Quest {
     return this.stage !== "none";
   }
 
+  /** The player is in the copy of the village. The first time the people that came home with it are there too. */
+  prepare(): void {
+    if (!this.isFirst()) return;
+    for (const [name, { x, y }] of Object.entries(HOMECOMING_SPOTS)) {
+      const id = this.world.spawnFriendly(name, x, y);
+      if (name === MAUD) {
+        this.maudId = id;
+        continue;
+      }
+      const ball = this.world.ball(id)!;
+      ball.maxHealth = ball.health = VILLAGER.health;
+      this.villagers.push(id);
+    }
+  }
+
+  /** Is this the first time that the sea comes for this player? */
+  private isFirst(): boolean {
+    const s = this.player()?.quests?.fortyPaces;
+    return s?.step === STEP.haul && !s.attacked;
+  }
+
   start(): void {
     if (this.isOn()) return;
     this.stage = "wave";
     this.monsters = FIRST_WAVE.map((type, i) => this.world.callNpc(type, LANDING_PLACES[i].x, LANDING_PLACES[i].y));
+    this.tell(`The sea stands higher than it should. Something walks out of it${this.isFirst() ? ", and the village runs at it" : ""}.`);
     const s = this.player()?.quests?.fortyPaces;
-    const first = s?.step === STEP.haul && !s.attacked;
-    this.tell(`${first ? "There are voices behind the shutters. " : ""}The sea stands higher than it should. Something walks out of it.`);
-    if (first) s.attacked = true;
+    if (s?.step === STEP.haul) s.attacked = true;
   }
 
   tick(dtMs: number): void {
     if (!this.isOn()) return;
+    this.tickMaud(dtMs);
+    this.tickVillagers(dtMs);
     this.monsters = this.monsters.filter((id) => this.world.ball(id) !== undefined);
     if (this.stage === "wave" && this.monsters.length === 0) {
       this.stage = "quiet";
@@ -121,7 +155,41 @@ export class VillageAttack implements Quest {
     }
   }
 
+  /** Maud runs into her house. */
+  private tickMaud(dtMs: number): void {
+    const maud = this.maudId === null ? undefined : this.world.ball(this.maudId);
+    if (!maud) return;
+    this.world.walk(maud.id, MAUD_DOOR, (MOVE_SPEED * dtMs) / 1000);
+    if (Math.hypot(maud.x - MAUD_DOOR.x, maud.y - MAUD_DOOR.y) > maud.radius) return;
+    this.world.remove(maud.id);
+    this.maudId = null;
+    this.tell("Maud runs into her house. You hear the bolt.");
+  }
+
+  /** Everybody of the village runs at the nearest monster. Who touches it fights, and every monster hits all of them. */
+  private tickVillagers(dtMs: number): void {
+    if (this.villagers.length === 0) return;
+    const monsters = this.monsters.flatMap((id) => this.world.ball(id) ?? []);
+    for (const id of this.villagers) {
+      const villager = this.world.ball(id);
+      if (!villager || monsters.length === 0) continue;
+      const distance = (m: Ball) => Math.hypot(m.x - villager.x, m.y - villager.y) - m.radius;
+      const nearest = monsters.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+      if (!touching(villager, nearest)) {
+        this.world.walk(id, nearest, (VILLAGER.speed * dtMs) / 1000);
+        continue;
+      }
+      this.world.damage(nearest.id, (VILLAGER.attack * dtMs) / 1000);
+      this.world.damage(id, (nearest.attack * dtMs) / 1000);
+    }
+    this.villagers = this.villagers.filter((id) => this.world.ball(id) !== undefined);
+    if (this.villagers.length === 0) this.tell("Nobody of the village is standing any more.");
+  }
+
   private callWarden(): void {
+    // Who is still alive drowns in the wave he comes with.
+    for (const id of this.villagers) this.world.damage(id, Infinity);
+    this.villagers = [];
     this.stage = "warden";
     this.phase = 0;
     this.wardenId = this.world.callNpc(WARDEN_TYPE, WARDEN_PLACE.x, WARDEN_PLACE.y);
@@ -175,7 +243,9 @@ export class VillageAttack implements Quest {
   }
 
   private end(): void {
-    for (const id of [...this.monsters, ...(this.wardenId === null ? [] : [this.wardenId])]) this.world.remove(id);
+    for (const id of [...this.villagers, ...this.monsters, this.maudId, this.wardenId]) if (id !== null) this.world.remove(id);
+    this.villagers = [];
+    this.maudId = null;
     this.monsters = [];
     this.wardenId = null;
     this.stage = "none";

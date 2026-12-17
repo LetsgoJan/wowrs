@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
@@ -62,9 +62,44 @@ describe("the attack on the village", () => {
     expect([inBattle(game), p.state()!.attacked]).toEqual([false, false]);
     comeHome(game);
     expect([inBattle(game), p.state()!.attacked, p.inventory()[0]]).toEqual([true, true, null]);
-    expect(balls(game).map((b) => b.name).sort()).toEqual(["Player a", ...FIRST_WAVE.map((t) => t.name)].sort());
+    expect(balls(game).map((b) => b.name).sort()).toEqual(["Player a", ...FIRST_WAVE.map((t) => t.name), ...Object.keys(HOMECOMING_SPOTS)].sort());
     run(game, 4000);
     expect(monsters(game).some((b) => b.inCombat)).toBe(true); // they reach the player
+  });
+
+  it("the first time the village fights along, but they soon die, and Maud runs into her house", () => {
+    const game = newGame();
+    comeHome(game);
+    const people = () => balls(game).filter((b) => b.name in HOMECOMING_SPOTS).map((b) => b.name);
+    expect(people()).toHaveLength(8);
+    run(game, 3000);
+    expect(people()).not.toContain(MAUD);
+    let ms = 3000;
+    for (; ms < 30_000 && people().length > 0; ms += 50) {
+      game.worldOf("a")!.heal("a");
+      game.tick(50);
+    }
+    expect(ms).toBeLessThan(10_000);
+    expect(inBattle(game)).toBe(true);
+    const events = game.ownState("a")!.events.flatMap((e) => (e.type === "questNews" ? [e.text] : [])).join(" ");
+    for (const part of ["the village runs at it", "You hear the bolt", "Nobody of the village"]) expect(events).toContain(part);
+    // They help only a little.
+    const lost = FIRST_WAVE.reduce((sum, t) => sum + t.stats.maxHealth, 0) - monsters(game).reduce((sum, m) => sum + m.health, 0);
+    expect(monsters(game)).toHaveLength(FIRST_WAVE.length);
+    expect(lost).toBeGreaterThan(0);
+    expect(lost).toBeLessThan(400);
+  });
+
+  it("nobody of the village is alive when the Tide Warden is there, or when the sea comes again", () => {
+    const game = newGame();
+    const p = comeHome(game);
+    const people = () => balls(game).filter((b) => b.name in HOMECOMING_SPOTS);
+    toWarden(game);
+    expect(people()).toEqual([]);
+    game.startRecall("a");
+    run(game, RECALL_MS + 100);
+    comeHome(game, "a", p.state());
+    expect([inBattle(game), people()]).toEqual([true, []]);
   });
 
   it("is private: others do not see it, and every player has its own", () => {
@@ -161,7 +196,7 @@ describe("the attack on the village", () => {
     }
   });
 
-  it("when he is beaten the player is back in the shared village, where only Maud is left", () => {
+  it("when he is beaten the player is back in the shared village, where nobody is outside", () => {
     const game = newGame();
     const p = comeHome(game);
     toWarden(game);
@@ -170,7 +205,7 @@ describe("the attack on the village", () => {
     expect([inBattle(game), p.state()!.step]).toEqual([false, STEP.confession]);
     expect(game.ownState("a")!.events.some((e) => e.type === "questNews" && e.text.includes("salt water"))).toBe(true);
     const names = balls(game).filter((n) => n.isNpc && !game.hiddenFrom("a").has(n.id) && Math.hypot(n.x - VILLAGE_PLACE.x, n.y - VILLAGE_PLACE.y) < 400).map((n) => n.name);
-    expect(names).toEqual([MAUD]);
+    expect(names).toEqual([]);
     expect(game.takeBattleStates().size).toBe(0);
   });
 
