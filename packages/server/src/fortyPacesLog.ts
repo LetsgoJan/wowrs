@@ -18,10 +18,10 @@ const ENTRIES: readonly { from: number; text: string }[] = [
     from: STEP.search,
     text: "The Grey Gull lies broken on the beach of the Driftmoor Coast. Aldous keeps the two lamps on the cape. He cannot leave them, and he wants to know whether anybody is alive.",
   },
-  { from: STEP.letter, text: "On the beach lay a young woman, dead, in shoes for the street. In her coat was a letter that is not finished. Thirteen little gulls are drawn above it." },
+  { from: STEP.letter, text: "On the beach lay a young woman, dead, in shoes for the street. In her coat was an unfinished letter. Thirteen little gulls are drawn above it." },
   { from: STEP.maud, text: "Aldous cannot read. He counted the gulls twice. At home he has eleven. Maud fetches his letters." },
   { from: STEP.joren, text: "Maud knew that his daughter was coming home. She says that she burned the letter, and that everybody knew." },
-  { from: STEP.asked, text: 'Joren told Aldous: "We all knew that it could happen one day."' },
+  { from: STEP.asked, text: 'Joren told Aldous: "We all knew it could happen one day."' },
   { from: STEP.wreck, text: "The whole village goes to the Grey Gull with handcarts. Aldous does not." },
   { from: STEP.haul, text: "When I climbed out of the hold, somebody far away called names over the water, one after the other." },
 ];

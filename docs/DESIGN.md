@@ -1374,7 +1374,7 @@ What happened (no single person tells all of this):
 - In the twelfth letter Linne writes that she knows about the lamp, and that she is coming home. Maud keeps it back. She also says
   nothing when the village moves the lamp again, though Linne can be on any ship. The Grey Gull breaks in a storm, and everybody drowns.
 - Maud tells Aldous that everybody knew. Joren, his oldest friend, thinks that he asks about the danger of the trick, and says: "We all
-  knew that it could happen one day." So Aldous believes it.
+  knew it could happen one day." So Aldous believes it.
 - While the village empties the wreck, Aldous does what his grandfather told him never to do: he gives Linne to the sea, names the
   village. He carries her body into the water and says the names: that calls the Tide Warden, who comes to collect the debt. The lamps
   have nothing to do with it: moving them only wrecks ships.

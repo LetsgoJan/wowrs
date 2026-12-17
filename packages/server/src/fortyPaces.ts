@@ -129,7 +129,7 @@ export class FortyPaces implements Quest {
     if (spot === "wreck") return say(MAUD, "(She wrings out a sheet and does not look up.)\nSalt comes out, if you are quick.", "Walk on");
     if (!s || s.step === STEP.search) return maudAtNight();
     if (s.step === STEP.letter && !hasLetter(player)) return maudAtNight();
-    if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I do the letters here.", "I would rather keep it");
+    if (s.step === STEP.letter) return say(MAUD, "Where did you get that? ...Give it to me. I handle the letters here.", "I'd rather keep it");
     if (s.step === STEP.maud) return atMaudsDoor(s);
     if (s.step === STEP.confession) return s.twelfth ? this.maudGivesLetter(player, s) : this.maudConfesses(player, s);
     return say(MAUD, "I have nothing to say to you.", "Walk on");
@@ -137,10 +137,10 @@ export class FortyPaces implements Quest {
 
   /** The young woman on the beach, and the letter in her coat. It needs a free slot. */
   private findLetter(player: Ball, s: FortyPacesState): Dialog {
-    if (hasLetter(player)) return say("The beach", "You closed her coat again. There is nothing else that you can do for her.", "Step back");
+    if (hasLetter(player)) return say("The beach", "You closed her coat again. There is nothing more you can do for her.", "Step back");
     return scene(
       [
-        ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes are made for the street, not for a ship.", "Look closer"],
+        ["The beach", "A young woman lies on her back, as if she is looking at the sky. She has been dead for hours. Her shoes were made for the street, not for a ship.", "Look closer"],
         ["The beach", "In her coat is a letter, folded into waxed cloth. It is dry. At the top of the page somebody drew a row of little gulls. Thirteen.", "Read it"],
         ["The letter", THIRTEENTH_LETTER, "Take it with you"],
       ],
@@ -167,7 +167,7 @@ export class FortyPaces implements Quest {
       speaker: "The hold",
       text: s.attacked
         ? "There is enough left, and nobody else is going to fetch it. Whatever came for the village still waits for somebody to come home with a crate."
-        : "Crates, row upon row. On the nearest one stands GREY GULL, and below that the name of a shop in the town. It is heavy.",
+        : "Crates, row upon row. The nearest one is marked GREY GULL, with the name of a shop in the town below it. It is heavy.",
       options: [{ text: "Take a crate.", choose: take }, { text: "Leave it." }],
     };
   }
@@ -175,11 +175,11 @@ export class FortyPaces implements Quest {
   private maudConfesses(player: Ball, s: FortyPacesState): Dialog {
     return scene(
       [
-        [MAUD, "You are alive. I lay under the table. I counted the voices, one by one, when they stopped.", "Where are the others?"],
+        [MAUD, "You are alive. I lay under the table. I counted the voices, one by one, as they stopped.", "Where are the others?"],
         [MAUD, "There are no others.\nSit down. I want to say it once, to somebody who will leave again.", "Sit down"],
         [
           MAUD,
-          "We move the low lamp. Forty paces. Then a ship comes in exactly as it should, and runs onto the sand. We fetch the crew, we give them soup, and at night we take what will not be missed. In the morning the lamp is back, and the captain thinks that it was his own mistake. Nobody ever died of it.",
+          "We move the low lamp. Forty paces. Then a ship comes in exactly as it should, and runs onto the sand. We fetch the crew, we give them soup, and at night we take what won't be missed. In the morning the lamp is back, and the captain thinks it was his own mistake. Nobody ever died of it.",
           "Until the Grey Gull",
         ],
         [
@@ -189,17 +189,17 @@ export class FortyPaces implements Quest {
         ],
         [
           MAUD,
-          "We did. I knew that she could be on any ship that came. I only had to say so. But then I would have had to say the rest too. So I said nothing, and Aldous carried the lamp.",
+          "We did. I knew she could be on any ship that came. All I had to do was say so. But then I would have had to say the rest too. So I said nothing, and Aldous carried the lamp.",
           "You said that everybody knew",
         ],
         [
           MAUD,
-          "You saw how he looked at me. I could not stand there alone. They did not know about her, not one of them. It was one word. I still do not understand why he believed it so quickly.",
+          "You saw how he looked at me. I couldn't stand there alone. They didn't know about her, not one of them. It was one word. I still don't understand why he believed it so quickly.",
           "What did he do?",
         ],
         [
           MAUD,
-          "His grandfather told all of us the same story, when we were small. What comes when you call it. You give the sea somebody you love, and then you say the names. He carried her into the water himself. And then mine first, I think. I wonder whether he said his own.",
+          "His grandfather told all of us the same story, when we were small. What comes when you call it. You give the sea somebody you love, and then you say the names. He carried her into the water himself. Then he said the names. Mine first, I think. I wonder if he said his own.",
           "Where is the letter?",
         ],
       ],
@@ -216,7 +216,7 @@ export class FortyPaces implements Quest {
     if (s.laid || ownsItem("twelfthLetter", player)) return this.maudOffers(player, s);
     return scene(
       [
-        [MAUD, "(She takes it from behind the stove. It was never burned.)\nTwelve gulls. Keep it. I have read it often enough.", "Read it"],
+        [MAUD, "(She takes it from behind the stove.)\nTwelve gulls. Keep it. I've read it often enough.", "Read it"],
         ["The letter", TWELFTH_LETTER, "Fold it up"],
       ],
       () => (addItem(inventory, "twelfthLetter") ? this.maudOffers(player, s) : noHandFree()),
@@ -227,11 +227,11 @@ export class FortyPaces implements Quest {
   private maudOffers(player: Ball, s: FortyPacesState): Dialog {
     return {
       speaker: MAUD,
-      text: "Under the floor is what we kept, of all those years. There is nobody left to share it with. Take it, and let me walk up that road. If they ask you in the town, it was a storm. It happens.",
+      text: "Everything we kept, all those years, is under the floor. There's nobody left to share it with. Take it, and let me walk up that road. If they ask you in the town, it was a storm. It happens.",
       options: [
         { text: `Take the chest, and say it was a storm. (${TREASURE_COINS.toLocaleString("en-US")} coins)`, choose: () => this.finish(player, s, "treasure") },
         { text: `Kill her. (${DEATH_XP.toLocaleString("en-US")} XP)`, choose: () => this.killMaud(player, s) },
-        { text: "I have to think about it." },
+        { text: "I need to think about it." },
       ],
     };
   }
@@ -260,7 +260,7 @@ export class FortyPaces implements Quest {
     const shell = () =>
       hasShell
         ? null
-        : say("The Driftmoor Shell", "On her window sill lies a shell. Blow on it, wherever you are, and it brings you to the lamps on the cape. (Click it in your inventory.)", "Keep it");
+        : say("The Driftmoor Shell", "A shell lies on her window sill. Blow on it, wherever you are, and it brings you to the lamps on the cape. (Click it in your inventory.)", "Keep it");
     if (ending === "death" && element) {
       player.elementXp[element] += DEATH_XP;
       return say("The village", "It does not take long. Afterwards you hear the sea again, and nothing else.", "Look around", shell);
@@ -271,7 +271,7 @@ export class FortyPaces implements Quest {
   }
 }
 
-const noHandFree = (): Dialog => say(MAUD, "You have no hand free. Make some room in your inventory, and come back. I am not going anywhere.", "I will be back");
+const noHandFree = (): Dialog => say(MAUD, "Your hands are full. Make some room in your inventory, and come back. I'm not going anywhere.", "I'll be back");
 
 /** Does the player have the letter with the thirteen gulls? Who saved before it was an item can take it on the beach again. */
 function hasLetter(player: Ball): boolean {
@@ -282,25 +282,25 @@ function hasLetter(player: Ball): boolean {
 
 function aldousOnCape(player: Ball, s: FortyPacesState | undefined): Dialog {
   if (!s) return aldousAsks(player);
-  if (s.step <= STEP.letter && !hasLetter(player)) return say(ALDOUS, "Nobody? ...Did you look on the beach too? The sea does not keep everything it takes.", "I will look again");
+  if (s.step <= STEP.letter && !hasLetter(player)) return say(ALDOUS, "Nobody? ...Did you look on the beach too? The sea doesn't keep everything it takes.", "I'll look again");
   if (s.step > STEP.letter) return say(ALDOUS, "Go ahead to Maud. I have to go by the beach first.");
   return scene(
     [
       [ALDOUS, "And? Is there anybody?", "A young woman. She is dead"],
-      [ALDOUS, "We have no young women here. They all leave. ...What is that you have there?", "A letter"],
+      [ALDOUS, "We have no young women here. They all left. ...What's that you've got there?", "A letter"],
       [
         ALDOUS,
-        "I cannot read. Show me anyway.\n(He holds it next to the lamp. He does not look at the words. His finger goes along the top of the page, from gull to gull. Then it does that again.)",
+        "I can't read. Show me anyway.\n(He holds it next to the lamp. He does not look at the words. His finger goes along the top of the page, from gull to gull. Then it does that again.)",
         "Thirteen",
       ],
       [ALDOUS, "I have eleven at home. ...What does it say?", "Read it to him"],
       ["The letter", THIRTEENTH_LETTER, "Fold it up"],
-      [ALDOUS, "(For a long time he only looks at the lamp.)\nThere was no last letter. There is one person who fetches my post.", "Give him the letter"],
+      [ALDOUS, "I never got that last letter. ...Only one person fetches my post.", "Give him the letter"],
     ],
     () => {
       if (!removeItem(inventoryOf(player), "gullLetter")) return null;
       s.step = STEP.maud;
-      return say(ALDOUS, "(He puts it inside his coat, on the dry side.)\nMaud. You will find her in the village, in front of her door. Wait for me there. I have to go by the beach first.", "I will wait");
+      return say(ALDOUS, "Maud. You'll find her in the village, in front of her door. Wait for me there. I have to go by the beach first.", "I'll wait");
     },
   );
 }
@@ -311,24 +311,24 @@ function aldousAsks(player: Ball): Dialog {
     [
       [
         ALDOUS,
-        "You are standing in the light. ...There. Every ship to the town steers by these two. First by the pair on the rocks in the west, and then by mine. As long as one lamp stands right above the other, you are in the channel, and you are safe.",
-        "There is a ship on the beach",
+        "You're standing in the light. ...There. Every ship to the town steers by these two. First by the pair on the rocks in the west, and then by mine. As long as one lamp stands right above the other, you're in the channel, and you're safe.",
+        "There's a ship on the beach",
       ],
       [
         ALDOUS,
-        "The Grey Gull. I saw her come round the point, just before the wind turned. After that I saw nothing more. In the village they say that nobody can have come through it.",
+        "The Grey Gull. I saw her come round the point, just before the wind turned. After that I saw nothing. In the village they say that nobody could have come through it.",
         "Did anybody go and look?",
       ],
     ],
     () => ({
       speaker: ALDOUS,
-      text: "No. And I cannot leave the lamps, not tonight. If somebody is still alive out there, I would like to know it. (This story is meant for an average level of 40 or more.)",
+      text: "No. And I can't leave the lamps, not tonight. If anybody is still alive out there, I want to know. (This story is meant for an average level of 40 or more.)",
       options: [
         {
-          text: "I will look.",
+          text: "I'll look.",
           choose: () => {
             (player.quests ??= {}).fortyPaces ??= startFortyPaces();
-            return say(ALDOUS, "She lies on the beach, to the west of the cape. (Press Q to open your quest log.)", "Go");
+            return say(ALDOUS, "The shipwreck lies on the beach, to the west of the cape. (Press Q to open your quest log.)", "Go");
           },
         },
         { text: "Not tonight." },
@@ -343,7 +343,7 @@ function aldousInVillage(s: FortyPacesState): Dialog {
   if (s.left) {
     return say(
       ALDOUS,
-      "(He stands in the empty street as if he wants to hit something, and there is nobody left to hit.)\nEvery cart. They took every cart there is. ...What are you looking at? Go. Bring it home, all of it.",
+      "Every cart. They took every cart there is. ...What are you looking at? Go. Bring it home, all of it.",
       "Leave him",
     );
   }
@@ -371,7 +371,7 @@ function lampActions(player: Ball, s: FortyPacesState | undefined): QuestAction[
 function lampsInOrder(): Dialog {
   return say(
     "The lamps",
-    "A high lamp on a post, that stands fast, and a low one with a handle. There are two worn spots in the stone, forty paces apart. The low lamp stands on one of them.",
+    "A high lamp, fixed on its post, and a low one with a handle. There are two worn spots in the stone, forty paces apart. The low lamp stands on one of them.",
     "Step back",
   );
 }
@@ -380,7 +380,7 @@ function lampsInOrder(): Dialog {
 function lampsAlone(): Dialog {
   return say(
     "The lamps",
-    "Both lamps burn, each on its own spot, and nobody is with them.\nA trail of wet sand goes over the stone, down to the water. They are the steps of somebody who carried something heavy. At the edge lies a sheet, one of the good ones, folded very straight.",
+    "Both lamps burn, each on its own spot, and nobody is with them.\nA trail of wet sand goes over the stone, down to the water. The footprints are deep: whoever made them carried something heavy. At the edge lies a sheet, one of the good ones, folded very straight.",
     "Step back",
   );
 }
@@ -424,18 +424,18 @@ function lookInCart(): Dialog {
 function atMaudsDoor(s: FortyPacesState): Dialog {
   return scene(
     [
-      [ALDOUS, "(His sleeves are wet to the elbows.)\nThirteen, Maud. I have eleven.", "Say nothing"],
+      [ALDOUS, "Thirteen, Maud. And I have eleven! Where is the twelfth?", "Say nothing"],
       [MAUD, "Letters get lost, Aldous. You know how it goes with the post.", "Say nothing"],
-      [ALDOUS, "She wrote that she was coming home.", "Say nothing"],
-      [MAUD, "...Yes. But not when! And not on which ship. I wanted to tell you. Then it was a week later, and then it was two.", "Say nothing"],
+      [ALDOUS, "Nonsense! She must have written that she was coming home!", "Say nothing"],
+      [MAUD, "Alright, she did write. But she didn't say when she would come! Or on which ship. I wanted to tell you. Then it was a week later, and then it was two.", "Say nothing"],
       [ALDOUS, "Give it to me.", "Say nothing"],
       [MAUD, "I burned it.\n(She looks at her stove when she says that. It is cold, and swept clean.)", "Say nothing"],
       [ALDOUS, "Who else knew?", "Say nothing"],
-      [MAUD, "(She looks at his hands.)\nEverybody.", "Look at Aldous"],
+      [MAUD, "Everybody.", "Look at Aldous"],
     ],
     () => {
       s.step = STEP.joren;
-      return say(ALDOUS, "(He nods slowly, as if somebody told him what something costs.)\nJoren has never lied to me. Not in sixty years.", "Go with him");
+      return say(ALDOUS, "Joren has never lied to me. Not in sixty years.", "Go with him");
     },
   );
 }
@@ -445,10 +445,10 @@ function aldousAndJoren(s: FortyPacesState): Dialog {
   return scene(
     [
       [ALDOUS, "You all knew.", "Say nothing"],
-      [JOREN, "(He puts down the rope that he was mending. He does not look up.)\nWe all knew that it could happen one day.", "Say nothing"],
+      [JOREN, "We all knew it could happen one day.", "Say nothing"],
       [ALDOUS, "And nobody said a word.", "Say nothing"],
       [JOREN, "What was there to say? We had to eat.", "Say nothing"],
-      [ALDOUS, "(He looks at him for a long time.)\nYes. You had to eat.", "Say nothing"],
+      [ALDOUS, "Yes. You had to eat.", "Say nothing"],
     ],
     () => {
       s.step = STEP.asked;
@@ -460,12 +460,12 @@ function aldousAndJoren(s: FortyPacesState): Dialog {
 function jorenAsks(s: FortyPacesState): Dialog {
   const come = () => {
     s.step = STEP.wreck;
-    return say(JOREN, "Then go ahead. We bring the carts.", "Go");
+    return say(JOREN, "Then go ahead. We'll bring the carts.", "Go");
   };
   return {
     speaker: JOREN,
-    text: "We leave him alone today. That is better. ...The sand falls dry at noon. The next storm takes the Gull, with everything that is in her, and the dead have no use for it. You have two good arms. There is a share in it for you.",
-    options: [{ text: "I will come.", choose: come }, { text: "Not now." }],
+    text: "We'll leave him alone today. That's better. ...It's low tide at noon. The next storm will take the Gull, with everything in her, and the dead have no use for it. You have two good arms. There's a share in it for you.",
+    options: [{ text: "I'll come.", choose: come }, { text: "Not now." }],
   };
 }
 
@@ -475,5 +475,5 @@ function jorenTalks(s: FortyPacesState | undefined, spot: Spot): Dialog {
   if (s.step === STEP.joren) return aldousAndJoren(s);
   if (s.step === STEP.asked) return jorenAsks(s);
   if (spot === "wreck") return say(JOREN, "Down in the hold. The heavy ones are the good ones. Then up the road with it, before the water is back.", "Go");
-  return say(JOREN, "Go ahead. We are right behind you with the carts.", "Go");
+  return say(JOREN, "Go ahead. We're right behind you with the carts.", "Go");
 }

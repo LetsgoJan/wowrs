@@ -75,7 +75,7 @@ describe("Forty Paces: the night of the storm", () => {
     expect([p.state(), p.view()]).toEqual([undefined, undefined]);
     p.act();
     p.read();
-    p.choose("I will look");
+    p.choose("I'll look");
     expect(p.state()).toEqual(startFortyPaces());
     expect(p.view()).toMatchObject({ title: "Forty Paces", done: false, bodyOnBeach: true });
   });
@@ -160,7 +160,7 @@ describe("Forty Paces: the misunderstanding", () => {
     expect(p.state()!.step).toBe(STEP.asked);
     p.choose("Not now");
     p.act();
-    p.choose("I will come");
+    p.choose("I'll come");
     p.read();
     expect(p.state()!.step).toBe(STEP.wreck);
     expect(journal(p)).not.toMatch(/misunderst|lied|did not know/i);
@@ -259,7 +259,7 @@ describe("Forty Paces: Maud", () => {
     expect(seen(world, VILLAGE_PLACE)).toEqual([MAUD]);
     p.act();
     const told = p.read();
-    for (const part of ["Forty paces", "no post", "They did not know", "say the names", TWELFTH_LETTER]) expect(told).toContain(part);
+    for (const part of ["Forty paces", "no post", "They didn't know", "say the names", TWELFTH_LETTER]) expect(told).toContain(part);
     expect(p.state()!.twelfth).toBe(true);
     expect(p.inventory()).toContain("twelfthLetter");
     expect(p.dialog()!.options).toHaveLength(3);
@@ -269,7 +269,7 @@ describe("Forty Paces: Maud", () => {
   it("her treasure gives coins and the shell, once", () => {
     const world = questWorld();
     const p = confessing(world);
-    p.choose("I have to think");
+    p.choose("I need to think");
     p.act();
     p.choose("Take the chest");
     p.read();
