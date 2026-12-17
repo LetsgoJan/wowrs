@@ -33,7 +33,7 @@ import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type V
 /** The quest "Forty Paces" (see Quests in docs/DESIGN.md): what happens at its places. */
 
 /** The reward for killing Maud: this much XP in an element of choice. */
-export const DEATH_XP = 10_000;
+export const DEATH_XP = 40_000;
 /** The reward for taking what the village kept, and saying nothing. */
 export const TREASURE_COINS = 3000;
 
@@ -235,12 +235,7 @@ export class FortyPaces implements Quest {
           "You were there. You saw how he looked at me. I couldn't stand there alone. They didn't know she was coming, not one of them. It was one word. I thought he would go to Joren, and Joren would tell him that it wasn't true.",
           "He did go to Joren",
         ],
-        [MAUD, "And? What did Joren say?\n...No. Don't tell me.", "What came out of the sea?"],
-        [
-          MAUD,
-          "His grandfather told all of us the same story, when we were small. You give the sea somebody you love, and then you say the names. I never believed it. ...They ran at it, all of them. With boat hooks. I ran the other way.",
-          "Say nothing",
-        ],
+        [MAUD, "And? What did Joren say?\n...No. Don't tell me.", "Say nothing"],
       ],
       () => {
         s.confessed = true;

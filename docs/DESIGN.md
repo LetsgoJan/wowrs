@@ -1398,7 +1398,7 @@ The steps:
 7. After the Tide Warden only Maud is left, in her house. The player knocks, and forces her to open the door and to talk (before he is
    beaten she does not open). She confesses. The player chooses, and it is final:
    - take the chest of the village and say it was a storm: 3,000 coins. Maud leaves;
-   - kill her: 10,000 XP in an element of choice. She does not fight back.
+   - kill her: 40,000 XP in an element of choice. She does not fight back.
    - Both give the Driftmoor Shell, if the player does not have one. It needs a free slot; without one Maud waits.
 
 Things to notice, that nobody points out: the two worn spots at the lamps, the bunk with clean sheets on the ship, the name plate of another ship in

@@ -371,7 +371,7 @@ describe("Forty Paces: Maud", () => {
     expect(p.hint()).toBe("Press E to knock");
     p.act();
     const told = p.read();
-    for (const part of ["Forty paces", "no post", "They didn't know", "say the names"]) expect(told).toContain(part);
+    for (const part of ["Forty paces", "no post", "They didn't know", "What did Joren say"]) expect(told).toContain(part);
     expect(p.state()!.confessed).toBe(true);
     expect(p.dialog()!.options).toHaveLength(3);
     return p;
