@@ -1393,7 +1393,9 @@ The steps:
    sees him walk, as fast as a player (200). He does not wait. If the player leaves the map or the game, he is at Maud's door already.
 4. In front of her door Aldous asks Maud about the missing letter. She gives it to him, and the player reads it to him. She says that
    everybody knew. Then he asks Joren. The player only listens.
-5. Joren asks the player to come along. The village is at the wreck: who comes back to the village now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
+5. Joren asks the player to come along. The whole village, without Aldous, walks to the wreck together with the player, as fast as a player. They
+   wait when they are more than 350 units ahead. Who takes a crate before they are there meets them on the way: they wait there, and turn around with the player. Who comes back to the village
+   now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    Then Aldous gives Linne to the sea and says the names: the player hears somebody call names over the water. The lamps stay where
    they are. The whole village walks home together with the player, as fast as a player. They wait when they are more than 350 units ahead.
 6. When the player is within 200 units of the middle of the village with the crate, the crate is gone, the screen gets black and the sea comes, in a private battle (see below).

@@ -134,7 +134,7 @@ export class FortyPaces implements Quest {
 
   /**
    * Aldous begins to walk when the player closes the last talk on the cape. If nobody can follow him, he is there already.
-   * The village walks home with a player that took a crate out of the hold.
+   * The village walks to the wreck with a player that said it comes along, and home with a player that took a crate out of the hold.
    */
   private walkOn(player: Ball, s: FortyPacesState, dtMs: number): void {
     if (s.step === STEP.maud && s.linne !== "home" && !this.walks.isOn(player.id)) {
@@ -142,8 +142,11 @@ export class FortyPaces implements Quest {
       if (s.linne === "beach" && near(player, ALDOUS_CAPE_SPOT)) this.walks.startAldous(player.id);
       else s.linne = "home";
     }
-    if (s.step === STEP.haul && !s.attacked && !this.walks.isOn(player.id) && near(player, HOLD_PLACE) && countItem(inventoryOf(player), "salvage") > 0) {
-      this.walks.startVillage(player.id);
+    if (s.step === STEP.wreck && !s.left && !this.walks.isOn(player.id) && near(player, VILLAGE_PLACE) && !this.world.talking(player.id)) {
+      this.walks.startToWreck(player.id);
+    }
+    if (s.step === STEP.haul && !s.attacked && !this.walks.isGoingHome(player.id) && near(player, HOLD_PLACE) && countItem(inventoryOf(player), "salvage") > 0) {
+      this.walks.startHome(player.id);
     }
     this.walks.tick(player, s, dtMs);
   }
@@ -477,7 +480,7 @@ function aldousAndJoren(s: FortyPacesState): Dialog {
 function jorenAsks(s: FortyPacesState): Dialog {
   const come = () => {
     s.step = STEP.wreck;
-    return say(JOREN, "Then go ahead. We'll bring the carts.", "Go");
+    return say(JOREN, "Then come. We'll bring the carts.", "Go");
   };
   return {
     speaker: JOREN,

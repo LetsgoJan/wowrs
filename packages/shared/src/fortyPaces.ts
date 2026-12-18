@@ -88,6 +88,11 @@ export const HOMECOMING_WALKS: Record<string, Point[]> = Object.fromEntries(
   Object.entries(HOMECOMING_SPOTS).map(([name, { x, y }]) => [name, [{ x: WRECK_SPOTS[name].x, y: WRECK_SPOTS[name].y }, ...line([620, 1062], ...BEACH_TO_VILLAGE), { x, y }]]),
 );
 
+/** How they walk from the village to the wreck: the same way back. Maud first goes around the racks with fish. */
+export const PLUNDER_WALKS: Record<string, Point[]> = Object.fromEntries(
+  Object.entries(HOMECOMING_WALKS).map(([name, way]) => [name, [...(name === MAUD ? [{ x: VILLAGE_SPOTS[MAUD].x, y: VILLAGE_SPOTS[MAUD].y }] : []), ...[...way].reverse()]]),
+);
+
 /** The hold of the Grey Gull. */
 export const HOLD_PLACE = place(581, 1071, 15);
 /** Where the sea left the young woman. */

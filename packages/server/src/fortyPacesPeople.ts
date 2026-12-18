@@ -30,6 +30,8 @@ export function whereIs(name: string, s: FortyPacesState | undefined, player: At
     return step <= STEP.wreck ? "village" : null;
   }
   if (step <= STEP.asked) return "village";
+  // They walk to the wreck together with the player.
+  if (step === STEP.wreck && walking) return null;
   if (step === STEP.wreck) return s?.left || !near(player, VILLAGE_PLACE) ? "wreck" : "village";
   // With a crate they walk home together. After the sea came only Maud is left, behind her door.
   return step === STEP.haul && !s?.attacked && !walking && near(player, HOLD_PLACE) ? "wreck" : null;

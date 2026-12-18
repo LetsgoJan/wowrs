@@ -1,4 +1,4 @@
-import { ALDOUS, ALDOUS_WALK, HOMECOMING_WALKS, MOVE_SPEED, VILLAGE_PLACE, pointAlong, polylineLength, type Point } from "@wowrs/shared";
+import { ALDOUS, ALDOUS_WALK, HOLD_PLACE, HOMECOMING_SPOTS, HOMECOMING_WALKS, MOVE_SPEED, PLUNDER_WALKS, VILLAGE_PLACE, pointAlong, polylineLength, type Point } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { FortyPacesState } from "./fortyPacesState";
 import type { QuestWorld } from "./quests";
@@ -14,6 +14,11 @@ export const INSIDE_MS = 3000;
 /** A walker waits this long for a player that stands in its way, and then goes on (ms). */
 const PATIENCE_MS = 1500;
 
+/** Who walks: Aldous with Linne, the village to the wreck, or the village with the crates home. */
+type WalkKind = "aldous" | "toWreck" | "home";
+/** Where the walks go to that are made together with the player. */
+const GOALS: Record<WalkKind, Point | null> = { aldous: null, toWreck: HOLD_PLACE, home: VILLAGE_PLACE };
+
 /** The village does not walk further ahead of the player than this (units). */
 const COMPANY = 350;
 
@@ -22,12 +27,16 @@ type Stage = ({ line: readonly Point[] } | { waitMs: number; inside?: boolean })
 
 interface Walker {
   id: string;
+  name: string;
   stages: Stage[];
   /** How far it is in its first stage: units along the line, or ms. */
   along: number;
   blockedMs: number;
-  /** It walks together with its player, and waits for it. */
-  together: boolean;
+}
+
+interface Walk {
+  kind: WalkKind;
+  walkers: Walker[];
 }
 
 /** Aldous takes Linne from the beach to his house, and then goes to Maud. */
@@ -40,7 +49,7 @@ const ALDOUS_STAGES: readonly Stage[] = [
 ];
 
 export class Walks {
-  private walks = new Map<string, Walker[]>();
+  private walks = new Map<string, Walk>();
   private world: QuestWorld;
 
   constructor(world: QuestWorld) {
@@ -51,32 +60,50 @@ export class Walks {
     return this.walks.has(playerId);
   }
 
+  isGoingHome(playerId: string): boolean {
+    return this.walks.get(playerId)?.kind === "home";
+  }
+
   startAldous(playerId: string): void {
-    this.start(playerId, [{ name: ALDOUS, stages: ALDOUS_STAGES }], false);
+    this.start(playerId, "aldous", [{ name: ALDOUS, stages: ALDOUS_STAGES }]);
   }
 
-  /** The whole village goes home from the wreck, together with the player. They stay there until the sea comes. */
-  startVillage(playerId: string): void {
-    this.start(playerId, Object.entries(HOMECOMING_WALKS).map(([name, line]) => ({ name, stages: [{ line }, { waitMs: Infinity }] })), true);
+  /** The whole village goes to the wreck, together with the player. Who is there waits for the others. */
+  startToWreck(playerId: string): void {
+    this.start(playerId, "toWreck", Object.entries(PLUNDER_WALKS).map(([name, line]) => ({ name, stages: [{ line }, { waitMs: Infinity }] })));
   }
 
-  private start(playerId: string, people: readonly { name: string; stages: readonly Stage[] }[], together: boolean): void {
+  /**
+   * The whole village goes home from the wreck, together with the player. They stay there until the sea comes.
+   * Who is still on the way to the wreck turns around.
+   */
+  startHome(playerId: string): void {
+    const onTheWay = this.walks.get(playerId)?.walkers ?? [];
+    const people = Object.entries(HOMECOMING_WALKS).map(([name, way]) => {
+      const walker = onTheWay.find((w) => w.name === name);
+      const line = walker && "line" in walker.stages[0] ? wayBack(name, walker.along) : way;
+      return { name, stages: [{ line }, { waitMs: Infinity }] };
+    });
+    this.start(playerId, "home", people);
+  }
+
+  private start(playerId: string, kind: WalkKind, people: readonly { name: string; stages: readonly Stage[] }[]): void {
     this.stop(playerId);
     const walkers = people.map(({ name, stages }) => {
       const first = stages[0] as { line: readonly Point[] };
-      return { id: this.world.spawnFriendly(name, first.line[0].x, first.line[0].y), stages: [...stages], along: 0, blockedMs: 0, together };
+      return { id: this.world.spawnFriendly(name, first.line[0].x, first.line[0].y), name, stages: [...stages], along: 0, blockedMs: 0 };
     });
-    this.walks.set(playerId, walkers);
+    this.walks.set(playerId, { kind, walkers });
   }
 
   stop(playerId: string): void {
-    for (const w of this.walks.get(playerId) ?? []) this.world.remove(w.id);
+    for (const w of this.walks.get(playerId)?.walkers ?? []) this.world.remove(w.id);
     this.walks.delete(playerId);
   }
 
   /** The walkers this player does not see: those of others, and who is in a house. */
   hidden(playerId: string): string[] {
-    return [...this.walks].flatMap(([owner, walkers]) => walkers.filter((w) => owner !== playerId || isInside(w)).map((w) => w.id));
+    return [...this.walks].flatMap(([owner, { walkers }]) => walkers.filter((w) => owner !== playerId || isInside(w)).map((w) => w.id));
   }
 
   /** The walks of players that are gone end. */
@@ -86,21 +113,28 @@ export class Walks {
 
   /** Everybody that walks for this player goes on. */
   tick(player: Ball, s: FortyPacesState, dtMs: number): void {
-    const walkers = this.walks.get(player.id);
-    if (!walkers) return;
-    for (const w of walkers) this.advance(w, player, s, dtMs);
+    const walk = this.walks.get(player.id);
+    if (!walk) return;
+    const { kind, walkers } = walk;
+    for (const w of walkers) this.advance(w, GOALS[kind], player, s, dtMs);
+    if (kind === "toWreck" && walkers.every((w) => !("line" in w.stages[0]))) {
+      // Everybody is there: from now on they stand at their spots at the wreck (see whereIs).
+      s.left = true;
+      this.stop(player.id);
+      return;
+    }
     const left = walkers.filter((w) => w.stages.length > 0);
     for (const w of walkers) if (w.stages.length === 0) this.world.remove(w.id);
-    if (left.length > 0) this.walks.set(player.id, left);
+    if (left.length > 0) this.walks.set(player.id, { kind, walkers: left });
     else this.walks.delete(player.id);
   }
 
-  private advance(w: Walker, player: Ball, s: FortyPacesState, dtMs: number): void {
+  private advance(w: Walker, goal: Point | null, player: Ball, s: FortyPacesState, dtMs: number): void {
     const ball = this.world.ball(w.id);
     const stage = w.stages[0];
     if (!ball || !stage) return;
     if ("line" in stage) {
-      if (w.together && tooFarAhead(ball, player)) return;
+      if (goal && tooFarAhead(ball, player, goal)) return;
       const along = w.along + (MOVE_SPEED * dtMs) / 1000;
       const to = pointAlong(stage.line, along);
       if (inTheWay(ball, to, player) && w.blockedMs < PATIENCE_MS) {
@@ -127,10 +161,18 @@ function isInside(w: Walker): boolean {
   return stage !== undefined && "inside" in stage && stage.inside === true;
 }
 
-/** Is this walker far from the player, and nearer to the village? */
-function tooFarAhead(ball: Ball, player: Ball): boolean {
-  const toVillage = (b: Ball) => Math.hypot(b.x - VILLAGE_PLACE.x, b.y - VILLAGE_PLACE.y);
-  return Math.hypot(ball.x - player.x, ball.y - player.y) > COMPANY && toVillage(ball) < toVillage(player);
+/** The way home for who went this far along its way to the wreck. */
+function wayBack(name: string, along: number): Point[] {
+  const way = PLUNDER_WALKS[name];
+  const passed = way.filter((_, i) => i > 0 && polylineLength(way.slice(0, i + 1)) < along);
+  const { x, y } = HOMECOMING_SPOTS[name];
+  return [pointAlong(way, along), ...passed.reverse(), { x, y }];
+}
+
+/** Is this walker far from the player, and nearer to where they go? */
+function tooFarAhead(ball: Ball, player: Ball, goal: Point): boolean {
+  const toGoal = (b: Ball) => Math.hypot(b.x - goal.x, b.y - goal.y);
+  return Math.hypot(ball.x - player.x, ball.y - player.y) > COMPANY && toGoal(ball) < toGoal(player);
 }
 
 /** Would this step bring a walker closer to a player that it touches? */

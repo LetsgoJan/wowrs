@@ -4,6 +4,8 @@ import {
   ALDOUS_CAPE_SPOT,
   ALDOUS_DOOR,
   ALDOUS_WALK,
+  PLUNDER_WALKS,
+  HOMECOMING_SPOTS,
   BALL_RADIUS,
   gearObstacles,
   BODY_PLACE,
@@ -263,11 +265,79 @@ describe("Forty Paces: the plunder", () => {
     world.tick(50);
     expect(p.state()!.left).toBe(false);
     questPlayer(world, atHold);
-    world.tick(50);
+    for (let t = 0; t < 40_000; t += 50) world.tick(50);
+    expect(p.state()!.left).toBe(true);
     questPlayer(world, beside(VILLAGE_SPOTS[ALDOUS], 22, 0));
     expect(seen(world, VILLAGE_PLACE)).toEqual([ALDOUS]);
     p.act();
     expect(p.read()).toContain("They took every cart");
+  });
+
+  const walkersOf = (world: World, id = "a") => {
+    const hidden = world.hiddenFrom(id);
+    return world.snapshot().filter((b) => b.name in PLUNDER_WALKS && !hidden.has(b.id));
+  };
+  /** Ticks the world, and checks that nobody of the village vanishes, is there twice or jumps. */
+  const runSmoothly = (world: World, ms: number) => {
+    let before = walkersOf(world);
+    for (let t = 0; t < ms; t += 50) {
+      world.tick(50);
+      const now = walkersOf(world);
+      expect(now.map((w) => w.name).sort()).toEqual(Object.keys(PLUNDER_WALKS).sort());
+      for (const w of now) {
+        const b = before.find((o) => o.name === w.name)!;
+        expect(Math.hypot(w.x - b.x, w.y - b.y), w.name).toBeLessThanOrEqual((MOVE_SPEED * 50) / 1000 + 0.01);
+      }
+      before = now;
+    }
+  };
+
+  it("the whole village walks to the wreck together with the player, and waits for it", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearJoren, { state: at(STEP.asked) });
+    questPlayer(world, beside(VILLAGE_SPOTS.Edda, 30, 0), { id: "b" });
+    p.act();
+    p.choose("I'll come");
+    runSmoothly(world, 500);
+    expect(walkersOf(world).find((w) => w.name === JOREN)!.x).toBe(VILLAGE_SPOTS[JOREN].x); // not before the talk is over
+    p.choose("Go");
+    runSmoothly(world, 10_000);
+    const waiting = walkersOf(world).map((w) => w.x);
+    for (const w of walkersOf(world)) expect(Math.hypot(w.x - nearJoren.x, w.y - nearJoren.y)).toBeLessThan(450);
+    runSmoothly(world, 1000);
+    expect(walkersOf(world).map((w) => w.x)).toEqual(waiting);
+    expect(seen(world, VILLAGE_PLACE, "b")).toHaveLength(8); // for somebody else they are at home
+    const way = PLUNDER_WALKS[JOREN];
+    for (let along = 0; along < polylineLength(way); along += 200) {
+      questPlayer(world, pointAlong(way, along));
+      runSmoothly(world, 1000);
+    }
+    questPlayer(world, atHold);
+    runSmoothly(world, 5000);
+    expect(p.state()!.left).toBe(true);
+    for (const w of walkersOf(world)) expect([w.x, w.y]).toEqual([WRECK_SPOTS[w.name].x, WRECK_SPOTS[w.name].y]);
+    expect(world.snapshot().filter((b) => b.name === JOREN)).toHaveLength(2); // only those at their spots: the walk is over
+  });
+
+  it("who takes a crate before the village is there meets it on the way, and it turns around with the player", () => {
+    const world = questWorld();
+    const p = questPlayer(world, nearJoren, { state: at(STEP.wreck) });
+    world.tick(50);
+    questPlayer(world, atHold);
+    runSmoothly(world, 8000);
+    p.act();
+    p.choose("Take a crate");
+    const far = walkersOf(world).find((w) => w.name === JOREN)!;
+    runSmoothly(world, 1000);
+    expect(walkersOf(world).find((w) => w.name === JOREN)!.y).toBe(far.y); // it waits for the player
+    questPlayer(world, beside(far, -40, 0));
+    runSmoothly(world, 1500);
+    const back = walkersOf(world).find((w) => w.name === JOREN)!;
+    expect(back.x - far.x).toBeGreaterThan(200); // towards the village
+    questPlayer(world, beside(VILLAGE_PLACE, -210, 20));
+    runSmoothly(world, 20_000);
+    // At home; who has its spot furthest from the player still waits for it, a few steps away.
+    for (const w of walkersOf(world)) expect(Math.hypot(w.x - HOMECOMING_SPOTS[w.name].x, w.y - HOMECOMING_SPOTS[w.name].y), w.name).toBeLessThan(30);
   });
 
   it("with the crate the whole village walks home together with the player, and waits for it", () => {
@@ -452,7 +522,7 @@ describe("the places of Forty Paces", () => {
 
   it("the ways that people walk are free", () => {
     const gear = gearObstacles(MAPS.town);
-    for (const way of [...Object.values(ALDOUS_WALK), ...Object.values(HOMECOMING_WALKS)]) {
+    for (const way of [...Object.values(ALDOUS_WALK), ...Object.values(HOMECOMING_WALKS), ...Object.values(PLUNDER_WALKS)]) {
       for (let along = 0; along < polylineLength(way); along += 5) {
         const { x, y } = pointAlong(way, along);
         for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) expect([x, y, free(x + dx, y + dy)]).toEqual([x, y, true]);
