@@ -1389,15 +1389,15 @@ The steps:
    letter puts it in the inventory (it needs a free slot).
 3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
    inventory. Without the letter he only asks whether the player looked on the beach. When the talk is over he leaves his lamps:
-   he walks to the beach, carries Linne to his house, is inside for 3 seconds and goes to Maud. The player can follow him and
+   he walks along the road to the beach, carries Linne to his house, is inside for 3 seconds and goes to Maud. The player can follow him and
    sees him walk, as fast as a player (200). He does not wait. If the player leaves the map or the game, he is at Maud's door already.
 4. In front of her door Aldous asks Maud about the missing letter. She gives it to him, and the player reads it to him. She says that
    everybody knew. Then he asks Joren. The player only listens.
-5. Joren asks the player to come along. The whole village, without Aldous, walks to the wreck together with the player, as fast as a player. They
-   wait when they are more than 350 units ahead. Who takes a crate before they are there meets them on the way: they wait there, and turn around with the player. Who comes back to the village
+5. Joren asks the player to come along. The whole village, without Aldous, walks to the wreck, as fast as a player. They follow the coast road as a
+   group, each a bit next to the others, and do not wait for the player. Who takes a crate before they are there makes them turn around on the way. Who comes back to the village
    now finds only Aldous there, and he is angry. E at the hold takes a crate (it needs a free slot).
    Then Aldous gives Linne to the sea and says the names: the player hears somebody call names over the water. The lamps stay where
-   they are. The whole village walks home together with the player, as fast as a player. They wait when they are more than 350 units ahead.
+   they are. The whole village walks home in the same way.
 6. When the player is within 200 units of the middle of the village with the crate, the crate is gone, the screen gets black and the sea comes, in a private battle (see below).
 7. After the Tide Warden only Maud is left, in her house. The player knocks, and forces her to open the door and to talk (before he is
    beaten she does not open). She confesses. The player chooses, and it is final:

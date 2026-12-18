@@ -1,7 +1,7 @@
 import { TILE_SIZE } from "./constants";
 import { tileCenter, type GameMap } from "./map";
 import { TOWN_MAP } from "./maps";
-import type { Point } from "./polyline";
+import { polylineLength, type Point } from "./polyline";
 
 /**
  * The quest "Forty Paces" in Driftmoor Coast (see Quests in docs/DESIGN.md): its places on the
@@ -74,24 +74,51 @@ export const ALDOUS_DOOR = place(832, 986, 10);
 export const MAUD_DOOR = place(868, 952, 10);
 
 const line = (...tiles: [x: number, y: number][]): Point[] => tiles.map(([x, y]) => ({ x: tileCenter(x), y: tileCenter(y) }));
-/** The way from the beach at the wreck to the village, as far as the first houses. */
-const BEACH_TO_VILLAGE: [x: number, y: number][] = [[764, 1036], [802, 1025], [805, 1023], [809, 1019], [810, 1016], [812, 985], [815, 978], [819, 976]];
+/** The way from the village to the beach at the wreck: along the coast road. */
+const COAST_ROAD: [x: number, y: number][] = [
+  [814, 975], [809, 980], [809, 997], [814, 1009], [815, 1031], [812, 1039], [800, 1051], [792, 1055], [768, 1061],
+  [726, 1064], [686, 1077], [657, 1077], [647, 1071], [642, 1071], [634, 1063], [622, 1063],
+];
+const COAST_ROAD_BACK = [...COAST_ROAD].reverse();
 /** How Aldous walks: from his lamps to the young woman on the beach, with her to his house, and then to Maud. */
 export const ALDOUS_WALK = {
-  toBeach: line([709, 1201], [732, 1154], [736, 1137], [733, 1131], [671, 1070], [606, 1069]),
-  toHome: line([606, 1069], ...BEACH_TO_VILLAGE, [829, 976], [831, 977], [833, 980], [832, 988]),
-  toMaud: line([832, 988], [864, 956]),
+  toBeach: line([709, 1201], [733, 1175], [734, 1133], [709, 1108], [709, 1101], [718, 1077], [718, 1071], [706, 1070], [686, 1077], [657, 1077], [647, 1071], [642, 1071], [636, 1065], [610, 1065], [606, 1069]),
+  toHome: line([606, 1069], ...COAST_ROAD_BACK, [826, 975], [831, 980], [832, 988]),
+  toMaud: line([832, 988], [846, 987], [849, 980], [867, 966], [867, 956], [864, 956]),
+};
+
+/** Where everybody walks in the group, next to the line of the road (tiles): so they all have their own way, and nobody walks in somebody else. */
+const IN_GROUP: Record<string, [x: number, y: number]> = {
+  [JOREN]: [0.1, 0.2],
+  [MAUD]: [2.4, 0.1],
+  Hilda: [2.2, 2.3],
+  Greta: [-0.2, 2.5],
+  Tobias: [-2.4, 1.9],
+  Pell: [-2.3, -0.4],
+  Edda: [0.3, -2.2],
+  Corin: [2.5, -2.1],
 };
 
 /** How the people of the village walk home from the wreck. */
 export const HOMECOMING_WALKS: Record<string, Point[]> = Object.fromEntries(
-  Object.entries(HOMECOMING_SPOTS).map(([name, { x, y }]) => [name, [{ x: WRECK_SPOTS[name].x, y: WRECK_SPOTS[name].y }, ...line([620, 1062], ...BEACH_TO_VILLAGE), { x, y }]]),
+  Object.entries(HOMECOMING_SPOTS).map(([name, { x, y }]) => {
+    const [dx, dy] = IN_GROUP[name];
+    const road = line(...COAST_ROAD_BACK.map(([tileX, tileY]): [number, number] => [tileX + dx, tileY + dy]));
+    return [name, [{ x: WRECK_SPOTS[name].x, y: WRECK_SPOTS[name].y }, ...road, { x, y }]];
+  }),
 );
-
 /** How they walk from the village to the wreck: the same way back. Maud first goes around the racks with fish. */
 export const PLUNDER_WALKS: Record<string, Point[]> = Object.fromEntries(
   Object.entries(HOMECOMING_WALKS).map(([name, way]) => [name, [...(name === MAUD ? [{ x: VILLAGE_SPOTS[MAUD].x, y: VILLAGE_SPOTS[MAUD].y }] : []), ...[...way].reverse()]]),
 );
+
+/** How much later each of them leaves (units of walking), so that they come onto the road together, as a group. */
+export function groupDelays(walks: Record<string, Point[]>): Record<string, number> {
+  // The road and the spot at the end come last.
+  const toRoad = Object.entries(walks).map(([name, way]) => [name, polylineLength(way.slice(0, way.length - COAST_ROAD.length))] as const);
+  const longest = Math.max(...toRoad.map(([, length]) => length));
+  return Object.fromEntries(toRoad.map(([name, length]) => [name, longest - length]));
+}
 
 /** The hold of the Grey Gull. */
 export const HOLD_PLACE = place(581, 1071, 15);
