@@ -90,6 +90,20 @@ describe("the attack on the village", () => {
     expect(lost).toBeLessThan(400);
   });
 
+  it("the Tide Warden never gets health back", () => {
+    const game = newGame();
+    comeHome(game);
+    toWarden(game);
+    game.worldOf("a")!.damage(warden(game)!.id, 500);
+    const { health } = warden(game)!;
+    expect(health).toBeLessThanOrEqual(WARDEN_TYPE.stats.maxHealth - 500);
+    for (let t = 0; t < 6000; t += 50) {
+      game.worldOf("a")!.heal("a");
+      game.tick(50);
+    }
+    expect(warden(game)!.health).toBeLessThanOrEqual(health);
+  });
+
   it("nobody of the village is alive when the Tide Warden is there, or when the sea comes again", () => {
     const game = newGame();
     const p = comeHome(game);

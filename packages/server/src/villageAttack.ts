@@ -53,7 +53,9 @@ export const WARDEN_PHASES = [
   { attack: 130, aggroSlowPercent: 25 },
 ] as const;
 
-export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 4200, WARDEN_PHASES[0].attack, 75, 150);
+const wardenBase = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 4200, WARDEN_PHASES[0].attack, 75, 150);
+/** He never gets health back: what the player did to him stays done. */
+export const WARDEN_TYPE: CalledNpcType = { ...wardenBase, stats: { ...wardenBase.stats, regenPercent: 0 } };
 export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, 130);
 /**
  * The sailors that the Tide Warden calls. They are lava: nature is the best element against him, but the worst
@@ -215,8 +217,6 @@ export class VillageAttack implements Quest {
       if (warden.brain) warden.brain.aggroSlowPercent = WARDEN_PHASES[this.phase].aggroSlowPercent;
       this.tell("The water around the Tide Warden falls down.");
     }
-    // Behind his shield he does not get health back.
-    if (warden.shielded) warden.msSinceDamage = 0;
   }
 
   /** An NPC was defeated; when it is the Tide Warden the player won. */
