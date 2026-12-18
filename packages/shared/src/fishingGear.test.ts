@@ -58,6 +58,12 @@ describe("the gear of the fishing village", () => {
     }
   });
 
+  it("has no rack with fish on a path", () => {
+    for (const { x, y, radius } of FISHING_GEAR.filter((g) => g.type === "fishRack").flatMap(gearShape)) {
+      for (const [dx, dy] of [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]]) expect(terrain(x + dx, y + dy), `rack at ${x}, ${y}`).not.toBe("ground");
+    }
+  });
+
   it("stops a player that walks into it, and lets it walk over a net", () => {
     const walkDown = (type: string) => {
       const g = FISHING_GEAR.find((o) => o.type === type)!;
