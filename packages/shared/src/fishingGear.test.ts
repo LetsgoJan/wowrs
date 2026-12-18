@@ -5,11 +5,14 @@ import { ALDOUS_DOOR, BATTLE_MAP, HOMECOMING_SPOTS, LANDING_PLACES, SUMMON_PLACE
 import { FRELYORD_MAP, TOWN_MAP } from "./maps";
 import { stepPlayer, type Mover } from "./movement";
 import { NO_INPUT } from "./protocol";
-import { terrainAtPoint } from "./terrainShape";
+import { isBlockedAt, terrainAtPoint } from "./terrainShape";
 import { mapObstacles } from "./workObjects";
 
 const WATER = ["water", "shallowWater"];
 const terrain = (x: number, y: number) => terrainAtPoint(TOWN_MAP, x, y)!;
+
+/** The town without anything that blocks. */
+const OPEN_GROUND = { ...TOWN_MAP, terrain: TOWN_MAP.terrain.map(() => "ground" as const) };
 
 describe("the gear of the fishing village", () => {
   it("lies on open ground, and only boats and buoys lie in the water", () => {
@@ -43,12 +46,25 @@ describe("the gear of the fishing village", () => {
     expect(gearObstacles(FRELYORD_MAP)).toEqual([]);
   });
 
+  it("leaves room for the Tide Warden between the racks with fish and the houses, so that nobody is safe from him there", () => {
+    for (const { x, y, radius } of FISHING_GEAR.filter((g) => g.type === "fishRack").flatMap(gearShape)) {
+      for (let away = 0; away <= 2 * WARDEN_PLACE.radius; away += 4) {
+        for (let a = 0; a < 32; a++) {
+          const angle = (a / 32) * Math.PI * 2;
+          const reach = radius + away;
+          expect(isBlockedAt(TOWN_MAP, x + Math.cos(angle) * reach, y + Math.sin(angle) * reach), `rack at ${x}, ${y}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it("stops a player that walks into it, and lets it walk over a net", () => {
     const walkDown = (type: string) => {
       const g = FISHING_GEAR.find((o) => o.type === type)!;
+      const obstacles = gearShape(g);
       const player: Mover = { x: g.x, y: g.y - 60, radius: BALL_RADIUS, vx: 0, vy: 0 };
       for (let i = 0; i < 400 && player.y < g.y + 40; i++) {
-        stepPlayer(player, { ...NO_INPUT, down: true }, mapObstacles(TOWN_MAP), TOWN_MAP);
+        stepPlayer(player, { ...NO_INPUT, down: true }, obstacles, OPEN_GROUND);
         for (const c of gearShape(g)) expect(Math.hypot(player.x - c.x, player.y - c.y)).toBeGreaterThan(c.radius + player.radius - 0.5);
       }
       return player;

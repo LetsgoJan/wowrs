@@ -35,7 +35,6 @@ export const FISHING_GEAR: readonly Gear[] = [
   // Pulled up onto the beach, with the bow to the village.
   at("boat", 883, 951, 205, BLUE),
   at("boat", 880, 961, 190, WHITE),
-  at("boat", 878, 991, 172, RED),
   at("boat", 881, 1000, 160, GREEN),
   // In the water, tied to the pier.
   at("boat", 898, 973, 4, RED),
@@ -52,9 +51,9 @@ export const FISHING_GEAR: readonly Gear[] = [
   at("fishRack", 825, 965, 90),
   at("fishRack", 830, 965, 90),
   at("fishRack", 835, 965, 90),
-  at("fishRack", 850, 996, 90),
+  // With room for the Tide Warden all around it, so that nobody is safe from him behind it.
+  at("fishRack", 845, 992),
   // On the beach and the pier. The way of the sea monsters from the sea to the village stays free.
-  at("pots", 877, 984, 10),
   at("pots", 902, 978),
   at("baskets", 870, 981),
   at("baskets", 846, 963, 30),
