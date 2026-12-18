@@ -51,6 +51,8 @@ export interface BallState extends Stats {
   unlocking?: { element: Element; progress: number };
   /** Only while this NPC is behind a shield (the Tide Warden): it takes no damage. */
   shielded?: boolean;
+  /** Only for an NPC that fights in phases (the Tide Warden): which one it is in, from 0. Every phase has a full health bar. */
+  phase?: number;
   /** A friendly NPC (the Wizard): it cannot be fought. */
   friendly: boolean;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */

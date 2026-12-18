@@ -22,7 +22,7 @@ const monsters = (game: Game, id = "a") => balls(game, id).filter((b) => SEA_MON
 const warden = (game: Game, id = "a") => balls(game, id).find((b) => b.name === TIDE_WARDEN);
 const inBattle = (game: Game, id = "a") => game.hasBall(id) && game.worldOf(id) !== game.worlds.town;
 /** A bit more damage than one phase of the Tide Warden. */
-const PHASE_DAMAGE = WARDEN_TYPE.stats.maxHealth / WARDEN_PHASES.length + 30;
+const PHASE_DAMAGE = WARDEN_TYPE.stats.maxHealth + 30;
 const run = (game: Game, ms: number) => {
   for (let t = 0; t < ms; t += 50) game.tick(50);
 };
@@ -90,20 +90,33 @@ describe("the attack on the village", () => {
     expect(lost).toBeLessThan(400);
   });
 
-  it("the Tide Warden never gets health back, also not behind his shield, where nothing hurts him", () => {
-    const game = newGame();
-    comeHome(game);
-    toWarden(game);
-    game.worldOf("a")!.damage(warden(game)!.id, PHASE_DAMAGE);
-    game.tick(50);
-    expect(warden(game)!.shielded).toBe(true);
-    let { health } = warden(game)!;
-    for (let t = 0; t < 6000; t += 50) {
-      game.worldOf("a")!.heal("a");
-      game.tick(50);
-      expect(warden(game)!.health).toBeLessThanOrEqual(health);
-      health = warden(game)!.health;
+  it("the Tide Warden gets health back when nobody fights him, but never more than the health bar of his phase", () => {
+    let attack!: VillageAttack;
+    const world = new World(() => 0.5, BATTLE_MAP, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
+    addFighter(world, 60, 0, 8095, 10195); // too far away for him to come
+    const runWorld = (ms: number) => {
+      for (let t = 0; t < ms; t += 50) world.tick(50);
+    };
+    const boss = () => world.snapshot().find((b) => b.name === TIDE_WARDEN)!;
+    const killOthers = () => {
+      for (const b of world.snapshot()) if (b.isNpc && b.name !== TIDE_WARDEN) world.damage(b.id, 1e6);
+    };
+    attack.start();
+    killOthers();
+    runWorld(QUIET_MS + 200);
+    const full = WARDEN_TYPE.stats.maxHealth;
+    for (let phase = 0; phase < WARDEN_PHASES.length; phase++) {
+      world.damage(boss().id, 500);
+      runWorld(2500);
+      expect([boss().phase, boss().health]).toEqual([phase, full - 500]);
+      runWorld(20_000);
+      expect([boss().phase, boss().health]).toEqual([phase, full]);
+      world.damage(boss().id, PHASE_DAMAGE);
+      world.tick(50);
+      killOthers();
+      world.tick(50);
     }
+    expect(boss()).toBeUndefined(); // the third bar was the last
   });
 
   it("nobody of the village is alive when the Tide Warden is there, or when the sea comes again", () => {
@@ -201,6 +214,9 @@ describe("the attack on the village", () => {
       game.worldOf("a")!.damage(warden(game)!.id, PHASE_DAMAGE);
       game.tick(50);
       expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([true, WARDEN_PHASES[phase - 1].attack]);
+      // A new, full health bar, that nothing can hurt behind the shield.
+      game.worldOf("a")!.damage(warden(game)!.id, PHASE_DAMAGE);
+      expect([warden(game)!.phase, warden(game)!.health, warden(game)!.maxHealth]).toEqual([phase, WARDEN_TYPE.stats.maxHealth, WARDEN_TYPE.stats.maxHealth]);
       const sailors = monsters(game).filter((b) => b.name === DROWNED_SAILOR);
       expect(sailors.map((b) => b.element)).toEqual(["lava", "lava"]);
       kill(game, [sailors[0]]);

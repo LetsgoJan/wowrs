@@ -156,7 +156,7 @@ export function render(
     const x = p.x + shake.x;
     const y = p.y + shake.y;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
-    else if (!drawNpc(ctx, p.name, x, y, angle, p.radius)) {
+    else if (!drawNpc(ctx, p.name, x, y, angle, p.radius, p.phase)) {
       // Unknown type: a plain ball.
       ctx.beginPath();
       ctx.arc(x, y, p.radius, 0, Math.PI * 2);

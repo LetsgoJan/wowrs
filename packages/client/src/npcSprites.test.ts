@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BANKER, JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@wowrs/shared";
-import { NPC_DRAWINGS, npcDrawing, type Shapes } from "./npcSprites";
+import { NPC_DRAWINGS, npcDrawing, phaseColor, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
 function record(name: string) {
@@ -71,5 +71,25 @@ describe("NPC_DRAWINGS", () => {
       const ys = points.map((p) => p.y);
       expect(Math.max(...ys) + Math.min(...ys), type.name).toBeCloseTo(0, 1);
     }
+  });
+});
+
+describe("the phases of a fight", () => {
+  it("make an NPC a bit darker every time", () => {
+    expect([0, 1, 2].map((phase) => phaseColor("#64c80a", phase))).toEqual(["#64c80a", "#50a008", "#408006"]);
+  });
+
+  it("can darken every color of the Tide Warden", () => {
+    const colors: string[] = [];
+    const add = (color: string) => void colors.push(color);
+    npcDrawing("Tide Warden")!({
+      circle: (_x, _y, _r, color) => add(color),
+      ellipse: (_x, _y, _rx, _ry, color) => add(color),
+      poly: (_points, color) => add(color),
+      line: (_points, _width, color) => add(color),
+      translucent() {},
+      opaque() {},
+    });
+    for (const color of colors) expect(phaseColor(color, 2)).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

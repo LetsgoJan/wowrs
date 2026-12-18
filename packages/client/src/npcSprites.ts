@@ -602,18 +602,39 @@ export function npcDrawing(name: string): NpcDrawing | undefined {
 /** Outline width in pixels; thinner for very small NPCs. */
 const OUTLINE_PX = 1.5;
 
+/** How much darker an NPC gets with every phase of its fight (the Tide Warden). */
+const DARKER_PER_PHASE = 0.2;
+
+/** A color (#rrggbb) in a phase of the fight: darker in every next one. */
+export function phaseColor(color: string, phase: number): string {
+  const part = (at: number) => Math.round(parseInt(color.slice(at, at + 2), 16) * (1 - DARKER_PER_PHASE) ** phase).toString(16).padStart(2, "0");
+  return `#${part(1)}${part(3)}${part(5)}`;
+}
+
+/** The same shapes, in the colors of this phase. */
+function inPhase(s: Shapes, phase: number): Shapes {
+  return {
+    ...s,
+    circle: (x, y, r, color) => s.circle(x, y, r, phaseColor(color, phase)),
+    ellipse: (x, y, rx, ry, color, rotation) => s.ellipse(x, y, rx, ry, phaseColor(color, phase), rotation),
+    poly: (points, color) => s.poly(points, phaseColor(color, phase)),
+    line: (points, width, color) => s.line(points, width, phaseColor(color, phase)),
+  };
+}
+
 /**
  * Draws an NPC of type `name` at (x, y) with ball radius `radius`, facing `angle` (radians,
- * 0 = right). Returns false (and draws nothing) for an unknown type.
+ * 0 = right), darker in every next phase of its fight. Returns false (and draws nothing) for an unknown type.
  */
-export function drawNpc(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, angle: number, radius: number): boolean {
+export function drawNpc(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, angle: number, radius: number, phase = 0): boolean {
   const drawing = npcDrawing(name);
   if (!drawing) return false;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(radius, radius);
-  drawing(canvasShapes(ctx, Math.min(OUTLINE_PX, radius * 0.2) / radius));
+  const shapes = canvasShapes(ctx, Math.min(OUTLINE_PX, radius * 0.2) / radius);
+  drawing(phase > 0 ? inPhase(shapes, phase) : shapes);
   ctx.restore();
   return true;
 }

@@ -29,6 +29,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */
   brain?: NpcBrain;
+  /** Only for NPCs that fight in phases: the last one. Only in that one it can die. */
+  lastPhase?: number;
   /** Only for NPCs: the players that damaged it. */
   foughtBy?: Set<string>;
   /** Burning (from a Lava Gollum hit): damage per second and how long it still lasts. */

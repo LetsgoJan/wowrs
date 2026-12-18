@@ -53,9 +53,8 @@ export const WARDEN_PHASES = [
   { attack: 130, aggroSlowPercent: 25 },
 ] as const;
 
-const wardenBase = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 4200, WARDEN_PHASES[0].attack, 75, 150);
-/** He never gets health back: what the player did to him stays done. */
-export const WARDEN_TYPE: CalledNpcType = { ...wardenBase, stats: { ...wardenBase.stats, regenPercent: 0 } };
+/** His health is that of one phase: every phase is a full health bar, and he never gets back health of a phase that is over. */
+export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 1400, WARDEN_PHASES[0].attack, 75, 150);
 export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, 130);
 /**
  * The sailors that the Tide Warden calls. They are lava: nature is the best element against him, but the worst
@@ -89,7 +88,7 @@ export class VillageAttack implements Quest {
   private villagers: string[] = [];
   /** Maud, until she is in her house. */
   private maudId: string | null = null;
-  /** The phase he is in: an index in WARDEN_PHASES. */
+  /** The phase he fights in: an index in WARDEN_PHASES. Behind his shield his ball is in the next one already. */
   private phase = 0;
   private quietMs = 0;
   private world: QuestWorld;
@@ -195,6 +194,8 @@ export class VillageAttack implements Quest {
     this.stage = "warden";
     this.phase = 0;
     this.wardenId = this.world.callNpc(WARDEN_TYPE, WARDEN_PLACE.x, WARDEN_PLACE.y);
+    const warden = this.warden();
+    if (warden) Object.assign(warden, { phase: 0, lastPhase: WARDEN_PHASES.length - 1 });
     this.tell("Then all of it comes back at once. The Tide Warden has come for the village.");
   }
 
@@ -205,14 +206,13 @@ export class VillageAttack implements Quest {
   private tickWarden(): void {
     const warden = this.warden();
     if (!warden) return;
-    const phasesLeft = WARDEN_PHASES.length - 1 - this.phase;
-    if (!warden.shielded && phasesLeft > 0 && warden.health <= (warden.maxHealth * phasesLeft) / WARDEN_PHASES.length) {
-      warden.shielded = true;
+    if (warden.phase !== undefined && warden.phase > this.phase) {
+      // His health bar was empty (see World.damage).
+      this.phase = warden.phase;
       for (const dx of SAILOR_PLACES) this.monsters.push(this.world.callNpc(WARDEN_SAILOR_TYPE, warden.x + dx, warden.y));
       this.tell("Water closes around the Tide Warden. The drowned stand up for him.");
     } else if (warden.shielded && this.monsters.length === 0) {
       delete warden.shielded;
-      this.phase++;
       warden.attack = WARDEN_PHASES[this.phase].attack;
       if (warden.brain) warden.brain.aggroSlowPercent = WARDEN_PHASES[this.phase].aggroSlowPercent;
       this.tell("The water around the Tide Warden falls down.");

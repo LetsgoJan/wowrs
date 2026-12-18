@@ -738,15 +738,22 @@ export class World {
 
   /**
    * Deals damage. At 0 health the ball dies and is removed from the world;
-   * a dead NPC respawns after NPC_RESPAWN_MS.
+   * a dead NPC respawns after NPC_RESPAWN_MS. An NPC with phases left goes on to the next one
+   * instead, with full health and behind its shield. Nothing hurts who is behind a shield.
    */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0 || ball.crossing) return;
+    if (!ball || amount <= 0 || ball.crossing || ball.shielded) return;
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
     delete ball.recalling;
     this.stopUnlocking(ball);
+    if (ball.health === 0 && ball.phase !== undefined && ball.phase < (ball.lastPhase ?? 0)) {
+      ball.phase++;
+      ball.health = ball.maxHealth;
+      ball.shielded = true;
+      return;
+    }
     if (ball.health === 0) {
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
@@ -865,14 +872,14 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.phase}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

@@ -1425,9 +1425,10 @@ The attack on the village:
   house and bolts the door. When the battle is fought again, or the Warden is summoned, the player is alone.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
   quiet for 12 seconds. Then the Tide Warden comes.
-- He has three phases, each a third of his health. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
-  25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: he takes no damage
-  until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
+- He has three phases, each with a full health bar of 1,400. In a phase he regenerates like the others, but he never gets back a phase that is
+  over. With every next phase he is drawn a bit darker. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
+  25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: his health bar is full again, and he takes
+  no damage until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
 - Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 1,000 (see Inventory and coins).
@@ -1438,13 +1439,13 @@ The attack on the village:
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level |
   |---|---|---|---|---|---|
-  | Tide Warden | 24 | 4,200 | 65 / 95 / 130 | 150 | water 75 |
+  | Tide Warden | 24 | 3 x 1,400 | 65 / 95 / 130 | 150 | water 75 |
   | Tide Brute | 14 | 1,700 | 65 | 110 | water 60 |
   | Deep Crawler | 9 | 900 | 50 | 140 | water 54 |
   | Drowned Sailor (first wave) | 9 | 400 | 27 | 130 | water 48 |
   | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 |
 
-  All have 5% health regen, except the Tide Warden, who never gets health back. All have no armour, an aggro range of 650 and a leash range of 1,100.
+  All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
 - Balance (a test plays out these fights; the user tried it, and for a real player it can be done from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
   the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
