@@ -3,6 +3,7 @@ import { mapAltars } from "./spells";
 import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
 import { questObstacles } from "./fortyPaces";
+import { gearObstacles } from "./fishingGear";
 import { boardObstacles } from "./board";
 import { BANK_SIGN } from "./bank";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
@@ -45,7 +46,7 @@ export function mapWorkObjects(map: GameMap): WorkObject[] {
   );
 }
 
-/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests, the dev board and the landmarks. */
+/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests, the gear of the fishing village, the dev board and the landmarks. */
 export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
   const work = mapWorkObjects(map).filter((o) => o.blocking);
   return [
@@ -53,6 +54,7 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
     ...work.map(({ x, y, radius }) => ({ x, y, radius })),
     ...mapStations(map).map(({ x, y, radius }) => ({ x, y, radius })),
     ...questObstacles(map).map(({ x, y, radius }) => ({ x, y, radius })),
+    ...gearObstacles(map),
     ...boardObstacles(map),
     ...landmarkObstacles(map),
   ];

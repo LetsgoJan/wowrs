@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { BALL_RADIUS } from "./constants";
+import { FISHING_GEAR, gearObstacles, gearShape } from "./fishingGear";
+import { ALDOUS_DOOR, BATTLE_MAP, HOMECOMING_SPOTS, LANDING_PLACES, SUMMON_PLACE, VILLAGE_PLACE, VILLAGE_SPOTS, WARDEN_PLACE } from "./fortyPaces";
+import { FRELYORD_MAP, TOWN_MAP } from "./maps";
+import { stepPlayer, type Mover } from "./movement";
+import { NO_INPUT } from "./protocol";
+import { terrainAtPoint } from "./terrainShape";
+import { mapObstacles } from "./workObjects";
+
+const WATER = ["water", "shallowWater"];
+const terrain = (x: number, y: number) => terrainAtPoint(TOWN_MAP, x, y)!;
+
+describe("the gear of the fishing village", () => {
+  it("lies on open ground, and only boats and buoys lie in the water", () => {
+    for (const g of FISHING_GEAR) {
+      // The ends of the long objects too.
+      const reach = { boat: 32, netRack: 34, net: 30, fishRack: 27 }[g.type as string] ?? 0;
+      const found = [-reach, 0, reach].map((d) => terrain(g.x + Math.cos(g.angle) * d, g.y + Math.sin(g.angle) * d));
+      const wet = found.filter((t) => WATER.includes(t)).length;
+      const name = `${g.type} at ${g.x}, ${g.y}: ${found}`;
+      expect(wet, name).toBe(g.type === "buoy" || (g.type === "boat" && wet > 0) ? found.length : 0);
+      for (const t of found) expect(["house", "door", "forest", "rock", "ship"], name).not.toContain(t);
+    }
+  });
+
+  it("does not lie under the people of the village or the places of the quest", () => {
+    for (const g of FISHING_GEAR) {
+      for (const p of [...Object.values(VILLAGE_SPOTS), ALDOUS_DOOR, SUMMON_PLACE]) {
+        expect(Math.hypot(g.x - p.x, g.y - p.y), `${g.type} at ${g.x}, ${g.y}`).toBeGreaterThan(30);
+      }
+    }
+  });
+
+  it("boats, racks with fish, lobster pots, and baskets and barrels block; the rest does not", () => {
+    const blocking = new Set(FISHING_GEAR.filter((g) => gearShape(g).length > 0).map((g) => g.type));
+    expect([...blocking].sort()).toEqual(["baskets", "boat", "fishRack", "pots"]);
+  });
+
+  it("blocks in the town and in the copy of the village for the battle, and not in Frelyord", () => {
+    const shapes = FISHING_GEAR.flatMap(gearShape);
+    for (const map of [TOWN_MAP, BATTLE_MAP]) expect(mapObstacles(map)).toEqual(expect.arrayContaining(shapes));
+    expect(gearObstacles(FRELYORD_MAP)).toEqual([]);
+  });
+
+  it("stops a player that walks into it, and lets it walk over a net", () => {
+    const walkDown = (type: string) => {
+      const g = FISHING_GEAR.find((o) => o.type === type)!;
+      const player: Mover = { x: g.x, y: g.y - 60, radius: BALL_RADIUS, vx: 0, vy: 0 };
+      for (let i = 0; i < 400 && player.y < g.y + 40; i++) {
+        stepPlayer(player, { ...NO_INPUT, down: true }, mapObstacles(TOWN_MAP), TOWN_MAP);
+        for (const c of gearShape(g)) expect(Math.hypot(player.x - c.x, player.y - c.y)).toBeGreaterThan(c.radius + player.radius - 0.5);
+      }
+      return player;
+    };
+    const net = FISHING_GEAR.find((o) => o.type === "net")!;
+    const over = walkDown("net");
+    expect([over.x, over.y >= net.y + 40]).toEqual([net.x, true]); // straight over it
+    for (const type of ["boat", "fishRack", "pots", "baskets"]) {
+      const g = FISHING_GEAR.find((o) => o.type === type)!;
+      const p = walkDown(type);
+      expect(p.y < g.y || p.x !== g.x, type).toBe(true); // stopped, or slid around it
+    }
+  });
+
+  it("leaves room for the people and the sea monsters where they appear", () => {
+    for (const o of gearObstacles(TOWN_MAP)) {
+      for (const p of [...Object.values(HOMECOMING_SPOTS), ...LANDING_PLACES, WARDEN_PLACE]) {
+        expect(Math.hypot(o.x - p.x, o.y - p.y), `gear at ${o.x}, ${o.y}`).toBeGreaterThan(o.radius + p.radius);
+      }
+    }
+  });
+
+  it("leaves the way of the Tide Warden from the sea to the middle of the village free", () => {
+    const [dx, dy] = [VILLAGE_PLACE.x - WARDEN_PLACE.x, VILLAGE_PLACE.y - WARDEN_PLACE.y];
+    for (let part = 0; part <= 1; part += 0.01) {
+      for (const o of gearObstacles(TOWN_MAP)) {
+        const away = Math.hypot(WARDEN_PLACE.x + dx * part - o.x, WARDEN_PLACE.y + dy * part - o.y);
+        expect(away, `gear at ${o.x}, ${o.y}`).toBeGreaterThan(o.radius + WARDEN_PLACE.radius);
+      }
+    }
+  });
+
+  it("leaves a way for a player along every object: no two of them almost touch", () => {
+    for (const a of FISHING_GEAR) {
+      for (const b of FISHING_GEAR) {
+        if (a === b) continue;
+        for (const p of gearShape(a)) for (const q of gearShape(b)) expect(Math.hypot(p.x - q.x, p.y - q.y) - p.radius - q.radius, `${a.type} and ${b.type} at ${a.x}, ${a.y}`).toBeGreaterThan(2 * BALL_RADIUS);
+      }
+    }
+  });
+});

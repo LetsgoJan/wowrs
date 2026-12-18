@@ -341,7 +341,9 @@
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
-    the pier, and everywhere are nets, racks with fish that dry, lobster pots, baskets, buoys and an anchor: only to look at, they block nothing;
+    the pier, and everywhere are nets, racks with fish that dry, lobster pots, baskets, barrels, buoys and an anchor.
+    Nothing can move through the boats, the racks with fish, the lobster pots, and the baskets and barrels (also in the battle with the
+    sea); everything walks over the nets, the buoys, the rope and the anchor;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
   - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
@@ -469,10 +471,10 @@
   Moving away is always possible.
 - Terrain blocks in the shape it is drawn (see Map: the cut corners), so a ball slides evenly along a
   slanted wall or shore instead of bumping on the tiles.
-- Players are blocked by blocking terrain, by NPCs (but not by the Giant when they carry his ring) and by altars. Players pass
-  through each other.
+- Players are blocked by blocking terrain, by NPCs (but not by the Giant when they carry his ring), by altars and by other
+  solid objects (e.g. the boats in the fishing village). Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
-  behaviour), by players, by other NPCs and by altars.
+  behaviour), by players, by other NPCs, by altars and by other solid objects.
 
 ## Hazards
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per

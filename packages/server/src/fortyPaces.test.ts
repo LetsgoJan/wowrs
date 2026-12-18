@@ -4,6 +4,8 @@ import {
   ALDOUS_CAPE_SPOT,
   ALDOUS_DOOR,
   ALDOUS_WALK,
+  BALL_RADIUS,
+  gearObstacles,
   BODY_PLACE,
   CART_PLACE,
   HIGH_LAMP,
@@ -449,10 +451,12 @@ describe("the places of Forty Paces", () => {
   const free = (x: number, y: number) => !isBlocked(MAPS.town, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE));
 
   it("the ways that people walk are free", () => {
+    const gear = gearObstacles(MAPS.town);
     for (const way of [...Object.values(ALDOUS_WALK), ...Object.values(HOMECOMING_WALKS)]) {
       for (let along = 0; along < polylineLength(way); along += 5) {
         const { x, y } = pointAlong(way, along);
         for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) expect([x, y, free(x + dx, y + dy)]).toEqual([x, y, true]);
+        for (const o of gear) expect(Math.hypot(x - o.x, y - o.y), `gear at ${o.x}, ${o.y}`).toBeGreaterThanOrEqual(o.radius + BALL_RADIUS);
       }
     }
   });

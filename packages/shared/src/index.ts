@@ -25,6 +25,7 @@ export * from "./bullets";
 export * from "./spells";
 export * from "./quests";
 export * from "./fortyPaces";
+export * from "./fishingGear";
 export * from "./board";
 export * from "./bank";
 export * from "./leaderboard";

@@ -1,65 +1,10 @@
-import { MAPS, tileCenter, type GameMap } from "@wowrs/shared";
+import { FISHING_GEAR, MAPS, type GameMap, type GearType } from "@wowrs/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**
- * What lies around in the fishing village of the Driftmoor Coast (see Driftmoor Coast in docs/DESIGN.md): boats, nets, fish
- * that hang to dry, and so on. Only to look at: everything can walk through it, so it changes nothing in the fight there.
- * Drawn from above with simple shapes, in world units around the middle of the object.
+ * Draws the gear of the fishing village (see shared/fishingGear.ts) from above with simple shapes, in world units
+ * around the middle of the object.
  */
-
-type GearType = "boat" | "netRack" | "net" | "fishRack" | "pots" | "baskets" | "anchor" | "buoy" | "rope";
-
-interface Gear {
-  type: GearType;
-  x: number;
-  y: number;
-  /** How it is turned (radians). */
-  angle: number;
-  /** The paint of a boat. */
-  color: string;
-}
-
-const at = (type: GearType, tileX: number, tileY: number, degrees = 0, color = ""): Gear => ({
-  type,
-  x: tileCenter(tileX),
-  y: tileCenter(tileY),
-  angle: (degrees * Math.PI) / 180,
-  color,
-});
-
-const [BLUE, RED, GREEN, WHITE] = ["#3f6f94", "#a5473a", "#4f7d5a", "#d9d3c3"];
-
-export const FISHING_GEAR: readonly Gear[] = [
-  // Pulled up onto the beach, with the bow to the village.
-  at("boat", 883, 951, 205, BLUE),
-  at("boat", 880, 961, 190, WHITE),
-  at("boat", 878, 991, 172, RED),
-  at("boat", 881, 1000, 160, GREEN),
-  // In the water, tied to the pier.
-  at("boat", 898, 973, 4, RED),
-  at("boat", 899, 985, 176, BLUE),
-  at("buoy", 902, 966),
-  at("buoy", 906, 990),
-  at("buoy", 903, 996),
-  // Nets: hung up to dry on the beach, and spread on the grass to mend.
-  at("netRack", 876, 968, 80),
-  at("netRack", 872, 987, 70),
-  at("net", 837, 992, 12),
-  at("net", 854, 946, -8),
-  // Fish that dry in the wind.
-  at("fishRack", 825, 970, 90),
-  at("fishRack", 830, 970, 90),
-  at("fishRack", 835, 970, 90),
-  at("fishRack", 850, 996, 90),
-  // At the start of the pier, and on it.
-  at("pots", 877, 984, 10),
-  at("pots", 885, 977),
-  at("baskets", 873, 976),
-  at("baskets", 846, 963, 30),
-  at("baskets", 888, 980, 90),
-  at("rope", 892, 977),
-  at("anchor", 859, 957, 35),
-];
 
 const WOOD = "#8a5a30";
 const DARK_WOOD = "#553a22";
