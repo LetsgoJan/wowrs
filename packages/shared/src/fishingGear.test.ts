@@ -81,6 +81,19 @@ describe("the gear of the fishing village", () => {
     }
   });
 
+  it("leaves the first steps of the sea monsters onto the land free, wherever in the village they go", () => {
+    for (const from of LANDING_PLACES) {
+      for (let y = 9250; y <= 10250; y += 50) {
+        const length = Math.hypot(8400 - from.x, y - from.y);
+        for (let along = 0; along <= 80; along += 5) {
+          const x = from.x + ((8400 - from.x) / length) * along;
+          const atY = from.y + ((y - from.y) / length) * along;
+          for (const o of gearObstacles(TOWN_MAP)) expect(Math.hypot(x - o.x, atY - o.y), `gear at ${o.x}, ${o.y}`).toBeGreaterThan(o.radius + BALL_RADIUS);
+        }
+      }
+    }
+  });
+
   it("leaves a way for a player along every object: no two of them almost touch", () => {
     for (const a of FISHING_GEAR) {
       for (const b of FISHING_GEAR) {

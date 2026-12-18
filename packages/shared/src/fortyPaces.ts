@@ -157,7 +157,7 @@ export const WORN_SPOT = place(705, 1188, 7);
 export const SHELL_PLACE = { x: tileCenter(711), y: tileCenter(1192) };
 
 /** Where the sea monsters and the Tide Warden come out of the sea, in the shallow water next to the pier. */
-export const LANDING_PLACES: readonly QuestPlace[] = [place(892, 984, 10), place(893, 962, 10), place(891, 990, 10), place(894, 958, 10)];
+export const LANDING_PLACES: readonly QuestPlace[] = [place(892, 984, 10), place(896, 962, 10), place(891, 990, 10), place(898, 958, 10)];
 export const WARDEN_PLACE = place(888, 982, 24);
 
 /** On the pier: who finished the quest can call the Tide Warden here. */

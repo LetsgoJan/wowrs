@@ -76,8 +76,8 @@ export const QUIET_MS = 12_000;
 /** The people of the village are no fighters: their health, attack (per second) and speed. */
 export const VILLAGER = { health: 70, attack: 6, speed: 190 } as const;
 
-/** Where the sailors come when he puts up his shield (units from him). */
-const SAILOR_PLACES = [-45, 45];
+/** Where the sailors come out of the sea when he puts up his shield: one on each side of the pier. */
+const SAILOR_PLACES = LANDING_PLACES.slice(0, 2);
 
 export class VillageAttack implements Quest {
   private stage: "none" | "wave" | "quiet" | "warden" = "none";
@@ -209,8 +209,14 @@ export class VillageAttack implements Quest {
     if (warden.phase !== undefined && warden.phase > this.phase) {
       // His health bar was empty (see World.damage).
       this.phase = warden.phase;
-      for (const dx of SAILOR_PLACES) this.monsters.push(this.world.callNpc(WARDEN_SAILOR_TYPE, warden.x + dx, warden.y));
-      this.tell("Water closes around the Tide Warden. The drowned stand up for him.");
+      for (const { x, y } of SAILOR_PLACES) {
+        const id = this.world.callNpc(WARDEN_SAILOR_TYPE, x, y);
+        this.monsters.push(id);
+        // They go right at the player, also when it is too far from the sea for them to see it.
+        const brain = this.world.ball(id)?.brain;
+        if (brain) Object.assign(brain, { mode: "chasing", targetId: this.playerId });
+      }
+      this.tell("Water closes around the Tide Warden. The drowned walk out of the sea for him.");
     } else if (warden.shielded && this.monsters.length === 0) {
       delete warden.shielded;
       warden.attack = WARDEN_PHASES[this.phase].attack;

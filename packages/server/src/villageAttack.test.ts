@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, terrainAtPoint, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
@@ -226,6 +226,26 @@ describe("the attack on the village", () => {
       run(game, 100);
       expect([warden(game)!.shielded, warden(game)!.attack]).toEqual([undefined, WARDEN_PHASES[phase].attack]);
     }
+  });
+
+  it("his sailors come out of the sea, not out of him, and go right at the player, also when it is far away", () => {
+    let attack!: VillageAttack;
+    const world = new World(() => 0.5, BATTLE_MAP, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
+    addFighter(world, 60, 0, 8205, 9555); // further from the sea than they can see, with no house in between
+    const named = (name: string) => world.snapshot().filter((b) => b.name === name);
+    attack.start();
+    for (const b of world.snapshot()) if (b.isNpc) world.damage(b.id, 1e6);
+    for (let t = 0; t < QUIET_MS + 200; t += 50) world.tick(50);
+    world.damage(named(TIDE_WARDEN)[0].id, PHASE_DAMAGE);
+    world.tick(50);
+    const sailors = named(DROWNED_SAILOR);
+    expect(sailors).toHaveLength(2);
+    sailors.forEach((s, i) => {
+      expect(Math.hypot(s.x - LANDING_PLACES[i].x, s.y - LANDING_PLACES[i].y)).toBeLessThan(20);
+    });
+    for (const { x, y } of LANDING_PLACES) expect(terrainAtPoint(BATTLE_MAP, x, y)).toBe("shallowWater");
+    for (let t = 0; t < 10_000 && !world.snapshot().find((b) => b.id === "a")?.inCombat; t += 50) world.tick(50);
+    expect(world.snapshot().find((b) => b.id === "a")!.inCombat).toBe(true);
   });
 
   it("when he is beaten the player is back in the shared village, where nobody is outside", () => {

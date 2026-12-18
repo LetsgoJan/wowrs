@@ -53,9 +53,9 @@ export const FISHING_GEAR: readonly Gear[] = [
   at("fishRack", 830, 965, 90),
   at("fishRack", 835, 965, 90),
   at("fishRack", 850, 996, 90),
-  // On the beach and the pier. The way of the Tide Warden from the sea to the village stays free.
+  // On the beach and the pier. The way of the sea monsters from the sea to the village stays free.
   at("pots", 877, 984, 10),
-  at("pots", 886, 976),
+  at("pots", 902, 978),
   at("baskets", 870, 981),
   at("baskets", 846, 963, 30),
   at("baskets", 872, 995, 90),

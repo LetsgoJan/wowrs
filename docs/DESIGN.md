@@ -1427,7 +1427,8 @@ The attack on the village:
   quiet for 12 seconds. Then the Tide Warden comes.
 - He has three phases, each with a full health bar of 1,400. In a phase he regenerates like the others, but he never gets back a phase that is
   over. With every next phase he is drawn a bit darker. His attack is 65, then 95, then 130, and in the last phase the player he chases walks
-  25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors: his health bar is full again, and he takes
+  25% slower. After the first and the second phase he puts up a shield of water and calls 2 Drowned Sailors. They come out of the sea, one on
+  each side of the pier, and go right at the player, wherever it is in the village. His health bar is full again, and he takes
   no damage until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
