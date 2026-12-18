@@ -79,7 +79,13 @@ export function gearShape(g: Gear): Circle[] {
   return (BLOCKING_SHAPES[g.type] ?? []).map(([x, y, radius]) => ({ x: g.x + x * cos - y * sin, y: g.y + x * sin + y * cos, radius }));
 }
 
+/**
+ * The space between the three racks with fish that stand next to each other blocks too: together they are one rectangle.
+ * A player fits between them and the Tide Warden does not, so it would be safe from him there.
+ */
+const BETWEEN_RACKS = [826.25, 827.5, 828.75, 831.25, 832.5, 833.75].flatMap((tileX) => gearShape(at("fishRack", tileX, 965, 90)));
+
 /** The gear that blocks, also in the copy of the village where a player fights the sea. */
 export function gearObstacles(map: GameMap): Circle[] {
-  return map === TOWN_MAP || map === BATTLE_MAP ? FISHING_GEAR.flatMap(gearShape) : [];
+  return map === TOWN_MAP || map === BATTLE_MAP ? [...FISHING_GEAR.flatMap(gearShape), ...BETWEEN_RACKS] : [];
 }

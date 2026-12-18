@@ -64,6 +64,28 @@ describe("the gear of the fishing village", () => {
     }
   });
 
+  it("the three racks with fish next to each other are one rectangle: nobody gets between them", () => {
+    const racks = FISHING_GEAR.filter((g) => g.type === "fishRack" && g.y < 9700);
+    expect(racks).toHaveLength(3);
+    const [left, right] = [Math.min(...racks.map((g) => g.x)), Math.max(...racks.map((g) => g.x))];
+    const { y } = racks[0];
+    for (let x = left; x <= right; x += 2) {
+      for (const way of ["down", "up"] as const) {
+        const side = way === "down" ? -1 : 1;
+        const player: Mover = { x, y: y + side * 50, radius: BALL_RADIUS, vx: 0, vy: 0 };
+        for (let i = 0; i < 100; i++) stepPlayer(player, { ...NO_INPUT, [way]: true }, mapObstacles(TOWN_MAP), TOWN_MAP);
+        const between = player.x > left && player.x < right;
+        if (between) expect((player.y - y) * side, `from ${x} ${way}`).toBeGreaterThan(30);
+      }
+    }
+    // Nothing is free inside it.
+    for (let x = left; x <= right; x += 2) {
+      for (let dy = -20; dy <= 20; dy += 2) {
+        expect(gearObstacles(TOWN_MAP).some((o) => Math.hypot(o.x - x, o.y - y - dy) < o.radius + BALL_RADIUS), `${x}, ${dy}`).toBe(true);
+      }
+    }
+  });
+
   it("stops a player that walks into it, and lets it walk over a net", () => {
     const walkDown = (type: string) => {
       const g = FISHING_GEAR.find((o) => o.type === type)!;

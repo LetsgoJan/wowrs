@@ -511,7 +511,8 @@ describe("the places of Forty Paces", () => {
       for (let along = 0; along < polylineLength(way); along += 5) {
         const { x, y } = pointAlong(way, along);
         for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) expect([x, y, free(x + dx, y + dy)]).toEqual([x, y, true]);
-        for (const o of gear) expect(Math.hypot(x - o.x, y - o.y), `gear at ${o.x}, ${o.y}`).toBeGreaterThanOrEqual(o.radius + BALL_RADIUS);
+        // One expect per point: one per object is slow.
+        expect(gear.filter((o) => Math.hypot(x - o.x, y - o.y) < o.radius + BALL_RADIUS), `gear at ${x}, ${y}`).toEqual([]);
       }
     }
   });

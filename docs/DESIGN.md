@@ -343,7 +343,7 @@
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
     the pier, and everywhere are nets, racks with fish that dry, lobster pots, baskets, barrels, buoys and an anchor.
     Nothing can move through the boats, the racks with fish, the lobster pots, and the baskets and barrels (also in the battle with the
-    sea); everything walks over the nets, the buoys, the rope and the anchor;
+    sea); everything walks over the nets, the buoys, the rope and the anchor. The three racks next to each other block as one rectangle;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
   - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
