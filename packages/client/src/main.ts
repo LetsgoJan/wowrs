@@ -32,6 +32,8 @@ import { Soundscape } from "./audio/soundscape";
 import { BattlePart } from "./audio/tuneChoice";
 import { loadVolumes, saveVolumes } from "./audio/volumes";
 import { Menu } from "./menu";
+import type { Whereabouts } from "./worldMap";
+import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
@@ -177,7 +179,11 @@ const menu = new Menu(volumes, {
   onFocus: () => releaseKeys(),
   onAdminOpen: () => admin.opened(),
   onLeaderboardOpen: () => leaderboard.opened(myId !== null),
+  onMapOpen: () => worldMap.opened(whereabouts()),
 });
+// The map (in the menu).
+const worldMap = new WorldMapWindow();
+
 // The leaderboard (in the menu).
 const leaderboard = new LeaderboardWindow((message) => send(message));
 
@@ -635,6 +641,12 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   return hints;
 }
 
+/** Where the player is (dead: where it died), or null outside the game. */
+function whereabouts(): Whereabouts | null {
+  const at = fallen ?? predictor.position(performance.now()) ?? lastBalls?.find((b) => b.id === myId);
+  return myId && mapId && at ? { mapId, x: at.x, y: at.y } : null;
+}
+
 function frame() {
   if (myId && mapId) {
     const now = performance.now();
@@ -657,6 +669,7 @@ function frame() {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
+      worldMap.update({ mapId, x: me.x, y: me.y });
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
     }

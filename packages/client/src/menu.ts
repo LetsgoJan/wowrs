@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "admin";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -38,6 +38,8 @@ export interface MenuHandlers {
   onAdminOpen(): void;
   /** The leaderboard was opened. */
   onLeaderboardOpen(): void;
+  /** The map was opened. */
+  onMapOpen(): void;
 }
 
 export class Menu {
@@ -48,6 +50,7 @@ export class Menu {
     settings: document.querySelector<HTMLElement>("#settings")!,
     help: document.querySelector<HTMLElement>("#help")!,
     leaderboard: document.querySelector<HTMLElement>("#leaderboard")!,
+    map: document.querySelector<HTMLElement>("#world-map")!,
     admin: document.querySelector<HTMLElement>("#admin")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
@@ -130,6 +133,7 @@ export class Menu {
     }
     if (name === "admin") this.handlers.onAdminOpen();
     if (name === "leaderboard") this.handlers.onLeaderboardOpen();
+    if (name === "map") this.handlers.onMapOpen();
   }
 }
 

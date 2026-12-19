@@ -1012,7 +1012,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-  A trophy button opens the leaderboard (see Leaderboard).
+  A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map).
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
@@ -1037,6 +1037,19 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come
     from the game rules. It does not give away the solutions of a quest.
+
+### World map
+- The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole
+  town map), like an old map in ink and soft colors: the land, roads, rivers and houses, with small trees, mountains and waves.
+  It is made from the map data, so it changes along with the world. It fits on a laptop screen without scrolling.
+- Frelyord has no map, on purpose: it has to be explored.
+- A red pin shows exactly where the player is and moves along while the window is open; the point of the pin is the
+  place. A dead player's pin is where they died. Below the map stands the name of the place: "You are here: Eldergrove".
+- In Frelyord the same map opens without a pin: "You are in Frelyord, a land that is not on this map." On the title
+  screen too: "Join the game to see where you are."
+- Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
+- The map does not give away the stone circle, the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
+  it shows the land around them instead.
 
 ## Audio
 - Every sound, also the music, is made in code (tones, noise and how loud they are
