@@ -1,0 +1,245 @@
+import { TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type Terrain, type ZoneName } from "@wowrs/shared";
+
+/**
+ * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
+ * town, made from its tiles, with trees, mountains and names on it. worldMapDrawing.ts draws it.
+ */
+
+/** The map that the window shows. Frelyord has none. */
+export const WORLD_MAP_ID: MapId = "town";
+
+/** The kinds of land on the rough map. */
+export const LANDS = ["sea", "shallow", "sand", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier"] as const;
+export type Land = (typeof LANDS)[number];
+
+const LAND_OF: Record<Terrain, Land> = {
+  water: "sea",
+  shallowWater: "shallow",
+  sand: "sand",
+  grass: "grass",
+  lightGrass: "meadow",
+  darkGrass: "moor",
+  forest: "forest",
+  rock: "rock",
+  stone: "stone",
+  snowyMountain: "snow",
+  snow: "snow",
+  snowyGround: "snow",
+  frozenLake: "ice",
+  ground: "road",
+  house: "house",
+  door: "house",
+  woodenWall: "house",
+  pier: "pier",
+  ship: "pier",
+  hotFloor: "rock",
+  superHotFloor: "rock",
+  lava: "rock",
+  inactiveVolcano: "rock",
+  activeVolcano: "rock",
+};
+
+/** Narrow things (roads, the river, houses) count for more, or the land around them would swallow them. */
+const WEIGHT: Partial<Record<Land, number>> = { road: 2.4, sea: 1.5, stone: 1.5, house: 1.6, pier: 1.6 };
+
+/** Places of the quest, and the nest of the dragon, that the map does not give away (tiles): everything in `hide` within `radius` of the line becomes the land around it. */
+const SECRETS: readonly { from: readonly [number, number]; to: readonly [number, number]; radius: number; hide: readonly Land[]; as: Land }[] = [
+  // The stone circle, and the path to it.
+  { from: [587, 960], to: [626, 1050], radius: 19, hide: ["road", "stone", "meadow", "grass"], as: "forest" },
+  // The pirate outpost, with its pier and ship.
+  { from: [822, 1165], to: [895, 1190], radius: 32, hide: ["road", "stone", "meadow", "house"], as: "grass" },
+  { from: [880, 1190], to: [945, 1195], radius: 14, hide: ["pier"], as: "sea" },
+  // The nest of the dragon.
+  { from: [862, 84], to: [863, 84], radius: 48, hide: ["rock", "stone"], as: "snow" },
+  // The wreck on the beach.
+  { from: [575, 1070], to: [610, 1070], radius: 22, hide: ["pier", "house"], as: "sand" },
+];
+
+/** A map of land in cells of CELL x CELL tiles, row by row (indexes of LANDS). */
+export interface RoughMap {
+  width: number;
+  height: number;
+  cells: Uint8Array;
+}
+
+/** Tiles per cell of the rough map. */
+export const CELL = 2;
+/** How often a cell is mixed with its neighbours: this makes the borders round. */
+const BLURS = 2;
+
+function distanceToLine(x: number, y: number, [x0, y0]: readonly [number, number], [x1, y1]: readonly [number, number]): number {
+  const [dx, dy] = [x1 - x0, y1 - y0];
+  const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+}
+
+/** The land of every tile as the map shows it (indexes of LANDS). */
+function shownLand(map: GameMap): Uint8Array {
+  const index = Object.fromEntries(LANDS.map((land, i) => [land, i])) as Record<Land, number>;
+  const tiles = Uint8Array.from(map.terrain, (t) => index[LAND_OF[t]]);
+  if (map !== TOWN_MAP) return tiles;
+  for (const { from, to, radius, hide, as } of SECRETS) {
+    for (let y = Math.min(from[1], to[1]) - radius; y <= Math.max(from[1], to[1]) + radius; y++) {
+      for (let x = Math.min(from[0], to[0]) - radius; x <= Math.max(from[0], to[0]) + radius; x++) {
+        if (x < 0 || y < 0 || x >= map.width || y >= map.height || distanceToLine(x, y, from, to) > radius) continue;
+        const i = y * map.width + x;
+        if (hide.includes(LANDS[tiles[i]])) tiles[i] = index[as];
+      }
+    }
+  }
+  return tiles;
+}
+
+/** Adds to every cell its neighbours, left and right and then above and below (3 x 3 cells; past the edge the edge itself). */
+function blur(values: Float32Array, between: Float32Array, width: number, height: number): void {
+  for (let row = 0; row < values.length; row += width) {
+    const last = row + width - 1;
+    between[row] = 2 * values[row] + values[row + 1];
+    for (let i = row + 1; i < last; i++) between[i] = values[i - 1] + values[i] + values[i + 1];
+    between[last] = values[last - 1] + 2 * values[last];
+  }
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    const above = y > 0 ? -width : 0;
+    const below = y < height - 1 ? width : 0;
+    for (let i = row; i < row + width; i++) values[i] = between[i + above] + between[i] + between[i + below];
+  }
+}
+
+/** The rough version of a map: every cell gets the land there is most of, in and around it. */
+export function roughMap(map: GameMap): RoughMap {
+  const width = Math.ceil(map.width / CELL);
+  const height = Math.ceil(map.height / CELL);
+  const counts = LANDS.map(() => new Float32Array(width * height));
+  const weights = LANDS.map((land) => WEIGHT[land] ?? 1);
+  const tiles = shownLand(map);
+  for (let y = 0, i = 0; y < map.height; y++) {
+    const row = Math.floor(y / CELL) * width;
+    for (let x = 0; x < map.width; x++, i++) counts[tiles[i]][row + Math.floor(x / CELL)] += weights[tiles[i]];
+  }
+  const cells = new Uint8Array(width * height);
+  const best = new Float32Array(width * height);
+  const between = new Float32Array(width * height);
+  counts.forEach((count, land) => {
+    for (let pass = 0; pass < BLURS; pass++) blur(count, between, width, height);
+    for (let i = 0; i < cells.length; i++) {
+      if (count[i] <= best[i]) continue;
+      best[i] = count[i];
+      cells[i] = land;
+    }
+  });
+  return { width, height, cells };
+}
+
+/** The land at a place (in tiles) on a rough map, or null outside it. */
+export function landAt(rough: RoughMap, tileX: number, tileY: number): Land | null {
+  const x = Math.floor(tileX / CELL);
+  const y = Math.floor(tileY / CELL);
+  if (x < 0 || y < 0 || x >= rough.width || y >= rough.height) return null;
+  return LANDS[rough.cells[y * rough.width + x]];
+}
+
+/** A place on the map as a part (0 to 1) of its width and height. */
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+
+/** Where a place in the world (units) is on the map; a place outside the world is on its edge. */
+export function mapPoint(map: GameMap, x: number, y: number): MapPoint {
+  const part = (value: number, tiles: number) => Math.max(0, Math.min(1, value / (tiles * TILE_SIZE)));
+  return { x: part(x, map.width), y: part(y, map.height) };
+}
+
+/** Where a player is: on which map, and where on it (units). */
+export interface Whereabouts {
+  mapId: MapId;
+  x: number;
+  y: number;
+}
+
+/** The pin for a player (null: not in the game), or null when they are not on this map. */
+export function pinPoint(player: Whereabouts | null): MapPoint | null {
+  return player?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, player.x, player.y) : null;
+}
+
+/** The line below the map. */
+export function whereText(player: Whereabouts | null): string {
+  if (!player) return "Join the game to see where you are.";
+  if (player.mapId !== WORLD_MAP_ID) return "You are in Frelyord, a land that is not on this map.";
+  return `You are here: ${placeNameAt(player.mapId, player.x, player.y)}`;
+}
+
+/** A name on the map, around a place in tiles. */
+export interface MapName {
+  text: string;
+  x: number;
+  y: number;
+  /** A land is written big, a place in it small. */
+  size: "land" | "place";
+}
+
+/** Where the name of every zone stands (tiles). */
+const ZONE_NAMES: Partial<Record<ZoneName, readonly [x: number, y: number]>> = {
+  Frostpeak: [330, 165],
+  Stonecrown: [300, 390],
+  Eldergrove: [290, 910],
+  "Driftmoor Coast": [735, 880],
+};
+/** The places of the jobs outside the town. The rest of the town is too small to name. */
+const PLACE_NAMES: readonly string[] = ["Woodcutter", "Quarry", "Frozen lake"];
+
+export function mapNames(): MapName[] {
+  const zones = ZONES.filter((z) => z.mapId === WORLD_MAP_ID).flatMap(({ name }): MapName[] => {
+    const at = ZONE_NAMES[name];
+    return at ? [{ text: name, x: at[0], y: at[1], size: "land" }] : [];
+  });
+  const places = mapPlaceLabels(TOWN_MAP)
+    .filter((l) => PLACE_NAMES.includes(l.text))
+    .map(({ text, x, y }): MapName => ({ text, x: x / TILE_SIZE, y: y / TILE_SIZE - (text === "Frozen lake" ? 42 : 0), size: "place" })); // above the lake: the name would cover it
+  return [...zones, { text: "Driftmoor", x: 767, y: 556, size: "land" }, ...places];
+}
+
+/** A small drawing on the map, standing on a place in tiles. */
+export interface MapSymbol {
+  kind: "tree" | "mountain" | "snowyMountain" | "wave";
+  x: number;
+  y: number;
+  /** Around 1. */
+  scale: number;
+}
+
+const SYMBOL_ON: Partial<Record<Land, MapSymbol["kind"]>> = { forest: "tree", rock: "mountain", snow: "snowyMountain", sea: "wave" };
+/** Tiles between the symbols of a kind, and the room (half the width, and the height) each needs. */
+const SYMBOL_ROOM: Record<MapSymbol["kind"], { every: number; half: number; height: number }> = {
+  tree: { every: 24, half: 7, height: 13 },
+  mountain: { every: 34, half: 12, height: 18 },
+  snowyMountain: { every: 38, half: 12, height: 18 },
+  wave: { every: 62, half: 12, height: 8 },
+};
+/** Tiles around the middle of a name that stay free of symbols. */
+const NAME_ROOM = { land: { half: 95, height: 24 }, place: { half: 48, height: 15 } };
+
+/** A number from 0 to 1 that is always the same for the same place. */
+function noise(x: number, y: number, salt: number): number {
+  const n = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+/** Trees in the forests, mountains on the rock and waves on the sea, where there is room for them; from back to front. */
+export function mapSymbols(rough: RoughMap, names: readonly MapName[]): MapSymbol[] {
+  const symbols: MapSymbol[] = [];
+  for (const [land, kind] of Object.entries(SYMBOL_ON) as [Land, MapSymbol["kind"]][]) {
+    const { every, half, height } = SYMBOL_ROOM[kind];
+    for (let row = 0; row * every * 0.8 < rough.height * CELL; row++) {
+      for (let column = 0; column * every < rough.width * CELL; column++) {
+        const x = (column + (row % 2) / 2 + (noise(column, row, 1) - 0.5) * 0.5) * every;
+        const y = (row + (noise(column, row, 2) - 0.5) * 0.5) * every * 0.8;
+        const free = [-half, 0, half].every((dx) => [-height, -height / 2, 0].every((dy) => landAt(rough, x + dx, y + dy) === land));
+        const onName = names.some((n) => Math.abs(n.x - x) < NAME_ROOM[n.size].half + half && Math.abs(n.y - (y - height / 2)) < NAME_ROOM[n.size].height + height / 2);
+        if (free && !onName) symbols.push({ kind, x, y, scale: 0.85 + noise(column, row, 3) * 0.3 });
+      }
+    }
+  }
+  return symbols.sort((a, b) => a.y - b.y);
+}

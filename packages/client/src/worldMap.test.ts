@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
+import { landAt, mapNames, mapPoint, mapSymbols, pinPoint, roughMap, whereText } from "./worldMap";
+
+const rough = roughMap(TOWN_MAP);
+
+describe("the pin", () => {
+  it("is at the same part of the map as the player is of the world", () => {
+    const { width, height } = worldSize(TOWN_MAP);
+    expect(mapPoint(TOWN_MAP, 0, 0)).toEqual({ x: 0, y: 0 });
+    expect(mapPoint(TOWN_MAP, width, height)).toEqual({ x: 1, y: 1 });
+    expect(mapPoint(TOWN_MAP, width / 4, height / 2)).toEqual({ x: 0.25, y: 0.5 });
+  });
+
+  it("stays on the map", () => {
+    expect(mapPoint(TOWN_MAP, -50, 1e9)).toEqual({ x: 0, y: 1 });
+  });
+
+  it("is only there for a player on the map of the town", () => {
+    const spawn = playerSpawnPoint(TOWN_MAP);
+    expect(pinPoint({ mapId: "town", ...spawn })).toEqual(mapPoint(TOWN_MAP, spawn.x, spawn.y));
+    expect(pinPoint({ mapId: "frelyord", ...playerSpawnPoint(FRELYORD_MAP) })).toBeNull();
+    expect(pinPoint(null)).toBeNull();
+  });
+
+  it("comes with a line that tells where the player is", () => {
+    expect(whereText({ mapId: "town", ...playerSpawnPoint(TOWN_MAP) })).toBe("You are here: Driftmoor");
+    expect(whereText({ mapId: "town", x: 270 * TILE_SIZE, y: 830 * TILE_SIZE })).toBe("You are here: Eldergrove");
+    expect(whereText({ mapId: "frelyord", x: 0, y: 0 })).toMatch(/Frelyord/);
+    expect(whereText(null)).toMatch(/Join the game/);
+  });
+});
+
+describe("the rough map", () => {
+  it("swallows a single tile in other land", () => {
+    const codes = [..."f".repeat(400)];
+    codes[210] = "a";
+    codes[0] = "P";
+    const small = roughMap(parseMap(20, 20, codes.join("")));
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) expect(landAt(small, x, y)).toBe("forest");
+  });
+
+  it("shows the world as it is", () => {
+    expect(landAt(rough, 960, 600)).toBe("sea");
+    expect(landAt(rough, 767, 686)).toBe("stone"); // the square
+    expect(landAt(rough, 700, 452)).toBe("stone"); // the quarry
+    expect(landAt(rough, 820, 415)).toBe("ice"); // the frozen lake
+    expect(landAt(rough, 150, 110)).toBe("ice"); // the glacier
+    expect(landAt(rough, 20, 570)).toBe("forest");
+    expect(landAt(rough, 560, 730)).toBe("grass"); // the woodcutter's clearing
+    expect(landAt(rough, -1, 5)).toBeNull();
+  });
+
+  it("keeps the roads", () => {
+    expect(landAt(rough, 766, 640)).toBe("road");
+    expect(landAt(rough, 427, 860)).toBe("road");
+  });
+
+  it("does not give away the dragon's nest, the stone circle, the outpost and the wreck", () => {
+    const around = (x: number, y: number, r: number) => {
+      const lands = new Set<string | null>();
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) lands.add(landAt(rough, x + dx, y + dy));
+      return lands;
+    };
+    expect([...around(862, 84, 35)]).toEqual(["snow"]);
+    expect([...around(587, 960, 12)]).toEqual(["forest"]);
+    for (const built of ["house", "pier", "road", "stone"]) {
+      expect(around(868, 1190, 45)).not.toContain(built);
+      expect(around(592, 1070, 15)).not.toContain(built === "road" || built === "stone" ? "none" : built);
+    }
+  });
+});
+
+describe("what is drawn on the map", () => {
+  const names = mapNames();
+
+  it("names the town, its zones and the places of the jobs outside the town", () => {
+    expect(names.map((n) => n.text).sort()).toEqual(["Driftmoor", "Driftmoor Coast", "Eldergrove", "Frostpeak", "Frozen lake", "Quarry", "Stonecrown", "Woodcutter"]);
+  });
+
+  it("writes the name of a zone in that zone", () => {
+    for (const { text, x, y, size } of names) {
+      if (size === "land") expect(zoneAt("town", x * TILE_SIZE, y * TILE_SIZE)?.name ?? "Driftmoor").toBe(text);
+    }
+  });
+
+  it("puts symbols on their own land, always the same", () => {
+    const symbols = mapSymbols(rough, names);
+    const on = { tree: "forest", mountain: "rock", snowyMountain: "snow", wave: "sea" };
+    for (const kind of Object.keys(on)) expect(symbols.filter((s) => s.kind === kind).length).toBeGreaterThan(5);
+    for (const s of symbols) expect(landAt(rough, s.x, s.y)).toBe(on[s.kind]);
+    expect(mapSymbols(rough, names)).toEqual(symbols);
+  });
+});
