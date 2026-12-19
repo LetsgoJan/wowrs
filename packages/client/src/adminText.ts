@@ -1,10 +1,15 @@
-import { ADMIN_PAGE_SIZE, type AdminValues } from "@wowrs/shared";
+import { ADMIN_PAGE_SIZE, type AdminFieldKind, type AdminValues } from "@wowrs/shared";
 
-/** What the admin window shows of a value: a time as a date and time of this computer. */
-export function cellText(value: string, kind?: "time"): string {
-  if (kind !== "time") return value;
+/** What the admin window shows of a value: a time as a date and time of this computer, a duration in hours and minutes. */
+export function cellText(value: string, kind?: AdminFieldKind): string {
+  if (kind !== "time" && kind !== "duration") return value;
   const ms = Number(value);
-  return value === "" || !Number.isFinite(ms) ? value : new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  if (value === "" || !Number.isFinite(ms)) return value;
+  if (kind === "duration") {
+    const minutes = Math.floor(ms / 60_000);
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }
+  return new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** Which rows of how many this page shows, e.g. "26–50 of 312". */

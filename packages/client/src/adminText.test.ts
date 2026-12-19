@@ -9,6 +9,10 @@ describe("admin window texts", () => {
     expect(cellText("", "time")).toBe("");
   });
 
+  it("shows a duration in whole hours and minutes", () => {
+    expect(["0", "59999", "3900000", "360000000"].map((ms) => cellText(ms, "duration"))).toEqual(["0h 0m", "0h 0m", "1h 5m", "100h 0m"]);
+  });
+
   it("tells which rows a page shows", () => {
     expect(pageText(0, 0)).toBe("No rows");
     expect(pageText(0, 3)).toBe("1–3 of 3");

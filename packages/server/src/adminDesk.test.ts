@@ -96,7 +96,7 @@ describe("the admin window", () => {
     expect(first.rows).toHaveLength(ADMIN_PAGE_SIZE);
     const found = (await ask({ type: "adminList", table: "characters", search: "player 1", page: 0 })) as Extract<AdminReply, { type: "adminRows" }>;
     expect(found.rows.map((r) => r.key).sort()).toEqual(["Player 1", "Player 10", "Player 11", "Player 12", "Player 13", "Player 14", "Player 15", "Player 16", "Player 17", "Player 18", "Player 19"]);
-    expect(found.rows.find((r) => r.key === "Player 1")!.cells).toEqual(["Player 1", "account", "7", "0", "town", "", expect.any(String)]);
+    expect(found.rows.find((r) => r.key === "Player 1")!.cells).toEqual(["Player 1", "account", "7", "0", "town", "", "0", expect.any(String)]);
   });
 
   it("never shows the hash of a PIN or of a guest's token", async () => {
@@ -174,6 +174,34 @@ describe("the admin window", () => {
     characters.saveAll(["bob"]);
     expect(store.load("Robert")!.progress.coins).toBe(77);
     expect(store.load("Bob")).toBeUndefined();
+  });
+
+  it("shows the total play time of a character, over all visits and names", async () => {
+    const { world, characters, ask } = await setup();
+    const playTime = async (key: string) => ((await ask({ type: "adminOpen", table: "characters", key })) as Extract<AdminReply, { type: "adminRow" }>).values.total_play_ms;
+    const guest = (await characters.guest("bob", null)) as { name: string };
+    characters.tick(1000);
+    expect(await playTime(guest.name)).toBe("1000"); // up to now, not up to the last save
+    characters.tick(1000);
+    await characters.claim("bob", "Bob", "1234");
+    characters.tick(1000);
+    characters.changeName("bob", "Robert");
+    characters.tick(1000);
+    await ask({ type: "adminSave", table: "characters", key: "Robert", values: { name: "Rob" } });
+    characters.tick(1000);
+    characters.leave("bob");
+    characters.tick(1000); // not playing
+    expect(await playTime("Rob")).toBe("5000");
+
+    await characters.login("bob", "Rob", "1234", IP);
+    characters.tick(1000);
+    world.damage("bob", 10_000);
+    characters.saveDeaths(new Set(["bob"]));
+    characters.tick(1000); // dead
+    characters.leave("bob");
+    expect(await playTime("Rob")).toBe("6000");
+    const list = await ask({ type: "adminList", table: "characters", search: "Rob", page: 0 });
+    expect((list as Extract<AdminReply, { type: "adminRows" }>).rows[0].cells[6]).toBe("6000");
   });
 
   it("gives an account a new PIN, but not a guest", async () => {

@@ -30,6 +30,8 @@ export class Characters {
   private busy = new Set<string>();
   /** The guests in the game, by connection: how long they have played. */
   private guests = new Map<string, { name: string; playedMs: number }>();
+  /** Every player that joined, by connection: the character and its play time that is not in the store yet. */
+  private playTimes = new Map<string, { name: string; unsavedMs: number }>();
   /** The players that died and did not respawn yet, by connection. They are still in the game: nobody else can play them. */
   private dead = new Map<string, PlayerDeath>();
   /** PIN checks per IP address, to limit guessing. */
@@ -83,6 +85,7 @@ export class Characters {
     const added = this.world.addPlayer(id, name, { progress: current.progress });
     if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
     this.guests.delete(id);
+    this.startPlayTime(id, name);
     return { type: "joined", id, name };
   }
 
@@ -101,6 +104,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.create(name, hashed.result, this.world.progress(id)!);
     this.guests.delete(id);
+    this.startPlayTime(id, name);
     return { type: "joined", id, name };
   }
 
@@ -116,6 +120,7 @@ export class Characters {
       const added = this.world.addPlayer(id, stored.name, { progress: stored.progress });
       if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
       this.guests.set(id, { name: stored.name, playedMs: stored.playedMs });
+      this.startPlayTime(id, stored.name);
       return { type: "joined", id, name: stored.name, guest: { token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
     }
     const name = this.freeGuestName();
@@ -124,6 +129,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.createGuest(name, hashToken(newToken), this.world.progress(id)!);
     this.guests.set(id, { name, playedMs: 0 });
+    this.startPlayTime(id, name);
     return { type: "joined", id, name, guest: { token: newToken, prompted: false } };
   }
 
@@ -219,6 +225,7 @@ export class Characters {
   reload(id: string, name: string): void {
     const stored = this.store.load(name);
     if (!stored) return;
+    this.renamePlayTime(id, name);
     const death = this.dead.get(id);
     if (death) Object.assign(death, { name, progress: stored.progress });
     else this.world.replacePlayer(id, name, stored.progress);
@@ -228,11 +235,13 @@ export class Characters {
   remove(id: string): void {
     this.dead.delete(id);
     this.guests.delete(id);
+    this.playTimes.delete(id);
     this.world.removePlayer(id);
   }
 
-  /** Time passes for the guests in the game; returns those to ask now to choose a name and a PIN. */
+  /** Time passes for the players in the world (not while dead); returns the guests to ask now to choose a name and a PIN. */
   tick(dtMs: number): string[] {
+    for (const [id, time] of this.playTimes) if (this.world.hasBall(id)) time.unsavedMs += dtMs;
     const ask: string[] = [];
     for (const [id, guest] of this.guests) {
       if (!this.world.hasBall(id)) continue;
@@ -249,20 +258,38 @@ export class Characters {
     this.dead.delete(id);
     this.saveAll([id]);
     this.guests.delete(id);
+    this.playTimes.delete(id);
     this.world.removePlayer(id);
   }
 
-  /** Saves every character in the world, and how long guests have played. */
+  /** Saves every character in the world, and the play time of all of them (also the dead). */
   saveAll(ids: Iterable<string>): void {
     const entries = [];
-    for (const id of ids) {
+    const connections = [...ids];
+    for (const id of connections) {
       const name = this.world.playerName(id);
       const progress = this.world.progress(id);
       if (name && progress) entries.push({ name, progress });
-      const guest = this.guests.get(id);
-      if (guest) this.store.saveGuestTime(guest.name, guest.playedMs);
     }
     this.saveEntries(entries);
+    this.savePlayTimes(connections);
+  }
+
+  /** Connection `id` plays this character from now on. */
+  private startPlayTime(id: string, name: string): void {
+    this.savePlayTimes([id]); // of the character it played before
+    this.playTimes.set(id, { name, unsavedMs: 0 });
+  }
+
+  private renamePlayTime(id: string, name: string): void {
+    const time = this.playTimes.get(id);
+    if (time) time.name = name;
+  }
+
+  private savePlayTimes(ids: readonly string[]): void {
+    const times = ids.flatMap((id) => this.playTimes.get(id) ?? []).filter((time) => time.unsavedMs > 0);
+    this.store.addPlayTime(times.map(({ name, unsavedMs }) => ({ name, ms: unsavedMs })));
+    for (const time of times) time.unsavedMs = 0;
   }
 
   /**
@@ -320,6 +347,7 @@ export class Characters {
   private rename(id: string, name: string): void {
     const death = this.dead.get(id);
     if (death) death.name = name;
+    this.renamePlayTime(id, name);
     this.world.renamePlayer(id, name);
   }
 

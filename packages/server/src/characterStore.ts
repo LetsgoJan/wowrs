@@ -28,7 +28,8 @@ export interface CharacterStore {
   /** Creates a guest; false when the name already exists (nothing changes then). */
   createGuest(name: string, tokenHash: string, progress: SavedProgress): boolean;
   loadGuest(tokenHash: string): StoredGuest | undefined;
-  saveGuestTime(name: string, playedMs: number): void;
+  /** Adds to the total play time of existing characters, accounts and guests, all at once. */
+  addPlayTime(entries: readonly { name: string; ms: number }[]): void;
   /** Turns a guest into an account: a new name and a PIN, and its token no longer works. False when the name exists. */
   claimGuest(name: string, newName: string, pinHash: string): boolean;
   /** Gives an account another name; false when that name exists (nothing changes then). Its old name is free again. */
@@ -83,9 +84,11 @@ export class MemoryCharacterStore implements CharacterStore {
     return undefined;
   }
 
-  saveGuestTime(name: string, playedMs: number): void {
-    const c = this.characters.get(name);
-    if (c?.tokenHash) c.playedMs = playedMs;
+  addPlayTime(entries: readonly { name: string; ms: number }[]): void {
+    for (const { name, ms } of entries) {
+      const c = this.characters.get(name);
+      if (c) c.playedMs += Math.round(ms);
+    }
   }
 
   claimGuest(name: string, newName: string, pinHash: string): boolean {
@@ -150,7 +153,14 @@ export class SqliteCharacterStore implements CharacterStore {
     // Guests came later: databases from before have no columns for them. A guest has an empty pin_hash.
     const columns = (this.db.prepare("PRAGMA table_info(characters)").all() as { name: string }[]).map((c) => c.name);
     if (!columns.includes("guest_token_hash")) this.db.exec("ALTER TABLE characters ADD COLUMN guest_token_hash TEXT");
-    if (!columns.includes("guest_played_ms")) this.db.exec("ALTER TABLE characters ADD COLUMN guest_played_ms INTEGER NOT NULL DEFAULT 0");
+    // The play time was only kept for guests before; now it is the total of every character.
+    if (!columns.includes("total_play_ms")) {
+      this.db.exec(
+        columns.includes("guest_played_ms")
+          ? "ALTER TABLE characters RENAME COLUMN guest_played_ms TO total_play_ms"
+          : "ALTER TABLE characters ADD COLUMN total_play_ms INTEGER NOT NULL DEFAULT 0",
+      );
+    }
     this.db.exec("CREATE UNIQUE INDEX IF NOT EXISTS guest_tokens ON characters (guest_token_hash) WHERE guest_token_hash IS NOT NULL");
   }
 
@@ -170,16 +180,18 @@ export class SqliteCharacterStore implements CharacterStore {
   }
 
   loadGuest(tokenHash: string): StoredGuest | undefined {
-    const row = this.db.prepare("SELECT name, progress, guest_played_ms FROM characters WHERE guest_token_hash = ?").get(tokenHash) as
-      | { name: string; progress: string; guest_played_ms: number }
+    const row = this.db.prepare("SELECT name, progress, total_play_ms FROM characters WHERE guest_token_hash = ?").get(tokenHash) as
+      | { name: string; progress: string; total_play_ms: number }
       | undefined;
-    return row && { name: row.name, progress: parseProgress(row.progress, this.fallbackElement()), playedMs: row.guest_played_ms };
+    return row && { name: row.name, progress: parseProgress(row.progress, this.fallbackElement()), playedMs: row.total_play_ms };
   }
 
-  saveGuestTime(name: string, playedMs: number): void {
-    this.db
-      .prepare("UPDATE characters SET guest_played_ms = ? WHERE name = ? AND guest_token_hash IS NOT NULL")
-      .run(Math.round(playedMs), name);
+  addPlayTime(entries: readonly { name: string; ms: number }[]): void {
+    if (entries.length === 0) return;
+    const update = this.db.prepare("UPDATE characters SET total_play_ms = total_play_ms + ? WHERE name = ?");
+    this.transaction(() => {
+      for (const { name, ms } of entries) update.run(Math.round(ms), name);
+    });
   }
 
   claimGuest(name: string, newName: string, pinHash: string): boolean {
@@ -222,9 +234,15 @@ export class SqliteCharacterStore implements CharacterStore {
     if (entries.length === 0) return;
     const update = this.db.prepare("UPDATE characters SET progress = ?, updated_at = ? WHERE name = ?");
     const now = this.now();
+    this.transaction(() => {
+      for (const { name, progress } of entries) update.run(serializeProgress(progress), now, name);
+    });
+  }
+
+  private transaction(work: () => void): void {
     this.db.exec("BEGIN");
     try {
-      for (const { name, progress } of entries) update.run(serializeProgress(progress), now, name);
+      work();
       this.db.exec("COMMIT");
     } catch (err) {
       this.db.exec("ROLLBACK");

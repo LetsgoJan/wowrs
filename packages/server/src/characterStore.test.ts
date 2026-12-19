@@ -56,7 +56,8 @@ describe.each(stores)("character store (%s)", (_, makeStore) => {
     store.create("Alice", "hash", PROGRESS);
     expect(store.createGuest("Alice", "t0", PROGRESS)).toBe(false);
     expect(store.createGuest("Guest 1000", "t1", PROGRESS)).toBe(true);
-    store.saveGuestTime("Guest 1000", 5000);
+    store.addPlayTime([{ name: "Guest 1000", ms: 2000 }, { name: "Nobody", ms: 1 }]);
+    store.addPlayTime([{ name: "Guest 1000", ms: 3000 }]);
     expect(store.loadGuest("t1")).toEqual({ name: "Guest 1000", progress: PROGRESS, playedMs: 5000 });
     expect(store.loadGuest("t2")).toBeUndefined();
 
@@ -122,6 +123,24 @@ describe("SQLite character store on disk", () => {
     expect(store.createGuest("Guest 1", "t1", PROGRESS)).toBe(true);
     expect(store.removeGuests(Date.now() + 1000)).toBe(1);
     expect(store.load("Alice")).toBeDefined();
+    store.close();
+  });
+
+  it("goes on with the play time that was only kept for guests before", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wowrs-"));
+    dirs.push(dir);
+    const path = join(dir, "characters.db");
+    const first = new SqliteCharacterStore(path, () => "fire");
+    first.createGuest("Guest 1", "t1", PROGRESS);
+    first.addPlayTime([{ name: "Guest 1", ms: 5000 }]);
+    first.close();
+    const old = new DatabaseSync(path);
+    old.exec("ALTER TABLE characters RENAME COLUMN total_play_ms TO guest_played_ms");
+    old.close();
+
+    const store = new SqliteCharacterStore(path, () => "fire");
+    store.addPlayTime([{ name: "Guest 1", ms: 1000 }]);
+    expect(store.loadGuest("t1")!.playedMs).toBe(6000);
     store.close();
   });
 

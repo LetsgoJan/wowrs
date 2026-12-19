@@ -23,9 +23,9 @@ export const YES_NO = ["no", "yes"] as const;
 
 /**
  * How a value is filled in. Every value is a text: "flags" are names with a comma between them,
- * "time" is in ms since 1970, "pin" is never sent to the client.
+ * "time" is in ms since 1970, "duration" in ms, "pin" is never sent to the client.
  */
-export type AdminFieldKind = "text" | "area" | "json" | "number" | "choice" | "flags" | "pin" | "time";
+export type AdminFieldKind = "text" | "area" | "json" | "number" | "choice" | "flags" | "pin" | "time" | "duration";
 
 export interface AdminField {
   name: string;
@@ -55,6 +55,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("pin", "New PIN", "pin", { max: MAX_PIN_LENGTH, note: "The PIN itself is not stored and cannot be shown. Empty: it stays the same." }),
     readOnly("created_at", "Created", "time"),
     readOnly("updated_at", "Last saved", "time"),
+    readOnly("total_play_ms", "Total play time", "duration"),
     editable("coins", "Coins", "number"),
     editable("health", "Health", "number", { note: "Empty: full health." }),
     editable("element", "Active element", "choice", { options: ELEMENTS }),
@@ -93,8 +94,8 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
 };
 
 /** The columns of the list of every table. */
-export const ADMIN_LIST: Record<AdminTable, readonly { label: string; kind?: "time" }[]> = {
-  characters: [{ label: "Name" }, { label: "Kind" }, { label: "Level" }, { label: "Coins" }, { label: "Map" }, { label: "In the game" }, { label: "Last saved", kind: "time" }],
+export const ADMIN_LIST: Record<AdminTable, readonly { label: string; kind?: "time" | "duration" }[]> = {
+  characters: [{ label: "Name" }, { label: "Kind" }, { label: "Level" }, { label: "Coins" }, { label: "Map" }, { label: "In the game" }, { label: "Total play time", kind: "duration" }, { label: "Last saved", kind: "time" }],
   board_items: [{ label: "Id" }, { label: "Tab" }, { label: "Author" }, { label: "Title" }, { label: "Created", kind: "time" }],
   board_votes: [{ label: "Post id" }, { label: "Voter" }, { label: "Vote" }, { label: "Counts for" }],
   board_comments: [{ label: "Id" }, { label: "Post id" }, { label: "Author" }, { label: "Text" }, { label: "Created", kind: "time" }],

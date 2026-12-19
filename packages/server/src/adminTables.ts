@@ -46,6 +46,7 @@ interface CharacterRow {
   progress: string;
   created_at: number;
   updated_at: number;
+  total_play_ms: number;
   guest: number;
 }
 interface ItemRow {
@@ -86,7 +87,7 @@ export interface AdminChange {
 }
 
 /** Not the hashes of the PIN and the token: those never leave the database. */
-const CHARACTER_COLUMNS = "name, progress, created_at, updated_at, guest_token_hash IS NOT NULL AS guest";
+const CHARACTER_COLUMNS = "name, progress, created_at, updated_at, total_play_ms, guest_token_hash IS NOT NULL AS guest";
 /** Where a search looks, and the order of the list. */
 const LISTS: Record<AdminTable, { columns: string; search: string[]; order: string }> = {
   characters: { columns: CHARACTER_COLUMNS, search: ["name"], order: "updated_at DESC, name" },
@@ -137,6 +138,7 @@ export class AdminTables {
           kind: row.guest ? "guest" : "account",
           created_at: String(row.created_at),
           updated_at: String(row.updated_at),
+          total_play_ms: String(row.total_play_ms),
           ...characterValues(row.name, this.progressOf(row)),
         };
       }
@@ -235,7 +237,7 @@ export class AdminTables {
         const row = raw as CharacterRow;
         const progress = this.progressOf(row);
         const playing = this.options.isPlaying(row.name) ? "yes" : "";
-        return { key: row.name, cells: [row.name, row.guest ? "guest" : "account", levelOf(progress), progress.coins, progress.mapId, playing, row.updated_at] };
+        return { key: row.name, cells: [row.name, row.guest ? "guest" : "account", levelOf(progress), progress.coins, progress.mapId, playing, row.total_play_ms, row.updated_at] };
       }
       case "board_items": {
         const row = raw as ItemRow;

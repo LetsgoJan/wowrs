@@ -222,7 +222,7 @@ export class AdminWindow {
     label.htmlFor = id;
     let input: HTMLElement;
     if (!field.edit) {
-      input = element("output", "", cellText(value, field.kind === "time" ? "time" : undefined));
+      input = element("output", "", cellText(value, field.kind));
     } else if (field.kind === "choice") {
       const select = element("select", "", ...(field.options ?? []).map((o) => new Option(o, o, false, o === value)));
       input = select;

@@ -817,6 +817,9 @@
   name "world" are in Frelyord. When the starter town grew
   (60 tiles to the west, 150 to the north), positions saved in the old town moved with it to the
   same spot.
+- The total play time of every character, account or guest, is saved too: the time it is in the world, over all visits
+  (not while it is dead and did not respawn). It goes along with a new name, and when a guest becomes an account. Only
+  admins see it (see Admin).
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
   when the server shuts down.
 - Dying: the character keeps its XP, its unlocked spells, its active element, its coins and its
@@ -1520,7 +1523,8 @@ The attack on the village:
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
   inventory, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces.
   A guest keeps its name and gets no PIN.
-  A new character is an account and needs a PIN.
+  A new character is an account and needs a PIN. The total play time is shown in the list and the form, in hours and
+  minutes; it cannot be changed.
 - A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
   was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its
   connection.
