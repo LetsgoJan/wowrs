@@ -338,7 +338,7 @@ body {
 #first-start svg {
   position: absolute;
   top: 66px;
-  right: 26px; /* its middle is below the middle of the button */
+  right: 78px; /* its middle is below the middle of the button: two buttons of 52px (with their gap) stand right of it */
   width: 120px;
   height: 170px;
   overflow: visible;
@@ -356,7 +356,7 @@ body {
 #first-start p {
   position: absolute;
   top: 262px;
-  right: 16px;
+  right: 43px;
   width: 190px;
   margin: 0;
   color: #fff4d8;
