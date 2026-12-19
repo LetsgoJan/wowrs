@@ -1030,7 +1030,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - How to play has two tabs:
   - Summary (opens first): the game at one glance, for players who know games. Mostly pictures, with as little text as possible, and
     only what is not obvious: the steps of the game (fighting, jobs, the teleport scroll, the altars, and the quest as the goal, with where it begins),
-    the circle of elements in which each is strong against the next, the keys that the screen does not show by itself (not Enter: that is obvious),
+    the circle of elements in which each is strong against the next (+50%), next to it a row for every element with the two
+    that deal +25% to it and the two it deals +25% to, the keys that the screen does not show by itself (not Enter: that is obvious),
     where to go at which average level, and some facts (dying costs nothing, healing, the Wizard).
     It fits in the window without scrolling on a laptop screen.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all

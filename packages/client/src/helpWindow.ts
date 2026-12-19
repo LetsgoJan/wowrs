@@ -1,5 +1,5 @@
 import { button, element } from "./dom";
-import { creaturePicture, elementWheel, iconPicture, summaryPicture } from "./helpPictures";
+import { creaturePicture, elementRows, elementWheel, iconPicture, summaryPicture } from "./helpPictures";
 import { HELP_TOPICS, SUMMARY_FACTS, SUMMARY_KEYS, SUMMARY_LOOP, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
 
 /**
@@ -28,7 +28,7 @@ function summary(): HTMLElement[] {
   const facts = element("ul", "help-facts", ...SUMMARY_FACTS.map(({ picture, text }) => element("li", "", summaryPicture(picture, 30, 30), text)));
   return [
     loop,
-    element("div", "help-middle", elementWheel(190), keys),
+    element("div", "help-middle", elementWheel(190), elementRows(190, 214), keys),
     element("h3", "", "Where to go, by average level"),
     places,
     facts,

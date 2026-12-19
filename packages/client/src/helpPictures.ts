@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, NPC_TYPES, WIZARD_NAME, type Element } from "@wowrs/shared";
+import { ELEMENT_COLORS, NPC_TYPES, WIZARD_NAME, elementMatchups, type Element } from "@wowrs/shared";
 import { drawAltar, drawSymbolStone } from "./altars";
 import { PLAYER_OUTLINE, drawFigure } from "./figure";
 import { elementCircle, type HelpIcon, type SummaryPicture } from "./helpText";
@@ -10,6 +10,8 @@ import { drawNpc } from "./npcSprites";
 type Ctx = CanvasRenderingContext2D;
 const DOWN = Math.PI / 2;
 const GOLD = "#e8c467";
+const GOOD = "#8ed46a";
+const BAD = "#f07a6a";
 
 /** A canvas of this size (CSS pixels) with a drawing around its middle. */
 function picture(width: number, height: number, draw: (ctx: Ctx) => void): HTMLCanvasElement {
@@ -146,12 +148,51 @@ export function elementWheel(size: number): HTMLCanvasElement {
       arrow(ctx, from.x + ux * gap, from.y + uy * gap, to.x - ux * gap, to.y - uy * gap, 10);
     });
     circle.forEach((element, i) => drawSymbolStone(ctx, element, at(i).x, at(i).y, stone));
-    ctx.fillStyle = "#8ed46a";
+    ctx.fillStyle = GOOD;
     ctx.textAlign = "center";
     ctx.font = "bold 24px Georgia, serif";
     ctx.fillText("+50%", 0, 2);
     ctx.fillStyle = "#e6d8b8";
     ctx.font = "14px Georgia, serif";
     ctx.fillText("damage", 0, 20);
+  });
+}
+
+/**
+ * The +25% bonuses, with a row for every element (in the order of the circle): on the left the two that deal
+ * more damage to it, on the right the two it deals more damage to.
+ */
+export function elementRows(width: number, height: number): HTMLCanvasElement {
+  return picture(width, height, (ctx) => {
+    const circle = elementCircle();
+    const head = 32;
+    const row = (height - head) / circle.length;
+    const stone = row / 2 - 1;
+    const small = stone * 0.86;
+    const outer = width / 2 - small - 1;
+    const inner = outer - small * 2 - 3;
+    ctx.textAlign = "center";
+    for (const [side, color, label] of [[-1, BAD, "takes"], [1, GOOD, "deals"]] as const) {
+      const middle = (side * (inner + outer)) / 2;
+      ctx.fillStyle = "#e6d8b8";
+      ctx.font = "14px Georgia, serif";
+      ctx.fillText(label, middle, -height / 2 + 11);
+      ctx.fillStyle = color;
+      ctx.font = "bold 16px Georgia, serif";
+      ctx.fillText("+25%", middle, -height / 2 + 27);
+    }
+    circle.forEach((element, i) => {
+      const y = -height / 2 + head + row * (i + 0.5);
+      const { strongAgainst, weakAgainst } = elementMatchups(element);
+      const [near, far] = [stone + 4, inner - small - 4];
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = ctx.fillStyle = BAD;
+      arrow(ctx, -far, y, -near, y, 8);
+      ctx.strokeStyle = ctx.fillStyle = GOOD;
+      arrow(ctx, near, y, far, y, 8);
+      drawSymbolStone(ctx, element, 0, y, stone);
+      weakAgainst.plus25.forEach((e, n) => drawSymbolStone(ctx, e, n ? -inner : -outer, y, small));
+      strongAgainst.plus25.forEach((e, n) => drawSymbolStone(ctx, e, n ? outer : inner, y, small));
+    });
   });
 }
