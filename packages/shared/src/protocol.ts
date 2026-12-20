@@ -11,6 +11,7 @@ import type { ChatLine } from "./chat";
 import type { BallChange } from "./stateDelta";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
+import { parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
 import { BANK_MAX_SLOTS } from "./bank";
 import type { LeaderboardRow } from "./leaderboard";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
@@ -87,6 +88,7 @@ export interface BallState extends Stats {
 export type ClientMessage =
   | BoardRequest
   | AdminRequest
+  | FriendRequest
   /** Log in with an existing account. */
   | { type: "login"; name: string; pin: string }
   /** Create an account and start playing with it. */
@@ -151,6 +153,7 @@ export type ClientMessage =
 export type ServerMessage =
   | BoardReply
   | AdminReply
+  | FriendReply
   /**
    * In the game, as the character with this name. Only for a guest: its secret token, and whether it
    * was asked to save already. `debug`: this server allows the debug features. `admin`: this account
@@ -310,7 +313,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         ? { type: "dropItem", slot: msg.slot as number }
         : null;
     default:
-      return parseBoardRequest(msg) ?? parseAdminRequest(msg);
+      return parseBoardRequest(msg) ?? parseAdminRequest(msg) ?? parseFriendRequest(msg);
   }
 }
 
@@ -344,7 +347,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "shop" ||
     msg.type === "bank" ||
     msg.type === "leaderboard" ||
-    (typeof msg.type === "string" && /^(board|admin)/.test(msg.type)) ||
+    (typeof msg.type === "string" && /^(board|admin|friend)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {
     return msg as ServerMessage;
