@@ -1,20 +1,38 @@
 import { describe, it, expect } from "vitest";
-import { FISHING, JOBS, tileCenter, xpForLevel } from "@wowrs/shared";
+import { BALL_RADIUS, FISHING, JOBS, LANDMARKS, TOWN_MAP, TOWN_NAME, placeNameAt, tileCenter, xpForLevel } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { BUBBLE_SPOT_RADIUS, FishingGame, FishingWaters, fishingWaters } from "./fishing";
 import { JobSystems } from "./jobGames";
 
-// A pier ("=") into the water ("w"): row 2 is pier from x = 3; ground on the left with the spawn.
-const MAP = mapFromRows(["gggwwwwwww", "gggwwwwwww", "gPg=======", "gggwwwwwww", "gggwwwwwww", "gggwwwwwww", "gggwwwwwww"]);
+// A pier ("=") into the water ("w"): rows 2 to 4 are pier from x = 3; ground on the left with the spawn.
+const MAP = mapFromRows(["gggwwwwwww", "gggwwwwwww", "ggg=======", "gPg=======", "ggg=======", "gggwwwwwww", "gggwwwwwww", "gggwwwwwww"]);
 
 describe("fishing waters", () => {
-  it("are the water tiles within 40 units of the pier", () => {
+  it("are the water tiles within 40 units of the pier and within cast range of a place to stand on it", () => {
     const waters = fishingWaters(MAP);
-    // The pier is row 2 (y 20 to 30): the center of row 6 (y 65) is 35 units away, so all rows count.
+    // The pier is rows 2 to 4 (y 20 to 50): the center of row 7 (y 75) is 25 units away, but a ball only fits
+    // in the middle row (y 35), 40 units from it: all rows count.
     const rows = new Set(waters.map((w) => (w.y - 5) / 10));
-    expect(rows).toEqual(new Set([0, 1, 3, 4, 5, 6]));
+    expect(rows).toEqual(new Set([0, 1, 5, 6, 7]));
     // Water tiles only: none on the ground.
     expect(waters.every((w) => w.x > tileCenter(2))).toBe(true);
+  });
+
+  describe("on the map of the town", () => {
+    const waters = fishingWaters(TOWN_MAP);
+    const lighthouse = LANDMARKS.find((l) => l.type === "lighthouse")!;
+
+    it("are only along the pier of the town, not by the piers in the zones (Driftmoor Coast, ...)", () => {
+      expect(waters.length).toBeGreaterThan(100);
+      expect(waters.every((w) => placeNameAt("town", w.x, w.y) === TOWN_NAME)).toBe(true);
+    });
+
+    it("are not around the end of the pier, where the lighthouse leaves no room to stand", () => {
+      // Nowhere to stand within 30 + 10 units of the lighthouse's center: a bubble spot is within cast range of a place to stand.
+      const nearest = Math.min(...waters.map((w) => Math.hypot(w.x - lighthouse.x, w.y - lighthouse.y)));
+      expect(nearest).toBeGreaterThan(lighthouse.radius + BALL_RADIUS);
+      expect(waters.every((w) => w.x < lighthouse.x + lighthouse.radius)).toBe(true);
+    });
   });
 });
 

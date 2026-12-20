@@ -1344,7 +1344,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   copper ore an orange-brown lump, iron ore a dark grey lump, an iron bar a grey bar, raw meat a
   red steak, cooked meat a brown steak, an ice block a light blue cube, malt a small sack and a
   barrel of ale a barrel.
-- Fishing: bubble spots appear in the water within 40 units of the pier, one every 3 to 6 seconds,
+- Fishing: bubble spots appear in the water within 40 units of the pier of the town (not by the piers in the
+  zones, such as those of the Driftmoor Coast), and only where a player can stand on that pier within
+  50 units of them (so not around its end, where the lighthouse leaves no room), one every 3 to 6 seconds,
   at most 4 at once; each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8
   seconds: E during the dip catches the fish (success). E before the dip, or no E during it, and

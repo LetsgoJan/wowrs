@@ -1,4 +1,16 @@
-import { BALL_RADIUS, FISHING, JOB_START_RANGE, TILE_SIZE, tileCenter, type FishingView, type GameMap } from "@wowrs/shared";
+import {
+  BALL_RADIUS,
+  FISHING,
+  JOB_START_RANGE,
+  TILE_SIZE,
+  TOWN_MAP,
+  isBlocked,
+  landmarkObstacles,
+  tileCenter,
+  zoneAt,
+  type FishingView,
+  type GameMap,
+} from "@wowrs/shared";
 import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
 import type { Random } from "./world";
 
@@ -9,10 +21,38 @@ export const BUBBLE_SPOT_RADIUS = FISHING.castRange - BALL_RADIUS - JOB_START_RA
 /** Bubble spots keep at least this distance (units) from each other. */
 const BUBBLE_SPACING = 30;
 
-/** Centers of the water tiles within FISHING.pierReach of a pier tile: where bubble spots can appear. */
+/**
+ * The pier tiles where people fish: on the map of the town only the pier of the town itself (outside the zones),
+ * not the piers of the Driftmoor Coast, Stonecrown, ...
+ */
+function isFishingPier(map: GameMap, x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= map.width || y >= map.height || map.terrain[y * map.width + x] !== "pier") return false;
+  return map !== TOWN_MAP || zoneAt("town", tileCenter(x), tileCenter(y)) === null;
+}
+
+/**
+ * Centers of the water tiles where bubble spots can appear: within FISHING.pierReach of a fishing pier tile, and
+ * within FISHING.castRange of the center of a fishing pier tile where a ball can stand (not in the lighthouse).
+ */
 export function fishingWaters(map: GameMap): { x: number; y: number }[] {
+  const obstacles = landmarkObstacles(map);
+  // A ball on the center of a tile reaches into the 8 tiles around it (BALL_RADIUS is one tile).
+  const fitsBetweenTiles = (x: number, y: number) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => !isBlocked(map, x + dx, y + dy)));
+  const canStand = (x: number, y: number) =>
+    isFishingPier(map, x, y) &&
+    fitsBetweenTiles(x, y) &&
+    obstacles.every((o) => Math.hypot(tileCenter(x) - o.x, tileCenter(y) - o.y) >= o.radius + BALL_RADIUS);
+  const castTiles = Math.ceil(FISHING.castRange / TILE_SIZE);
+  const inCastRange = (tx: number, ty: number) => {
+    for (let dy = -castTiles; dy <= castTiles; dy++) {
+      for (let dx = -castTiles; dx <= castTiles; dx++) {
+        if (Math.hypot(dx, dy) * TILE_SIZE <= FISHING.castRange && canStand(tx + dx, ty + dy)) return true;
+      }
+    }
+    return false;
+  };
   const reachTiles = Math.ceil(FISHING.pierReach / TILE_SIZE) + 1;
-  const isPier = (x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height && map.terrain[y * map.width + x] === "pier";
+  const isPier = (x: number, y: number) => isFishingPier(map, x, y);
   const out: { x: number; y: number }[] = [];
   map.terrain.forEach((t, i) => {
     if (t !== "water" && t !== "shallowWater") return;
@@ -29,7 +69,7 @@ export function fishingWaters(map: GameMap): { x: number; y: number }[] {
         const ex = Math.max(px - cx, 0, cx - (px + TILE_SIZE));
         const ey = Math.max(py - cy, 0, cy - (py + TILE_SIZE));
         if (Math.hypot(ex, ey) <= FISHING.pierReach) {
-          out.push({ x: cx, y: cy });
+          if (inCastRange(tx, ty)) out.push({ x: cx, y: cy });
           return;
         }
       }
