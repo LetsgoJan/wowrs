@@ -9,6 +9,8 @@ import type { Friends } from "./friends";
 export class FriendsDesk {
   /** The friend whose messages each connection looks at. */
   private looking = new Map<string, string>();
+  /** The name of every connection in the game, as its friends know it. */
+  private names = new Map<string, string>();
 
   constructor(
     private friends: Friends,
@@ -80,6 +82,7 @@ export class FriendsDesk {
   joined(id: string): void {
     const name = this.nameOf(id);
     if (name === null) return;
+    this.names.set(id, name);
     this.sendList(id, name);
     this.refreshAll(this.friends.relatedTo(name));
   }
@@ -87,11 +90,24 @@ export class FriendsDesk {
   /** A connection closed; its character had this name (null: it was not in the game). Its friends see it is not online. */
   left(id: string, name: string | null): void {
     this.looking.delete(id);
+    this.names.delete(id);
     if (name !== null) this.refreshAll(this.friends.relatedTo(name));
   }
 
-  /** A player has another name now (its friends went along with it): everybody who sees it gets the new one. */
-  renamed(oldName: string, newName: string): void {
+  /**
+   * The character of connection `id` may have another name now (a new name, a guest that became an
+   * account, a change by an admin). Its friends went along with it in the database.
+   */
+  checkName(id: string): void {
+    const before = this.names.get(id);
+    const name = this.nameOf(id);
+    if (before === undefined || name === null || name === before) return;
+    this.names.set(id, name);
+    this.renamed(before, name);
+  }
+
+  /** Everybody who sees the player gets its new name. */
+  private renamed(oldName: string, newName: string): void {
     for (const [looker, friend] of this.looking) if (friend === oldName) this.looking.set(looker, newName);
     this.refreshAll([newName, ...this.friends.relatedTo(newName)]);
   }

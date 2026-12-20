@@ -4,10 +4,12 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
+import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
+import { Friends } from "./friends";
+import { FriendsDesk } from "./friendsDesk";
 import { AdminDesk } from "./adminDesk";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { AdminTables } from "./adminTables";
@@ -42,6 +44,8 @@ const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../
 const world = new Game();
 const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
 const characters = new Characters(world, store);
+/** After the store: the friends follow the characters in its table. */
+const friends = new Friends(resolve(DATA_DIR, "characters.db"));
 /** The accounts of the developers (see docs/HOSTING.md): they run the dev board and can use the admin window. */
 const devAccounts = parseDevAccounts(process.env.DEV_ACCOUNTS);
 const board = new Board(resolve(DATA_DIR, "characters.db"), devAccounts);
@@ -98,6 +102,16 @@ const boardDesk = new BoardDesk(
   },
 );
 
+const friendsDesk = new FriendsDesk(
+  friends,
+  (id) => characters.playerInfo(id)?.name ?? null,
+  (name) => characters.connectionOf(name),
+  (id, reply) => {
+    const socket = sockets.get(id);
+    if (socket) send(socket, reply);
+  },
+);
+
 const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
   devAccounts: characters.devAccounts,
   fallbackElement: () => world.randomElement(),
@@ -114,6 +128,7 @@ const adminDesk = new AdminDesk(adminTables, characters, scryptPins, {
   },
   onChanged: (id, newName) => {
     forgetSent(id); // it is told everything again
+    friendsDesk.checkName(id);
     const socket = sockets.get(id);
     if (newName === null || !socket) return;
     chat.rename(id, newName);
@@ -165,7 +180,10 @@ wss.on("connection", (socket, req) => {
       characters
         .claim(id, msg.name, msg.pin)
         .then((reply) => {
-          if (reply?.type === "claimed") chat.rename(id, reply.name);
+          if (reply?.type === "claimed") {
+            chat.rename(id, reply.name);
+            friendsDesk.checkName(id);
+          }
           if (reply) send(socket, reply);
         })
         .catch((err: unknown) => console.log(`saving a guest failed: ${String(err)}`));
@@ -173,7 +191,10 @@ wss.on("connection", (socket, req) => {
     }
     if (msg.type === "changeName") {
       const reply = characters.changeName(id, msg.name);
-      if (reply?.type === "nameChanged") chat.rename(id, reply.name);
+      if (reply?.type === "nameChanged") {
+        chat.rename(id, reply.name);
+        friendsDesk.checkName(id);
+      }
       if (reply) send(socket, reply);
       return;
     }
@@ -203,6 +224,7 @@ wss.on("connection", (socket, req) => {
           const { history, line } = chat.join(id, name);
           send(socket, { type: "chatHistory", lines: history });
           sendChat(line);
+          friendsDesk.joined(id);
         })
         .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
       return;
@@ -237,6 +259,15 @@ wss.on("connection", (socket, req) => {
       }
       return;
     }
+    if (isFriendRequest(msg)) {
+      try {
+        friendsDesk.handle(id, msg);
+      } catch (err) {
+        console.log(`friends failed: ${String(err)}`);
+        send(socket, { type: "friendError", text: "Something went wrong. Try again later." });
+      }
+      return;
+    }
     if (isAdminRequest(msg)) {
       adminDesk.handle(id, msg, ip).catch((err: unknown) => {
         console.log(`the admin window failed: ${String(err)}`);
@@ -256,6 +287,7 @@ wss.on("connection", (socket, req) => {
   socket.on("error", (err) => console.log(`connection error: ${err.message}`));
 
   socket.on("close", () => {
+    const name = characters.playerInfo(id)?.name ?? null;
     sockets.delete(id);
     views.delete(id);
     sentStates.delete(id);
@@ -269,6 +301,11 @@ wss.on("connection", (socket, req) => {
     } catch (err) {
       console.log(`saving on disconnect failed: ${String(err)}`);
       world.removePlayer(id);
+    }
+    try {
+      friendsDesk.left(id, name); // after leaving: its friends see it is not online any more
+    } catch (err) {
+      console.log(`friends failed: ${String(err)}`);
     }
   });
 });
@@ -357,6 +394,7 @@ function shutdown(signal: string): void {
     characters.saveDeaths(sockets);
     store.close();
     board.close();
+    friends.close();
     adminTables.close();
     chatStore.close();
   } finally {

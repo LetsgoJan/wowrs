@@ -230,6 +230,22 @@ describe("the friends desk", () => {
     expect(take().find((s) => s.id === "b")).toEqual({ id: "b", reply: { type: "friends", friends: [{ name: "Alice", unread: 1, online: true }], incoming: [], outgoing: [] } });
   });
 
+  it("lets friends see a new name of a player", () => {
+    const { desk, take, friends, online, store } = makeDesk();
+    friends.invite("Alice", "Bob");
+    friends.accept("Bob", "Alice");
+    desk.joined("a");
+    desk.checkName("a"); // the same name: nothing to tell
+    take();
+    store.rename("Alice", "Alicia");
+    online.set("a", "Alicia");
+    desk.checkName("a");
+    expect(take()).toEqual([
+      { id: "a", reply: { type: "friends", friends: [{ name: "Bob", unread: 0, online: true }], incoming: [], outgoing: [] } },
+      { id: "b", reply: { type: "friends", friends: [{ name: "Alicia", unread: 0, online: true }], incoming: [], outgoing: [] } },
+    ]);
+  });
+
   it("lets friends see when a player comes online and goes", () => {
     const { desk, take, friends, online } = makeDesk();
     friends.invite("Alice", "Carol");
