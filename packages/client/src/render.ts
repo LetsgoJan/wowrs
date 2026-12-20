@@ -35,6 +35,8 @@ import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 import { drawNpc } from "./npcSprites";
 import { drawSpeechBubble } from "./speechBubbles";
+import { PetFollower } from "./petMotion";
+import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
@@ -90,6 +92,8 @@ export interface OwnOverlay {
 
 /** The direction each character faces, from its moves. */
 const facing = new FacingTracker();
+/** Where the pets of the players are. */
+const pets = new PetFollower();
 
 /**
  * Draws the world with the camera centered on the own player.
@@ -146,6 +150,10 @@ export function render(
   ctx.font = "20px system-ui, sans-serif";
   ctx.textAlign = "center";
   facing.keepOnly(balls.map((p) => p.id));
+  // Pets float behind their players, under every character.
+  const withPet = balls.filter((p) => p.pet && !p.isNpc);
+  pets.keepOnly(withPet.map((p) => p.id));
+  for (const p of withPet) drawPet(ctx, p.pet!, pets.update(p.id, p.x, p.y, timeMs));
   for (const p of balls) {
     const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
     const tracked = facing.update(p.id, p.x, p.y);
