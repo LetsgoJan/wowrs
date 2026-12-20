@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -57,8 +57,10 @@ export class Menu {
     map: document.querySelector<HTMLElement>("#world-map")!,
     admin: document.querySelector<HTMLElement>("#admin")!,
     friends: document.querySelector<HTMLElement>("#friends")!,
+    pets: document.querySelector<HTMLElement>("#pets")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
+  private petsButton = this.root.querySelector<HTMLButtonElement>('[data-window="pets"]')!;
   private handlers: MenuHandlers;
   private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
   private panels = [...this.windows.settings.querySelectorAll<HTMLElement>("[data-panel]")];
@@ -119,6 +121,13 @@ export class Menu {
   allowAdmin(allowed: boolean): void {
     this.adminButton.hidden = !allowed;
     if (!allowed && !this.windows.admin.hidden) this.show(null);
+  }
+
+  /** The pets window is only there in the game, once the player has unlocked a pet. */
+  allowPets(allowed: boolean): void {
+    if (this.petsButton.hidden !== allowed) return;
+    this.petsButton.hidden = !allowed;
+    if (!allowed && !this.windows.pets.hidden) this.show(null);
   }
 
   private showTab(name: TabName): void {

@@ -1623,3 +1623,47 @@ li.board-row:hover {
 #friends-message:empty {
   display: none;
 }
+
+#pets {
+  width: min(420px, calc(100vw - 24px));
+}
+
+#pets-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.pet-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 2px solid var(--gold-dark);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pet-slot:hover:not(:disabled),
+.pet-slot:focus-visible {
+  border-color: var(--gold);
+}
+
+.pet-slot[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(232, 196, 103, 0.25);
+}
+
+.pet-slot.locked {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pet-slot.locked canvas {
+  filter: grayscale(1) brightness(0.7);
+}

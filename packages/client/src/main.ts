@@ -20,6 +20,7 @@ import {
   type WorkState,
   type BoardReply,
   type AdminReply,
+  unlockedPets,
 } from "@wowrs/shared";
 import { spellAt } from "./elementBar";
 import { restartsClock } from "./jobViews/common";
@@ -65,6 +66,7 @@ import { BoardWindow } from "./boardWindow";
 import { AdminWindow } from "./adminWindow";
 import { LeaderboardWindow } from "./leaderboardWindow";
 import { FriendsWindow } from "./friendsWindow";
+import { PetsWindow } from "./petsWindow";
 import { UPDATED_TEXT, isOutdated, noteUpdate, ownClientScript, servedClientScript, takeUpdateNote, type UpdatedView } from "./clientVersion";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
@@ -230,6 +232,9 @@ const friends = new FriendsWindow({
   onNews: () => sounds.add({ sound: "chatTick" }),
 });
 
+// The pets window (in the menu), once a pet is unlocked.
+const pets = new PetsWindow((message) => send(message));
+
 // The admin window, for developers (in the menu).
 const admin = new AdminWindow((message) => send(message));
 const firstStart = new FirstStartGuide(() => localStorage);
@@ -394,6 +399,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   accountTab.show(null);
   menu.allowDebug(false);
   menu.allowAdmin(false);
+  menu.allowPets(false);
   menu.close();
   firstStart.stop();
   canvas.hidden = true;
@@ -579,6 +585,10 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now, possessions?.equipment);
+      if (me) {
+        menu.allowPets(unlockedPets(me.elementLevels).length > 0);
+        pets.update(me.elementLevels, me.pet ?? null);
+      }
       bullets.receive(msg.time, msg.shots, msg.hits);
       spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
