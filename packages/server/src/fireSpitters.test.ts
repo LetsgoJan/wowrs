@@ -55,7 +55,7 @@ describe("FireSpitters", () => {
     const { hits } = spitters.takeEvents();
     expect(hits).toHaveLength(1);
     expect(hits[0].time).toBeGreaterThan(0);
-    expect(hits[0].time).toBeLessThan(300); // ~86 units at 320 per second
+    expect(hits[0].time).toBeLessThan(400); // ~86 units at 256 per second
     expect(spitters.bullets).toHaveLength(0);
   });
 
