@@ -37,7 +37,7 @@ import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
-import { CHAT_INPUT_HEIGHT, ChatLog, chatLayout } from "./chatBox";
+import { CHAT_INPUT_HEIGHT, ChatBox, chatLayout, chatTarget, wheelRows } from "./chatBox";
 import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
 import type { ActionHint } from "./actionHint";
 import { ShopScreen, articleAt, insideShop, nearWizard } from "./shopScreen";
@@ -253,12 +253,13 @@ const dialog = new DialogPanel((option) => {
 });
 const questLog = new QuestLog(() => sounds.add({ sound: "uiClick" }));
 
-// The global chat: the lines received, and the line to type a message in (opened with Enter).
-const chatLog = new ChatLog();
+// The global chat: the box with the lines, and the line to type a message in (opened with Enter).
+const chatBox = new ChatBox(() => localStorage);
 const chatInput = document.querySelector<HTMLInputElement>("#chat-input")!;
 chatInput.maxLength = CHAT_MAX_LENGTH;
 
 function openChat(): void {
+  chatBox.setCollapsed(false);
   const layout = chatLayout(canvas.clientWidth, canvas.clientHeight);
   Object.assign(chatInput.style, {
     left: `${layout.left + 4}px`,
@@ -279,7 +280,10 @@ function closeChat(): void {
 chatInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     const text = chatInput.value.trim();
-    if (text) send({ type: "chat", text });
+    if (text) {
+      send({ type: "chat", text });
+      chatBox.toNewest(); // to see the own message
+    }
     closeChat();
   } else if (e.key === "Escape") {
     closeChat();
@@ -323,7 +327,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   notice.clear();
   coinPopups.clear();
   speech.clear();
-  chatLog.clear();
+  chatBox.clear();
   shop.reset();
   bank.reset();
   board.reset();
@@ -461,10 +465,10 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       coinPopups.add(msg.coins, performance.now());
       sounds.add({ sound: "coins" });
     } else if (msg.type === "chatHistory") {
-      chatLog.add(msg.lines);
+      chatBox.history(msg.lines);
     } else if (msg.type === "chat") {
       const { line } = msg;
-      chatLog.add([line]);
+      chatBox.add(line);
       if (line.kind === "player") {
         speech.show(line.senderId, line.text, performance.now());
         if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
@@ -589,17 +593,51 @@ canvas.addEventListener("mouseleave", () => {
   mouse = null;
 });
 
-/** The spell at a point of the screen that a click casts, or null: the open shop and inventory screen lie over the spells. */
-function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
+/** Is the open shop, bank or inventory screen at this point of the screen? They lie over the spells and the chat. */
+function coveredByPanel(x: number, y: number): boolean {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   const own = openBank();
-  if (!possessions || fallen || (shop.open && insideShop(w, h, x, y)) || (own && bankTarget(w, h, own, x, y)) || (inventoryScreen.open && insideInventory(w, h, x, y))) return null;
-  return spellAt(w, h, x, y);
+  return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
+}
+
+/** What of the chat box is at a point of the screen. */
+function chatAt(x: number, y: number): ReturnType<typeof chatTarget> {
+  if (!myId || firstStart.isActive() || coveredByPanel(x, y)) return null;
+  return chatTarget(canvas.clientWidth, canvas.clientHeight, chatBox, !chatInput.hidden, x, y);
+}
+
+// The mouse wheel over the chat box reads back older lines. Small moves of a touchpad add up to a row.
+let wheelRest = 0;
+for (const element of [canvas, chatInput] as HTMLElement[]) {
+  element.addEventListener(
+    "wheel",
+    (e) => {
+      if (chatAt(e.clientX, e.clientY) !== "rows") return;
+      e.preventDefault();
+      wheelRest += wheelRows(e.deltaY, e.deltaMode);
+      const rows = Math.trunc(wheelRest);
+      wheelRest -= rows;
+      if (rows !== 0) chatBox.scroll(rows);
+    },
+    { passive: false },
+  );
+}
+
+/** The spell at a point of the screen that a click casts, or null. */
+function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
+  if (!possessions || fallen || coveredByPanel(x, y)) return null;
+  return spellAt(canvas.clientWidth, canvas.clientHeight, x, y);
 }
 
 // A click on a spell does the same as its key. A click on a shop article buys one; a click on an inventory slot uses its
 // item, Shift + click drops it.
 canvas.addEventListener("mousedown", (e) => {
+  // The bar of the chat also works while the player is dead.
+  if (e.button === 0 && chatAt(e.offsetX, e.offsetY) === "header") {
+    chatBox.setCollapsed(!chatBox.collapsed);
+    sounds.add({ sound: "uiClick" });
+    return;
+  }
   if (!possessions || fallen) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
@@ -663,7 +701,7 @@ function frame() {
     const bulletPositions = bullets.positions(shownTime);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
-    canvas.style.cursor = mouse && clickableSpell(mouse.x, mouse.y) ? "pointer" : "";
+    canvas.style.cursor = mouse && (clickableSpell(mouse.x, mouse.y) || chatAt(mouse.x, mouse.y) === "header") ? "pointer" : "";
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
@@ -698,7 +736,7 @@ function frame() {
         // With the shop open E closes it, and while typing E and T are letters.
         hints: shop.open || bank.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
-        chat: { lines: chatLog.lines(), typing: !chatInput.hidden },
+        chat: { box: chatBox, typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
         bank: openBank(),
         mouse,

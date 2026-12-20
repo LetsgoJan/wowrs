@@ -104,6 +104,7 @@ describe("job messages", () => {
     expect(parseClientMessage('{"type":"useItem","slot":28}')).toBeNull();
     expect(parseServerMessage('{"type":"shop"}')).toEqual({ type: "shop" });
     expect(parseClientMessage('{"type":"chat","text":5}')).toBeNull();
+    for (const reply of [{ type: "chat", line: { kind: "system", text: "hi" } }, { type: "chatHistory", lines: [] }]) expect(parseServerMessage(JSON.stringify(reply))).toEqual(reply);
     for (const slot of ["-1", "28", "1.5", '"3"']) expect(parseClientMessage(`{"type":"dropItem","slot":${slot}}`)).toBeNull();
   });
 

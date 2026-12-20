@@ -994,7 +994,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
 - Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
-  about 380 pixels wide, in the same style as the stats panel. It shows the last 8 lines, the
+  about 380 pixels wide, in the same style as the stats panel. It shows 8 lines, the
   newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
   name bold in the color of the sender's active element when it was sent. Messages that a player
   joined or left the game ("Alice joined the game.", "Alice left the game.") are yellow.
@@ -1008,6 +1008,13 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - The server saves the last 100 lines in the database (older ones are removed) and sends them to a
     player that joins, also after a restart. The lines that a player joined or left are saved too
     and count towards the 100.
+  - The mouse wheel over the chat box scrolls up to read back those 100 lines (a thin bar on the right
+    shows where you are). While reading back, a new message does not move the lines; scrolling down or
+    sending a message goes back to the newest.
+  - A bar "Chat" on top of the box collapses it with a click, and expands it again. Collapsed only the
+    bar is left, at the bottom, with how many messages of players came in since ("Chat (3 new)"; joined
+    and left lines do not count). Enter expands the chat to type. The browser remembers whether it is
+    collapsed. The bar also works while the player is dead.
   - A chat message also shows above the sender's ball for 6 seconds, as a speech bubble like those
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
   - A message of another player plays a soft tick (see Audio).
@@ -1133,6 +1140,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - Q: open or close the quest log (see Quests).
 - 1 to 9 in a dialog: choose an answer. E goes on when there is only one answer, Escape closes the dialog.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
+- Mouse wheel over the chat: read back older lines. Click on its bar: collapse or expand it.
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the

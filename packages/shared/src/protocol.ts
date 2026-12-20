@@ -309,6 +309,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "coins" ||
     msg.type === "speech" ||
     msg.type === "chat" ||
+    msg.type === "chatHistory" ||
     msg.type === "quests" ||
     msg.type === "questNews" ||
     msg.type === "dialog" ||
