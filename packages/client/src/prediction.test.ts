@@ -98,6 +98,23 @@ describe("Predictor", () => {
     expect(p.position(now)!.x).toBeCloseTo(shown.x, 9);
   });
 
+  it("hardly moves the shown ball when the server sends its place rounded to 1/100", () => {
+    const server = serverAfter(steps(4));
+    const round = (v: number) => Math.round(v * 100) / 100;
+    const now = MOVE_STEP_MS * 10 + 1;
+    const walked = (me: BallState) => {
+      const p = started();
+      p.setKeys(RIGHT);
+      p.update(now);
+      p.serverState(me, [me], now);
+      for (let t = now + 50; t <= now + 500; t += 50) p.update(t);
+      return p.position(now + 500)!.x;
+    };
+    const exact = walked(ball({ x: server.x, y: server.y, vx: server.vx, vy: server.vy, inputSeq: 4 }));
+    const rounded = walked(ball({ x: round(server.x), y: round(server.y), vx: round(server.vx), vy: round(server.vy), inputSeq: 4 }));
+    expect(Math.abs(rounded - exact)).toBeLessThan(0.01);
+  });
+
   it("keeps gliding after the keys are released, to a stop", () => {
     const p = started();
     p.setKeys(RIGHT);

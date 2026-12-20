@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
-import { SentState, StateMessages } from "./stateMessage";
+import { SentState, StateMessages, forSending, shotForSending } from "./stateMessage";
 import { Game } from "./game";
 import { World } from "./world";
 import { TEST_MAP } from "./testWorld";
@@ -124,12 +124,35 @@ describe("state messages", () => {
         const got = msg ? c.receiver.receive(msg) : c.last!;
         c.last = got;
         const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
-        const expected = game.worlds[mapId].snapshot().filter((b) => inView(center, VIEW, b));
+        const expected = game.worlds[mapId].snapshot().filter((b) => inView(center, VIEW, b)).map(forSending);
         expect([...got.balls].sort(byId)).toEqual(JSON.parse(JSON.stringify(expected.sort(byId))));
         expect(got.work).toEqual(JSON.parse(JSON.stringify(map.work)));
       }
     }
     expect(changes).toBeGreaterThan(100);
+  });
+});
+
+describe("what is sent", () => {
+  it("has places and speeds to 1/100, health to 1/10 and progress to 1/1000", () => {
+    const { state } = stateWith([[0, 0]]);
+    const ball = { ...state.balls[0], x: 1.23456, y: -7.891, vx: 199.999, vy: 0.004, health: 12.345, recall: 0.12345, unlocking: { element: "ice" as const, progress: 0.98765 } };
+    expect(forSending(ball)).toMatchObject({ x: 1.23, y: -7.89, vx: 200, vy: 0, health: 12.3, recall: 0.123, unlocking: { element: "ice", progress: 0.988 } });
+    expect(forSending(state.balls[0])).not.toHaveProperty("recall");
+  });
+
+  it("has bullet directions to 1/10000 and times to 1/10 ms", () => {
+    const shot = { id: 1, x: 10, y: 20, dx: -0.6138286827242699, dy: 0.7894392619226558, firedAt: 45.83928699731676 };
+    expect(shotForSending(shot)).toEqual({ id: 1, x: 10, y: 20, dx: -0.6138, dy: 0.7894, firedAt: 45.8 });
+  });
+
+  it("does not make a change of a ball out of a difference that rounding hides", () => {
+    const { ids, state } = stateWith([[0, 0]]);
+    const sent = new SentState();
+    new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW);
+    const goblin = state.stateOf(ids[0]);
+    const nudged = { ...state, hits: [], stateOf: (id: string) => (id === ids[0] ? { ...goblin, x: goblin.x + 0.001 } : state.stateOf(id)) };
+    expect(new StateMessages(nudged).messageFor(sent, { x: 0, y: 0 }, VIEW)).toBeNull();
   });
 });
 

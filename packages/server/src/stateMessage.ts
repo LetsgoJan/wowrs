@@ -15,6 +15,37 @@ export interface MapState {
   private?: true;
 }
 
+/** Rounds to this many decimals. */
+function round(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+/**
+ * A ball as it is sent: places and speeds to 1/100 of a unit, health to 1/10, progress to 1/1000.
+ * More precision is not visible, costs traffic, and would make a change of a ball out of every tiny one.
+ */
+export function forSending(ball: BallState): BallState {
+  const sent: BallState = { ...ball, x: round(ball.x, 2), y: round(ball.y, 2), vx: round(ball.vx, 2), vy: round(ball.vy, 2), health: round(ball.health, 1) };
+  if (ball.recall !== undefined) sent.recall = round(ball.recall, 3);
+  if (ball.unlocking) sent.unlocking = { ...ball.unlocking, progress: round(ball.unlocking.progress, 3) };
+  return sent;
+}
+
+/** The rounded ball by the state it was made of: an NPC that did not change keeps the same state, and so the same rounded one. */
+const rounded = new WeakMap<BallState, BallState>();
+
+function sendable(state: BallState): BallState {
+  let sent = rounded.get(state);
+  if (!sent) rounded.set(state, (sent = forSending(state)));
+  return sent;
+}
+
+/** A bullet as it is sent: its direction to 1/10000, the time it was fired to 1/10 ms. */
+export function shotForSending(shot: BulletShot): BulletShot {
+  return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1) };
+}
+
 /** What a player was sent before: its next state message has only what is different (see stateDelta.ts). */
 export class SentState {
   balls = new Map<string, BallState>();
@@ -32,9 +63,16 @@ export class StateMessages {
   private byId: Map<string, { x: number; y: number }>;
   private work: string;
 
+  private shots: BulletShot[];
+  private hits: BulletHit[];
+  private time: number;
+
   constructor(private state: MapState) {
     this.byId = new Map(state.balls.map((b) => [b.id, b]));
     this.work = JSON.stringify(state.work);
+    this.shots = state.shots.map(shotForSending);
+    this.hits = state.hits.map((h) => ({ ...h, time: round(h.time, 1) }));
+    this.time = round(state.time, 1);
   }
 
   /** Where the ball with this id is. */
@@ -48,7 +86,8 @@ export class StateMessages {
    * the message has to be sent.
    */
   messageFor(sent: SentState, center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string | null {
-    const { mapId, time, hits, shots } = this.state;
+    const { mapId } = this.state;
+    const { time, hits, shots } = this;
     const near = new Map<string, BallState>();
     const whole: BallState[] = [];
     const changed: string[] = [];
@@ -88,7 +127,7 @@ export class StateMessages {
 
   private stateOf(id: string): BallState {
     let state = this.states.get(id);
-    if (!state) this.states.set(id, (state = this.state.stateOf(id)));
+    if (!state) this.states.set(id, (state = sendable(this.state.stateOf(id))));
     return state;
   }
 
