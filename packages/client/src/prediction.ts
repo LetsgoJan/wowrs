@@ -43,6 +43,11 @@ export interface Step {
   input: MoveInput;
 }
 
+/** Is any movement key held? */
+function held(input: MoveInput): boolean {
+  return input.up || input.down || input.left || input.right;
+}
+
 export class Predictor {
   private seq = 0;
   /** Steps the server has not run yet, oldest first. */
@@ -63,6 +68,8 @@ export class Predictor {
   private offsetAt = 0;
   /** The direction of the last movement keys that moved somewhere (radians), or null. */
   private lastFacing: number | null = null;
+  /** The keys of the last step that was sent. */
+  private lastSent: MoveInput = { ...NO_INPUT };
 
   constructor(map: GameMap = FRELYORD_MAP) {
     this.map = map;
@@ -97,7 +104,9 @@ export class Predictor {
 
   /**
    * Makes the steps up to `now` with the keys held now, and returns them to send to the server.
-   * Nothing before the first server state.
+   * Nothing before the first server state. A step that changes nothing (no keys held, as in the step
+   * sent before, and the ball stands still) is not sent: standing still costs no traffic. Its number
+   * is used up all the same, so the numbers keep following the time (the server skips gaps).
    */
   update(now: number): Step[] {
     if (!this.ball) return [];
@@ -108,7 +117,11 @@ export class Predictor {
       this.rest -= MOVE_STEP_MS;
       const step = { seq: ++this.seq, input: { ...this.keys } };
       this.previous = { x: this.ball.x, y: this.ball.y };
+      const { x, y, vx, vy } = this.ball;
       stepPlayer(this.ball, step.input, this.obstacles, this.map, this.speedFactor);
+      const still = x === this.ball.x && y === this.ball.y && vx === this.ball.vx && vy === this.ball.vy;
+      if (still && !held(step.input) && !held(this.lastSent)) continue;
+      this.lastSent = step.input;
       this.history.push(step);
       made.push(step);
     }

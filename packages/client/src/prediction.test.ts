@@ -150,6 +150,7 @@ describe("Predictor", () => {
 
   it("catches up at most a quarter second of steps after a long pause", () => {
     const p = started();
+    p.setKeys(RIGHT);
     expect(p.update(10_000).length).toBeLessThanOrEqual(Math.ceil(250 / MOVE_STEP_MS));
   });
 
@@ -162,6 +163,37 @@ describe("Predictor", () => {
     const me = ball({ inputSeq: 3 });
     p.serverState(me, [me], 1000);
     expect(p.update(1000 + MOVE_STEP_MS + 1)[0].seq).toBe(4);
+  });
+
+  it("sends no steps while standing still, and numbers on by the time when it walks again", () => {
+    const p = started();
+    for (let t = 50; t <= 1000; t += 50) expect(p.update(t)).toEqual([]);
+    p.setKeys(RIGHT);
+    const walk = p.update(1000 + MOVE_STEP_MS + 1);
+    expect(walk.at(-1)!.seq).toBe(Math.floor((1000 + MOVE_STEP_MS + 1) / MOVE_STEP_MS));
+  });
+
+  it("sends the steps that glide to a stop and the first step without keys, then stops sending", () => {
+    const p = started();
+    p.setKeys(RIGHT);
+    p.update(500);
+    p.setKeys(NO_INPUT);
+    const gliding = p.update(1500);
+    expect(gliding.length).toBeGreaterThan(0);
+    expect(gliding.every((s) => !s.input.right)).toBe(true);
+    expect(p.update(2500)).toEqual([]);
+  });
+
+  it("sends releasing the keys against a wall, where the ball does not move", () => {
+    const p = started();
+    const me = ball({ inputSeq: 0 });
+    // Standing still against something on its right: holding right does not move it.
+    p.serverState(me, [me, ball({ id: "rock", isNpc: true, x: START + 20, radius: 10 })], 0);
+    p.setKeys(RIGHT);
+    expect(p.update(MOVE_STEP_MS * 2 + 1).length).toBe(2);
+    p.setKeys(NO_INPUT);
+    const released = p.update(MOVE_STEP_MS * 4 + 1);
+    expect(released.map((s) => s.input.right)).toEqual([false]);
   });
 
   it("faces the way the movement keys point, and keeps that direction when they are released", () => {
