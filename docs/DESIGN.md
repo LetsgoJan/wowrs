@@ -17,6 +17,11 @@
   client tells how large its screen is (1920 x 1080 until then, at most 5120 x 2880).
   To save data, a message has only what changed since the previous one to that player: a ball is sent whole
   when it comes near, after that only its values that changed, and nothing while it stays the same.
+  When nothing changed for a player at a tick, it gets no message at all. Places and speeds are sent to
+  1/100 of a unit. Messages to the clients are compressed (permessage-deflate).
+- The client moves the own ball in steps of 1/3 tick and sends the steps of a tick together in one
+  message. A step that changes nothing (no keys held and standing still) is not sent: a player that
+  stands still sends nothing.
 
 ## Map
 - No passage on the town map is narrower than a ball (2 tiles): a ball can walk to every NPC, job and place.
