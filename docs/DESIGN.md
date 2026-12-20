@@ -1479,8 +1479,8 @@ The attack on the village:
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
   the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
 
-- The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the cape, near the lamps, instead of in the town. It works
-  from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.
+- The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the pier of the fishing village, next to the
+  lantern where the Warden can be summoned, instead of in the town. It works from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.
 - The unfinished letter (with thirteen gulls) is an item: it takes a slot and only exists during step 3. Its text
   stays in the quest log. Who is at that step without it can take it on the beach again.
 - The letter with twelve gulls is not an item: Aldous keeps it. Its text is in the quest log after step 4.

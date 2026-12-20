@@ -284,7 +284,7 @@ export class FortyPaces implements Quest {
     const shell = () =>
       hasShell
         ? null
-        : say("The Driftmoor Shell", "A shell lies on her window sill. Blow on it, wherever you are, and it brings you to the lamps on the cape. (Click it in your inventory.)", "Keep it");
+        : say("The Driftmoor Shell", "A shell lies on her window sill. Blow on it, wherever you are, and it brings you to the pier of the village. (Click it in your inventory.)", "Keep it");
     if (ending === "death" && element) {
       player.elementXp[element] += DEATH_XP;
       return say("The village", "It does not take long. Afterwards you hear the sea again, and nothing else.", "Look around", shell);

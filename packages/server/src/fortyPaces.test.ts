@@ -547,12 +547,12 @@ describe("the places of Forty Paces", () => {
 });
 
 describe("the Driftmoor Shell", () => {
-  it("brings the player to the lamps on the cape from any map, like a recall, and is not used up", () => {
+  it("brings the player to the pier from any map, like a recall, where it can summon the Warden, and is not used up", () => {
     const game = new Game(() => 0.5);
     for (const mapId of ["frelyord", "town"] as const) {
       game.removePlayer("a");
       const town = questWorld();
-      questPlayer(town, nearMaud, { inventory: holding("driftmoorShell") });
+      questPlayer(town, nearMaud, { state: at(STEP.done), inventory: holding("driftmoorShell") });
       game.addPlayer("a", "Alice", { progress: { ...town.progress("a")!, mapId, position: null } });
       game.useItem("a", 0);
       for (let t = 0; t < RECALL_MS + 100; t += 50) game.tick(50);
@@ -560,6 +560,7 @@ describe("the Driftmoor Shell", () => {
       const me = game.worldOf("a")!.snapshot().find((b) => b.id === "a")!;
       expect({ x: me.x, y: me.y }).toEqual(SHELL_PLACE);
       expect(game.possessions("a")!.inventory[0]).toBe("driftmoorShell");
+      expect(game.ownState("a")!.hint).toBe("Press E to summon the Warden");
     }
   });
 });

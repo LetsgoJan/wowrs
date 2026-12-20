@@ -153,15 +153,14 @@ export const { high: HIGH_LAMP, low: LOW_LAMP } = CAPE_LIGHTS;
 /** The other worn spot on the cape: with the low lamp here, the lights lead a ship onto the beach where the Grey Gull lies. */
 export const WORN_SPOT = place(705, 1188, 7);
 
-/** Where the Driftmoor Shell brings a player: on the cape, near the lamps. */
-export const SHELL_PLACE = { x: tileCenter(711), y: tileCenter(1192) };
-
 /** Where the sea monsters and the Tide Warden come out of the sea, in the shallow water next to the pier. */
 export const LANDING_PLACES: readonly QuestPlace[] = [place(892, 984, 10), place(896, 962, 10), place(891, 990, 10), place(898, 958, 10)];
 export const WARDEN_PLACE = place(888, 982, 24);
 
 /** On the pier: who finished the quest can call the Tide Warden here. */
 export const SUMMON_PLACE = place(896, 978, 6);
+/** Where the Driftmoor Shell brings a player: on the pier, next to the lantern and within reach of it. */
+export const SHELL_PLACE = { x: tileCenter(894), y: tileCenter(979) };
 
 /** The things of the quest that nothing can move through. */
 export function questObstacles(map: GameMap): QuestPlace[] {

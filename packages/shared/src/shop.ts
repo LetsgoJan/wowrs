@@ -29,7 +29,7 @@ export const SHOP_ARTICLES: readonly ShopArticle[] = [
   {
     item: "driftmoorShell",
     price: 500,
-    description: "Blow on it to go to the lamps on the cape of the Driftmoor Coast. Only for who finished Forty Paces and lost the shell.",
+    description: "Blow on it to go to the pier of the fishing village, where you can summon the Warden. Only for who finished Forty Paces and lost the shell.",
   },
 ];
 
@@ -63,7 +63,7 @@ export const USABLE_ITEMS: readonly ItemType[] = ["healthPotion", "teleportScrol
 /** What hovering over an item in the inventory says: "Click to drink", or null when it cannot be used. */
 export function useHint(item: ItemType): string | null {
   if (!USABLE_ITEMS.includes(item)) return null;
-  if (item === "driftmoorShell") return "Click to go to the lamps on the cape";
+  if (item === "driftmoorShell") return "Click to go to the pier of the fishing village";
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
