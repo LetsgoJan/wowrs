@@ -33,15 +33,6 @@ function poly(ctx: Ctx, points: readonly number[], fill: string): void {
 const circle = (ctx: Ctx, x: number, y: number, r: number, fill: string) => shape(ctx, () => ctx.arc(x, y, r, 0, Math.PI * 2), fill);
 const box = (ctx: Ctx, x: number, y: number, width: number, height: number, fill: string) => shape(ctx, () => ctx.rect(x, y, width, height), fill);
 
-function star(ctx: Ctx, x: number, y: number, r: number, fill: string): void {
-  const points = Array.from({ length: 10 }, (_, i) => {
-    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-    const reach = i % 2 === 0 ? r : r * 0.45;
-    return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
-  });
-  poly(ctx, points.flat(), fill);
-}
-
 const SHIELD = [-0.7, -0.75, 0, -0.95, 0.7, -0.75, 0.65, 0.15, 0, 0.95, -0.65, 0.15];
 
 const VIEW_ICONS: Record<BagView, (ctx: Ctx) => void> = {
@@ -59,12 +50,11 @@ const VIEW_ICONS: Record<BagView, (ctx: Ctx) => void> = {
     box(ctx, -0.36, 0.28, 0.72, 0.15, "#f5c542");
     box(ctx, -0.08, 0.43, 0.16, 0.34, "#5d3a1a");
   },
-  // Three bars, each higher than the last, with a star above them.
+  // Three bars, each higher than the last.
   skills: (ctx) => {
-    box(ctx, -0.85, 0.35, 0.48, 0.5, "#66bb6a");
-    box(ctx, -0.24, 0, 0.48, 0.85, "#42a5f5");
-    box(ctx, 0.37, -0.35, 0.48, 1.2, "#ab47bc");
-    star(ctx, -0.38, -0.5, 0.45, "#f5c542");
+    box(ctx, -0.85, 0.25, 0.48, 0.6, "#66bb6a");
+    box(ctx, -0.24, -0.25, 0.48, 1.1, "#42a5f5");
+    box(ctx, 0.37, -0.75, 0.48, 1.6, "#ab47bc");
   },
 };
 

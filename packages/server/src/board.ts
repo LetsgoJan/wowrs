@@ -6,7 +6,6 @@ import {
   BOARD_COMMENT_INTERVAL_MS,
   BOARD_COMMENT_MAX,
   BOARD_PAGE_SIZE,
-  BOARD_POST_INTERVAL_MS,
   BOARD_TEXT_MAX,
   cleanBoardText,
   cleanBoardTitle,
@@ -56,8 +55,7 @@ export class Board {
   private db: DatabaseSync;
   private devs: ReadonlySet<string>;
   private now: () => number;
-  /** When each player last posted and commented (ms), by name. */
-  private lastPost = new Map<string, number>();
+  /** When each player last commented (ms), by name. */
   private lastComment = new Map<string, number>();
 
   constructor(path: string, devs: Iterable<string>, now: () => number = Date.now) {
@@ -163,10 +161,7 @@ export class Board {
     if (tab === "dev" && role !== "dev") return { type: "boardError", text: "Only the developers can post here." };
     const title = cleanBoardTitle(rawTitle);
     if (!title) return { type: "boardError", text: "Give it a title." };
-    const wait = role === "dev" ? 0 : this.wait(this.lastPost, member.name, BOARD_POST_INTERVAL_MS);
-    if (wait > 0) return { type: "boardError", text: `You can post again in ${Math.ceil(wait / 60_000)} min.` };
     const now = this.now();
-    this.lastPost.set(member.name, now);
     const { lastInsertRowid } = this.db
       .prepare("INSERT INTO board_items (tab, author, title, text, created_at) VALUES (?, ?, ?, ?, ?)")
       .run(tab, member.name, title, cleanBoardText(rawText, BOARD_TEXT_MAX), now);
@@ -239,11 +234,9 @@ export class Board {
       this.db.exec("ROLLBACK");
       throw err;
     }
-    for (const last of [this.lastPost, this.lastComment]) {
-      const at = last.get(name);
-      last.delete(name);
-      if (at !== undefined) last.set(newName, at);
-    }
+    const at = this.lastComment.get(name);
+    this.lastComment.delete(name);
+    if (at !== undefined) this.lastComment.set(newName, at);
   }
 
   close(): void {

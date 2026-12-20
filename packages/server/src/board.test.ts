@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it, expect } from "vitest";
-import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_POST_INTERVAL_MS, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
+import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
 import { Board, parseDevAccounts, type BoardMember } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { parseProgress } from "./progress";
@@ -35,13 +35,10 @@ describe("posting on the dev board", () => {
     expect(list(board).items).toHaveLength(1);
   });
 
-  it("needs a title, and some time between two posts (not for developers)", () => {
-    const { board, clock } = setup();
+  it("needs a title, but no time between two posts", () => {
+    const { board } = setup();
     expect(board.post(ALICE, "community", "  \n ", "text")).toEqual({ type: "boardError", text: "Give it a title." });
     post(board);
-    clock.now += BOARD_POST_INTERVAL_MS - 1;
-    expect(board.post(ALICE, "community", "Again", "")).toEqual({ type: "boardError", text: "You can post again in 1 min." });
-    clock.now += 1;
     expect(board.post(ALICE, "community", "Again", "").type).toBe("boardDone");
     for (let i = 0; i < 3; i++) post(board, DEV, `${i}`, "dev");
   });
@@ -195,7 +192,7 @@ describe("an account with another name", () => {
     const anna = { ...ALICE, name: "Anna" };
     expect(open(board, id, anna)).toMatchObject({ item: { author: "Anna", ownVote: 1, score: 100, canDelete: true }, comments: [{ author: "Anna", canDelete: true }] });
     expect(open(board, id).item).toMatchObject({ ownVote: 0, canDelete: false }); // somebody else with the old name
-    expect(board.post(anna, "community", "Again", "").type).toBe("boardError");
+    expect(board.comment(anna, id, "Again").type).toBe("boardError");
   });
 });
 

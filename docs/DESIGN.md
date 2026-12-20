@@ -1024,6 +1024,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
   A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map).
+  A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
@@ -1202,7 +1203,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background. Three buttons at the bottom switch between its views, each with a picture and its name in a tooltip: the
-  inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars with a star). It opens on
+  inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars). It opens on
   the view it had, but the shop and the bank open it on the inventory.
 - The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
@@ -1535,8 +1536,8 @@ The attack on the village:
 - A click on a post shows its whole text and its comments, the oldest first (at most the last 200). Players who look at
   the same post see a new comment right away.
 - A title is at most 80 characters, a text 1,000 and a comment 500; longer ones are cut off. A title is
-  needed, a text is not. A player can post once every 10 minutes (developers as often as they want) and comment once every 10
-  seconds. Both waits start over when the server restarts.
+  needed, a text is not. A player can post as often as it wants, and comment once every 10
+  seconds. That wait starts over when the server restarts.
 - A player can delete its own posts and comments, a developer all of them. A post goes with its votes and comments.
   Nothing can be changed afterwards.
 - Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.

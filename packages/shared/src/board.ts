@@ -31,8 +31,7 @@ export const BOARD_COMMENT_MAX = 500;
 export const BOARD_PAGE_SIZE = 20;
 /** An item shows at most this many comments: the last ones. */
 export const BOARD_COMMENTS_SHOWN = 200;
-/** How long a player waits between two posts, and between two comments (ms). Developers do not wait for a post. */
-export const BOARD_POST_INTERVAL_MS = 10 * 60 * 1000;
+/** How long a player waits between two comments (ms). Posts need no wait. */
 export const BOARD_COMMENT_INTERVAL_MS = 10 * 1000;
 
 /** Up, neutral or down. */

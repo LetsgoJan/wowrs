@@ -322,6 +322,10 @@ body {
   padding: 6px;
 }
 
+a.plank.icon {
+  display: block;
+}
+
 .plank.icon svg {
   display: block;
   width: 100%;
