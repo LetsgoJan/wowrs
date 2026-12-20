@@ -1,8 +1,9 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, it, expect } from "vitest";
-import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_POST_INTERVAL_MS, TOWN_MAP, type BoardReply } from "@wowrs/shared";
+import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_POST_INTERVAL_MS, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
 import { Board, parseDevAccounts, type BoardMember } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { parseProgress } from "./progress";
@@ -19,7 +20,7 @@ function setup() {
 }
 type Reply<T extends BoardReply["type"]> = Extract<BoardReply, { type: T }>;
 const post = (board: Board, member = ALICE, title = "More boats", tab: "dev" | "community" = "community") => (board.post(member, tab, title, "Please") as Reply<"boardDone">).item;
-const list = (board: Board, member = ALICE, sort: "top" | "new" = "top", page = 0, tab: "dev" | "community" = "community") => board.list(member, tab, sort, page) as Reply<"boardItems">;
+const list = (board: Board, member = ALICE, sort: "top" | "new" = "top", page = 0, tab: BoardList = "community") => board.list(member, tab, sort, page) as Reply<"boardItems">;
 const open = (board: Board, id: number, member = ALICE) => board.item(member, id) as Reply<"boardItem">;
 
 describe("posting on the dev board", () => {
@@ -94,6 +95,78 @@ describe("comments", () => {
     ]);
     expect(open(board, id)).toMatchObject({ text: "Please", item: { comments: 3 } });
     expect([board.comment(GUEST, id, "Hi").type, board.comment(ALICE, id, " \n").type, board.comment(ALICE, 99, "Hi").type]).toEqual(["boardError", "boardError", "boardGone"]);
+  });
+});
+
+describe("implemented posts", () => {
+  it("move from their tab to the list of implemented ones, and back when a developer takes it back", () => {
+    const { board, clock } = setup();
+    const id = post(board);
+    const other = post(board, DEV, "Bridges", "dev");
+    expect([board.setImplemented(ALICE, id, true), board.setImplemented(GUEST, id, true), board.setImplemented(DEV, 99, true)]).toEqual([false, false, false]);
+    expect(board.setImplemented(DEV, other, true)).toBe(true);
+    clock.now += 5000;
+    expect(board.setImplemented(DEV, id, true)).toBe(true);
+    clock.now += 1000;
+    expect(board.setImplemented(DEV, id, true)).toBe(false); // it keeps its date
+    expect(list(board).items).toEqual([]);
+    expect(list(board, BOB, "new", 0, "implemented").items).toMatchObject([
+      { id, tab: "community", implementedAge: 1000 },
+      { id: other, tab: "dev", implementedAge: 6000 },
+    ]);
+    expect(board.setImplemented(DEV, id, false)).toBe(true);
+    expect(list(board).items).toMatchObject([{ id, implementedAge: null }]);
+  });
+
+  it("sort by the votes they got, or the last implemented first", () => {
+    const { board, clock } = setup();
+    const [first, second] = [post(board, DEV, "First"), post(board, DEV, "Second")];
+    board.vote(ALICE, first, 1);
+    for (const id of [second, first]) {
+      clock.now += 1000;
+      board.setImplemented(DEV, id, true);
+    }
+    const ids = (sort: "top" | "new") => list(board, BOB, sort, 0, "implemented").items.map((i) => i.id);
+    expect([ids("new"), ids("top")]).toEqual([[first, second], [first, second]]);
+    board.setImplemented(DEV, second, false);
+    clock.now += 1000;
+    board.setImplemented(DEV, second, true);
+    expect([ids("new"), ids("top")]).toEqual([[second, first], [first, second]]);
+  });
+
+  it("get no more votes, but comments that tell they are from after it", () => {
+    const { board, clock } = setup();
+    const id = post(board);
+    board.vote(BOB, id, 1);
+    board.comment(BOB, id, "Please!");
+    clock.now += BOARD_COMMENT_INTERVAL_MS;
+    board.setImplemented(DEV, id, true);
+    expect([board.vote(ALICE, id, 1).type, board.vote(BOB, id, 0).type]).toEqual(["boardError", "boardError"]);
+    expect(board.comment(BOB, id, "Thanks").type).toBe("boardDone");
+    expect(open(board, id)).toMatchObject({
+      item: { score: 7, ownVote: 0 },
+      comments: [
+        { text: "Please!", afterImplemented: false },
+        { text: "Thanks", afterImplemented: true },
+      ],
+    });
+  });
+
+  it("a board from before there were implemented posts keeps its posts", () => {
+    const dir = mkdtempSync(join(tmpdir(), "board-"));
+    try {
+      const path = join(dir, "characters.db");
+      const old = new DatabaseSync(path);
+      old.exec(`CREATE TABLE board_items (id INTEGER PRIMARY KEY AUTOINCREMENT, tab TEXT NOT NULL, author TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
+        INSERT INTO board_items (tab, author, title, text, created_at) VALUES ('community', 'Alice', 'Old', '', 1)`);
+      old.close();
+      const board = new Board(path, ["Dev"]);
+      expect(list(board).items).toMatchObject([{ title: "Old", implementedAge: null }]);
+      expect(board.setImplemented(DEV, 1, true)).toBe(true);
+      board.close();
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 });
 
@@ -189,6 +262,18 @@ describe("the messages about the board", () => {
     d.handle("b", { type: "boardDelete", item: id }); // not allowed
     d.handle("a", { type: "boardDelete", item: id });
     expect(take()).toEqual(["b:boardItem", "a:boardGone", "b:boardGone"]);
+  });
+
+  it("everybody who looks at a post sees that it is implemented", () => {
+    const { desk: d, take, board, members } = desk();
+    members.d = DEV;
+    const id = post(board);
+    for (const who of ["b", "d"]) d.handle(who, { type: "boardOpen", item: id });
+    take();
+    d.handle("b", { type: "boardImplemented", item: id, implemented: true }); // not allowed
+    expect(take()).toEqual([]);
+    d.handle("d", { type: "boardImplemented", item: id, implemented: true });
+    expect(take()).toEqual(["b:boardItem", "d:boardItem"]);
   });
 
   it("older votes count for the new level as soon as the voter uses the board", () => {

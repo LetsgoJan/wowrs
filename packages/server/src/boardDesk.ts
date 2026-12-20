@@ -56,6 +56,9 @@ export class BoardDesk {
         this.looking.delete(id);
         this.refresh(msg.item);
         break;
+      case "boardImplemented":
+        if (this.board.setImplemented(member, msg.item, msg.implemented)) this.refresh(msg.item);
+        break;
       case "boardDeleteComment": {
         const item = this.board.deleteComment(member, msg.comment);
         if (item !== null) this.refresh(item);

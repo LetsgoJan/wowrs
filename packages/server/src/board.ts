@@ -11,6 +11,7 @@ import {
   cleanBoardText,
   cleanBoardTitle,
   type BoardItem,
+  type BoardList,
   type BoardReply,
   type BoardRole,
   type BoardSort,
@@ -32,6 +33,7 @@ interface ItemRow {
   title: string;
   text: string;
   created_at: number;
+  implemented_at: number | null;
   score: number;
   own_vote: BoardVote;
   comments: number;
@@ -88,6 +90,9 @@ export class Board {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS board_comment_items ON board_comments (item_id)`);
+    // Implemented posts came later: databases from before have no column for them.
+    const columns = this.db.prepare("PRAGMA table_info(board_items)").all() as { name: string }[];
+    if (!columns.some((c) => c.name === "implemented_at")) this.db.exec("ALTER TABLE board_items ADD COLUMN implemented_at INTEGER");
   }
 
   roleOf(member: BoardMember): BoardRole {
@@ -95,12 +100,15 @@ export class Board {
     return this.devs.has(member.name) ? "dev" : "player";
   }
 
-  list(member: BoardMember, tab: BoardTab, sort: BoardSort, page: number): BoardReply {
-    const order = sort === "top" ? "score DESC, i.id DESC" : "i.id DESC";
+  list(member: BoardMember, tab: BoardList, sort: BoardSort, page: number): BoardReply {
+    const implemented = tab === "implemented";
+    const newest = implemented ? "i.implemented_at DESC, i.id DESC" : "i.id DESC";
+    const order = sort === "top" ? `score DESC, ${newest}` : newest;
+    const where = implemented ? "i.implemented_at IS NOT NULL" : "i.implemented_at IS NULL AND i.tab = ?";
     // One more than a page, to know whether there is a next one.
     const rows = this.db
-      .prepare(`${SELECT_ITEMS} WHERE i.tab = ? ORDER BY ${order} LIMIT ? OFFSET ?`)
-      .all(member.name, tab, BOARD_PAGE_SIZE + 1, page * BOARD_PAGE_SIZE) as unknown as ItemRow[];
+      .prepare(`${SELECT_ITEMS} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
+      .all(member.name, ...(implemented ? [] : [tab]), BOARD_PAGE_SIZE + 1, page * BOARD_PAGE_SIZE) as unknown as ItemRow[];
     return {
       type: "boardItems",
       tab,
@@ -130,6 +138,7 @@ export class Board {
         text: c.text,
         age: this.age(c.created_at),
         canDelete: this.canDelete(member, c.author),
+        afterImplemented: row.implemented_at !== null && c.created_at >= row.implemented_at,
       })),
       role: this.roleOf(member),
       votes: member.totalLevel,
@@ -139,7 +148,9 @@ export class Board {
   /** A vote up or down counts for the total level of the voter; neutral takes the vote away. */
   vote(member: BoardMember, id: number, vote: BoardVote): BoardReply {
     if (member.guest) return { type: "boardError", text: ONLY_READING };
-    if (!this.row(member, id)) return { type: "boardGone", item: id };
+    const row = this.row(member, id);
+    if (!row) return { type: "boardGone", item: id };
+    if (row.implemented_at !== null) return { type: "boardError", text: "This is in the game already: you can only comment on it." };
     if (vote === 0) this.db.prepare("DELETE FROM board_votes WHERE item_id = ? AND voter = ?").run(id, member.name);
     else this.db.prepare("INSERT OR REPLACE INTO board_votes (item_id, voter, vote, weight) VALUES (?, ?, ?, ?)").run(id, member.name, vote, member.totalLevel);
     const { score, own_vote } = this.row(member, id)!;
@@ -173,6 +184,16 @@ export class Board {
     this.lastComment.set(member.name, now);
     this.db.prepare("INSERT INTO board_comments (item_id, author, text, created_at) VALUES (?, ?, ?, ?)").run(id, member.name, text, now);
     return { type: "boardDone", done: "comment", item: id };
+  }
+
+  /** A developer marks an item as implemented now, or takes that back. Returns whether something changed. */
+  setImplemented(member: BoardMember, id: number, implemented: boolean): boolean {
+    if (this.roleOf(member) !== "dev") return false;
+    // An item that is implemented already keeps its date.
+    const { changes } = implemented
+      ? this.db.prepare("UPDATE board_items SET implemented_at = ? WHERE id = ? AND implemented_at IS NULL").run(this.now(), id)
+      : this.db.prepare("UPDATE board_items SET implemented_at = NULL WHERE id = ? AND implemented_at IS NOT NULL").run(id);
+    return Number(changes) > 0;
   }
 
   /** Deletes an item with its votes and comments: the own one, or any for a developer. Returns whether it is gone. */
@@ -245,6 +266,7 @@ export class Board {
       ownVote: member.guest ? 0 : row.own_vote,
       comments: row.comments,
       canDelete: this.canDelete(member, row.author),
+      implementedAge: row.implemented_at === null ? null : this.age(row.implemented_at),
     };
   }
 

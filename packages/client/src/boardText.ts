@@ -1,4 +1,4 @@
-import type { BoardRole, BoardTab, BoardVote } from "@wowrs/shared";
+import type { BoardList, BoardRole, BoardVote } from "@wowrs/shared";
 
 /** The texts of the window of the dev board (see Dev board in docs/DESIGN.md). */
 
@@ -30,16 +30,29 @@ export function commentsText(comments: number): string {
   return `${comments} comment${comments === 1 ? "" : "s"}`;
 }
 
+/** When a post came into the game: "Implemented 2 days ago". */
+export function implementedText(age: number): string {
+  return `Implemented ${ageText(age)}`;
+}
+
+/** The list without posts. */
+export function emptyText(tab: BoardList): string {
+  if (tab === "implemented") return "Nothing is implemented yet.";
+  return tab === "dev" ? "The developers did not post anything yet." : "Nothing here yet. Be the first to post.";
+}
+
 /** The vote after a click on an arrow: the arrow that is on already makes it neutral. */
 export function voteAfterClick(current: BoardVote, arrow: 1 | -1): BoardVote {
   return current === arrow ? 0 : arrow;
 }
 
 /** What this player can do here, above the list. */
-export function roleText(role: BoardRole, votes: number): string {
+export function roleText(role: BoardRole, votes: number, tab: BoardList): string {
+  if (tab === "implemented" && role !== "guest") return "In the game now: you can only comment.";
   return role === "guest" ? "Save your progress to vote and write." : `Your vote counts for ${votes}, your total level.`;
 }
 
-export function canPost(role: BoardRole, tab: BoardTab): boolean {
+export function canPost(role: BoardRole, tab: BoardList): boolean {
+  if (tab === "implemented") return false; // posts come there from the other tabs
   return role === "dev" || (role === "player" && tab === "community");
 }

@@ -1495,8 +1495,12 @@ The attack on the village:
 - A board on the square of the starter town, where players vote on and talk about what comes into the game or should
   change. E within reach opens its window; E, Escape or the cross closes it. The game goes on behind it, and being
   attacked or walking away does not close it; dying does. While typing in it keys do nothing in the game.
-- Two tabs. Dev: only developers post there. Community: everybody with an account does. Voting and commenting works the
+- Two tabs to post in. Dev: only developers post there. Community: everybody with an account does. Voting and commenting works the
   same in both. A guest can read everything, but not vote or write.
+- A third tab, Implemented: the posts that are in the game now, from both tabs, each with how long ago it was implemented.
+  A developer marks a post as implemented (a button on the open post); it leaves its own tab then. "Mark as not
+  implemented" puts it back. Nobody posts in this tab or votes on these posts: they keep the votes they had. Commenting goes on, and a
+  comment from after the implementation has the label "After implementation". New sorts by the last implemented.
 - The list shows 20 posts per page: the votes with an arrow up and down, the title, who wrote it, how long ago, and the
   number of comments. Sorted by Top (highest score first) or New.
 - Votes: up, down or neutral; a click on the arrow that is on makes the vote neutral again. The own vote shows in

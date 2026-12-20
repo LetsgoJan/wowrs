@@ -12,6 +12,7 @@ describe("messages about the dev board", () => {
   it("are read when they are right, without anything extra", () => {
     const good = [
       { type: "boardList", tab: "dev", sort: "top", page: 0 },
+      { type: "boardList", tab: "implemented", sort: "new", page: 1 },
       { type: "boardOpen", item: 3 },
       { type: "boardClose" },
       { type: "boardVote", item: 3, vote: -1 },
@@ -19,6 +20,7 @@ describe("messages about the dev board", () => {
       { type: "boardComment", item: 3, text: "Yes" },
       { type: "boardDelete", item: 3 },
       { type: "boardDeleteComment", comment: 8 },
+      { type: "boardImplemented", item: 3, implemented: true },
     ];
     for (const msg of good) expect(parse({ ...msg, extra: 1 })).toEqual(msg);
   });
@@ -32,6 +34,8 @@ describe("messages about the dev board", () => {
       { type: "boardVote", item: 3, vote: 100 },
       { type: "boardVote", item: 1.5, vote: 1 },
       { type: "boardPost", tab: "dev", title: 5, text: "" },
+      { type: "boardPost", tab: "implemented", title: "A", text: "" },
+      { type: "boardImplemented", item: 3, implemented: 1 },
       { type: "boardComment", item: 3 },
       { type: "boardDeleteComment", comment: 0 },
     ]) expect(parse(msg)).toBeNull();

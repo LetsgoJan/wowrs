@@ -17,7 +17,10 @@ export function boardObstacles(map: GameMap): { x: number; y: number; radius: nu
 /** Only developers post in "dev", everybody with an account in "community". */
 export const BOARD_TABS = ["dev", "community"] as const;
 export type BoardTab = (typeof BOARD_TABS)[number];
-/** The highest score first, or the newest first. */
+/** The lists of the board: the posts of a tab that are not in the game yet, or all that are. */
+export const BOARD_LISTS = [...BOARD_TABS, "implemented"] as const;
+export type BoardList = (typeof BOARD_LISTS)[number];
+/** The highest score first, or the newest first (the last implemented under "implemented"). */
 export const BOARD_SORTS = ["top", "new"] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
@@ -53,6 +56,8 @@ export interface BoardItem {
   ownVote: BoardVote;
   comments: number;
   canDelete: boolean;
+  /** How long ago it was implemented (ms); null: it is not. Nobody can vote on it any more then. */
+  implementedAge: number | null;
 }
 
 export interface BoardComment {
@@ -62,11 +67,13 @@ export interface BoardComment {
   text: string;
   age: number;
   canDelete: boolean;
+  /** Written after the post was implemented. */
+  afterImplemented: boolean;
 }
 
 export type BoardRequest =
-  /** Look at a page (from 0) of a tab. */
-  | { type: "boardList"; tab: BoardTab; sort: BoardSort; page: number }
+  /** Look at a page (from 0) of a list. */
+  | { type: "boardList"; tab: BoardList; sort: BoardSort; page: number }
   /** Look at an item. */
   | { type: "boardOpen"; item: number }
   /** The window is closed. */
@@ -75,13 +82,15 @@ export type BoardRequest =
   | { type: "boardPost"; tab: BoardTab; title: string; text: string }
   | { type: "boardComment"; item: number; text: string }
   | { type: "boardDelete"; item: number }
+  /** A developer tells that a post is in the game now, or is not after all. */
+  | { type: "boardImplemented"; item: number; implemented: boolean }
   | { type: "boardDeleteComment"; comment: number };
 
 export type BoardReply =
   /** E at the board: open the window. */
   | { type: "board" }
-  /** A page of a tab. `votes`: for how much a vote of this player counts. */
-  | { type: "boardItems"; tab: BoardTab; sort: BoardSort; page: number; more: boolean; items: BoardItem[]; role: BoardRole; votes: number }
+  /** A page of a list. `votes`: for how much a vote of this player counts. */
+  | { type: "boardItems"; tab: BoardList; sort: BoardSort; page: number; more: boolean; items: BoardItem[]; role: BoardRole; votes: number }
   /** One item, with its text and its comments (the oldest first). */
   | { type: "boardItem"; item: BoardItem; text: string; comments: BoardComment[]; role: BoardRole; votes: number }
   /** The own vote is counted. */
@@ -97,14 +106,15 @@ export function isBoardRequest(msg: { type: string }): msg is BoardRequest {
 }
 
 const isId = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+const isList = (value: unknown): value is BoardList => (BOARD_LISTS as readonly unknown[]).includes(value);
 const isTab = (value: unknown): value is BoardTab => (BOARD_TABS as readonly unknown[]).includes(value);
 
 /** Reads a message about the board from a client; null when it is not (a right) one. */
 export function parseBoardRequest(msg: Record<string, unknown>): BoardRequest | null {
-  const { tab, sort, page, item, comment, vote, title, text } = msg;
+  const { tab, sort, page, item, comment, vote, title, text, implemented } = msg;
   switch (msg.type) {
     case "boardList":
-      if (!isTab(tab) || !(BOARD_SORTS as readonly unknown[]).includes(sort)) return null;
+      if (!isList(tab) || !(BOARD_SORTS as readonly unknown[]).includes(sort)) return null;
       return Number.isSafeInteger(page) && (page as number) >= 0 && (page as number) < 1e6 ? { type: "boardList", tab, sort: sort as BoardSort, page: page as number } : null;
     case "boardOpen":
     case "boardDelete":
@@ -113,6 +123,8 @@ export function parseBoardRequest(msg: Record<string, unknown>): BoardRequest | 
       return { type: "boardClose" };
     case "boardVote":
       return isId(item) && (vote === 1 || vote === 0 || vote === -1) ? { type: "boardVote", item, vote } : null;
+    case "boardImplemented":
+      return isId(item) && typeof implemented === "boolean" ? { type: "boardImplemented", item, implemented } : null;
     case "boardPost":
       return isTab(tab) && typeof title === "string" && typeof text === "string" ? { type: "boardPost", tab, title, text } : null;
     case "boardComment":

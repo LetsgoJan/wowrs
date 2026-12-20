@@ -1084,6 +1084,11 @@ li.board-row:hover {
   font: bold 15px/1.2 system-ui, sans-serif;
 }
 
+.votes small {
+  color: #a8946a;
+  font-size: 11px;
+}
+
 .votes button {
   width: 34px;
   height: 24px;
@@ -1172,6 +1177,20 @@ li.board-row:hover {
   background: var(--gold);
   color: #24190f;
   font: bold 11px/1.5 system-ui, sans-serif;
+}
+
+.board-after {
+  padding: 0 5px;
+  border: 1px solid #6fd24f;
+  border-radius: 3px;
+  color: #6fd24f;
+  font: bold 11px/1.5 system-ui, sans-serif;
+}
+
+.board-implemented {
+  margin-top: 3px;
+  color: #6fd24f;
+  font-size: 13px;
 }
 
 #board .board-body {

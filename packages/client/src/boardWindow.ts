@@ -4,13 +4,13 @@ import {
   BOARD_TITLE_MAX,
   type BoardComment,
   type BoardItem,
+  type BoardList,
   type BoardReply,
   type BoardRequest,
   type BoardRole,
   type BoardSort,
-  type BoardTab,
 } from "@wowrs/shared";
-import { ageText, canPost, commentsText, roleText, scoreText, voteAfterClick } from "./boardText";
+import { ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
 import { button, element } from "./dom";
 
 /**
@@ -50,7 +50,7 @@ export class BoardWindow {
   private newText = this.newForm.querySelector<HTMLTextAreaElement>("textarea")!;
 
   private handlers: BoardHandlers;
-  private tab: BoardTab = "dev";
+  private tab: BoardList = "dev";
   private sort: BoardSort = "top";
   private page = 0;
   private view: View = "list";
@@ -66,7 +66,7 @@ export class BoardWindow {
     this.commentText.maxLength = BOARD_COMMENT_MAX;
 
     this.root.querySelector(".close")!.addEventListener("click", () => this.close());
-    for (const tab of this.tabs) tab.addEventListener("click", () => this.showList(tab.dataset.boardTab as BoardTab));
+    for (const tab of this.tabs) tab.addEventListener("click", () => this.showList(tab.dataset.boardTab as BoardList));
     for (const sort of this.sorts) {
       sort.addEventListener("click", () => {
         this.sort = sort.dataset.boardSort as BoardSort;
@@ -80,6 +80,7 @@ export class BoardWindow {
     for (const back of this.root.querySelectorAll(".board-back")) back.addEventListener("click", () => this.backToList());
     this.newForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (this.tab === "implemented") return; // nobody posts there
       this.tell("");
       this.handlers.send({ type: "boardPost", tab: this.tab, title: this.newTitle.value, text: this.newText.value });
     });
@@ -193,7 +194,7 @@ export class BoardWindow {
   }
 
   /** The first page of a tab. */
-  private showList(tab: BoardTab = this.tab): void {
+  private showList(tab: BoardList = this.tab): void {
     if (tab !== this.tab) this.items.replaceChildren();
     this.tab = tab;
     this.page = 0;
@@ -233,14 +234,14 @@ export class BoardWindow {
   }
 
   private drawList({ items, more, role, votes }: Extract<BoardReply, { type: "boardItems" }>): void {
-    this.role.textContent = roleText(role, votes);
+    this.role.textContent = roleText(role, votes, this.tab);
     this.newButton.hidden = !canPost(role, this.tab);
     const rows = items.map((item) => {
       const row = element(
         "li",
         "board-row",
         this.votes(item, role),
-        element("div", "board-text", button("board-title", item.title, () => this.openItem(item.id)), byline(item, commentsText(item.comments))),
+        element("div", "board-text", button("board-title", item.title, () => this.openItem(item.id)), byline(item, commentsText(item.comments)), ...implementedLine(item)),
       );
       // The whole row opens the post, except its arrows (and the title, which does so itself).
       row.addEventListener("click", (e) => {
@@ -251,19 +252,24 @@ export class BoardWindow {
     const pages = element("div", "board-pages");
     if (this.page > 0) pages.append(button("help-link", "‹ Previous", () => this.turnPage(-1)));
     if (more) pages.append(button("help-link", "Next ›", () => this.turnPage(1)));
-    const empty = element("li", "board-empty", this.tab === "dev" ? "The developers did not post anything yet." : "Nothing here yet. Be the first to post.");
+    const empty = element("li", "board-empty", emptyText(this.tab));
     this.items.replaceChildren(element("ol", "", ...(rows.length > 0 ? rows : [empty])), pages);
   }
 
   private drawItem(item: BoardItem, text: string, comments: readonly BoardComment[], role: BoardRole): void {
     const head = byline(item);
+    const implemented = item.implementedAge !== null;
+    if (role === "dev") {
+      head.append(button("help-link", implemented ? "Mark as not implemented" : "Mark as implemented", () => this.handlers.send({ type: "boardImplemented", item: item.id, implemented: !implemented })));
+    }
     if (item.canDelete) head.append(deleteButton(() => this.handlers.send({ type: "boardDelete", item: item.id })));
     this.post.replaceChildren(
       this.votes(item, role),
-      element("div", "board-text", element("h3", "", item.title), head, ...(text ? [element("p", "board-body", text)] : [])),
+      element("div", "board-text", element("h3", "", item.title), head, ...implementedLine(item), ...(text ? [element("p", "board-body", text)] : [])),
     );
     const list = comments.map((c) => {
       const by = byline(c);
+      if (c.afterImplemented) by.append(element("span", "board-after", "After implementation"));
       if (c.canDelete) by.append(deleteButton(() => this.handlers.send({ type: "boardDeleteComment", comment: c.id })));
       return element("li", "", by, element("p", "board-body", c.text));
     });
@@ -271,7 +277,7 @@ export class BoardWindow {
     this.commentForm.hidden = role === "guest";
   }
 
-  /** The score of a post between its two arrows. */
+  /** The score of a post between its two arrows; only the score when it is implemented. */
   private votes(item: BoardItem, role: BoardRole): HTMLElement {
     const votes = element("div", "votes");
     votes.dataset.item = String(item.id);
@@ -284,7 +290,8 @@ export class BoardWindow {
       el.disabled = role === "guest";
       return el;
     };
-    votes.append(arrow(1), element("b"), arrow(-1));
+    if (item.implementedAge === null) votes.append(arrow(1), element("b"), arrow(-1));
+    else votes.append(element("b"), element("small", "", "votes"));
     fillVotes(votes, item.score, item.ownVote);
     return votes;
   }
@@ -295,8 +302,13 @@ function fillVotes(votes: HTMLElement, score: number, ownVote: number): void {
   const number = votes.querySelector("b")!;
   number.textContent = scoreText(score);
   number.title = score.toLocaleString("en-US");
-  votes.querySelector(".up")!.setAttribute("aria-pressed", String(ownVote === 1));
-  votes.querySelector(".down")!.setAttribute("aria-pressed", String(ownVote === -1));
+  votes.querySelector(".up")?.setAttribute("aria-pressed", String(ownVote === 1));
+  votes.querySelector(".down")?.setAttribute("aria-pressed", String(ownVote === -1));
+}
+
+/** When it was implemented, if it is. */
+function implementedLine({ implementedAge }: BoardItem): HTMLElement[] {
+  return implementedAge === null ? [] : [element("div", "board-implemented", `✔ ${implementedText(implementedAge)}`)];
 }
 
 /** Who wrote it and how long ago, and what comes after that. */

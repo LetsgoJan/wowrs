@@ -368,6 +368,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       "On the square of the town, a few steps west of where you start. Press E to read it. There you vote on what comes into the game and what should change, and talk about it.",
       "Under Dev the developers post, under Community everybody with an account does. Click a post to read all of it and its comments.",
+      "Under Implemented is what came into the game, and when. You cannot vote on it any more, but you can comment.",
       "Your vote counts for your total level, also the votes you gave before you levelled up. Click the same arrow again to take your vote back.",
       "A guest can only read. Save your progress first to vote and write.",
     ],
