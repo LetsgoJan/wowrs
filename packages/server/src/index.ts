@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
+import { COMPRESSION } from "./compression";
 import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
@@ -150,7 +151,7 @@ const httpServer = createServer((req, res) => {
   else createReadStream(file).pipe(res);
 });
 
-const wss = new WebSocketServer({ server: httpServer, path: WS_PATH, maxPayload: MAX_MESSAGE_BYTES });
+const wss = new WebSocketServer({ server: httpServer, path: WS_PATH, maxPayload: MAX_MESSAGE_BYTES, perMessageDeflate: COMPRESSION });
 
 wss.on("connection", (socket, req) => {
   const id = randomUUID();
