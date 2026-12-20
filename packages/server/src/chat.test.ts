@@ -1,10 +1,13 @@
-import { describe, it, expect } from "vitest";
-import { CHAT_HISTORY, CHAT_TOO_FAST } from "@wowrs/shared";
+import { describe, it, expect, vi } from "vitest";
+import { CHAT_HISTORY, CHAT_TOO_FAST, type ChatLine } from "@wowrs/shared";
 import { Chat } from "./chat";
+import type { ChatStore } from "./chatStore";
 
-function chat() {
+const emptyStore: ChatStore = { load: () => [], add: () => {} };
+
+function chat(store = emptyStore) {
   let time = 10_000;
-  const c = new Chat(() => time);
+  const c = new Chat(store, () => time);
   return { c, wait: (ms: number) => (time += ms) };
 }
 
@@ -48,15 +51,36 @@ describe("chat", () => {
     expect(c.say(alice, "three").line).toBeDefined();
   });
 
-  it("remembers the last 20 lines", () => {
+  it("remembers the last 100 lines", () => {
     const { c, wait } = chat();
     c.join("a", "Alice");
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 130; i++) {
       wait(1000);
       c.say(alice, `message ${i}`);
     }
     const { history } = c.join("b", "Bob");
     expect(history).toHaveLength(CHAT_HISTORY);
-    expect(history[CHAT_HISTORY - 1]).toMatchObject({ text: "message 29" });
+    expect(history[CHAT_HISTORY - 1]).toMatchObject({ text: "message 129" });
+  });
+
+  it("starts with the saved lines and saves every new one; when that fails the chat goes on", () => {
+    const old: ChatLine = { kind: "system", text: "Old left the game." };
+    const saved: ChatLine[] = [];
+    const { c } = chat({ load: () => [old], add: (line) => void saved.push(line) });
+    const { history, line } = c.join("a", "Alice");
+    expect(history).toEqual([old]);
+    expect(saved).toEqual([line]);
+
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const broken = chat({
+      load: () => [],
+      add: () => {
+        throw new Error("disk full");
+      },
+    }).c;
+    broken.join("a", "Alice");
+    expect(broken.say(alice, "hi").line).toBeDefined();
+    expect(log).toHaveBeenCalledTimes(2);
+    log.mockRestore();
   });
 });

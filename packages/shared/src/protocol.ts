@@ -191,8 +191,10 @@ export type ServerMessage =
   | { type: "quests"; quests: QuestView[] }
   /** Only to the player itself, when it changes: the dialog it is in, or null. */
   | { type: "dialog"; dialog: DialogView | null }
-  /** Lines of the global chat: the last ones when joining, then every new one. */
-  | { type: "chat"; lines: ChatLine[] };
+  /** The last lines of the global chat, when joining. */
+  | { type: "chatHistory"; lines: ChatLine[] }
+  /** A new line of the global chat. */
+  | { type: "chat"; line: ChatLine };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

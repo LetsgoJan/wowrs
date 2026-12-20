@@ -1005,8 +1005,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
     not count; longer messages are cut off), and a player can send at most one message per second.
     Sending faster shows "You are sending messages too fast." for 3 seconds (like a job message)
     and the message is not sent. The server adds the sender's name, so nobody can write as someone else.
-  - The server remembers the last 20 messages (until it restarts) and sends them to a player that
-    joins.
+  - The server saves the last 100 lines in the database (older ones are removed) and sends them to a
+    player that joins, also after a restart. The lines that a player joined or left are saved too
+    and count towards the 100.
   - A chat message also shows above the sender's ball for 6 seconds, as a speech bubble like those
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
   - A message of another player plays a soft tick (see Audio).

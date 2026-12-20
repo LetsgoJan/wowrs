@@ -1,18 +1,23 @@
 import { CHAT_HISTORY, CHAT_INTERVAL_MS, CHAT_TOO_FAST, cleanChatText, type ChatLine, type Element } from "@wowrs/shared";
+import type { ChatStore } from "./chatStore";
 
 /**
- * The global chat (see Interface in docs/DESIGN.md): who is in it, the last messages, and
+ * The global chat (see Interface in docs/DESIGN.md): who is in it, the last lines, and
  * whether a player may send a message now. Sending to the connections is up to the caller.
  */
 export class Chat {
-  private lines: ChatLine[] = [];
+  private store: ChatStore;
+  /** The last CHAT_HISTORY lines, as they are in the store: it is only read at the start. */
+  private lines: ChatLine[];
   /** The players in the game (connection id -> name): they get every line. */
   private members = new Map<string, string>();
   /** When each player last sent a message (ms). */
   private lastSent = new Map<string, number>();
   private now: () => number;
 
-  constructor(now: () => number = Date.now) {
+  constructor(store: ChatStore, now: () => number = Date.now) {
+    this.store = store;
+    this.lines = store.load();
     this.now = now;
   }
 
@@ -59,6 +64,12 @@ export class Chat {
   private add(line: ChatLine): ChatLine {
     this.lines.push(line);
     if (this.lines.length > CHAT_HISTORY) this.lines.shift();
+    try {
+      this.store.add(line);
+    } catch (err) {
+      // The chat goes on; this line is only missing after a restart.
+      console.log(`saving a chat line failed: ${String(err)}`);
+    }
     return line;
   }
 }

@@ -16,6 +16,7 @@ import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
 import { scryptPins } from "./pins";
 import { Chat } from "./chat";
+import { SqliteChatStore } from "./chatStore";
 import { SentState, StateMessages } from "./stateMessage";
 import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
@@ -52,10 +53,11 @@ const sockets = new Map<string, WebSocket>();
 /** The screen size of every connection that told it. */
 const views = new Map<string, ViewSize>();
 /** The global chat: every line goes to every player in the game. */
-const chat = new Chat();
+const chatStore = new SqliteChatStore(resolve(DATA_DIR, "characters.db"));
+const chat = new Chat(chatStore);
 
 function sendChat(line: ChatLine): void {
-  const message = JSON.stringify({ type: "chat", lines: [line] } satisfies ServerMessage);
+  const message = JSON.stringify({ type: "chat", line } satisfies ServerMessage);
   for (const [id, socket] of sockets) if (chat.isMember(id) && socket.readyState === WebSocket.OPEN) socket.send(message);
 }
 
@@ -198,7 +200,7 @@ wss.on("connection", (socket, req) => {
           const name = world.playerName(id);
           if (name === undefined) return;
           const { history, line } = chat.join(id, name);
-          send(socket, { type: "chat", lines: history });
+          send(socket, { type: "chatHistory", lines: history });
           sendChat(line);
         })
         .catch((err: unknown) => console.log(`join failed: ${String(err)}`));
@@ -354,6 +356,7 @@ function shutdown(signal: string): void {
     store.close();
     board.close();
     adminTables.close();
+    chatStore.close();
   } finally {
     process.exit(0);
   }

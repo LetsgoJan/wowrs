@@ -460,11 +460,12 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     } else if (msg.type === "coins") {
       coinPopups.add(msg.coins, performance.now());
       sounds.add({ sound: "coins" });
-    } else if (msg.type === "chat") {
+    } else if (msg.type === "chatHistory") {
       chatLog.add(msg.lines);
-      // A new line (not the history sent when joining): a bubble above the sender, and a tick.
-      const [line] = msg.lines;
-      if (msg.lines.length === 1 && line.kind === "player") {
+    } else if (msg.type === "chat") {
+      const { line } = msg;
+      chatLog.add([line]);
+      if (line.kind === "player") {
         speech.show(line.senderId, line.text, performance.now());
         if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
       }

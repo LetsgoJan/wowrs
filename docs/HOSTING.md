@@ -11,7 +11,7 @@ one machine running. Every deploy restarts the server, which also resets the wor
 (the NPCs); the characters are kept (see below).
 
 ## Character database
-Characters (name, hashed PIN and progress) and the dev board are kept in an SQLite file, `characters.db`, in the
+Characters (name, hashed PIN and progress), the last chat lines and the dev board are kept in an SQLite file, `characters.db`, in the
 folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
 where the volume `wowrs_data` is mounted, so it survives deploys and restarts.
 The server saves everyone every 30 seconds, on disconnect and when it is stopped (Fly sends SIGINT

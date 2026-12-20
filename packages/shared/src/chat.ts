@@ -1,4 +1,4 @@
-import type { Element } from "./elements";
+import { isElement, type Element } from "./elements";
 
 /** The global chat (see Interface in docs/DESIGN.md). */
 
@@ -6,14 +6,22 @@ import type { Element } from "./elements";
 export const CHAT_MAX_LENGTH = 120;
 /** A player can send at most one message per this many ms. */
 export const CHAT_INTERVAL_MS = 1000;
-/** The server remembers this many messages and sends them to a player that joins. */
-export const CHAT_HISTORY = 20;
+/** This many lines are saved, sent to a player that joins, and can be read back. */
+export const CHAT_HISTORY = 100;
 export const CHAT_TOO_FAST = "You are sending messages too fast.";
 
 /** One line of the chat: a message of a player, or that a player joined or left the game. */
 export type ChatLine =
   | { kind: "player"; senderId: string; name: string; element: Element; text: string }
   | { kind: "system"; text: string };
+
+/** Is this a valid line (e.g. one read from the database)? */
+export function isChatLine(value: unknown): value is ChatLine {
+  if (typeof value !== "object" || value === null) return false;
+  const line = value as Record<string, unknown>;
+  if (typeof line.text !== "string") return false;
+  return line.kind === "system" || (line.kind === "player" && typeof line.senderId === "string" && typeof line.name === "string" && isElement(line.element));
+}
 
 /** The text of a message as the server takes it: trimmed and cut off at CHAT_MAX_LENGTH; empty when nothing is left. */
 export function cleanChatText(raw: string): string {
