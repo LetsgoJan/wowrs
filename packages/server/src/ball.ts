@@ -12,6 +12,7 @@ import {
   type BallState,
   type Bank,
   type Element,
+  type Equipment,
   type Inventory,
   type MoveInput,
   type Stats,
@@ -45,6 +46,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   coins?: number;
   /** Only for players: the inventory (INVENTORY_SLOTS entries). */
   inventory?: Inventory;
+  /** Only for players: what it wears. */
+  equipment?: Equipment;
   /** Only for players: teleporting at a Wizard is unlocked (with a teleport scroll). */
   teleportUnlocked?: boolean;
   /** Only for players: the teleport scroll was bought (only once). */

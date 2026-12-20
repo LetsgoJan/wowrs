@@ -1,6 +1,7 @@
 export * from "./constants";
 export * from "./elements";
 export * from "./inventory";
+export * from "./equipment";
 export * from "./jobs";
 export * from "./jobStations";
 export * from "./chat";

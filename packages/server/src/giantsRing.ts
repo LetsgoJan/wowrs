@@ -4,7 +4,7 @@ import type { Quest, QuestAction, QuestWorld } from "./quests";
 
 /**
  * The Giant's Ring (see Giant's Reach in docs/DESIGN.md): the Baby Giant in the Rimefrost keeps it. Every player who
- * fought a Baby Giant when it is defeated and has no ring yet gets one; the Giant spares whoever carries it.
+ * fought a Baby Giant when it is defeated and has no ring yet gets one; the Giant spares whoever wears it.
  */
 export class GiantsRing implements Quest {
   constructor(private world: QuestWorld) {}
@@ -24,7 +24,7 @@ export class GiantsRing implements Quest {
         this.world.tell(player.id, { type: "notice", text: "The Baby Giant dropped a big ring, but your inventory is full." });
         continue;
       }
-      this.world.tell(player.id, { type: "questNews", text: "You found the Giant's Ring! The Giant in Giant's Reach will know it." });
+      this.world.tell(player.id, { type: "questNews", text: "You found the Giant's Ring! Wear it, and the Giant in Giant's Reach will know it." });
     }
   }
 

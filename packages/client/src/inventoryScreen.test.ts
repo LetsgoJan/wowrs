@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { InventoryScreen, SLOT_SIZE, coinsText, insideInventory, inventoryLayout, slotAt } from "./inventoryScreen";
+import { ELEMENTS, EQUIPMENT_SLOTS } from "@wowrs/shared";
+import { InventoryScreen, SLOT_SIZE, coinsText, equipmentSlotAt, insideInventory, inventoryLayout, skillAt, slotAt, tabAt, type Rect } from "./inventoryScreen";
 
 describe("inventory screen", () => {
   it("starts closed and opens and closes with each toggle", () => {
@@ -37,6 +38,42 @@ describe("inventory screen", () => {
     expect(coinsText(0)).toBe("0");
     expect(coinsText(1234)).toBe("1,234");
     expect(coinsText(1234567)).toBe("1,234,567");
+  });
+});
+
+describe("the views of the inventory screen", () => {
+  const middle = (r: Rect) => [1280, 800, r.x + r.width / 2, r.y + r.height / 2] as const;
+
+  it("keeps its view when it closes, and opens on the inventory for the shop and the bank", () => {
+    const screen = new InventoryScreen();
+    screen.toggle();
+    screen.view = "skills";
+    screen.toggle();
+    screen.toggle();
+    expect(screen.view).toBe("skills");
+    screen.openInventory();
+    expect([screen.open, screen.view]).toEqual([true, "inventory"]);
+  });
+
+  it("has a button for each view, and finds the equipment slots and skills under the mouse", () => {
+    const { tabs, equipment, skills } = inventoryLayout(1280, 800);
+    expect(tabs.map((r) => tabAt(...middle(r)))).toEqual(["inventory", "equipment", "skills"]);
+    expect(equipment.map((r) => equipmentSlotAt(...middle(r)))).toEqual([...EQUIPMENT_SLOTS]);
+    expect(skills.map((r) => skillAt(...middle(r)))).toEqual([...ELEMENTS, "total"]);
+    expect([tabAt(1280, 800, 5, 5), equipmentSlotAt(1280, 800, 5, 5), skillAt(1280, 800, 5, 5)]).toEqual([null, null, null]);
+  });
+
+  it("fits everything in the panel, below the buttons, without overlap", () => {
+    const { panel, tabs, equipment, skills } = inventoryLayout(1280, 800);
+    for (const rects of [equipment, skills]) {
+      rects.forEach((r, i) => {
+        expect(r.x).toBeGreaterThanOrEqual(panel.x);
+        expect(r.x + r.width).toBeLessThanOrEqual(panel.x + panel.width);
+        expect(r.y).toBeGreaterThanOrEqual(tabs[0].y + tabs[0].height);
+        expect(r.y + r.height).toBeLessThanOrEqual(panel.y + panel.height);
+        for (const o of rects.slice(i + 1)) expect(r.x + r.width <= o.x || o.x + o.width <= r.x || r.y + r.height <= o.y || o.y + o.height <= r.y).toBe(true);
+      });
+    }
   });
 });
 

@@ -1,3 +1,5 @@
+import type { Equipment } from "./equipment";
+
 /** The inventory and the coin pouch (see Inventory and coins in docs/DESIGN.md). */
 
 export const INVENTORY_SLOTS = 28;
@@ -73,9 +75,9 @@ export function countItem(inventory: Inventory, item: ItemType): number {
   return inventory.filter((slot) => slot === item).length;
 }
 
-/** Does a player have this item, in its inventory or its bank? */
-export function ownsItem(item: ItemType, owner: { inventory?: Inventory; bank?: (ItemType | null)[] | null }): boolean {
-  return (owner.inventory?.includes(item) ?? false) || (owner.bank?.includes(item) ?? false);
+/** Does a player have this item, in its inventory, worn or in its bank? */
+export function ownsItem(item: ItemType, owner: { inventory?: Inventory; bank?: (ItemType | null)[] | null; equipment?: Equipment }): boolean {
+  return (owner.inventory?.includes(item) ?? false) || Object.values(owner.equipment ?? {}).includes(item) || (owner.bank?.includes(item) ?? false);
 }
 
 /** Puts an item in the first empty slot; false (and nothing changes) when the inventory is full. */
@@ -132,10 +134,11 @@ export function parseCoins(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
 }
 
-/** What only the player itself is told: its coins and its inventory. */
+/** What only the player itself is told: its coins, its inventory and what it wears. */
 export interface PlayerPossessions {
   coins: number;
   inventory: Inventory;
+  equipment: Equipment;
   /** Teleporting at a Wizard is unlocked (with a teleport scroll). */
   teleportUnlocked: boolean;
   /** The teleport scroll was bought (it can be bought only once, or again after dropping it unused). */

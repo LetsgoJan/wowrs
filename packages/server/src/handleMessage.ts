@@ -40,6 +40,9 @@ export function handleMessage(
     case "useItem":
       world.useItem(id, msg.slot);
       break;
+    case "unequip":
+      world.unequip(id, msg.slot);
+      break;
     case "teleport":
       world.teleport(id);
       break;

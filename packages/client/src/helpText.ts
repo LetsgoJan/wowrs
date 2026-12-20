@@ -130,8 +130,8 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
   ["T", "Teleport to the other land, near a Wizard"],
   ["B", "Recall to the town"],
-  ["Tab", "Open or close the inventory"],
-  ["Click", "On an item: use it. On a spell at the bottom of the screen: the same as its key"],
+  ["Tab", "Open or close the inventory, with your equipment and skills"],
+  ["Click", "On an item: use it or put it on. On a spell at the bottom of the screen: the same as its key"],
   ["Shift + click", "Drop an item. It is gone for good"],
   ["Q", "Quest log"],
   ["I (hold)", "See all your stats, levels and XP"],
@@ -168,7 +168,7 @@ export function specials(t: NpcType): string {
   if (t.constantRegenPercent) found.push(`Heals ${t.constantRegenPercent}% per second, also in a fight`);
   if (t.herdRange) found.push("Calls others of its kind that are near");
   if (t.answersNest) found.push("Comes when you get near a crow nest");
-  if (t.spares) found.push(`Leaves you alone while you carry the ${ITEMS[t.spares].name}`);
+  if (t.spares) found.push(`Leaves you alone while you wear the ${ITEMS[t.spares].name}`);
   return found.join(". ");
 }
 
@@ -270,7 +270,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Near a Wizard you can use all of them. Walk away, and they lock again, but you keep the element you chose last. So before you leave, pick the one you need.`,
       "To unlock a spell for good, stand still against the altar of its element until its lock bursts, without taking damage: walking or a hit stops it. All seven altars are in Frelyord. This is how they lie, seen from where you arrive:",
       { table: { head: ["Altar", "Direction"], rows: altarRows() } },
-      "Each altar lies deep inside its own land, and the way there is hard. Go with a higher level or with health potions. A Giant guards the way to the earth altar: he leaves alone whoever carries his lost ring.",
+      "Each altar lies deep inside its own land, and the way there is hard. Go with a higher level or with health potions. A Giant guards the way to the earth altar: he leaves alone whoever wears his lost ring.",
     ],
   },
   {
@@ -316,6 +316,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
       "Click an item to use it. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
+      "The buttons above your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
     ],
   },
   {

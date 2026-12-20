@@ -6,6 +6,8 @@ import {
   deposit,
   depositAll,
   withdraw,
+  unequip,
+  type EquipmentSlot,
   type ItemType,
   COMBAT_CONTACT_TOLERANCE,
   WIZARD_NAME,
@@ -323,6 +325,7 @@ export class World {
     for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
     ball.coins = progress?.coins ?? 0;
     ball.inventory = progress ? [...progress.inventory] : emptyInventory();
+    ball.equipment = { ...progress?.equipment };
     ball.teleportUnlocked = progress?.teleportUnlocked ?? false;
     ball.scrollBought = progress?.scrollBought ?? false;
     ball.quests = structuredClone(progress?.quests ?? {});
@@ -360,6 +363,7 @@ export class World {
       scrollBought: ball.scrollBought ?? false,
       ...(ball.quests && Object.keys(ball.quests).length > 0 ? { quests: structuredClone(ball.quests) } : {}),
       ...(ball.bank ? { bank: [...ball.bank] } : {}),
+      ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
     };
   }
 
@@ -370,6 +374,7 @@ export class World {
     return {
       coins: ball.coins ?? 0,
       inventory: [...(ball.inventory ?? emptyInventory())],
+      equipment: { ...ball.equipment },
       teleportUnlocked: ball.teleportUnlocked ?? false,
       scrollBought: ball.scrollBought ?? false,
       bank: ball.bank ? [...ball.bank] : null,
@@ -434,6 +439,14 @@ export class World {
     const notice = useItem(ball, slot);
     if (notice) this.tell(id, notice);
     else if (item === "healthPotion") this.jobs.tell(id, { type: "potionCooldown", ms: POTION_COOLDOWN_MS });
+  }
+
+  /** A player takes off what it wears in a slot: it goes into the inventory. */
+  unequip(id: string, slot: EquipmentSlot): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    const notice = unequip((ball.inventory ??= emptyInventory()), (ball.equipment ??= {}), slot);
+    if (notice) this.tell(id, notice);
   }
 
   /** Can this player teleport at a Wizard (it unlocked teleporting)? */
@@ -879,7 +892,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

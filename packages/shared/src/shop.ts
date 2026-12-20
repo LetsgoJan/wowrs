@@ -1,3 +1,4 @@
+import { equipmentSlotOf, type Equipment } from "./equipment";
 import { ownsItem, type Inventory, type ItemType } from "./inventory";
 
 /** The Wizard's shop (see Elemental spells in docs/DESIGN.md). */
@@ -41,6 +42,7 @@ export function shopArticle(item: ItemType): ShopArticle | undefined {
 export interface ShopCustomer {
   inventory?: Inventory;
   bank?: (ItemType | null)[] | null;
+  equipment?: Equipment;
   teleportUnlocked?: boolean;
   scrollBought?: boolean;
   /** It finished the quest Forty Paces. */
@@ -57,22 +59,28 @@ export function notForSale(item: ItemType, customer: ShopCustomer): { label: str
   return null;
 }
 
-/** Items that are used by clicking them in the inventory. */
-export const USABLE_ITEMS: readonly ItemType[] = ["healthPotion", "teleportScroll", "driftmoorShell"];
+const USABLE_ITEMS: readonly ItemType[] = ["healthPotion", "teleportScroll", "driftmoorShell"];
+
+/** Does clicking this item in the inventory do something: use it, or put it on? */
+export function isUsable(item: ItemType): boolean {
+  return USABLE_ITEMS.includes(item) || equipmentSlotOf(item) !== null;
+}
 
 /** What hovering over an item in the inventory says: "Click to drink", or null when it cannot be used. */
 export function useHint(item: ItemType): string | null {
-  if (!USABLE_ITEMS.includes(item)) return null;
+  if (!isUsable(item)) return null;
+  if (equipmentSlotOf(item)) return "Click to wear";
   if (item === "driftmoorShell") return "Click to go to the pier of the fishing village";
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
-/** Who carries a Water Talisman deals this much more damage with water (more talismans do not add up). */
+/** Who wears a Water Talisman deals this much more damage with water. */
 export const WATER_TALISMAN_PERCENT = 10;
 
-/** What an item does just by being in the inventory, for its tooltip, or null. */
-export function carryEffect(item: ItemType): string | null {
-  return item === "waterTalisman" ? `${WATER_TALISMAN_PERCENT}% more water damage while you carry it` : null;
+/** What an item does while it is worn, for its tooltip, or null. */
+export function wornEffect(item: ItemType): string | null {
+  if (item === "waterTalisman") return `${WATER_TALISMAN_PERCENT}% more water damage while you wear it`;
+  return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;
 }
 
 export const SHOP_NOTICES = {

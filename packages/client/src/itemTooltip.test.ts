@@ -1,10 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, emptyInventory } from "@wowrs/shared";
-import { inventoryLayout } from "./inventoryScreen";
+import { SHOP_ARTICLES, emptyInventory, perElement, xpForLevel, type Equipment, type Inventory } from "@wowrs/shared";
+import { inventoryLayout, type BagView } from "./inventoryScreen";
 import { tooltipAt, tooltipPosition } from "./itemTooltip";
 import { shopLayout } from "./shopScreen";
 
 const [W, H] = [1000, 800];
+const bag = (view: BagView, inventory: Inventory = emptyInventory(), equipment: Equipment = {}) => ({
+  view,
+  possessions: { coins: 0, inventory, equipment, teleportUnlocked: false, scrollBought: false, bank: null },
+  xp: perElement(xpForLevel(5)),
+});
 const inside = (r: { x: number; y: number }) => ({ x: r.x + 5, y: r.y + 5 });
 
 describe("the item tooltip", () => {
@@ -22,9 +27,21 @@ describe("the item tooltip", () => {
     inventory[2] = "fish";
     inventory[4] = "waterTalisman";
     const { slots } = inventoryLayout(W, H);
-    const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, inventory);
-    expect([at(0), at(1), at(2), at(3), at(4)]).toEqual(["Health potion: click to drink", "Teleport scroll: click to use", "Fish", null, "Water Talisman: 10% more water damage while you carry it"]);
+    const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, bag("inventory", inventory));
+    expect([at(0), at(1), at(2), at(3), at(4)]).toEqual(["Health potion: click to drink", "Teleport scroll: click to use", "Fish", null, "Water Talisman: 10% more water damage while you wear it. Click to wear"]);
     expect(tooltipAt(W, H, inside(slots[0]), false, null)).toBeNull();
+  });
+
+  it("names the buttons, worn items, empty equipment slots and skills", () => {
+    const { tabs, equipment, skills, slots } = inventoryLayout(W, H);
+    expect(tabs.map((t) => tooltipAt(W, H, inside(t), false, bag("skills")))).toEqual(["Inventory", "Equipment", "Skills"]);
+    const worn = equipment.map((r) => tooltipAt(W, H, inside(r), false, bag("equipment", emptyInventory(), { ring: "giantsRing" })));
+    expect([worn[0], worn.at(-1)]).toEqual(["Head", "Giant's Ring: the Giant leaves you alone while you wear it. Click to take off"]);
+    const told = skills.map((r) => tooltipAt(W, H, inside(r), false, bag("skills")));
+    expect(told[0]).toMatch(/^Fire: level 5 \(0\/\d+ XP\)$/);
+    expect(told.at(-1)).toBe("Total level: 35");
+    // The slots of the inventory are only there on its own view.
+    expect(tooltipAt(W, H, inside(slots[0]), false, bag("equipment", ["fish"]))).not.toBe("Fish");
   });
 
   it("stays on the screen: on the other side of the mouse near the right and bottom edge", () => {

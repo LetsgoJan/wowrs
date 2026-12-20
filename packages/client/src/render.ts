@@ -13,7 +13,7 @@ import {
   type QuestView,
   type WorkState,
 } from "@wowrs/shared";
-import { drawInventory } from "./inventoryScreen";
+import { drawInventory, type Bag } from "./inventoryScreen";
 import type { VisibleCooldown } from "./potionCooldown";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
@@ -52,7 +52,7 @@ export interface OwnOverlay {
   /** The own ball as it was when the player died, until it respawns: the camera stays there. It is not drawn. */
   fallen?: BallState | null;
   /** The own coins and inventory, when the inventory screen is open. */
-  inventory?: PlayerPossessions | null;
+  inventory?: Bag | null;
   /** The time until the next potion can be drunk, or null: shown on the potions in the inventory. */
   potionCooldown?: VisibleCooldown | null;
   /** The name of the zone the player just walked into. */
@@ -239,7 +239,7 @@ export function render(
   if (own.mouse) {
     const text =
       (own.bank && bankTooltip(width, height, own.bank, own.mouse.x, own.mouse.y)) ||
-      tooltipAt(width, height, own.mouse, !!own.shop, inventory?.inventory ?? null);
+      tooltipAt(width, height, own.mouse, !!own.shop, inventory ?? null);
     if (text) drawTooltip(ctx, width, height, own.mouse, text);
   }
   if (own.black) {

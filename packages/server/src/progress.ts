@@ -1,6 +1,6 @@
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
-import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseInventory, type Bank, type Element, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
@@ -24,6 +24,8 @@ export interface SavedProgress {
   scrollBought: boolean;
   /** How far it is in its quests (nothing: no quests yet). */
   quests?: QuestStates;
+  /** What it wears (nothing: nothing). */
+  equipment?: Equipment;
   /** The slots of its bank account (nothing: no account). */
   bank?: Bank;
 }
@@ -103,7 +105,9 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const stillExists = (item: ItemType | null) => (item && belongsInStep(item, quests?.fortyPaces) ? item : null);
   const bank = parseBank(raw.bank)?.map(stillExists);
   const inventory = parseInventory(raw.inventory).map(stillExists);
+  const equipment = parseEquipment(raw.equipment);
   return {
+    ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),
     elementXp,

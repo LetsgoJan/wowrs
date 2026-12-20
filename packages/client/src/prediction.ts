@@ -8,7 +8,7 @@ import {
   type BallState,
   type Circle,
   type GameMap,
-  type Inventory,
+  wears, type Equipment,
   type MoveInput,
   type Mover,
 } from "@wowrs/shared";
@@ -118,15 +118,15 @@ export class Predictor {
 
   /**
    * A state from the server arrived at `now`: `me` is the own ball in it, `balls` all balls,
-   * `inventory` the own items.
+   * `equipment` what it wears.
    * The prediction starts again from the server's position and velocity.
    */
-  serverState(me: BallState, balls: readonly BallState[], now: number, inventory: Inventory = []): void {
+  serverState(me: BallState, balls: readonly BallState[], now: number, equipment: Equipment = {}): void {
     const shown = this.ball ? this.position(now) : null;
     this.speedFactor = me.speedFactor;
     const isFriend = (npc: BallState) => {
       const item = FRIEND_ITEMS.get(npc.name);
-      return item !== undefined && inventory.includes(item);
+      return item !== undefined && wears(item, equipment);
     };
     this.obstacles = [...balls.filter((b) => b.isNpc && !isFriend(b)), ...this.fixedObstacles];
     // Steps the server has run are done: forget them.

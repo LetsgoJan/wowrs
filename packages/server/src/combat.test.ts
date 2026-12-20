@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import type { Equipment, Inventory } from "@wowrs/shared";
 import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE, DEFAULT_PLAYER_STATS, NPC_TYPES } from "@wowrs/shared";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
@@ -205,20 +206,22 @@ describe("bloodlust (Sharks)", () => {
 });
 
 describe("the Water Talisman", () => {
-  const dealt = (element: "water" | "earth", carried: ("waterTalisman" | null)[]) => {
+  const WORN: Equipment = { amulet: "waterTalisman" };
+  const dealt = (element: "water" | "earth", worn: Equipment, inventory: Inventory = []) => {
     const a = testPlayer("a", 500, 500, element);
-    a.inventory = carried;
+    a.equipment = worn;
+    a.inventory = inventory;
     const n = testGoblin("n", 500 + TOUCH, 500, element); // no elemental bonus
     const damage = fight([a, n], 1000);
     return [damage.get("n")!, damage.get("a")!];
   };
 
-  it("adds 10% damage for who carries it and fights with water, once", () => {
-    expect(dealt("water", ["waterTalisman"])[0]).toBeCloseTo(11);
-    expect(dealt("water", ["waterTalisman", "waterTalisman"])[0]).toBeCloseTo(11);
-    expect(dealt("water", [null])[0]).toBeCloseTo(10);
-    expect(dealt("earth", ["waterTalisman"])[0]).toBeCloseTo(10);
-    expect(dealt("water", ["waterTalisman"])[1]).toBeCloseTo(dealt("water", [null])[1]);
+  it("adds 10% damage for who wears it and fights with water, not for who only carries it", () => {
+    expect(dealt("water", WORN)[0]).toBeCloseTo(11);
+    expect(dealt("water", {}, ["waterTalisman"])[0]).toBeCloseTo(10);
+    expect(dealt("water", {})[0]).toBeCloseTo(10);
+    expect(dealt("earth", WORN)[0]).toBeCloseTo(10);
+    expect(dealt("water", WORN)[1]).toBeCloseTo(dealt("water", {})[1]);
   });
 });
 

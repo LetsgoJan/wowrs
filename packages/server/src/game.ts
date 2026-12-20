@@ -7,6 +7,7 @@ import {
   validateName,
   type Element,
   type ItemType,
+  type EquipmentSlot,
   SHOP_NOTICES,
   type GameMap,
   type MapId,
@@ -157,6 +158,11 @@ export class Game {
   /** A player uses (clicks) the item in a slot of its inventory. */
   useItem(id: string, slot: number): void {
     this.worldOf(id)?.useItem(id, slot);
+  }
+
+  /** A player takes off what it wears in a slot. */
+  unequip(id: string, slot: EquipmentSlot): void {
+    this.worldOf(id)?.unequip(id, slot);
   }
 
   /** Teleporting needs a Wizard nearby and teleporting unlocked (with a teleport scroll). */

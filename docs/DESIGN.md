@@ -461,9 +461,9 @@
     plains; Yetis freeze. Snow Foxes on the first plain, then Frost Wraiths and Yetis, then Mammoths. A side valley
     from the third plain ends in a dead end where the Baby Giant keeps the Giant's Ring.
 - The Giant's Ring: every player who fought a Baby Giant when it is defeated, and has no Giant's Ring yet, gets one
-  (in the first free slot: "You found the Giant's Ring! The Giant in Giant's Reach will know it."; with a full
+  (in the first free slot: "You found the Giant's Ring! Wear it, and the Giant in Giant's Reach will know it."; with a full
   inventory "The Baby Giant dropped a big ring, but your inventory is full." and no ring). It only works
-  in the inventory, not in the bank; who dropped it can get another from the Baby Giant. It is drawn as a big gold ring with a brown stone.
+  while it is worn (see Equipment); who dropped it can get another from the Baby Giant. It is drawn as a big gold ring with a brown stone.
 
 ## Collisions
 - Every collision slides: a ball moving straight into something stops against it; a ball
@@ -471,7 +471,7 @@
   Moving away is always possible.
 - Terrain blocks in the shape it is drawn (see Map: the cut corners), so a ball slides evenly along a
   slanted wall or shore instead of bumping on the tiles.
-- Players are blocked by blocking terrain, by NPCs (but not by the Giant when they carry his ring), by altars and by other
+- Players are blocked by blocking terrain, by NPCs (but not by the Giant when they wear his ring), by altars and by other
   solid objects (e.g. the boats in the fishing village). Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
   behaviour), by players, by other NPCs, by altars and by other solid objects.
@@ -625,7 +625,7 @@
 - Giant: meant to be befriended rather than defeated. He guards the pass to the earth altar (see Frelyord): he is
   faster than a player (300) and chases every player within 200 units, so he meets them in the corridor, which
   he fills: nobody gets past him. He cannot leave the ground of the corridor and his niche, so he cannot be lured away. At home he stands
-  beside the corridor and leaves it free. A player who carries the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them,
+  beside the corridor and leaves it free. A player who wears the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them,
   touching him starts no fight, and they walk through each other, so a friend gets past him also while he chases somebody else.
 - Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
   within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
@@ -1132,7 +1132,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
 - B: recall to the starter town (see Elemental spells).
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
-- Click on an inventory slot: use its item (health potion, teleport scroll, Driftmoor Shell).
+- Click on an inventory slot: use its item (health potion, teleport scroll, Driftmoor Shell) or put it on (see Equipment).
+- Click on a worn item in the equipment: take it off.
 - E near the dev board: open its window; E or Escape closes it (see Dev board).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
@@ -1189,17 +1190,35 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   without Shift uses its item, if it can be used (health potion, teleport scroll). Hovering over
   an item with the mouse shows a tooltip with its name, and for an item that can be used what a
   click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
-- Water Talisman: who carries it in the inventory (not in the bank) deals 10% more damage with water, on top of the elemental
-  bonus. More talismans do not add up. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
-  drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you carry it".
+- Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
+  bonus. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
+  drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
-  background: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
+  background. Three buttons at the top switch between its views, each with a picture and its name in a tooltip: the
+  inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars with a star). It opens on
+  the view it had, but the shop and the bank open it on the inventory.
+- The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
 - Both are saved with the character (see Characters and saving) and kept when dying.
 - Only the player itself is told its coins and inventory (not the other players), and only when
   they change.
+
+### Equipment
+- A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The only
+  items to wear now are the Water Talisman (amulet) and the Giant's Ring (ring); the other slots are for later items.
+- An item only does something while it is worn, not in the inventory or the bank. A worn item takes no inventory slot.
+- Clicking an item in the inventory puts it on; what was worn in that slot comes into its place. Clicking a worn item takes
+  it off, into the first free slot; without one it stays on ("Your inventory is full."). With the bank open a click in the
+  inventory puts the item into the bank, as always. A worn item cannot be dropped or put into the bank.
+- The equipment view shows the slots like a body: in the middle head, amulet, chest, legs and feet, on the left weapon and hands, on
+  the right shield and ring. An empty slot shows faintly what belongs there.
+- It is saved with the character and kept when dying. Other players do not see it.
+
+### Skills
+- The skills view shows the level of each of the 7 elements, with its symbol in a ball in its color instead of its name, and
+  the total level with the picture of the skills. The tooltip of a skill tells its name, level and XP in this level.
 
 ## Bank
 - The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) in front of its
@@ -1214,7 +1233,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
   all" moves every item, while there is room. "Your bank is full." / "Your inventory is full." when there
   is no room. E, Escape or walking away from the Banker (more than 50 units) closes it.
-- Every item can go into the bank. Items that do something (letters, the crate, the Giant's Ring, the Water Talisman) only do it in the
+- Every item can go into the bank. Items that do something (letters, the crate) only do it in the
   inventory. The letters and the crate of Forty Paces disappear, also from the bank, when their step of the quest is over (at the next
   time the player joins).
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
@@ -1536,7 +1555,7 @@ The attack on the village:
 - Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
-  inventory, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces.
+  inventory, equipment, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces.
   A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN. The total play time is shown in the list and the form, in hours and
   minutes; it cannot be changed.

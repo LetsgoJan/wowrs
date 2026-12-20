@@ -1,9 +1,10 @@
-import { ITEMS, carryEffect, useHint, type Inventory } from "@wowrs/shared";
-import { slotAt } from "./inventoryScreen";
+import { ITEMS, elementLevels, totalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
+import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
+import { xpBarText } from "./xpBar";
 
-/** The tooltip at the mouse when it hovers over a shop article or an item in the inventory. */
+/** The tooltip at the mouse when it hovers over a shop article or something in the inventory screen. */
 
 const MAX_TEXT_WIDTH = 220;
 const PADDING = 8;
@@ -18,14 +19,37 @@ interface Point {
   y: number;
 }
 
-/** What the tooltip at the mouse says, or null. The shop lies over the inventory (null: not open). */
-export function tooltipAt(width: number, height: number, mouse: Point, shopOpen: boolean, inventory: Inventory | null): string | null {
+/** What the tooltip at the mouse says, or null. The shop lies over the inventory screen (`bag`; null: not open). */
+export function tooltipAt(width: number, height: number, mouse: Point, shopOpen: boolean, bag: Bag | null): string | null {
   if (shopOpen && insideShop(width, height, mouse.x, mouse.y)) return articleAt(width, height, mouse.x, mouse.y)?.description ?? null;
-  const slot = inventory ? slotAt(width, height, mouse.x, mouse.y) : null;
-  const item = slot === null ? null : inventory?.[slot];
-  if (!item) return null;
-  const hint = useHint(item) ?? carryEffect(item);
-  return hint ? `${ITEMS[item].name}: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}` : ITEMS[item].name;
+  if (!bag) return null;
+  const at = [width, height, mouse.x, mouse.y] as const;
+  const tab = tabAt(...at);
+  if (tab) return BAG_VIEW_NAMES[tab];
+  if (bag.view === "skills") {
+    const skill = skillAt(...at);
+    if (!skill || !bag.xp) return null;
+    const levels = elementLevels(bag.xp);
+    if (skill === "total") return `Total level: ${totalLevel(levels)}`;
+    return `${capital(skill)}: level ${levels[skill]} (${xpBarText(bag.xp[skill])} XP)`;
+  }
+  if (bag.view === "equipment") {
+    const slot = equipmentSlotAt(...at);
+    if (!slot) return null;
+    const worn = bag.possessions.equipment[slot];
+    return worn ? itemText(worn, "Click to take off") : capital(slot);
+  }
+  const slot = slotAt(...at);
+  const item = slot === null ? null : bag.possessions.inventory[slot];
+  return item ? itemText(item, useHint(item)) : null;
+}
+
+const capital = (text: Element | EquipmentSlot) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Health potion: click to drink", "Water Talisman: 10% more water damage while you wear it. Click to wear". */
+function itemText(item: ItemType, click: string | null): string {
+  const told = [wornEffect(item), click].filter((t) => t !== null).join(". ");
+  return told ? `${ITEMS[item].name}: ${told.charAt(0).toLowerCase()}${told.slice(1)}` : ITEMS[item].name;
 }
 
 /** The top left corner of a tooltip: right below the mouse, or on its other side where it would leave the screen. */

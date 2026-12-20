@@ -198,7 +198,7 @@ describe("sounds of the Wizard's shop", () => {
   const owned = (coins: number, potions: number, teleportUnlocked = false) => {
     const inventory = emptyInventory();
     for (let i = 0; i < potions; i++) inventory[i] = "healthPotion";
-    return { coins, inventory, teleportUnlocked, scrollBought: false, bank: null };
+    return { coins, inventory, equipment: {}, teleportUnlocked, scrollBought: false, bank: null };
   };
 
   it("the coin jingle when coins are paid, a gulp for a potion drunk, a chime when teleporting is unlocked", () => {

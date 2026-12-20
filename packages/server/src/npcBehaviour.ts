@@ -1,6 +1,7 @@
 import {
   BLOCKING_TERRAINS,
   terrainAtPoint,
+  wears,
   type GameMap,
   type ItemType,
   type NpcType,
@@ -63,9 +64,9 @@ export interface NpcBrain {
   targetId: string | null;
 }
 
-/** Is this player a friend of the NPC with this brain: does it carry the item that the NPC spares? */
+/** Is this player a friend of the NPC with this brain: does it wear the item that the NPC spares? */
 export function spares(brain: Pick<NpcBrain, "spares"> | undefined, player: Ball): boolean {
-  return brain?.spares !== undefined && (player.inventory?.includes(brain.spares) ?? false);
+  return brain?.spares !== undefined && wears(brain.spares, player.equipment);
 }
 
 /**

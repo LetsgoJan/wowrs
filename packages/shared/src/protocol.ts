@@ -3,6 +3,7 @@ import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
 import type { PerElement, Stats } from "./stats";
 import type { MapId } from "./maps";
+import { isEquipmentSlot, type EquipmentSlot } from "./equipment";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
@@ -118,8 +119,10 @@ export type ClientMessage =
   | { type: "chat"; text: string }
   /** Buy one of this article in the Wizard's shop. */
   | { type: "buy"; item: (typeof SHOP_ARTICLES)[number]["item"] }
-  /** Use the item in this inventory slot (click: drink a potion, read a teleport scroll). */
+  /** Use the item in this inventory slot (click: drink a potion, read a teleport scroll, put on a ring). */
   | { type: "useItem"; slot: number }
+  /** Take off what is worn in this equipment slot. */
+  | { type: "unequip"; slot: EquipmentSlot }
   /** The answer chosen in the open dialog (its place in the list), or null: close it. */
   | { type: "answer"; option: number | null }
   /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. */
@@ -271,6 +274,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "useItem", slot: msg.slot as number }
         : null;
+    case "unequip":
+      return isEquipmentSlot(msg.slot) ? { type: "unequip", slot: msg.slot } : null;
     case "bankDepositAll":
       return { type: "bankDepositAll" };
     case "bankDeposit":

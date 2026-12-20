@@ -3,6 +3,7 @@ import {
   POTION_HEAL_PERCENT,
   SHOP_NOTICES,
   addItem,
+  equip,
   freeSlots,
   notForSale,
   shopArticle,
@@ -31,7 +32,7 @@ export function buy(player: Ball, item: ItemType): string | null {
   return null;
 }
 
-/** A player uses (clicks) the item in a slot: drinks a health potion or reads a teleport scroll. */
+/** A player uses (clicks) the item in a slot: drinks a health potion, reads a teleport scroll, or puts it on. */
 export function useItem(player: Ball, slot: number): string | null {
   const item = player.inventory?.[slot];
   if (!player.inventory || !item) return null;
@@ -44,6 +45,8 @@ export function useItem(player: Ball, slot: number): string | null {
   } else if (item === "teleportScroll") {
     player.teleportUnlocked = true;
     player.inventory[slot] = null;
+  } else {
+    equip(player.inventory, (player.equipment ??= {}), slot);
   }
   return null;
 }

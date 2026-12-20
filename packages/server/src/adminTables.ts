@@ -21,6 +21,8 @@ import {
   BANK_MAX_SLOTS,
   isItemType,
   parseBank,
+  parseEquipment,
+  type Equipment,
   type Bank,
   isMapId,
   totalLevel,
@@ -312,13 +314,15 @@ export class AdminTables {
 
     const elementXp = { ...before.elementXp };
     for (const e of ELEMENTS) elementXp[e] = given(xpField(e), elementXp[e], (v) => number("characters", xpField(e), v));
-    const { quests: oldQuests, bank: oldBank, ...rest } = before;
+    const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, ...rest } = before;
     const quests = given("quests", oldQuests, readQuests);
     const bank = given("bank", oldBank, readBank);
+    const equipment = given("equipment", oldEquipment ?? {}, readEquipment);
     const progress: SavedProgress = {
       ...rest,
       ...(quests ? { quests } : {}),
       ...(bank ? { bank } : {}),
+      ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
       ...this.changePlace(before, values),
       elementXp,
       unlockedSpells: given("unlocked_spells", before.unlockedSpells, readSpells),
@@ -444,6 +448,7 @@ function characterValues(name: string, progress: SavedProgress): AdminValues {
     teleport_unlocked: progress.teleportUnlocked ? "yes" : "no",
     scroll_bought: progress.scrollBought ? "yes" : "no",
     inventory: JSON.stringify(progress.inventory),
+    equipment: JSON.stringify(progress.equipment ?? {}),
     quests: JSON.stringify(progress.quests ?? {}),
     bank: progress.bank ? JSON.stringify(progress.bank) : "",
   };
@@ -501,6 +506,15 @@ function readInventory(value: string): Inventory {
   const wrong = items.find((item) => item !== null && !isItemType(item));
   if (wrong !== undefined) throw new AdminError(`Inventory: ${shorten(JSON.stringify(wrong), 40)} is not an item.`);
   return emptyInventory().map((_, i) => (items[i] as Inventory[number] | undefined) ?? null);
+}
+
+function readEquipment(value: string): Equipment {
+  const raw = readJson("Equipment", value);
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new AdminError("Equipment: fill in {} or the item per slot.");
+  const equipment = parseEquipment(raw);
+  const wrong = Object.keys(raw).find((slot) => !(slot in equipment));
+  if (wrong !== undefined) throw new AdminError(`Equipment: this item cannot be worn at ${shorten(JSON.stringify(wrong), 40)}.`);
+  return equipment;
 }
 
 function readBank(value: string): Bank | undefined {

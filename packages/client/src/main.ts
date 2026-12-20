@@ -12,7 +12,7 @@ import {
   type BallState,
   CHAT_MAX_LENGTH,
   BATTLE_MAP,
-  USABLE_ITEMS,
+  isUsable,
   notForSale,
   type JobView,
   type QuestView,
@@ -21,7 +21,7 @@ import {
   type AdminReply,
 } from "@wowrs/shared";
 import { spellAt } from "./elementBar";
-import { InventoryScreen, insideInventory, slotAt } from "./inventoryScreen";
+import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from "./inventoryScreen";
 import { PotionCooldown } from "./potionCooldown";
 import { ScreenFade } from "./screenFade";
 import { CoinPopups, Notice } from "./jobFeedback";
@@ -429,7 +429,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
       releaseKeys(); // a key that is still held comes back by itself
     } else if (msg.type === "you") {
-      const next = { coins: msg.coins, inventory: msg.inventory, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought, bank: msg.bank };
+      const next = { coins: msg.coins, inventory: msg.inventory, equipment: msg.equipment, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought, bank: msg.bank };
       sounds.add(
         ...inventorySounds(possessions?.inventory ?? null, msg.inventory),
         ...jobSounds(ownJob, msg.job, jobRewarded),
@@ -475,11 +475,11 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       }
     } else if (msg.type === "bank") {
       bank.open = true;
-      inventoryScreen.open = true;
+      inventoryScreen.openInventory();
       sounds.add({ sound: "uiClick" });
     } else if (msg.type === "shop") {
       shop.open = true;
-      inventoryScreen.open = true;
+      inventoryScreen.openInventory();
       sounds.add({ sound: "uiClick" });
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
@@ -518,7 +518,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       battlePart.update(inPrivate, msg.balls);
       snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
-      if (me) predictor.serverState(me, msg.balls, now, possessions?.inventory);
+      if (me) predictor.serverState(me, msg.balls, now, possessions?.equipment);
       bullets.receive(msg.time, msg.shots, msg.hits);
       spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
@@ -630,7 +630,7 @@ function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
 }
 
 // A click on a spell does the same as its key. A click on a shop article buys one; a click on an inventory slot uses its
-// item, Shift + click drops it.
+// item or puts it on, Shift + click drops it; a click on a worn item takes it off.
 canvas.addEventListener("mousedown", (e) => {
   // The bar of the chat also works while the player is dead.
   if (e.button === 0 && chatAt(e.offsetX, e.offsetY) === "header") {
@@ -658,6 +658,18 @@ canvas.addEventListener("mousedown", (e) => {
     return;
   }
   if (!inventoryScreen.open) return;
+  const tab = tabAt(w, h, e.offsetX, e.offsetY);
+  if (tab) {
+    inventoryScreen.view = tab;
+    sounds.add({ sound: "uiClick" });
+    return;
+  }
+  if (inventoryScreen.view === "equipment") {
+    const worn = equipmentSlotAt(w, h, e.offsetX, e.offsetY);
+    if (worn && possessions.equipment[worn]) send({ type: "unequip", slot: worn });
+    return;
+  }
+  if (inventoryScreen.view !== "inventory") return;
   const slot = slotAt(w, h, e.offsetX, e.offsetY);
   const item = slot === null ? null : possessions.inventory[slot];
   if (slot === null || !item) return;
@@ -668,7 +680,7 @@ canvas.addEventListener("mousedown", (e) => {
     send({ type: "dropItem", slot });
     droppedItem = true;
     sounds.add({ sound: "thud" });
-  } else if (USABLE_ITEMS.includes(item)) {
+  } else if (isUsable(item)) {
     send({ type: "useItem", slot });
   }
 });
@@ -701,7 +713,8 @@ function frame() {
     const bulletPositions = bullets.positions(shownTime);
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
-    canvas.style.cursor = mouse && (clickableSpell(mouse.x, mouse.y) || chatAt(mouse.x, mouse.y) === "header") ? "pointer" : "";
+    const onTab = mouse && inventoryScreen.open && !fallen && tabAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y);
+    canvas.style.cursor = mouse && (onTab || clickableSpell(mouse.x, mouse.y) || chatAt(mouse.x, mouse.y) === "header") ? "pointer" : "";
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
@@ -725,7 +738,7 @@ function frame() {
       now,
       predictor.facing(),
       {
-        inventory: inventoryScreen.open ? possessions : null,
+        inventory: inventoryScreen.open && possessions ? { view: inventoryScreen.view, possessions, xp: me?.elementXp ?? null } : null,
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
         quest: quests.find((q) => q.id === "fortyPaces") ?? null,

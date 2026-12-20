@@ -96,7 +96,7 @@ describe("saved progress in the world", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved() });
     const id = world.spawnNpcAt(GOBLIN, 50, 50);
-    expect(world.possessions("a")).toEqual({ coins: 1234, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false, bank: null });
+    expect(world.possessions("a")).toEqual({ coins: 1234, inventory: emptyInventory(), equipment: {}, teleportUnlocked: false, scrollBought: false, bank: null });
     expect(world.possessions(id)).toBeUndefined();
     expect(world.possessions("nobody")).toBeUndefined();
     expect(world.snapshot().some((b) => "coins" in b || "bank" in b)).toBe(false);

@@ -1,15 +1,61 @@
-import { INVENTORY_COLUMNS, INVENTORY_SLOTS, type PlayerPossessions } from "@wowrs/shared";
+import {
+  ELEMENTS,
+  ELEMENT_COLORS,
+  EQUIPMENT_SLOTS,
+  INVENTORY_COLUMNS,
+  INVENTORY_SLOTS,
+  elementLevels,
+  totalLevel,
+  type Element,
+  type Equipment,
+  type EquipmentSlot,
+  type PerElement,
+  type PlayerPossessions,
+} from "@wowrs/shared";
+import { drawSymbolStone } from "./altars";
 import { drawItem } from "./itemIcons";
+import { drawSlotIcon, drawViewIcon } from "./panelIcons";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
-/** The inventory screen (Tab): bottom right, the coin pouch on top and the 28 slots below it. */
+/**
+ * The inventory screen (Tab): bottom right. Three buttons on top switch between the inventory (the coin
+ * pouch and the 28 slots), the equipment and the skills.
+ */
+
+export const BAG_VIEWS = ["inventory", "equipment", "skills"] as const;
+export type BagView = (typeof BAG_VIEWS)[number];
+export const BAG_VIEW_NAMES: Record<BagView, string> = { inventory: "Inventory", equipment: "Equipment", skills: "Skills" };
+
+/** What the open inventory screen shows; `xp`: the own XP per element. */
+export interface Bag {
+  view: BagView;
+  possessions: PlayerPossessions;
+  xp: PerElement | null;
+}
 
 export const SLOT_SIZE = 40;
 const SLOT_GAP = 4;
 const PADDING = 10;
 const MARGIN = 12;
 const POUCH_HEIGHT = 30;
+const TAB_HEIGHT = 34;
 const COIN_RADIUS = 9;
+/** The equipment: 3 columns and 5 rows, like a body. */
+const EQUIPMENT_CELLS: Record<EquipmentSlot, [column: number, row: number]> = {
+  head: [1, 0],
+  amulet: [1, 1],
+  weapon: [0, 2],
+  chest: [1, 2],
+  shield: [2, 2],
+  legs: [1, 3],
+  hands: [0, 4],
+  feet: [1, 4],
+  ring: [2, 4],
+};
+const EQUIPMENT_STEP = { x: 58, y: 60 };
+/** The skills: 2 columns and 4 rows; the last place is for the total level. */
+const SKILL_RADIUS = 21;
+const LEVEL_FONT = "bold 20px system-ui, sans-serif";
 const FONT = "bold 16px system-ui, sans-serif";
 
 const COLORS = {
@@ -20,6 +66,9 @@ const COLORS = {
   coinEdge: "#a87a12",
   coinShine: "#fff1b0",
   coinText: "#f5c542",
+  activeTab: "rgba(255, 255, 255, 0.28)",
+  activeBorder: "#f5c542",
+  level: "#fff",
 };
 
 export interface Rect {
@@ -31,11 +80,17 @@ export interface Rect {
 
 export interface InventoryLayout {
   panel: Rect;
+  /** The buttons of the views, in the order of BAG_VIEWS. */
+  tabs: Rect[];
   /** Center of the coin, and where the number of coins starts. */
   coin: { x: number; y: number };
   coinText: { x: number; y: number };
   /** One square per slot, row by row from the top left. */
   slots: Rect[];
+  /** One square per equipment slot, in the order of EQUIPMENT_SLOTS. */
+  equipment: Rect[];
+  /** One place per element, in their order, and the last for the total level. */
+  skills: Rect[];
 }
 
 /** Where everything of the inventory screen goes on a screen of width x height. */
@@ -44,19 +99,35 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const gridWidth = INVENTORY_COLUMNS * SLOT_SIZE + (INVENTORY_COLUMNS - 1) * SLOT_GAP;
   const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
   const panelWidth = gridWidth + PADDING * 2;
-  const panelHeight = PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING;
+  const panelHeight = PADDING + TAB_HEIGHT + PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING;
   const panel = { x: width - MARGIN - panelWidth, y: height - MARGIN - panelHeight, width: panelWidth, height: panelHeight };
-  const coinY = panel.y + PADDING + POUCH_HEIGHT / 2;
+  const top = panel.y + PADDING + TAB_HEIGHT + PADDING; // of what is below the buttons
+  const coinY = top + POUCH_HEIGHT / 2;
   const gridX = panel.x + PADDING;
-  const gridY = panel.y + PADDING + POUCH_HEIGHT + PADDING;
+  const gridY = top + POUCH_HEIGHT + PADDING;
   const slots = Array.from({ length: INVENTORY_SLOTS }, (_, i) => ({
     x: gridX + (i % INVENTORY_COLUMNS) * (SLOT_SIZE + SLOT_GAP),
     y: gridY + Math.floor(i / INVENTORY_COLUMNS) * (SLOT_SIZE + SLOT_GAP),
     width: SLOT_SIZE,
     height: SLOT_SIZE,
   }));
+  const tabWidth = (gridWidth - (BAG_VIEWS.length - 1) * SLOT_GAP) / BAG_VIEWS.length;
+  const contentHeight = POUCH_HEIGHT + PADDING + gridHeight;
+  const equipmentTop = top + (contentHeight - 4 * EQUIPMENT_STEP.y - SLOT_SIZE) / 2;
+  const skillHeight = contentHeight / 4;
   return {
     panel,
+    tabs: BAG_VIEWS.map((_, i) => ({ x: gridX + i * (tabWidth + SLOT_GAP), y: panel.y + PADDING, width: tabWidth, height: TAB_HEIGHT })),
+    equipment: EQUIPMENT_SLOTS.map((slot) => {
+      const [column, row] = EQUIPMENT_CELLS[slot];
+      return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * EQUIPMENT_STEP.x, y: equipmentTop + row * EQUIPMENT_STEP.y, width: SLOT_SIZE, height: SLOT_SIZE };
+    }),
+    skills: Array.from({ length: ELEMENTS.length + 1 }, (_, i) => ({
+      x: gridX + (i % 2) * (gridWidth / 2),
+      y: top + Math.floor(i / 2) * skillHeight,
+      width: gridWidth / 2,
+      height: skillHeight,
+    })),
     coin: { x: gridX + COIN_RADIUS, y: coinY },
     coinText: { x: gridX + COIN_RADIUS * 2 + 8, y: coinY },
     slots,
@@ -65,14 +136,32 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
 
 /** The slot under the point (x, y) of a screen of width x height, or null. */
 export function slotAt(width: number, height: number, x: number, y: number): number | null {
-  const i = inventoryLayout(width, height).slots.findIndex((s) => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height);
+  const i = indexAt(inventoryLayout(width, height).slots, x, y);
   return i < 0 ? null : i;
+}
+
+const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
+const indexAt = (rects: readonly Rect[], x: number, y: number) => rects.findIndex((r) => inside(r, x, y));
+
+/** The view of which the button is under the point, or null. */
+export function tabAt(width: number, height: number, x: number, y: number): BagView | null {
+  return BAG_VIEWS[indexAt(inventoryLayout(width, height).tabs, x, y)] ?? null;
+}
+
+/** The equipment slot under the point, or null. */
+export function equipmentSlotAt(width: number, height: number, x: number, y: number): EquipmentSlot | null {
+  return EQUIPMENT_SLOTS[indexAt(inventoryLayout(width, height).equipment, x, y)] ?? null;
+}
+
+/** The skill under the point: an element, "total", or null. */
+export function skillAt(width: number, height: number, x: number, y: number): Element | "total" | null {
+  const i = indexAt(inventoryLayout(width, height).skills, x, y);
+  return i === ELEMENTS.length ? "total" : (ELEMENTS[i] ?? null);
 }
 
 /** Is the point (x, y) on the panel of the inventory screen? */
 export function insideInventory(width: number, height: number, x: number, y: number): boolean {
-  const { panel } = inventoryLayout(width, height);
-  return x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height;
+  return inside(inventoryLayout(width, height).panel, x, y);
 }
 
 /** The number of coins as shown in the pouch, e.g. "1,234". */
@@ -80,26 +169,93 @@ export function coinsText(coins: number): string {
   return Math.floor(coins).toLocaleString("en-US");
 }
 
-/** Opens and closes the inventory screen; it starts closed. */
+/** Opens and closes the inventory screen; it starts closed, and opens on the view it had. */
 export class InventoryScreen {
   open = false;
+  view: BagView = "inventory";
 
   toggle(): void {
     this.open = !this.open;
   }
 
+  /** Opens it on the inventory itself, e.g. next to the bank. */
+  openInventory(): void {
+    this.open = true;
+    this.view = "inventory";
+  }
+
   reset(): void {
     this.open = false;
+    this.view = "inventory";
   }
 }
 
-/** Draws the inventory screen, with the potion cooldown (if any) on every potion. Expects a context in screen coordinates. */
-export function drawInventory(ctx: CanvasRenderingContext2D, width: number, height: number, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null = null): void {
+/** Draws the inventory screen on its view, with the potion cooldown (if any) on every potion. Expects a context in screen coordinates. */
+export function drawInventory(ctx: CanvasRenderingContext2D, width: number, height: number, bag: Bag, potionCooldown: VisibleCooldown | null = null): void {
   const layout = inventoryLayout(width, height);
   const { panel } = layout;
   ctx.save();
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(panel.x, panel.y, panel.width, panel.height);
+  layout.tabs.forEach((tab, i) => {
+    const active = BAG_VIEWS[i] === bag.view;
+    drawBox(ctx, tab, active ? COLORS.activeTab : COLORS.slot, active ? COLORS.activeBorder : COLORS.slotBorder);
+    drawViewIcon(ctx, BAG_VIEWS[i], tab.x + tab.width / 2, tab.y + tab.height / 2, 26);
+  });
+  if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown);
+  else if (bag.view === "equipment") drawEquipment(ctx, layout, bag.possessions.equipment);
+  else if (bag.xp) drawSkills(ctx, layout, bag.xp);
+  ctx.restore();
+}
+
+function drawBox(ctx: CanvasRenderingContext2D, r: Rect, fill: string, border: string): void {
+  ctx.lineWidth = 1;
+  ctx.fillStyle = fill;
+  ctx.fillRect(r.x, r.y, r.width, r.height);
+  ctx.strokeStyle = border;
+  ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
+}
+
+/** The worn items; an empty slot shows faintly what belongs there. */
+function drawEquipment(ctx: CanvasRenderingContext2D, layout: InventoryLayout, equipment: Equipment): void {
+  layout.equipment.forEach((s, i) => {
+    const slot = EQUIPMENT_SLOTS[i];
+    const item = equipment[slot];
+    drawBox(ctx, s, COLORS.slot, COLORS.slotBorder);
+    const [x, y, size] = [s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75];
+    if (item) drawItem(ctx, item, x, y, size);
+    else drawSlotIcon(ctx, slot, x, y, size);
+  });
+}
+
+/** The level of every element next to its symbol, and the total level next to the picture of the skills. */
+function drawSkills(ctx: CanvasRenderingContext2D, layout: InventoryLayout, xp: PerElement): void {
+  const levels = elementLevels(xp);
+  layout.skills.forEach((r, i) => {
+    const element = ELEMENTS[i] as Element | undefined;
+    const [x, y] = [r.x + SKILL_RADIUS + 2, r.y + r.height / 2];
+    if (element) {
+      ctx.beginPath();
+      ctx.arc(x, y, SKILL_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = ELEMENT_COLORS[element];
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fff";
+      ctx.stroke();
+      drawSymbolStone(ctx, element, x, y, SKILL_RADIUS * 0.7);
+    } else {
+      drawViewIcon(ctx, "skills", x, y, SKILL_RADIUS * 1.7);
+    }
+    ctx.font = LEVEL_FONT;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = element ? COLORS.level : COLORS.coinText;
+    ctx.fillText(String(element ? levels[element] : totalLevel(levels)), x + SKILL_RADIUS + 6, y);
+  });
+}
+
+/** The coin pouch and the slots with their items. */
+function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null): void {
 
   // The coin pouch: a gold coin and the number of coins.
   const { x, y } = layout.coin;
@@ -123,14 +279,9 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
 
   // The slots, each with the picture of its item.
   layout.slots.forEach((s, i) => {
-    ctx.lineWidth = 1;
-    ctx.fillStyle = COLORS.slot;
-    ctx.fillRect(s.x, s.y, s.width, s.height);
-    ctx.strokeStyle = COLORS.slotBorder;
-    ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.width - 1, s.height - 1);
+    drawBox(ctx, s, COLORS.slot, COLORS.slotBorder);
     const item = possessions.inventory[i];
     if (item) drawItem(ctx, item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
     if (item === "healthPotion" && potionCooldown) drawPotionCooldown(ctx, s, potionCooldown);
   });
-  ctx.restore();
 }

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Inventory, type NpcType } from "@wowrs/shared";
+import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Equipment, type Inventory, type NpcType } from "@wowrs/shared";
 import { CENTER, fixedRandom, hp, pos, testWorld } from "./testWorld";
 import { World } from "./world";
 import { holdKeys } from "./testKeys";
 
 const type = (name: string) => NPC_TYPES.find((t) => t.name === name)!;
 const GIANT = type("Giant");
-const RING_INVENTORY: Inventory = ["giantsRing", ...emptyInventory().slice(1)];
+const WORN: Equipment = { ring: "giantsRing" };
 
-/** A world with a player "a" (level 30 in every element) at the center, with this inventory. */
-function world(inventory: Inventory = emptyInventory()): World {
+/** A world with a player "a" (level 30 in every element) at the center, with this inventory, wearing this. */
+function world(inventory: Inventory = emptyInventory(), equipment: Equipment = {}): World {
   const w = testWorld(fixedRandom(0));
   w.addPlayer("a", "Alice", {
     progress: {
@@ -21,6 +21,7 @@ function world(inventory: Inventory = emptyInventory()): World {
       health: null,
       coins: 0,
       inventory,
+      equipment,
       teleportUnlocked: false,
       scrollBought: false,
     },
@@ -33,19 +34,19 @@ function run(w: World, ms: number) {
 }
 
 describe("the Giant", () => {
-  it("is fast, has an aggro range of 200 and spares players carrying the Giant's Ring", () => {
+  it("is fast, has an aggro range of 200 and spares players wearing the Giant's Ring", () => {
     expect([GIANT.speed, GIANT.aggroRange, GIANT.leashRange, GIANT.spares]).toEqual([300, 200, 400, "giantsRing"]);
   });
 
-  it("chases a player without the ring and kills them", () => {
-    const w = world();
+  it("chases a player who does not wear the ring and kills them", () => {
+    const w = world(["giantsRing", ...emptyInventory().slice(1)]);
     w.spawnNpcAt(GIANT, CENTER + 180, CENTER);
     run(w, 3000);
     expect(w.hasBall("a") && hp(w) > 0).toBe(false);
   });
 
-  it("does not chase a player with the ring, and touching him starts no fight", () => {
-    const w = world(RING_INVENTORY);
+  it("does not chase a player wearing the ring, and touching him starts no fight", () => {
+    const w = world(emptyInventory(), WORN);
     const giant = w.spawnNpcAt(GIANT, CENTER + 150, CENTER);
     run(w, 2000);
     const g = w.snapshot().find((b) => b.id === giant)!;
@@ -86,7 +87,8 @@ describe("the pass of the Giant, on the real map", () => {
           position: { x, y },
           health: null,
           coins: 0,
-          inventory: ring ? RING_INVENTORY : emptyInventory(),
+          inventory: emptyInventory(),
+          equipment: ring ? WORN : {},
           teleportUnlocked: true,
           scrollBought: true,
         },
@@ -129,7 +131,7 @@ describe("the pass of the Giant, on the real map", () => {
     }
   }, 20_000);
 
-  it("who carries the ring walks past him, also while he chases somebody else", () => {
+  it("who wears the ring walks past him, also while he chases somebody else", () => {
     const alone = passWorld([{ id: "a", x: east, ring: true }]);
     holdKeys(alone, "a", keys(-1, 0));
     run(alone, 2600);
@@ -178,9 +180,13 @@ describe("the Giant's Ring", () => {
     const w = world();
     defeatBabyGiant(w);
     expect(w.possessions("a")!.inventory.filter((i) => i === "giantsRing")).toHaveLength(1);
-    expect(w.ownState("a")!.events).toContainEqual({ type: "questNews", text: "You found the Giant's Ring! The Giant in Giant's Reach will know it." });
+    expect(w.ownState("a")!.events).toContainEqual({ type: "questNews", text: "You found the Giant's Ring! Wear it, and the Giant in Giant's Reach will know it." });
     defeatBabyGiant(w);
     expect(w.possessions("a")!.inventory.filter((i) => i === "giantsRing")).toHaveLength(1);
+    w.useItem("a", w.possessions("a")!.inventory.indexOf("giantsRing"));
+    defeatBabyGiant(w); // no second one for who wears it
+    expect(w.possessions("a")!.inventory).not.toContain("giantsRing");
+    w.unequip("a", "ring");
     const slot = w.possessions("a")!.inventory.indexOf("giantsRing");
     w.dropItem("a", slot);
     expect(w.possessions("a")!.inventory[slot]).toBeNull();

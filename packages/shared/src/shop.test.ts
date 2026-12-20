@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, SHOP_NOTICES, USABLE_ITEMS, carryEffect, notForSale, shopArticle, useHint } from "./shop";
+import { SHOP_ARTICLES, SHOP_NOTICES, isUsable, notForSale, shopArticle, useHint, wornEffect } from "./shop";
 import { itemValue } from "./jobs";
 
 describe("the Wizard's shop", () => {
@@ -19,7 +19,7 @@ describe("the Wizard's shop", () => {
   });
 
   it("its articles are used by clicking them, and they are worth nothing at deposits", () => {
-    for (const a of SHOP_ARTICLES) expect(USABLE_ITEMS).toContain(a.item);
+    for (const a of SHOP_ARTICLES) expect(isUsable(a.item)).toBe(true);
     for (const a of SHOP_ARTICLES) expect(itemValue(a.item)).toBe(0);
   });
 
@@ -33,6 +33,6 @@ describe("the Wizard's shop", () => {
   });
 
   it("tells what the Water Talisman does", () => {
-    expect([carryEffect("waterTalisman"), carryEffect("fish")]).toEqual(["10% more water damage while you carry it", null]);
+    expect([wornEffect("waterTalisman"), wornEffect("fish"), useHint("waterTalisman")]).toEqual(["10% more water damage while you wear it", null, "Click to wear"]);
   });
 });
