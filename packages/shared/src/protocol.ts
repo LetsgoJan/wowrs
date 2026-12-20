@@ -6,7 +6,7 @@ import type { MapId } from "./maps";
 import { isEquipmentSlot, type EquipmentSlot } from "./equipment";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
-import { JOB_IDS, type JobId, type JobView, type WorkState } from "./jobs";
+import { JOB_IDS, type JobId, type JobView, type WorkChange } from "./jobs";
 import type { ChatLine } from "./chat";
 import type { BallChange } from "./stateDelta";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
@@ -180,7 +180,7 @@ export type ServerMessage =
    * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
    * that would be empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; work?: WorkState; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; work?: WorkChange; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

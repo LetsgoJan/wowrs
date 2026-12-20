@@ -34,6 +34,16 @@ describe("ball changes", () => {
 describe("StateReceiver", () => {
   const message = { type: "state" as const, mapId: "town" as const, time: 50, shots: [], hits: [] };
 
+  it("keeps the work objects, replaces one that changed and forgets the ones that went", () => {
+    const receiver = new StateReceiver();
+    const first = receiver.receive({ ...message, work: { bubbles: [{ id: 1, x: 5, y: 5 }], stumps: [{ x: 1, y: 2 }], rocks: [{ x: 3, y: 4, crack: 0 }] } });
+    expect(first.work).toEqual({ bubbles: [{ id: 1, x: 5, y: 5 }], stumps: [{ x: 1, y: 2 }], rocks: [{ x: 3, y: 4, crack: 0 }] });
+    const second = receiver.receive({ ...message, work: { rocks: [{ x: 3, y: 4, crack: null }], gone: ["b1", "s1,2"] } });
+    expect(second.work).toEqual({ bubbles: [], stumps: [], rocks: [{ x: 3, y: 4, crack: null }] });
+    expect(first.work.rocks[0].crack).toBe(0); // earlier states do not change
+    expect(receiver.receive(message).work).toBe(second.work); // nothing changed: the same object
+  });
+
   it("fills in what is left out, and forgets what is gone", () => {
     const receiver = new StateReceiver();
     const work = { ...NO_WORK, stumps: [{ x: 1, y: 1 }] };

@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, type BallState, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
 
 /** Everything on one map after a tick. */
 export interface MapState {
@@ -46,10 +46,21 @@ export function shotForSending(shot: BulletShot): BulletShot {
   return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1) };
 }
 
+const WORK_KINDS: readonly WorkKind[] = ["bubbles", "stumps", "rocks"];
+
 /** What a player was sent before: its next state message has only what is different (see stateDelta.ts). */
 export class SentState {
   balls = new Map<string, BallState>();
-  work = "";
+  /** The work objects near it, in JSON, by workKey. */
+  work = new Map<string, string>();
+}
+
+/** A work object of this tick, ready to send. */
+interface WorkEntry {
+  kind: WorkKind;
+  key: string;
+  place: { x: number; y: number };
+  json: string;
 }
 
 /**
@@ -61,7 +72,7 @@ export class StateMessages {
   /** What changed on a ball, in JSON, by the state that a player had of it ("": nothing). */
   private changes = new Map<BallState, string>();
   private byId: Map<string, { x: number; y: number }>;
-  private work: string;
+  private work: WorkEntry[];
 
   private shots: BulletShot[];
   private hits: BulletHit[];
@@ -69,7 +80,9 @@ export class StateMessages {
 
   constructor(private state: MapState) {
     this.byId = new Map(state.balls.map((b) => [b.id, b]));
-    this.work = JSON.stringify(state.work);
+    this.work = WORK_KINDS.flatMap((kind) =>
+      state.work[kind].map((o: { id?: number; x: number; y: number }) => ({ kind, key: workKey(kind, o), place: o, json: JSON.stringify(o) })),
+    );
     this.shots = state.shots.map(shotForSending);
     this.hits = state.hits.map((h) => ({ ...h, time: round(h.time, 1) }));
     this.time = round(state.time, 1);
@@ -105,10 +118,9 @@ export class StateMessages {
     const gone = [...sent.balls.keys()].filter((id) => !near.has(id));
     // A bullet fired outside the view can fly into it.
     const shotsNear = shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE));
-    const workChanged = sent.work !== this.work;
+    const work = this.workFor(sent, center, view);
     sent.balls = near;
-    sent.work = this.work;
-    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && !workChanged) return null;
+    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && work === null) return null;
     const head = {
       type: "state",
       mapId,
@@ -121,8 +133,27 @@ export class StateMessages {
     } satisfies Extract<ServerMessage, { type: "state" }>;
     let json = JSON.stringify(head).slice(0, -1);
     if (changed.length > 0) json += `,"changed":[${changed.join(",")}]`;
-    if (workChanged) json += `,"work":${this.work}`;
+    if (work !== null) json += `,"work":${work}`;
     return `${json}}`;
+  }
+
+  /**
+   * The work objects near the player that it does not have like this yet, and the keys of those it had that
+   * are not near any more, in JSON (a WorkChange), or null when that is nothing. Brings `sent` up to date.
+   */
+  private workFor(sent: SentState, center: { x: number; y: number }, view: ViewSize): string | null {
+    const near = new Map<string, string>();
+    const came: Record<WorkKind, string[]> = { bubbles: [], stumps: [], rocks: [] };
+    for (const o of this.work) {
+      if (!inView(center, view, o.place)) continue;
+      near.set(o.key, o.json);
+      if (sent.work.get(o.key) !== o.json) came[o.kind].push(o.json);
+    }
+    const gone = [...sent.work.keys()].filter((key) => !near.has(key));
+    sent.work = near;
+    const parts = WORK_KINDS.filter((kind) => came[kind].length > 0).map((kind) => `"${kind}":[${came[kind].join(",")}]`);
+    if (gone.length > 0) parts.push(`"gone":${JSON.stringify(gone)}`);
+    return parts.length > 0 ? `{${parts.join(",")}}` : null;
   }
 
   private stateOf(id: string): BallState {

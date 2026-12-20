@@ -182,6 +182,25 @@ export interface WorkState {
 
 export const NO_WORK: WorkState = { bubbles: [], stumps: [], rocks: [] };
 
+/**
+ * What changed of the work objects near a player (see stateDelta.ts): the objects that came near or
+ * changed, whole, and the keys (workKey) of those that went (out of reach, or gone from the map).
+ */
+export interface WorkChange {
+  bubbles?: WorkState["bubbles"];
+  stumps?: WorkState["stumps"];
+  rocks?: WorkState["rocks"];
+  gone?: string[];
+}
+
+/** The kinds of work objects, as named in WorkState. */
+export type WorkKind = keyof WorkState;
+
+/** What identifies a work object: a bubble by its id, a stump and a rock by their place. */
+export function workKey(kind: WorkKind, o: { id?: number; x: number; y: number }): string {
+  return kind === "bubbles" ? `b${o.id}` : `${kind === "stumps" ? "s" : "r"}${o.x},${o.y}`;
+}
+
 /** A side of an ore rock: 0 north, 1 east, 2 south, 3 west. */
 export type CrackSide = 0 | 1 | 2 | 3;
 

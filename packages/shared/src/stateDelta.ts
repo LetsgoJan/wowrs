@@ -1,10 +1,11 @@
 import type { BallState, ServerMessage } from "./protocol";
 import type { BulletHit, BulletShot } from "./bullets";
-import { NO_WORK, type WorkState } from "./jobs";
+import { workKey, type WorkKind, type WorkState } from "./jobs";
 
 /**
  * State messages have only what changed since the previous one to the same player: a ball is sent whole
  * when it comes near, after that only its values that changed, and nothing while it stays the same.
+ * The same for the work objects (bubbles, stumps, rocks): one is sent when it comes near or changes.
  * When nothing changed at all, no state message is sent. This works because messages arrive always,
  * and in order.
  */
@@ -50,7 +51,8 @@ export function changedBall(ball: BallState, change: BallChange): BallState {
 /** The client's side of one connection: fills in what the state messages leave out. It has to get every one of them. */
 export class StateReceiver {
   private balls = new Map<string, BallState>();
-  private work: WorkState = NO_WORK;
+  private workObjects: { [K in WorkKind]: Map<string, WorkState[K][number]> } = { bubbles: new Map(), stumps: new Map(), rocks: new Map() };
+  private work: WorkState = { bubbles: [], stumps: [], rocks: [] };
 
   receive({ balls, changed, gone, shots, hits, work, ...msg }: StateMessage): FullState {
     for (const id of gone ?? []) this.balls.delete(id);
@@ -59,7 +61,18 @@ export class StateReceiver {
       const ball = this.balls.get(change.id);
       if (ball) this.balls.set(change.id, changedBall(ball, change));
     }
-    if (work) this.work = work;
+    if (work) {
+      for (const key of work.gone ?? []) for (const objects of Object.values(this.workObjects)) objects.delete(key);
+      for (const o of work.bubbles ?? []) this.workObjects.bubbles.set(workKey("bubbles", o), o);
+      for (const o of work.stumps ?? []) this.workObjects.stumps.set(workKey("stumps", o), o);
+      for (const o of work.rocks ?? []) this.workObjects.rocks.set(workKey("rocks", o), o);
+      // A new object when something changed: the one before stays as it was.
+      this.work = {
+        bubbles: [...this.workObjects.bubbles.values()],
+        stumps: [...this.workObjects.stumps.values()],
+        rocks: [...this.workObjects.rocks.values()],
+      };
+    }
     // Players last, so they are drawn over the NPCs, whoever came near first.
     const all = [...this.balls.values()];
     return { ...msg, balls: [...all.filter((b) => b.isNpc), ...all.filter((b) => !b.isNpc)], shots: shots ?? [], hits: hits ?? [], work: this.work };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
 import { SentState, StateMessages, forSending, shotForSending } from "./stateMessage";
 import { Game } from "./game";
 import { World } from "./world";
@@ -31,7 +31,7 @@ describe("state messages", () => {
     const msg = read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW));
     const near = state.balls.filter((b) => b.id === ids[0] || b.id === ids[1]);
     expect(near).toHaveLength(2);
-    expect(msg).toEqual({ type: "state", ...JSON.parse(JSON.stringify({ ...state, balls: near, shots: undefined })) }); // no shots: left out
+    expect(msg).toEqual({ type: "state", ...JSON.parse(JSON.stringify({ ...state, balls: near, shots: undefined, work: undefined })) }); // no shots and work objects: left out
   });
 
   it("differ per player, and a larger screen gets more", () => {
@@ -102,12 +102,13 @@ describe("state messages", () => {
     const ids = ["a", "b", "c"];
     const clients = ids.map((id) => ({ id, sent: new SentState(), receiver: new StateReceiver(), seq: 0, last: null as FullState | null }));
     let changes = 0;
+    let workSeen = 0;
     for (let tick = 0; tick < 600; tick++) {
       if (tick % 150 === 0) {
         // Everybody on another map, in a busy place; c stays behind in the town.
         for (const id of ids) game.removePlayer(id);
         const mapId = tick % 300 === 0 ? "frelyord" : "town";
-        ids.forEach((id, i) => game.addPlayer(id, `Player ${id}`, { progress: { ...progressAt(mapId, 5705 + i * 20, 4365), ...(i === 2 ? { mapId: "town" } : {}) } }));
+        ids.forEach((id, i) => game.addPlayer(id, `Player ${id}`, { progress: { ...progressAt(mapId, 6705 + i * 20, 4365), ...(i === 2 ? { mapId: "town" } : {}) } }));
       }
       for (const c of clients) for (let i = 0; i < 3; i++) game.setInput(c.id, { up: tick % 80 < 20, down: tick % 80 > 60, left: tick % 50 < 25, right: tick % 50 >= 25 }, ++c.seq);
       game.tick(50);
@@ -124,12 +125,53 @@ describe("state messages", () => {
         const got = msg ? c.receiver.receive(msg) : c.last!;
         c.last = got;
         const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
+        const near = (o: { x: number; y: number }) => inView(center, VIEW, o);
         const expected = game.worlds[mapId].snapshot().filter((b) => inView(center, VIEW, b)).map(forSending);
         expect([...got.balls].sort(byId)).toEqual(JSON.parse(JSON.stringify(expected.sort(byId))));
-        expect(got.work).toEqual(JSON.parse(JSON.stringify(map.work)));
+        // The work objects near it, in any order.
+        const sorted = (work: WorkState) => JSON.parse(JSON.stringify({ bubbles: [...work.bubbles].sort(byPlace), stumps: [...work.stumps].sort(byPlace), rocks: [...work.rocks].sort(byPlace) }));
+        const nearWork = { bubbles: map.work.bubbles.filter(near), stumps: map.work.stumps.filter(near), rocks: map.work.rocks.filter(near) };
+        expect(sorted(got.work)).toEqual(sorted(nearWork));
+        workSeen += got.work.bubbles.length + got.work.stumps.length + got.work.rocks.length;
       }
     }
     expect(changes).toBeGreaterThan(100);
+    expect(workSeen).toBeGreaterThan(0);
+  });
+});
+
+/** Sorts work objects by place (bubbles have no other order that the client keeps). */
+function byPlace(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return a.x - b.x || a.y - b.y;
+}
+
+describe("work objects", () => {
+  const rock = (x: number, crack: 0 | 1 | 2 | 3 | null) => ({ x, y: 0, crack });
+  const withWork = (rocks: { x: number; y: number; crack: 0 | 1 | 2 | 3 | null }[]) => {
+    const { state } = stateWith([]);
+    return { ...state, hits: [], work: { bubbles: [], stumps: [], rocks } };
+  };
+  const workOf = (json: string | null) => (json === null ? undefined : read(json).work);
+
+  it("are sent only when near, once, and again only when they change", () => {
+    const sent = new SentState();
+    const at = { x: 0, y: 0 };
+    expect(workOf(new StateMessages(withWork([rock(0, 1), rock(OUTSIDE, 2)])).messageFor(sent, at, VIEW))).toEqual({ rocks: [rock(0, 1)] });
+    expect(new StateMessages(withWork([rock(0, 1), rock(OUTSIDE, 3)])).messageFor(sent, at, VIEW)).toBeNull();
+    expect(workOf(new StateMessages(withWork([rock(0, null), rock(OUTSIDE, 3)])).messageFor(sent, at, VIEW))).toEqual({ rocks: [rock(0, null)] });
+  });
+
+  it("go when they are out of reach or gone, and the client forgets them", () => {
+    const sent = new SentState();
+    const receiver = new StateReceiver();
+    const take = (json: string | null) => (json === null ? null : receiver.receive(read(json)));
+    take(new StateMessages(withWork([rock(0, 1), rock(10, 2)])).messageFor(sent, { x: 0, y: 0 }, VIEW));
+    const gone = new StateMessages(withWork([rock(0, 1)])).messageFor(sent, { x: 0, y: 0 }, VIEW);
+    expect(workOf(gone)).toEqual({ gone: ["r10,0"] });
+    expect(take(gone)!.work.rocks).toEqual([rock(0, 1)]);
+    const away = new StateMessages(withWork([rock(0, 1)])).messageFor(sent, { x: 2000, y: 0 }, VIEW);
+    expect(workOf(away)).toEqual({ gone: ["r0,0"] });
+    expect(take(away)!.work.rocks).toEqual([]);
   });
 });
 
