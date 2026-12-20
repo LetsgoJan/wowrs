@@ -1,3 +1,5 @@
+import type { JobView } from "@wowrs/shared";
+
 /** Pieces that several job views share. */
 
 /** Where a gauge above the own ball is (the temperature of smelting, the pressure of brewing). */
@@ -15,4 +17,10 @@ export function drawProgressDots(ctx: CanvasRenderingContext2D, x: number, y: nu
     ctx.lineWidth = 1;
     ctx.stroke();
   }
+}
+
+/** Does the clock of the own minigame start again: another job or work spot, or a press of E in woodcutting? */
+export function restartsClock(prev: JobView | null, now: JobView): boolean {
+  if (prev === null || prev.job !== now.job || prev.x !== now.x || prev.y !== now.y) return true;
+  return now.job === "woodcutting" && prev.job === "woodcutting" && now.swings !== prev.swings;
 }

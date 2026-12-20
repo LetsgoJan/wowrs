@@ -163,7 +163,7 @@ describe("sounds of the own job", () => {
   });
 
   it("woodcutting and mining: a chop or a clink for every good chop or hit, also the first bump", () => {
-    const tree = (chops: number): JobView => ({ job: "woodcutting", x: 1, y: 1, radius: 14, chops });
+    const tree = (chops: number): JobView => ({ job: "woodcutting", x: 1, y: 1, radius: 14, chops, swings: chops });
     expect(sounds(jobSounds(tree(0), tree(1), false))).toEqual(["chop"]);
     expect(jobSounds(tree(1), tree(1), false)).toEqual([]);
     const rock = (hits: number): JobView => ({ job: "mining", x: 1, y: 1, radius: 16, hits });

@@ -29,18 +29,31 @@ describe("the shrinking ring", () => {
 });
 
 describe("chopping a tree", () => {
-  it("3 good chops fell it; E at another moment does nothing", () => {
+  it("3 good chops fell it; every E starts the ring again, also at another moment", () => {
     const g = new ChoppingGame({ job: "woodcutting", x: 0, y: 0, radius: TRUNK }, () => {});
     g.tick(100);
     expect(g.key(true)).toBeNull(); // ring at 46: nothing
-    expect(g.view().chops).toBe(0);
+    expect(g.view()).toMatchObject({ chops: 0, swings: 1 });
     g.tick(AT_TRUNK - 100);
+    expect(g.view().chops).toBe(0);
+    g.tick(100);
     expect(g.key(true)).toBeNull();
-    expect(g.view().chops).toBe(1);
-    g.tick(WOODCUTTING.cycleMs);
+    expect(g.view()).toMatchObject({ chops: 1, swings: 2 });
+    g.tick(AT_TRUNK);
     expect(g.key(true)).toBeNull();
-    g.tick(WOODCUTTING.cycleMs);
+    g.tick(AT_TRUNK);
     expect(g.key(true)).toBe("success");
+  });
+
+  it("pressing E fast while the ring is at the trunk is one chop, and pressing fast all the time is none", () => {
+    const g = new ChoppingGame({ job: "woodcutting", x: 0, y: 0, radius: TRUNK }, () => {});
+    g.tick(AT_TRUNK);
+    for (let i = 0; i < 100; i++) {
+      expect(g.key(true)).toBeNull();
+      g.key(false);
+      g.tick(50);
+    }
+    expect(g.view()).toMatchObject({ chops: 1, swings: 100 });
   });
 });
 
@@ -62,7 +75,7 @@ describe("woodcutting as a job", () => {
     systems.tick(players, AT_TRUNK);
     for (let i = 0; i < 3; i++) {
       systems.jobs.key(p, true);
-      systems.tick(players, WOODCUTTING.cycleMs);
+      systems.tick(players, AT_TRUNK);
     }
   }
 

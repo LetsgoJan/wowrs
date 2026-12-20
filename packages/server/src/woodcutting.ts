@@ -13,8 +13,10 @@ export function isGoodChop(elapsedMs: number, trunkRadius: number): boolean {
 }
 
 export class ChoppingGame implements JobGame {
+  /** Since the ring started at its full size. */
   private elapsed = 0;
   private chops = 0;
+  private swings = 0;
 
   constructor(
     private tree: WorkSpot,
@@ -27,13 +29,17 @@ export class ChoppingGame implements JobGame {
   }
 
   key(pressed: boolean): JobOutcome {
-    if (!pressed || !isGoodChop(this.elapsed, this.tree.radius)) return null;
-    this.chops++;
+    if (!pressed) return null;
+    const good = isGoodChop(this.elapsed, this.tree.radius);
+    // The ring starts again, so pressing fast does not chop more than once per ring.
+    this.elapsed = 0;
+    this.swings++;
+    if (good) this.chops++;
     return this.chops >= WOODCUTTING.chops ? "success" : null;
   }
 
   view(): WoodcuttingView {
-    return { job: "woodcutting", x: this.tree.x, y: this.tree.y, radius: this.tree.radius, chops: this.chops };
+    return { job: "woodcutting", x: this.tree.x, y: this.tree.y, radius: this.tree.radius, chops: this.chops, swings: this.swings };
   }
 
   end(outcome: "success" | "fail" | "stopped"): void {

@@ -84,7 +84,7 @@ export interface OwnOverlay {
   chat?: { box: ChatBox; typing: boolean };
   /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
   unlocking?: (element: Element) => UnlockPhase | null;
-  /** When (timeMs) the own job started, for minigames the client animates itself (the woodcutting ring). */
+  /** When (timeMs) the own job started (see restartsClock), for minigames the client animates itself (the woodcutting ring). */
   jobStartedAt?: number;
 }
 

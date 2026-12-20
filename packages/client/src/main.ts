@@ -21,6 +21,7 @@ import {
   type AdminReply,
 } from "@wowrs/shared";
 import { spellAt } from "./elementBar";
+import { restartsClock } from "./jobViews/common";
 import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from "./inventoryScreen";
 import { PotionCooldown } from "./potionCooldown";
 import { ScreenFade } from "./screenFade";
@@ -438,7 +439,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
       jobRewarded = false;
       droppedItem = false;
       possessions = next;
-      if (msg.job && !sameJob(ownJob, msg.job)) ownJobStartedAt = performance.now();
+      if (msg.job && restartsClock(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
     } else if (msg.type === "hint") {
       actionHint = msg.text;
@@ -771,9 +772,4 @@ function isBoardReply(msg: { type: string }): msg is BoardReply {
 
 function isAdminReply(msg: { type: string }): msg is AdminReply {
   return msg.type.startsWith("admin");
-}
-
-/** Whether two job views are the same attempt: the same job at the same place. */
-function sameJob(a: JobView | null, b: JobView): boolean {
-  return a !== null && a.job === b.job && a.x === b.x && a.y === b.y;
 }

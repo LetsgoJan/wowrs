@@ -116,8 +116,9 @@ export interface CookingView {
 }
 
 /**
- * Woodcutting: chopping the tree at (x, y) with trunk radius `radius`; `chops` good chops so far.
- * The shrinking ring is not sent: the client runs it from the moment chopping started (see woodRingRadius).
+ * Woodcutting: chopping the tree at (x, y) with trunk radius `radius`; `chops` good chops so far,
+ * `swings` every press of E so far, good or not. The shrinking ring is not sent: the client runs it from the
+ * moment chopping started or the last swing (see woodRingRadius).
  */
 export interface WoodcuttingView {
   job: "woodcutting";
@@ -125,6 +126,7 @@ export interface WoodcuttingView {
   y: number;
   radius: number;
   chops: number;
+  swings: number;
 }
 
 /** Mining: the ore rock at (x, y) being mined, with `hits` hits so far (its crack is in WorkState.rocks). */
@@ -278,7 +280,7 @@ export function brewingValves(map: GameMap, kettle: { x: number; y: number; radi
 export const WOODCUTTING = {
   /** The ring around the trunk shrinks from this radius to 0 ... */
   ringStart: 50,
-  /** ... in this time, again and again. */
+  /** ... in this time, again and again. Every press of E starts it again from ringStart. */
   cycleMs: 1200,
   /** E is a good chop when the ring is within this distance of the trunk's edge. */
   window: 6,
@@ -290,7 +292,7 @@ export const WOODCUTTING = {
   graceMs: 200,
 } as const;
 
-/** The radius of the shrinking ring of woodcutting, msSinceStart after chopping started. */
+/** The radius of the shrinking ring of woodcutting, msSinceStart after chopping started or the last press of E. */
 export function woodRingRadius(msSinceStart: number): number {
   const t = ((msSinceStart % WOODCUTTING.cycleMs) + WOODCUTTING.cycleMs) % WOODCUTTING.cycleMs;
   return WOODCUTTING.ringStart * (1 - t / WOODCUTTING.cycleMs);

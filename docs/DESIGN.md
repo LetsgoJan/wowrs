@@ -1341,7 +1341,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Woodcutting: choppable trees stand around the woodcutter's hut (round, blocking, radius 14).
   E while touching one starts chopping: a ring shrinks around the trunk from radius 50 to 0 in
   1.2 seconds, again and again. E when the ring is within 6 units of the trunk's edge is a good
-  chop; E at another moment does nothing. 3 good chops and the tree falls (success): it is a
+  chop. Every press of E, good or not, starts the ring again at radius 50, so each chop has to wait for the ring
+  to reach the trunk; pressing at a wrong moment does not lose the good chops so far. 3 good chops and the tree falls (success): it is a
   stump for 30 seconds and cannot be chopped (it still blocks). One player at a time chops a tree;
   walking away loses the chops so far. The chopper sees the ring (green while a chop would be good),
   a light band around the trunk's edge where it has to be, and 3 dots above the tree that fill up
