@@ -1029,7 +1029,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
   A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
-  two heads the friends window (see Friends). A red number on the friends button counts the unread messages of
+  two heads the friends window (see Friends). A paw opens the pets window (see Pets). A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
@@ -1252,6 +1252,28 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   time the player joins).
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
   for guests.
+
+## Pets
+- A pet is a reward for the highest level: level 99 in an element unlocks the pet of that element, 7 pets in all.
+- A player has one pet at a time, or none. It chooses in the pets window (see Menu): a slot for every pet; a click on an
+  unlocked pet takes it, a click on the pet it has puts it away. A pet that is not unlocked is grey, with what unlocks it
+  below it ("Water 99"). The chosen pet is saved with the character, also for guests. When the level of its element goes
+  below 99 (only with the debug key), the pet is gone.
+- The chosen pet is always there, whatever the active element is. Everybody who sees the player sees its pet.
+- A pet is only to look at: nothing collides with it, it cannot be hit and it does nothing in combat, jobs or quests.
+- It floats about 20 units behind its player and follows smoothly, catching up when the player runs away; standing still,
+  it bobs up and down a little. It is not there while its player is dead.
+- The pets are small (radius about 5), drawn from above with simple shapes:
+
+  | Element | Pet |
+  |---|---|
+  | fire | a little flame with eyes |
+  | water | a little fish in an air bubble |
+  | nature | a beetle with a leaf |
+  | earth | a pebble with little legs |
+  | ice | a little penguin |
+  | lava | a glowing slug |
+  | steam | a little cloud that puffs |
 
 ## Jobs
 - In and around the starter town every element has a job: a work spot where a player plays a
@@ -1614,5 +1636,6 @@ The attack on the village:
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
 
 ## To do (decided, but for later)
+- Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).
 - Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout
   or a fallen tree), to bring the world to life and help players find their way.
