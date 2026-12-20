@@ -55,7 +55,10 @@ Then open http://localhost:2567. Set `NODE_ENV=production` to turn the debug fea
    "characters database: /data/characters.db".
 
 ## Every update
-Commit, then run `fly deploy`.
+Commit, then run `fly deploy`. Players lose the connection while the server restarts. Their page then asks
+the server every 3 seconds (for at most 5 minutes) whether it is back; when it serves a newer client (another
+hashed script in `index.html`), the page reloads itself and says "The game was updated." A page that was left on
+the title screen checks the same before it connects. `index.html` is never cached, the hashed scripts forever.
 
 ## Useful commands
 - `fly logs`: the server's output (joins, connection errors)

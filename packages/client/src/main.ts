@@ -62,6 +62,7 @@ import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
 import { AdminWindow } from "./adminWindow";
 import { LeaderboardWindow } from "./leaderboardWindow";
+import { UPDATED_TEXT, isOutdated, noteUpdate, ownClientScript, servedClientScript, takeUpdateNote, type UpdatedView } from "./clientVersion";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 
@@ -80,6 +81,35 @@ function setGuest(next: SavedGuest | null): void {
   title.setGuest(next?.name ?? null);
 }
 setGuest(loadGuest(() => localStorage));
+
+/** The script of this client: after a deploy the server serves another one (see clientVersion). */
+const OWN_CLIENT = ownClientScript(import.meta.url);
+const updatedView = takeUpdateNote(() => sessionStorage);
+if (updatedView) title.show(UPDATED_TEXT, updatedView);
+/** How often and how long a page that lost the server asks whether it is back with a newer client. */
+const UPDATE_POLL_MS = 3000;
+const UPDATE_POLL_FOR_MS = 5 * 60 * 1000;
+
+/** Reloads the page when the server serves a newer client; true when it does. */
+async function reloadIfOutdated(view: UpdatedView): Promise<boolean | undefined> {
+  const served = await servedClientScript(() => fetch("/", { cache: "no-store" }));
+  if (served === undefined) return undefined; // the server cannot be reached
+  if (!isOutdated(OWN_CLIENT, served)) return false;
+  noteUpdate(() => sessionStorage, view);
+  location.reload();
+  return true;
+}
+
+/** After losing the server: waits until it is back, and reloads when it came back with a newer client (a deploy). */
+function waitForUpdate(view: UpdatedView): void {
+  if (OWN_CLIENT === null) return;
+  const until = performance.now() + UPDATE_POLL_FOR_MS;
+  const poll = async () => {
+    if (socket || performance.now() > until) return; // playing again, or given up
+    if ((await reloadIfOutdated(view)) === undefined) setTimeout(poll, UPDATE_POLL_MS);
+  };
+  setTimeout(poll, UPDATE_POLL_MS);
+}
 
 /** The name and PIN of the account being played, to fill in the form to log in. */
 let account = { name: "", pin: "" };
@@ -360,11 +390,23 @@ function showTitle(message: string, view?: "menu" | "login"): void {
 /** Connects and joins: logs in, creates an account or plays as a guest. */
 function connect(join: Extract<ClientMessage, { type: "login" | "register" | "guest" }>): void {
   synth.start(); // browsers only play sound after a click
-  if (socket) return; // already connecting
+  if (socket || checkingClient) return; // already connecting
   title.setBusy(true);
   /** Where to go back to after playing: a guest to the menu, an account to the form to log in. */
-  let backTo: "menu" | "login" = join.type === "guest" ? "menu" : "login";
+  const backTo: UpdatedView = join.type === "guest" ? "menu" : "login";
+  checkingClient = true;
+  // A page opened before a deploy would join with an old client: it reloads first.
+  void reloadIfOutdated(backTo).then((reloading) => {
+    checkingClient = false;
+    if (!reloading) openSocket(join, backTo);
+  });
+}
 
+/** Whether connect is asking the server for its client before connecting. */
+let checkingClient = false;
+
+function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | "guest" }>, from: UpdatedView): void {
+  let backTo = from;
   const ws = new WebSocket(serverUrl(location));
   socket = ws;
   ws.addEventListener("open", () => {
@@ -532,6 +574,7 @@ function connect(join: Extract<ClientMessage, { type: "login" | "register" | "gu
     if (socket !== ws) return;
     if (myId) showTitle("Lost connection to the server.", backTo);
     else showTitle("Cannot reach the server.");
+    waitForUpdate(backTo);
   });
 }
 
