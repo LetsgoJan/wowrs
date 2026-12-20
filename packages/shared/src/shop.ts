@@ -1,4 +1,5 @@
 import { equipmentSlotOf, type Equipment } from "./equipment";
+import type { Element } from "./elements";
 import { ownsItem, type Inventory, type ItemType } from "./inventory";
 
 /** The Wizard's shop (see Elemental spells in docs/DESIGN.md). */
@@ -74,12 +75,15 @@ export function useHint(item: ItemType): string | null {
   return item === "healthPotion" ? "Click to drink" : "Click to use";
 }
 
-/** Who wears a Water Talisman deals this much more damage with water. */
-export const WATER_TALISMAN_PERCENT = 10;
+/** Who wears a talisman deals this much more damage with its element. */
+export const TALISMAN_PERCENT = 10;
+/** The talismans and their element. */
+export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "water", fireTalisman: "fire" };
 
 /** What an item does while it is worn, for its tooltip, or null. */
 export function wornEffect(item: ItemType): string | null {
-  if (item === "waterTalisman") return `${WATER_TALISMAN_PERCENT}% more water damage while you wear it`;
+  const element = TALISMANS[item];
+  if (element) return `${TALISMAN_PERCENT}% more ${element} damage while you wear it`;
   return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;
 }
 

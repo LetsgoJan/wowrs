@@ -32,7 +32,7 @@ describe("the Wizard's shop", () => {
     for (const has of [{ inventory: ["driftmoorShell" as const] }, { bank: ["driftmoorShell" as const] }]) expect(notForSale("driftmoorShell", { questDone: true, ...has })?.label).toBe("Owned");
   });
 
-  it("tells what the Water Talisman does", () => {
-    expect([wornEffect("waterTalisman"), wornEffect("fish"), useHint("waterTalisman")]).toEqual(["10% more water damage while you wear it", null, "Click to wear"]);
+  it("tells what the talismans do", () => {
+    expect([wornEffect("waterTalisman"), wornEffect("fish"), useHint("waterTalisman"), wornEffect("fireTalisman"), useHint("fireTalisman")]).toEqual(["10% more water damage while you wear it", null, "Click to wear", "10% more fire damage while you wear it", "Click to wear"]);
   });
 });

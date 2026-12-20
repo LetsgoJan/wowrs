@@ -4,6 +4,7 @@ import { Banker } from "./bank";
 import { FortyPaces } from "./fortyPaces";
 import { fortyPacesView } from "./fortyPacesLog";
 import { parseFortyPaces, type FortyPacesState } from "./fortyPacesState";
+import { DragonTalisman } from "./dragonTalisman";
 import { GiantsRing } from "./giantsRing";
 import type { KeyAction } from "./jobGames";
 import { distanceToSpot, type JobEvent } from "./jobs";
@@ -108,8 +109,8 @@ export class Quests {
       return;
     }
     // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
-    // The Giant's Ring has no places: it comes from Baby Giants, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new Banker(world)] : []), new GiantsRing(world)];
+    // The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
+    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new Banker(world)] : []), new GiantsRing(world), new DragonTalisman(world)];
   }
 
   spawnNpcs(): void {

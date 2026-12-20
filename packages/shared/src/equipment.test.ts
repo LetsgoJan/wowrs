@@ -4,8 +4,8 @@ import { emptyInventory, ownsItem } from "./inventory";
 import { parseClientMessage } from "./protocol";
 
 describe("equipment", () => {
-  it("only the talisman and the ring can be worn", () => {
-    expect([equipmentSlotOf("waterTalisman"), equipmentSlotOf("giantsRing"), equipmentSlotOf("fish")]).toEqual(["amulet", "ring", null]);
+  it("only the talismans and the ring can be worn", () => {
+    expect([equipmentSlotOf("waterTalisman"), equipmentSlotOf("fireTalisman"), equipmentSlotOf("giantsRing"), equipmentSlotOf("fish")]).toEqual(["amulet", "amulet", "ring", null]);
   });
 
   it("putting something on frees its inventory slot, or swaps it with what was worn there", () => {

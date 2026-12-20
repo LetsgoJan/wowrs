@@ -140,6 +140,13 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     circle(ctx, 0, 0.38, 0.28, "#1e63d6");
     poly(ctx, [0, -0.2, 0.25, 0.28, -0.25, 0.28], "#1e63d6");
   },
+  // A flame in a gold disc, on a cord.
+  fireTalisman: (ctx) => {
+    poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
+    circle(ctx, 0, 0.25, 0.62, "#f5c542");
+    poly(ctx, [0, -0.2, 0.3, 0.25, 0.22, 0.55, 0, 0.66, -0.22, 0.55, -0.3, 0.25, -0.1, 0.32], "#e64a19");
+    poly(ctx, [0.02, 0.18, 0.14, 0.42, 0, 0.56, -0.14, 0.42], "#ffca28");
+  },
 };
 
 /** Draws the picture of an item centered on (x, y), `size` pixels big. */

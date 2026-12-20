@@ -671,7 +671,7 @@
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
 - Dragon: its breath hits everybody who fights it: every 2 seconds each of them takes the full 120 (not split, like
   the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
-  (a new hit restarts the burn).
+  (a new hit restarts the burn). It leaves a Fire Talisman 1 in 1,000 times (see Inventory and coins).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
 
@@ -1193,6 +1193,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
   bonus. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
+- Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 1,000
+  every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
+  random. That player is told so, and the others who got it. It goes into the inventory, or into the bank when that is full;
+  without room in either it is lost. It is drawn as a flame in a gold disc on a cord. Both talismans are worn as an
+  amulet, so a player wears only one of them at a time.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
@@ -1207,7 +1212,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ### Equipment
 - A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The only
-  items to wear now are the Water Talisman (amulet) and the Giant's Ring (ring); the other slots are for later items.
+  items to wear now are the Water Talisman and the Fire Talisman (amulet) and the Giant's Ring (ring); the other slots are for later items.
 - An item only does something while it is worn, not in the inventory or the bank. A worn item takes no inventory slot.
 - Clicking an item in the inventory puts it on; what was worn in that slot comes into its place. Clicking a worn item takes
   it off, into the first free slot; without one it stays on ("Your inventory is full."). With the bank open a click in the

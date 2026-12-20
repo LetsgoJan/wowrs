@@ -205,9 +205,9 @@ describe("bloodlust (Sharks)", () => {
   });
 });
 
-describe("the Water Talisman", () => {
+describe("the talismans", () => {
   const WORN: Equipment = { amulet: "waterTalisman" };
-  const dealt = (element: "water" | "earth", worn: Equipment, inventory: Inventory = []) => {
+  const dealt = (element: "water" | "earth" | "fire", worn: Equipment, inventory: Inventory = []) => {
     const a = testPlayer("a", 500, 500, element);
     a.equipment = worn;
     a.inventory = inventory;
@@ -222,6 +222,9 @@ describe("the Water Talisman", () => {
     expect(dealt("water", {})[0]).toBeCloseTo(10);
     expect(dealt("earth", WORN)[0]).toBeCloseTo(10);
     expect(dealt("water", WORN)[1]).toBeCloseTo(dealt("water", {})[1]);
+    // The Fire Talisman: the same for fire.
+    expect(dealt("fire", { amulet: "fireTalisman" })[0]).toBeCloseTo(11);
+    expect(dealt("water", { amulet: "fireTalisman" })[0]).toBeCloseTo(10);
   });
 });
 
