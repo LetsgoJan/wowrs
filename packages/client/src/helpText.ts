@@ -316,7 +316,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
       "Click an item to use it. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
-      "The buttons above your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
+      "The buttons below your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
     ],
   },
   {

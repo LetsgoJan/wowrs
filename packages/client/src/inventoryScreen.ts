@@ -18,7 +18,7 @@ import { drawSlotIcon, drawViewIcon } from "./panelIcons";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
 /**
- * The inventory screen (Tab): bottom right. Three buttons on top switch between the inventory (the coin
+ * The inventory screen (Tab): bottom right. Three buttons at the bottom switch between the inventory (the coin
  * pouch and the 28 slots), the equipment and the skills.
  */
 
@@ -99,9 +99,9 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const gridWidth = INVENTORY_COLUMNS * SLOT_SIZE + (INVENTORY_COLUMNS - 1) * SLOT_GAP;
   const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
   const panelWidth = gridWidth + PADDING * 2;
-  const panelHeight = PADDING + TAB_HEIGHT + PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING;
+  const panelHeight = PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING + TAB_HEIGHT + PADDING;
   const panel = { x: width - MARGIN - panelWidth, y: height - MARGIN - panelHeight, width: panelWidth, height: panelHeight };
-  const top = panel.y + PADDING + TAB_HEIGHT + PADDING; // of what is below the buttons
+  const top = panel.y + PADDING;
   const coinY = top + POUCH_HEIGHT / 2;
   const gridX = panel.x + PADDING;
   const gridY = top + POUCH_HEIGHT + PADDING;
@@ -117,7 +117,7 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const skillHeight = contentHeight / 4;
   return {
     panel,
-    tabs: BAG_VIEWS.map((_, i) => ({ x: gridX + i * (tabWidth + SLOT_GAP), y: panel.y + PADDING, width: tabWidth, height: TAB_HEIGHT })),
+    tabs: BAG_VIEWS.map((_, i) => ({ x: gridX + i * (tabWidth + SLOT_GAP), y: top + contentHeight + PADDING, width: tabWidth, height: TAB_HEIGHT })),
     equipment: EQUIPMENT_SLOTS.map((slot) => {
       const [column, row] = EQUIPMENT_CELLS[slot];
       return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * EQUIPMENT_STEP.x, y: equipmentTop + row * EQUIPMENT_STEP.y, width: SLOT_SIZE, height: SLOT_SIZE };

@@ -1196,7 +1196,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
-  background. Three buttons at the top switch between its views, each with a picture and its name in a tooltip: the
+  background. Three buttons at the bottom switch between its views, each with a picture and its name in a tooltip: the
   inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars with a star). It opens on
   the view it had, but the shop and the bank open it on the inventory.
 - The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below

@@ -63,14 +63,14 @@ describe("the views of the inventory screen", () => {
     expect([tabAt(1280, 800, 5, 5), equipmentSlotAt(1280, 800, 5, 5), skillAt(1280, 800, 5, 5)]).toEqual([null, null, null]);
   });
 
-  it("fits everything in the panel, below the buttons, without overlap", () => {
-    const { panel, tabs, equipment, skills } = inventoryLayout(1280, 800);
-    for (const rects of [equipment, skills]) {
+  it("fits everything in the panel, above the buttons, without overlap", () => {
+    const { panel, tabs, slots, equipment, skills } = inventoryLayout(1280, 800);
+    for (const rects of [slots, equipment, skills]) {
       rects.forEach((r, i) => {
         expect(r.x).toBeGreaterThanOrEqual(panel.x);
         expect(r.x + r.width).toBeLessThanOrEqual(panel.x + panel.width);
-        expect(r.y).toBeGreaterThanOrEqual(tabs[0].y + tabs[0].height);
-        expect(r.y + r.height).toBeLessThanOrEqual(panel.y + panel.height);
+        expect(r.y).toBeGreaterThanOrEqual(panel.y);
+        expect(r.y + r.height).toBeLessThanOrEqual(tabs[0].y);
         for (const o of rects.slice(i + 1)) expect(r.x + r.width <= o.x || o.x + o.width <= r.x || r.y + r.height <= o.y || o.y + o.height <= r.y).toBe(true);
       });
     }
