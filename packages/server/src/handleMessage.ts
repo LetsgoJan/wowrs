@@ -52,6 +52,9 @@ export function handleMessage(
     case "setElement":
       world.setElement(id, msg.element);
       break;
+    case "choosePet":
+      world.choosePet(id, msg.pet);
+      break;
     case "debugDamage":
       if (options.debug) world.damage(id, DEBUG_DAMAGE);
       break;

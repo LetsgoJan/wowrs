@@ -41,6 +41,7 @@ import {
   stepPlayer,
   worldSize,
   elementLevels,
+  petUnlocked,
   levelForXp,
   playerSpawnPoint,
   tileCenter,
@@ -330,7 +331,8 @@ export class World {
     ball.scrollBought = progress?.scrollBought ?? false;
     ball.quests = structuredClone(progress?.quests ?? {});
     if (progress?.bank) ball.bank = [...progress.bank];
-    updatePlayerStats(ball);
+    if (progress?.pet) ball.pet = progress.pet;
+    updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
     return result;
@@ -364,6 +366,7 @@ export class World {
       ...(ball.quests && Object.keys(ball.quests).length > 0 ? { quests: structuredClone(ball.quests) } : {}),
       ...(ball.bank ? { bank: [...ball.bank] } : {}),
       ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
+      ...(ball.pet ? { pet: ball.pet } : {}),
     };
   }
 
@@ -714,6 +717,14 @@ export class World {
     if (!ball || !this.availableSpells(ball).includes(element)) return;
     ball.element = element;
     updatePlayerStats(ball); // attack follows the active element
+  }
+
+  /** A player takes the pet of an element, if it is unlocked, or puts its pet away (null). */
+  choosePet(id: string, pet: Element | null): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    if (pet === null) delete ball.pet;
+    else if (petUnlocked(elementLevels(ball.elementXp), pet)) ball.pet = pet;
   }
 
   /**

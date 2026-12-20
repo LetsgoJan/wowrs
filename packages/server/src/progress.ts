@@ -28,6 +28,8 @@ export interface SavedProgress {
   equipment?: Equipment;
   /** The slots of its bank account (nothing: no account). */
   bank?: Bank;
+  /** The element of its pet (nothing: no pet). */
+  pet?: Element;
 }
 
 /**
@@ -110,6 +112,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),
+    ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,

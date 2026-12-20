@@ -88,6 +88,16 @@ describe("handleMessage", () => {
     expect(world.worldOf("a")!.progress("a")!.unlockedSpells).toHaveLength(ELEMENTS.length); // saved
   });
 
+  it("takes an unlocked pet with choosePet, and puts it away with null", () => {
+    const world = testGame();
+    world.addPlayer("a", "Alice");
+    for (let i = 0; i < 98; i++) handleMessage(world, "a", { type: "debugLevel", change: 1 }, DEV);
+    handleMessage(world, "a", { type: "choosePet", pet: me(world).element }, PROD);
+    expect(me(world).pet).toBe(me(world).element);
+    handleMessage(world, "a", { type: "choosePet", pet: null }, PROD);
+    expect(me(world).pet).toBeUndefined();
+  });
+
   it("heals to max health with debugHeal in development only", () => {
     for (const [options, expected] of [[DEV, DEFAULT_PLAYER_STATS.maxHealth], [PROD, DEFAULT_PLAYER_STATS.maxHealth - 20]] as const) {
       const world = testGame();

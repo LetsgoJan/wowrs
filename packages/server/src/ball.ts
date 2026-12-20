@@ -6,6 +6,7 @@ import {
   NO_INPUT,
   cloneStats,
   elementLevels,
+  petUnlocked,
   playerAttack,
   playerMaxHealth,
   totalLevel,
@@ -104,6 +105,7 @@ export function createBall(
  * Sets a player's max health (65 + 5 per total level) and attack (9 + level of the active
  * element). When max health goes up, current health goes up by the same amount; when it
  * goes down, current health is only lowered if it is above the new max.
+ * A pet whose element is no longer at PET_LEVEL is gone (only the debug key lowers levels).
  * Does nothing for NPCs: their stats are fixed per type.
  */
 export function updatePlayerStats(ball: Ball): void {
@@ -114,4 +116,5 @@ export function updatePlayerStats(ball: Ball): void {
   else ball.health = Math.min(ball.health, maxHealth);
   ball.maxHealth = maxHealth;
   ball.attack = playerAttack(levels[ball.element]);
+  if (ball.pet && !petUnlocked(levels, ball.pet)) delete ball.pet;
 }

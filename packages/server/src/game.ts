@@ -192,6 +192,10 @@ export class Game {
     this.worldOf(id)?.setElement(id, element);
   }
 
+  choosePet(id: string, pet: Element | null): void {
+    this.worldOf(id)?.choosePet(id, pet);
+  }
+
   damage(id: string, amount: number): void {
     this.worldOf(id)?.damage(id, amount);
   }
