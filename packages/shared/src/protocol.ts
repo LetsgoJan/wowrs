@@ -176,7 +176,11 @@ export type ServerMessage =
    * `balls` are those that came near, `changed` what changed on the others, `gone` the ids of those that
    * are not near any more, and `work` is there when it changed.
    */
-  | { type: "state"; mapId: MapId; time: number; balls: BallState[]; changed?: BallChange[]; gone?: string[]; shots: BulletShot[]; hits: BulletHit[]; work?: WorkState; private?: true }
+  /**
+   * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
+   * that would be empty are left out.
+   */
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; work?: WorkState; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

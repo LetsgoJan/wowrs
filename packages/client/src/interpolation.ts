@@ -5,6 +5,8 @@ import { PlaybackClock } from "./playbackClock";
 const TICK_DELAY_MS = 1.5 * TICK_MS;
 
 const MAX_SNAPSHOTS = 20;
+/** States further apart than this had ticks without a message (nothing changed) between them. */
+const GAP_MS = 1.5 * TICK_MS;
 /** At most this many places of a player are remembered. */
 const MAX_PLACES = 40;
 
@@ -65,6 +67,10 @@ export class SnapshotBuffer {
   /** The state of the server at `time` arrived, at `arrivedAt` on the clock of the client. */
   push(time: number, balls: BallState[], arrivedAt = time): void {
     this.clock.receive(time, arrivedAt);
+    // The server sends nothing while nothing changes: until the tick before this one it all stood as before.
+    // Without that, what moves now would glide over the whole quiet time.
+    const last = this.snapshots.at(-1);
+    if (last && time - last.time > GAP_MS) this.snapshots.push({ time: time - TICK_MS, balls: last.balls });
     this.snapshots.push({ time, balls });
     // Without rendering (e.g. hidden tab) nothing gets cleaned up: cap it.
     if (this.snapshots.length > MAX_SNAPSHOTS) this.snapshots.shift();

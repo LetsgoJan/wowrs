@@ -44,9 +44,10 @@ export class StateMessages {
 
   /**
    * The state message for a player that looks at `center` on a screen of size `view`, without the balls that are not
-   * there for it. `sent` is what it was sent before, and is brought up to date: the message has to be sent.
+   * there for it, or null when nothing changed for it. `sent` is what it was sent before, and is brought up to date:
+   * the message has to be sent.
    */
-  messageFor(sent: SentState, center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string {
+  messageFor(sent: SentState, center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string | null {
     const { mapId, time, hits, shots } = this.state;
     const near = new Map<string, BallState>();
     const whole: BallState[] = [];
@@ -63,22 +64,25 @@ export class StateMessages {
       }
     }
     const gone = [...sent.balls.keys()].filter((id) => !near.has(id));
+    // A bullet fired outside the view can fly into it.
+    const shotsNear = shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE));
+    const workChanged = sent.work !== this.work;
+    sent.balls = near;
+    sent.work = this.work;
+    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && !workChanged) return null;
     const head = {
       type: "state",
       mapId,
       time,
       ...(this.state.private ? { private: true as const } : {}),
-      hits,
-      // A bullet fired outside the view can fly into it.
-      shots: shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE)),
-      balls: whole,
+      ...(hits.length > 0 ? { hits } : {}),
+      ...(shotsNear.length > 0 ? { shots: shotsNear } : {}),
+      ...(whole.length > 0 ? { balls: whole } : {}),
       ...(gone.length > 0 ? { gone } : {}),
     } satisfies Extract<ServerMessage, { type: "state" }>;
     let json = JSON.stringify(head).slice(0, -1);
     if (changed.length > 0) json += `,"changed":[${changed.join(",")}]`;
-    if (sent.work !== this.work) json += `,"work":${this.work}`;
-    sent.balls = near;
-    sent.work = this.work;
+    if (workChanged) json += `,"work":${this.work}`;
     return `${json}}`;
   }
 

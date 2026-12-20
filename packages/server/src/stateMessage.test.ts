@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
 import { SentState, StateMessages } from "./stateMessage";
 import { Game } from "./game";
 import { World } from "./world";
@@ -19,7 +19,11 @@ function stateWith(goblins: [number, number][], shots: BulletShot[] = []) {
   return { ids, state: { mapId: "town" as const, time: 50, balls: world.snapshot(), stateOf: (id: string) => world.stateOf(id), shots, hits: [{ id: 9, time: 40 }], work: world.workState() } };
 }
 
-const read = (json: string) => parseServerMessage(json) as State;
+/** The message as the client reads it; a message that is not sent (null) fails the test. */
+function read(json: string | null): State {
+  expect(json).not.toBeNull();
+  return parseServerMessage(json!) as State;
+}
 
 describe("state messages", () => {
   it("have only the balls near the screen of the player, exactly as they are", () => {
@@ -27,13 +31,13 @@ describe("state messages", () => {
     const msg = read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW));
     const near = state.balls.filter((b) => b.id === ids[0] || b.id === ids[1]);
     expect(near).toHaveLength(2);
-    expect(msg).toEqual({ type: "state", ...JSON.parse(JSON.stringify({ ...state, balls: near })) });
+    expect(msg).toEqual({ type: "state", ...JSON.parse(JSON.stringify({ ...state, balls: near, shots: undefined })) }); // no shots: left out
   });
 
   it("differ per player, and a larger screen gets more", () => {
     const { ids, state } = stateWith([[0, 0], [OUTSIDE, 0]]);
     const messages = new StateMessages(state);
-    const seen = (x: number, view = VIEW) => read(messages.messageFor(new SentState(), { x, y: 0 }, view)).balls.map((b) => b.id).filter((id) => ids.includes(id));
+    const seen = (x: number, view = VIEW) => read(messages.messageFor(new SentState(), { x, y: 0 }, view)).balls!.map((b) => b.id).filter((id) => ids.includes(id));
     expect(seen(0)).toEqual([ids[0]]);
     expect(seen(OUTSIDE)).toEqual([ids[1]]);
     expect(seen(0, { width: 200, height: 100 })).toEqual(ids);
@@ -42,13 +46,13 @@ describe("state messages", () => {
   it("have the bullets that can fly into view", () => {
     const shot = (id: number, x: number): BulletShot => ({ id, x, y: 0, dx: -1, dy: 0, firedAt: 10 });
     const { state } = stateWith([], [shot(1, INSIDE + BULLET_RANGE), shot(2, OUTSIDE + BULLET_RANGE)]);
-    expect(read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW)).shots.map((s) => s.id)).toEqual([1]);
+    expect(read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW)).shots!.map((s) => s.id)).toEqual([1]);
   });
 
   it("leave out the balls that are not there for the player", () => {
     const { ids, state } = stateWith([[0, 0], [10, 0]]);
     const msg = read(new StateMessages(state).messageFor(new SentState(), { x: 0, y: 0 }, VIEW, new Set([ids[0]])));
-    expect(msg.balls.map((b) => b.id)).toEqual([ids[1]]);
+    expect(msg.balls!.map((b) => b.id)).toEqual([ids[1]]);
   });
 
   it("knows where a player is", () => {
@@ -73,12 +77,22 @@ describe("state messages", () => {
     }
   });
 
-  it("say nothing about what stays the same", () => {
+  it("say nothing about what stays the same, and leave out empty lists", () => {
     const { state } = stateWith([[0, 0]]);
     const sent = new SentState();
     new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW);
     const next = read(new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW));
-    expect(next).toEqual({ type: "state", mapId: "town", time: 50, balls: [], shots: [], hits: state.hits });
+    expect(next).toEqual({ type: "state", mapId: "town", time: 50, hits: state.hits });
+  });
+
+  it("are not sent when nothing changed for the player", () => {
+    const { state } = stateWith([[0, 0]]);
+    const quiet = { ...state, hits: [] };
+    const sent = new SentState();
+    expect(new StateMessages(quiet).messageFor(sent, { x: 0, y: 0 }, VIEW)).not.toBeNull();
+    expect(new StateMessages(quiet).messageFor(sent, { x: 0, y: 0 }, VIEW)).toBeNull();
+    // A ball that goes out of view is news.
+    expect(read(new StateMessages(quiet).messageFor(sent, { x: 1000, y: 0 }, VIEW)).gone).toHaveLength(1);
   });
 
   it("give the client everything near it again, for several players in a fight who walk around, die and change map", { timeout: 20_000 }, () => {
@@ -86,7 +100,7 @@ describe("state messages", () => {
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const game = new Game(random);
     const ids = ["a", "b", "c"];
-    const clients = ids.map((id) => ({ id, sent: new SentState(), receiver: new StateReceiver(), seq: 0 }));
+    const clients = ids.map((id) => ({ id, sent: new SentState(), receiver: new StateReceiver(), seq: 0, last: null as FullState | null }));
     let changes = 0;
     for (let tick = 0; tick < 600; tick++) {
       if (tick % 150 === 0) {
@@ -103,9 +117,12 @@ describe("state messages", () => {
         if (!mapId) continue; // dead
         const { map, messages } = states.get(mapId)!;
         const center = messages.placeOf(c.id)!;
-        const msg = read(messages.messageFor(c.sent, center, VIEW));
-        changes += msg.changed?.length ?? 0;
-        const got = c.receiver.receive(msg);
+        const json = messages.messageFor(c.sent, center, VIEW);
+        const msg = json === null ? null : read(json);
+        changes += msg?.changed?.length ?? 0;
+        // Without a message the client keeps what it had.
+        const got = msg ? c.receiver.receive(msg) : c.last!;
+        c.last = got;
         const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
         const expected = game.worlds[mapId].snapshot().filter((b) => inView(center, VIEW, b));
         expect([...got.balls].sort(byId)).toEqual(JSON.parse(JSON.stringify(expected.sort(byId))));

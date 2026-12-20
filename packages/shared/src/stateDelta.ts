@@ -1,10 +1,12 @@
 import type { BallState, ServerMessage } from "./protocol";
+import type { BulletHit, BulletShot } from "./bullets";
 import { NO_WORK, type WorkState } from "./jobs";
 
 /**
  * State messages have only what changed since the previous one to the same player: a ball is sent whole
  * when it comes near, after that only its values that changed, and nothing while it stays the same.
- * This works because messages arrive always, and in order.
+ * When nothing changed at all, no state message is sent. This works because messages arrive always,
+ * and in order.
  */
 
 type StateMessage = Extract<ServerMessage, { type: "state" }>;
@@ -13,7 +15,12 @@ type StateMessage = Extract<ServerMessage, { type: "state" }>;
 export type BallChange = { id: string } & { [K in Exclude<keyof BallState, "id">]?: BallState[K] | null };
 
 /** A state message with everything near the player filled in. */
-export type FullState = Omit<StateMessage, "changed" | "gone" | "work"> & { work: WorkState };
+export type FullState = Omit<StateMessage, "balls" | "changed" | "gone" | "shots" | "hits" | "work"> & {
+  balls: BallState[];
+  shots: BulletShot[];
+  hits: BulletHit[];
+  work: WorkState;
+};
 
 /** Are two values of a ball the same? Some are lists or objects with a value per element. */
 function same(a: unknown, b: unknown): boolean {
@@ -45,9 +52,9 @@ export class StateReceiver {
   private balls = new Map<string, BallState>();
   private work: WorkState = NO_WORK;
 
-  receive({ changed, gone, work, ...msg }: StateMessage): FullState {
+  receive({ balls, changed, gone, shots, hits, work, ...msg }: StateMessage): FullState {
     for (const id of gone ?? []) this.balls.delete(id);
-    for (const ball of msg.balls) this.balls.set(ball.id, ball);
+    for (const ball of balls ?? []) this.balls.set(ball.id, ball);
     for (const change of changed ?? []) {
       const ball = this.balls.get(change.id);
       if (ball) this.balls.set(change.id, changedBall(ball, change));
@@ -55,6 +62,6 @@ export class StateReceiver {
     if (work) this.work = work;
     // Players last, so they are drawn over the NPCs, whoever came near first.
     const all = [...this.balls.values()];
-    return { ...msg, balls: [...all.filter((b) => b.isNpc), ...all.filter((b) => !b.isNpc)], work: this.work };
+    return { ...msg, balls: [...all.filter((b) => b.isNpc), ...all.filter((b) => !b.isNpc)], shots: shots ?? [], hits: hits ?? [], work: this.work };
   }
 }

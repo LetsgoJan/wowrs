@@ -20,6 +20,15 @@ describe("SnapshotBuffer", () => {
     expect(buf.sample(40)[0]).toMatchObject({ x: 8, y: 84 });
   });
 
+  it("keeps a ball where it was during ticks without a message, and moves it only in the last tick", () => {
+    const buf = new SnapshotBuffer();
+    buf.push(0, [ball("a", 0, 0)]);
+    buf.push(1000, [ball("a", 10, 0)]);
+    expect(buf.sample(500)[0].x).toBe(0);
+    expect(buf.sample(950)[0].x).toBe(0);
+    expect(buf.sample(975)[0].x).toBe(5);
+  });
+
   it("uses the oldest snapshot before the range", () => {
     const buf = new SnapshotBuffer();
     buf.push(100, [ball("a", 0, 0)]);
