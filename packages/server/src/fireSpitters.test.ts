@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { BULLET_DAMAGE, BULLET_LIFETIME_MS, FIRE_SPITTER_SHOTS_PER_SECOND, tileCenter } from "@wowrs/shared";
+import { BULLET_DAMAGE, BULLET_LIFETIME_MS, FIRE_SPITTER_SHOTS_PER_SECOND, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { parseProgress } from "./progress";
 import { FireSpitters } from "./fireSpitters";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { World } from "./world";
@@ -54,7 +55,7 @@ describe("FireSpitters", () => {
     const { hits } = spitters.takeEvents();
     expect(hits).toHaveLength(1);
     expect(hits[0].time).toBeGreaterThan(0);
-    expect(hits[0].time).toBeLessThan(250); // ~86 units at 400 per second
+    expect(hits[0].time).toBeLessThan(300); // ~86 units at 320 per second
     expect(spitters.bullets).toHaveLength(0);
   });
 
@@ -73,7 +74,8 @@ describe("World with a fire spitter", () => {
     const map = mapFromRows(["LLLhhhhh", "LXLhhPhh", "LLLhhhhh"]);
     // The spitter fires right away, straight to the right (towards the player).
     const world = new World(oneShotRight(), map);
-    world.addPlayer("a", "Alice");
+    // Level 20 in every element, enough health for a bullet (a new player would die of it).
+    world.addPlayer("a", "Alice", { progress: { ...parseProgress("{}", "fire"), elementXp: perElement(xpForLevel(20)), position: null } });
     const max = world.snapshot()[0].health;
     for (let i = 0; i < 10; i++) world.tick(50);
     expect(world.snapshot()[0].health).toBe(max - BULLET_DAMAGE);

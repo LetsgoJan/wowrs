@@ -44,6 +44,6 @@ describe("fire bullets", () => {
   });
 
   it("hit right away a ball they start inside of", () => {
-    expect(bulletHitTime(shot, 1200, 1300, 180, 100)).toBe(1200);
+    expect(bulletHitTime(shot, 1200, 1300, bulletPosition(shot, 1200).x + 3, 100)).toBe(1200);
   });
 });

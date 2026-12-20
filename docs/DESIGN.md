@@ -482,9 +482,9 @@
   NPCs are not hurt by it.
 - Snow: a player whose center is on snow moves 30% slower. This multiplies with other slows (e.g. an
   Ent's: 0.7 x 0.75 = 52.5% of the speed). NPCs are not slowed by it.
-- Fire spitters: every fire spitter fires 15 fire bullets per second on average, at random moments
-  and in random directions. A bullet flies at 400 units per second over all terrain and disappears
-  after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 75
+- Fire spitters: every fire spitter fires 9 fire bullets per second on average, at random moments
+  and in random directions. A bullet flies at 320 units per second over all terrain and disappears
+  after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 150
   damage (no elemental bonus) and the bullet is gone. This is damage like any other. A fire spitter
   stands on an active volcano (in the Cinderfields and the Ashen Peaks, see Frelyord) and is drawn as a yellow ball; bullets as small yellow balls with an orange edge.
   The server decides shots and hits; clients get only when and where each bullet was fired and
