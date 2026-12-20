@@ -42,5 +42,5 @@ kill_timeout = 10
     path = "/"
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = "shared-cpu-4x"
+  memory = "1gb"
