@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -40,6 +40,10 @@ export interface MenuHandlers {
   onLeaderboardOpen(): void;
   /** The map was opened. */
   onMapOpen(): void;
+  /** The friends window was opened. */
+  onFriendsOpen(): void;
+  /** The friends window was closed. */
+  onFriendsClose(): void;
 }
 
 export class Menu {
@@ -52,6 +56,7 @@ export class Menu {
     leaderboard: document.querySelector<HTMLElement>("#leaderboard")!,
     map: document.querySelector<HTMLElement>("#world-map")!,
     admin: document.querySelector<HTMLElement>("#admin")!,
+    friends: document.querySelector<HTMLElement>("#friends")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
   private handlers: MenuHandlers;
@@ -127,6 +132,7 @@ export class Menu {
 
   /** Shows one window, or none. */
   private show(name: WindowName | null): void {
+    const friendsWereOpen = !this.windows.friends.hidden;
     for (const [n, el] of Object.entries(this.windows)) {
       if (n !== name && el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       el.hidden = n !== name;
@@ -134,6 +140,8 @@ export class Menu {
     if (name === "admin") this.handlers.onAdminOpen();
     if (name === "leaderboard") this.handlers.onLeaderboardOpen();
     if (name === "map") this.handlers.onMapOpen();
+    if (name === "friends") this.handlers.onFriendsOpen();
+    else if (friendsWereOpen) this.handlers.onFriendsClose();
   }
 }
 

@@ -1028,7 +1028,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-  A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map).
+  A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
+  two heads the friends window (see Friends). A red number on the friends button counts the unread messages of
+  friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
@@ -1119,6 +1121,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - opening or closing the inventory screen or the shop: a soft click; dropping an item: a thud;
   - buying in the shop: the coin jingle; drinking a potion: a gulp; using the teleport scroll: a chime;
   - a chat message of another player: a soft tick.
+  - a message of a friend or a friend request: the same soft tick (see Friends).
 - Jobs (only the own player): starting an attempt: a short tick; a success: a bright chime; a fail
   (also when the attempt stops): a dull low tone; getting items (the inventory gets more of an item):
   a pop; coins from handing in: a jingle of coins; a job message (why it cannot start, ...): a low
@@ -1521,6 +1524,27 @@ The attack on the village:
   Grey Gull.
 - This quest replaced The Drowned Bell. Who did that one, or was busy with it, can do this one from the beginning; its items are gone,
   except the Driftmoor Shell.
+
+## Friends
+- Players become friends by a request that the other accepts. A request goes by name (exactly, as typed,
+  case-sensitive) to any character, also one that is not online. It can be declined, and the sender can take
+  it back. Between two players there is at most one request; a request to a player who already asked you
+  makes you friends right away. Errors: "You cannot be your own friend.", "There is no player with this
+  name.", "You already asked Bob.", "You are already friends with Bob.", "Bob did not ask you.".
+- A player has at most 100 friends ("You have 100 friends already, the most you can have." or "Bob has 100
+  friends already, the most anyone can have."). A friend can be removed (click twice); their messages go too.
+- Friends can send each other messages, also when the other is not online; only friends can. They do not go
+  through the chat. The same rules as the chat: at most 120 characters, at most one message per second ("You
+  are sending messages too fast."). The server keeps the last 100 messages of every two friends.
+- Guests can have friends too. Friends and messages go along with a new name (also when a guest saves its
+  progress as an account), and go when a character is deleted (also a guest that did not play for 30 days).
+- The friends window (in the menu): on the left a field to add a friend by name, the friends (online first,
+  with a green dot; not online: a grey one; and the number of unread messages), the requests to answer
+  (Accept, Decline) and the sent requests (Cancel). Clicking a friend shows the messages with that friend on
+  the right, the oldest at the top, with how long ago each was written, and a line to write a new one (Enter
+  or Send sends it). Opening them counts them as read. A new message from the friend shows right away.
+- A new message or request plays the soft tick of the chat (not for what came in while offline).
+- On the title screen the window only says to join the game first.
 
 ## Dev board
 - A board on the square of the starter town, where players vote on and talk about what comes into the game or should

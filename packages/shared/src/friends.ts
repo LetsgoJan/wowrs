@@ -96,12 +96,3 @@ export function parseFriendRequest(msg: Record<string, unknown>): FriendRequest 
 export function friendNews(msg: { friends: readonly FriendRow[]; incoming: readonly string[] }): number {
   return msg.friends.reduce((sum, f) => sum + f.unread, 0) + msg.incoming.length;
 }
-
-/** How long ago, short: "now", "5m", "3h", "2d". */
-export function ageText(ms: number): string {
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 1) return "now";
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.floor(minutes / 60);
-  return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
-}

@@ -7,6 +7,7 @@ import {
   type MapId,
   parseServerMessage,
   StateReceiver,
+  isFriendReply,
   type ClientMessage,
   type PlayerPossessions,
   type BallState,
@@ -63,6 +64,7 @@ import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
 import { AdminWindow } from "./adminWindow";
 import { LeaderboardWindow } from "./leaderboardWindow";
+import { FriendsWindow } from "./friendsWindow";
 import { UPDATED_TEXT, isOutdated, noteUpdate, ownClientScript, servedClientScript, takeUpdateNote, type UpdatedView } from "./clientVersion";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
@@ -213,12 +215,20 @@ const menu = new Menu(volumes, {
   onAdminOpen: () => admin.opened(),
   onLeaderboardOpen: () => leaderboard.opened(myId !== null),
   onMapOpen: () => worldMap.opened(whereabouts(), quests),
+  onFriendsOpen: () => friends.opened(myId !== null),
+  onFriendsClose: () => friends.closed(),
 });
 // The map (in the menu).
 const worldMap = new WorldMapWindow();
 
 // The leaderboard (in the menu).
 const leaderboard = new LeaderboardWindow((message) => send(message));
+
+// Friends and their messages (in the menu).
+const friends = new FriendsWindow({
+  send: (message) => send(message),
+  onNews: () => sounds.add({ sound: "chatTick" }),
+});
 
 // The admin window, for developers (in the menu).
 const admin = new AdminWindow((message) => send(message));
@@ -365,6 +375,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bank.reset();
   board.reset();
   admin.reset();
+  friends.reset();
   dialog.show(null);
   questLog.reset();
   quests = [];
@@ -532,6 +543,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       admin.receive(msg);
     } else if (msg.type === "leaderboard") {
       leaderboard.receive(msg);
+    } else if (isFriendReply(msg)) {
+      friends.receive(msg);
     } else if (isBoardReply(msg)) {
       if (msg.type === "board") {
         menu.close();

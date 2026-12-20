@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ageText, friendNews, parseClientMessage, parseServerMessage } from "./index";
+import { friendNews, parseClientMessage, parseServerMessage } from "./index";
 
 describe("friend messages from a client", () => {
   it("are read with a name, and a text to send", () => {
@@ -24,9 +24,5 @@ describe("friend replies", () => {
 
   it("count unread messages and waiting requests for the button", () => {
     expect(friendNews({ friends: [{ name: "A", online: true, unread: 2 }, { name: "B", online: false, unread: 1 }], incoming: ["C"] })).toBe(4);
-  });
-
-  it("say how long ago in short", () => {
-    expect([0, 59_000, 60_000, 3_600_000 * 5, 86_400_000 * 3].map(ageText)).toEqual(["now", "now", "1m", "5h", "3d"]);
   });
 });
