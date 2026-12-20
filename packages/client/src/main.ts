@@ -53,6 +53,7 @@ import { SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
 import { Predictor } from "./prediction";
+import { StepBatcher } from "./stepBatcher";
 import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
 import { AccountTab } from "./accountTab";
@@ -146,6 +147,7 @@ let mapId: MapId | null = null;
 let inPrivate = false;
 /** Predicts the own ball, so moving responds right away (new for every connection). */
 let predictor = new Predictor();
+let stepBatcher = new StepBatcher();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
@@ -421,6 +423,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       myId = msg.id;
       mapId = null;
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
+      stepBatcher = new StepBatcher();
       if (msg.guest) {
         setGuest({ name: msg.name, token: msg.guest.token });
         if (msg.guest.prompted) guestPanel.close(); // asked before: only the button
@@ -470,6 +473,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       potionCooldown.clear(); // a new ball has no cooldown
       mapId = null; // start fresh, also on the same map
       predictor = new Predictor(); // a new ball on the server: its steps start at 1
+      stepBatcher = new StepBatcher();
       releaseKeys(); // a key that is still held comes back by itself
     } else if (msg.type === "you") {
       const next = { coins: msg.coins, inventory: msg.inventory, equipment: msg.equipment, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought, bank: msg.bank };
@@ -746,7 +750,8 @@ function frame() {
   if (myId && mapId) {
     const now = performance.now();
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
-    if (!fallen) for (const step of predictor.update(now)) send({ type: "input", seq: step.seq, ...step.input });
+    if (fallen) stepBatcher.clear();
+    else for (const msg of stepBatcher.add(predictor.update(now), now)) send(msg);
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
     const shownTime = snapshots.timeAt(now) ?? 0;

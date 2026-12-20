@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, type ClientMessage, type ServerMessage } from "@wowrs/shared";
+import { DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, decodeKeys, type ClientMessage, type ServerMessage } from "@wowrs/shared";
 import type { Game } from "./game";
 
 export interface HandleOptions {
@@ -22,8 +22,8 @@ export function handleMessage(
 
   switch (msg.type) {
 
-    case "input":
-      world.setInput(id, msg, msg.seq);
+    case "steps":
+      msg.keys.forEach((keys, i) => world.setInput(id, decodeKeys(keys), msg.seq + i));
       break;
     case "buy":
       world.buy(id, msg.item);

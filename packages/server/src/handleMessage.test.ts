@@ -23,7 +23,7 @@ describe("handleMessage", () => {
   it("ignores input and element changes from a connection that has not joined", () => {
     const world = testGame();
     expect(
-      handleMessage(world, "a", { type: "input", seq: 1, up: true, down: false, left: false, right: false }, DEV),
+      handleMessage(world, "a", { type: "steps", seq: 1, keys: [1] }, DEV),
     ).toBeNull();
     expect(handleMessage(world, "a", { type: "setElement", element: "ice" }, DEV)).toBeNull();
     expect(world.hasBall("a")).toBe(false);
@@ -35,11 +35,23 @@ describe("handleMessage", () => {
     const before = me(world);
     world.unlockSpell("a", "water");
     handleMessage(world, "a", { type: "setElement", element: "water" }, DEV);
-    handleMessage(world, "a", { type: "input", seq: 1, up: false, down: false, left: false, right: true }, DEV);
+    handleMessage(world, "a", { type: "steps", seq: 1, keys: [8] }, DEV);
     world.tick(50);
     const after = me(world);
     expect(after.element).toBe("water");
     expect(after.x).not.toBe(before.x);
+  });
+
+  it("runs the steps of one message as steps with the numbers after the first", () => {
+    const world = testGame();
+    world.addPlayer("a", "Alice");
+    const before = me(world);
+    handleMessage(world, "a", { type: "steps", seq: 4, keys: [8, 8, 8] }, DEV);
+    world.tick(50);
+    const after = me(world);
+    expect(after.inputSeq).toBe(6);
+    expect(after.x).toBeGreaterThan(before.x);
+    expect(after.y).toBe(before.y);
   });
 
   it("deals 20 damage to yourself with debugDamage in development", () => {

@@ -25,6 +25,19 @@ export interface MoveInput {
 
 export const NO_INPUT: MoveInput = { up: false, down: false, left: false, right: false };
 
+/** At most this many movement steps go in one "steps" message (a second of steps). */
+export const MAX_STEPS_PER_MESSAGE = 60;
+
+/** The keys of a step as one number: up 1, down 2, left 4, right 8 (short to send). */
+export function encodeKeys(input: MoveInput): number {
+  return (input.up ? 1 : 0) | (input.down ? 2 : 0) | (input.left ? 4 : 0) | (input.right ? 8 : 0);
+}
+
+/** The keys of a step from encodeKeys. */
+export function decodeKeys(keys: number): MoveInput {
+  return { up: (keys & 1) !== 0, down: (keys & 2) !== 0, left: (keys & 4) !== 0, right: (keys & 8) !== 0 };
+}
+
 /** What the client sees of each ball. */
 export interface BallState extends Stats {
   id: string;
@@ -91,10 +104,12 @@ export type ClientMessage =
   /** An account gets another PIN; `pin` is the current one. */
   | { type: "changePin"; pin: string; newPin: string }
   /**
-   * One movement step (MOVE_STEP_MS) with these keys held; `seq` counts the steps of this
-   * connection (1, 2, 3, ...). The client sends one for every step.
+   * Movement steps (MOVE_STEP_MS each) that follow each other: `seq` is the number of the first, the
+   * others have the numbers after it; `keys` the keys held per step (encodeKeys). The numbers count the
+   * steps of this connection (1, 2, 3, ...); a step that changes nothing is not sent, so numbers can be
+   * skipped. The client sends the steps of a tick together.
    */
-  | ({ type: "input"; seq: number } & MoveInput)
+  | { type: "steps"; seq: number; keys: number[] }
   | { type: "setElement"; element: Element }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
@@ -226,12 +241,16 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof msg.pin === "string" && typeof msg.newPin === "string" ? { type: "changePin", pin: msg.pin, newPin: msg.newPin } : null;
     case "guest":
       return typeof msg.token === "string" || msg.token === null ? { type: "guest", token: msg.token } : null;
-    case "input": {
-      const { up, down, left, right, seq } = msg;
-      if ([up, down, left, right].every((v) => typeof v === "boolean") && Number.isSafeInteger(seq) && (seq as number) >= 0) {
-        return { type: "input", seq, up, down, left, right } as ClientMessage;
-      }
-      return null;
+    case "steps": {
+      const { seq, keys } = msg;
+      const valid =
+        Number.isSafeInteger(seq) &&
+        (seq as number) >= 0 &&
+        Array.isArray(keys) &&
+        keys.length > 0 &&
+        keys.length <= MAX_STEPS_PER_MESSAGE &&
+        keys.every((k) => Number.isInteger(k) && k >= 0 && k <= 15);
+      return valid ? { type: "steps", seq: seq as number, keys: [...(keys as number[])] } : null;
     }
     case "setElement":
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;

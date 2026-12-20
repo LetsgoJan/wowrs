@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   parseClientMessage,
   parseServerMessage,
+  encodeKeys,
+  decodeKeys,
 } from "./index";
 
 describe("parseClientMessage", () => {
   it("parses valid messages", () => {
     expect(parseClientMessage('{"type":"login","name":"Alice","pin":"1234"}')).toEqual({ type: "login", name: "Alice", pin: "1234" });
-    expect(
-      parseClientMessage('{"type":"input","seq":3,"up":true,"down":false,"left":false,"right":true}'),
-    ).toEqual({ type: "input", seq: 3, up: true, down: false, left: false, right: true });
+    expect(parseClientMessage('{"type":"steps","seq":3,"keys":[9,9,0]}')).toEqual({ type: "steps", seq: 3, keys: [9, 9, 0] });
     expect(parseClientMessage('{"type":"setElement","element":"ice"}')).toEqual({
       type: "setElement",
       element: "ice",
@@ -76,12 +76,15 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"login","name":5,"pin":"1234"}')).toBeNull();
     expect(parseClientMessage('{"type":"login","name":"Alice"}')).toBeNull();
     expect(parseClientMessage('{"type":"login","name":"Alice","pin":1234}')).toBeNull();
-    expect(parseClientMessage('{"type":"input","up":true}')).toBeNull();
+    expect(parseClientMessage('{"type":"steps","keys":[1]}')).toBeNull();
     // The sequence number must be a whole number of at least 0.
     for (const seq of ["\"1\"", "-1", "1.5", "null"]) {
-      expect(parseClientMessage(`{"type":"input","seq":${seq},"up":true,"down":false,"left":false,"right":false}`)).toBeNull();
+      expect(parseClientMessage(`{"type":"steps","seq":${seq},"keys":[1]}`)).toBeNull();
     }
-    expect(parseClientMessage('{"type":"input","up":true,"down":false,"left":false,"right":false}')).toBeNull();
+    // Keys: 1 to MAX_STEPS_PER_MESSAGE whole numbers from 0 to 15.
+    for (const keys of ["[]", "[16]", "[-1]", "[1.5]", "[true]", "5", JSON.stringify(Array(61).fill(1))]) {
+      expect(parseClientMessage(`{"type":"steps","seq":1,"keys":${keys}}`)).toBeNull();
+    }
     expect(parseClientMessage('{"type":"setElement","element":"air"}')).toBeNull();
   });
 
@@ -123,5 +126,13 @@ describe("job messages", () => {
     expect(parseServerMessage('{"type":"potionCooldown","ms":3000}')).toEqual({ type: "potionCooldown", ms: 3000 });
     expect(parseServerMessage('{"type":"potionCooldown"}')).toBeNull();
     expect(parseServerMessage('{"type":"hint","text":null}')).toEqual({ type: "hint", text: null });
+  });
+});
+
+describe("encodeKeys", () => {
+  it("makes one number of the keys, and decodeKeys gives them back", () => {
+    expect(encodeKeys({ up: false, down: false, left: false, right: false })).toBe(0);
+    expect(encodeKeys({ up: true, down: false, left: false, right: true })).toBe(9);
+    for (let keys = 0; keys < 16; keys++) expect(encodeKeys(decodeKeys(keys))).toBe(keys);
   });
 });
