@@ -33,3 +33,4 @@ export * from "./leaderboard";
 export * from "./landmarks";
 export * from "./admin";
 export * from "./friends";
+export * from "./pets";

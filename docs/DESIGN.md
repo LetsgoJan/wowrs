@@ -1029,7 +1029,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
   A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
-  two heads the friends window (see Friends). A paw opens the pets window (see Pets). A red number on the friends button counts the unread messages of
+  two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).

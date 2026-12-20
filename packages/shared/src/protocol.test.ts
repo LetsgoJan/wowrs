@@ -86,6 +86,13 @@ describe("parseClientMessage", () => {
       expect(parseClientMessage(`{"type":"steps","seq":1,"keys":${keys}}`)).toBeNull();
     }
     expect(parseClientMessage('{"type":"setElement","element":"air"}')).toBeNull();
+    expect(parseClientMessage('{"type":"choosePet","pet":"air"}')).toBeNull();
+    expect(parseClientMessage('{"type":"choosePet"}')).toBeNull();
+  });
+
+  it("parses choosing a pet, or putting it away", () => {
+    expect(parseClientMessage('{"type":"choosePet","pet":"ice"}')).toEqual({ type: "choosePet", pet: "ice" });
+    expect(parseClientMessage('{"type":"choosePet","pet":null}')).toEqual({ type: "choosePet", pet: null });
   });
 
   it("does not copy extra fields", () => {

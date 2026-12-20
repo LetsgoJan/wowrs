@@ -68,6 +68,8 @@ export interface BallState extends Stats {
   shielded?: boolean;
   /** Only for an NPC that fights in phases (the Tide Warden): which one it is in, from 0. Every phase has a full health bar. */
   phase?: number;
+  /** Only for a player with a pet (see pets.ts): the element of its pet. */
+  pet?: Element;
   /** A friendly NPC (the Wizard): it cannot be fought. */
   friendly: boolean;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
@@ -113,6 +115,8 @@ export type ClientMessage =
    */
   | { type: "steps"; seq: number; keys: number[] }
   | { type: "setElement"; element: Element }
+  /** Take the pet of this element (it must be unlocked), or put the pet away (null). */
+  | { type: "choosePet"; pet: Element | null }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
   | { type: "teleport" }
@@ -261,6 +265,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     case "setElement":
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
+    case "choosePet":
+      return msg.pet === null || isElement(msg.pet) ? { type: "choosePet", pet: msg.pet } : null;
     case "view": {
       const { width, height } = msg;
       return typeof width === "number" && typeof height === "number" && width > 0 && height > 0 ? { type: "view", width, height } : null;
