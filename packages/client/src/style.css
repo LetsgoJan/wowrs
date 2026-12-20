@@ -726,12 +726,30 @@ body {
   aspect-ratio: 980 / 1250;
 }
 
+/* Its middle is exactly where the quest begins. */
+.world-map-quest {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 2px solid #2b1a06;
+  border-radius: 50%;
+  background: #ffca28;
+  color: #2b1a06;
+  font: 900 16px/18px Georgia, "Times New Roman", serif;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  cursor: help;
+}
+
 /* Its point is exactly where the player is. */
 #world-map-pin {
   position: absolute;
   width: 24px;
   height: 34px;
   transform: translate(-50%, -94.1%);
+  pointer-events: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
 }
 

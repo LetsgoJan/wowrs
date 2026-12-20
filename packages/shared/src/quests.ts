@@ -1,7 +1,15 @@
+import { ALDOUS_CAPE_SPOT, type QuestPlace } from "./fortyPaces";
+import type { MapId } from "./maps";
+
 /** Quests: what the client is told about them (see Quests in docs/DESIGN.md). The server decides everything. */
 
 export const QUEST_IDS = ["fortyPaces"] as const;
 export type QuestId = (typeof QUEST_IDS)[number];
+
+/** Where each quest can be begun. */
+export const QUEST_STARTS: Record<QuestId, { mapId: MapId; place: QuestPlace }> = {
+  fortyPaces: { mapId: "town", place: ALDOUS_CAPE_SPOT },
+};
 
 /** A text the player found, kept in the quest log. */
 export interface QuestClue {

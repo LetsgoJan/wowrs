@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
-import { landAt, mapNames, mapPoint, mapSymbols, pinPoint, roughMap, whereText } from "./worldMap";
+import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
+import { landAt, mapNames, mapPoint, mapSymbols, pinPoint, questMarks, roughMap, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
 
@@ -28,6 +28,17 @@ describe("the pin", () => {
     expect(whereText({ mapId: "town", x: 270 * TILE_SIZE, y: 830 * TILE_SIZE })).toBe("You are here: Eldergrove");
     expect(whereText({ mapId: "frelyord", x: 0, y: 0 })).toMatch(/Frelyord/);
     expect(whereText(null)).toMatch(/Join the game/);
+  });
+});
+
+describe("the quest marks", () => {
+  it("show where a quest begins, until the player has that quest", () => {
+    expect(questMarks([])).toEqual([{ id: "fortyPaces", at: mapPoint(TOWN_MAP, ALDOUS_CAPE_SPOT.x, ALDOUS_CAPE_SPOT.y) }]);
+    expect(questMarks([{ id: "fortyPaces" }])).toEqual([]);
+  });
+
+  it("stand on land", () => {
+    for (const { at } of questMarks([])) expect(["sea", "shallow"]).not.toContain(landAt(rough, at.x * TOWN_MAP.width, at.y * TOWN_MAP.height));
   });
 });
 

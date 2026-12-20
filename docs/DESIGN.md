@@ -1050,6 +1050,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   place. A dead player's pin is where they died. Below the map stands the name of the place: "You are here: Eldergrove".
 - In Frelyord the same map opens without a pin: "You are in Frelyord, a land that is not on this map." On the title
   screen too: "Join the game to see where you are."
+- A gold mark with an exclamation mark shows where a quest can be begun (Forty Paces: Aldous on the cape), also for who has no high enough
+  level yet. Pointing at it tells "A quest begins here". It is gone once the player has the quest: the map does not tell where to go next.
 - Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
 - The map does not give away the stone circle, the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
   it shows the land around them instead.

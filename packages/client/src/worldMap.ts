@@ -1,4 +1,4 @@
-import { TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { QUEST_IDS, QUEST_STARTS, TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
@@ -161,6 +161,14 @@ export interface Whereabouts {
 /** The pin for a player (null: not in the game), or null when they are not on this map. */
 export function pinPoint(player: Whereabouts | null): MapPoint | null {
   return player?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, player.x, player.y) : null;
+}
+
+/** The quests that the player can still begin, and where on the map; `begun`: those it has already. */
+export function questMarks(begun: readonly { id: QuestId }[]): { id: QuestId; at: MapPoint }[] {
+  return QUEST_IDS.filter((id) => QUEST_STARTS[id].mapId === WORLD_MAP_ID && !begun.some((q) => q.id === id)).map((id) => {
+    const { x, y } = QUEST_STARTS[id].place;
+    return { id, at: mapPoint(TOWN_MAP, x, y) };
+  });
 }
 
 /** The line below the map. */

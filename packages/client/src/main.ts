@@ -179,7 +179,7 @@ const menu = new Menu(volumes, {
   onFocus: () => releaseKeys(),
   onAdminOpen: () => admin.opened(),
   onLeaderboardOpen: () => leaderboard.opened(myId !== null),
-  onMapOpen: () => worldMap.opened(whereabouts()),
+  onMapOpen: () => worldMap.opened(whereabouts(), quests),
 });
 // The map (in the menu).
 const worldMap = new WorldMapWindow();
@@ -669,7 +669,7 @@ function frame() {
       xpBars.update(now, me.elementXp);
       levelUps.update(now, me.elementLevels);
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
-      worldMap.update({ mapId, x: me.x, y: me.y });
+      worldMap.update({ mapId, x: me.x, y: me.y }, quests);
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
     }
