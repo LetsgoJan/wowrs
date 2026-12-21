@@ -380,10 +380,37 @@ body {
   pointer-events: none;
 }
 
-#tutorial h2 {
-  margin: 0 0 4px;
-  font: bold 14px/20px system-ui, sans-serif;
+/* The bar on top: a click collapses or expands the list. */
+#tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
   color: #ffd54f;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#tutorial h2 {
+  margin: 0;
+  font: bold 14px/20px system-ui, sans-serif;
+}
+
+#tutorial-header[aria-expanded="false"] .chat-arrow {
+  border-top: none;
+  border-bottom: 8px solid currentColor;
+}
+
+#tutorial ol {
+  margin-top: 4px;
+}
+
+#tutorial ol[hidden] {
+  display: none;
 }
 
 #tutorial ol {

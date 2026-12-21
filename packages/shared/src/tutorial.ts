@@ -29,9 +29,12 @@ const TASK_WORDS: Record<JobId, { verb: string; items: string }> = {
   brewing: { verb: "Brew", items: "barrels of ale" },
 };
 
-/** One line of the task list. */
+/** The task after the 7 tasks of the jobs. */
+export const FIRST_QUEST_TASK = "Start your first quest";
+
+/** One line of the task list: the task of a job, or "quest" (FIRST_QUEST_TASK). */
 export interface TutorialTask {
-  job: JobId;
+  id: JobId | "quest";
   text: string;
   done: boolean;
 }
@@ -54,20 +57,23 @@ export function tutorialHandedIn(state: TutorialState, job: JobId, count: number
 }
 
 /**
- * The 7 tasks, in the order of the jobs: "Find the Fisher" until its NPC was found, then
- * "Catch 5 fish (2/5)" until 5 were made, then "Hand in 5 fish (1/5)" until 5 were handed in; then it
- * is done.
+ * The tasks now. First the 7 tasks of the jobs, in their order: "Find the Fisher" until its NPC was
+ * found, then "Catch 5 fish (2/5)" until 5 were made, then "Hand in 5 fish (1/5)" until 5 were handed
+ * in; then it is done. Once all 7 are done, they make way for one task: FIRST_QUEST_TASK, until the
+ * player has a quest (`questStarted`); then there are no tasks left (the list is gone).
  */
-export function tutorialTasks(state: TutorialState): TutorialTask[] {
-  return JOB_IDS.map((job) => {
+export function tutorialTasks(state: TutorialState, questStarted: boolean): TutorialTask[] {
+  const jobTasks = JOB_IDS.map((job): TutorialTask => {
     const progress = state[job];
-    if (!progress) return { job, text: `Find the ${JOB_NPCS[job].name}`, done: false };
+    if (!progress) return { id: job, text: `Find the ${JOB_NPCS[job].name}`, done: false };
     const { verb, items } = TASK_WORDS[job];
-    if (progress.made < TUTORIAL_GOAL) return { job, text: `${verb} ${TUTORIAL_GOAL} ${items} (${progress.made}/${TUTORIAL_GOAL})`, done: false };
+    if (progress.made < TUTORIAL_GOAL) return { id: job, text: `${verb} ${TUTORIAL_GOAL} ${items} (${progress.made}/${TUTORIAL_GOAL})`, done: false };
     const handIn = `Hand in ${TUTORIAL_GOAL} ${items}`;
-    if (progress.handedIn < TUTORIAL_GOAL) return { job, text: `${handIn} (${progress.handedIn}/${TUTORIAL_GOAL})`, done: false };
-    return { job, text: handIn, done: true };
+    if (progress.handedIn < TUTORIAL_GOAL) return { id: job, text: `${handIn} (${progress.handedIn}/${TUTORIAL_GOAL})`, done: false };
+    return { id: job, text: handIn, done: true };
   });
+  if (jobTasks.some((t) => !t.done)) return jobTasks;
+  return questStarted ? [] : [{ id: "quest", text: FIRST_QUEST_TASK, done: false }];
 }
 
 /** Reads a saved or sent task list. Defensive: anything invalid is left out, counts are kept within 0 and TUTORIAL_GOAL. */

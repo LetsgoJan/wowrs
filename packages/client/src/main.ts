@@ -151,7 +151,7 @@ const accountTab = new AccountTab({
 });
 /** Asks a guest to choose a name and a PIN. */
 const guestPanel = new GuestPanel(claim, () => releaseKeys());
-const tutorialPanel = new TutorialPanel();
+const tutorialPanel = new TutorialPanel(() => localStorage);
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
@@ -546,6 +546,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       tutorialPanel.update(msg.tutorial);
     } else if (msg.type === "quests") {
       quests = msg.quests;
+      tutorialPanel.setQuestStarted(quests.length > 0);
       questLog.update(quests);
     } else if (msg.type === "dialog") {
       if (msg.dialog) sounds.add({ sound: "murmur" });

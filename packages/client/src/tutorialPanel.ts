@@ -1,37 +1,96 @@
 import { TUTORIAL_TITLE, tutorialTasks, type TutorialState } from "@wowrs/shared";
 
-/** The title of the task list with how many tasks are done, e.g. "Explore the world (2/7)". */
-export function tutorialHeading(state: TutorialState): string {
-  const tasks = tutorialTasks(state);
+const COLLAPSED_KEY = "wowrs-tutorial-collapsed";
+
+type TutorialStorage = Pick<Storage, "getItem" | "setItem">;
+
+/** The title of the task list with how many of its tasks are done, e.g. "Explore the world (2/7)". */
+export function tutorialHeading(state: TutorialState, questStarted: boolean): string {
+  const tasks = tutorialTasks(state, questStarted);
   return `${TUTORIAL_TITLE} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
+}
+
+/** Whether the task list is collapsed, as the browser remembers it (not collapsed when it cannot). */
+export function loadTutorialCollapsed(storage: () => TutorialStorage): boolean {
+  try {
+    return storage().getItem(COLLAPSED_KEY) === "yes";
+  } catch {
+    return false; // the browser blocks storage
+  }
+}
+
+export function saveTutorialCollapsed(storage: () => TutorialStorage, collapsed: boolean): void {
+  try {
+    storage().setItem(COLLAPSED_KEY, collapsed ? "yes" : "no");
+  } catch {
+    // The browser blocks storage: it only lasts as long as this visit.
+  }
 }
 
 /**
  * The tutorial task list below the menu (see Tutorial tasks in docs/DESIGN.md): what the server
- * says the player has done, as one line per task. Only in the game.
+ * says the player has done, as one line per task. Its bar collapses and expands it. Only in the
+ * game, and only while there are tasks left.
  */
 export class TutorialPanel {
   private panel = document.querySelector<HTMLElement>("#tutorial")!;
-  private heading = this.panel.querySelector<HTMLElement>("h2")!;
+  private header = this.panel.querySelector<HTMLButtonElement>("#tutorial-header")!;
+  private heading = this.panel.querySelector<HTMLElement>("#tutorial-title")!;
   private list = this.panel.querySelector<HTMLOListElement>("ol")!;
+  private state: TutorialState | null = null;
+  private questStarted = false;
+  private collapsed: boolean;
+  private storage: () => TutorialStorage;
 
-  /** Shows the tasks as the server sent them. */
+  constructor(storage: () => TutorialStorage) {
+    this.storage = storage;
+    this.collapsed = loadTutorialCollapsed(storage);
+    // A click must not leave the keyboard on the bar: Enter and Space belong to the game.
+    this.header.addEventListener("mousedown", (e) => e.preventDefault());
+    this.header.addEventListener("click", () => {
+      this.collapsed = !this.collapsed;
+      saveTutorialCollapsed(this.storage, this.collapsed);
+      this.header.blur();
+      this.draw();
+    });
+  }
+
+  /** The tasks as the server sent them. */
   update(state: TutorialState): void {
-    this.heading.textContent = tutorialHeading(state);
+    this.state = state;
+    this.draw();
+  }
+
+  /** Whether the player has a quest (the quests the server sent). */
+  setQuestStarted(started: boolean): void {
+    this.questStarted = started;
+    this.draw();
+  }
+
+  /** Hides the list: not in the game. */
+  reset(): void {
+    this.state = null;
+    this.questStarted = false;
+    this.draw();
+  }
+
+  private draw(): void {
+    const tasks = this.state ? tutorialTasks(this.state, this.questStarted) : [];
+    this.panel.hidden = tasks.length === 0;
+    if (!this.state || tasks.length === 0) {
+      this.list.replaceChildren();
+      return;
+    }
+    this.heading.textContent = tutorialHeading(this.state, this.questStarted);
+    this.header.setAttribute("aria-expanded", String(!this.collapsed));
+    this.list.hidden = this.collapsed;
     this.list.replaceChildren(
-      ...tutorialTasks(state).map((task) => {
+      ...tasks.map((task) => {
         const item = document.createElement("li");
         item.textContent = task.text;
         item.classList.toggle("done", task.done);
         return item;
       }),
     );
-    this.panel.hidden = false;
-  }
-
-  /** Hides the list: not in the game. */
-  reset(): void {
-    this.panel.hidden = true;
-    this.list.replaceChildren();
   }
 }

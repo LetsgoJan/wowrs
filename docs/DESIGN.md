@@ -1215,8 +1215,13 @@ combat style. Armour does nothing yet; it is only displayed.
 - After 5, the task is handing them in at the job's deposit object: e.g. "Hand in 5 fish (1/5)". Items of the job
   handed in since the talk count (also those handed in while still making them). After 5 the task is done: an open
   circle in front of it becomes a green check mark, and its text is grey and struck through.
-- There is no reward. The list stays, also when all tasks are done. The server keeps it and saves it with the character
-  (see Characters and saving); characters from before start with every NPC still to find.
+- Once all 7 are done they are gone, and one task takes their place: "Start your first quest" (the title then counts
+  "(0/1)"). Once the player has a quest, the list is gone for good. A player that started a quest before finishing the
+  7 tasks keeps them until they are done; then the list is gone.
+- The title is a bar with a small arrow: a click collapses the list to only the bar, and expands it again (like the chat).
+  The browser remembers whether it is collapsed. A click on it does not take the keyboard from the game.
+- There is no reward. The server keeps the tasks and saves them with the character (see Characters and saving);
+  characters from before start with every NPC still to find.
 
 ### World map
 - The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { JOB_IDS } from "./jobs";
 import { TUTORIAL_GOAL, parseTutorial, tutorialHandedIn, tutorialMade, tutorialTalked, tutorialTasks, type TutorialState } from "./tutorial";
 
 describe("tutorial tasks", () => {
   it("start with finding the 7 job NPCs, in the order of the jobs", () => {
-    expect(tutorialTasks({}).map((t) => t.text)).toEqual([
+    expect(tutorialTasks({}, false).map((t) => t.text)).toEqual([
       "Find the Fisher",
       "Find the Woodcutter",
       "Find the Miner",
@@ -12,7 +13,7 @@ describe("tutorial tasks", () => {
       "Find the Ice Sawyer",
       "Find the Brewer",
     ]);
-    expect(tutorialTasks({}).some((t) => t.done)).toBe(false);
+    expect(tutorialTasks({}, false).some((t) => t.done)).toBe(false);
   });
 
   it("nothing counts before the NPC was found", () => {
@@ -25,24 +26,24 @@ describe("tutorial tasks", () => {
   it("go from finding to making, to handing in, to done", () => {
     const state: TutorialState = {};
     tutorialTalked(state, "smelting");
-    const smelting = () => tutorialTasks(state).find((t) => t.job === "smelting")!;
-    expect(smelting()).toEqual({ job: "smelting", text: "Smelt 5 iron bars (0/5)", done: false });
+    const smelting = () => tutorialTasks(state, false).find((t) => t.id === "smelting")!;
+    expect(smelting()).toEqual({ id: "smelting", text: "Smelt 5 iron bars (0/5)", done: false });
     for (let i = 0; i < TUTORIAL_GOAL + 2; i++) tutorialMade(state, "smelting");
     expect(state.smelting!.made).toBe(TUTORIAL_GOAL);
-    expect(smelting()).toEqual({ job: "smelting", text: "Hand in 5 iron bars (0/5)", done: false });
+    expect(smelting()).toEqual({ id: "smelting", text: "Hand in 5 iron bars (0/5)", done: false });
     tutorialHandedIn(state, "smelting", 2);
     expect(smelting().text).toBe("Hand in 5 iron bars (2/5)");
     tutorialHandedIn(state, "smelting", 9);
-    expect(smelting()).toEqual({ job: "smelting", text: "Hand in 5 iron bars", done: true });
+    expect(smelting()).toEqual({ id: "smelting", text: "Hand in 5 iron bars", done: true });
   });
 
   it("items handed in while making them count for handing in", () => {
     const state: TutorialState = {};
     tutorialTalked(state, "fishing");
     tutorialHandedIn(state, "fishing", 5);
-    expect(tutorialTasks(state)[0].text).toBe("Catch 5 fish (0/5)");
+    expect(tutorialTasks(state, false)[0].text).toBe("Catch 5 fish (0/5)");
     for (let i = 0; i < 5; i++) tutorialMade(state, "fishing");
-    expect(tutorialTasks(state)[0].done).toBe(true);
+    expect(tutorialTasks(state, false)[0].done).toBe(true);
   });
 
   it("talking again changes nothing", () => {
@@ -60,5 +61,15 @@ describe("tutorial tasks", () => {
       fishing: { made: 5, handedIn: 0 },
       mining: { made: 0, handedIn: 0 },
     });
+  });
+
+  it("once all 7 are done, they make way for starting the first quest; once that is done there are none", () => {
+    const state: TutorialState = {};
+    for (const job of JOB_IDS.slice(1)) state[job] = { made: 5, handedIn: 5 };
+    state.fishing = { made: 5, handedIn: 4 };
+    expect(tutorialTasks(state, true)).toHaveLength(7);
+    state.fishing.handedIn = 5;
+    expect(tutorialTasks(state, false)).toEqual([{ id: "quest", text: "Start your first quest", done: false }]);
+    expect(tutorialTasks(state, true)).toEqual([]);
   });
 });
