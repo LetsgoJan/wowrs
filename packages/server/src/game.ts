@@ -224,6 +224,10 @@ export class Game {
     this.worldOf(id)?.useItem(id, slot);
   }
 
+  drinkPotion(id: string): void {
+    this.worldOf(id)?.drinkPotion(id);
+  }
+
   /** A player takes off what it wears in a slot. */
   unequip(id: string, slot: EquipmentSlot): void {
     this.worldOf(id)?.unequip(id, slot);

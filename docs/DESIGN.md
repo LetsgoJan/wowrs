@@ -1196,7 +1196,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   an ore rock mined (it becomes empty): a crumble of stones.
 
 ## Controls
-- Move with W, A, S, D.
+- Move with W, A, S, D, or with the arrow keys (the same; they can be mixed).
+- Space: drink a health potion from the inventory (the first one), the same as clicking it; nothing without one.
 - T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
 - B: recall to the starter town (see Elemental spells).
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).

@@ -468,6 +468,12 @@ export class World {
     else if (item === "healthPotion") this.jobs.tell(id, { type: "potionCooldown", ms: POTION_COOLDOWN_MS });
   }
 
+  /** Space: the player drinks the first health potion in its inventory, like clicking it; nothing without one. */
+  drinkPotion(id: string): void {
+    const slot = this.balls.get(id)?.inventory?.indexOf("healthPotion") ?? -1;
+    if (slot >= 0) this.useItem(id, slot);
+  }
+
   /** A player takes off what it wears in a slot: it goes into the inventory. */
   unequip(id: string, slot: EquipmentSlot): void {
     const ball = this.balls.get(id);

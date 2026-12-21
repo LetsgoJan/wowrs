@@ -125,7 +125,8 @@ const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { e
 const names = (elements: readonly Element[]) => elements.map(capital).join(", ");
 
 const KEYS: readonly (readonly [string, string])[] = [
-  ["W A S D", "Walk. Two keys together: diagonal"],
+  ["W A S D or arrows", "Walk. Two keys together: diagonal"],
+  ["Space", "Drink a health potion from your inventory"],
   ["1 - 7", "Switch to that element, if its spell is not locked. In a conversation: choose an answer"],
   ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
   ["T", "Teleport to the other land, near a Wizard"],

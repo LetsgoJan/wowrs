@@ -156,6 +156,8 @@ export type ClientMessage =
   | { type: "leaderboard"; page: number; ranking: string }
   /** Where the friends are (for a developer: everybody), for the world map. */
   | { type: "mapPlayers" }
+  /** Space: drink a health potion from the inventory, if there is one. */
+  | { type: "drinkPotion" }
   /** A developer turns its free camera on or off (see Free camera in docs/DESIGN.md). */
   | { type: "freeCamera"; on: boolean }
   /** Where the free camera is now (units on the own map). */
@@ -333,6 +335,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         : null;
     case "mapPlayers":
       return { type: "mapPlayers" };
+    case "drinkPotion":
+      return { type: "drinkPotion" };
     case "freeCamera":
       return typeof msg.on === "boolean" ? { type: "freeCamera", on: msg.on } : null;
     case "camera":

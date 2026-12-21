@@ -5,6 +5,10 @@ const MOVE_KEYS: Record<string, keyof MoveInput> = {
   KeyS: "down",
   KeyA: "left",
   KeyD: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
 };
 
 /** Key(s) that hold inspect mode. */
@@ -27,6 +31,8 @@ export interface InputHandlers {
   onDebugLevel(change: 1 | -1): void;
   /** Key E (the action key of jobs) pressed or released. */
   onJobKey(pressed: boolean): void;
+  /** Space: drink a health potion (the server finds one in the inventory). */
+  onDrinkPotion(): void;
   /** Key Tab: open or close the inventory screen. */
   onInventory(): void;
   /** Key Q: open or close the quest log. */
@@ -94,7 +100,13 @@ export function listenToKeyboard(handlers: InputHandlers, inGame: () => boolean)
     const digit = e.code.startsWith("Digit") ? e.code.slice(5) : e.code.startsWith("Numpad") ? e.code.slice(6) : "";
     const element = elementForKey(digit);
     if (move) {
+      e.preventDefault(); // the arrow keys would scroll the page
       setKey(move, true);
+      return;
+    }
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (!e.repeat) handlers.onDrinkPotion();
       return;
     }
     if (e.code === "KeyE") {

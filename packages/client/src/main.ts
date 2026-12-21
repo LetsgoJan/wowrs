@@ -626,6 +626,7 @@ const releaseKeys = listenToKeyboard({
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
   onRecall: () => send({ type: "recall" }),
+  onDrinkPotion: () => send({ type: "drinkPotion" }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
   onDebugFast: () => send({ type: "debugFast" }),
