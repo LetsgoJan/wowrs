@@ -51,7 +51,7 @@ describe("an NPC that is cheesed", () => {
   });
 });
 
-/** A Goblin that does nothing back: no attack, lots of health, no regeneration. */
+/** A Goblin that does nothing back: no attack, lots of health, no regeneration (the test Goblin fights in melee). */
 const HARMLESS: NpcType = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 10_000, attack: 0, regenPercent: 0 } };
 const health = (world: World, id: string) => world.snapshot().find((b) => b.id === id)!.health;
 const evading = (world: World, id: string) => world.snapshot().find((b) => b.id === id)!.evading === true;
@@ -100,6 +100,22 @@ describe("World: evading", () => {
     const home = world.snapshot().find((b) => b.id === npc)!;
     expect([home.x, home.y]).toEqual([tileCenter(5), tileCenter(15)]);
     expect([home.health, evading(world, npc)]).toEqual([10_000, false]);
+  });
+
+  it("an NPC that shoots with a clear shot never evades, also when its shots do no damage (the player dodges)", () => {
+    const world = worldWithEarthPlayer();
+    world.setStyle("a", "ranged");
+    // A shooting Goblin that cannot walk, whose shots do nothing: as if the player dodged every one.
+    const npc = world.spawnNpcAt({ ...HARMLESS, speed: 0, style: "ranged" }, CENTER + 150, CENTER);
+    world.aim("a", { x: CENTER + 150, y: CENTER });
+    let lowest = 10_000;
+    for (let t = 0; t < 2 * CHEESE_MS; t += TICK_MS) {
+      world.tick(TICK_MS);
+      expect(evading(world, npc)).toBe(false);
+      lowest = Math.min(lowest, health(world, npc));
+      expect(health(world, npc)).toBe(lowest); // never whole again
+    }
+    expect(lowest).toBeLessThan(10_000);
   });
 
   it("a player that fights an NPC that deals damage never makes it evade", () => {

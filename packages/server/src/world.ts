@@ -823,6 +823,8 @@ export class World {
       const victims = brain.fullAttackOnEach ? targets.filter((p) => (p === target || npc.foughtBy?.has(p.id)) && inReach(p)) : [target];
       const damage = shotDamage(npc.attack, style, brain.hitIntervalMs);
       for (const v of victims) this.projectiles.fire(npc, style, v.x, v.y, this.timeMs, damage, this.map, this.obstacles);
+      // It only shoots with a clear shot: if the shot misses, the player dodged it, and that is no cheese.
+      brain.dealt = true;
       brain.msUntilShot = shotIntervalMs(style, brain.hitIntervalMs);
     }
   }

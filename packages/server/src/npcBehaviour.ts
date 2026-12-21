@@ -64,7 +64,10 @@ export interface NpcBrain {
   cheese?: { x: number; y: number; ms: number };
   /** It took damage this tick. */
   hurt?: boolean;
-  /** It dealt damage this tick. */
+  /**
+   * It dealt damage this tick, or shot at someone with a clear shot: a shot that misses was dodged, which is no cheese
+   * (see Evading in docs/DESIGN.md).
+   */
   dealt?: boolean;
   /** Gave up on its way home: how long until it tries again (ms). An NPC that respawns is brought home instead (see World). */
   stuckMs?: number;

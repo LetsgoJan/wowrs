@@ -772,8 +772,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 ### Evading
 - Against cheesing (hurting an NPC from a place where it cannot hurt back): an NPC that takes damage while it deals
   none and moves less than 30 units for 3 seconds evades. The 3 seconds start at the first damage it takes; dealing
-  damage (a hit, or a projectile that hits) or moving 30 units from where they started ends them. Every hostile NPC does
-  this, also the sea monsters and the Tide Warden.
+  damage (a hit, or a projectile that hits), shooting (a ranged or magic NPC shoots only with a clear shot, so a shot
+  that misses was dodged: that is a good player, not cheese) or moving 30 units from where they started ends them.
+  Every hostile NPC does this, also the sea monsters and the Tide Warden.
 - An evading NPC goes home and cannot be hurt: projectiles fly through it, touching it is no fight, and burning and
   poison on it are gone. It chases nobody until it is home, also not who comes within its aggro range. Who fought it gets
   no kill and no XP for it later (it forgets who fought it). Everybody sees a blue circle around it.
