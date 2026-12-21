@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, clearShot, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -801,7 +801,8 @@ export class World {
 
   /**
    * Ranged and magic NPCs that chase someone within their shooting distance shoot at where it is: one projectile every
-   * shot interval, or every hit interval with their full hit for NPCs that hit.
+   * shot interval, or every hit interval with their full hit for NPCs that hit. Only with a clear shot: not when terrain
+   * or an obstacle would stop the projectile before it reaches the target (they come closer instead, see moveNpc).
    */
   private shootNpcs(npcs: readonly Ball[], targets: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>): void {
     for (const npc of npcs) {
@@ -811,7 +812,8 @@ export class World {
       brain.msUntilShot = Math.max(0, brain.msUntilShot - dtMs);
       brain.msSincePoison += dtMs;
       if (brain.mode !== "chasing" || frozen.has(npc.id) || brain.msUntilShot > 0) continue;
-      const inReach = (p: Ball) => !p.crossing && Math.hypot(p.x - npc.x, p.y - npc.y) <= projectileRange(npc, style) + PROJECTILES[style].radius + p.radius;
+      const inReach = (p: Ball) =>
+        !p.crossing && Math.hypot(p.x - npc.x, p.y - npc.y) <= projectileRange(npc, style) + PROJECTILES[style].radius + p.radius && this.npcClearShot(npc, p);
       const target = targets.find((p) => p.id === brain.targetId);
       if (!target || !inReach(target)) continue;
       // An NPC that hits everybody who fights it (the Dragon's breath) shoots at each of them that it can reach.
@@ -820,6 +822,14 @@ export class World {
       for (const v of victims) this.projectiles.fire(npc, style, v.x, v.y, this.timeMs, damage, this.map, this.obstacles);
       brain.msUntilShot = shotIntervalMs(style, brain.hitIntervalMs);
     }
+  }
+
+  /** Can this ranged or magic NPC hit this ball from where it stands, with nothing in the way? (Melee: always true.) */
+  private npcClearShot(npc: Ball, target: Ball): boolean {
+    const style = npc.brain?.style;
+    if (!style || !shoots(style)) return true;
+    const range = projectileRange(npc, style);
+    return clearShot(this.map, obstaclesNear(npc, range, this.obstacles), npc, target, range, PROJECTILES[style].radius);
   }
 
   /**
@@ -1077,7 +1087,7 @@ export class World {
       if (!brain || brain.mode === "home") continue; // most NPCs stand still
       // A friend of the Giant cannot hold him back either: they walk through each other.
       const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
-      moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
+      moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map, (target) => this.npcClearShot(npc, target));
       // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.
       if (gaveUp(brain) && npc.evading) teleportHome(npc, brain);
       else if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);

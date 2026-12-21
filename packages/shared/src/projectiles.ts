@@ -80,6 +80,30 @@ export function projectileReach(
   return reach;
 }
 
+/**
+ * Would a projectile hit a ball at (bx, by) that stands still, shot at its middle by a shooter at (x, y) with this radius
+ * and range? Not when terrain or an obstacle stops it before it touches the ball, or the ball is out of range: there is
+ * no clear shot. The projectile is as wide as `projectileRadius`, so the way has to be wide enough for it.
+ */
+export function clearShot(
+  map: GameMap,
+  obstacles: readonly { x: number; y: number; radius: number }[],
+  shooter: { x: number; y: number; radius: number },
+  target: { x: number; y: number; radius: number },
+  range: number,
+  projectileRadius: number,
+): boolean {
+  const length = Math.hypot(target.x - shooter.x, target.y - shooter.y);
+  if (length === 0) return true;
+  const dx = (target.x - shooter.x) / length;
+  const dy = (target.y - shooter.y) / length;
+  const x = shooter.x + dx * shooter.radius;
+  const y = shooter.y + dy * shooter.radius;
+  const touch = circleHit(x - target.x, y - target.y, dx, dy, target.radius + projectileRadius);
+  if (touch === null) return false;
+  return touch <= projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), projectileRadius);
+}
+
 /** The distance s >= 0 along (dx, dy) from a point at (fx, fy) from a circle's middle where it touches the circle, or null. */
 function circleHit(fx: number, fy: number, dx: number, dy: number, r: number): number | null {
   const b = fx * dx + fy * dy;

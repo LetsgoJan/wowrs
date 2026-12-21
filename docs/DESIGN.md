@@ -1062,7 +1062,9 @@ combat style. Armour does nothing yet; it is only displayed.
     of a private battle, with the free camera, or while dead.
 - NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs fight by touching, as before.
   Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 230, magic 200, middle to middle), stand
-  still there and shoot at the place where the target is (it can step aside): ranged 4 projectiles a second, magic 1,
+  still there and shoot at the place where the target is (it can step aside). Only with a clear shot: when their projectile,
+  as wide as it is, would reach the target without terrain or an obstacle stopping it. Without one (the target stands just
+  behind a corner) they do not shoot and keep coming closer until they have one: ranged 4 projectiles a second, magic 1,
   of the same size and speed as those of players. An NPC that hits every few seconds (Gollums, Yetis, ...) shoots one
   projectile per hit with its full attack instead. What happens on a hit happens when its projectile hits (burning,
   freezing, poison, life steal, bloodlust). A ranged or magic NPC that is touched by its target does not fight by

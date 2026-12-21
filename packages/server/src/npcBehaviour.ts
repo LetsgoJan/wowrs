@@ -256,7 +256,8 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
 /**
  * Moves the NPC for `dtMs` in a straight line: towards its target until it touches it,
  * or back home. It is blocked by `obstacles` (all other balls) and by terrain it cannot
- * walk on, and slides along them like every ball.
+ * walk on, and slides along them like every ball. A ranged or magic NPC stops at its shooting
+ * distance, but only when `clearShot` says its projectile can hit the target from there; else it comes closer.
  */
 export function moveNpc(
   npc: Ball,
@@ -265,6 +266,7 @@ export function moveNpc(
   players: readonly Ball[],
   obstacles: readonly Circle[],
   map: GameMap,
+  clearShot: (target: Ball) => boolean = () => true,
 ): void {
   let toX: number;
   let toY: number;
@@ -277,8 +279,8 @@ export function moveNpc(
     if (!target) return;
     toX = target.x;
     toY = target.y;
-    // Touching; ranged and magic NPCs stand still where they can shoot it.
-    stopAt = shoots(brain.style) ? Math.max(npc.radius + target.radius, PROJECTILES[brain.style].npcDistance * (brain.shootingRangeFactor ?? 1)) : npc.radius + target.radius;
+    // Touching; ranged and magic NPCs stand still where they can shoot it, when nothing is in the way.
+    stopAt = shoots(brain.style) && clearShot(target) ? Math.max(npc.radius + target.radius, PROJECTILES[brain.style].npcDistance * (brain.shootingRangeFactor ?? 1)) : npc.radius + target.radius;
   } else if (brain.mode === "returning") {
     if (brain.stuckMs !== undefined && (brain.stuckMs -= dtMs) > 0) return;
     brain.stuckMs = undefined;

@@ -185,6 +185,28 @@ describe("World: NPCs that shoot", () => {
     expect(hp(world)).toBeLessThan(FULL);
   });
 
+  it("do not stand still and shoot past a corner where their projectiles would hit the wall: they come closer first", () => {
+    // A block of rock between the NPC (top right) and the player (bottom left): the straight line between them crosses it.
+    const rows = Array.from({ length: 15 }, (_, y) =>
+      Array.from({ length: 30 }, (_, x) => (x === 4 && y === 10 ? "P" : x >= 8 && x <= 10 && y <= 8 ? "r" : "g")).join(""),
+    );
+    const world = testWorld(EARTH_RANDOM, mapFromRows(rows));
+    world.addPlayer("a", "Alice");
+    walking(world);
+    const start = { x: tileCenter(25), y: tileCenter(3) };
+    const npc = world.spawnNpcAt({ ...RANGED_GOBLIN, aggroRange: 400 }, start.x, start.y);
+    world.tick(TICK_MS);
+    world.takeProjectileEvents();
+    ticks(world, 500);
+    // Within its shooting distance, but no clear shot: it walks on and does not shoot into the rock.
+    expect(Math.hypot(start.x - tileCenter(4), start.y - tileCenter(10))).toBeLessThan(PROJECTILES.ranged.npcDistance);
+    const goblin = world.snapshot().find((b) => b.id === npc)!;
+    expect(Math.hypot(goblin.x - start.x, goblin.y - start.y)).toBeGreaterThan(10);
+    expect(world.takeProjectileEvents().projectiles.filter((p) => p.element === GOBLIN.element)).toHaveLength(0);
+    ticks(world, 4000);
+    expect(hp(world)).toBeLessThan(FULL);
+  });
+
   it("hit with their whole hit, one projectile per hit, when they hit every few seconds", () => {
     const world = worldWithEarthPlayer();
     walking(world);
