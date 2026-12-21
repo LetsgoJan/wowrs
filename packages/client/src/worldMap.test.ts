@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
+import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
 import { BANK_HOUSE, KITCHEN, SMITHY } from "@wowrs/shared";
-import { frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, whereText } from "./worldMap";
+import { LANDS, exploredAt, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
 
@@ -132,5 +132,49 @@ describe("other players on the map", () => {
     expect(frelyordText(reply)).toBe("In Frelyord: Ann, Carl");
     expect(frelyordText({ ...reply, frelyord: [] })).toBe("");
     expect(frelyordText(null)).toBe("");
+  });
+});
+
+describe("the tab of Frelyord", () => {
+  const meadow = { mapId: "frelyord" as const, ...playerSpawnPoint(FRELYORD_MAP) };
+
+  it("opens first for a player in Frelyord; the town tab for everybody else", () => {
+    expect(tabFor(meadow)).toBe("frelyord");
+    expect(tabFor({ mapId: "kitchen", x: 50, y: 50 })).toBe("town");
+    expect(tabFor(null)).toBe("town");
+  });
+
+  it("has the pin of a player in Frelyord, and none of a player in the town", () => {
+    expect(pinPoint(meadow, "frelyord")).toEqual(mapPoint(FRELYORD_MAP, meadow.x, meadow.y));
+    expect(pinPoint({ mapId: "town", ...playerSpawnPoint(TOWN_MAP) }, "frelyord")).toBeNull();
+  });
+
+  it("comes with its own line below the map", () => {
+    expect(whereText(meadow, "frelyord")).toMatch(/^You are here: /);
+    expect(whereText({ mapId: "town", ...playerSpawnPoint(TOWN_MAP) }, "frelyord")).toMatch(/not in Frelyord/);
+    expect(whereText(null, "frelyord")).toBe("Join the game to see what you have explored.");
+    expect(whereText(meadow)).toBe("You are in Frelyord: see its tab.");
+  });
+
+  it("shows the friends in Frelyord at their place, and does not name them in a line", () => {
+    const reply = { type: "mapPlayers" as const, players: [], frelyord: [{ name: "Ann", x: 4000, y: 4000, friend: true }], explored: "" };
+    expect(playerDots(reply, "frelyord")).toEqual([{ name: "Ann", at: mapPoint(FRELYORD_MAP, 4000, 4000), friend: true }]);
+    expect(playerDots(reply, "town")).toEqual([]);
+    expect(frelyordText(reply, "frelyord")).toBe("");
+  });
+
+  it("draws the fire lands in colors of their own, which the town map does not (the dragon's nest)", () => {
+    const frelyord = roughMap(FRELYORD_MAP);
+    const lands = new Set(Array.from(frelyord.cells, (i) => LANDS[i]));
+    expect(lands.has("lava")).toBe(true);
+    expect(lands.has("ash")).toBe(true);
+    expect(rough.cells.some((i) => LANDS[i] === "lava" || LANDS[i] === "ash")).toBe(false);
+  });
+
+  it("knows which places are explored", () => {
+    const explored = emptyExplored(FRELYORD_MAP.width, FRELYORD_MAP.height);
+    explore(explored, 4000, 4000);
+    expect(exploredAt(explored, 400, 400)).toBe(true);
+    expect(exploredAt(explored, 100, 100)).toBe(false);
   });
 });

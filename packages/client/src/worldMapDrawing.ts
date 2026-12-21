@@ -1,5 +1,5 @@
-import { TOWN_MAP } from "@wowrs/shared";
-import { CELL, LANDS, mapNames, mapSymbols, roughMap, type Land, type MapName, type MapSymbol, type RoughMap } from "./worldMap";
+import { isExplored, type Explored } from "@wowrs/shared";
+import { CELL, LANDS, exploredAt, mapNames, mapSymbols, roughMap, tabMap, type Land, type MapName, type MapSymbol, type MapTab, type RoughMap } from "./worldMap";
 
 /** Draws the map in the menu (see World map in docs/DESIGN.md) as an old map: soft colors on parchment, with lines of ink. */
 
@@ -22,6 +22,8 @@ const LAND_COLORS: Record<Land, string> = {
   road: "#a9814d",
   house: "#a35f3c",
   pier: "#8a6238",
+  ash: "#8e7f72",
+  lava: "#d9905a",
 };
 const WET: readonly Land[] = ["sea", "shallow"];
 
@@ -117,29 +119,75 @@ function drawName(ctx: Ctx, { text, x, y, size }: MapName, pixel: number): void 
   ctx.fillText(text, x, y);
 }
 
-/** What does not depend on the size of the window; made when the map is opened for the first time. */
-let parts: { land: HTMLCanvasElement; symbols: MapSymbol[]; names: MapName[] } | null = null;
-
-/** Draws the whole map on a canvas of this width (CSS pixels); the height follows from the map. */
-export function drawWorldMap(canvas: HTMLCanvasElement, width: number): void {
-  if (!parts) {
-    const rough = roughMap(TOWN_MAP);
-    const names = mapNames();
-    parts = { land: landImage(rough), symbols: mapSymbols(rough, names), names };
+/**
+ * The parchment over what is not explored: one pixel per cell of Explored, opaque where it is not explored. Drawn
+ * stretched and blurred over the map, so the explored land fades into the parchment.
+ */
+function fogImage(explored: Explored): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = explored.columns;
+  canvas.height = explored.rows;
+  const ctx = canvas.getContext("2d")!;
+  const image = ctx.createImageData(explored.columns, explored.rows);
+  const paper = rgb(PAPER);
+  for (let row = 0; row < explored.rows; row++) {
+    for (let column = 0; column < explored.columns; column++) {
+      const i = (row * explored.columns + column) * 4;
+      image.data.set([...paper, isExplored(explored, column, row) ? 0 : 255], i);
+    }
   }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+/** What does not depend on the size of the window, per tab; made when a tab is shown for the first time. */
+const parts = new Map<MapTab, { land: HTMLCanvasElement; symbols: MapSymbol[]; names: MapName[] }>();
+
+function partsOf(tab: MapTab): { land: HTMLCanvasElement; symbols: MapSymbol[]; names: MapName[] } {
+  let made = parts.get(tab);
+  if (!made) {
+    const rough = roughMap(tabMap(tab));
+    // Frelyord has no names: it has to be explored.
+    const names = tab === "town" ? mapNames() : [];
+    made = { land: landImage(rough), symbols: mapSymbols(rough, names), names };
+    parts.set(tab, made);
+  }
+  return made;
+}
+
+/**
+ * Draws the whole map of a tab on a canvas of this width (CSS pixels); the height follows from the map. On the tab of
+ * Frelyord only what is `explored` (nothing: nothing) shows; the rest is bare parchment.
+ */
+export function drawWorldMap(canvas: HTMLCanvasElement, width: number, tab: MapTab = "town", explored: Explored | null = null): void {
+  const map = tabMap(tab);
+  const { land, symbols, names } = partsOf(tab);
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round((width * dpr * TOWN_MAP.height) / TOWN_MAP.width);
+  canvas.height = Math.round((width * dpr * map.height) / map.width);
   const ctx = canvas.getContext("2d")!;
   // From here on everything is in tiles.
-  ctx.scale(canvas.width / TOWN_MAP.width, canvas.height / TOWN_MAP.height);
+  ctx.scale(canvas.width / map.width, canvas.height / map.height);
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(parts.land, 0, 0, parts.land.width * CELL, parts.land.height * CELL);
+  ctx.drawImage(land, 0, 0, land.width * CELL, land.height * CELL);
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.6;
-  for (const symbol of parts.symbols) drawSymbol(ctx, symbol);
+  const shown = tab === "town" ? symbols : symbols.filter((s) => explored !== null && exploredAt(explored, s.x, s.y));
+  for (const symbol of shown) drawSymbol(ctx, symbol);
+  if (tab === "frelyord") {
+    ctx.save();
+    if (explored) {
+      // A cell is 10 tiles: the blur makes the edge of what is explored soft and round.
+      ctx.filter = "blur(4px)";
+      ctx.drawImage(fogImage(explored), 0, 0, map.width, map.height);
+    } else {
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, map.width, map.height);
+    }
+    ctx.restore();
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const name of parts.names) drawName(ctx, name, TOWN_MAP.width / width);
+  for (const name of names) drawName(ctx, name, map.width / width);
 }

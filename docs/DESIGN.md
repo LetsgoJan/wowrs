@@ -885,7 +885,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins, the inventory, the bank and how far it is in its quests.
+  health, the coins, the inventory, the bank, how far it is in its quests and what it explored of Frelyord.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -1196,16 +1196,24 @@ combat style. Armour does nothing yet; it is only displayed.
 - The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole
   town map), like an old map in ink and soft colors: the land, roads, rivers and houses, with small trees, mountains and waves.
   It is made from the map data, so it changes along with the world. It fits on a laptop screen without scrolling.
-- Frelyord has no map, on purpose: it has to be explored.
+- The window has two tabs: "Driftmoor" (the map above) and "Frelyord". It opens on the tab of the map the player is on
+  (inside a house: Driftmoor; on the title screen: Driftmoor).
+- Frelyord has to be explored: its tab shows only what the player explored, the rest is bare parchment; the explored
+  land fades into it. Frelyord is cut into cells of 10 x 10 tiles; every cell whose middle is within 50 tiles of the
+  middle of the player is explored, for good (not with the free camera). The server keeps it, and saves it with the
+  character (see Characters and saving); characters from before start with nothing explored. Only the player itself
+  gets what it explored. It is drawn like the Driftmoor map (with the fire lands in ash and lava colors), without names.
 - A red pin shows exactly where the player is and moves along while the window is open; the point of the pin is the
   place. A dead player's pin is where they died. Below the map stands the name of the place: "You are here: Eldergrove".
-- In Frelyord the same map opens without a pin: "You are in Frelyord, a land that is not on this map." On the title
-  screen too: "Join the game to see where you are."
+- On the Driftmoor tab a player in Frelyord has no pin: "You are in Frelyord: see its tab." On the Frelyord tab a
+  player that is not in Frelyord has no pin: "You are not in Frelyord now. Only what you have explored is on this map."
+  On the title screen: "Join the game to see where you are." and "Join the game to see what you have explored."
 - A gold mark with an exclamation mark shows where a quest can be begun (Forty Paces: Aldous on the cape), also for who has no high enough
   level yet. Pointing at it tells "A quest begins here". It is gone once the player has the quest: the map does not tell where to go next.
 - Friends on the map: every friend that is in the game and alive is a green dot with its name beside it; a friend inside
-  a house is at its door, like the own pin. Friends in Frelyord are not on the map but in a line below it:
-  "In Frelyord: Bob, Ann". The dots move along while the window is open (once a second).
+  a house is at its door, like the own pin. Friends in Frelyord are dots on the Frelyord tab (also on parchment that
+  is not explored), and on the Driftmoor tab in a line below it: "In Frelyord: Bob, Ann". The dots move along while the
+  window is open (once a second).
 - Developers (see Admin) also see all other players, as blue dots with their name (friends stay green), and those in
   Frelyord in the same line. This works on the real server too.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.

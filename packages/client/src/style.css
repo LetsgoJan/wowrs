@@ -804,7 +804,7 @@ a.plank.icon {
 
 .world-map-sheet {
   position: relative;
-  width: min(calc((100vh - 170px) * 0.784), calc(100vw - 80px), 700px);
+  width: min(calc((100vh - 220px) * 0.784), calc(100vw - 80px), 700px);
   border: 2px solid #3b250a;
 }
 
@@ -812,6 +812,15 @@ a.plank.icon {
   display: block;
   width: 100%;
   aspect-ratio: 980 / 1250;
+}
+
+/* Frelyord is 800 x 800 tiles: square, as high as the town map. */
+.world-map-sheet.frelyord #world-map-canvas {
+  aspect-ratio: 1;
+}
+
+.world-map-sheet.frelyord {
+  width: min(calc(100vh - 220px), calc(100vw - 80px), 700px);
 }
 
 /* Its middle is exactly where the quest begins. */

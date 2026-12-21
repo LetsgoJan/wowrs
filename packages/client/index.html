@@ -319,6 +319,10 @@
     <section id="world-map" class="panel window" role="dialog" aria-label="Map" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <h2>Map</h2>
+      <div class="tabs" role="tablist" id="world-map-tabs">
+        <button type="button" role="tab" data-map-tab="town" aria-selected="true">Driftmoor</button>
+        <button type="button" role="tab" data-map-tab="frelyord" aria-selected="false">Frelyord</button>
+      </div>
       <div class="world-map-sheet">
         <canvas id="world-map-canvas" role="img" aria-label="A map of Driftmoor and the lands around it"></canvas>
         <div id="world-map-players"></div>

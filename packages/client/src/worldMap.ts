@@ -1,15 +1,30 @@
-import { INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { EXPLORE_CELL, FRELYORD_MAP, INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isExplored, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type Explored, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
- * town, made from its tiles, with trees, mountains and names on it. worldMapDrawing.ts draws it.
+ * town, made from its tiles, with trees, mountains and names on it; and on a second tab the same of Frelyord, but only
+ * what the player explored. worldMapDrawing.ts draws it.
  */
 
-/** The map that the window shows. Frelyord has none. */
+/** The map of the first tab. */
 export const WORLD_MAP_ID: MapId = "town";
 
-/** The kinds of land on the rough map. */
-export const LANDS = ["sea", "shallow", "sand", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier"] as const;
+/** The tabs of the window: the town and the lands around it, and Frelyord. */
+export const MAP_TABS = ["town", "frelyord"] as const;
+export type MapTab = (typeof MAP_TABS)[number];
+
+/** The map of a tab. */
+export function tabMap(tab: MapTab): GameMap {
+  return tab === "town" ? TOWN_MAP : FRELYORD_MAP;
+}
+
+/** The tab that opens first: the one of the map the player is on (the town for who is not in the game). */
+export function tabFor(player: Whereabouts | null): MapTab {
+  return player?.mapId === "frelyord" ? "frelyord" : "town";
+}
+
+/** The kinds of land on the rough map. Ash and lava are only in Frelyord: in the town they would give away the dragon's nest. */
+export const LANDS = ["sea", "shallow", "sand", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
 export type Land = (typeof LANDS)[number];
 
 const LAND_OF: Record<Terrain, Land> = {
@@ -41,6 +56,16 @@ const LAND_OF: Record<Terrain, Land> = {
   lava: "rock",
   inactiveVolcano: "rock",
   activeVolcano: "rock",
+};
+
+/** In Frelyord the fire lands have colors of their own. */
+const FRELYORD_LAND_OF: Record<Terrain, Land> = {
+  ...LAND_OF,
+  hotFloor: "ash",
+  inactiveVolcano: "ash",
+  activeVolcano: "ash",
+  superHotFloor: "lava",
+  lava: "lava",
 };
 
 /** Narrow things (roads, the river, houses) count for more, or the land around them would swallow them. */
@@ -80,7 +105,8 @@ function distanceToLine(x: number, y: number, [x0, y0]: readonly [number, number
 /** The land of every tile as the map shows it (indexes of LANDS). */
 function shownLand(map: GameMap): Uint8Array {
   const index = Object.fromEntries(LANDS.map((land, i) => [land, i])) as Record<Land, number>;
-  const tiles = Uint8Array.from(map.terrain, (t) => index[LAND_OF[t]]);
+  const landOf = map === FRELYORD_MAP ? FRELYORD_LAND_OF : LAND_OF;
+  const tiles = Uint8Array.from(map.terrain, (t) => index[landOf[t]]);
   if (map !== TOWN_MAP) return tiles;
   for (const { from, to, radius, hide, as } of SECRETS) {
     for (let y = Math.min(from[1], to[1]) - radius; y <= Math.max(from[1], to[1]) + radius; y++) {
@@ -162,10 +188,10 @@ export interface Whereabouts {
   y: number;
 }
 
-/** The pin for a player (null: not in the game), or null when they are not on this map. */
-export function pinPoint(player: Whereabouts | null): MapPoint | null {
+/** The pin for a player (null: not in the game) on a tab, or null when they are not on its map. */
+export function pinPoint(player: Whereabouts | null, tab: MapTab = "town"): MapPoint | null {
   const at = onTownMap(player);
-  return at?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, at.x, at.y) : null;
+  return at?.mapId === tab ? mapPoint(tabMap(tab), at.x, at.y) : null;
 }
 
 /** Where a player is on the big maps: inside a house it is at its door in the town. */
@@ -175,20 +201,31 @@ export function onTownMap(player: Whereabouts | null): Whereabouts | null {
   return { mapId: "town", x: outside.x, y: outside.y };
 }
 
-/** The quests that the player can still begin, and where on the map; `begun`: those it has already. */
-export function questMarks(begun: readonly { id: QuestId }[]): { id: QuestId; at: MapPoint }[] {
-  return QUEST_IDS.filter((id) => QUEST_STARTS[id].mapId === WORLD_MAP_ID && !begun.some((q) => q.id === id)).map((id) => {
+/** The quests that the player can still begin, and where on the map of a tab; `begun`: those it has already. */
+export function questMarks(begun: readonly { id: QuestId }[], tab: MapTab = "town"): { id: QuestId; at: MapPoint }[] {
+  return QUEST_IDS.filter((id) => QUEST_STARTS[id].mapId === tab && !begun.some((q) => q.id === id)).map((id) => {
     const { x, y } = QUEST_STARTS[id].place;
-    return { id, at: mapPoint(TOWN_MAP, x, y) };
+    return { id, at: mapPoint(tabMap(tab), x, y) };
   });
 }
 
-/** The line below the map. */
-export function whereText(inside: Whereabouts | null): string {
+/** The line below the map of a tab. */
+export function whereText(inside: Whereabouts | null, tab: MapTab = "town"): string {
   const player = onTownMap(inside);
+  if (tab === "frelyord") {
+    if (!player) return "Join the game to see what you have explored.";
+    if (player.mapId !== "frelyord") return "You are not in Frelyord now. Only what you have explored is on this map.";
+    const place = placeNameAt(player.mapId, player.x, player.y);
+    return place ? `You are here: ${place}` : "You are here: Frelyord";
+  }
   if (!player) return "Join the game to see where you are.";
-  if (player.mapId !== WORLD_MAP_ID) return "You are in Frelyord, a land that is not on this map.";
+  if (player.mapId !== WORLD_MAP_ID) return "You are in Frelyord: see its tab.";
   return `You are here: ${placeNameAt(player.mapId, player.x, player.y)}`;
+}
+
+/** Is a place (in tiles) on Frelyord explored? */
+export function exploredAt(explored: Explored, tileX: number, tileY: number): boolean {
+  return isExplored(explored, Math.floor(tileX / EXPLORE_CELL), Math.floor(tileY / EXPLORE_CELL));
 }
 
 /** A name on the map, around a place in tiles. */
@@ -265,13 +302,15 @@ export function mapSymbols(rough: RoughMap, names: readonly MapName[]): MapSymbo
   return symbols.sort((a, b) => a.y - b.y);
 }
 
-/** The other players on the map (see World map in docs/DESIGN.md): friends, and for a developer everybody. */
-export function playerDots(reply: MapPlayersReply | null): { name: string; at: MapPoint; friend: boolean }[] {
-  return (reply?.players ?? []).map((p) => ({ name: p.name, at: mapPoint(TOWN_MAP, p.x, p.y), friend: p.friend }));
+/** The other players on the map of a tab (see World map in docs/DESIGN.md): friends, and for a developer everybody. */
+export function playerDots(reply: MapPlayersReply | null, tab: MapTab = "town"): { name: string; at: MapPoint; friend: boolean }[] {
+  const players = (tab === "town" ? reply?.players : reply?.frelyord) ?? [];
+  return players.map((p) => ({ name: p.name, at: mapPoint(tabMap(tab), p.x, p.y), friend: p.friend }));
 }
 
-/** The line below the map with who is in Frelyord, which is not on it; empty when nobody is. */
-export function frelyordText(reply: MapPlayersReply | null): string {
+/** The line below the map of a tab with who is in Frelyord; empty when nobody is, and on the tab of Frelyord. */
+export function frelyordText(reply: MapPlayersReply | null, tab: MapTab = "town"): string {
+  if (tab === "frelyord") return "";
   const names = (reply?.frelyord ?? []).map((p) => p.name);
   return names.length > 0 ? `In Frelyord: ${names.join(", ")}` : "";
 }
