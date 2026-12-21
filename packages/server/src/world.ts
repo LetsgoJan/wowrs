@@ -42,6 +42,9 @@ import {
   worldSize,
   elementLevels,
   petUnlocked,
+  DOORS,
+  DOOR_RADIUS,
+  type Door,
   levelForXp,
   playerSpawnPoint,
   tileCenter,
@@ -78,8 +81,8 @@ import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { createNpcBrain, moveNpc, playerSpeedFactor, spares, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
-import type { JobEvent, Jobs } from "./jobs";
-import { JobSystems } from "./jobGames";
+import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
+import { JobSystems, type KeyAction } from "./jobGames";
 import { Quests, questViews, type Quest, type QuestWorld, type Viewer } from "./quests";
 
 export interface AddPlayerOptions {
@@ -168,6 +171,8 @@ export class World {
   private work: JobSystems;
   /** The quests with places on this map. */
   private quests: Quests;
+  /** Players that went through a door with E, until Game takes them through (see takeDoorPass). */
+  private doorPasses = new Map<string, Door>();
 
   /** See stateOf. */
   private npcStates = new WeakMap<Ball, { version: string; state: BallState }>();
@@ -201,7 +206,23 @@ export class World {
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
     this.quests = new Quests(map, questWorld, makeQuests?.(questWorld));
-    this.work.extraActions = (player) => this.quests.actions(player);
+    this.work.extraActions = (player) => [...this.quests.actions(player), ...this.doorActions(player)];
+  }
+
+  /** E at a door of this map (see Inside the smithy in docs/DESIGN.md): Game takes the player through it (see takeDoorPass). */
+  private doorActions(player: Ball): KeyAction[] {
+    return DOORS.filter((door) => door.from === this.mapId).map((door) => ({
+      distance: distanceToSpot(player, { x: door.x, y: door.y, radius: DOOR_RADIUS }),
+      hint: door.hint,
+      act: () => void this.doorPasses.set(player.id, door),
+    }));
+  }
+
+  /** The door a player just went through with E, if it did; it is forgotten here. */
+  takeDoorPass(id: string): Door | undefined {
+    const door = this.doorPasses.get(id);
+    this.doorPasses.delete(id);
+    return door;
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. */

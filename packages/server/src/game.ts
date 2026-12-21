@@ -111,9 +111,15 @@ export class Game {
     return this.worldOf(id)?.progress(id);
   }
 
-  /** The action key of jobs (E) pressed or released by a player. */
+  /** The action key of jobs (E) pressed or released by a player. E at a door takes it through (see Inside the smithy). */
   jobKey(id: string, pressed: boolean): void {
-    this.worldOf(id)?.jobKey(id, pressed);
+    const world = this.worldOf(id);
+    if (!world) return;
+    world.jobKey(id, pressed);
+    const door = world.takeDoorPass(id);
+    if (!door) return;
+    const ball = world.takePlayer(id)!;
+    this.worlds[door.to].putPlayerOnSpawn(ball, door.arrive);
   }
 
   /** Drops the item in a slot of a player's inventory. */
