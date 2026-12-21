@@ -254,19 +254,25 @@
     <section id="leaderboard" class="panel window" role="dialog" aria-label="Leaderboard" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <h2>Leaderboard</h2>
-      <div class="leaderboard-list">
-        <table>
-          <thead>
-            <tr><th>#</th><th>Name</th><th>Total level</th><th>Best element</th></tr>
-          </thead>
-          <tbody id="leaderboard-rows"></tbody>
-        </table>
-      </div>
-      <p id="leaderboard-own"></p>
-      <div class="leaderboard-pages">
-        <button type="button" class="plank small" id="leaderboard-previous">Previous</button>
-        <span id="leaderboard-page"></span>
-        <button type="button" class="plank small" id="leaderboard-next">Next</button>
+      <div class="leaderboard-body">
+        <nav id="leaderboard-rankings" aria-label="Rankings"></nav>
+        <div class="leaderboard-main">
+          <h3 id="leaderboard-title"></h3>
+          <div class="leaderboard-list">
+            <table>
+              <thead>
+                <tr id="leaderboard-head"></tr>
+              </thead>
+              <tbody id="leaderboard-rows"></tbody>
+            </table>
+          </div>
+          <p id="leaderboard-own"></p>
+          <div class="leaderboard-pages">
+            <button type="button" class="plank small" id="leaderboard-previous">Previous</button>
+            <span id="leaderboard-page"></span>
+            <button type="button" class="plank small" id="leaderboard-next">Next</button>
+          </div>
+        </div>
       </div>
     </section>
 
