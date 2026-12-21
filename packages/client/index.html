@@ -298,6 +298,11 @@
       <p id="friends-message" class="message" role="status"></p>
       <div class="friends-body">
         <div class="friends-side">
+          <div class="tabs" role="tablist" id="friends-tabs">
+            <button type="button" role="tab" data-tab="friends" aria-selected="true">Friends</button>
+            <button type="button" role="tab" data-tab="all" aria-selected="false">All</button>
+          </div>
+          <div id="friends-mine">
           <form id="friends-invite">
             <input name="name" placeholder="Name of a player" aria-label="Name of a player" autocomplete="off" spellcheck="false" maxlength="40" />
             <button type="submit" class="plank small">Add friend</button>
@@ -307,6 +312,11 @@
           <ul id="friends-incoming" class="friends-rows"></ul>
           <h3 id="friends-outgoing-title" hidden>Sent requests</h3>
           <ul id="friends-outgoing" class="friends-rows"></ul>
+          </div>
+          <div id="friends-all" hidden>
+            <p class="note">The players that are online now.</p>
+            <ul id="friends-online" class="friends-rows"></ul>
+          </div>
         </div>
         <div id="friends-talk" class="friends-talk" hidden>
           <div class="friends-talk-head">

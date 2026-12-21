@@ -52,7 +52,9 @@ export type FriendRequest =
   | { type: "friendOpen"; name: string }
   /** The messages are not looked at any more. */
   | { type: "friendClose" }
-  | { type: "friendSend"; name: string; text: string };
+  | { type: "friendSend"; name: string; text: string }
+  /** Look (true) or stop looking (false) at the players that are online now, in the All tab. */
+  | { type: "friendOnline"; watch: boolean };
 
 export type FriendReply =
   /** The friends, and the requests to and from this player. Sent when joining and whenever it changes. */
@@ -60,14 +62,16 @@ export type FriendReply =
   /** The messages with a friend, the oldest first. */
   | { type: "friendMessages"; name: string; messages: FriendMessage[] }
   /** Why something could not be done. */
-  | { type: "friendError"; text: string };
+  | { type: "friendError"; text: string }
+  /** The other players that are online now, by name. Sent while the player looks at them, whenever it changes. */
+  | { type: "friendsOnline"; names: string[] };
 
 export function isFriendRequest(msg: { type: string }): msg is FriendRequest {
   return msg.type.startsWith("friend");
 }
 
 export function isFriendReply(msg: { type: string }): msg is FriendReply {
-  return msg.type === "friends" || msg.type === "friendMessages" || msg.type === "friendError";
+  return msg.type === "friends" || msg.type === "friendMessages" || msg.type === "friendError" || msg.type === "friendsOnline";
 }
 
 const isName = (value: unknown): value is string => typeof value === "string" && value.length <= NAME_MAX;
@@ -87,6 +91,8 @@ export function parseFriendRequest(msg: Record<string, unknown>): FriendRequest 
       return { type: "friendClose" };
     case "friendSend":
       return isName(name) && typeof text === "string" ? { type: "friendSend", name, text } : null;
+    case "friendOnline":
+      return typeof msg.watch === "boolean" ? { type: "friendOnline", watch: msg.watch } : null;
     default:
       return null;
   }

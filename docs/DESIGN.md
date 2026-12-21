@@ -1773,6 +1773,9 @@ The attack on the village:
   (Accept, Decline) and the sent requests (Cancel). Clicking a friend shows the messages with that friend on
   the right, the oldest at the top, with how long ago each was written, and a line to write a new one (Enter
   or Send sends it). Opening them counts them as read. A new message from the friend shows right away.
+- The friends window has two tabs: Friends (the above; it opens on this one) and All: the other players that are online
+  now, by name, each with a green dot, kept up to date while the tab is shown. After a name it says "Friend", "Asked"
+  (the own request waits) or "Asked you" (its request waits; answer it in Friends); else an Add friend button sends a request.
 - A new message or request plays the soft tick of the chat (not for what came in while offline).
 - On the title screen the window only says to join the game first.
 

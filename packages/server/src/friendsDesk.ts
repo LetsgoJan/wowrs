@@ -11,6 +11,8 @@ export class FriendsDesk {
   private looking = new Map<string, string>();
   /** The name of every connection in the game, as its friends know it. */
   private names = new Map<string, string>();
+  /** The connections that look at the players online (the All tab). */
+  private watchingOnline = new Set<string>();
 
   constructor(
     private friends: Friends,
@@ -59,6 +61,12 @@ export class FriendsDesk {
       case "friendClose":
         this.looking.delete(id);
         break;
+      case "friendOnline":
+        if (msg.watch) {
+          this.watchingOnline.add(id);
+          this.sendOnline(id);
+        } else this.watchingOnline.delete(id);
+        break;
       case "friendSend": {
         const result = this.friends.send(name, msg.name, msg.text);
         if ("error" in result) {
@@ -85,13 +93,16 @@ export class FriendsDesk {
     this.names.set(id, name);
     this.sendList(id, name);
     this.refreshAll(this.friends.relatedTo(name));
+    this.onlineChanged();
   }
 
   /** A connection closed; its character had this name (null: it was not in the game). Its friends see it is not online. */
   left(id: string, name: string | null): void {
     this.looking.delete(id);
-    this.names.delete(id);
+    this.watchingOnline.delete(id);
+    const wasInGame = this.names.delete(id);
     if (name !== null) this.refreshAll(this.friends.relatedTo(name));
+    if (wasInGame) this.onlineChanged();
   }
 
   /**
@@ -110,6 +121,19 @@ export class FriendsDesk {
   private renamed(oldName: string, newName: string): void {
     for (const [looker, friend] of this.looking) if (friend === oldName) this.looking.set(looker, newName);
     this.refreshAll([newName, ...this.friends.relatedTo(newName)]);
+    this.onlineChanged();
+  }
+
+  /** Who looks at the players online sees the new list. */
+  private onlineChanged(): void {
+    for (const id of this.watchingOnline) this.sendOnline(id);
+  }
+
+  /** The players online, without the own one, by name. */
+  private sendOnline(id: string): void {
+    const own = this.names.get(id);
+    const names = [...this.names.values()].filter((n) => n !== own).sort((a, b) => a.localeCompare(b));
+    this.send(id, { type: "friendsOnline", names });
   }
 
   /** Something between these two players changed: both see their new lists. */

@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { badgeText, messageAuthor, newsArrived, sortedFriends } from "./friendsText";
+import { badgeText, messageAuthor, newsArrived, onlineStatus, sortedFriends } from "./friendsText";
 
 describe("the friends window", () => {
+  it("says in the All tab who is a friend or has a request waiting", () => {
+    const list = { friends: [{ name: "Ann", online: true, unread: 0 }], incoming: ["Bob"], outgoing: ["Cid"] };
+    expect(["Ann", "Bob", "Cid", "Dora"].map((n) => onlineStatus(n, list))).toEqual(["Friend", "Asked you", "Asked", ""]);
+    expect(onlineStatus("Ann", null)).toBe("");
+  });
+
   it("shows a badge only with news, and at most 99+", () => {
     expect([0, 1, 99, 100].map(badgeText)).toEqual(["", "1", "99", "99+"]);
   });

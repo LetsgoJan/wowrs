@@ -1832,9 +1832,19 @@ li.board-row:hover {
   font-size: 15px;
 }
 
-.friends-request span {
+.friends-request span:not(.friends-dot):not(.friends-status) {
   flex: 1;
   overflow-wrap: anywhere;
+}
+
+.friends-status {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+#friends-mine[hidden],
+#friends-all[hidden] {
+  display: none;
 }
 
 .friends-empty {

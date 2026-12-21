@@ -260,4 +260,26 @@ describe("the friends desk", () => {
     desk.left("c", "Carol");
     expect(take()).toEqual([{ id: "a", reply: { type: "friends", friends: [{ name: "Carol", unread: 0, online: false }], incoming: [], outgoing: [] } }]);
   });
+
+  it("shows the other players online to who looks at them, also when someone comes, goes or gets a new name", () => {
+    const { desk, take, online } = makeDesk();
+    desk.joined("a");
+    desk.joined("b");
+    take();
+    const onlineFor = (id: string) => take().filter((s) => s.id === id && s.reply.type === "friendsOnline").map((s) => s.reply);
+    desk.handle("a", { type: "friendOnline", watch: true });
+    expect(onlineFor("a")).toEqual([{ type: "friendsOnline", names: ["Bob"] }]);
+    online.set("c", "Carol");
+    desk.joined("c");
+    expect(onlineFor("a")).toEqual([{ type: "friendsOnline", names: ["Bob", "Carol"] }]);
+    online.set("b", "Ben");
+    desk.checkName("b");
+    expect(onlineFor("a")).toEqual([{ type: "friendsOnline", names: ["Ben", "Carol"] }]);
+    online.delete("c");
+    desk.left("c", "Carol");
+    expect(onlineFor("a")).toEqual([{ type: "friendsOnline", names: ["Ben"] }]);
+    desk.handle("a", { type: "friendOnline", watch: false });
+    desk.left("b", "Ben");
+    expect(onlineFor("a")).toEqual([]);
+  });
 });

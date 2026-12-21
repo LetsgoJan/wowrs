@@ -6,6 +6,8 @@ describe("friend messages from a client", () => {
     expect(parseClientMessage('{"type":"friendInvite","name":"Bob"}')).toEqual({ type: "friendInvite", name: "Bob" });
     expect(parseClientMessage('{"type":"friendSend","name":"Bob","text":"hi","x":1}')).toEqual({ type: "friendSend", name: "Bob", text: "hi" });
     expect(parseClientMessage('{"type":"friendClose"}')).toEqual({ type: "friendClose" });
+    expect(parseClientMessage('{"type":"friendOnline","watch":true}')).toEqual({ type: "friendOnline", watch: true });
+    expect(parseClientMessage('{"type":"friendOnline"}')).toBeNull();
   });
 
   it("are refused without a name, with a name that is too long, or of an unknown kind", () => {
@@ -20,6 +22,8 @@ describe("friend replies", () => {
   it("are read by the client", () => {
     const list = { type: "friends", friends: [], incoming: ["Ann"], outgoing: [] };
     expect(parseServerMessage(JSON.stringify(list))).toEqual(list);
+    const online = { type: "friendsOnline", names: ["Ann", "Bob"] };
+    expect(parseServerMessage(JSON.stringify(online))).toEqual(online);
   });
 
   it("count unread messages and waiting requests for the button", () => {
