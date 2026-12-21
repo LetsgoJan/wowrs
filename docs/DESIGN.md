@@ -304,7 +304,9 @@
   the ore cart at the entrance of the quarry; the smith, the bar rack and the ore crate inside the smithy; the cook, the serving table and the meat barrel inside the kitchen; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
 - North-west of the player spawn on the square stands the dev board (see Dev board), a wooden board with notes
-  (radius 20) that blocks movement like an altar and is named on the map.
+  (radius 20) that blocks movement like an altar and is named on the map. Across the fountain from it, north-east of the
+  player spawn, stands the news board (see News board) in the same way: a dark wooden board with a little roof and
+  two white sheets of paper, named "News board" on the map.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
   NPCs). Around the town live a few low level baby NPCs (17 in all, without those of the Driftmoor Coast; see NPCs), each on terrain that suits it and
   where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
@@ -1678,6 +1680,26 @@ The attack on the village:
   Nothing can be changed afterwards.
 - Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.
 - Everything is kept in the same database as the characters.
+
+## News board
+- A board on the square of the starter town (see Starter town) with the news of the game. E within reach opens its
+  window ("Press E to read the news board"); it opens, closes and behaves like the window of the dev board.
+- Two tabs: Announcements and Patch notes. The newest post is at the top; there are no votes and no sorting. The list
+  shows 20 posts per page: the title, who wrote it, how long ago, and the number of comments.
+- Announcements: only developers post there (a title and a text). A developer can change a post (its title and text)
+  and delete it.
+- Patch notes: one post per version of the game, with the version as its title (e.g. "Patch 0.0.1") and what changed
+  as its text, by "Patch notes". Nobody posts there by hand: they are made just before every deploy (see
+  docs/HOSTING.md) from the commits since the version before, without the commits that only change tests or the
+  design. A developer can change them (title and text) and delete them; what was changed stays, also after the next
+  deploy. The first version is 0.0.1; every deploy adds 1 to the last number, unless the developer chooses another.
+- Comments under every post of both tabs, with the rules of the dev board: everybody with an account writes (a
+  guest only reads), at most 500 characters, once every 10 seconds, the oldest first (at most the last 200), and
+  players who look at the same post see a new comment right away. A player can delete its own comments, a
+  developer all of them.
+- A text of a post is at most 5,000 characters (a title 80). What a developer wrote has the mark DEV.
+- The version of the game (the last patch notes) is shown small at the bottom of the title screen: "Version 0.0.1".
+- Everything is kept in the same database as the dev board.
 
 ## Leaderboard
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
