@@ -279,7 +279,7 @@
   - a campfire with logs to sit on by the woodcutter's hut;
   - a signpost just outside the north, south and west gates, beside the road, that points out along it, with where it
     goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
-- One house on the east side of the square is the bank (see Bank): "Bank" on its roof, and the Banker
+- One house on the east side of the square is the bank (see Bank): "Bank" above its door, and the Banker
   inside (see Insides of houses). Its door is on its west side, 2 tiles south of the north-west corner.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace of the smithy and the fireplace of the kitchen stand inside them (see Insides of

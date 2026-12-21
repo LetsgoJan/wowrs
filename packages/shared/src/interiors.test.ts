@@ -117,13 +117,13 @@ describe("the houses with an inside", () => {
     }
   });
 
-  it("the smithy and the kitchen are named above their door; the bank on its roof", () => {
+  it("the smithy, the kitchen and the bank are named above their door, once", () => {
     const labels = mapPlaceLabels(TOWN_MAP);
-    for (const id of ["smithy", "kitchen"] as const) {
+    for (const id of ["smithy", "kitchen", "bank"] as const) {
       const { label, outside } = INTERIORS[id];
-      expect(labels.find((l) => l.text === label)).toMatchObject({ x: outside.x });
+      expect(labels.filter((l) => l.text === label)).toEqual([{ text: label, x: outside.x, y: expect.any(Number) }]);
+      expect(labels.find((l) => l.text === label)!.y).toBeLessThan(outside.y);
     }
-    expect(INTERIORS.bank.label).toBeNull();
   });
 });
 

@@ -5,7 +5,6 @@ import { mapStations } from "./jobStations";
 import { questObstacles } from "./fortyPaces";
 import { gearObstacles } from "./fishingGear";
 import { boardObstacles } from "./board";
-import { BANK_SIGN } from "./bank";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { INTERIOR_IDS, INTERIORS, TOWN_MAP } from "./maps";
 import { DOOR_RADIUS } from "./interiors";
@@ -83,7 +82,6 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
     });
   }
   for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
-  if (map === TOWN_MAP) labels.push({ text: "Bank", ...BANK_SIGN });
   // The houses with an inside: above their door.
   for (const id of INTERIOR_IDS) {
     const { label, outside } = INTERIORS[id];

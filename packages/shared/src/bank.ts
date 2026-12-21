@@ -12,8 +12,6 @@ export const BANKER = "Banker";
  * counter, facing the door.
  */
 export const BANKER_PLACE = { x: tileCenter(7), y: tileCenter(11), radius: 10 };
-/** Where the name of the bank is shown: on its roof, east of the door. */
-export const BANK_SIGN = { x: tileCenter(807), y: tileCenter(705) };
 /** The bank window works within this distance of the Banker (center to center), like the Wizard's shop. */
 export const BANK_RANGE = 50;
 

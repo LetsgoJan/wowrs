@@ -178,9 +178,9 @@ export const KITCHEN_PLAN: InteriorPlan = {
   ],
 };
 
-/** The bank. The Banker is no marker (see BANKER_PLACE); "Bank" is on its roof. */
+/** The bank. The Banker is no marker (see BANKER_PLACE). */
 export const BANK_PLAN: InteriorPlan = {
-  label: null,
+  label: "Bank",
   houseTileX: 806,
   houseTileY: 712,
   places: [],
