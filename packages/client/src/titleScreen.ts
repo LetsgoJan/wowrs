@@ -1,5 +1,5 @@
 import "@fontsource/pirata-one/latin-400.css";
-import { ELEMENTS, GUEST_PROMPT_MS, MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "@wowrs/shared";
+import { ELEMENTS, GUEST_PROMPT_MS, MAX_NAME_LENGTH, MAX_PIN_LENGTH, gameVersion } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
 import { repeatError } from "./guestAccount";
 import { TitleScene } from "./titleScene";
@@ -54,6 +54,9 @@ export class TitleScreen {
       if (e.key === "Escape" && this.view !== "menu") this.go("menu");
     });
     drawEmblems(document.querySelector<HTMLCanvasElement>("#title-emblems")!);
+    // The version of the game (see News board in docs/DESIGN.md); none before the first patch notes.
+    const version = gameVersion();
+    document.querySelector<HTMLElement>("#game-version")!.textContent = version ? `Version ${version}` : "";
     this.scene.start();
   }
 

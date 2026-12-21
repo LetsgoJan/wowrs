@@ -1,8 +1,12 @@
 import {
   BOARD_COMMENT_MAX,
+  BOARD_LISTS_OF,
   BOARD_TEXT_MAX,
   BOARD_TITLE_MAX,
+  NEWS_TEXT_MAX,
+  isNewsTab,
   type BoardComment,
+  type BoardKind,
   type BoardItem,
   type BoardList,
   type BoardReply,
@@ -10,12 +14,13 @@ import {
   type BoardRole,
   type BoardSort,
 } from "@wowrs/shared";
-import { ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
+import { BOARD_TITLES, LIST_NAMES, ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
 import { button, element } from "./dom";
 
 /**
- * The window of the dev board (see Dev board in docs/DESIGN.md): a list of posts, one post with its
- * comments, or the form for a new post. It shows what the server sends and asks for the rest.
+ * The window of the dev board and of the news board (see Dev board and News board in docs/DESIGN.md): a list of
+ * posts, one post with its comments, or the form for a new post (or, on the news board, for changing one). It shows
+ * what the server sends and asks for the rest. The news board has other tabs, and no votes or sorting.
  */
 
 type View = "list" | "item" | "new";
@@ -30,7 +35,11 @@ export interface BoardHandlers {
 
 export class BoardWindow {
   private root = document.querySelector<HTMLElement>("#board")!;
-  private tabs = [...this.root.querySelectorAll<HTMLButtonElement>("[data-board-tab]")];
+  private heading = this.root.querySelector<HTMLElement>("h2")!;
+  private tabBar = this.root.querySelector<HTMLElement>("#board-tabs")!;
+  private tabs: HTMLButtonElement[] = [];
+  private sortBar = this.root.querySelector<HTMLElement>("#board-sorts")!;
+  private submit = this.root.querySelector<HTMLButtonElement>("#board-new-submit")!;
   private message = this.root.querySelector<HTMLElement>("#board-message")!;
   private views: Record<View, HTMLElement> = {
     list: this.root.querySelector<HTMLElement>("#board-list")!,
@@ -50,7 +59,10 @@ export class BoardWindow {
   private newText = this.newForm.querySelector<HTMLTextAreaElement>("textarea")!;
 
   private handlers: BoardHandlers;
+  private kind: BoardKind = "dev";
   private tab: BoardList = "dev";
+  /** The post of the news that the form changes; null: the form makes a new post. */
+  private editing: number | null = null;
   private sort: BoardSort = "top";
   private page = 0;
   private view: View = "list";
@@ -62,11 +74,11 @@ export class BoardWindow {
   constructor(handlers: BoardHandlers) {
     this.handlers = handlers;
     this.newTitle.maxLength = BOARD_TITLE_MAX;
-    this.newText.maxLength = BOARD_TEXT_MAX;
+
     this.commentText.maxLength = BOARD_COMMENT_MAX;
 
     this.root.querySelector(".close")!.addEventListener("click", () => this.close());
-    for (const tab of this.tabs) tab.addEventListener("click", () => this.showList(tab.dataset.boardTab as BoardList));
+    this.setKind("dev");
     for (const sort of this.sorts) {
       sort.addEventListener("click", () => {
         this.sort = sort.dataset.boardSort as BoardSort;
@@ -74,14 +86,21 @@ export class BoardWindow {
       });
     }
     this.newButton.addEventListener("click", () => {
+      if (this.editing !== null) this.newForm.reset();
+      this.editing = null;
+      this.submit.textContent = "Post";
       this.show("new");
       this.newTitle.focus();
     });
     for (const back of this.root.querySelectorAll(".board-back")) back.addEventListener("click", () => this.backToList());
     this.newForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (this.tab === "implemented") return; // nobody posts there
       this.tell("");
+      if (this.editing !== null) {
+        this.handlers.send({ type: "boardEdit", item: this.editing, title: this.newTitle.value, text: this.newText.value });
+        return;
+      }
+      if (this.tab === "implemented") return; // nobody posts there
       this.handlers.send({ type: "boardPost", tab: this.tab, title: this.newTitle.value, text: this.newText.value });
     });
     this.commentForm.addEventListener("submit", (e) => {
@@ -128,7 +147,8 @@ export class BoardWindow {
     this.newForm.reset();
     this.commentForm.reset();
     this.draftFor = null;
-    this.tab = "dev";
+    this.editing = null;
+    this.setKind("dev");
     this.sort = "top";
   }
 
@@ -141,6 +161,14 @@ export class BoardWindow {
 
   receive(msg: BoardReply): void {
     if (msg.type === "board") {
+      if (msg.board !== this.kind) {
+        // Another board: what was typed for the other one is gone.
+        this.newForm.reset();
+        this.commentForm.reset();
+        this.draftFor = null;
+        this.editing = null;
+        this.setKind(msg.board);
+      }
       this.root.hidden = false;
       this.items.replaceChildren();
       this.showList();
@@ -161,6 +189,11 @@ export class BoardWindow {
         if (msg.done === "post") {
           this.newForm.reset();
           this.openItem(msg.item, false); // the server shows it right away
+        } else if (msg.done === "edit") {
+          if (msg.item !== this.editing) break;
+          this.newForm.reset();
+          this.editing = null;
+          this.openItem(msg.item);
         } else if (msg.item === this.draftFor) {
           this.commentForm.reset();
         }
@@ -174,6 +207,34 @@ export class BoardWindow {
         this.tell(msg.text);
         break;
     }
+  }
+
+  /** Shows the tabs of this board, and opens its first one next time. */
+  private setKind(kind: BoardKind): void {
+    this.kind = kind;
+    this.heading.textContent = BOARD_TITLES[kind];
+    this.root.ariaLabel = BOARD_TITLES[kind];
+    this.tabs = BOARD_LISTS_OF[kind].map((list) => {
+      const tab = button("", LIST_NAMES[list], () => this.showList(list));
+      tab.role = "tab";
+      tab.dataset.boardTab = list;
+      return tab;
+    });
+    this.tabBar.replaceChildren(...this.tabs);
+    this.sortBar.hidden = kind === "news";
+    this.newText.maxLength = kind === "news" ? NEWS_TEXT_MAX : BOARD_TEXT_MAX;
+    this.tab = BOARD_LISTS_OF[kind][0];
+    this.items.replaceChildren();
+  }
+
+  /** The form, filled in with a post of the news to change. */
+  private showEdit(item: BoardItem, text: string): void {
+    this.editing = item.id;
+    this.submit.textContent = "Save";
+    this.show("new");
+    this.newTitle.value = item.title;
+    this.newText.value = text;
+    this.newTitle.focus();
   }
 
   private hide(): void {
@@ -240,7 +301,7 @@ export class BoardWindow {
       const row = element(
         "li",
         "board-row",
-        this.votes(item, role),
+        ...this.votesOf(item, role),
         element("div", "board-text", button("board-title", item.title, () => this.openItem(item.id)), byline(item, commentsText(item.comments)), ...implementedLine(item)),
       );
       // The whole row opens the post, except its arrows (and the title, which does so itself).
@@ -259,12 +320,13 @@ export class BoardWindow {
   private drawItem(item: BoardItem, text: string, comments: readonly BoardComment[], role: BoardRole): void {
     const head = byline(item);
     const implemented = item.implementedAge !== null;
-    if (role === "dev") {
+    if (item.canEdit) head.append(button("help-link", "Edit", () => this.showEdit(item, text)));
+    if (role === "dev" && !isNewsTab(item.tab)) {
       head.append(button("help-link", implemented ? "Mark as not implemented" : "Mark as implemented", () => this.handlers.send({ type: "boardImplemented", item: item.id, implemented: !implemented })));
     }
     if (item.canDelete) head.append(deleteButton(() => this.handlers.send({ type: "boardDelete", item: item.id })));
     this.post.replaceChildren(
-      this.votes(item, role),
+      ...this.votesOf(item, role),
       element("div", "board-text", element("h3", "", item.title), head, ...implementedLine(item), ...(text ? [element("p", "board-body", text)] : [])),
     );
     const list = comments.map((c) => {
@@ -275,6 +337,11 @@ export class BoardWindow {
     });
     this.comments.replaceChildren(element("h4", "", commentsText(item.comments)), element("ol", "", ...list));
     this.commentForm.hidden = role === "guest";
+  }
+
+  /** The votes of a post, or nothing on the news board. */
+  private votesOf(item: BoardItem, role: BoardRole): HTMLElement[] {
+    return isNewsTab(item.tab) ? [] : [this.votes(item, role)];
   }
 
   /** The score of a post between its two arrows; only the score when it is implemented. */

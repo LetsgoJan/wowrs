@@ -1,4 +1,4 @@
-import { boardObstacles, type GameMap } from "@wowrs/shared";
+import { mapBoards, type BoardKind, type GameMap } from "@wowrs/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /** The dev board in the starter town: a wooden board on two posts, with notes pinned on it. In units of its radius. */
@@ -17,9 +17,22 @@ export function boardDrawing(s: Shapes): void {
   }
 }
 
-/** Draws the dev board when it is on this map, in world coordinates. */
+/** The news board: a dark wooden board on two posts under a little roof, with two white sheets of paper. In units of its radius. */
+export function newsBoardDrawing(s: Shapes): void {
+  for (const x of [-0.85, 0.85]) s.poly([x - 0.12, -0.7, x + 0.12, -0.7, x + 0.12, 0.95, x - 0.12, 0.95], "#3e2a17");
+  s.poly([-1.1, -0.6, 1.1, -0.6, 1.1, 0.55, -1.1, 0.55], "#6b4423");
+  s.poly([-1.25, -0.6, 0, -1.05, 1.25, -0.6], "#8b2f23");
+  for (const x of [-0.95, 0.08]) {
+    s.poly([x, -0.45, x + 0.87, -0.45, x + 0.87, 0.42, x, 0.42], "#f7f3e8");
+    for (const y of [-0.3, -0.12, 0.06, 0.24]) s.line([x + 0.12, y, x + 0.75, y], 0.05, "#7a7468");
+  }
+}
+
+const DRAWINGS: Record<BoardKind, (s: Shapes) => void> = { dev: boardDrawing, news: newsBoardDrawing };
+
+/** Draws the boards on this map, in world coordinates. */
 export function drawBoard(ctx: CanvasRenderingContext2D, map: GameMap): void {
-  for (const { x, y, radius } of boardObstacles(map)) {
+  for (const { kind, x, y, radius } of mapBoards(map)) {
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(x + 2, y + radius * 0.9, radius * 1.1, radius * 0.3, 0, 0, Math.PI * 2);
@@ -27,7 +40,7 @@ export function drawBoard(ctx: CanvasRenderingContext2D, map: GameMap): void {
     ctx.fill();
     ctx.translate(x, y);
     ctx.scale(radius, radius);
-    boardDrawing(canvasShapes(ctx, 1.2 / radius, "#2b2118"));
+    DRAWINGS[kind](canvasShapes(ctx, 1.2 / radius, "#2b2118"));
     ctx.restore();
   }
 }

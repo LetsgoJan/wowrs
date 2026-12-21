@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ageText, canPost, commentsText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
+import { ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
 
 const HOUR = 3_600_000;
 
@@ -42,5 +42,17 @@ describe("what a player can do on the dev board", () => {
 
   it("players post under community only, developers everywhere, guests nowhere; nobody under implemented", () => {
     expect([canPost("player", "community"), canPost("player", "dev"), canPost("dev", "dev"), canPost("guest", "community"), canPost("dev", "implemented")]).toEqual([true, false, true, false, false]);
+  });
+});
+
+describe("the texts of the news board", () => {
+  it("only developers post announcements, and nobody posts patch notes", () => {
+    expect([canPost("dev", "announcements"), canPost("player", "announcements"), canPost("dev", "patchNotes")]).toEqual([true, false, false]);
+  });
+
+  it("say nothing about votes, but what a guest must do to comment", () => {
+    expect(roleText("player", 42, "announcements")).toBe("");
+    expect(roleText("guest", 42, "patchNotes")).toBe("Save your progress to comment.");
+    expect(emptyText("patchNotes")).toContain("next update");
   });
 });

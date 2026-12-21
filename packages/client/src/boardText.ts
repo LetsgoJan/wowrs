@@ -1,6 +1,6 @@
-import type { BoardList, BoardRole, BoardVote } from "@wowrs/shared";
+import { isNewsTab, type BoardKind, type BoardList, type BoardRole, type BoardVote } from "@wowrs/shared";
 
-/** The texts of the window of the dev board (see Dev board in docs/DESIGN.md). */
+/** The texts of the windows of the dev board and the news board (see Dev board and News board in docs/DESIGN.md). */
 
 const MINUTE = 60_000;
 const UNITS: readonly [string, number][] = [
@@ -38,6 +38,8 @@ export function implementedText(age: number): string {
 /** The list without posts. */
 export function emptyText(tab: BoardList): string {
   if (tab === "implemented") return "Nothing is implemented yet.";
+  if (tab === "announcements") return "No news yet.";
+  if (tab === "patchNotes") return "No patch notes yet: they come with the next update.";
   return tab === "dev" ? "The developers did not post anything yet." : "Nothing here yet. Be the first to post.";
 }
 
@@ -48,11 +50,22 @@ export function voteAfterClick(current: BoardVote, arrow: 1 | -1): BoardVote {
 
 /** What this player can do here, above the list. */
 export function roleText(role: BoardRole, votes: number, tab: BoardList): string {
+  if (isNewsTab(tab)) return role === "guest" ? "Save your progress to comment." : "";
   if (tab === "implemented" && role !== "guest") return "In the game now: you can only comment.";
   return role === "guest" ? "Save your progress to vote and write." : `Your vote counts for ${votes}, your total level.`;
 }
 
 export function canPost(role: BoardRole, tab: BoardList): boolean {
-  if (tab === "implemented") return false; // posts come there from the other tabs
+  if (tab === "implemented" || tab === "patchNotes") return false; // posts come there from elsewhere
   return role === "dev" || (role === "player" && tab === "community");
 }
+
+/** The title of a board's window, and the names of its tabs. */
+export const BOARD_TITLES: Record<BoardKind, string> = { dev: "Dev board", news: "News board" };
+export const LIST_NAMES: Record<BoardList, string> = {
+  dev: "Dev",
+  community: "Community",
+  implemented: "Implemented",
+  announcements: "Announcements",
+  patchNotes: "Patch notes",
+};

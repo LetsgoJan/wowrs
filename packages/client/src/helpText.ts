@@ -376,6 +376,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    title: "The news board",
+    blocks: [
+      "On the square of the town, a few steps east of where you start, across the fountain from the dev board. Press E to read it.",
+      "Under Announcements the developers tell what is going on. Under Patch notes is what changed with every update of the game.",
+      "Click a post to read all of it. Everybody with an account can comment under it.",
+    ],
+  },
+  {
     title: "Other players",
     blocks: [
       "Players walk through each other and cannot fight each other. You can fight the same creature together.",
