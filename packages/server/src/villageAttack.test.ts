@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
+import { allStyles, npcStyle } from "@wowrs/shared";
 import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, terrainAtPoint, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
@@ -245,8 +245,13 @@ describe("the attack on the village", () => {
       expect(Math.hypot(s.x - LANDING_PLACES[i].x, s.y - LANDING_PLACES[i].y)).toBeLessThan(20);
     });
     for (const { x, y } of LANDING_PLACES) expect(terrainAtPoint(BATTLE_MAP, x, y)).toBe("shallowWater");
-    for (let t = 0; t < 10_000 && !world.snapshot().find((b) => b.id === "a")?.inCombat; t += 50) world.tick(50);
-    expect(world.snapshot().find((b) => b.id === "a")!.inCombat).toBe(true);
+    // They shoot (ranged): the player takes damage.
+    const hurt = () => {
+      const me = world.snapshot().find((b) => b.id === "a")!;
+      return me.health < me.maxHealth;
+    };
+    for (let t = 0; t < 10_000 && !hurt(); t += 50) world.tick(50);
+    expect(hurt()).toBe(true);
   });
 
   it("when he is beaten the player is back in the shared village, where nobody is outside", () => {
@@ -380,13 +385,23 @@ function drink(world: World, below: number) {
   if (me && slot >= 0 && me.health <= me.maxHealth * below) world.useItem("a", slot);
 }
 
-/** Fights one monster with nature from full health, and drinks only when it gets dangerous; returns the potions left, or null when it lost. */
+/** Aims at a ball (holding the mouse button on it), or lets go. */
+function aimAt(world: World, ball: { x: number; y: number } | undefined) {
+  world.aim("a", ball ? { x: ball.x, y: ball.y } : null);
+}
+
+/**
+ * Fights one monster with nature from full health, in the combat style of the monster (so neither side has the bonus of
+ * the combat styles), and drinks only when it gets dangerous; returns the potions left, or null when it lost.
+ */
 function duel(type: CalledNpcType, level: number, potions: number): number | null {
   const world = testWorld();
   addFighter(world, level, potions, CENTER, CENTER);
+  world.setStyle("a", npcStyle(type));
   const id = world.spawnNpcAt({ ...type, spawnMarker: "goblinSpawn" }, CENTER + type.radius + 10, CENTER);
   for (let i = 0; i < 8000 && world.hasBall(id) && world.hasBall("a"); i++) {
     drink(world, 0.35);
+    aimAt(world, world.snapshot().find((b) => b.id === id));
     world.tick(50);
   }
   return world.hasBall("a") && !world.hasBall(id) ? potionsLeft(world) : null;
@@ -394,7 +409,7 @@ function duel(type: CalledNpcType, level: number, potions: number): number | nul
 
 /**
  * Plays the attack like a good player: an inventory full of potions, the first wave one by one with a rest after each, nature
- * against the Warden, steam against his sailors, and a rest after each shield.
+ * in melee against the Warden, steam with ranged against his sailors (shooting the nearest), and a rest after each shield.
  */
 function playWell(level: number): { won: boolean; potions: number } {
   let potions = emptyInventory().length;
@@ -419,6 +434,11 @@ function playWell(level: number): { won: boolean; potions: number } {
     }
     shielded = !!boss?.shielded;
     world.setElement("a", shielded ? "steam" : "nature");
+    world.setStyle("a", shielded ? "ranged" : "melee");
+    const me = world.snapshot().find((b) => b.id === "a");
+    const sailors = world.snapshot().filter((b) => b.name === DROWNED_SAILOR);
+    const nearest = me && sailors.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0];
+    aimAt(world, shielded ? nearest : undefined);
     drink(world, 0.8);
     world.tick(50);
   }
@@ -426,12 +446,13 @@ function playWell(level: number): { won: boolean; potions: number } {
 }
 
 describe("the balance of the attack, for who fights the monsters one by one and has an inventory full of health potions", () => {
-  it("at an average level of 40 it is just possible: every potion is needed", () => {
-    expect(playWell(40)).toEqual({ won: true, potions: 0 });
+  // With melee only this was level 40; shooting the sailors through the shielded Warden, one at a time, makes it easier.
+  it("at an average level of 36 it is just possible: every potion is needed", () => {
+    expect(playWell(36)).toEqual({ won: true, potions: 0 });
   }, 30_000);
 
-  it("is too much at level 20, 30 and 39", () => {
-    for (const level of [20, 30, 39]) expect(playWell(level).won).toBe(false);
+  it("is too much at level 20, 30 and 35", () => {
+    for (const level of [20, 30, 35]) expect(playWell(level).won).toBe(false);
   }, 30_000);
 
   it("leaves room at level 50", () => {

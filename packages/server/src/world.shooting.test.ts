@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import { PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
+import { GOBLIN, mapFromRows } from "./testBalls";
+import { CENTER, EARTH_RANDOM, FULL, hp, pos, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
+import type { World } from "./world";
+
+/** A melee Goblin that does nothing back: it does not move, no attack, lots of health, no regeneration. */
+const DUMMY: NpcType = { ...GOBLIN, speed: 0, stats: { ...GOBLIN.stats, maxHealth: 10_000, attack: 0, regenPercent: 0 } };
+
+const health = (world: World, id: string) => world.snapshot().find((b) => b.id === id)!.health;
+const ticks = (world: World, ms: number) => {
+  for (let t = 0; t < ms; t += TICK_MS) world.tick(TICK_MS);
+};
+
+/** An earth player "a" in the center, in `style`, holding the mouse button on an NPC 150 units to the right. */
+function shooter(style: "ranged" | "magic", type: NpcType = DUMMY) {
+  const world = worldWithEarthPlayer();
+  world.setStyle("a", style);
+  const npc = world.spawnNpcAt(type, CENTER + 150, CENTER);
+  world.aim("a", { x: CENTER + 150, y: CENTER });
+  return { world, npc };
+}
+
+describe("World: shooting with ranged and magic", () => {
+  it("ranged shoots 4 projectiles a second, each 1/4 of the attack: as much damage per second as melee", () => {
+    const { world, npc } = shooter("ranged");
+    ticks(world, 2000);
+    // 8 shots of 10 x 0.25; the last ones are still on their way (150 units take 0.2 s).
+    const dealt = 10_000 - health(world, npc);
+    expect(dealt).toBeGreaterThanOrEqual(6 * 2.5);
+    expect(dealt).toBeLessThanOrEqual(8 * 2.5);
+    expect(dealt % 2.5).toBeCloseTo(0);
+  });
+
+  it("magic shoots 1 slow projectile a second with the whole attack", () => {
+    const { world, npc } = shooter("magic");
+    ticks(world, 400); // 150 units at 300 a second: not there yet
+    expect(health(world, npc)).toBe(10_000);
+    ticks(world, 200);
+    expect(health(world, npc)).toBeCloseTo(10_000 - 10 * 1.3); // magic deals 30% more to melee
+  });
+
+  it("gives XP to the element in the style of the projectile", () => {
+    const { world } = shooter("ranged");
+    ticks(world, 1000);
+    const xp = world.progress("a")!.styleXp;
+    expect(xp.ranged.earth).toBeGreaterThan(0);
+    expect(xp.melee.earth).toBe(0);
+  });
+
+  it("melee does not shoot", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(DUMMY, CENTER + 150, CENTER);
+    world.aim("a", { x: CENTER + 150, y: CENTER });
+    ticks(world, 1000);
+    expect(health(world, npc)).toBe(10_000);
+    expect(world.takeProjectileEvents().projectiles).toEqual([]);
+  });
+
+  it("stops when the mouse button is let go", () => {
+    const { world } = shooter("ranged");
+    ticks(world, 500);
+    world.aim("a", null);
+    world.takeProjectileEvents();
+    ticks(world, 1000);
+    expect(world.takeProjectileEvents().projectiles).toEqual([]);
+  });
+
+  it("a ranged or magic player deals no damage by touching, but the NPC still fights it", () => {
+    const world = worldWithEarthPlayer();
+    world.setStyle("a", "magic");
+    const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, regenPercent: 0 } }, CENTER + 18, CENTER);
+    ticks(world, 1000);
+    expect(health(world, npc)).toBe(GOBLIN.stats.maxHealth);
+    expect(hp(world)).toBeLessThan(FULL);
+  });
+
+  it("walks 30% slower while shooting", () => {
+    const { world } = shooter("ranged");
+    world.tick(TICK_MS);
+    expect(world.snapshot().find((b) => b.id === "a")!.speedFactor).toBeCloseTo(0.7);
+    world.aim("a", null);
+    world.tick(TICK_MS);
+    expect(world.snapshot().find((b) => b.id === "a")!.speedFactor).toBeCloseTo(1);
+  });
+
+  it("melee deals 30% more to ranged, ranged to magic, magic to melee", () => {
+    const { world, npc } = shooter("ranged", { ...DUMMY, style: "magic" }); // a magic NPC that does not shoot back (no attack)
+    ticks(world, 1000);
+    const dealt = 10_000 - health(world, npc);
+    expect(dealt % (2.5 * 1.3)).toBeCloseTo(0);
+    expect(dealt).toBeGreaterThan(0);
+  });
+
+  it("projectiles fly no further than their range, and walls stop them", () => {
+    const far = shooter("magic");
+    far.world.aim("a", { x: CENTER + 1000, y: CENTER });
+    const shot = (far.world.takeProjectileEvents(), ticks(far.world, 100), far.world.takeProjectileEvents().projectiles[0]);
+    expect(shot.reach).toBeCloseTo(PROJECTILES.magic.range - 10); // from the edge of the player
+
+    // A rock 3 tiles to the right of the player.
+    const rows = Array.from({ length: 9 }, (_, y) => (y === 4 ? "ggggPgggrgg" : "ggggggggggg"));
+    const world = testWorld(EARTH_RANDOM, mapFromRows(rows));
+    world.addPlayer("a", "Alice");
+    world.setStyle("a", "ranged");
+    const npc = world.spawnNpcAt(DUMMY, tileCenter(10), tileCenter(4));
+    world.aim("a", { x: tileCenter(10), y: tileCenter(4) });
+    world.tick(TICK_MS);
+    const blocked = world.takeProjectileEvents().projectiles[0];
+    expect(blocked.reach).toBeLessThan(tileCenter(8) - tileCenter(4));
+    ticks(world, 1000);
+    expect(health(world, npc)).toBe(10_000);
+  });
+
+  it("players do not hit players: the projectile flies on to the NPC behind", () => {
+    const { world, npc } = shooter("ranged");
+    world.addPlayer("b", "Bob", { progress: undefined });
+    const bob = world.takePlayer("b")!;
+    bob.x = CENTER + 60;
+    bob.y = CENTER;
+    world.putPlayer(bob);
+    ticks(world, 1000);
+    expect(hp(world, "b")).toBe(FULL);
+    expect(health(world, npc)).toBeLessThan(10_000);
+  });
+
+  it("an NPC that is shot comes for the shooter, also from outside its aggro range", () => {
+    const { world } = shooter("magic", { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 10_000 } }); // a Goblin that walks
+    const start = pos(world, "a");
+    ticks(world, 1500);
+    // The Goblin (aggro range 100) was 150 away and the player stood still: it came because it was shot.
+    expect(world.snapshot().find((b) => b.isNpc)!.x).toBeLessThan(start.x + 150 - 20);
+  });
+
+  it("shooting stops a recall", () => {
+    const { world } = shooter("ranged");
+    world.aim("a", null);
+    world.startRecall("a");
+    world.tick(TICK_MS);
+    expect(world.snapshot().find((b) => b.id === "a")!.recall).toBeGreaterThan(0);
+    world.aim("a", { x: CENTER + 150, y: CENTER });
+    world.tick(TICK_MS);
+    expect(world.snapshot().find((b) => b.id === "a")!.recall).toBeUndefined();
+  });
+
+});
+
+describe("World: NPCs that shoot", () => {
+  const RANGED_GOBLIN: NpcType = { ...GOBLIN, style: "ranged", stats: { ...GOBLIN.stats, maxHealth: 10_000 } };
+
+  it("chase until their shooting distance, stand still there and shoot at the player", () => {
+    const world = worldWithEarthPlayer();
+    walking(world);
+    const npc = world.spawnNpcAt({ ...RANGED_GOBLIN, aggroRange: 400 }, CENTER + 350, CENTER);
+    ticks(world, 3000);
+    const goblin = world.snapshot().find((b) => b.id === npc)!;
+    expect(goblin.x - CENTER).toBeCloseTo(PROJECTILES.ranged.npcDistance, 0);
+    expect(hp(world)).toBeLessThan(FULL);
+  });
+
+  it("hit with their whole hit, one projectile per hit, when they hit every few seconds", () => {
+    const world = worldWithEarthPlayer();
+    walking(world);
+    world.spawnNpcAt({ ...RANGED_GOBLIN, hitIntervalMs: 3000, stats: { ...RANGED_GOBLIN.stats, attack: 30, regenPercent: 0 } }, CENTER + 100, CENTER);
+    ticks(world, 1000);
+    // ranged against melee: no bonus; the player regenerates nothing while being hit.
+    expect(hp(world)).toBeCloseTo(FULL - 30);
+    expect(world.takeProjectileEvents().projectiles).toHaveLength(1);
+  });
+
+  it("touched by their target, they keep shooting and do not fight by touching", () => {
+    const world = worldWithEarthPlayer();
+    walking(world);
+    world.spawnNpcAt({ ...RANGED_GOBLIN, stats: { ...RANGED_GOBLIN.stats, attack: 8 } }, CENTER + 18, CENTER);
+    ticks(world, 1000);
+    expect(world.takeProjectileEvents().projectiles.length).toBeGreaterThanOrEqual(3);
+  });
+});

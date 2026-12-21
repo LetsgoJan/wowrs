@@ -6,6 +6,7 @@ import {
   otherMap,
   validateName,
   worldSize,
+  type CombatStyle,
   type Element,
   type ItemType,
   type EquipmentSlot,
@@ -260,6 +261,14 @@ export class Game {
     this.worldOf(id)?.setElement(id, element);
   }
 
+  setStyle(id: string, style: CombatStyle): void {
+    this.worldOf(id)?.setStyle(id, style);
+  }
+
+  aim(id: string, at: { x: number; y: number } | null): void {
+    this.worldOf(id)?.aim(id, at);
+  }
+
   choosePet(id: string, pet: Element | null): void {
     this.worldOf(id)?.choosePet(id, pet);
   }
@@ -359,7 +368,7 @@ export class Game {
 }
 
 function takeState(world: World): MapState {
-  return { mapId: world.mapId, time: world.time, balls: world.places(), stateOf: (id) => world.stateOf(id), ...world.takeBulletEvents(), work: world.workState() };
+  return { mapId: world.mapId, time: world.time, balls: world.places(), stateOf: (id) => world.stateOf(id), ...world.takeBulletEvents(), ...world.takeProjectileEvents(), work: world.workState() };
 }
 
 /** Moves a player to another copy of its map, with what it still has to be told. */

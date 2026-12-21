@@ -55,6 +55,12 @@ export function handleMessage(
     case "setElement":
       world.setElement(id, msg.element);
       break;
+    case "setStyle":
+      world.setStyle(id, msg.style);
+      break;
+    case "shoot":
+      world.aim(id, msg.at);
+      break;
     case "choosePet":
       world.choosePet(id, msg.pet);
       break;

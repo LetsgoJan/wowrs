@@ -653,7 +653,8 @@
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
   | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 200 | 400 | fire; fire level 78, every other element level 1 | 84 |
 
-  Balance (a test plays out these fights, with players of that level in every element): from level 40
+  Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
+  without the bonus of the combat styles): from level 40
   a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus (the Snow Leopard
   takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
@@ -1023,23 +1024,26 @@ combat style. Armour does nothing yet; it is only displayed.
 - Ranged and magic: while the left mouse button is held down on the game (not on a window or a button), the player
   shoots projectiles at the mouse pointer. A player with ranged or magic that touches an NPC deals no damage by
   touching; the NPC still fights it as usual.
-  - Ranged: small, quick projectiles (radius 3, speed 700), 4 a second, that fly 300 units.
-  - Magic: large, slow projectiles (radius 9, speed 300), 1 a second, that fly 260 units.
+  - Ranged: small, quick projectiles (radius 3, speed 700), 4 a second, that fly to 260 units from the middle of the
+    shooter.
+  - Magic: large, slow projectiles (radius 9, speed 300), 1 a second, that fly to 220 units from the middle of the
+    shooter.
   - Every projectile deals the attack times the time between two shots (ranged: 0.25 x attack, magic: 1 x attack),
     with the elemental bonus, the style bonus and the elemental armour of the target: shooting deals as much damage
     per second as melee. The element and style are those of when it was shot.
   - It hits the first enemy it touches and is gone: for a player a hostile NPC that does not spare it (not the Wizard,
     not a job NPC, not the people of the quests), for an NPC a player. Players do not hit players and NPCs do not hit
-    NPCs; others fly through. It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
+    NPCs; others fly through, and so does who cannot be hurt now (the Tide Warden behind his shield). It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
     terrain that blocks players, except water and lava: it flies over those.
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.
   - An NPC hit by a projectile of a player is in a fight with that player: it chases it, also from outside its aggro
-    range, and counts the player as one who fought it (kills, XP, drops). The ranges are within every leash range, so
+    range, and counts the player as one who fought it (kills, XP, drops). The same goes for an NPC that a player
+    damages by touching it (also when the player stands still), when the NPC is not chasing anyone yet. The ranges are within every leash range, so
     an NPC can always come for who shoots at it.
   - Shooting stops a recall and the unlocking at an altar, like walking. It is not possible during the black screen
     of a private battle, with the free camera, or while dead.
 - NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs fight by touching, as before.
-  Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 250, magic 220), stand
+  Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 230, magic 200, middle to middle), stand
   still there and shoot at the place where the target is (it can step aside): ranged 4 projectiles a second, magic 1,
   of the same size and speed as those of players. An NPC that hits every few seconds (Gollums, Yetis, ...) shoots one
   projectile per hit with its full attack instead. What happens on a hit happens when its projectile hits (burning,
@@ -1677,11 +1681,12 @@ The attack on the village:
   | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 | ranged |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights; the user tried it, and for a real player it can be done from about level 35;
-  before the combat styles, with melee only: since then the Drowned Sailors shoot and the Deep Crawler casts, and the
-  balance has to be tried again): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
-  player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
-  the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
+- Balance (a test plays out these fights; the user tried it before the combat styles, and for a real player it could be done
+  from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
+  player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield,
+  every monster of the first wave in its own combat style, nature in melee against the Warden and steam with ranged against
+  his sailors, shooting the nearest through the shielded Warden) just wins with level 36 in every element, with no potion
+  left, and loses at level 35. (With melee only, before the combat styles, this was level 40 and 39.)
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the pier of the fishing village, next to the
   lantern where the Warden can be summoned, instead of in the town. It works from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.

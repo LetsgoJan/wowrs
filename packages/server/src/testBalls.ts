@@ -23,9 +23,9 @@ export function testNpcType(name: string, maxHealth: number, attack: number, cha
   return { ...type, stats: { ...type.stats, maxHealth, attack }, ...changes };
 }
 
-/** A Goblin with 50 max health and 5 attack, every element at level 1 (element earth). */
+/** A Goblin with 50 max health and 5 attack, every element at level 1 (element earth), that fights in melee (the real one shoots). */
 export const GOBLIN: NpcType = (() => {
-  const type = testNpcType("Goblin", 50, 5);
+  const { style: _style, ...type } = testNpcType("Goblin", 50, 5);
   return { ...type, stats: { ...type.stats, elementXp: perElement(0) } };
 })();
 
@@ -60,4 +60,10 @@ export function testNpc(id: string, x: number, y: number, map: GameMap, speed = 
   const npc = testGoblin(id, x, y);
   npc.brain = createNpcBrain({ ...GOBLIN, speed }, x, y, map);
   return npc;
+}
+
+/** The same NPC type, fighting in melee (for the tests of rules that are about walking up and touching). */
+export function melee<T extends { style?: unknown }>(type: T): T {
+  const { style: _style, ...rest } = type;
+  return rest as T;
 }

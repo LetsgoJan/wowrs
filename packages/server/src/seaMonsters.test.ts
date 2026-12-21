@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { allStyles } from "@wowrs/shared";
 import { MAPS, NPC_TYPES, emptyInventory, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { CRAWLER_TYPE } from "./villageAttack";
+import { melee } from "./testBalls";
 import { World } from "./world";
 
 describe("the sea monsters", () => {
@@ -11,8 +12,8 @@ describe("the sea monsters", () => {
 
   it("chase a player over every terrain, also off that of their spawn tile", () => {
     const world = new World(() => 0.5, MAPS.town, "town");
-    // From the grass of the village onto the beach.
-    const id = world.spawnNpcAt({ ...CRAWLER_TYPE, spawnMarker: "crabSpawn" }, tileCenter(866), tileCenter(970));
+    // From the grass of the village onto the beach (in melee, so that it has to come all the way).
+    const id = world.spawnNpcAt({ ...melee(CRAWLER_TYPE), spawnMarker: "crabSpawn" }, tileCenter(866), tileCenter(970));
     world.addPlayer("a", "Alice", {
       progress: { styleXp: allStyles(perElement(xpForLevel(60))), unlockedSpells: [], element: "water", mapId: "town", position: { x: tileCenter(874), y: tileCenter(970) }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
     });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { meleeOnly } from "@wowrs/shared";
-import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ProjectileShot, type ServerMessage } from "@wowrs/shared";
 import { SentState, StateMessages, forSending, shotForSending } from "./stateMessage";
 import { Game } from "./game";
 import { World } from "./world";
@@ -42,6 +42,19 @@ describe("state messages", () => {
     expect(seen(0)).toEqual([ids[0]]);
     expect(seen(OUTSIDE)).toEqual([ids[1]]);
     expect(seen(0, { width: 200, height: 100 })).toEqual(ids);
+  });
+
+  it("have the projectiles that can fly into view, and only the hits that can be seen", () => {
+    const shot = (id: number, x: number): ProjectileShot => ({ id, style: "magic", element: "fire", x, y: 0, dx: -1, dy: 0, firedAt: 10, reach: 200 });
+    const { state } = stateWith([]);
+    const withProjectiles = {
+      ...state,
+      projectiles: [shot(1, INSIDE + 200), shot(2, OUTSIDE + 400)],
+      projectileEnds: [{ id: 3, time: 20, x: 0, y: 0 }, { id: 4, time: 20, x: OUTSIDE, y: 0 }],
+    };
+    const msg = read(new StateMessages(withProjectiles).messageFor(new SentState(), { x: 0, y: 0 }, VIEW));
+    expect(msg.projectiles!.map((s) => s.id)).toEqual([1]);
+    expect(msg.projectileEnds).toEqual([{ id: 3, time: 20 }]);
   });
 
   it("have the bullets that can fly into view", () => {

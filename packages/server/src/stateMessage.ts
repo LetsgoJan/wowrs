@@ -1,4 +1,5 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, PROJECTILES, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */
 export interface MapState {
@@ -10,6 +11,9 @@ export interface MapState {
   stateOf: (id: string) => BallState;
   shots: BulletShot[];
   hits: BulletHit[];
+  /** Projectiles of ranged and magic shot this tick, and those that hit a ball (nothing: none). */
+  projectiles?: ProjectileShot[];
+  projectileEnds?: PlacedEnd[];
   work: WorkState;
   /** Only there in a private battle. */
   private?: true;
@@ -46,6 +50,14 @@ export function shotForSending(shot: BulletShot): BulletShot {
   return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1) };
 }
 
+/** A projectile as it is sent, rounded like a bullet; how far it flies to 1/100. */
+export function projectileForSending(shot: ProjectileShot): ProjectileShot {
+  return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1), reach: round(shot.reach, 2) };
+}
+
+/** The furthest a projectile flies. */
+const PROJECTILE_RANGE = Math.max(...Object.values(PROJECTILES).map((p) => p.range));
+
 const WORK_KINDS: readonly WorkKind[] = ["bubbles", "stumps", "rocks"];
 
 /** What a player was sent before: its next state message has only what is different (see stateDelta.ts). */
@@ -76,6 +88,8 @@ export class StateMessages {
 
   private shots: BulletShot[];
   private hits: BulletHit[];
+  private projectiles: ProjectileShot[];
+  private projectileEnds: PlacedEnd[];
   private time: number;
 
   constructor(private state: MapState) {
@@ -85,6 +99,8 @@ export class StateMessages {
     );
     this.shots = state.shots.map(shotForSending);
     this.hits = state.hits.map((h) => ({ ...h, time: round(h.time, 1) }));
+    this.projectiles = (state.projectiles ?? []).map(projectileForSending);
+    this.projectileEnds = state.projectileEnds ?? [];
     this.time = round(state.time, 1);
   }
 
@@ -100,7 +116,7 @@ export class StateMessages {
    */
   messageFor(sent: SentState, center: { x: number; y: number }, view: ViewSize, hidden: ReadonlySet<string> = new Set()): string | null {
     const { mapId } = this.state;
-    const { time, hits, shots } = this;
+    const { time, hits, shots, projectileEnds } = this;
     const near = new Map<string, BallState>();
     const whole: BallState[] = [];
     const changed: string[] = [];
@@ -118,9 +134,12 @@ export class StateMessages {
     const gone = [...sent.balls.keys()].filter((id) => !near.has(id));
     // A bullet fired outside the view can fly into it.
     const shotsNear = shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE));
+    const projectilesNear = this.projectiles.filter((s) => inView(center, view, s, VIEW_MARGIN + PROJECTILE_RANGE));
+    // Only the ends of projectiles near: those of the others mean nothing to this player.
+    const endsNear: ProjectileEnd[] = projectileEnds.filter((e) => inView(center, view, e, VIEW_MARGIN)).map((e) => ({ id: e.id, time: round(e.time, 1) }));
     const work = this.workFor(sent, center, view);
     sent.balls = near;
-    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && work === null) return null;
+    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && projectilesNear.length === 0 && endsNear.length === 0 && work === null) return null;
     const head = {
       type: "state",
       mapId,
@@ -128,6 +147,8 @@ export class StateMessages {
       ...(this.state.private ? { private: true as const } : {}),
       ...(hits.length > 0 ? { hits } : {}),
       ...(shotsNear.length > 0 ? { shots: shotsNear } : {}),
+      ...(endsNear.length > 0 ? { projectileEnds: endsNear } : {}),
+      ...(projectilesNear.length > 0 ? { projectiles: projectilesNear } : {}),
       ...(whole.length > 0 ? { balls: whole } : {}),
       ...(gone.length > 0 ? { gone } : {}),
     } satisfies Extract<ServerMessage, { type: "state" }>;

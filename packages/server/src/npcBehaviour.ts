@@ -1,5 +1,9 @@
 import {
   BLOCKING_TERRAINS,
+  PROJECTILES,
+  npcStyle,
+  shoots,
+  type CombatStyle,
   terrainAtPoint,
   wears,
   type GameMap,
@@ -66,6 +70,10 @@ export interface NpcBrain {
   progress?: { distance: number; ms: number };
   /** The player being chased. */
   targetId: string | null;
+  /** Its combat style: ranged and magic NPCs stand still at their shooting distance and shoot (see shootingNpcs in World). */
+  style: CombatStyle;
+  /** Ranged and magic: the time until it can shoot again (ms). */
+  msUntilShot: number;
 }
 
 /** Is this player a friend of the NPC with this brain: does it wear the item that the NPC spares? */
@@ -89,7 +97,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style">,
   x: number,
   y: number,
   map: GameMap,
@@ -124,6 +132,8 @@ export function createNpcBrain(
     stuckMs: undefined,
     progress: undefined,
     targetId: null,
+    style: npcStyle(type),
+    msUntilShot: 0,
   };
 }
 
@@ -205,7 +215,8 @@ export function moveNpc(
     if (!target) return;
     toX = target.x;
     toY = target.y;
-    stopAt = npc.radius + target.radius; // touching
+    // Touching; ranged and magic NPCs stand still where they can shoot it.
+    stopAt = shoots(brain.style) ? Math.max(npc.radius + target.radius, PROJECTILES[brain.style].npcDistance) : npc.radius + target.radius;
   } else if (brain.mode === "returning") {
     if (brain.stuckMs !== undefined && (brain.stuckMs -= dtMs) > 0) return;
     brain.stuckMs = undefined;

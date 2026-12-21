@@ -11,7 +11,7 @@ import {
   tileCenter,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { mapFromRows, testNpcType } from "./testBalls";
+import { mapFromRows, melee, testNpcType } from "./testBalls";
 import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp, walking } from "./testWorld";
 import { parseProgress } from "./progress";
 import { World } from "./world";
@@ -74,7 +74,7 @@ describe("World: NPCs", () => {
 });
 
 describe("World: NPC respawn", () => {
-  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const GOBLIN = melee(NPC_TYPES.find((t) => t.name === "Goblin")!);
   const npcs = (world: World) => world.snapshot().filter((b) => b.isNpc);
 
   it("brings a dead NPC back after NPC_RESPAWN_MS, as a new NPC on its spawn position with full health", () => {
@@ -124,7 +124,7 @@ describe("World: NPC respawn", () => {
 });
 
 describe("World: NPC behaviour", () => {
-  const GOBLIN = NPC_TYPES.find((t) => t.name === "Goblin")!;
+  const GOBLIN = melee(NPC_TYPES.find((t) => t.name === "Goblin")!);
   const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
   const npcPos = (world: World, id: string) => {
     const n = world.snapshot().find((p) => p.id === id)!;
@@ -173,8 +173,9 @@ describe("World: NPC behaviour", () => {
     // It chases the player, which outruns it, and is on its way home.
     for (let i = 0; i < 20 * 8; i++) world.tick(50);
     holdKeys(world, "a", NO_INPUT);
-    // Bob stands still on its home: it cannot get there.
+    // Bob stands still on its home: it cannot get there. His free camera is on, so he does not fight it.
     world.addPlayer("b", "Bob", { progress: { ...parseProgress("{}", "fire"), position: home } });
+    world.setWatching("b", true);
     for (let i = 0; i < 20 * 5 && world.hasBall(npc); i++) world.tick(50);
     expect(world.hasBall(npc)).toBe(false);
     const back = world.snapshot().filter((b) => b.isNpc);
@@ -224,13 +225,13 @@ describe("World: NPC behaviour", () => {
 });
 
 describe("World: Ent slow", () => {
-  const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
+  const ENT = melee(NPC_TYPES.find((t) => t.name === "Ent")!);
 
   it("Ents get aggro from 200 units, Goblins only from 100", () => {
     const world = worldWithPlayerInCenter();
     walking(world);  // NPCs only start chasing players that do not stand still
     const ent = world.spawnNpcAt(ENT, CENTER + 200, CENTER);
-    const goblin = world.spawnNpcAt(NPC_TYPES[0], CENTER - 150, CENTER);
+    const goblin = world.spawnNpcAt(melee(NPC_TYPES[0]), CENTER - 150, CENTER);
     world.tick(100);
     const x = (id: string) => world.snapshot().find((p) => p.id === id)!.x;
     expect(x(ent)).toBeLessThan(CENTER + 200); // running to the player

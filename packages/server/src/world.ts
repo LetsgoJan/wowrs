@@ -1,4 +1,5 @@
-import { DEATHS, KILLABLE_NPCS, KILLS, cloneStyleXp, count, emptyStyleXp, killCounter, meleeOnly } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { Projectiles, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
   keepInside,
@@ -73,7 +74,7 @@ import {
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { burnDamage, fight, poisonDamage, thaw, touching } from "./combat";
+import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, poisonDamage, talismanMultiplier, thaw, touching } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
@@ -153,6 +154,7 @@ export class World {
   /** Centers of the crow nests. */
   private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
+  private projectiles = new Projectiles();
   /** The altars: round stones nothing can move through. */
   private altars: { x: number; y: number; radius: number; element: Element }[];
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
@@ -660,6 +662,7 @@ export class World {
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
     if (this.map.bounds) keepInside(npc, this.map.bounds);
     npc.brain = createNpcBrain(type, npc.x, npc.y, this.map);
+    npc.style = npcStyle(type);
     this.balls.set(id, npc);
     return id;
   }
@@ -741,10 +744,121 @@ export class World {
     }
   }
 
-  /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs and snow, debug fast; 0 while frozen. */
+  /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs, snow and shooting, debug fast; 0 while frozen. */
   private speedFactor(player: Ball, npcs: readonly Ball[]): number {
     if (player.frozenMs !== undefined || player.crossing) return 0;
-    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * (player.debugFast ? DEBUG_FAST_FACTOR : 1);
+    const shooting = this.isShooting(player) ? 1 - SHOOTING_SLOW_PERCENT / 100 : 1;
+    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * shooting * (player.debugFast ? DEBUG_FAST_FACTOR : 1);
+  }
+
+  /** A player fights in another combat style. */
+  setStyle(id: string, style: CombatStyle): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    ball.style = style;
+    updatePlayerStats(ball); // attack follows the active style
+  }
+
+  /** A player holds the mouse button down to shoot at this point (with ranged or magic), or lets it go (null). */
+  aim(id: string, at: { x: number; y: number } | null): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    if (at) ball.aim = { x: at.x, y: at.y };
+    else delete ball.aim;
+  }
+
+  /** Is this player shooting now: holding the mouse button with ranged or magic, and able to? */
+  private isShooting(player: Ball): boolean {
+    return player.aim !== undefined && shoots(player.style) && !player.crossing && !player.watching && player.frozenMs === undefined;
+  }
+
+  /** Players that shoot fire their projectiles of this tick; shooting stops a recall and unlocking a spell. */
+  private shootPlayers(players: readonly Ball[], dtMs: number): void {
+    for (const p of players) {
+      p.msUntilShot = (p.msUntilShot ?? 0) - dtMs;
+      if (!this.isShooting(p) || !shoots(p.style)) {
+        p.msUntilShot = Math.max(0, p.msUntilShot);
+        continue;
+      }
+      const style = p.style;
+      const damage = shotDamage(p.attack, style) * talismanMultiplier(p);
+      while (p.msUntilShot <= 0) {
+        // The shots of one tick leave at the moments they are due, from where the player is now.
+        const at = this.timeMs + dtMs + p.msUntilShot;
+        this.projectiles.fire(p, style, p.aim!.x, p.aim!.y, Math.max(this.timeMs, at), damage, this.map, this.obstacles);
+        p.msUntilShot += shotIntervalMs(style);
+      }
+      delete p.recalling;
+      this.stopUnlocking(p);
+    }
+  }
+
+  /**
+   * Ranged and magic NPCs that chase someone within their shooting distance shoot at where it is: one projectile every
+   * shot interval, or every hit interval with their full hit for NPCs that hit.
+   */
+  private shootNpcs(npcs: readonly Ball[], targets: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>): void {
+    for (const npc of npcs) {
+      const brain = npc.brain;
+      if (!brain || !shoots(brain.style)) continue;
+      const style = brain.style;
+      brain.msUntilShot = Math.max(0, brain.msUntilShot - dtMs);
+      brain.msSincePoison += dtMs;
+      if (brain.mode !== "chasing" || frozen.has(npc.id) || brain.msUntilShot > 0) continue;
+      const target = targets.find((p) => p.id === brain.targetId);
+      if (!target || target.crossing) continue;
+      const reach = PROJECTILES[style].range + PROJECTILES[style].radius + target.radius;
+      if (Math.hypot(target.x - npc.x, target.y - npc.y) > reach) continue;
+      this.projectiles.fire(npc, style, target.x, target.y, this.timeMs, shotDamage(npc.attack, style, brain.hitIntervalMs), this.map, this.obstacles);
+      brain.msUntilShot = shotIntervalMs(style, brain.hitIntervalMs);
+    }
+  }
+
+  /**
+   * May this projectile hit this ball? A player's an NPC that can be fought by it; an NPC's a player that is there.
+   * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
+   */
+  private canHit(projectile: Projectile, target: Ball): boolean {
+    if (target.watching || target.crossing || target.shielded) return false;
+    if (projectile.byNpc) return !target.isNpc;
+    const shooter = this.balls.get(projectile.shooterId);
+    return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));
+  }
+
+  /**
+   * The projectiles that hit this tick: their damage (with the elemental bonus, the combat style bonus and armour) goes
+   * into `damage`. A player gets XP for what it really deals, in the element and style of the projectile, and the NPC
+   * it hits fights it (and comes for it). An NPC's projectile does what a hit of that NPC does.
+   */
+  private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
+    for (const { projectile, target } of hits) {
+      if (target.shielded || !this.balls.has(target.id)) continue;
+      const { shot } = projectile;
+      const shooter = this.balls.get(projectile.shooterId);
+      const amount =
+        projectile.damage *
+        elementDamageMultiplier(shot.element, target.element) *
+        styleDamageMultiplier(shot.style, target.style) *
+        armourMultiplier(target, shot.element) *
+        (shooter ? bloodlustMultiplier(shooter, target) : 1);
+      const before = damage.get(target.id) ?? 0;
+      const dealt = Math.max(0, Math.min(amount, target.health - before));
+      damage.set(target.id, before + amount);
+      if (!shooter) continue;
+      if (projectile.byNpc) {
+        const brain = shooter.brain;
+        if (brain?.burn) target.burn = { damagePerSecond: brain.burn.damagePerSecond, msLeft: brain.burn.durationMs };
+        if (brain?.freezeMs) target.frozenMs = brain.freezeMs;
+        if (brain?.poison && brain.msSincePoison >= brain.poison.intervalMs) {
+          addPoisonStack(target, brain.poison);
+          brain.msSincePoison = 0;
+        }
+        if (brain?.lifeStealPercent) shooter.health = Math.min(shooter.maxHealth, shooter.health + (dealt * brain.lifeStealPercent) / 100);
+        continue;
+      }
+      addXp(shooter, shot.element, dealt, shot.style);
+      if (dealt > 0) foughtBy(target, shooter);
+    }
   }
 
   /**
@@ -882,6 +996,11 @@ export class World {
     return this.fireSpitters.takeEvents();
   }
 
+  /** Projectiles of ranged and magic shot, and those that hit a ball, since the previous call. */
+  takeProjectileEvents(): { projectiles: ProjectileShot[]; projectileEnds: PlacedEnd[] } {
+    return this.projectiles.takeEvents();
+  }
+
   /** Returns the players that died since the previous call, with their progress to save. */
   takePlayerDeaths(): PlayerDeath[] {
     const deaths = this.playerDeaths;
@@ -941,8 +1060,12 @@ export class World {
       }
       if (npc.spawnedOn.size === 0) delete npc.spawnedOn;
     }
-    // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
+    // Ranged and magic shoot.
+    this.shootPlayers(players, dtMs);
+    this.shootNpcs(npcs, targets, dtMs, frozen);
+    // All damage of this tick (combat, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen), floorDamage(targets, this.map, dtMs));
+    this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.canHit(p, b)), damage);
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
@@ -998,7 +1121,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

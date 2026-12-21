@@ -31,6 +31,8 @@ describe("createNpcBrain", () => {
       floor: "darkGrass",
       mode: "home",
       targetId: null,
+      style: "melee",
+      msUntilShot: 0,
     });
   });
 });

@@ -20,6 +20,20 @@ function me(game: Game) {
 }
 
 describe("handleMessage", () => {
+  it("chooses the combat style and shoots at where the mouse is held", () => {
+    const game = testGame();
+    game.addPlayer("a", "Alice");
+    handleMessage(game, "a", { type: "setStyle", style: "magic" }, PROD);
+    const { x, y } = me(game);
+    handleMessage(game, "a", { type: "shoot", at: { x: x + 100, y } }, PROD);
+    game.worldOf("a")!.tick(50);
+    expect(me(game).style).toBe("magic");
+    expect(game.worldOf("a")!.takeProjectileEvents().projectiles).toHaveLength(1);
+    handleMessage(game, "a", { type: "shoot", at: null }, PROD);
+    game.worldOf("a")!.tick(2000);
+    expect(game.worldOf("a")!.takeProjectileEvents().projectiles).toHaveLength(0);
+  });
+
   it("ignores input and element changes from a connection that has not joined", () => {
     const world = testGame();
     expect(

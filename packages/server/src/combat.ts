@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, shoots, styleDamageMultiplier, type Element } from "@wowrs/shared";
 import { addXp, type Ball } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
@@ -24,6 +24,9 @@ export function touching(a: Ball, b: Ball): boolean {
  * target's health at the start of the tick.
  *
  * A player that wears a talisman deals more damage with its element.
+ *
+ * Combat styles: melee deals 30% more to ranged, ranged to magic, magic to melee. Ranged and magic deal no damage by
+ * touching (they shoot; see shooting.ts), but whoever touches them still fights them.
  *
  * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
  *
@@ -55,12 +58,18 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     p.inCombat = list.length > 0;
     // Someone with several opponents splits their attack, except NPCs with many heads (Hydras).
     const share = attackThisTick(p, list.length > 0, dtMs) / (p.brain?.fullAttackOnEach ? 1 : list.length);
-    if (p.brain?.poison) poisonOpponents(p.brain, list, dtMs);
+    if (p.brain?.poison && !shoots(p.style)) poisonOpponents(p.brain, list, dtMs);
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
       if (target.shielded) continue; // the Tide Warden behind his shield of water
-      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target) * talismanMultiplier(p) * armourMultiplier(target, p);
+      const amount =
+        share *
+        elementDamageMultiplier(p.element, target.element) *
+        styleDamageMultiplier(p.style, target.style) *
+        bloodlustMultiplier(p, target) *
+        talismanMultiplier(p) *
+        armourMultiplier(target, p.element);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
@@ -78,7 +87,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     const dealt = amount * Math.min(1, target.health / incoming);
     if (!attacker.isNpc) {
       addXp(attacker, attacker.element, dealt);
-      if (dealt > 0) (target.foughtBy ??= new Set()).add(attacker.id);
+      if (dealt > 0) foughtBy(target, attacker);
     }
     const lifeSteal = attacker.brain?.lifeStealPercent;
     if (lifeSteal) attacker.health = Math.min(attacker.maxHealth, attacker.health + (dealt * lifeSteal) / 100);
@@ -87,19 +96,29 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   return damageTaken;
 }
 
+/** A player damaged an NPC: the NPC counts it as one who fought it, and comes for it when it is not chasing anyone. */
+export function foughtBy(npc: Ball, player: Ball): void {
+  (npc.foughtBy ??= new Set()).add(player.id);
+  const brain = npc.brain;
+  if (brain && brain.mode !== "chasing" && !spares(brain, player)) {
+    brain.mode = "chasing";
+    brain.targetId = player.id;
+  }
+}
+
 /** 1, or more for a player that wears the talisman of the element it fights with. */
-function talismanMultiplier(attacker: Ball): number {
+export function talismanMultiplier(attacker: Ball): number {
   const amulet = attacker.equipment?.amulet;
   return amulet && TALISMANS[amulet] === attacker.element ? 1 + TALISMAN_PERCENT / 100 : 1;
 }
 
-/** 1, or less for a target that wears elemental armour of the attacker's element. */
-function armourMultiplier(target: Ball, attacker: Ball): number {
-  return target.equipment ? 1 - armourDefencePercent(Object.values(target.equipment), attacker.element) / 100 : 1;
+/** 1, or less for a target that wears elemental armour of the element of the attack. */
+export function armourMultiplier(target: Ball, element: Element): number {
+  return target.equipment ? 1 - armourDefencePercent(Object.values(target.equipment), element) / 100 : 1;
 }
 
 /** 1, or more when the attacker has bloodlust and the target's health is low enough. */
-function bloodlustMultiplier(attacker: Ball, target: Ball): number {
+export function bloodlustMultiplier(attacker: Ball, target: Ball): number {
   const lust = attacker.brain?.bloodlust;
   if (!lust || target.health >= (target.maxHealth * lust.belowHealthPercent) / 100) return 1;
   return 1 + lust.bonusPercent / 100;
@@ -111,6 +130,7 @@ function bloodlustMultiplier(attacker: Ball, target: Ball): number {
  * the last hit keeps counting while not fighting.
  */
 function attackThisTick(ball: Ball, fighting: boolean, dtMs: number): number {
+  if (shoots(ball.style)) return 0; // ranged and magic shoot instead
   const brain = ball.brain;
   if (brain?.hitIntervalMs === undefined) return fighting ? ball.attack * (dtMs / 1000) : 0;
   brain.msSinceHit += dtMs;

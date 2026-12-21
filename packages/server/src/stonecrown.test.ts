@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { allStyles } from "@wowrs/shared";
-import { NPC_TYPES, MOUNTAIN_NPCS, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
+import { NPC_TYPES, MOUNTAIN_NPCS, npcStyle, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
 import { CENTER, TEST_MAP } from "./testWorld";
 import { World } from "./world";
 
 /**
  * The balance of Stonecrown, by playing out whole fights: players with this level in every
- * element, standing still against one NPC until one side is gone.
+ * element, standing still against one NPC until one side is gone. They fight in the combat style of the NPC, so that
+ * neither side has the bonus of the combat styles (a ranged player shoots from where it stands).
  */
 const npcType = (name: string): NpcType => NPC_TYPES.find((t) => t.name === name)!;
 
@@ -24,6 +25,7 @@ function fight(name: string, level: number, element: Element, players = 1) {
     world.addPlayer(id, `Player ${i}`, {
       progress: {
         styleXp: allStyles(perElement(xpForLevel(level))),
+        style: npcStyle(type),
         unlockedSpells: [...ELEMENTS],
         element,
         mapId: "frelyord",
@@ -37,6 +39,7 @@ function fight(name: string, level: number, element: Element, players = 1) {
     });
   });
   const npc = world.spawnNpcAt(type, CENTER, CENTER);
+  for (const id of ids) world.aim(id, { x: CENTER, y: CENTER });
   let lost = 0;
   let ms = 0;
   while (world.hasBall(npc) && ids.some((id) => world.hasBall(id)) && ms < 300_000) {

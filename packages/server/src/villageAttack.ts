@@ -55,13 +55,14 @@ export const WARDEN_PHASES = [
 
 /** His health is that of one phase: every phase is a full health bar, and he never gets back health of a phase that is over. */
 export const WARDEN_TYPE = seaMonster(TIDE_WARDEN, WARDEN_PLACE.radius, 1400, WARDEN_PHASES[0].attack, 75, 150);
-export const SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, 130);
+/** The Drowned Sailors shoot (ranged) and the Deep Crawler casts (magic); the Tide Brute and the Tide Warden fight in melee. */
+export const SAILOR_TYPE: CalledNpcType = { ...seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, 130), style: "ranged" };
 /**
  * The sailors that the Tide Warden calls. They are lava: nature is the best element against him, but the worst
  * against them. They are faster than a player, so nobody outruns them.
  */
-export const WARDEN_SAILOR_TYPE = seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, MOVE_SPEED * 1.15, "lava");
-export const CRAWLER_TYPE = seaMonster(DEEP_CRAWLER, 9, 900, 50, 54, 140);
+export const WARDEN_SAILOR_TYPE: CalledNpcType = { ...seaMonster(DROWNED_SAILOR, 9, 400, 27, 48, MOVE_SPEED * 1.15, "lava"), style: "ranged" };
+export const CRAWLER_TYPE: CalledNpcType = { ...seaMonster(DEEP_CRAWLER, 9, 900, 50, 54, 140), style: "magic" };
 export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 1700, 65, 60, 110);
 export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, WARDEN_SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
 

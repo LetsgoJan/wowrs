@@ -18,6 +18,7 @@ import {
   totalLevel,
   xpPerElement,
   type BallState,
+  type CombatStyle,
   type PerElement,
   type StyleXp,
   type Bank,
@@ -79,6 +80,10 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   spawnedOn?: Set<string>;
   /** Only for players: what is counted for the rankings (kills, jobs, deaths, coins earned; see Leaderboard in docs/DESIGN.md). */
   counts?: Counts;
+  /** Only for players with ranged or magic that hold the mouse button: where they shoot at. */
+  aim?: { x: number; y: number };
+  /** Only for players: the time until they can shoot again (ms). */
+  msUntilShot?: number;
   /** Only for a developer with its free camera on: it stands still, nothing can hurt it and NPCs leave it alone. */
   watching?: boolean;
 }
@@ -123,10 +128,10 @@ export function setStyleXp(ball: Ball, xp: StyleXp): void {
   ball.elementXp = xpPerElement(ball.styleXp);
 }
 
-/** A player gets XP in an element, in its active combat style. NPCs get no XP. */
-export function addXp(ball: Ball, element: Element, amount: number): void {
+/** A player gets XP in an element, in its active combat style (or in `style`: that of a projectile). NPCs get no XP. */
+export function addXp(ball: Ball, element: Element, amount: number, style: CombatStyle = ball.style): void {
   if (ball.isNpc || !ball.styleXp) return;
-  ball.styleXp[ball.style][element] += amount;
+  ball.styleXp[style][element] += amount;
   ball.elementXp[element] += amount;
 }
 
