@@ -105,7 +105,11 @@ describe("handleMessage", () => {
   it("takes an unlocked pet with choosePet, and puts it away with null", () => {
     const world = testGame();
     world.addPlayer("a", "Alice");
-    for (let i = 0; i < 98; i++) handleMessage(world, "a", { type: "debugLevel", change: 1 }, DEV);
+    // 99 in all three combat styles (the debug key raises the active style).
+    for (const style of ["melee", "ranged", "magic"] as const) {
+      handleMessage(world, "a", { type: "setStyle", style }, PROD);
+      for (let i = 0; i < 98; i++) handleMessage(world, "a", { type: "debugLevel", change: 1 }, DEV);
+    }
     handleMessage(world, "a", { type: "choosePet", pet: me(world).element }, PROD);
     expect(me(world).pet).toBe(me(world).element);
     handleMessage(world, "a", { type: "choosePet", pet: null }, PROD);

@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { xpForLevel } from "@wowrs/shared";
+import { COMBAT_STYLES, xpForLevel, type CombatStyle } from "@wowrs/shared";
 import { parseProgress, serializeProgress } from "./progress";
 import { chooseSpell, fixedRandom, testWorld } from "./testWorld";
 
-/** A world with player "a" (active element water) at level 99 in water, level 1 in the rest. */
-function worldWithWater99() {
+/** A world with player "a" (active element water) at level 99 in water in `styles`, level 1 in the rest. */
+function worldWithWater99(styles: readonly CombatStyle[] = COMBAT_STYLES) {
   const world = testWorld(fixedRandom(0));
   world.addPlayer("a", "Alice");
   chooseSpell(world, "a", "water");
   world.addPlayer("b", "Bob");
   const progress = world.progress("a")!;
-  progress.styleXp.melee.water = xpForLevel(99);
+  for (const style of styles) progress.styleXp[style].water = xpForLevel(99);
   world.removePlayer("a");
   world.addPlayer("a", "Alice", { progress });
   return world;
@@ -34,6 +34,12 @@ describe("pets", () => {
     expect(petOf(world)).toBeUndefined();
     world.choosePet("b", "water");
     expect(petOf(world, "b")).toBeUndefined();
+  });
+
+  it("needs 99 in all three combat styles: 99 in melee and ranged is not enough", () => {
+    const world = worldWithWater99(["melee", "ranged"]);
+    world.choosePet("a", "water");
+    expect(petOf(world)).toBeUndefined();
   });
 
   it("is saved with the character and comes back", () => {

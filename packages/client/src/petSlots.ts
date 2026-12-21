@@ -1,4 +1,4 @@
-import { ELEMENTS, PET_LEVEL, petUnlocked, type ClientMessage, type Element, type PerElement } from "@wowrs/shared";
+import { ELEMENTS, PET_LEVEL, petUnlocked, type ClientMessage, type Element, type StyleLevels } from "@wowrs/shared";
 
 /** One slot of the pets window (see Pets in docs/DESIGN.md). */
 export interface PetSlot {
@@ -6,17 +6,17 @@ export interface PetSlot {
   unlocked: boolean;
   /** The player has this pet now. */
   chosen: boolean;
-  /** Below the pet: its element, or what unlocks it ("Water 99"). */
+  /** Below the pet: its element, or what unlocks it ("Water 99 x3": 99 in all three combat styles). */
   label: string;
 }
 
 const capitalized = (element: Element) => element[0].toUpperCase() + element.slice(1);
 
 /** The slots of the pets window: one per element, in the order of the elements. */
-export function petSlots(levels: PerElement, pet: Element | null): PetSlot[] {
+export function petSlots(levels: StyleLevels, pet: Element | null): PetSlot[] {
   return ELEMENTS.map((e) => {
     const unlocked = petUnlocked(levels, e);
-    return { pet: e, unlocked, chosen: pet === e, label: unlocked ? capitalized(e) : `${capitalized(e)} ${PET_LEVEL}` };
+    return { pet: e, unlocked, chosen: pet === e, label: unlocked ? capitalized(e) : `${capitalized(e)} ${PET_LEVEL} x3` };
   });
 }
 

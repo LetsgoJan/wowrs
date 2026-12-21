@@ -1410,11 +1410,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   for guests.
 
 ## Pets
-- A pet is a reward for the highest level: level 99 in an element unlocks the pet of that element, 7 pets in all.
+- A pet is a reward for the highest level: level 99 in an element in all three combat styles (melee, ranged and magic)
+  unlocks the pet of that element, 7 pets in all.
 - A player has one pet at a time, or none. It chooses in the pets window (see Menu): a slot for every pet; a click on an
   unlocked pet takes it, a click on the pet it has puts it away. A pet that is not unlocked is grey, with what unlocks it
-  below it ("Water 99"). The chosen pet is saved with the character, also for guests. When the level of its element goes
-  below 99 (only with the debug key), the pet is gone.
+  below it ("Water 99 x3": 99 in all three styles). The chosen pet is saved with the character, also for guests. When the
+  level of its element in one of the styles goes below 99 (only with the debug key), the pet is gone.
 - The chosen pet is always there, whatever the active element is. Everybody who sees the player sees its pet.
 - A pet is only to look at: nothing collides with it, it cannot be hit and it does nothing in combat, jobs or quests.
 - It floats about 20 units behind its player and follows smoothly, catching up when the player runs away; standing still,

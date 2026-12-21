@@ -1,4 +1,4 @@
-import { PET_RADIUS, type ClientMessage, type Element, type PerElement } from "@wowrs/shared";
+import { PET_RADIUS, type ClientMessage, type Element, type StyleLevels } from "@wowrs/shared";
 import { canvasShapes } from "./npcSprites";
 import { PET_DRAWINGS } from "./petSprites";
 import { petClick, petSlots, type PetSlot } from "./petSlots";
@@ -23,7 +23,7 @@ export class PetsWindow {
   }
 
   /** The own levels and pet, at every state. */
-  update(levels: PerElement, pet: Element | null): void {
+  update(levels: StyleLevels, pet: Element | null): void {
     const slots = petSlots(levels, pet);
     const key = JSON.stringify(slots);
     if (key === this.shown) return;

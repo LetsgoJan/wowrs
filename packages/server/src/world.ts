@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -882,7 +882,7 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     if (pet === null) delete ball.pet;
-    else if (petUnlocked(levelsOf(ball), pet)) ball.pet = pet;
+    else if (petUnlocked(styleLevels(ball.styleXp ?? emptyStyleXp()), pet)) ball.pet = pet;
   }
 
   /**

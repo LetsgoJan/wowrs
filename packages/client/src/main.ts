@@ -23,6 +23,7 @@ import {
   type AdminReply,
   unlockedPets,
   styleLevels,
+  emptyStyleXp,
 } from "@wowrs/shared";
 import { Aiming, screenToWorld } from "./aiming";
 import { ProjectileView } from "./projectiles";
@@ -618,8 +619,9 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       const me = msg.balls.find((b) => b.id === myId);
       if (me) predictor.serverState(me, msg.balls, now, possessions?.equipment);
       if (me) {
-        menu.allowPets(unlockedPets(me.elementLevels).length > 0);
-        pets.update(me.elementLevels, me.pet ?? null);
+        const levels = styleLevels(me.styleXp ?? emptyStyleXp());
+        menu.allowPets(unlockedPets(levels).length > 0);
+        pets.update(levels, me.pet ?? null);
       }
       bullets.receive(msg.time, msg.shots, msg.hits);
       projectiles.receive(msg.time, msg.projectiles, msg.projectileEnds);
