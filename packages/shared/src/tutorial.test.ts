@@ -63,11 +63,16 @@ describe("tutorial tasks", () => {
     });
   });
 
+  it("a player that has a quest has none, also when the 7 are not done", () => {
+    expect(tutorialTasks({}, true)).toEqual([]);
+    expect(tutorialTasks({ fishing: { made: 2, handedIn: 0 } }, true)).toEqual([]);
+  });
+
   it("once all 7 are done, they make way for starting the first quest; once that is done there are none", () => {
     const state: TutorialState = {};
     for (const job of JOB_IDS.slice(1)) state[job] = { made: 5, handedIn: 5 };
     state.fishing = { made: 5, handedIn: 4 };
-    expect(tutorialTasks(state, true)).toHaveLength(7);
+    expect(tutorialTasks(state, false)).toHaveLength(7);
     state.fishing.handedIn = 5;
     expect(tutorialTasks(state, false)).toEqual([{ id: "quest", text: "Start your first quest", done: false }]);
     expect(tutorialTasks(state, true)).toEqual([]);

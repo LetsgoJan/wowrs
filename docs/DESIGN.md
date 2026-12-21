@@ -1217,8 +1217,8 @@ combat style. Armour does nothing yet; it is only displayed.
   handed in since the talk count (also those handed in while still making them). After 5 the task is done: an open
   circle in front of it becomes a green check mark, and its text is grey and struck through.
 - Once all 7 are done they are gone, and one task takes their place: "Start your first quest" (the title then counts
-  "(0/1)"). Once the player has a quest, the list is gone for good. A player that started a quest before finishing the
-  7 tasks keeps them until they are done; then the list is gone.
+  "(0/1)"). A player that has a quest never sees the list, also when the 7 tasks are not done (for example players
+  that started Forty Paces before there were tutorial tasks).
 - The title is a bar with a small arrow: a click collapses the list to only the bar, and expands it again (like the chat).
   The browser remembers whether it is collapsed. A click on it does not take the keyboard from the game.
 - There is no reward. The server keeps the tasks and saves them with the character (see Characters and saving);

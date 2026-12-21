@@ -59,10 +59,11 @@ export function tutorialHandedIn(state: TutorialState, job: JobId, count: number
 /**
  * The tasks now. First the 7 tasks of the jobs, in their order: "Find the Fisher" until its NPC was
  * found, then "Catch 5 fish (2/5)" until 5 were made, then "Hand in 5 fish (1/5)" until 5 were handed
- * in; then it is done. Once all 7 are done, they make way for one task: FIRST_QUEST_TASK, until the
- * player has a quest (`questStarted`); then there are no tasks left (the list is gone).
+ * in; then it is done. Once all 7 are done, they make way for one task: FIRST_QUEST_TASK. A player
+ * that has a quest (`questStarted`) has no tasks at all (the list is gone), also when the 7 are not done.
  */
 export function tutorialTasks(state: TutorialState, questStarted: boolean): TutorialTask[] {
+  if (questStarted) return [];
   const jobTasks = JOB_IDS.map((job): TutorialTask => {
     const progress = state[job];
     if (!progress) return { id: job, text: `Find the ${JOB_NPCS[job].name}`, done: false };
@@ -73,7 +74,7 @@ export function tutorialTasks(state: TutorialState, questStarted: boolean): Tuto
     return { id: job, text: handIn, done: true };
   });
   if (jobTasks.some((t) => !t.done)) return jobTasks;
-  return questStarted ? [] : [{ id: "quest", text: FIRST_QUEST_TASK, done: false }];
+  return [{ id: "quest", text: FIRST_QUEST_TASK, done: false }];
 }
 
 /** Reads a saved or sent task list. Defensive: anything invalid is left out, counts are kept within 0 and TUTORIAL_GOAL. */
