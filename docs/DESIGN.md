@@ -7,11 +7,11 @@
   small for small creatures and large for large ones. Two balls touch when the distance between their
   centers is at most the sum of their radii. Characters are drawn as what they are (see Player or NPC),
   about as big as their ball, but for the game rules they are balls.
-- There are two big maps, Frelyord (8000 x 8000) and the starter town (see Starter town), and the inside of the
-  smithy (see Inside the smithy), a small map of its own. Every ball
+- There are two big maps, Frelyord (8000 x 8000) and the starter town (see Starter town), and the insides of the
+  smithy, the kitchen and the bank (see Insides of houses), each a small map of its own. Every ball
   is on one map; a player only sees the balls on its own map. A ball cannot cross the edge of its
   map: it stops against it. Players go from one big map to the other by teleporting at a Wizard (see
-  Elemental spells), and into and out of the smithy through its door.
+  Elemental spells), and into and out of those houses through their doors.
 - Beyond the edge of the map the screen is black.
 - The server runs at 20 ticks per second (50 ms per tick). After every tick it sends each player only
   what is near it: the balls and the work objects (fishing bubbles, stumps, ore rocks) on its screen and
@@ -206,7 +206,7 @@
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
   nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
 - Every map built from an image has exactly one player spawn and exactly one wizard spawn. The inside of a house
-  (see Inside the smithy) has a player spawn and no Wizard.
+  (see Insides of houses) has a player spawn and no Wizard.
 - Houses, doors, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen
   from above. Every house (a group of connected house tiles) gets its own roof, chosen from the
   position of the house so it is the same for everyone:
@@ -248,7 +248,7 @@
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
   mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
-  with a narrow path (3 tiles wide) from the door to the nearest street. The doors do nothing yet:
+  with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen and the bank lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
@@ -277,10 +277,10 @@
   - a signpost just outside the north, south and west gates, beside the road, that points out along it, with where it
     goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
 - One house on the east side of the square is the bank (see Bank): "Bank" on its roof, and the Banker
-  in front of its door (west of it).
+  inside (see Insides of houses). Its door is on its west side, 2 tiles south of the north-west corner.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
-  brewery (brewing kettle). The furnace of the smithy stands inside it (see Inside the smithy); the fireplace stands
-  against the wall of the kitchen, next to its door; the big brewing kettle stands free in the yard just south of the brewery, so a ball
+  brewery (brewing kettle). The furnace of the smithy and the fireplace of the kitchen stand inside them (see Insides of
+  houses); the door of the kitchen is in the middle of its east side; the big brewing kettle stands free in the yard just south of the brewery, so a ball
   can walk all around it.
 - The frozen lake is pale blue ice with darker patches of clear ice, white frosty streaks and thin
   wandering cracks.
@@ -290,16 +290,15 @@
   8, walkable), the furnace as a square stone block with a glowing open top (radius 12), the
   fireplace as a ring of stones around a fire with a grate (radius 12) and the brewing kettle as a
   copper kettle with brew, foam and a paddle (radius 40). All but the ice spots block movement like
-  altars. The places are named on the map in white italic text: "Smithy" above its door, "Kitchen" and "Brewery"
-  above their work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
+  altars. The places are named on the map in white italic text: "Smithy" and "Kitchen" above their door, "Brewery"
+  above its work spot, "Woodcutter", "Quarry" and "Frozen lake" in the middle of their
   work objects.
 - In the middle of the town is a roughly round stone square with the fountain in the middle and, south of it, the
   player spawn and a Wizard (4 tiles above the player spawn, as in Frelyord).
 - Every job has a job NPC with its deposit object next to it, and the cooking, smelting and
   brewing jobs also a supply object (see Jobs): the fisher and the fish basket on the beach just
   north of the pier; the woodcutter and the woodpile east of the woodcutter's hut; the miner and
-  the ore cart at the entrance of the quarry; the smith, the bar rack and the ore crate inside the smithy; the cook and the serving table north of the kitchen, the meat
-  barrel south of the fireplace; the ice sawyer and the ice sled on the snowy ground south of the
+  the ore cart at the entrance of the quarry; the smith, the bar rack and the ore crate inside the smithy; the cook, the serving table and the meat barrel inside the kitchen; the ice sawyer and the ice sled on the snowy ground south of the
   frozen lake; the brewer and the ale cart east of the brewing kettle, the malt sacks west of it.
 - North-west of the player spawn on the square stands the dev board (see Dev board), a wooden board with notes
   (radius 20) that blocks movement like an altar and is named on the map.
@@ -316,19 +315,25 @@
   cannot cross the streets or enter the town (light grass), the Baby Crabs stay on the sand and the
   Baby Snow Foxes cannot walk onto the frozen lake.
 
-### Inside the smithy
-- The smithy has an inside: a small map of its own with exactly the shape of the house on the map of the town (an H:
-  two wings joined by a hall). It is made from the house tiles of the town map, so it always has the shape of the
-  house: the edge of the house is a wall, the rest wooden floorboards. Beyond the walls the screen is black.
-- The door is in the same place inside as outside. E near the door (within 30 units of its edge, like a job
-  object) goes through it: from the town into the smithy ("Press E to enter"), and from the smithy back into the
-  town ("Press E to leave"). The player comes out 2 tiles from the door on the other side, facing away from it, and
-  stands still. Everything else of the player (health, a job in progress stops, ...) is as when teleporting.
-- Inside stand the furnace against the west wall next to the door, the ore crate north of it, and the smith with the
-  bar rack in the east wing. The smelting job works there as everywhere.
-- The inside of the smithy is a map like the others: players inside see each other, and a player that leaves the
-  game inside comes back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The
-  map of the world shows a player inside the smithy at its door.
+### Insides of houses
+- The smithy, the kitchen and the bank have an inside: each a small map of its own with exactly the shape of the house
+  on the map of the town (the smithy an H: two wings joined by a hall; the kitchen a rectangle; the bank an L). It is
+  made from the house tiles of the town map, so it always has the shape of the house: the edge of the house is a wall,
+  the rest wooden floorboards. Beyond the walls the screen is black.
+- The door is in the same place inside as outside, never in a corner of the house. E near the door (within 30 units
+  of its edge, like a job object) goes through it: from the town into the house ("Press E to enter"), and from the
+  house back into the town ("Press E to leave"). The player comes out 2 tiles from the door on the other side, facing
+  away from it, and stands still. Everything else of the player (health, a job in progress stops, ...) is as when
+  teleporting.
+- Inside the smithy stand the furnace against the west wall next to the door, the ore crate north of it, and the smith
+  with the bar rack in the east wing. The smelting job works there as everywhere.
+- Inside the kitchen stand the fireplace against the east wall south of the door, the meat barrel against the east
+  wall north of the door, and the cook with the serving table in the west part. The cooking job works there as
+  everywhere.
+- Inside the bank stands the Banker in the hall, 6 tiles east of the door, facing it (see Bank).
+- An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
+  back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
+  shows a player inside a house at its door. Inside, the tune is that of the town.
 - The floorboards are drawn as light brown planks with thin dark seams, the walls as dark grey stone blocks; a wall
   tile that has no floor next to it is black.
 
@@ -1257,8 +1262,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the total level with the picture of the skills. The tooltip of a skill tells its name, level and XP in this level.
 
 ## Bank
-- The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) in front of its
-  door, talks like the people of the quests (E: "Press E to talk").
+- The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) inside it (see
+  Insides of houses), talks like the people of the quests (E: "Press E to talk").
 - Without an account he offers one: "Open an account (500 coins)" costs 500 coins and gives a bank of 28 slots. Without
   the coins he says so and nothing happens.
 - With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
@@ -1658,7 +1663,7 @@ The attack on the village:
   for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
 
 ## To do (decided, but for later)
-- Insides for the kitchen and the brewery, like the smithy.
+- An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).
 - Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout
   or a fallen tree), to bring the world to life and help players find their way.
