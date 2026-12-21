@@ -1,3 +1,4 @@
+import { COINS_EARNED, count } from "@wowrs/shared";
 import {
   ALDOUS,
   ALDOUS_CAPE_SPOT,
@@ -290,6 +291,7 @@ export class FortyPaces implements Quest {
       return say("The village", "It does not take long. Afterwards you hear the sea again, and nothing else.", "Look around", shell);
     }
     player.coins = (player.coins ?? 0) + TREASURE_COINS;
+    count((player.counts ??= {}), COINS_EARNED, TREASURE_COINS);
     this.world.tell(player.id, { type: "coins", coins: TREASURE_COINS });
     return say("The village", "The chest is heavier than the crate was. Maud walks up the road without a coat, and does not look back.", "Look around", shell);
   }

@@ -1,3 +1,4 @@
+import { DEATHS, KILLABLE_NPCS, KILLS, count, killCounter } from "@wowrs/shared";
 import {
   SCREEN_FADE_MS,
   keepInside,
@@ -353,6 +354,7 @@ export class World {
     ball.quests = structuredClone(progress?.quests ?? {});
     if (progress?.bank) ball.bank = [...progress.bank];
     if (progress?.pet) ball.pet = progress.pet;
+    ball.counts = { ...progress?.counts };
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -388,6 +390,7 @@ export class World {
       ...(ball.bank ? { bank: [...ball.bank] } : {}),
       ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
       ...(ball.pet ? { pet: ball.pet } : {}),
+      ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
     };
   }
 
@@ -768,6 +771,19 @@ export class World {
     ball.health = ball.maxHealth;
   }
 
+  /** Every player that fought a dead NPC gets a kill (see Leaderboard in docs/DESIGN.md). */
+  private countKill(npc: Ball): void {
+    if (npc.friendly) return;
+    const kind = KILLABLE_NPCS.includes(npc.name) ? killCounter(npc.name) : null;
+    for (const id of npc.foughtBy ?? []) {
+      const player = this.balls.get(id);
+      if (!player || player.isNpc) continue;
+      const counts = (player.counts ??= {});
+      count(counts, KILLS);
+      if (kind) count(counts, kind);
+    }
+  }
+
   /** Debug: gives a player coins. */
   giveCoins(id: string, coins: number): void {
     const ball = this.balls.get(id);
@@ -815,6 +831,8 @@ export class World {
       return;
     }
     if (ball.health === 0) {
+      if (ball.isNpc) this.countKill(ball);
+      else count((ball.counts ??= {}), DEATHS);
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
       if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
@@ -941,7 +959,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

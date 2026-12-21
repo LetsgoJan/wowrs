@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { LEADERBOARD_PAGE_SIZE, rankCharacters, xpForLevel, type PerElement } from "@wowrs/shared";
-import { LEADERBOARD_CACHE_MS, LeaderboardCache, leaderboardReply } from "./leaderboard";
+import { STEP, startFortyPaces } from "./fortyPacesState";
+import { LEADERBOARD_CACHE_MS, LeaderboardCache, leaderboardReply, rank } from "./leaderboard";
 import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
 import { Game } from "./game";
@@ -21,7 +22,7 @@ describe("the leaderboard", () => {
       { name: "More", elementXp: { ...xp({ water: 10 }), steam: xpForLevel(1) + 1 } },
       { name: "Top", elementXp: xp({ lava: 5, earth: 12 }) },
     ]);
-    expect(rows.map((r) => [r.rank, r.name, r.totalLevel])).toEqual([
+    expect(rows.map((r) => [r.rank, r.name, r.value])).toEqual([
       [1, "Top", 22],
       [2, "More", 16],
       [3, "Ann", 16],
@@ -34,27 +35,27 @@ describe("the leaderboard", () => {
 
   it("gives a page, the number of pages and the own row; a page past the end is the last", () => {
     const ranking = rankCharacters(Array.from({ length: 60 }, (_, i) => ({ name: `P${String(i).padStart(2, "0")}`, elementXp: xp({ fire: 1 + i }) })));
-    const first = leaderboardReply(ranking, 0, "P00");
-    expect(first).toMatchObject({ type: "leaderboard", page: 0, pages: 3, own: { rank: 60, name: "P00" } });
+    const first = leaderboardReply("totalLevel", ranking, 0, "P00");
+    expect(first).toMatchObject({ type: "leaderboard", ranking: "totalLevel", page: 0, pages: 3, own: { rank: 60, name: "P00" } });
     if (first.type !== "leaderboard") throw new Error();
     expect(first.rows).toHaveLength(LEADERBOARD_PAGE_SIZE);
     expect(first.rows[0].name).toBe("P59");
-    const last = leaderboardReply(ranking, 9, undefined);
+    const last = leaderboardReply("totalLevel", ranking, 9, undefined);
     expect(last).toMatchObject({ page: 2, own: null });
     if (last.type === "leaderboard") expect(last.rows).toHaveLength(10);
-    expect(leaderboardReply([], 0, "x")).toMatchObject({ page: 0, pages: 1, rows: [], own: null });
+    expect(leaderboardReply("totalLevel", [], 0, "x")).toMatchObject({ page: 0, pages: 1, rows: [], own: null });
   });
 
   it("makes the ranking anew only after a while", () => {
     let made = 0;
     let time = 0;
     const cache = new LeaderboardCache(() => (made++, []), () => time);
-    cache.get();
+    cache.get("totalLevel");
     time = LEADERBOARD_CACHE_MS - 1;
-    cache.get();
+    cache.get("kills");
     expect(made).toBe(1);
     time = LEADERBOARD_CACHE_MS;
-    cache.get();
+    cache.get("totalLevel");
     expect(made).toBe(2);
   });
 
@@ -68,10 +69,36 @@ describe("the leaderboard", () => {
     const characters = new Characters(game, store);
     characters.devAccounts = new Set(["Dev"]);
     game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), elementXp: xp({ water: 20 }) } });
-    expect(characters.leaderboard(["b"]).map((r) => [r.name, r.totalLevel])).toEqual([
+    expect(rank(characters.leaderboard(["b"]), "totalLevel").map((r) => [r.name, r.value])).toEqual([
       ["Bob", 26],
       ["Old", 11],
       ["Guest 7", 9],
     ]);
+  });
+
+  it("ranks by counters, XP, play time and quests done, without those at 0", () => {
+    const of = (name: string, changes: object, playedMs = 0) => ({ name, progress: { ...fakeProgress(), ...changes }, playedMs });
+    const done = { ...startFortyPaces(), step: STEP.done };
+    const characters = [
+      of("Ann", { counts: { kills: 3, "kill:Goblin": 3 }, elementXp: { ...xp(), ice: 500 } }, 60_000),
+      of("Bob", { counts: { kills: 7, "job:fishing": 2 }, quests: { fortyPaces: done } }, 5_000),
+      of("Cy", {}),
+    ];
+    const ranked = (ranking: string) => rank(characters, ranking).map((r) => [r.rank, r.name, r.value]);
+    expect(ranked("kills")).toEqual([[1, "Bob", 7], [2, "Ann", 3]]);
+    expect(ranked("kill:Goblin")).toEqual([[1, "Ann", 3]]);
+    expect(ranked("job:fishing")).toEqual([[1, "Bob", 2]]);
+    expect(ranked("deaths")).toEqual([]);
+    expect(ranked("playTime")).toEqual([[1, "Ann", 60_000], [2, "Bob", 5_000]]);
+    expect(ranked("quests")).toEqual([[1, "Bob", 1]]);
+    expect(ranked("xp:ice")[0]).toEqual([1, "Ann", 500]);
+  });
+
+  it("knows the play time of saved characters", () => {
+    const store = new MemoryCharacterStore();
+    store.create("Old", "hash", fakeProgress());
+    store.addPlayTime([{ name: "Old", ms: 4000 }]);
+    const characters = new Characters(new Game(() => 0.5, { frelyord: openMap(30), town: openMap(20) }), store);
+    expect(characters.leaderboard([]).map((c) => [c.name, c.playedMs])).toEqual([["Old", 4000]]);
   });
 });

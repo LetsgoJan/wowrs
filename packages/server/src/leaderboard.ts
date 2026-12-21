@@ -1,36 +1,81 @@
-import { LEADERBOARD_PAGE_SIZE, leaderboardPages, type LeaderboardRow, type ServerMessage } from "@wowrs/shared";
+import {
+  ELEMENTS,
+  LEADERBOARD_PAGE_SIZE,
+  PLAY_TIME,
+  QUESTS_DONE,
+  TOTAL_LEVEL,
+  leaderboardPages,
+  rankBy,
+  rankCharacters,
+  type LeaderboardRow,
+  type ServerMessage,
+} from "@wowrs/shared";
+import { STEP } from "./fortyPacesState";
+import type { SavedProgress } from "./progress";
 
-/** How long a ranking is used again before it is made anew (ms): opening the leaderboard is cheap, also when many do. */
+/** How long the rankings are used again before they are made anew (ms): opening the leaderboard is cheap, also when many do. */
 export const LEADERBOARD_CACHE_MS = 2000;
 
-/** The reply to a request for a page of the leaderboard; a page past the end is the last page. */
-export function leaderboardReply(ranking: readonly LeaderboardRow[], page: number, ownName: string | undefined): ServerMessage {
-  const pages = leaderboardPages(ranking.length);
+/** A character as the rankings see it (see Leaderboard in docs/DESIGN.md). */
+export interface RankedCharacter {
+  name: string;
+  progress: SavedProgress;
+  playedMs: number;
+}
+
+/** How many quests a character has finished. */
+export function questsDone(progress: SavedProgress): number {
+  return progress.quests?.fortyPaces?.step === STEP.done ? 1 : 0;
+}
+
+/** The number a character is ranked by in a ranking (not the total level). */
+function valueOf(c: RankedCharacter, ranking: string): number {
+  if (ranking === PLAY_TIME) return c.playedMs;
+  if (ranking === QUESTS_DONE) return questsDone(c.progress);
+  const element = ELEMENTS.find((e) => ranking === `xp:${e}`);
+  if (element) return Math.floor(c.progress.elementXp[element]);
+  return c.progress.counts?.[ranking] ?? 0;
+}
+
+/** One ranking of these characters. */
+export function rank(characters: readonly RankedCharacter[], ranking: string): LeaderboardRow[] {
+  if (ranking === TOTAL_LEVEL) return rankCharacters(characters.map((c) => ({ name: c.name, elementXp: c.progress.elementXp })));
+  return rankBy(characters.map((c) => ({ name: c.name, value: valueOf(c, ranking) })));
+}
+
+/** The reply to a request for a page of a ranking; a page past the end is the last page. */
+export function leaderboardReply(ranking: string, rows: readonly LeaderboardRow[], page: number, ownName: string | undefined): ServerMessage {
+  const pages = leaderboardPages(rows.length);
   const shown = Math.min(Math.max(0, Math.floor(page)), pages - 1);
   return {
     type: "leaderboard",
+    ranking,
     page: shown,
     pages,
-    rows: ranking.slice(shown * LEADERBOARD_PAGE_SIZE, (shown + 1) * LEADERBOARD_PAGE_SIZE),
-    own: ranking.find((r) => r.name === ownName) ?? null,
+    rows: rows.slice(shown * LEADERBOARD_PAGE_SIZE, (shown + 1) * LEADERBOARD_PAGE_SIZE),
+    own: rows.find((r) => r.name === ownName) ?? null,
   };
 }
 
-/** Keeps a ranking for LEADERBOARD_CACHE_MS. */
+/** Keeps the characters, and the rankings made of them, for LEADERBOARD_CACHE_MS. */
 export class LeaderboardCache {
-  private ranking: LeaderboardRow[] | null = null;
+  private characters: RankedCharacter[] | null = null;
+  private rankings = new Map<string, LeaderboardRow[]>();
   private madeAt = 0;
 
   constructor(
-    private make: () => LeaderboardRow[],
+    private make: () => RankedCharacter[],
     private now: () => number = Date.now,
   ) {}
 
-  get(): LeaderboardRow[] {
-    if (!this.ranking || this.now() - this.madeAt >= LEADERBOARD_CACHE_MS) {
-      this.ranking = this.make();
+  get(ranking: string): LeaderboardRow[] {
+    if (!this.characters || this.now() - this.madeAt >= LEADERBOARD_CACHE_MS) {
+      this.characters = this.make();
+      this.rankings.clear();
       this.madeAt = this.now();
     }
-    return this.ranking;
+    let rows = this.rankings.get(ranking);
+    if (!rows) this.rankings.set(ranking, (rows = rank(this.characters, ranking)));
+    return rows;
   }
 }

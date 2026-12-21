@@ -16,8 +16,7 @@ import {
   type Equipment,
   type Inventory,
   type MoveInput,
-  type Stats,
-} from "@wowrs/shared";
+  type Stats, type Counts } from "@wowrs/shared";
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
 export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall" | "unlocking"> {
@@ -67,6 +66,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   crossing?: { phase: "out" | "in"; ms: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
+  /** Only for players: what is counted for the rankings (kills, jobs, deaths, coins earned; see Leaderboard in docs/DESIGN.md). */
+  counts?: Counts;
   /** Only for a developer with its free camera on: it stands still, nothing can hurt it and NPCs leave it alone. */
   watching?: boolean;
 }

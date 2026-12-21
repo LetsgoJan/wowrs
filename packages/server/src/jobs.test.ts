@@ -87,6 +87,7 @@ describe("jobs", () => {
     expect(p.inventory![0]).toBe("fish");
     expect(p.coins).toBe(0);
     expect(jobs.takeEvents("a")).toEqual([{ type: "reward", job: "fishing", xp: 224 }]);
+    expect(p.counts).toEqual({ "job:fishing": 1 });
     expect(jobs.takeEvents("a")).toEqual([]);
   });
 
@@ -137,6 +138,7 @@ describe("jobs", () => {
     jobs.key(p, true);
     expect(jobs.isWorking("a")).toBe(false);
     expect([p.elementXp.water, p.coins]).toEqual([before, 0]);
+    expect(p.counts ?? {}).toEqual({});
     expect(jobs.takeEvents("a")).toEqual([]);
   });
 

@@ -36,7 +36,7 @@ export interface CharacterStore {
   rename(name: string, newName: string): boolean;
   setPin(name: string, pinHash: string): void;
   /** Every character, accounts and guests, with its progress. */
-  all(): { name: string; progress: SavedProgress }[];
+  all(): { name: string; progress: SavedProgress; playedMs: number }[];
   /** Removes the guests last saved before this time (ms); returns how many. */
   removeGuests(savedBefore: number): number;
   close(): void;
@@ -56,8 +56,8 @@ export class MemoryCharacterStore implements CharacterStore {
 
   constructor(private now: () => number = Date.now) {}
 
-  all(): { name: string; progress: SavedProgress }[] {
-    return [...this.characters].map(([name, c]) => ({ name, progress: JSON.parse(c.json) as SavedProgress }));
+  all(): { name: string; progress: SavedProgress; playedMs: number }[] {
+    return [...this.characters].map(([name, c]) => ({ name, progress: JSON.parse(c.json) as SavedProgress, playedMs: c.playedMs }));
   }
 
   load(name: string): StoredCharacter | undefined {
@@ -209,9 +209,9 @@ export class SqliteCharacterStore implements CharacterStore {
     return result.changes === 1;
   }
 
-  all(): { name: string; progress: SavedProgress }[] {
-    const rows = this.db.prepare("SELECT name, progress FROM characters").all() as { name: string; progress: string }[];
-    return rows.map(({ name, progress }) => ({ name, progress: parseProgress(progress, this.fallbackElement()) }));
+  all(): { name: string; progress: SavedProgress; playedMs: number }[] {
+    const rows = this.db.prepare("SELECT name, progress, total_play_ms FROM characters").all() as { name: string; progress: string; total_play_ms: number }[];
+    return rows.map(({ name, progress, total_play_ms }) => ({ name, progress: parseProgress(progress, this.fallbackElement()), playedMs: total_play_ms }));
   }
 
   setPin(name: string, pinHash: string): void {

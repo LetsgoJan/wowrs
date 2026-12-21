@@ -264,7 +264,7 @@ wss.on("connection", (socket, req) => {
       return;
     }
     if (msg.type === "leaderboard") {
-      send(socket, leaderboardReply(leaderboard.get(), msg.page, characters.characterOf(id)));
+      send(socket, leaderboardReply(msg.ranking, leaderboard.get(msg.ranking), msg.page, characters.characterOf(id)));
       return;
     }
     if (isBoardRequest(msg)) {

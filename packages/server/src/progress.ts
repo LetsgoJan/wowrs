@@ -1,3 +1,4 @@
+import { parseCounts, type Counts } from "@wowrs/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
@@ -28,6 +29,8 @@ export interface SavedProgress {
   equipment?: Equipment;
   /** The slots of its bank account (nothing: no account). */
   bank?: Bank;
+  /** What is counted for the rankings (nothing: nothing yet). */
+  counts?: Counts;
   /** The element of its pet (nothing: no pet). */
   pet?: Element;
 }
@@ -108,11 +111,13 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const bank = parseBank(raw.bank)?.map(stillExists);
   const inventory = parseInventory(raw.inventory).map(stillExists);
   const equipment = parseEquipment(raw.equipment);
+  const counts = parseCounts(raw.counts);
   return {
     ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),
     ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
+    ...(Object.keys(counts).length > 0 ? { counts } : {}),
     elementXp,
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,

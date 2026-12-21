@@ -1,3 +1,4 @@
+import { COINS_EARNED, count as addCount } from "@wowrs/shared";
 import {
   INVENTORY_FULL,
   JOB_ITEMS,
@@ -26,5 +27,6 @@ export function useStation(player: Ball, station: Station): JobEvent | null {
   if (count === 0) return { type: "notice", text: nothingToHandIn(station.job) };
   const coins = count * itemValue(item);
   player.coins = (player.coins ?? 0) + coins;
+  addCount((player.counts ??= {}), COINS_EARNED, coins);
   return { type: "coins", coins };
 }
