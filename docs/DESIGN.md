@@ -671,6 +671,14 @@
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
 
+Combat styles of the NPCs (see Combat styles); a baby has the style of the grown-up:
+
+| Style | NPCs |
+|---|---|
+| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor |
+| magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler |
+| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Dragon, Magma Golem, Granite Golem, Tide Warden, Tide Brute |
+
 ### NPC specials
 - Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
   NPCs multiply: with two Ents on you, you move at 0.75 x 0.75 = 56.25% of your speed.
@@ -913,27 +921,34 @@ Every ball (player and NPC) has:
 - **Armour**
 - **Attack**
 - **Active element**
-- **Element XP** for each of the 7 elements
-- **Element level** for each of the 7 elements, derived from its XP (see Experience and levels)
-- **Total level**: the sum of all element levels
+- **Combat style**: melee, ranged or magic (see Combat styles)
 
 Player stats:
-- **Max health** = 65 + 5 x total level.
-- **Attack** = 9 + the level of the active element. It changes right away when switching element.
+- **XP** and a **level** for every element in every combat style: 21 in all ("fire melee", "fire ranged",
+  "fire magic", ...), each derived from its own XP (see Experience and levels).
+- **Element level**: the highest of the three levels of an element (used where a single level of an element is
+  needed: jobs, the average level of quests and zones).
+- **Total level**: the sum of all 21 levels.
+- **Max health** = 65 + 5 x total level / 3, rounded down.
+- **Attack** = 9 + 60% of the level of the active element in the active combat style + 20% of each of the two other
+  combat styles of that element (not rounded). Example: fighting ranged with fire ranged 40, fire magic 20 and fire
+  melee 10: 9 + 0.6 x 40 + 0.2 x 20 + 0.2 x 10 = 39. It changes right away when switching element or style.
 - Health regen 5%, armour 0.
-- A new character has 0 XP in every element, so every element at level 1: total level 7,
-  max health 100 and attack 10. They start with full health.
+- A new character has 0 XP everywhere, so all 21 levels at 1: total level 21, max health 100 and attack 10. It starts
+  with full health, in melee.
+- The XP that characters had before there were combat styles became the XP of their melee (per element).
 
-NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it is only displayed.
+NPC stats are fixed per type and listed under NPCs: one element with a level (the other elements level 1), and a
+combat style. Armour does nothing yet; it is only displayed.
 
 ## Experience and levels
-- Every element has its own XP. The element level follows from the XP with the RuneScape formula:
+- Every element has its own XP in every combat style (21 in all). A level follows from its XP with the RuneScape formula:
   total XP needed for level L = floor( 1/4 * sum over n = 1 .. L-1 of floor( n + 300 * 2^(n/7) ) ).
   Examples: level 2 = 83 XP, level 10 = 1,154 XP, level 99 = 13,034,431 XP.
 - Level 1 is the lowest level (0 XP); level 99 is the highest. XP keeps counting above
   level 99, but the level stays 99.
 - XP is earned in combat by players only (NPCs never gain XP): 1 XP per point of damage dealt,
-  to the player's active element only.
+  to the player's active element in its active combat style only.
   Damage is continuous, so XP is too (it does not have to be a whole number).
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
@@ -941,8 +956,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   goes up by the same amount (e.g. 50/100 becomes 55/105). A level up shows a popup (see Interface).
 - Levels only go down with the debug key (see below). When max health goes down, current health
   is only lowered if it is above the new max (e.g. 105/105 becomes 100/100, 65/105 becomes 65/100).
-- Debug feature: + (or =, the same key without Shift) raises the level of the active element by 1,
-  - lowers it by 1. The XP of that element is set to the start of the new level. It stays within
+- Debug feature: + (or =, the same key without Shift) raises the level of the active element in the active combat
+  style by 1, - lowers it by 1. Its XP is set to the start of the new level. It stays within
   level 1 to 99. Holding the key repeats it. This does not work when the server runs with
   NODE_ENV=production.
 
@@ -990,12 +1005,48 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   | water | fire | ice, earth |
 
   The elements form a circle: each has +50% against the next one and +25% against the two after that. Against every other element (including its own) the bonus is 0%.
+- Combat style bonus (see Combat styles): melee +30% against ranged, ranged +30% against magic, magic +30% against
+  melee, by the style of the attacker and the style the target has now. It multiplies with the elemental bonus
+  (fire melee against ice ranged: 1.5 x 1.3 = 1.95 times the damage), for players and NPCs alike.
 - Armour (the stat) does nothing yet. Elemental armour (see Equipment) takes 1% per worn piece off the damage from an
   opponent of its element, after the elemental bonus.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
 - A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
 - Players pass through each other and do not fight each other (for now).
 - Fighting balls shake by at most 1 unit. The shaking is visual only and does not change their actual position.
+
+## Combat styles
+- Every player fights in one of three combat styles: melee, ranged or magic. Shift + 1 chooses melee, Shift + 2 ranged,
+  Shift + 3 magic (not on the elements). Its level per element is its own (see Stats). The style is saved with the
+  character.
+- Melee: fighting by touching, as described under Combat.
+- Ranged and magic: while the left mouse button is held down on the game (not on a window or a button), the player
+  shoots projectiles at the mouse pointer. A player with ranged or magic that touches an NPC deals no damage by
+  touching; the NPC still fights it as usual.
+  - Ranged: small, quick projectiles (radius 3, speed 700), 4 a second, that fly 300 units.
+  - Magic: large, slow projectiles (radius 9, speed 300), 1 a second, that fly 260 units.
+  - Every projectile deals the attack times the time between two shots (ranged: 0.25 x attack, magic: 1 x attack),
+    with the elemental bonus, the style bonus and the elemental armour of the target: shooting deals as much damage
+    per second as melee. The element and style are those of when it was shot.
+  - It hits the first enemy it touches and is gone: for a player a hostile NPC that does not spare it (not the Wizard,
+    not a job NPC, not the people of the quests), for an NPC a player. Players do not hit players and NPCs do not hit
+    NPCs; others fly through. It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
+    terrain that blocks players, except water and lava: it flies over those.
+  - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.
+  - An NPC hit by a projectile of a player is in a fight with that player: it chases it, also from outside its aggro
+    range, and counts the player as one who fought it (kills, XP, drops). The ranges are within every leash range, so
+    an NPC can always come for who shoots at it.
+  - Shooting stops a recall and the unlocking at an altar, like walking. It is not possible during the black screen
+    of a private battle, with the free camera, or while dead.
+- NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs fight by touching, as before.
+  Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 250, magic 220), stand
+  still there and shoot at the place where the target is (it can step aside): ranged 4 projectiles a second, magic 1,
+  of the same size and speed as those of players. An NPC that hits every few seconds (Gollums, Yetis, ...) shoots one
+  projectile per hit with its full attack instead. What happens on a hit happens when its projectile hits (burning,
+  freezing, poison, life steal, bloodlust). A ranged or magic NPC that is touched by its target does not fight by
+  touching either: it keeps shooting. The Hydra and the Dragon (that hit everybody around them) are melee.
+- Everybody sees the projectiles: ranged as a small streak in the color of its element, magic as a large glowing ball
+  in the color of its element.
 
 ## Interface
 - Name label: above every ball (player and NPC), its name followed by the level of its active
@@ -1027,6 +1078,9 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
   spells) is drawn darker, with a small yellow padlock in the ball above the key number.
+- Combat style: left of the elemental spells three small round buttons, a sword (melee), a bow (ranged) and a staff
+  (magic), with "Shift 1", "Shift 2" and "Shift 3" below them; the active one has a wide white border. A click on one
+  is the same as its keys.
 - Matchups: in every elemental spell but the active one, small, right of the lock and the key number and halfway
   between them in height, stands how the active element
   does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "+50%"
@@ -1043,18 +1097,19 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   2. Health regen in green, in exact HP per second (e.g. "+2.5 HP/s").
   3. Armour in blue.
   4. Attack in red.
-  5. Every element with its element level, each on its own line in the element's color, in the order of the elemental
-     spells, e.g. "Water (1)". The active one has " - active" behind it.
-  6. Total level in white.
+  5. Every element with its three levels, each on its own line in the element's color, in the order of the elemental
+     spells, e.g. "Water (melee 5, ranged 1, magic 3)". The active one has " - active" behind it.
+  6. The combat style, e.g. "Style: ranged".
+  7. Total level in white.
 - XP bar: when the player gains XP in an element, a purple progress bar appears below that
-  element's ball in the elemental spells, with the current level of that element above it
-  (e.g. "Level 5"). The bar shows progress within the current level, not total XP: the
+  element's ball in the elemental spells, with the current level of that element in the style that got it above it
+  (e.g. "Ranged 5"). The bar shows progress within the current level, not total XP: the
   black text inside is XP earned since the start of this level / XP this level takes
   (e.g. 37/91 at 120 XP, since level 2 starts at 83 and level 3 at 174). At level 99 the
   bar is full and shows "MAX". The bar stays visible for 3 seconds after the last XP gain,
   then fades out in 0.5 seconds. Room for it is always reserved below the balls.
-- Level up popup: when one of the player's elements levels up, a large text appears a bit
-  above the center of the screen, e.g. "Fire Level 15!", in the color of that element
+- Level up popup: when one of the player's levels goes up, a large text appears a bit
+  above the center of the screen, e.g. "Fire ranged level 15!", in the color of that element
   (with a black outline for readability). It slowly rises 60 pixels over 2 seconds, stays
   fully visible for the first 40% of that time and then fades out. A jump of several levels
   at once shows one popup with the new level; several popups at once are stacked.
@@ -1234,6 +1289,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   slides on.
 - NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
+- Shift + 1, 2, 3: switch combat style to melee, ranged, magic (see Combat styles).
+- Hold the left mouse button on the game: shoot at the mouse pointer, with ranged or magic.
 - Click (left mouse button) on an elemental spell or the recall spell at the bottom of the screen: the same as its
   key. The mouse pointer turns into a hand over them. The open shop and inventory screen lie over the spells.
 - Movement runs in fixed steps of 1/60 s, with the same code on the client and the server. Every
@@ -1316,8 +1373,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - It is saved with the character and kept when dying. Other players do not see it.
 
 ### Skills
-- The skills view shows the level of each of the 7 elements, with its symbol in a ball in its color instead of its name, and
-  the total level with the picture of the skills. The tooltip of a skill tells its name, level and XP in this level.
+- The skills view shows a grid: a row for each of the 7 elements (its symbol in a ball in its color instead of its
+  name) and a column for melee, ranged and magic (a sword, a bow, a staff), with the level in every cell, and the total
+  level with the picture of the skills. The tooltip of a cell tells its name ("Fire ranged"), level and XP in this
+  level. The active element and style are marked.
 
 ## Bank
 - The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) inside it (see
@@ -1609,16 +1668,18 @@ The attack on the village:
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again, with the same black screen
   ("Press E to summon the Warden"), as often as it wants. The only new reward is the XP of the fight, and the chance of a Water Talisman.
 
-  | Sea monster | Radius | Max health | Attack | Speed | Element level |
-  |---|---|---|---|---|---|
-  | Tide Warden | 24 | 3 x 1,400 | 65 / 95 / 130 | 150 | water 75 |
-  | Tide Brute | 14 | 1,700 | 65 | 110 | water 60 |
-  | Deep Crawler | 9 | 900 | 50 | 140 | water 54 |
-  | Drowned Sailor (first wave) | 9 | 400 | 27 | 130 | water 48 |
-  | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 |
+  | Sea monster | Radius | Max health | Attack | Speed | Element level | Combat style |
+  |---|---|---|---|---|---|---|
+  | Tide Warden | 24 | 3 x 1,400 | 65 / 95 / 130 | 150 | water 75 | melee |
+  | Tide Brute | 14 | 1,700 | 65 | 110 | water 60 | melee |
+  | Deep Crawler | 9 | 900 | 50 | 140 | water 54 | magic |
+  | Drowned Sailor (first wave) | 9 | 400 | 27 | 130 | water 48 | ranged |
+  | Drowned Sailor (called by the Warden) | 9 | 400 | 27 | 230 | lava 48 | ranged |
 
   All have 5% health regen, no armour, an aggro range of 650 and a leash range of 1,100.
-- Balance (a test plays out these fights; the user tried it, and for a real player it can be done from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
+- Balance (a test plays out these fights; the user tried it, and for a real player it can be done from about level 35;
+  before the combat styles, with melee only: since then the Drowned Sailors shoot and the Deep Crawler casts, and the
+  balance has to be tried again): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield, nature against
   the Warden and steam against his sailors) just wins with level 40 in every element, with no potion left, and loses at level 39.
 
@@ -1704,7 +1765,7 @@ The attack on the village:
 ## Leaderboard
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
   chosen one. It opens on Total level.
-  - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...).
+  - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...: its three combat styles together).
   - Kills: All kills, one for every kind of NPC ("Goblins", "Baby Giants", ...), and "Tide Wardens": how often the
     player beat the Tide Warden (see Forty Paces), also when it was summoned. The other sea monsters only count in All kills.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
@@ -1713,7 +1774,7 @@ The attack on the village:
 - Every character is in it, accounts and guests, except the developers. In every ranking but Total level only those
   with more than 0 are in it.
 - Total level: equal total levels go by all XP together, then by name. A row shows the rank, the name, the total level
-  and the best element with its level (in its color; with equal levels the first in the order of the elements). The
+  and the best element with its element level (in its color; with equal levels the first in the order of the elements). The
   other rankings: the rank, the name and the number (play time in hours and minutes); equal numbers go by name.
 - 25 rows per page, with Previous and Next; the own row is highlighted, and below the list it says the own place:
   "You: #12, total level 40" (in other rankings: "You: #3, 120"). Not in that ranking: nothing.
