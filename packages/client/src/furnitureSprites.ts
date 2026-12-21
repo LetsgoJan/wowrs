@@ -200,8 +200,9 @@ export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h:
   goldBars: (s, w, h) => {
     // A pyramid of gold bars.
     const bar = (x: number, y: number) => {
-      s.poly([x, y, x + 0.9, y, x + 0.8, y + 0.5, x + 0.1, y + 0.5], GOLD);
-      s.line([x + 0.2, y + 0.12, x + 0.7, y + 0.12], 0.05, "#f6d77a");
+      // An ingot: its narrow top up, its wide foot down.
+      s.poly([x + 0.1, y, x + 0.8, y, x + 0.9, y + 0.5, x, y + 0.5], GOLD);
+      s.line([x + 0.22, y + 0.12, x + 0.68, y + 0.12], 0.05, "#f6d77a");
     };
     for (let i = 0; i < 3; i++) bar(0.05 + i * (w - 1) / 2, h - 0.7);
     for (let i = 0; i < 2; i++) bar(0.5 + i * (w - 1) / 2, h - 1.25);
