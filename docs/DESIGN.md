@@ -676,9 +676,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 
 | Style | NPCs |
 |---|---|
-| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor |
+| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon |
 | magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler |
-| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Dragon, Magma Golem, Granite Golem, Tide Warden, Tide Brute |
+| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute |
 
 ### NPC specials
 - Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
@@ -733,8 +733,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.
 - Mountain Troll: regenerates at all times like the Bog Troll, but 1% of its max health per second (20).
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
-- Dragon: its breath hits everybody who fights it: every 2 seconds each of them takes the full 120 (not split, like
-  the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
+- Dragon: ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
+  at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
   (a new hit restarts the burn). It leaves a Fire Talisman 1 in 200 times (see Inventory and coins).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
@@ -1048,7 +1048,8 @@ combat style. Armour does nothing yet; it is only displayed.
   of the same size and speed as those of players. An NPC that hits every few seconds (Gollums, Yetis, ...) shoots one
   projectile per hit with its full attack instead. What happens on a hit happens when its projectile hits (burning,
   freezing, poison, life steal, bloodlust). A ranged or magic NPC that is touched by its target does not fight by
-  touching either: it keeps shooting. The Hydra and the Dragon (that hit everybody around them) are melee.
+  touching either: it keeps shooting. The Hydra (that hits everybody around it) is melee; the Dragon shoots at each
+  player that fights it (see NPC specials).
 - Everybody sees the projectiles: ranged as a small streak in the color of its element, magic as a large glowing ball
   in the color of its element.
 

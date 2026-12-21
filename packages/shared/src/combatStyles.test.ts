@@ -56,7 +56,7 @@ describe("combat styles", () => {
       "magic",
       "melee",
       "melee",
-      "melee",
+      "ranged",
     ]);
   });
 });

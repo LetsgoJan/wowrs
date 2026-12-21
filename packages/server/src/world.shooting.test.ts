@@ -168,6 +168,24 @@ describe("World: NPCs that shoot", () => {
     expect(world.takeProjectileEvents().projectiles).toHaveLength(1);
   });
 
+  it("that hit everybody who fights them (the Dragon) shoot one projectile per hit at each of them", () => {
+    const world = worldWithEarthPlayer();
+    world.addPlayer("b", "Bob");
+    const b = world.takePlayer("b")!;
+    b.y = CENTER + 60;
+    world.putPlayer(b);
+    const dragon: NpcType = { ...RANGED_GOBLIN, element: "fire", speed: 0, hitIntervalMs: 2000, fullAttackOnEach: true };
+    world.spawnNpcAt(dragon, CENTER + 150, CENTER);
+    for (const id of ["a", "b"]) {
+      world.setStyle(id, "ranged");
+      world.aim(id, { x: CENTER + 150, y: CENTER });
+    }
+    ticks(world, 1000);
+    world.takeProjectileEvents();
+    ticks(world, 2000);
+    expect(world.takeProjectileEvents().projectiles.filter((p) => p.element === "fire")).toHaveLength(2);
+  });
+
   it("touched by their target, they keep shooting and do not fight by touching", () => {
     const world = worldWithEarthPlayer();
     walking(world);

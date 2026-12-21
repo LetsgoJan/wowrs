@@ -805,11 +805,13 @@ export class World {
       brain.msUntilShot = Math.max(0, brain.msUntilShot - dtMs);
       brain.msSincePoison += dtMs;
       if (brain.mode !== "chasing" || frozen.has(npc.id) || brain.msUntilShot > 0) continue;
+      const inReach = (p: Ball) => !p.crossing && Math.hypot(p.x - npc.x, p.y - npc.y) <= PROJECTILES[style].range + PROJECTILES[style].radius + p.radius;
       const target = targets.find((p) => p.id === brain.targetId);
-      if (!target || target.crossing) continue;
-      const reach = PROJECTILES[style].range + PROJECTILES[style].radius + target.radius;
-      if (Math.hypot(target.x - npc.x, target.y - npc.y) > reach) continue;
-      this.projectiles.fire(npc, style, target.x, target.y, this.timeMs, shotDamage(npc.attack, style, brain.hitIntervalMs), this.map, this.obstacles);
+      if (!target || !inReach(target)) continue;
+      // An NPC that hits everybody who fights it (the Dragon's breath) shoots at each of them that it can reach.
+      const victims = brain.fullAttackOnEach ? targets.filter((p) => (p === target || npc.foughtBy?.has(p.id)) && inReach(p)) : [target];
+      const damage = shotDamage(npc.attack, style, brain.hitIntervalMs);
+      for (const v of victims) this.projectiles.fire(npc, style, v.x, v.y, this.timeMs, damage, this.map, this.obstacles);
       brain.msUntilShot = shotIntervalMs(style, brain.hitIntervalMs);
     }
   }

@@ -440,7 +440,7 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     leashRange: 400,
     hitIntervalMs: 2000,
     burn: { damagePerSecond: 10, durationMs: 4000 },
-    fullAttackOnEach: true, // its breath reaches everybody around it
+    fullAttackOnEach: true, // its breath reaches everybody who fights it: one projectile at each
     spawnMarker: "dragonSpawn",
   },
   {
@@ -530,6 +530,7 @@ export const NPC_STYLES: Readonly<Record<string, CombatStyle>> = {
   Mosquito: "ranged",
   "Swamp Toad": "ranged",
   Harpy: "ranged",
+  Dragon: "ranged",
   Ent: "magic",
   "Elder Ent": "magic",
   "Frost Wraith": "magic",

@@ -308,7 +308,7 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       ["Storm Spirit", "steam", 52, 1100, 60, 190, 150, 350, { lifeStealPercent: 25, style: "magic" }],
       ["Mountain Troll", "nature", 56, 2000, 45, 130, 120, 300, { constantRegenPercent: 1 }],
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
-      ["Dragon", "fire", 78, 9000, 120, 140, 200, 400, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true }],
+      ["Dragon", "fire", 78, 9000, 120, 140, 200, 400, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged" }],
     ]);
   });
 });
