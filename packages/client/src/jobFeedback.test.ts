@@ -6,8 +6,8 @@ describe("notice", () => {
   it("shows a message for 3 seconds, fading out at the end; a new one replaces it", () => {
     const n = new Notice();
     expect(n.visible(0)).toBeNull();
-    n.show("Switch to Water to fish.", 1000);
-    expect(n.visible(1000)).toEqual({ text: "Switch to Water to fish.", alpha: 1 });
+    n.show("You need Water to fish. Change your element at the Wizard.", 1000);
+    expect(n.visible(1000)).toEqual({ text: "You need Water to fish. Change your element at the Wizard.", alpha: 1 });
     expect(n.visible(1000 + JOB_NOTICE_MS - 250)!.alpha).toBeCloseTo(0.5);
     expect(n.visible(1000 + JOB_NOTICE_MS)).toBeNull();
     n.show("A", 5000);

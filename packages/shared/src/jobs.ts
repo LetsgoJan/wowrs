@@ -2,6 +2,7 @@ import { BALL_RADIUS } from "./constants";
 import { type Element } from "./elements";
 import { type GameMap } from "./map";
 import { isBlockedAt } from "./terrainShape";
+import { SPELL_LOCKED_NOTICE } from "./spells";
 import type { ItemType } from "./inventory";
 
 /** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
@@ -85,13 +86,14 @@ function capitalize(text: string): string {
 
 /**
  * Why a player cannot do a job, or null when it can: it needs the job's element active and at
- * least the required level in it. Too low a level is told first (switching would not help).
+ * least the required level in it. Too low a level is told first (switching would not help). The wrong
+ * element tells which one it needs, and where to change it.
  */
 export function jobBlocker(job: JobId, activeElement: Element, elementLevel: number): string | null {
   const info = JOBS[job];
   const element = capitalize(info.element);
   if (elementLevel < info.requiredLevel) return `You need ${element} level ${info.requiredLevel} to ${info.verb}.`;
-  if (activeElement !== info.element) return `Switch to ${element} to ${info.verb}.`;
+  if (activeElement !== info.element) return `You need ${element} to ${info.verb}. ${SPELL_LOCKED_NOTICE}`;
   return null;
 }
 

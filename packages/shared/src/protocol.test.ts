@@ -126,7 +126,7 @@ describe("job messages", () => {
   });
 
   it("parses the server's own messages for a player: notice, jobReward and you", () => {
-    expect(parseServerMessage('{"type":"notice","text":"Switch to Water to fish."}')).toEqual({ type: "notice", text: "Switch to Water to fish." });
+    expect(parseServerMessage('{"type":"notice","text":"You need Water to fish. Change your element at the Wizard."}')).toEqual({ type: "notice", text: "You need Water to fish. Change your element at the Wizard." });
     expect(parseServerMessage('{"type":"jobReward","job":"fishing","xp":112,"coins":224}')).toEqual({ type: "jobReward", job: "fishing", xp: 112, coins: 224 });
     expect(parseServerMessage('{"type":"jobReward","job":"dancing","xp":1,"coins":2}')).toBeNull();
     expect(parseServerMessage('{"type":"you","coins":5,"inventory":[],"job":null}')).not.toBeNull();

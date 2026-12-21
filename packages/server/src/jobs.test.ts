@@ -170,7 +170,7 @@ describe("jobs", () => {
     const other = setup();
     other.jobs.key(fisher(5, "fire"), true);
     expect(other.jobs.isWorking("a")).toBe(false);
-    expect(other.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "Switch to Water to fish." }]);
+    expect(other.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "You need Water to fish. Change your element at the Wizard." }]);
   });
 
   it("stops without reward when the player walks away, switches element or is gone", () => {

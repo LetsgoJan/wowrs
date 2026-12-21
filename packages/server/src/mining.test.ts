@@ -96,6 +96,6 @@ describe("mining as a job", () => {
     p.element = "water";
     bump(systems, p, 0);
     expect(systems.jobs.isWorking("a")).toBe(false);
-    expect(systems.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "Switch to Earth to mine." }]);
+    expect(systems.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "You need Earth to mine. Change your element at the Wizard." }]);
   });
 });

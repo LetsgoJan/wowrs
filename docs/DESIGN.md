@@ -1480,7 +1480,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - In and around the starter town every element has a job: a work spot where a player plays a
   short minigame. Doing a job needs that element active and at least the required level in it.
   Otherwise trying shows a message for 3 seconds above the elemental spells, e.g.
-  "You need Water level 5 to fish." or "Switch to Water to fish.".
+  "You need Water level 5 to fish." or, with the wrong element active, which element it needs and where
+  to change it: "You need Water to fish. Change your element at the Wizard.".
 - A job is started with E near its work spot (except mining: bumping an ore rock is the action).
   It stops (an attempt in progress fails, without reward) when the player walks away from the
   work spot (more than 60 units from its edge), switches element, teleports, dies or disconnects.

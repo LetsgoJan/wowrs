@@ -22,8 +22,8 @@ describe("jobs", () => {
   it("needs the job's element active and the required level in it", () => {
     expect(jobBlocker("fishing", "water", 5)).toBeNull();
     expect(jobBlocker("fishing", "water", 4)).toBe("You need Water level 5 to fish.");
-    expect(jobBlocker("fishing", "fire", 30)).toBe("Switch to Water to fish.");
+    expect(jobBlocker("fishing", "fire", 30)).toBe("You need Water to fish. Change your element at the Wizard.");
     expect(jobBlocker("fishing", "fire", 1)).toBe("You need Water level 5 to fish.");
-    expect(jobBlocker("iceSawing", "water", 9)).toBe("Switch to Ice to saw ice.");
+    expect(jobBlocker("iceSawing", "water", 9)).toBe("You need Ice to saw ice. Change your element at the Wizard.");
   });
 });
