@@ -11,11 +11,8 @@ import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
 /** The races of NPCs, and what is special about all of them. */
 export const NPC_RACES = {
-  /**
-   * From the bottom of the sea: they walk on every terrain a player can walk on, not only on that of their spawn tile.
-   * They attack the village (a quest battle): they also come for a player that stands still.
-   */
-  seaMonster: { walksAnywhere: true, chasesStillPlayers: true },
+  /** From the bottom of the sea. They attack the village (a quest battle): they also come for a player that stands still. */
+  seaMonster: { chasesStillPlayers: true },
 } as const;
 export type NpcRace = keyof typeof NPC_RACES;
 

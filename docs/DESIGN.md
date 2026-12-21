@@ -315,16 +315,14 @@
   two white sheets of paper, named "News board" on the map.
 - Inside the wall the town is safe: there are no hostile NPCs there (only its Wizard and the job
   NPCs). Around the town live a few low level baby NPCs (17 in all, without those of the Driftmoor Coast; see NPCs), each on terrain that suits it and
-  where it cannot reach the town, the streets or a job (at least 12 tiles from the streets, the wall
+  away from the town, the streets and the jobs (at least 12 tiles from the streets, the wall
   and the frozen lake, and at least 22 tiles from every work spot, job object and job NPC):
   - 4 Baby Goblins on the grass north of the town, between the wall and the forest;
   - 4 Baby Crows on the grass south of the town;
   - 3 Baby Mosquitoes on the grass by the shore, south-east of the town;
   - 4 Baby Crabs on the beach: three north of the pier, one south of it;
   - 2 Baby Snow Foxes on the snowy ground of the valley, west and east of the frozen lake.
-  Because an NPC only walks on the terrain of its spawn tile (see NPC behaviour), the grass NPCs
-  cannot cross the streets or enter the town (light grass), the Baby Crabs stay on the sand and the
-  Baby Snow Foxes cannot walk onto the frozen lake.
+  The wall and its gates keep them out of the town (see Starter town).
 
 ### Insides of houses
 - The smithy, the kitchen and the bank have an inside: each a small map of its own with exactly the shape of the house
@@ -534,8 +532,7 @@
   slanted wall or shore instead of bumping on the tiles.
 - Players are blocked by blocking terrain, by NPCs (but not by the Giant when they wear his ring), by altars and by other
   solid objects (e.g. the boats in the fishing village). Players pass through each other.
-- NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
-  behaviour), by the gates of the town (also the sea monsters), by players, by other NPCs, by altars and by other solid objects.
+- NPCs are blocked by blocking terrain, by the gates of the town, by players, by other NPCs, by altars and by other solid objects.
 
 ## Hazards
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
@@ -666,7 +663,7 @@
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
   52, or 5 around level 47, with the 50% bonus (water) wins.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
-  that glow green. They all walk on every terrain players can walk on. They live nowhere: the quest
+  that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
@@ -769,8 +766,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   see Evading).
 - Running back does not heal; health only comes back through normal regeneration.
 - Like players, NPCs regenerate while moving (chasing or running back).
-- Floor: an NPC (but not a sea monster) can only walk on the terrain of its spawn tile. Every other terrain is a wall
-  for it (e.g. a Goblin on dark grass cannot walk on grass).
+- An NPC walks on every terrain a player can walk on, not only on the terrain of its spawn tile; only the gates of the
+  town keep it out (see Starter town).
 
 ### Evading
 - Against cheesing (hurting an NPC from a place where it cannot hurt back): an NPC that takes damage while it deals

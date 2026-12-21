@@ -1,15 +1,12 @@
 import {
-  BLOCKING_TERRAINS,
   PROJECTILES,
   npcStyle,
   shoots,
   type CombatStyle,
-  terrainAtPoint,
   wears,
   type GameMap,
   type ItemType,
   type NpcType,
-  type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { NPC_RACES, blockedForPlayers, moveBy, type Circle, type TerrainBlocker } from "@wowrs/shared";
@@ -55,10 +52,6 @@ export interface NpcBrain {
   /** Where the NPC spawned, and returns to. */
   homeX: number;
   homeY: number;
-  /** Terrain of the spawn tile. Every other terrain is a wall for this NPC. */
-  floor: Terrain | null;
-  /** It walks on every terrain that does not block players instead. */
-  walksAnywhere?: boolean;
   /** Its projectiles fly this many times as far, and it shoots from this many times as far (undefined: 1). */
   shootingRangeFactor?: number;
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
@@ -162,7 +155,6 @@ export function createNpcBrain(
   y: number,
   map: GameMap,
 ): NpcBrain {
-  const floor = terrainAtPoint(map, x, y);
   return {
     speed: type.speed,
     aggroRange: type.aggroRange,
@@ -185,8 +177,6 @@ export function createNpcBrain(
     spares: type.spares,
     homeX: x,
     homeY: y,
-    floor,
-    walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
     shootingRangeFactor: type.shootingRangeFactor,
     chasesStillPlayers: type.race && NPC_RACES[type.race].chasesStillPlayers,
     mode: "home",
@@ -211,13 +201,8 @@ export function playerSpeedFactor(playerId: string, npcs: readonly Ball[]): numb
   return factor;
 }
 
-/** NPCs are blocked by blocking terrain and by every terrain other than their own floor. */
-/** What blocks an NPC that walks on every terrain (the sea monsters): what blocks players, and the gates of the town. */
-const blockedForSeaMonsters: TerrainBlocker = (terrain) => blockedForPlayers(terrain) || terrain === "gate";
-
-export function npcBlocks(floor: Terrain | null): TerrainBlocker {
-  return (terrain) => BLOCKING_TERRAINS.has(terrain) || terrain !== floor;
-}
+/** NPCs walk on every terrain a player can walk on, except the gates of the town. */
+export const blockedForNpcs: TerrainBlocker = (terrain) => blockedForPlayers(terrain) || terrain === "gate";
 
 function distance(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -300,7 +285,7 @@ export function moveNpc(
     moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {
       map,
       obstacles,
-      blocks: brain.walksAnywhere ? blockedForSeaMonsters : npcBlocks(brain.floor),
+      blocks: blockedForNpcs,
     });
     if (brain.mode === "returning") checkStuck(npc, brain, dist, dtMs);
   }

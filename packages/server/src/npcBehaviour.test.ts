@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
-import { STUCK_GIVE_UP_MS, STUCK_RETRY_MS, createNpcBrain, gaveUp, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
+import { STUCK_GIVE_UP_MS, STUCK_RETRY_MS, blockedForNpcs, createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer as stillPlayer } from "./testBalls";
 import type { Element } from "@wowrs/shared";
 
@@ -28,7 +28,6 @@ describe("createNpcBrain", () => {
       answersNest: false,
       homeX: 15,
       homeY: 15,
-      floor: "darkGrass",
       mode: "home",
       targetId: null,
       style: "melee",
@@ -37,13 +36,12 @@ describe("createNpcBrain", () => {
   });
 });
 
-describe("npcBlocks", () => {
-  const map = mapFromRows(["dawrfsglP"]);
-  const blocks = npcBlocks("darkGrass");
+describe("blockedForNpcs", () => {
+  const map = mapFromRows(["dawrfsglΠ|gP"]); // the player spawn looks like the tile next to it
 
-  it("only lets an NPC walk on its own floor", () => {
-    expect([...Array(9).keys()].map((x) => blocks(terrainAt(map, x, 0)!))).toEqual([
-      false, true, true, true, true, true, true, true, true,
+  it("lets an NPC walk on every terrain a player walks on, but not through a gate of the town", () => {
+    expect([...Array(11).keys()].map((x) => blockedForNpcs(terrainAt(map, x, 0)!))).toEqual([
+      false, false, true, true, true, false, false, false, true, true, false,
     ]);
   });
 });
@@ -175,14 +173,14 @@ describe("moveNpc", () => {
     expect(npc.x).toBeGreaterThan(other.x); // got around it
   });
 
-  it("cannot leave its floor: other terrain is a wall", () => {
+  it("leaves the terrain it spawned on to chase its target", () => {
     // Dark grass in columns 0..9, grass from column 10 (x = 100).
     const rows = Array.from({ length: 20 }, (_, y) => "d".repeat(10) + "a".repeat(9) + (y === 19 ? "P" : "a"));
     const map = mapFromRows(rows);
     const player = testPlayer("a", 150, 100);
     const npc = chasing(60, 100, player, map);
     for (let i = 0; i < 40; i++) moveNpc(npc, npc.brain!, 50, [player], [player], map);
-    expect(npc.x).toBeCloseTo(10 * TILE_SIZE - BALL_RADIUS);
+    expect(npc.x).toBeGreaterThan(10 * TILE_SIZE);
   });
 
   it("returns home in a straight line and is then at home", () => {
