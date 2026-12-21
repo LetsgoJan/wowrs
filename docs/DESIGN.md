@@ -1065,9 +1065,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   - The server saves the last 100 lines in the database (older ones are removed) and sends them to a
     player that joins, also after a restart. The lines that a player joined or left are saved too
     and count towards the 100.
-  - The mouse wheel over the chat box scrolls up to read back those 100 lines (a thin bar on the right
-    shows where you are). While reading back, a new message does not move the lines; scrolling down or
-    sending a message goes back to the newest.
+  - The mouse wheel over the chat box scrolls up to read back those 100 lines (a thin scroll bar on the right
+    shows where you are, and can be dragged). While reading back, a new message does not move the lines; scrolling
+    down or sending a message goes back to the newest.
+  - The lines are text: they can be selected with the mouse and copied (Ctrl+C, or the right mouse button), like
+    text on a web page. The chat box lies over the game, so a click on it does nothing in the game. A screen of the
+    game that lies over it (the shop, the bank, the inventory) hides it, except while typing.
   - A bar "Chat" on top of the box collapses it with a click, and expands it again. Collapsed only the
     bar is left, at the bottom, with how many messages of players came in since ("Chat (3 new)"; joined
     and left lines do not count). Enter expands the chat to type. The browser remembers whether it is

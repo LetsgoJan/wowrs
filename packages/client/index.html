@@ -51,7 +51,11 @@
     </main>
 
     <canvas id="game" hidden></canvas>
-    <input id="chat-input" maxlength="120" autocomplete="off" spellcheck="false" hidden />
+    <section id="chat" aria-label="Chat" hidden>
+      <button type="button" id="chat-header" aria-expanded="true"><span id="chat-title">Chat</span><span class="chat-arrow" aria-hidden="true"></span></button>
+      <div id="chat-lines"></div>
+      <input id="chat-input" maxlength="120" autocomplete="off" spellcheck="false" aria-label="Chat message" hidden />
+    </section>
 
     <section id="dialog" class="panel" aria-label="Conversation" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>

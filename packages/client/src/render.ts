@@ -21,7 +21,6 @@ import { drawOwnJob, drawWork } from "./jobViews";
 import { drawCarriedBody, drawQuestPlaces, drawShield } from "./questPlaces";
 import { drawElementBar, drawRecallSpell } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
-import { drawChatBox, type ChatBox } from "./chatBox";
 import { drawShop } from "./shopScreen";
 import { bankTooltip, drawBank } from "./bankScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
@@ -86,7 +85,6 @@ export interface OwnOverlay {
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
   /** The global chat: its box, and whether the line to type in is open. */
-  chat?: { box: ChatBox; typing: boolean };
   /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
   unlocking?: (element: Element) => UnlockPhase | null;
   /** When (timeMs) the own job started (see restartsClock), for minigames the client animates itself (the woodcutting ring). */
@@ -255,7 +253,6 @@ export function render(
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
-  if (own.chat) drawChatBox(ctx, width, height, own.chat.box, own.chat.typing);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
   if (own.bank) drawBank(ctx, width, height, own.bank);

@@ -223,9 +223,75 @@ body {
   height: 100vh;
 }
 
-#chat-input {
+/* The chat box, bottom left (see chatPanel.ts): its lines are text that can be selected and copied. */
+#chat {
   position: fixed;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: 14px/18px system-ui, sans-serif;
+}
+
+#chat[hidden] {
+  display: none;
+}
+
+#chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: bold 14px system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+#chat-header.unread {
+  color: #ffd54f;
+}
+
+/* A triangle: down to collapse, up to expand. */
+.chat-arrow {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid currentColor;
+}
+
+#chat-header[aria-expanded="false"] .chat-arrow {
+  border-top: none;
+  border-bottom: 8px solid currentColor;
+}
+
+#chat-lines {
+  box-sizing: content-box;
+  padding: 8px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+
+#chat-lines[hidden] {
+  display: none;
+}
+
+#chat-lines ::selection {
+  background: rgba(100, 170, 255, 0.6);
+}
+
+#chat-input {
   box-sizing: border-box;
+  height: 22px;
+  margin: 2px 4px 4px;
   padding: 0 8px;
   border: none;
   outline: 1px solid rgba(255, 255, 255, 0.5);
