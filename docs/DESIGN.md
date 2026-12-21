@@ -1836,6 +1836,7 @@ The attack on the village:
 - Total level: equal total levels go by all XP together, then by name. A row shows the rank, the name, the total level
   and the best element with its element level (in its color; with equal levels the first in the order of the elements). The
   other rankings: the rank, the name and the number (play time in hours and minutes); equal numbers go by name.
+- Before every name a dot: green when the character is in the game now, else grey (like in the friends window).
 - 25 rows per page, with Previous and Next; the own row is highlighted, and below the list it says the own place:
   "You: #12, total level 40" (in other rankings: "You: #3, 120"). Not in that ranking: nothing.
 - What counts:

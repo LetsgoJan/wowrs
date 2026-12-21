@@ -77,6 +77,18 @@ describe("the leaderboard", () => {
     ]);
   });
 
+  it("says which characters are online: the players in the game now", () => {
+    const store = new MemoryCharacterStore();
+    store.create("Old", "hash", { ...fakeProgress(), counts: { kills: 1 } });
+    store.create("Bob", "hash", fakeProgress());
+    const game = new Game(() => 0.5, { frelyord: openMap(30), town: openMap(20) });
+    const characters = new Characters(game, store);
+    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), counts: { kills: 2 } } });
+    const online = (ranking: string) => rank(characters.leaderboard(["b"]), ranking).map((r) => [r.name, r.online ?? false]);
+    expect(online("totalLevel").sort()).toEqual([["Bob", true], ["Old", false]]);
+    expect(online("kills")).toEqual([["Bob", true], ["Old", false]]);
+  });
+
   it("ranks by counters, XP, play time and quests done, without those at 0", () => {
     const of = (name: string, changes: object, playedMs = 0) => ({ name, progress: { ...fakeProgress(), ...changes }, playedMs });
     const done = { ...startFortyPaces(), step: STEP.done };

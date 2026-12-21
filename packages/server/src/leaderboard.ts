@@ -22,6 +22,8 @@ export interface RankedCharacter {
   name: string;
   progress: SavedProgress;
   playedMs: number;
+  /** In the game now. */
+  online?: boolean;
 }
 
 /** How many quests a character has finished. */
@@ -38,10 +40,14 @@ function valueOf(c: RankedCharacter, ranking: string): number {
   return c.progress.counts?.[ranking] ?? 0;
 }
 
-/** One ranking of these characters. */
+/** One ranking of these characters; the rows of those in the game now say they are online. */
 export function rank(characters: readonly RankedCharacter[], ranking: string): LeaderboardRow[] {
-  if (ranking === TOTAL_LEVEL) return rankCharacters(characters.map((c) => ({ name: c.name, styleXp: c.progress.styleXp })));
-  return rankBy(characters.map((c) => ({ name: c.name, value: valueOf(c, ranking) })));
+  const rows =
+    ranking === TOTAL_LEVEL
+      ? rankCharacters(characters.map((c) => ({ name: c.name, styleXp: c.progress.styleXp })))
+      : rankBy(characters.map((c) => ({ name: c.name, value: valueOf(c, ranking) })));
+  const online = new Set(characters.filter((c) => c.online).map((c) => c.name));
+  return rows.map((row) => (online.has(row.name) ? { ...row, online: true } : row));
 }
 
 /** The reply to a request for a page of a ranking; a page past the end is the last page. */

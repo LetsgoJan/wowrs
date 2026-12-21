@@ -310,14 +310,14 @@ export class Characters {
 
   /**
    * The leaderboard (see Leaderboard in docs/DESIGN.md): every saved character, with the progress of
-   * the connections `ids` as it is now in the game. Without the developers.
+   * the connections `ids` as it is now in the game (they are online). Without the developers.
    */
   leaderboard(ids: Iterable<string>): RankedCharacter[] {
     const all = new Map(this.store.all().map((c) => [c.name, c]));
     for (const id of ids) {
       const name = this.nameOf(id);
       const progress = this.dead.get(id)?.progress ?? this.world.progress(id);
-      if (name !== undefined && progress) all.set(name, { name, progress, playedMs: all.get(name)?.playedMs ?? 0 });
+      if (name !== undefined && progress) all.set(name, { name, progress, playedMs: all.get(name)?.playedMs ?? 0, online: true });
     }
     for (const name of this.devAccounts) all.delete(name);
     return [...all.values()];

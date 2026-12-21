@@ -1,8 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { RANKINGS } from "@wowrs/shared";
-import { leaderboardCells, leaderboardHeaders, leaderboardPageText, ownPlaceText, rankingGroups, rankingValue } from "./leaderboardWindow";
+import { leaderboardCells, leaderboardHeaders, leaderboardPageText, onlineText, ownPlaceText, rankingGroups, rankingValue } from "./leaderboardWindow";
 
 describe("the leaderboard window", () => {
+  it("says whether a character is online", () => {
+    expect(onlineText({ rank: 1, name: "Ann", value: 3, online: true })).toBe("Online");
+    expect(onlineText({ rank: 2, name: "Bob", value: 2 })).toBe("Not online");
+  });
+
   it("shows rank, name, total level and the best element with its level", () => {
     expect(leaderboardHeaders("totalLevel")).toEqual(["#", "Name", "Total level", "Best element"]);
     expect(leaderboardCells("totalLevel", { rank: 3, name: "Bob", value: 42, best: "steam", bestLevel: 12 })).toEqual(["3", "Bob", "42", "Steam 12"]);

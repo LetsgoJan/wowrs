@@ -16,6 +16,8 @@ export interface LeaderboardRow {
   /** Only in the ranking by total level: the element with the highest level (the first in ELEMENTS when they are equal), and that level. */
   best?: Element;
   bestLevel?: number;
+  /** True when the character is in the game now (left out when it is not). */
+  online?: boolean;
 }
 
 /**

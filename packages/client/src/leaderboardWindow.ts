@@ -31,6 +31,11 @@ export function ownPlaceText(ranking: string, own: LeaderboardRow): string {
   return ranking === TOTAL_LEVEL ? `You: #${own.rank}, total level ${own.value}` : `You: #${own.rank}, ${rankingValue(ranking, own.value)}`;
 }
 
+/** The tooltip of the dot before a name. */
+export function onlineText(row: LeaderboardRow): string {
+  return row.online ? "Online" : "Not online";
+}
+
 /** "Page 2 of 5". */
 export function leaderboardPageText(page: number, pages: number): string {
   return `Page ${page + 1} of ${pages}`;
@@ -135,6 +140,12 @@ export class LeaderboardWindow {
     leaderboardCells(this.ranking, row).forEach((text, i) => {
       const td = document.createElement("td");
       td.textContent = text;
+      if (i === 1) {
+        const dot = document.createElement("span");
+        dot.className = `leaderboard-dot${row.online ? " online" : ""}`;
+        dot.title = onlineText(row);
+        td.prepend(dot);
+      }
       if (i === 3 && row.best) td.style.color = ELEMENT_COLORS[row.best];
       tr.append(td);
     });

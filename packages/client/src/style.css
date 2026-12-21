@@ -1538,6 +1538,11 @@ li.board-row:hover {
   color: var(--gold);
 }
 
+.leaderboard-dot {
+  display: inline-block;
+  margin-right: 6px;
+}
+
 #leaderboard tr.mine {
   background: rgba(240, 207, 122, 0.18);
   font-weight: bold;
@@ -1778,7 +1783,8 @@ li.board-row:hover {
   outline: none;
 }
 
-.friends-dot {
+.friends-dot,
+.leaderboard-dot {
   flex: none;
   width: 10px;
   height: 10px;
@@ -1786,7 +1792,8 @@ li.board-row:hover {
   background: #6b6257;
 }
 
-.friends-dot.online {
+.friends-dot.online,
+.leaderboard-dot.online {
   background: #5fd35f;
 }
 
