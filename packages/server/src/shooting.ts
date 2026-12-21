@@ -1,9 +1,12 @@
 import {
   PROJECTILES,
   projectileEndTime,
+  projectileFloorEndTime,
+  projectileFloorReach,
   projectileHitTime,
   projectilePosition,
   projectileReach,
+  terrainAtPoint,
   type GameMap,
   type ProjectileEnd,
   type ProjectileShot,
@@ -63,7 +66,10 @@ export class Projectiles {
     const x = shooter.x + dx * shooter.radius;
     const y = shooter.y + dy * shooter.radius;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), radius);
-    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach };
+    // It stays on the terrain of its shooter, unless its shooter walks on every terrain (see Combat styles).
+    const floor = shooter.brain?.walksAnywhere ? null : terrainAtPoint(map, shooter.x, shooter.y);
+    const floorReach = floor === null ? undefined : projectileFloorReach(map, floor, x, y, dx, dy, reach);
+    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach, ...(floorReach !== undefined ? { floorReach } : {}) };
     const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage };
     this.flying.push(projectile);
     this.shots.push(shot);
@@ -72,7 +78,8 @@ export class Projectiles {
 
   /**
    * Moves every projectile from server time `from` to `to` and returns the hits: each one hits the first ball it touches
-   * of those `canHit` allows (a player's projectile an NPC, an NPC's a player), and is gone.
+   * of those `canHit` allows (a player's projectile an NPC, an NPC's a player), and is gone. Once it has left the terrain
+   * of its shooter, it only hits who walks on every terrain.
    */
   tick(from: number, to: number, balls: readonly Ball[], canHit: (projectile: Projectile, target: Ball) => boolean): ProjectileHit[] {
     const hits: ProjectileHit[] = [];
@@ -81,7 +88,8 @@ export class Projectiles {
       for (const b of balls) {
         if (b.isNpc === projectile.byNpc || !canHit(projectile, b)) continue;
         const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius);
-        if (time !== null && (!hit || time < hit.time)) hit = { projectile, target: b, time };
+        if (time === null || (time > projectileFloorEndTime(projectile.shot) && !b.brain?.walksAnywhere)) continue;
+        if (!hit || time < hit.time) hit = { projectile, target: b, time };
       }
       if (hit) {
         hits.push(hit);

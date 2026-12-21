@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, PROJECTILES, projectileEndTime, projectileFlying, projectilePosition, type ProjectileEnd, type ProjectileShot } from "@wowrs/shared";
+import { ELEMENT_COLORS, PROJECTILES, projectileEndTime, projectileFloorEndTime, projectileFlying, projectilePosition, type ProjectileEnd, type ProjectileShot } from "@wowrs/shared";
 
 /** Projectiles are forgotten this long after they stopped flying (ms of server time). */
 const FORGET_AFTER_MS = 2000;
@@ -40,7 +40,8 @@ export class ProjectileView {
   visible(t: number): VisibleProjectile[] {
     const out: VisibleProjectile[] = [];
     for (const [id, s] of this.shots) {
-      if (!projectileFlying(s, t) || t >= (this.endAt.get(id) ?? Infinity)) continue;
+      // Beyond the terrain of its shooter it is only seen when it hits someone there (a sea monster).
+      if (!projectileFlying(s, t) || t >= (this.endAt.get(id) ?? projectileFloorEndTime(s))) continue;
       out.push({ ...projectilePosition(s, t), dx: s.dx, dy: s.dy, style: s.style, element: s.element });
     }
     return out;

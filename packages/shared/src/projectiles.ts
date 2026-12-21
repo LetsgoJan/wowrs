@@ -1,6 +1,6 @@
 import { PROJECTILES } from "./combatStyles";
 import type { Element } from "./elements";
-import { BLOCKING_TERRAINS, type GameMap } from "./map";
+import { BLOCKING_TERRAINS, type GameMap, type Terrain } from "./map";
 import { terrainAtPoint } from "./terrainShape";
 
 /**
@@ -23,6 +23,11 @@ export interface ProjectileShot {
   firedAt: number;
   /** How far it flies when it hits no ball: its range, or less when a wall is in the way. */
   reach: number;
+  /**
+   * Where it leaves the terrain of its shooter (units; left out: it does not, or its shooter walks on every terrain).
+   * Beyond it, it only hits who walks on every terrain (the sea monsters): against safe spots, see Combat styles.
+   */
+  floorReach?: number;
 }
 
 /** A projectile that hit a ball at server time `time` (ms) and is gone from then on. */
@@ -34,6 +39,11 @@ export interface ProjectileEnd {
 /** When it stops flying when it hits no ball (ms of server time). */
 export function projectileEndTime(shot: ProjectileShot): number {
   return shot.firedAt + (shot.reach / PROJECTILES[shot.style].speed) * 1000;
+}
+
+/** Until when it can hit a ball that does not walk on every terrain: when it leaves the terrain of its shooter (ms). */
+export function projectileFloorEndTime(shot: ProjectileShot): number {
+  return shot.firedAt + ((shot.floorReach ?? shot.reach) / PROJECTILES[shot.style].speed) * 1000;
 }
 
 export function projectilePosition(shot: ProjectileShot, time: number): { x: number; y: number } {
@@ -50,6 +60,17 @@ export function projectilePasses(map: GameMap, x: number, y: number): boolean {
   const terrain = terrainAtPoint(map, x, y);
   if (terrain === null) return false;
   return !BLOCKING_TERRAINS.has(terrain) || terrain === "water" || terrain === "lava";
+}
+
+/**
+ * How far a projectile from (x, y) in direction (dx, dy) stays on `floor`, the terrain under its shooter: the distance
+ * where its middle first comes on other terrain, or undefined when that is not within `reach`.
+ */
+export function projectileFloorReach(map: GameMap, floor: Terrain, x: number, y: number, dx: number, dy: number, reach: number): number | undefined {
+  for (let s = 0; s < reach; s += REACH_STEP) {
+    if (terrainAtPoint(map, x + dx * s, y + dy * s) !== floor) return s;
+  }
+  return undefined;
 }
 
 /** Steps (units) in which the way of a projectile is checked for walls. */

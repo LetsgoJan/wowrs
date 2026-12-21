@@ -112,6 +112,45 @@ describe("World: shooting with ranged and magic", () => {
     expect(health(world, npc)).toBe(10_000);
   });
 
+  describe("projectiles do not leave the terrain of their shooter (no safe spots)", () => {
+    // Ground with the player on it, dark grass from 4 tiles to the right of the player.
+    const twoFloors = () => {
+      const rows = Array.from({ length: 9 }, (_, y) => (y === 4 ? "ggggPgggddddddd" : "ggggggggddddddd"));
+      const world = testWorld(EARTH_RANDOM, mapFromRows(rows));
+      world.addPlayer("a", "Alice");
+      return world;
+    };
+
+    it("a player's projectile stops where the terrain changes, and does not hurt an NPC on other terrain", () => {
+      const world = twoFloors();
+      world.setStyle("a", "ranged");
+      const npc = world.spawnNpcAt(DUMMY, tileCenter(12), tileCenter(4));
+      world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
+      ticks(world, 1000);
+      const [shot] = world.takeProjectileEvents().projectiles;
+      expect(shot.floorReach).toBeLessThan(tileCenter(8) - tileCenter(4));
+      expect(health(world, npc)).toBe(10_000);
+    });
+
+    it("a sea monster, that walks on every terrain, is hit on other terrain", () => {
+      const world = twoFloors();
+      world.setStyle("a", "ranged");
+      const npc = world.spawnNpcAt({ ...DUMMY, race: "seaMonster" }, tileCenter(12), tileCenter(4));
+      world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
+      ticks(world, 1000);
+      expect(health(world, npc)).toBeLessThan(10_000);
+    });
+
+    it("an NPC's projectile does not hurt a player on other terrain either", () => {
+      const world = twoFloors();
+      walking(world);
+      world.spawnNpcAt({ ...GOBLIN, style: "ranged", speed: 0, aggroRange: 200, stats: { ...GOBLIN.stats, maxHealth: 10_000 } }, tileCenter(12), tileCenter(4));
+      ticks(world, 2000);
+      expect(world.takeProjectileEvents().projectiles.length).toBeGreaterThan(0);
+      expect(hp(world)).toBe(FULL);
+    });
+  });
+
   it("players do not hit players: the projectile flies on to the NPC behind", () => {
     const { world, npc } = shooter("ranged");
     world.addPlayer("b", "Bob", { progress: undefined });
