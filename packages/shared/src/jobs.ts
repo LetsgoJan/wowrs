@@ -86,15 +86,17 @@ function capitalize(text: string): string {
 
 /**
  * Why a player cannot do a job, or null when it can: it needs the job's element active and at
- * least the required level in it. Too low a level is told first (switching would not help). The wrong
- * element tells which one it needs, and where to change it.
+ * least the required level in it. It tells which element and level it needs; with the wrong element
+ * active it also always tells where to change it (SPELL_LOCKED_NOTICE).
  */
 export function jobBlocker(job: JobId, activeElement: Element, elementLevel: number): string | null {
   const info = JOBS[job];
   const element = capitalize(info.element);
-  if (elementLevel < info.requiredLevel) return `You need ${element} level ${info.requiredLevel} to ${info.verb}.`;
-  if (activeElement !== info.element) return `You need ${element} to ${info.verb}. ${SPELL_LOCKED_NOTICE}`;
-  return null;
+  const wrongElement = activeElement !== info.element;
+  const need =
+    elementLevel < info.requiredLevel ? `You need ${element} level ${info.requiredLevel} to ${info.verb}.` : wrongElement ? `You need ${element} to ${info.verb}.` : null;
+  if (!need) return null;
+  return wrongElement ? `${need} ${SPELL_LOCKED_NOTICE}` : need;
 }
 
 /** Fishing: the line is cast on the bubble spot at (x, y); `dipping` while the bobber is under. */
