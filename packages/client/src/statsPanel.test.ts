@@ -12,6 +12,7 @@ function ball(extra: Partial<BallState> = {}): BallState {
     radius: 10,
     element: "water",
     isNpc: false,
+    style: "melee",
     maxHealth: 100,
     health: 100,
     elementLevels: perElement(1),

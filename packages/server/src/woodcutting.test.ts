@@ -64,7 +64,7 @@ describe("woodcutting as a job", () => {
 
   function chopper(id: string) {
     const p = testPlayer(id, tree.x - 14 - 10 - 5, tree.y, "nature");
-    p.elementXp.nature = xpForLevel(5);
+    p.styleXp!.melee.nature = xpForLevel(5);
     p.coins = 0;
     return p;
   }

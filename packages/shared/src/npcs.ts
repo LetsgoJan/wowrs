@@ -1,4 +1,5 @@
 import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, DEFAULT_NPC_SPEED } from "./constants";
+import type { CombatStyle } from "./combatStyles";
 import type { Element } from "./elements";
 import { WIZARD_NAME } from "./spells";
 import { JOB_NPC_NAMES } from "./jobStations";
@@ -73,6 +74,8 @@ export interface NpcType {
   answersNest?: boolean;
   /** Special: a player carrying this item is its friend: it never gets aggro on them, and touching it starts no fight. */
   spares?: ItemType;
+  /** How it fights: by touching (melee, the default), or by shooting (ranged, magic). See Combat styles. */
+  style?: CombatStyle;
   /** The race it belongs to, with what all NPCs of that race have in common (see NPC_RACES). */
   race?: NpcRace;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -517,6 +520,30 @@ function baby(grownUp: string, stats: Stats, spawnMarker: Marker): NpcType {
   return { ...type, name: `Baby ${grownUp}`, radius: type.radius * BABY_SIZE, stats, spawnMarker };
 }
 
+/** The combat styles of the NPCs that do not fight in melee (see Combat styles in docs/DESIGN.md); babies fight like the grown-up. */
+export const NPC_STYLES: Readonly<Record<string, CombatStyle>> = {
+  Goblin: "ranged",
+  Frog: "ranged",
+  Crow: "ranged",
+  "Snow Fox": "ranged",
+  "Sea Lion": "ranged",
+  Mosquito: "ranged",
+  "Swamp Toad": "ranged",
+  Harpy: "ranged",
+  Ent: "magic",
+  "Elder Ent": "magic",
+  "Frost Wraith": "magic",
+  "Water Spirit": "magic",
+  "Storm Spirit": "magic",
+  "Fire Imp": "magic",
+  "Fire Elemental": "magic",
+};
+
+/** The combat style of an NPC type: melee unless it has another. */
+export function npcStyle(type: Pick<NpcType, "style">): CombatStyle {
+  return type.style ?? "melee";
+}
+
 /** All NPC types. Their names are forbidden as player names. */
 export const NPC_TYPES: readonly NpcType[] = [
   ...GROWN_UP_NPC_TYPES,
@@ -525,7 +552,10 @@ export const NPC_TYPES: readonly NpcType[] = [
   baby("Crow", npcStats(70, 7, xpWithLevel("steam", 3)), "babyCrowSpawn"),
   baby("Crab", npcStats(60, 8, xpWithLevel("water", 4)), "babyCrabSpawn"),
   baby("Snow Fox", npcStats(80, 12, xpWithLevel("ice", 6)), "babySnowFoxSpawn"),
-];
+].map((t) => {
+  const style = NPC_STYLES[t.name.replace(/^Baby /, "")];
+  return style ? { ...t, style } : t;
+});
 
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {

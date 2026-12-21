@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
+import { meleeOnly } from "@wowrs/shared";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -8,7 +9,7 @@ import { MemoryCharacterStore, SqliteCharacterStore, type CharacterStore } from 
 import { serializeProgress, type SavedProgress } from "./progress";
 
 const PROGRESS: SavedProgress = {
-  elementXp: { ...perElement(0), ice: 1234.5 },
+  styleXp: meleeOnly({ ...perElement(0), ice: 1234.5 }),
   unlockedSpells: ["ice"],
   element: "ice",
   mapId: "frelyord",

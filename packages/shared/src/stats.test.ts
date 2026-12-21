@@ -28,9 +28,10 @@ describe("stats", () => {
     expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
   });
 
-  it("player max health is 65 + 5 per total level", () => {
-    expect(playerMaxHealth(7)).toBe(100);
-    expect(playerMaxHealth(20)).toBe(165);
+  it("player max health is 65 + 5 per total level / 3, rounded down", () => {
+    expect(playerMaxHealth(21)).toBe(100);
+    expect(playerMaxHealth(60)).toBe(165);
+    expect(playerMaxHealth(22)).toBe(101);
   });
 
   it("player attack is 9 + the level of the active element", () => {
@@ -275,7 +276,8 @@ describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)"
   });
 
   it("new level = 20 + (old level - 1) x 0.75; max health and attack grow like a player's from the old level to the new", () => {
-    const playerHealth = (level: number) => playerMaxHealth(7 * level);
+    // The health of a player then, before the combat styles: 65 + 5 per level of all 7 elements together.
+    const playerHealth = (level: number) => 65 + 5 * 7 * level;
     const playerHit = (level: number) => 9 + level;
     for (const t of grownUp) {
       const [old, health, attack] = FIRST[t.name];
@@ -301,9 +303,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
     });
     expect(rows).toEqual([
       ["Mountain Goat", "earth", 40, 650, 30, 220, 80, 300, { herdRange: 150 }],
-      ["Harpy", "steam", 44, 800, 45, 280, 140, 450, {}],
+      ["Harpy", "steam", 44, 800, 45, 280, 140, 450, { style: "ranged" }],
       ["Snow Leopard", "ice", 48, 950, 50, 310, 150, 450, { bloodlust: { belowHealthPercent: 50, bonusPercent: 50 } }],
-      ["Storm Spirit", "steam", 52, 1100, 60, 190, 150, 350, { lifeStealPercent: 25 }],
+      ["Storm Spirit", "steam", 52, 1100, 60, 190, 150, 350, { lifeStealPercent: 25, style: "magic" }],
       ["Mountain Troll", "nature", 56, 2000, 45, 130, 120, 300, { constantRegenPercent: 1 }],
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
       ["Dragon", "fire", 78, 9000, 120, 140, 200, 400, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true }],

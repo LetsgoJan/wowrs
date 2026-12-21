@@ -67,7 +67,7 @@ describe("brewing as a job", () => {
     const map = mapFromRows(["ggggggg", "gggggPg", "ggg$ggg", "ggggggg", "ggggggg"]);
     const systems = new JobSystems(map, () => 0);
     const p = testPlayer("a", tileCenter(3), tileCenter(2) - 14 - BALL_RADIUS, "steam");
-    p.elementXp.steam = xpForLevel(10);
+    p.styleXp!.melee.steam = xpForLevel(10);
     p.coins = 0;
     p.inventory = emptyInventory();
     p.inventory[0] = "malt";

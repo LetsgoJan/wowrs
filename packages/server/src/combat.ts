@@ -1,5 +1,5 @@
 import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier } from "@wowrs/shared";
-import type { Ball } from "./ball";
+import { addXp, type Ball } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
@@ -77,7 +77,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     const incoming = damageTaken.get(target.id)!;
     const dealt = amount * Math.min(1, target.health / incoming);
     if (!attacker.isNpc) {
-      attacker.elementXp[attacker.element] += dealt;
+      addXp(attacker, attacker.element, dealt);
       if (dealt > 0) (target.foughtBy ??= new Set()).add(attacker.id);
     }
     const lifeSteal = attacker.brain?.lifeStealPercent;

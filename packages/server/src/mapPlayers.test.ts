@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { mapPlayersFor } from "./mapPlayers";
@@ -38,7 +39,7 @@ describe("Game: where the players are", () => {
     const game = new Game(() => 0, { frelyord: openMap(30) });
     const join = (id: string, name: string, mapId: MapId, position: { x: number; y: number }) =>
       game.addPlayer(id, name, {
-        progress: { elementXp: perElement(xpForLevel(1)), unlockedSpells: [], element: "fire", mapId, position, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
+        progress: { styleXp: allStyles(perElement(xpForLevel(1))), unlockedSpells: [], element: "fire", mapId, position, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
       });
     join("a", "Alice", "kitchen", INTERIORS.kitchen.inside.arrive);
     join("b", "Bob", "frelyord", { x: 150, y: 150 });

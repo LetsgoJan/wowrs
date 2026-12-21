@@ -94,7 +94,7 @@ describe("fishing as a job", () => {
     systems.tick(new Map(), 3000);
     const [bubble] = systems.state().bubbles;
     const p = testPlayer("a", bubble.x, bubble.y - BUBBLE_SPOT_RADIUS - 10 - 20, "water");
-    p.elementXp.water = xpForLevel(5);
+    p.styleXp!.melee.water = xpForLevel(5);
     p.coins = 0;
     return { systems, p, players: new Map([["a", p]]), bubble };
   }
@@ -130,7 +130,7 @@ describe("fishing as a job", () => {
     const { systems, p, bubble } = setup();
     systems.jobs.key(p, true);
     const other = testPlayer("b", bubble.x, bubble.y + BUBBLE_SPOT_RADIUS + 10 + 20, "water");
-    other.elementXp.water = xpForLevel(5);
+    other.styleXp!.melee.water = xpForLevel(5);
     systems.jobs.key(other, true);
     expect(systems.jobs.isWorking("b")).toBe(false);
   });

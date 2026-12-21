@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { meleeOnly } from "@wowrs/shared";
 import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ServerMessage } from "@wowrs/shared";
 import { SentState, StateMessages, forSending, shotForSending } from "./stateMessage";
 import { Game } from "./game";
@@ -200,7 +201,7 @@ describe("what is sent", () => {
 
 function progressAt(mapId: "frelyord" | "town", x: number, y: number) {
   return {
-    elementXp: { earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 },
+    styleXp: meleeOnly({ earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 }),
     unlockedSpells: [],
     element: "fire" as const,
     mapId,

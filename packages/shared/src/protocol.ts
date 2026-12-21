@@ -1,7 +1,9 @@
 import { isElement, type Element } from "./elements";
 import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
+import type { ProjectileEnd, ProjectileShot } from "./projectiles";
 import type { PerElement, Stats } from "./stats";
+import { isCombatStyle, type CombatStyle, type StyleXp } from "./combatStyles";
 import type { MapId } from "./maps";
 import { isEquipmentSlot, type EquipmentSlot } from "./equipment";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
@@ -51,12 +53,16 @@ export interface BallState extends Stats {
   radius: number;
   /** Active element. */
   element: Element;
+  /** Combat style: chosen by a player, fixed per kind of NPC. */
+  style: CombatStyle;
+  /** Only for players: the XP of every element in every combat style. elementXp is then its three styles together. */
+  styleXp?: StyleXp;
   isNpc: boolean;
   /** Current health. */
   health: number;
-  /** Level per element, derived from elementXp (computed by the server). */
+  /** Level per element (computed by the server); for players the highest of its three combat styles. */
   elementLevels: PerElement;
-  /** Sum of all element levels (computed by the server). */
+  /** Sum of all levels (computed by the server); for players of all 21. */
   totalLevel: number;
   /** Is this ball fighting right now? */
   inCombat: boolean;
@@ -117,6 +123,10 @@ export type ClientMessage =
    */
   | { type: "steps"; seq: number; keys: number[] }
   | { type: "setElement"; element: Element }
+  /** Fight in another combat style. */
+  | { type: "setStyle"; style: CombatStyle }
+  /** Shoot at this point of the world while the mouse button is held (ranged and magic); null: stop shooting. */
+  | { type: "shoot"; at: { x: number; y: number } | null }
   /** Take the pet of this element (it must be unlocked), or put the pet away (null). */
   | { type: "choosePet"; pet: Element | null }
   | { type: "debugDamage" }
@@ -200,7 +210,7 @@ export type ServerMessage =
    * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
    * that would be empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; work?: WorkChange; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; work?: WorkChange; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */
@@ -278,6 +288,13 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     case "setElement":
       return isElement(msg.element) ? { type: "setElement", element: msg.element } : null;
+    case "setStyle":
+      return isCombatStyle(msg.style) ? { type: "setStyle", style: msg.style } : null;
+    case "shoot": {
+      const at = msg.at as { x?: unknown; y?: unknown } | null;
+      if (at === null) return { type: "shoot", at: null };
+      return typeof at === "object" && Number.isFinite(at.x) && Number.isFinite(at.y) ? { type: "shoot", at: { x: at.x as number, y: at.y as number } } : null;
+    }
     case "choosePet":
       return msg.pet === null || isElement(msg.pet) ? { type: "choosePet", pet: msg.pet } : null;
     case "view": {

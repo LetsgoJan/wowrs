@@ -69,12 +69,12 @@ describe("World: health", () => {
 
   it("regeneration depends on max health", () => {
     const world = testWorld();
-    // Fire level 14 + 6 other elements at level 1 = total level 20, so 65 + 100 = 165 max health.
+    // Fire melee level 14 + 20 other levels at 1 = total level 34, so 65 + 170 / 3 = 121 max health.
     world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), fire: xpForLevel(14) } } });
     world.damage("a", 100);
     world.tick(REGEN_DELAY_MS);
     world.tick(1000);
-    expect(hp(world)).toBeCloseTo(165 - 100 + 0.05 * 165);
+    expect(hp(world)).toBeCloseTo(121 - 100 + 0.05 * 121);
   });
 
   it("regeneration depends on the regen percentage", () => {
@@ -112,9 +112,9 @@ describe("World: health", () => {
 });
 
 describe("World: stats", () => {
-  it("gives players the default stats, every element at level 1 and total level 7", () => {
+  it("gives players the default stats, every level at 1 and total level 21, in melee", () => {
     const world = worldWithPlayerInCenter();
-    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: FULL, totalLevel: 7 });
+    expect(world.snapshot()[0]).toMatchObject({ ...DEFAULT_PLAYER_STATS, health: FULL, totalLevel: 21, style: "melee" });
     expect(world.snapshot()[0].elementLevels).toEqual(perElement(1));
   });
 

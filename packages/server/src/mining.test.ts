@@ -33,7 +33,7 @@ describe("mining as a job", () => {
   function setup(random = () => 0) {
     const systems = new JobSystems(MAP, random);
     const p = testPlayer("a", 0, 0, "earth");
-    p.elementXp.earth = xpForLevel(6);
+    p.styleXp!.melee.earth = xpForLevel(6);
     p.coins = 0;
     return { systems, p };
   }

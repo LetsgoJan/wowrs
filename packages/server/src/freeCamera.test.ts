@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { emptyInventory, perElement, worldSize, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { GOBLIN, openMap } from "./testBalls";
@@ -42,7 +43,7 @@ describe("Game: free cameras", () => {
     const game = new Game(() => 0, { frelyord: openMap(30) });
     const mapId: MapId = "frelyord";
     game.addPlayer("a", "Alice", {
-      progress: { elementXp: perElement(xpForLevel(1)), unlockedSpells: [], element: "fire", mapId, position: { x: 150, y: 150 }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
+      progress: { styleXp: allStyles(perElement(xpForLevel(1))), unlockedSpells: [], element: "fire", mapId, position: { x: 150, y: 150 }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
     });
     return game;
   }

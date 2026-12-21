@@ -21,27 +21,34 @@ export function perElement(value: number): PerElement {
 
 export const DEFAULT_REGEN_PERCENT = 5;
 
-/** A player's max health is this plus PLAYER_HEALTH_PER_LEVEL per total level. */
+/**
+ * A player's max health is this plus PLAYER_HEALTH_PER_LEVEL per total level, divided by HEALTH_LEVELS_PER_STEP
+ * (the total level counts every element in all three combat styles), rounded down.
+ */
 export const PLAYER_BASE_HEALTH = 65;
 
 export const PLAYER_HEALTH_PER_LEVEL = 5;
+export const HEALTH_LEVELS_PER_STEP = 3;
 
-/** A player's attack is this plus the level of their active element. */
+/** A player's attack is this plus the levels of its active element (see styleAttackLevel). */
 export const PLAYER_BASE_ATTACK = 9;
 
+/** The total level of a new player: 7 elements in 3 combat styles, all at level 1. */
+export const START_TOTAL_LEVEL = 21;
+
 export function playerMaxHealth(totalLevel: number): number {
-  return PLAYER_BASE_HEALTH + totalLevel * PLAYER_HEALTH_PER_LEVEL;
+  return PLAYER_BASE_HEALTH + Math.floor((totalLevel * PLAYER_HEALTH_PER_LEVEL) / HEALTH_LEVELS_PER_STEP);
 }
 
-export function playerAttack(activeElementLevel: number): number {
-  return PLAYER_BASE_ATTACK + activeElementLevel;
+export function playerAttack(attackLevel: number): number {
+  return PLAYER_BASE_ATTACK + attackLevel;
 }
 
 /** The stats of a player that do not follow from their levels. */
 export type PlayerBaseStats = Omit<Stats, "maxHealth" | "attack">;
 
 export const DEFAULT_PLAYER_STATS: Stats = {
-  maxHealth: playerMaxHealth(7), // every element at level 1: total level 7
+  maxHealth: playerMaxHealth(START_TOTAL_LEVEL), // every level at 1
   regenPercent: DEFAULT_REGEN_PERCENT,
   armour: 0,
   attack: playerAttack(1),

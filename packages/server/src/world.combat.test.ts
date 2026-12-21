@@ -213,12 +213,12 @@ describe("World: experience", () => {
   it("splits overkill XP proportionally between attackers", () => {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
-    // Earth level 21: attack 9 + 21 = 30.
+    // Earth melee level 21: attack 9 + 0.6 x 21 + 0.2 x 1 + 0.2 x 1 = 22.
     world.addPlayer("b", "Bob", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), earth: xpForLevel(21) } } });
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
-    world.tick(5000); // 200 damage incoming, Goblin has 50
-    expect(ball(world, "a").elementXp.earth).toBeCloseTo(12.5);
-    expect(ball(world, "b").elementXp.earth - xpForLevel(21)).toBeCloseTo(37.5);
+    world.tick(5000); // 160 damage incoming, Goblin has 50
+    expect(ball(world, "a").elementXp.earth).toBeCloseTo((50 * 10) / 32);
+    expect(ball(world, "b").elementXp.earth - xpForLevel(21)).toBeCloseTo((50 * 22) / 32);
   });
 
   it("NPCs do not gain XP", () => {
@@ -237,7 +237,7 @@ describe("World: experience", () => {
     const a = ball(world, "a");
     expect(a.elementXp.earth).toBeGreaterThanOrEqual(xpForLevel(2));
     expect(a.elementLevels.earth).toBe(2);
-    expect(a.totalLevel).toBe(8);
+    expect(a.totalLevel).toBe(22); // 21 levels, earth melee at 2
   });
 
   /** Earth player "a" without regeneration, 30 health below max, touching a tough Goblin with 0 attack. */
@@ -250,34 +250,34 @@ describe("World: experience", () => {
     return world;
   }
 
-  it("a level up raises max health (5 per total level) and current health by the same amount", () => {
+  it("a level up raises max health (5 per total level / 3) and current health by the same amount", () => {
     const world = levelingFight();
     expect(ball(world, "a")).toMatchObject({ health: FULL - 30, maxHealth: FULL });
-    for (let i = 0; i < 9; i++) world.tick(1000); // earth level 2, total level 8
-    expect(ball(world, "a")).toMatchObject({ health: FULL - 25, maxHealth: FULL + 5 });
+    for (let i = 0; i < 9; i++) world.tick(1000); // earth melee level 2, total level 22: 65 + 110 / 3 = 101
+    expect(ball(world, "a")).toMatchObject({ health: FULL - 29, maxHealth: FULL + 1 });
   });
 
-  it("a level up of the active element raises attack (9 + its level)", () => {
+  it("a level up of the active element raises attack (9 + 60% of its active style + 20% of each other style)", () => {
     const world = levelingFight();
-    expect(ball(world, "a").attack).toBe(10);
-    for (let i = 0; i < 9; i++) world.tick(1000); // earth level 2
-    expect(ball(world, "a").attack).toBe(11);
+    expect(ball(world, "a").attack).toBeCloseTo(10);
+    for (let i = 0; i < 9; i++) world.tick(1000); // earth melee level 2
+    expect(ball(world, "a").attack).toBeCloseTo(10.6);
   });
 
   it("attack follows the level of the active element when switching", () => {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } } });
-    expect(ball(world, "a").attack).toBe(10); // earth level 1
+    expect(ball(world, "a").attack).toBeCloseTo(10); // earth level 1
     chooseSpell(world, "a", "ice");
-    expect(ball(world, "a").attack).toBe(23);
+    expect(ball(world, "a").attack).toBeCloseTo(17.8); // 9 + 0.6 x 14 + 0.2 + 0.2
     chooseSpell(world, "a", "earth");
-    expect(ball(world, "a").attack).toBe(10);
+    expect(ball(world, "a").attack).toBeCloseTo(10);
   });
 
-  it("starts players with full health at 65 + 5 per total level", () => {
+  it("starts players with full health at 65 + 5 per total level / 3", () => {
     const world = testWorld();
     world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), ice: xpForLevel(14) } } });
-    expect(ball(world, "a")).toMatchObject({ health: 165, maxHealth: 165 });
+    expect(ball(world, "a")).toMatchObject({ health: 121, maxHealth: 121 }); // total level 34: 65 + 170 / 3
   });
 
   it("gives no XP without combat", () => {
@@ -345,7 +345,8 @@ describe("World: debug level change", () => {
     const world = worldWithEarthPlayer();
     world.changeLevel("a", 1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(2));
-    expect(ball(world)).toMatchObject({ totalLevel: 8, maxHealth: FULL + 5, health: FULL + 5, attack: 11 });
+    expect(ball(world)).toMatchObject({ totalLevel: 22, maxHealth: FULL + 1, health: FULL + 1 });
+    expect(ball(world).attack).toBeCloseTo(10.6);
     expect(ball(world).elementXp.fire).toBe(0);
   });
 
@@ -354,7 +355,8 @@ describe("World: debug level change", () => {
     for (let i = 0; i < 5; i++) world.changeLevel("a", 1); // earth level 6
     world.changeLevel("a", -1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(5));
-    expect(ball(world)).toMatchObject({ totalLevel: 11, maxHealth: FULL + 20, attack: 14 });
+    expect(ball(world)).toMatchObject({ totalLevel: 25, maxHealth: FULL + 6 });
+    expect(ball(world).attack).toBeCloseTo(12.4);
   });
 
   it("stays within level 1 and 99", () => {
@@ -368,14 +370,14 @@ describe("World: debug level change", () => {
 
   it("a level down only lowers current health if it is above the new max", () => {
     const world = worldWithEarthPlayer();
-    world.changeLevel("a", 1); // full health, max + 5
+    world.changeLevel("a", 1); // full health, max + 1
     world.changeLevel("a", -1);
     expect(ball(world)).toMatchObject({ health: FULL, maxHealth: FULL });
 
-    world.changeLevel("a", 1); // full health, max + 5
+    world.changeLevel("a", 1); // full health, max + 1
     world.damage("a", 40); // 40 below the new max
     world.changeLevel("a", -1);
-    expect(ball(world)).toMatchObject({ health: FULL + 5 - 40, maxHealth: FULL });
+    expect(ball(world)).toMatchObject({ health: FULL + 1 - 40, maxHealth: FULL });
   });
 
   it("ignores unknown ids and NPCs", () => {

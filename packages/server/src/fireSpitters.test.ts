@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { BULLET_DAMAGE, BULLET_LIFETIME_MS, FIRE_SPITTER_SHOTS_PER_SECOND, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { parseProgress } from "./progress";
 import { FireSpitters } from "./fireSpitters";
@@ -75,7 +76,7 @@ describe("World with a fire spitter", () => {
     // The spitter fires right away, straight to the right (towards the player).
     const world = new World(oneShotRight(), map);
     // Level 20 in every element, enough health for a bullet (a new player would die of it).
-    world.addPlayer("a", "Alice", { progress: { ...parseProgress("{}", "fire"), elementXp: perElement(xpForLevel(20)), position: null } });
+    world.addPlayer("a", "Alice", { progress: { ...parseProgress("{}", "fire"), styleXp: allStyles(perElement(xpForLevel(20))), position: null } });
     const max = world.snapshot()[0].health;
     for (let i = 0; i < 10; i++) world.tick(50);
     expect(world.snapshot()[0].health).toBe(max - BULLET_DAMAGE);

@@ -1,4 +1,5 @@
 import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@wowrs/shared";
+import { allStyles } from "@wowrs/shared";
 import type { FortyPacesState } from "./fortyPacesState";
 import type { Game } from "./game";
 import { World, type Random } from "./world";
@@ -31,7 +32,7 @@ export function questPlayer(
   world.removePlayer(id);
   world.addPlayer(id, `Player ${id}`, {
     progress: {
-      elementXp: before?.elementXp ?? perElement(xpForLevel(options.level ?? 22)),
+      styleXp: before?.styleXp ?? allStyles(perElement(xpForLevel(options.level ?? 22))),
       unlockedSpells: ["fire", "earth"],
       element: options.element ?? before?.element ?? "fire",
       mapId: STARTER_MAP,

@@ -82,7 +82,7 @@ describe("ice sawing as a job", () => {
     let n = 0;
     const systems = new JobSystems(map, () => (n++ * 0.6180339) % 1);
     const p = testPlayer("a", tileCenter(26), tileCenter(25), "ice");
-    p.elementXp.ice = xpForLevel(9);
+    p.styleXp!.melee.ice = xpForLevel(9);
     p.coins = 0;
     const players = new Map([["a", p]]);
     systems.jobs.key(p, true);

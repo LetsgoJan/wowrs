@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { meleeOnly } from "@wowrs/shared";
 import { NO_INPUT, RECALL_MS, emptyInventory, tileCenter } from "@wowrs/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
@@ -13,7 +14,7 @@ function setup(mapId: "frelyord" | "town" = "frelyord") {
   const game = new Game(() => 0, { frelyord: openMap(50), town: openMap(50) });
   game.addPlayer("a", "Alice", {
     progress: {
-      elementXp: { earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 },
+      styleXp: meleeOnly({ earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 }),
       unlockedSpells: [],
       element: "fire",
       mapId,

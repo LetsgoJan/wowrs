@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { meleeOnly } from "@wowrs/shared";
 import { LEADERBOARD_PAGE_SIZE, rankCharacters, xpForLevel, type PerElement } from "@wowrs/shared";
 import { STEP, startFortyPaces } from "./fortyPacesState";
 import { LEADERBOARD_CACHE_MS, LeaderboardCache, leaderboardReply, rank } from "./leaderboard";
@@ -16,25 +17,25 @@ const xp = (levels: Partial<PerElement> = {}): PerElement =>
 describe("the leaderboard", () => {
   it("ranks by total level, then by all XP, then by name, with the best element", () => {
     const rows = rankCharacters([
-      { name: "Low", elementXp: xp() },
-      { name: "Bea", elementXp: xp({ ice: 10 }) },
-      { name: "Ann", elementXp: xp({ fire: 10 }) },
-      { name: "More", elementXp: { ...xp({ water: 10 }), steam: xpForLevel(1) + 1 } },
-      { name: "Top", elementXp: xp({ lava: 5, earth: 12 }) },
+      { name: "Low", styleXp: meleeOnly(xp()) },
+      { name: "Bea", styleXp: meleeOnly(xp({ ice: 10 })) },
+      { name: "Ann", styleXp: meleeOnly(xp({ fire: 10 })) },
+      { name: "More", styleXp: meleeOnly({ ...xp({ water: 10 }), steam: xpForLevel(1) + 1 }) },
+      { name: "Top", styleXp: meleeOnly(xp({ lava: 5, earth: 12 })) },
     ]);
     expect(rows.map((r) => [r.rank, r.name, r.value])).toEqual([
-      [1, "Top", 22],
-      [2, "More", 16],
-      [3, "Ann", 16],
-      [4, "Bea", 16],
-      [5, "Low", 7],
+      [1, "Top", 36],
+      [2, "More", 30],
+      [3, "Ann", 30],
+      [4, "Bea", 30],
+      [5, "Low", 21],
     ]);
     expect(rows[0]).toMatchObject({ best: "earth", bestLevel: 12 });
     expect(rows[4]).toMatchObject({ best: "fire", bestLevel: 1 });
   });
 
   it("gives a page, the number of pages and the own row; a page past the end is the last", () => {
-    const ranking = rankCharacters(Array.from({ length: 60 }, (_, i) => ({ name: `P${String(i).padStart(2, "0")}`, elementXp: xp({ fire: 1 + i }) })));
+    const ranking = rankCharacters(Array.from({ length: 60 }, (_, i) => ({ name: `P${String(i).padStart(2, "0")}`, styleXp: meleeOnly(xp({ fire: 1 + i })) })));
     const first = leaderboardReply("totalLevel", ranking, 0, "P00");
     expect(first).toMatchObject({ type: "leaderboard", ranking: "totalLevel", page: 0, pages: 3, own: { rank: 60, name: "P00" } });
     if (first.type !== "leaderboard") throw new Error();
@@ -61,18 +62,18 @@ describe("the leaderboard", () => {
 
   it("has every saved character, accounts and guests, with players in the game as they are now; no developers", () => {
     const store = new MemoryCharacterStore();
-    store.create("Old", "hash", { ...fakeProgress(), elementXp: xp({ fire: 5 }) });
-    store.createGuest("Guest 7", "token", { ...fakeProgress(), elementXp: xp({ ice: 3 }) });
-    store.create("Dev", "hash", { ...fakeProgress(), elementXp: xp({ fire: 99 }) });
-    store.create("Bob", "hash", { ...fakeProgress(), elementXp: xp() });
+    store.create("Old", "hash", { ...fakeProgress(), styleXp: meleeOnly(xp({ fire: 5 })) });
+    store.createGuest("Guest 7", "token", { ...fakeProgress(), styleXp: meleeOnly(xp({ ice: 3 })) });
+    store.create("Dev", "hash", { ...fakeProgress(), styleXp: meleeOnly(xp({ fire: 99 })) });
+    store.create("Bob", "hash", { ...fakeProgress(), styleXp: meleeOnly(xp()) });
     const game = new Game(() => 0.5, { frelyord: openMap(30), town: openMap(20) });
     const characters = new Characters(game, store);
     characters.devAccounts = new Set(["Dev"]);
-    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), elementXp: xp({ water: 20 }) } });
+    game.addPlayer("b", "Bob", { progress: { ...fakeProgress(), styleXp: meleeOnly(xp({ water: 20 })) } });
     expect(rank(characters.leaderboard(["b"]), "totalLevel").map((r) => [r.name, r.value])).toEqual([
-      ["Bob", 26],
-      ["Old", 11],
-      ["Guest 7", 9],
+      ["Bob", 40],
+      ["Old", 25],
+      ["Guest 7", 23],
     ]);
   });
 
@@ -80,7 +81,7 @@ describe("the leaderboard", () => {
     const of = (name: string, changes: object, playedMs = 0) => ({ name, progress: { ...fakeProgress(), ...changes }, playedMs });
     const done = { ...startFortyPaces(), step: STEP.done };
     const characters = [
-      of("Ann", { counts: { kills: 3, "kill:Goblin": 3 }, elementXp: { ...xp(), ice: 500 } }, 60_000),
+      of("Ann", { counts: { kills: 3, "kill:Goblin": 3 }, styleXp: meleeOnly({ ...xp(), ice: 500 }) }, 60_000),
       of("Bob", { counts: { kills: 7, "job:fishing": 2 }, quests: { fortyPaces: done } }, 5_000),
       of("Cy", {}),
     ];

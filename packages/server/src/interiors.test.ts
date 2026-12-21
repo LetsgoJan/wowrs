@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { BALL_RADIUS, MOVE_STEP_MS, NO_INPUT, TICK_MS, BANKER, BANKER_PLACE, TILE_SIZE, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
@@ -8,7 +9,7 @@ function gameWithPlayerAt(mapId: MapId, place: { x: number; y: number }) {
   const game = new Game(() => 0, { frelyord: openMap(30) });
   game.addPlayer("a", "Alice", {
     progress: {
-      elementXp: perElement(xpForLevel(10)),
+      styleXp: allStyles(perElement(xpForLevel(10))),
       unlockedSpells: ["lava"],
       element: "lava",
       mapId,

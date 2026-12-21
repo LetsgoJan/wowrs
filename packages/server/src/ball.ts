@@ -4,13 +4,22 @@ import {
   BALL_RADIUS,
   REGEN_DELAY_MS,
   NO_INPUT,
+  bestElementLevels,
   cloneStats,
+  cloneStyleXp,
   elementLevels,
+  emptyStyleXp,
   petUnlocked,
   playerAttack,
   playerMaxHealth,
+  styleAttackLevel,
+  styleLevels,
+  styleTotalLevel,
   totalLevel,
+  xpPerElement,
   type BallState,
+  type PerElement,
+  type StyleXp,
   type Bank,
   type Element,
   type Equipment,
@@ -92,8 +101,10 @@ export function createBall(
     y,
     radius,
     element,
+    style: "melee",
     isNpc,
     ...cloneStats(stats),
+    ...(isNpc ? {} : { styleXp: emptyStyleXp() }),
     health: stats.maxHealth,
     inCombat: false,
     friendly: false,
@@ -106,20 +117,43 @@ export function createBall(
   };
 }
 
+/** A player's XP in every element in every combat style; elementXp follows (its three styles together). */
+export function setStyleXp(ball: Ball, xp: StyleXp): void {
+  ball.styleXp = cloneStyleXp(xp);
+  ball.elementXp = xpPerElement(ball.styleXp);
+}
+
+/** A player gets XP in an element, in its active combat style. NPCs get no XP. */
+export function addXp(ball: Ball, element: Element, amount: number): void {
+  if (ball.isNpc || !ball.styleXp) return;
+  ball.styleXp[ball.style][element] += amount;
+  ball.elementXp[element] += amount;
+}
+
+/** The level of every element: for a player the best of its three combat styles. */
+export function levelsOf(ball: Ball): PerElement {
+  return ball.styleXp ? bestElementLevels(ball.styleXp) : elementLevels(ball.elementXp);
+}
+
+/** The total level: for a player of all 21 levels. */
+export function totalLevelOf(ball: Ball): number {
+  return ball.styleXp ? styleTotalLevel(ball.styleXp) : totalLevel(elementLevels(ball.elementXp));
+}
+
 /**
- * Sets a player's max health (65 + 5 per total level) and attack (9 + level of the active
- * element). When max health goes up, current health goes up by the same amount; when it
+ * Sets a player's max health (65 + 5 per total level / 3) and attack (9 + 60% of the active style of the active
+ * element + 20% of each of its other two styles). When max health goes up, current health goes up by the same amount; when it
  * goes down, current health is only lowered if it is above the new max.
  * A pet whose element is no longer at PET_LEVEL is gone (only the debug key lowers levels).
  * Does nothing for NPCs: their stats are fixed per type.
  */
 export function updatePlayerStats(ball: Ball): void {
   if (ball.isNpc) return;
-  const levels = elementLevels(ball.elementXp);
-  const maxHealth = playerMaxHealth(totalLevel(levels));
+  const xp = (ball.styleXp ??= emptyStyleXp());
+  const maxHealth = playerMaxHealth(styleTotalLevel(xp));
   if (maxHealth > ball.maxHealth) ball.health += maxHealth - ball.maxHealth;
   else ball.health = Math.min(ball.health, maxHealth);
   ball.maxHealth = maxHealth;
-  ball.attack = playerAttack(levels[ball.element]);
-  if (ball.pet && !petUnlocked(levels, ball.pet)) delete ball.pet;
+  ball.attack = playerAttack(styleAttackLevel(styleLevels(xp), ball.element, ball.style));
+  if (ball.pet && !petUnlocked(bestElementLevels(xp), ball.pet)) delete ball.pet;
 }

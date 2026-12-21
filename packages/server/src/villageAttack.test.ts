@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, terrainAtPoint, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
@@ -368,7 +369,7 @@ const potionsLeft = (world: World) => countItem(world.possessions("a")!.inventor
 /** Alice with this level in every element and this many health potions. */
 function addFighter(world: World, level: number, potions: number, x: number, y: number) {
   const inventory = emptyInventory().map((_, i) => (i < potions ? ("healthPotion" as const) : null));
-  const progress = { ...parseProgress("{}", "nature"), elementXp: perElement(xpForLevel(level)), unlockedSpells: [...ELEMENTS], mapId: world.mapId, position: { x, y }, inventory };
+  const progress = { ...parseProgress("{}", "nature"), styleXp: allStyles(perElement(xpForLevel(level))), unlockedSpells: [...ELEMENTS], mapId: world.mapId, position: { x, y }, inventory };
   world.addPlayer("a", "Alice", { progress });
 }
 

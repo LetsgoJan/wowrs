@@ -147,7 +147,7 @@ describe("handleMessage", () => {
     const world = testGame();
     world.addPlayer("a", "Alice");
     handleMessage(world, "a", { type: "debugLevel", change: 1 }, PROD);
-    expect(me(world).totalLevel).toBe(7);
+    expect(me(world).totalLevel).toBe(21);
   });
 });
 

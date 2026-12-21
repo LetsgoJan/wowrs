@@ -1,4 +1,5 @@
 import { walking } from "./testWorld";
+import { meleeOnly } from "@wowrs/shared";
 import { describe, it, expect } from "vitest";
 import { emptyInventory, tileCenter } from "@wowrs/shared";
 import { Game } from "./game";
@@ -112,7 +113,7 @@ describe("Game", () => {
 
 function fakeProgress() {
   return {
-    elementXp: { earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 },
+    styleXp: meleeOnly({ earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 }),
     unlockedSpells: [],
     element: "fire" as const,
     mapId: "town" as const,

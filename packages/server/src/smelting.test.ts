@@ -43,7 +43,7 @@ describe("smelting as a job", () => {
     const map = mapFromRows(["ggggg", "gPg&g", "ggggg"]);
     const systems = new JobSystems(map, () => 0);
     const p = testPlayer("a", tileCenter(1), tileCenter(1), "lava");
-    p.elementXp.lava = xpForLevel(7);
+    p.styleXp!.melee.lava = xpForLevel(7);
     p.coins = 0;
     p.inventory = emptyInventory();
     p.inventory[0] = "ironOre";

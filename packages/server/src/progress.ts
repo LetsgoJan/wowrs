@@ -1,11 +1,14 @@
-import { parseCounts, type Counts } from "@wowrs/shared";
+import { COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, type CombatStyle, type Counts, type StyleXp } from "@wowrs/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
 
 /** What is saved of a character (see Characters and saving in docs/DESIGN.md). */
 export interface SavedProgress {
-  elementXp: PerElement;
+  /** The XP of every element in every combat style. */
+  styleXp: StyleXp;
+  /** The combat style it fights in (nothing: melee). */
+  style?: CombatStyle;
   /** The elemental spells unlocked at altars (not the ones only available near the Wizard). */
   unlockedSpells: Element[];
   /** The active element. */
@@ -81,10 +84,17 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     // corrupt: start fresh
   }
 
-  const xp = (typeof raw.elementXp === "object" && raw.elementXp !== null ? raw.elementXp : {}) as Record<string, unknown>;
-  const elementXp = Object.fromEntries(
-    ELEMENTS.map((e) => [e, isFiniteNumber(xp[e]) && xp[e] > 0 ? xp[e] : 0]),
-  ) as PerElement;
+  const perElementXp = (value: unknown): PerElement => {
+    const xp = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+    return Object.fromEntries(ELEMENTS.map((e) => [e, isFiniteNumber(xp[e]) && xp[e] > 0 ? xp[e] : 0])) as PerElement;
+  };
+  // Saved before there were combat styles: all its XP was melee.
+  const savedStyles = (typeof raw.styleXp === "object" && raw.styleXp !== null ? raw.styleXp : null) as Record<string, unknown> | null;
+  const styleXp = (
+    savedStyles
+      ? Object.fromEntries(COMBAT_STYLES.map((s) => [s, perElementXp(savedStyles[s])]))
+      : meleeOnly(perElementXp(raw.elementXp))
+  ) as StyleXp;
 
   const unlockedSpells = Array.isArray(raw.unlockedSpells)
     ? ELEMENTS.filter((e) => (raw.unlockedSpells as unknown[]).includes(e))
@@ -118,7 +128,8 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(bank ? { bank } : {}),
     ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
-    elementXp,
+    styleXp,
+    ...(isCombatStyle(raw.style) && raw.style !== "melee" ? { style: raw.style } : {}),
     unlockedSpells,
     element: isElement(raw.element) ? raw.element : fallbackElement,
     mapId,

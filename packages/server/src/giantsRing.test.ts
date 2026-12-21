@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Equipment, type Inventory, type NpcType } from "@wowrs/shared";
 import { CENTER, fixedRandom, hp, pos, testWorld, walking } from "./testWorld";
 import { World } from "./world";
@@ -13,7 +14,7 @@ function world(inventory: Inventory = emptyInventory(), equipment: Equipment = {
   const w = testWorld(fixedRandom(0));
   w.addPlayer("a", "Alice", {
     progress: {
-      elementXp: perElement(xpForLevel(30)),
+      styleXp: allStyles(perElement(xpForLevel(30))),
       unlockedSpells: [],
       element: "earth",
       mapId: STARTER_MAP,
@@ -81,7 +82,7 @@ describe("the pass of the Giant, on the real map", () => {
     for (const { id, x, y = middle, ring } of players) {
       w.addPlayer(id, `Player ${id}`, {
         progress: {
-          elementXp: perElement(xpForLevel(99)),
+          styleXp: allStyles(perElement(xpForLevel(99))),
           unlockedSpells: [],
           element: "nature",
           mapId: "frelyord",

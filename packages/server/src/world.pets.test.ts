@@ -10,7 +10,7 @@ function worldWithWater99() {
   chooseSpell(world, "a", "water");
   world.addPlayer("b", "Bob");
   const progress = world.progress("a")!;
-  progress.elementXp.water = xpForLevel(99);
+  progress.styleXp.melee.water = xpForLevel(99);
   world.removePlayer("a");
   world.addPlayer("a", "Alice", { progress });
   return world;

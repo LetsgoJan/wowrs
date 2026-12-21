@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, KILLS, count, killCounter } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, KILLS, cloneStyleXp, count, emptyStyleXp, killCounter, meleeOnly } from "@wowrs/shared";
 import {
   SCREEN_FADE_MS,
   keepInside,
@@ -71,7 +71,7 @@ import {
   type DialogView,
   type QuestView,
 } from "@wowrs/shared";
-import { createBall, updatePlayerStats, type Ball } from "./ball";
+import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { burnDamage, fight, poisonDamage, thaw, touching } from "./combat";
 import { callCrows } from "./crowNest";
@@ -338,13 +338,15 @@ export class World {
 
     const { progress } = options;
     const stats = { ...DEFAULT_PLAYER_STATS, ...options.stats };
-    if (progress) stats.elementXp = { ...progress.elementXp };
+
     const spawn =
       progress?.position && this.isValidPlayerPosition(progress.position.x, progress.position.y)
         ? progress.position
         : playerSpawnPoint(this.map);
     const element = progress?.element ?? this.randomElement();
     const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
+    setStyleXp(ball, progress ? progress.styleXp : meleeOnly(stats.elementXp));
+    ball.style = progress?.style ?? "melee";
     for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
     ball.coins = progress?.coins ?? 0;
     ball.inventory = progress ? [...progress.inventory] : emptyInventory();
@@ -376,7 +378,8 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
     return {
-      elementXp: { ...ball.elementXp },
+      styleXp: cloneStyleXp(ball.styleXp ?? emptyStyleXp()),
+      ...(ball.style !== "melee" ? { style: ball.style } : {}),
       unlockedSpells: ELEMENTS.filter((e) => ball.unlockedSpells.has(e)),
       element: ball.element,
       mapId: this.mapId,
@@ -760,19 +763,21 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     if (pet === null) delete ball.pet;
-    else if (petUnlocked(elementLevels(ball.elementXp), pet)) ball.pet = pet;
+    else if (petUnlocked(levelsOf(ball), pet)) ball.pet = pet;
   }
 
   /**
-   * Debug: moves the active element of a player one level up or down, by setting its XP
+   * Debug: moves the active element of a player in its active combat style one level up or down, by setting its XP
    * to the start of that level. Stays within level 1 to MAX_LEVEL.
    */
   changeLevel(id: string, change: 1 | -1): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    const level = levelForXp(ball.elementXp[ball.element]) + change;
+    if (!ball || ball.isNpc || !ball.styleXp) return;
+    const xp = cloneStyleXp(ball.styleXp);
+    const level = levelForXp(xp[ball.style][ball.element]) + change;
     if (level < 1 || level > MAX_LEVEL) return;
-    ball.elementXp[ball.element] = xpForLevel(level);
+    xp[ball.style][ball.element] = xpForLevel(level);
+    setStyleXp(ball, xp);
     updatePlayerStats(ball);
   }
 
@@ -994,13 +999,13 @@ export class World {
 
   private describe(full: Ball): BallState {
     const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, recalling, unlocking, ...ball } = full;
-    const levels = elementLevels(ball.elementXp);
     return {
       ...ball,
       availableSpells: this.availableSpells(full),
       elementXp: { ...ball.elementXp },
-      elementLevels: levels,
-      totalLevel: totalLevel(levels),
+      ...(ball.styleXp ? { styleXp: cloneStyleXp(ball.styleXp) } : {}),
+      elementLevels: levelsOf(full),
+      totalLevel: totalLevelOf(full),
       frozen: _frozen !== undefined,
       ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
       ...(unlocking ? { unlocking: { element: unlocking.element, progress: Math.min(1, unlocking.ms / ALTAR_UNLOCK_MS) } } : {}),

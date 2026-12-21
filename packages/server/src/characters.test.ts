@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { meleeOnly } from "@wowrs/shared";
 import { emptyInventory, DEFAULT_PLAYER_STATS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
@@ -123,7 +124,7 @@ describe("characters", () => {
 
     const progress = store.load("Alice")!.progress;
     expect(progress).toEqual({
-      elementXp: { ...perElement(0), [progress.element]: xpForLevel(2) },
+      styleXp: meleeOnly({ ...perElement(0), [progress.element]: xpForLevel(2) }),
       unlockedSpells: ["fire"],
       element: progress.element,
       mapId: "town",
@@ -147,14 +148,14 @@ describe("characters", () => {
     await characters.register("a", "Alice", "1234");
     expect(characters.respawn("a")).toBeNull(); // not dead
     world.changeLevel("a", 1);
-    const xp = world.progress("a")!.elementXp;
+    const xp = world.progress("a")!.styleXp.melee;
     world.damage("a", 10_000);
     characters.saveDeaths(new Set(["a"]));
     expect(characters.diedAt("a")).toEqual({ mapId: "town", ...SPAWN });
     expect(characters.playerInfo("a")!.name).toBe("Alice");
 
     expect(characters.respawn("a")).toEqual({ type: "respawned" });
-    expect(world.progress("a")).toMatchObject({ elementXp: xp, mapId: "town", position: SPAWN });
+    expect(world.progress("a")).toMatchObject({ styleXp: { melee: xp }, mapId: "town", position: SPAWN });
     expect(characters.diedAt("a")).toBeUndefined();
     expect(characters.respawn("a")).toBeNull();
   });
@@ -283,13 +284,13 @@ describe("guests", () => {
     const { world, characters } = setup();
     const { name, token } = await guestIn(characters, "a");
     world.changeLevel("a", 1);
-    const xp = world.progress("a")!.elementXp;
+    const xp = world.progress("a")!.styleXp.melee;
     expect(await characters.guest("b", token)).toEqual({ type: "joinError", error: "playing" });
     world.damage("a", 10_000);
     characters.saveDeaths(new Set(["a"]));
     characters.leave("a");
     expect(await guestIn(characters, "b", token)).toEqual({ name, token, prompted: false });
-    expect(world.progress("b")!.elementXp).toEqual(xp);
+    expect(world.progress("b")!.styleXp.melee).toEqual(xp);
   });
 
   it("an unknown token gives a new guest with a new token", async () => {
@@ -322,7 +323,7 @@ describe("guests", () => {
     expect(await characters.claim("a", "Bob", "1234")).toBeNull(); // no guest any more
     characters.leave("a");
     expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
-    expect(world.progress("b")!.elementXp).toEqual(progress.elementXp);
+    expect(world.progress("b")!.styleXp.melee).toEqual(progress.styleXp.melee);
     expect((await guestIn(characters, "c", token)).name).not.toBe("Alice");
   });
 
@@ -358,11 +359,11 @@ describe("changing an account", () => {
   it("gets another name while it plays on; the old name is free then", async () => {
     const { world, store, characters } = await aliceIn();
     world.changeLevel("a", 1);
-    const xp = world.progress("a")!.elementXp;
+    const xp = world.progress("a")!.styleXp.melee;
     expect(characters.changeName("a", " Bob ")).toEqual({ type: "nameChanged", name: "Bob" });
     expect(world.playerName("a")).toBe("Bob");
     characters.leave("a");
-    expect(store.load("Bob")!.progress.elementXp).toEqual(xp);
+    expect(store.load("Bob")!.progress.styleXp.melee).toEqual(xp);
     expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
     expect(await characters.login("a", "Bob", "1234", IP)).toEqual({ type: "joined", id: "a", name: "Bob" });
     expect(await characters.register("b", "Alice", "9999")).toEqual({ type: "joined", id: "b", name: "Alice" });
@@ -373,16 +374,16 @@ describe("changing an account", () => {
     const told: unknown[] = [];
     characters.onSaved = (name, level) => told.push([name, level]);
     characters.onRenamed = (name, newName) => told.push([name, newName]);
-    expect(characters.boardMember("a")).toEqual({ name: "Alice", guest: false, totalLevel: 7 });
+    expect(characters.boardMember("a")).toEqual({ name: "Alice", guest: false, totalLevel: 21 });
     expect(characters.boardMember("nobody")).toBeNull();
     world.changeLevel("a", 1);
     characters.changeName("a", "Bob");
     characters.saveAll(["a"]);
-    expect(told).toEqual([["Alice", "Bob"], ["Bob", 8]]);
+    expect(told).toEqual([["Alice", "Bob"], ["Bob", 22]]);
     characters.devAccounts = new Set(["Bob"]);
     expect(characters.changeName("a", "Alice")).toEqual({ type: "accountError", error: "dev-name" });
     await characters.guest("g", null);
-    expect(characters.boardMember("g")).toMatchObject({ guest: true, totalLevel: 7 });
+    expect(characters.boardMember("g")).toMatchObject({ guest: true, totalLevel: 21 });
   });
 
   it("refuses a name that is used, not allowed or empty", async () => {

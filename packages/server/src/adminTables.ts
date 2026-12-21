@@ -28,6 +28,9 @@ import {
   totalLevel,
   validateName,
   xpField,
+  COMBAT_STYLES,
+  cloneStyleXp,
+  styleTotalLevel,
   type AdminTable,
   type AdminValues,
   type Element,
@@ -312,8 +315,11 @@ export class AdminTables {
     const given = <T>(field: string, old: T, read: (value: string) => T): T => (values[field] === undefined ? old : read(values[field]));
     const yes = (field: string, old: boolean) => given(field, old, (v) => choice("characters", field, v, YES_NO) === "yes");
 
-    const elementXp = { ...before.elementXp };
-    for (const e of ELEMENTS) elementXp[e] = given(xpField(e), elementXp[e], (v) => number("characters", xpField(e), v));
+    const styleXp = cloneStyleXp(before.styleXp);
+    for (const s of COMBAT_STYLES) {
+      for (const e of ELEMENTS) styleXp[s][e] = given(xpField(e, s), styleXp[s][e], (v) => number("characters", xpField(e, s), v));
+    }
+    const style = given("style", before.style ?? "melee", (v) => choice("characters", "style", v, COMBAT_STYLES));
     const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, ...rest } = before;
     const quests = given("quests", oldQuests, readQuests);
     const bank = given("bank", oldBank, readBank);
@@ -324,7 +330,8 @@ export class AdminTables {
       ...(bank ? { bank } : {}),
       ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
       ...this.changePlace(before, values),
-      elementXp,
+      styleXp,
+      ...(style !== "melee" ? { style } : {}),
       unlockedSpells: given("unlocked_spells", before.unlockedSpells, readSpells),
       element: given("element", before.element, (v) => choice("characters", "element", v, ELEMENTS)),
       health: given("health", before.health, (v) => (v.trim() === "" ? null : number("characters", "health", v, { aboveZero: true }))),
@@ -431,7 +438,7 @@ export class AdminTables {
 }
 
 function levelOf(progress: SavedProgress): number {
-  return totalLevel(elementLevels(progress.elementXp));
+  return styleTotalLevel(progress.styleXp);
 }
 
 function characterValues(name: string, progress: SavedProgress): AdminValues {
@@ -440,7 +447,8 @@ function characterValues(name: string, progress: SavedProgress): AdminValues {
     coins: String(progress.coins),
     health: progress.health === null ? "" : String(progress.health),
     element: progress.element,
-    ...Object.fromEntries(ELEMENTS.map((e) => [xpField(e), String(progress.elementXp[e])])),
+    style: progress.style ?? "melee",
+    ...Object.fromEntries(COMBAT_STYLES.flatMap((s) => ELEMENTS.map((e) => [xpField(e, s), String(progress.styleXp[s][e])]))),
     unlocked_spells: progress.unlockedSpells.join(","),
     map: progress.mapId,
     x: progress.position ? String(progress.position.x) : "",

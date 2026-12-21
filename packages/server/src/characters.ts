@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, elementLevels, isGuestName, totalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, isGuestName, styleTotalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
 import type { RankedCharacter } from "./leaderboard";
 import type { BoardMember } from "./board";
 import { PinAttempts } from "./pinAttempts";
@@ -305,7 +305,7 @@ export class Characters {
 
   private saveEntries(entries: readonly { name: string; progress: SavedProgress }[]): void {
     this.store.save(entries);
-    for (const { name, progress } of entries) this.onSaved(name, totalLevel(elementLevels(progress.elementXp)));
+    for (const { name, progress } of entries) this.onSaved(name, styleTotalLevel(progress.styleXp));
   }
 
   /**
@@ -333,7 +333,7 @@ export class Characters {
     const name = this.nameOf(id);
     const progress = this.dead.get(id)?.progress ?? this.world.progress(id);
     if (name === undefined || !progress) return null;
-    return { name, guest: this.guests.has(id), totalLevel: totalLevel(elementLevels(progress.elementXp)) };
+    return { name, guest: this.guests.has(id), totalLevel: styleTotalLevel(progress.styleXp) };
   }
 
   /** The name of the character that connection `id` plays, dead or alive. */

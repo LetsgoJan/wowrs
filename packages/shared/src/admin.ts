@@ -1,3 +1,4 @@
+import { COMBAT_STYLES, type CombatStyle } from "./combatStyles";
 import { BOARD_COMMENT_MAX, BOARD_TABS, BOARD_TEXT_MAX, BOARD_TITLE_MAX } from "./board";
 import { MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "./constants";
 import { ELEMENTS, type Element } from "./elements";
@@ -42,9 +43,9 @@ export interface AdminField {
 const readOnly = (name: string, label: string, kind: AdminFieldKind = "text"): AdminField => ({ name, label, kind, edit: false });
 const editable = (name: string, label: string, kind: AdminFieldKind, more: Partial<AdminField> = {}): AdminField => ({ name, label, kind, edit: true, ...more });
 
-/** The name of the field with the XP of an element. */
-export function xpField(element: Element): string {
-  return `xp_${element}`;
+/** The name of the field with the XP of an element in a combat style. */
+export function xpField(element: Element, style: CombatStyle): string {
+  return `xp_${style}_${element}`;
 }
 
 /** The fields of a row of every table, in the order of the form. */
@@ -59,7 +60,8 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("coins", "Coins", "number"),
     editable("health", "Health", "number", { note: "Empty: full health." }),
     editable("element", "Active element", "choice", { options: ELEMENTS }),
-    ...ELEMENTS.map((e) => editable(xpField(e), `XP ${e}`, "number")),
+    editable("style", "Combat style", "choice", { options: COMBAT_STYLES }),
+    ...COMBAT_STYLES.flatMap((s) => ELEMENTS.map((e) => editable(xpField(e, s), `XP ${e} ${s}`, "number"))),
     editable("unlocked_spells", "Unlocked spells", "flags", { options: ELEMENTS }),
     editable("map", "Map", "choice", { options: MAP_IDS, note: "On another map without another place: it starts on the player spawn." }),
     editable("x", "Place x", "number", { note: "Empty x and y: the player spawn." }),

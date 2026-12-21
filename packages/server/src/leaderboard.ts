@@ -7,6 +7,7 @@ import {
   leaderboardPages,
   rankBy,
   rankCharacters,
+  xpPerElement,
   type LeaderboardRow,
   type ServerMessage,
 } from "@wowrs/shared";
@@ -33,13 +34,13 @@ function valueOf(c: RankedCharacter, ranking: string): number {
   if (ranking === PLAY_TIME) return c.playedMs;
   if (ranking === QUESTS_DONE) return questsDone(c.progress);
   const element = ELEMENTS.find((e) => ranking === `xp:${e}`);
-  if (element) return Math.floor(c.progress.elementXp[element]);
+  if (element) return Math.floor(xpPerElement(c.progress.styleXp)[element]);
   return c.progress.counts?.[ranking] ?? 0;
 }
 
 /** One ranking of these characters. */
 export function rank(characters: readonly RankedCharacter[], ranking: string): LeaderboardRow[] {
-  if (ranking === TOTAL_LEVEL) return rankCharacters(characters.map((c) => ({ name: c.name, elementXp: c.progress.elementXp })));
+  if (ranking === TOTAL_LEVEL) return rankCharacters(characters.map((c) => ({ name: c.name, styleXp: c.progress.styleXp })));
   return rankBy(characters.map((c) => ({ name: c.name, value: valueOf(c, ranking) })));
 }
 

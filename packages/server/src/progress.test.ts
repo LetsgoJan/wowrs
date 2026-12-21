@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { meleeOnly } from "@wowrs/shared";
 import { DEFAULT_PLAYER_STATS, ELEMENTS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
@@ -9,7 +10,7 @@ const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
 
 function saved(overrides: Partial<SavedProgress> = {}): SavedProgress {
   return {
-    elementXp: { ...perElement(0), fire: xpForLevel(10) },
+    styleXp: meleeOnly({ ...perElement(0), fire: xpForLevel(10) }),
     unlockedSpells: ["fire", "ice"],
     element: "fire",
     mapId: "frelyord",
@@ -28,7 +29,7 @@ describe("saved progress in the world", () => {
     const world = new World(() => 0, MAP);
     world.addPlayer("a", "Alice");
     expect(world.progress("a")).toEqual({
-      elementXp: perElement(0),
+      styleXp: meleeOnly(perElement(0)),
       unlockedSpells: [],
       element: ELEMENTS[0],
       mapId: "frelyord",
@@ -47,21 +48,21 @@ describe("saved progress in the world", () => {
     expect(world.progress("a")).toEqual(saved());
     const ball = world.snapshot()[0];
     expect(ball.elementLevels.fire).toBe(10);
-    expect(ball.maxHealth).toBe(playerMaxHealth(16));
+    expect(ball.maxHealth).toBe(playerMaxHealth(30));
     expect(ball.availableSpells).toEqual(["fire", "ice"]);
   });
 
   it("health is at most the max health", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved({ health: 10_000 }) });
-    expect(world.progress("a")!.health).toBe(playerMaxHealth(16));
+    expect(world.progress("a")!.health).toBe(playerMaxHealth(30));
   });
 
   it("no saved position or health (after dying): the spawn with full health", () => {
     const world = new World(Math.random, MAP);
     world.addPlayer("a", "Alice", { progress: saved({ position: null, health: null }) });
     expect(world.progress("a")!.position).toEqual(SPAWN);
-    expect(world.progress("a")!.health).toBe(playerMaxHealth(16));
+    expect(world.progress("a")!.health).toBe(playerMaxHealth(30));
   });
 
   it("an invalid saved position (outside the map or blocking terrain) becomes the spawn", () => {
@@ -135,15 +136,24 @@ describe("parseProgress", () => {
   });
 
   it("gives a fresh start for corrupt or missing data", () => {
-    const fresh = { elementXp: perElement(0), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false };
+    const fresh = { styleXp: meleeOnly(perElement(0)), unlockedSpells: [], element: "water", mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false };
     expect(parseProgress("not json", "water")).toEqual(fresh);
     expect(parseProgress("{}", "water")).toEqual(fresh);
     expect(parseProgress("[1,2]", "water")).toEqual(fresh);
   });
 
+  it("makes the XP saved before there were combat styles melee XP, and keeps the combat style", () => {
+    const old = { ...saved(), styleXp: undefined, elementXp: { ...perElement(0), ice: 500 } };
+    expect(parseProgress(JSON.stringify(old), "fire").styleXp).toEqual(meleeOnly({ ...perElement(0), ice: 500 }));
+    const styles = { melee: perElement(1), ranged: { ...perElement(0), fire: 20 }, magic: perElement(3) };
+    const read = parseProgress(serializeProgress(saved({ styleXp: styles, style: "magic" })), "fire");
+    expect([read.styleXp, read.style]).toEqual([styles, "magic"]);
+    expect(parseProgress(JSON.stringify({ ...saved(), style: "banana" }), "fire").style).toBeUndefined();
+  });
+
   it("drops invalid fields", () => {
     const raw = {
-      elementXp: { fire: -5, ice: "x", water: 100 },
+      elementXp: { fire: -5, ice: "x", water: 100 }, // saved before there were combat styles
       unlockedSpells: ["fire", "banana", 3],
       element: "banana",
       position: { x: "1", y: 2 },
@@ -152,7 +162,7 @@ describe("parseProgress", () => {
       inventory: "full",
     };
     expect(parseProgress(JSON.stringify(raw), "nature")).toEqual({
-      elementXp: { ...perElement(0), water: 100 },
+      styleXp: meleeOnly({ ...perElement(0), water: 100 }),
       unlockedSpells: ["fire"],
       element: "nature",
       mapId: "town",

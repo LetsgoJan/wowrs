@@ -96,7 +96,7 @@ describe("the admin window", () => {
     expect(first.rows).toHaveLength(ADMIN_PAGE_SIZE);
     const found = (await ask({ type: "adminList", table: "characters", search: "player 1", page: 0 })) as Extract<AdminReply, { type: "adminRows" }>;
     expect(found.rows.map((r) => r.key).sort()).toEqual(["Player 1", "Player 10", "Player 11", "Player 12", "Player 13", "Player 14", "Player 15", "Player 16", "Player 17", "Player 18", "Player 19"]);
-    expect(found.rows.find((r) => r.key === "Player 1")!.cells).toEqual(["Player 1", "account", "7", "0", "town", "", "0", expect.any(String)]);
+    expect(found.rows.find((r) => r.key === "Player 1")!.cells).toEqual(["Player 1", "account", "21", "0", "town", "", "0", expect.any(String)]);
   });
 
   it("never shows the hash of a PIN or of a guest's token", async () => {
@@ -115,12 +115,12 @@ describe("the admin window", () => {
     await characters.register("bob", "Bob", "1234");
     characters.leave("bob");
     const save = (values: Record<string, string>) => ask({ type: "adminSave", table: "characters", key: "Bob", values });
-    expect(await save({ coins: "500", xp_ice: String(xpForLevel(10)), unlocked_spells: "ice, fire", inventory: '["fish", null, "log"]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
+    expect(await save({ coins: "500", xp_melee_ice: String(xpForLevel(10)), unlocked_spells: "ice, fire", inventory: '["fish", null, "log"]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
     const { progress } = store.load("Bob")!;
     expect(progress).toMatchObject({ coins: 500, unlockedSpells: ["fire", "ice"] });
-    expect(progress.elementXp.ice).toBe(xpForLevel(10));
+    expect(progress.styleXp.melee.ice).toBe(xpForLevel(10));
     expect(progress.inventory.slice(0, 4)).toEqual(["fish", null, "log", null]);
-    expect(events.log.at(-1)).toBe('admin Dev: changed characters "Bob": coins="500", xp_ice="1154", unlocked_spells="ice, fire", inventory="[\\"fish\\", null, \\"log\\"]"');
+    expect(events.log.at(-1)).toBe('admin Dev: changed characters "Bob": coins="500", xp_melee_ice="1154", unlocked_spells="ice, fire", inventory="[\\"fish\\", null, \\"log\\"]"');
 
     for (const [values, text] of [
       [{ coins: "-1" }, "Coins: fill in a whole number from 0."],
@@ -243,9 +243,9 @@ describe("the admin window", () => {
     const item = (board.post(ALICE, "community", "Boats", "") as Extract<BoardReply, { type: "boardDone" }>).item;
     board.comment(ALICE, item, "Yes");
     board.vote(ALICE, item, 1);
-    await ask({ type: "adminSave", table: "characters", key: "Alice", values: { name: "Alicia", xp_fire: String(xpForLevel(20)) } });
+    await ask({ type: "adminSave", table: "characters", key: "Alice", values: { name: "Alicia", xp_melee_fire: String(xpForLevel(20)) } });
     const view = board.item({ ...ALICE, name: "Alicia" }, item) as Extract<BoardReply, { type: "boardItem" }>;
-    expect(view.item).toMatchObject({ author: "Alicia", ownVote: 1, score: 26 });
+    expect(view.item).toMatchObject({ author: "Alicia", ownVote: 1, score: 40 });
     expect(view.comments[0].author).toBe("Alicia");
   });
 

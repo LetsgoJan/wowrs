@@ -23,7 +23,7 @@ import {
   type QuestEnding,
   type Villager,
 } from "@wowrs/shared";
-import type { Ball } from "./ball";
+import { addXp, type Ball } from "./ball";
 import { PERSON_SPOTS, SIGHT, near, whereIs, type Spot } from "./fortyPacesPeople";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Walks } from "./fortyPacesWalks";
@@ -287,7 +287,7 @@ export class FortyPaces implements Quest {
         ? null
         : say("The Driftmoor Shell", "A shell lies on her window sill. Blow on it, wherever you are, and it brings you to the pier of the village. (Click it in your inventory.)", "Keep it");
     if (ending === "death" && element) {
-      player.elementXp[element] += DEATH_XP;
+      addXp(player, element, DEATH_XP);
       return say("The village", "It does not take long. Afterwards you hear the sea again, and nothing else.", "Look around", shell);
     }
     player.coins = (player.coins ?? 0) + TREASURE_COINS;

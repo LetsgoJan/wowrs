@@ -26,7 +26,7 @@ class FakeGame implements JobGame {
 /** A water player of level 5 just next to the spot. */
 function fisher(level = 5, element: Ball["element"] = "water"): Ball {
   const p = testPlayer("a", SPOT.radius + 10 + 15, 0, element);
-  p.elementXp.water = xpForLevel(level);
+  p.styleXp!.melee.water = xpForLevel(level);
   p.coins = 0;
   return p;
 }
@@ -45,7 +45,7 @@ function setup(outcome: JobOutcome = "success", spot: WorkSpot = SPOT) {
 /** A lava player of level 7 next to the furnace, with `ore` iron ore in its inventory. */
 function smith(ore: number): Ball {
   const p = testPlayer("a", FURNACE.radius + 10 + 15, 0, "lava");
-  p.elementXp.lava = xpForLevel(7);
+  p.styleXp!.melee.lava = xpForLevel(7);
   p.coins = 0;
   p.inventory = emptyInventory();
   for (let i = 0; i < ore; i++) p.inventory[i] = "ironOre";

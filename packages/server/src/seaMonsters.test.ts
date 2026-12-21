@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { allStyles } from "@wowrs/shared";
 import { MAPS, NPC_TYPES, emptyInventory, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
 import { CRAWLER_TYPE } from "./villageAttack";
 import { World } from "./world";
@@ -13,7 +14,7 @@ describe("the sea monsters", () => {
     // From the grass of the village onto the beach.
     const id = world.spawnNpcAt({ ...CRAWLER_TYPE, spawnMarker: "crabSpawn" }, tileCenter(866), tileCenter(970));
     world.addPlayer("a", "Alice", {
-      progress: { elementXp: perElement(xpForLevel(60)), unlockedSpells: [], element: "water", mapId: "town", position: { x: tileCenter(874), y: tileCenter(970) }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
+      progress: { styleXp: allStyles(perElement(xpForLevel(60))), unlockedSpells: [], element: "water", mapId: "town", position: { x: tileCenter(874), y: tileCenter(970) }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
     });
     for (let t = 0; t < 1000; t += 50) world.tick(50);
     expect(world.snapshot().find((b) => b.id === id)!.inCombat).toBe(true);

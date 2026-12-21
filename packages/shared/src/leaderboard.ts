@@ -1,6 +1,5 @@
 import { ELEMENTS, type Element } from "./elements";
-import type { PerElement } from "./stats";
-import { elementLevels, totalLevel } from "./stats";
+import { bestElementLevels, styleTotalLevel, xpPerElement, type StyleXp } from "./combatStyles";
 
 /**
  * The leaderboard (see Leaderboard in docs/DESIGN.md): every character, accounts and guests, ranked
@@ -19,14 +18,18 @@ export interface LeaderboardRow {
   bestLevel?: number;
 }
 
-/** Ranks characters by total level; equal total levels by all XP together, then by name. Ranks are 1, 2, 3, ... */
-export function rankCharacters(characters: readonly { name: string; elementXp: PerElement }[]): LeaderboardRow[] {
+/**
+ * Ranks characters by total level (all 21 levels); equal total levels by all XP together, then by name. Ranks are
+ * 1, 2, 3, ... The best element is the one with the highest element level (the best of its three combat styles).
+ */
+export function rankCharacters(characters: readonly { name: string; styleXp: StyleXp }[]): LeaderboardRow[] {
   return characters
-    .map(({ name, elementXp }) => {
-      const levels = elementLevels(elementXp);
+    .map(({ name, styleXp }) => {
+      const levels = bestElementLevels(styleXp);
       const best = ELEMENTS.reduce((a, e) => (levels[e] > levels[a] ? e : a));
-      const xp = ELEMENTS.reduce((sum, e) => sum + elementXp[e], 0);
-      return { name, value: totalLevel(levels), best, bestLevel: levels[best], xp };
+      const perElement = xpPerElement(styleXp);
+      const xp = ELEMENTS.reduce((sum, e) => sum + perElement[e], 0);
+      return { name, value: styleTotalLevel(styleXp), best, bestLevel: levels[best], xp };
     })
     .sort((a, b) => b.value - a.value || b.xp - a.xp || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map(({ xp: _xp, ...row }, i) => ({ rank: i + 1, ...row }));

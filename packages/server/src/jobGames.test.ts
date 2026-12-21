@@ -70,7 +70,7 @@ describe("the hint that tells what E does", () => {
     const systems = new JobSystems(mapFromRows(["gggggggg", "gPggg%gg", "gggggggg"]), () => 0);
     const [x, y] = [tileCenter(5), ROW + 30];
     const chopper = testPlayer("a", x, y, "nature");
-    chopper.elementXp.nature = xpForLevel(5);
+    chopper.styleXp!.melee.nature = xpForLevel(5);
     const other = testPlayer("b", x, y, "nature");
     expect([systems.hint(chopper), systems.hint(other)]).toEqual(["Press E to chop trees", "Press E to chop trees"]);
     systems.key(chopper, true);

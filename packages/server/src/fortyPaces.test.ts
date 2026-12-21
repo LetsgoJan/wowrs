@@ -449,13 +449,13 @@ describe("Forty Paces: Maud", () => {
   it("killing her gives XP in an element of choice and the shell, but no coins", () => {
     const world = questWorld();
     const p = confessing(world);
-    const before = world.progress("a")!.elementXp;
+    const before = world.progress("a")!.styleXp.melee;
     p.choose("Kill her");
     expect(p.dialog()!.options).toHaveLength(7);
     expect(p.state()!.step).toBe(STEP.confession); // not before the element is chosen
     p.choose("Ice");
     const after = world.progress("a")!;
-    expect(after.elementXp).toEqual({ ...before, ice: before.ice + DEATH_XP });
+    expect(after.styleXp.melee).toEqual({ ...before, ice: before.ice + DEATH_XP });
     expect([after.coins, p.inventory()[0], p.view()!.ending]).toEqual([10, "driftmoorShell", "death"]);
   });
 
