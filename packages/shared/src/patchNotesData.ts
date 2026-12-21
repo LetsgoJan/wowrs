@@ -9,5 +9,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.1",
     "date": "2026-12-21",
     "text": "- The chat box is text on the page, so its lines can be selected and copied\n- An NPC that respawns on a player standing still does not fight it until it moves\n- Leaderboard: a Tide Wardens ranking, how often a player beat the Tide Warden\n- An NPC stuck on its way home for a second is gone, and back at home right away\n- Elemental armour: five pieces per element, 1% defence each against its element, dropped by NPCs by level\n- The news board with announcements and patch notes, which developers can change\n- The news board on the square, its window with announcements and patch notes, and the version on the title screen\n- Hosting: deploy with npm run deploy, which writes the patch notes first\n- The gold bars in the bank stand with their wide foot down"
+  },
+  {
+    "version": "0.0.2",
+    "date": "2026-12-21",
+    "text": "- Levels per element in melee, ranged and magic: 21 levels, attack and health from them\n- Ranged and magic shoot projectiles; NPCs fight in their combat style\n- Combat styles (Shift+1/2/3 and buttons), shooting with the mouse, projectiles, skills per style\n- Name label: a player's level of its active element in its active combat style"
   }
 ];
