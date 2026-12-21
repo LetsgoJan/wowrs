@@ -31,6 +31,9 @@ export const TERRAINS = [
   "ship",
   "door",
   "frozenLake",
+  "floorboards",
+  "innerWall",
+  "innerDoor",
 ] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
@@ -131,6 +134,8 @@ export const BLOCKING_TERRAINS: ReadonlySet<Terrain> = new Set<Terrain>([
   "woodenWall",
   "ship",
   "door",
+  "innerWall",
+  "innerDoor",
 ]);
 
 /**
@@ -172,6 +177,10 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "ship", color: "#6b4226", code: "^" },
   { item: "door", color: "#7b3f00", code: "+" },
   { item: "frozenLake", color: "#a5f2f3", code: "~" },
+  // Only inside houses (see interiors.ts), not in the map images.
+  { item: "floorboards", color: "#a47448", code: "{" },
+  { item: "innerWall", color: "#4a4744", code: "}" },
+  { item: "innerDoor", color: "#6b3a12", code: "[" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
   { item: "steamAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },

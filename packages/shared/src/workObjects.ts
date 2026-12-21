@@ -7,7 +7,8 @@ import { gearObstacles } from "./fishingGear";
 import { boardObstacles } from "./board";
 import { BANK_SIGN } from "./bank";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
-import { TOWN_MAP } from "./maps";
+import { SMITHY, TOWN_MAP } from "./maps";
+import { DOOR_RADIUS } from "./interiors";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -21,7 +22,7 @@ export const WORK_OBJECTS: Record<WorkObjectType, { job: JobId; radius: number; 
   choppableTree: { job: "woodcutting", radius: 14, blocking: true, label: null },
   oreRock: { job: "mining", radius: 16, blocking: true, label: null },
   iceSpot: { job: "iceSawing", radius: 8, blocking: false, label: null },
-  furnace: { job: "smelting", radius: 12, blocking: true, label: "Smithy" },
+  furnace: { job: "smelting", radius: 12, blocking: true, label: null },
   fireplace: { job: "cooking", radius: 12, blocking: true, label: "Kitchen" },
   brewingKettle: { job: "brewing", radius: 40, blocking: true, label: "Brewery" },
 };
@@ -60,7 +61,7 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
   ];
 }
 
-/** Names of places shown on the map: above the work spots of the houses, and in the middle of the areas of the jobs. */
+/** Names of places shown on the map: above the door of the smithy and the work spots of the other houses, and in the middle of the areas of the jobs. */
 export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: number }[] {
   const objects = mapWorkObjects(map);
   const labels = objects.flatMap((o) => {
@@ -83,6 +84,8 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
   }
   for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
   if (map === TOWN_MAP) labels.push({ text: "Bank", ...BANK_SIGN });
+  // The smithy: above its door.
+  if (map === TOWN_MAP) labels.push({ text: "Smithy", x: SMITHY.outside.x, y: SMITHY.outside.y - DOOR_RADIUS - 14 });
   for (const l of mapLandmarks(map)) if (l.label) labels.push({ text: l.label, x: l.x, y: l.y - l.radius - 14 });
   return labels;
 }

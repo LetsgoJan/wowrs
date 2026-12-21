@@ -86,11 +86,11 @@ describe("job NPCs", () => {
 });
 
 describe("the starter town", () => {
-  it("has a job NPC and a deposit object for every job, and a supply object for every processing job", async () => {
-    const { TOWN_MAP } = await import("./maps");
-    const npcs = mapJobNpcs(TOWN_MAP).map((n) => n.job).sort();
+  it("has a job NPC and a deposit object for every job, and a supply object for every processing job (those of smelting in the smithy)", async () => {
+    const { TOWN_MAP, SMITHY_MAP } = await import("./maps");
+    const npcs = [TOWN_MAP, SMITHY_MAP].flatMap((m) => mapJobNpcs(m)).map((n) => n.job).sort();
     expect(npcs).toEqual([...JOB_IDS].sort());
-    const stations = mapStations(TOWN_MAP).map((s) => s.type).sort();
+    const stations = [TOWN_MAP, SMITHY_MAP].flatMap((m) => mapStations(m)).map((s) => s.type).sort();
     expect(stations).toEqual([...STATION_TYPES].sort());
   });
 });

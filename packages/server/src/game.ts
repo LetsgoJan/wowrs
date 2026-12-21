@@ -34,9 +34,10 @@ export class Game {
   private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
   private random: Random;
 
-  constructor(random: Random = Math.random, maps: Record<MapId, GameMap> = MAPS) {
+  /** `maps`: the maps to play on; a map that is left out (in tests) is the real one. */
+  constructor(random: Random = Math.random, maps: Partial<Record<MapId, GameMap>> = MAPS) {
     this.random = random;
-    this.worlds = Object.fromEntries(MAP_IDS.map((id) => [id, new World(random, maps[id], id)])) as Record<MapId, World>;
+    this.worlds = Object.fromEntries(MAP_IDS.map((id) => [id, new World(random, maps[id] ?? MAPS[id], id)])) as Record<MapId, World>;
     for (const world of Object.values(this.worlds)) {
       world.spawnNpcs();
       world.spawnWizards();

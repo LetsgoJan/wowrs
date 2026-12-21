@@ -57,6 +57,9 @@ describe("map legend", () => {
       ship: "#6b4226",
       door: "#7b3f00",
       frozenLake: "#a5f2f3",
+      floorboards: "#a47448",
+      innerWall: "#4a4744",
+      innerDoor: "#6b3a12",
       natureAltar: "#d900ff",
       steamAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
@@ -252,10 +255,10 @@ describe("FRELYORD_MAP", () => {
 });
 
 describe("the maps of the game", () => {
-  it("every map has exactly one player spawn and one wizard spawn", () => {
+  it("every map has exactly one player spawn, and one wizard spawn except the inside of the smithy", () => {
     for (const id of MAP_IDS) {
       const count = (type: string) => MAPS[id].markers.filter((m) => m.type === type).length;
-      expect([id, count("playerSpawn"), count("wizardSpawn")]).toEqual([id, 1, 1]);
+      expect([id, count("playerSpawn"), count("wizardSpawn")]).toEqual([id, 1, id === "smithy" ? 0 : 1]);
     }
   });
 
@@ -295,7 +298,8 @@ describe("the maps of the game", () => {
   it("the starter town has mountains with a quarry, a frozen lake and the work spots of the jobs", () => {
     for (const t of ["rock", "snowyMountain", "stone", "frozenLake", "snowyGround"] as const) expect(TOWN_MAP.terrain).toContain(t);
     const count = (type: string) => TOWN_MAP.markers.filter((m) => m.type === type).length;
-    expect(["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"].map(count)).toEqual([60, 24, 4, 1, 1, 1]);
+    // The furnace is inside the smithy (see interiors.test.ts).
+    expect(["choppableTree", "oreRock", "iceSpot", "furnace", "fireplace", "brewingKettle"].map(count)).toEqual([60, 24, 4, 0, 1, 1]);
     // Ore rocks lie on the stone of the quarry, ice spots on the frozen lake.
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "oreRock")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("stone");
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "iceSpot")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("frozenLake");

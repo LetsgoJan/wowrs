@@ -3,11 +3,16 @@ import { MAP_IDS, ZONES } from "@wowrs/shared";
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
-  it("is another one in every zone of the town map and on every map; the zones of Frelyord have that of Frelyord", () => {
+  it("is another one in every zone of the town map and on every big map; the zones of Frelyord have that of Frelyord", () => {
     const townZones = ZONES.filter((z) => z.mapId === "town");
-    const tunes = [...townZones.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...MAP_IDS.map((mapId) => tuneOf({ mapId, zone: null }))];
-    expect(new Set(tunes).size).toBe(townZones.length + MAP_IDS.length);
+    const bigMaps = MAP_IDS.filter((m) => m !== "smithy");
+    const tunes = [...townZones.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...bigMaps.map((mapId) => tuneOf({ mapId, zone: null }))];
+    expect(new Set(tunes).size).toBe(townZones.length + bigMaps.length);
     for (const z of ZONES.filter((z) => z.mapId === "frelyord")) expect(tuneOf({ mapId: "frelyord", zone: z.name })).toBe("frelyord");
+  });
+
+  it("inside the smithy is that of the town", () => {
+    expect(tuneOf({ mapId: "smithy", zone: null })).toBe("town");
   });
 
   it("on the title screen is that of the town", () => {
