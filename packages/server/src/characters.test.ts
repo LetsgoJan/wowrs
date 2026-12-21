@@ -133,6 +133,7 @@ describe("characters", () => {
       inventory: emptyInventory(),
       teleportUnlocked: false,
       scrollBought: false,
+      counts: { deaths: 1 },
     });
     await characters.login("a", "Alice", "1234", IP);
     const back = world.progress("a")!;

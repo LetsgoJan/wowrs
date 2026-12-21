@@ -87,7 +87,7 @@ describe("saved progress in the world", () => {
     world.damage("a", 10_000);
     expect(world.progress("a")).toBeUndefined();
     expect(world.takePlayerDeaths()).toEqual([
-      { id: "a", mapId: "frelyord", ...saved().position!, name: "Alice", progress: saved({ mapId: "town", position: null, health: null }) },
+      { id: "a", mapId: "frelyord", ...saved().position!, name: "Alice", progress: saved({ mapId: "town", position: null, health: null, counts: { deaths: 1 } }) },
     ]);
     expect(world.takePlayerDeaths()).toEqual([]);
   });
