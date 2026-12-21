@@ -24,10 +24,10 @@ export interface Projectile {
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
   /**
-   * The terrain its shooter stood on; null when its shooter walks on every terrain. It only hits who stands on that
-   * terrain, or walks on every terrain (see Combat styles).
+   * The terrain its shooter stood on, and those it shoots over (the Dragon: lava); null when its shooter walks on every
+   * terrain. It only hits who stands on one of them, or walks on every terrain (see Combat styles).
    */
-  floor: Terrain | null;
+  floors: readonly Terrain[] | null;
 }
 
 /** Where a projectile hit a ball (only on the server: to send it only to who can see it). */
@@ -68,15 +68,17 @@ export class Projectiles {
     if (length === 0) return null;
     const dx = (toX - shooter.x) / length;
     const dy = (toY - shooter.y) / length;
-    const { radius, range } = PROJECTILES[style];
+    const { radius } = PROJECTILES[style];
+    const range = projectileRange(shooter, style);
     const x = shooter.x + dx * shooter.radius;
     const y = shooter.y + dy * shooter.radius;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), radius);
     // It stays on the terrain of its shooter, unless its shooter walks on every terrain (see Combat styles).
     const floor = shooter.brain?.walksAnywhere ? null : terrainAtPoint(map, shooter.x, shooter.y);
-    const floorReach = floor === null ? undefined : projectileFloorReach(map, floor, x, y, dx, dy, reach);
+    const floors = floor === null ? null : [floor, ...(shooter.brain?.shootsOver ?? [])];
+    const floorReach = floors === null ? undefined : projectileFloorReach(map, floors, x, y, dx, dy, reach);
     const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach, ...(floorReach !== undefined ? { floorReach } : {}) };
-    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage, floor };
+    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage, floors };
     this.flying.push(projectile);
     this.shots.push(shot);
     return projectile;
@@ -119,6 +121,11 @@ export class Projectiles {
     this.ends = [];
     return events;
   }
+}
+
+/** How far the projectiles of a ball fly from its middle: the range of its style (twice that for the Dragon). */
+export function projectileRange(shooter: Ball, style: ShootingStyle): number {
+  return PROJECTILES[style].range * (shooter.brain?.shootingRangeFactor ?? 1);
 }
 
 /** The damage of one projectile: the attack times the time between two shots, or the full hit of an NPC that hits. */

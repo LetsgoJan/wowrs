@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
+import { NPC_TYPES, PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
 import { GOBLIN, mapFromRows } from "./testBalls";
 import { CENTER, EARTH_RANDOM, FULL, hp, pos, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
@@ -238,6 +238,42 @@ describe("World: NPCs that shoot", () => {
     world.takeProjectileEvents();
     ticks(world, 2000);
     expect(world.takeProjectileEvents().projectiles.filter((p) => p.element === "fire")).toHaveLength(2);
+  });
+
+  describe("the Dragon", () => {
+    // Hot floor, with a pool of lava between the player (left) and the Dragon (right).
+    const nest = () => {
+      const rows = Array.from({ length: 9 }, (_, y) => (y === 4 ? "hhhhPhhLLLL" + "h".repeat(60) : "hhhhhhhLLLL" + "h".repeat(60)));
+      const world = testWorld(EARTH_RANDOM, mapFromRows(rows));
+      world.addPlayer("a", "Alice");
+      walking(world);
+      return world;
+    };
+    const DRAGON = NPC_TYPES.find((t) => t.name === "Dragon")!;
+    // Weak, so that the player survives a hit.
+    const still: NpcType = { ...DRAGON, speed: 0, aggroRange: 1000, burn: undefined, stats: { ...DRAGON.stats, attack: 1 } };
+
+    it("shoots over the lava pools of its nest", () => {
+      const world = nest();
+      world.spawnNpcAt(still, tileCenter(16), tileCenter(4));
+      ticks(world, 1000);
+      expect(hp(world)).toBeLessThan(FULL);
+    });
+
+    it("shoots twice as far as other ranged NPCs, and stands twice as far from its target", () => {
+      expect(DRAGON.shootingRangeFactor).toBe(2);
+      const world = nest();
+      // Further than the reach of other ranged NPCs (260), within twice that.
+      world.spawnNpcAt(still, tileCenter(4) + 450, tileCenter(4));
+      ticks(world, 1000);
+      expect(hp(world)).toBeLessThan(FULL);
+
+      const chasing = nest();
+      const dragon = chasing.spawnNpcAt({ ...still, speed: DRAGON.speed }, tileCenter(4) + 520, tileCenter(4));
+      ticks(chasing, 3000);
+      const at = chasing.snapshot().find((b) => b.id === dragon)!;
+      expect(at.x - tileCenter(4)).toBeCloseTo(2 * PROJECTILES.ranged.npcDistance, 0);
+    });
   });
 
   it("touched by their target, they keep shooting and do not fight by touching", () => {

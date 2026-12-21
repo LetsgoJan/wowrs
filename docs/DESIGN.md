@@ -651,7 +651,7 @@
   | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 150 | 350 | steam; steam level 52, every other element level 1 | 58 |
   | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 120 | 300 | nature; nature level 56, every other element level 1 | 62 |
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 200 | 400 | fire; fire level 78, every other element level 1 | 84 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 200 | 800 | fire; fire level 78, every other element level 1 | 84 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
@@ -735,7 +735,10 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
 - Dragon: ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
   at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
-  (a new hit restarts the burn). It leaves a Fire Talisman 1 in 200 times (see Inventory and coins).
+  (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
+  stands 460 units from its target; its leash range (800) is long enough for that. Its projectiles also fly over the
+  lava pools of its nest (not only over the hot floor it stands on). It leaves a Fire Talisman 1 in 200 times (see
+  Inventory and coins).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
 
@@ -1038,7 +1041,8 @@ combat style. Armour does nothing yet; it is only displayed.
   - A projectile does not leave the terrain its shooter stands on (against safe spots: an NPC can only walk on its own
     floor, see NPC behaviour): where its middle comes on another terrain, it is gone. It also only hits a ball whose
     middle stands on that terrain (also not one right behind the edge that it touches before its middle gets there). So
-    a player cannot hit an NPC from another terrain, and an NPC cannot hit a player on another terrain. The exception are the sea monsters, that walk on
+    a player cannot hit an NPC from another terrain, and an NPC cannot hit a player on another terrain. The Dragon's projectiles also fly over lava (see
+    NPC specials). The exception are the sea monsters, that walk on
     every terrain: their projectiles fly on over other terrain, and a projectile that left the terrain of its shooter
     still hits a sea monster (it flies on unseen, and only hits sea monsters).
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.

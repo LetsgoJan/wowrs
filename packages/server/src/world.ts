@@ -1,5 +1,5 @@
 import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
-import { Projectiles, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
+import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
   keepInside,
@@ -805,7 +805,7 @@ export class World {
       brain.msUntilShot = Math.max(0, brain.msUntilShot - dtMs);
       brain.msSincePoison += dtMs;
       if (brain.mode !== "chasing" || frozen.has(npc.id) || brain.msUntilShot > 0) continue;
-      const inReach = (p: Ball) => !p.crossing && Math.hypot(p.x - npc.x, p.y - npc.y) <= PROJECTILES[style].range + PROJECTILES[style].radius + p.radius;
+      const inReach = (p: Ball) => !p.crossing && Math.hypot(p.x - npc.x, p.y - npc.y) <= projectileRange(npc, style) + PROJECTILES[style].radius + p.radius;
       const target = targets.find((p) => p.id === brain.targetId);
       if (!target || !inReach(target)) continue;
       // An NPC that hits everybody who fights it (the Dragon's breath) shoots at each of them that it can reach.
@@ -824,7 +824,10 @@ export class World {
   private canHit(projectile: Projectile, target: Ball): boolean {
     if (target.watching || target.crossing || target.shielded) return false;
     // No safe spots: it only hits who stands on the terrain of its shooter, also right behind the edge of it.
-    if (projectile.floor !== null && !target.brain?.walksAnywhere && terrainAtPoint(this.map, target.x, target.y) !== projectile.floor) return false;
+    if (projectile.floors !== null && !target.brain?.walksAnywhere) {
+      const terrain = terrainAtPoint(this.map, target.x, target.y);
+      if (terrain === null || !projectile.floors.includes(terrain)) return false;
+    }
     if (projectile.byNpc) return !target.isNpc;
     const shooter = this.balls.get(projectile.shooterId);
     return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));

@@ -63,12 +63,14 @@ export function projectilePasses(map: GameMap, x: number, y: number): boolean {
 }
 
 /**
- * How far a projectile from (x, y) in direction (dx, dy) stays on `floor`, the terrain under its shooter: the distance
- * where its middle first comes on other terrain, or undefined when that is not within `reach`.
+ * How far a projectile from (x, y) in direction (dx, dy) stays on `floors`: the terrain under its shooter, and the terrains
+ * it shoots over (the Dragon: lava). The distance where its middle first comes on other terrain, or undefined when that is
+ * not within `reach`.
  */
-export function projectileFloorReach(map: GameMap, floor: Terrain, x: number, y: number, dx: number, dy: number, reach: number): number | undefined {
+export function projectileFloorReach(map: GameMap, floors: readonly Terrain[], x: number, y: number, dx: number, dy: number, reach: number): number | undefined {
   for (let s = 0; s < reach; s += REACH_STEP) {
-    if (terrainAtPoint(map, x + dx * s, y + dy * s) !== floor) return s;
+    const terrain = terrainAtPoint(map, x + dx * s, y + dy * s);
+    if (terrain === null || !floors.includes(terrain)) return s;
   }
   return undefined;
 }

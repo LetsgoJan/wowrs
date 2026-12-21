@@ -73,7 +73,8 @@ export function styleDamageMultiplier(attacker: CombatStyle, target: CombatStyle
 /**
  * Projectiles of ranged and magic: how big and fast, how often (ms between two shots), how far from the middle of the
  * shooter they fly, and how close an NPC comes to shoot. With the radii of a projectile and a target (26 at most) a hit
- * is always within 300 of the shooter: within every leash range, so an NPC can always come for who shoots at it.
+ * is always within 300 of the shooter: within every leash range, so an NPC can always come for who shoots at it. The
+ * Dragon shoots twice as far (its shootingRangeFactor), and its leash range is long enough for that.
  */
 export const PROJECTILES: Record<Exclude<CombatStyle, "melee">, { radius: number; speed: number; intervalMs: number; range: number; npcDistance: number }> = {
   ranged: { radius: 3, speed: 700, intervalMs: 250, range: 260, npcDistance: 230 },

@@ -59,6 +59,10 @@ export interface NpcBrain {
   floor: Terrain | null;
   /** It walks on every terrain that does not block players instead. */
   walksAnywhere?: boolean;
+  /** Its projectiles fly this many times as far, and it shoots from this many times as far (undefined: 1). */
+  shootingRangeFactor?: number;
+  /** Its projectiles also fly over these terrains, not only over the terrain it stands on (undefined: none). */
+  shootsOver?: readonly Terrain[];
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
   mode: NpcMode;
@@ -97,7 +101,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style" | "shootingRangeFactor" | "shootsOver">,
   x: number,
   y: number,
   map: GameMap,
@@ -127,6 +131,8 @@ export function createNpcBrain(
     homeY: y,
     floor,
     walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
+    shootingRangeFactor: type.shootingRangeFactor,
+    shootsOver: type.shootsOver,
     chasesStillPlayers: type.race && NPC_RACES[type.race].chasesStillPlayers,
     mode: "home",
     stuckMs: undefined,
@@ -216,7 +222,7 @@ export function moveNpc(
     toX = target.x;
     toY = target.y;
     // Touching; ranged and magic NPCs stand still where they can shoot it.
-    stopAt = shoots(brain.style) ? Math.max(npc.radius + target.radius, PROJECTILES[brain.style].npcDistance) : npc.radius + target.radius;
+    stopAt = shoots(brain.style) ? Math.max(npc.radius + target.radius, PROJECTILES[brain.style].npcDistance * (brain.shootingRangeFactor ?? 1)) : npc.radius + target.radius;
   } else if (brain.mode === "returning") {
     if (brain.stuckMs !== undefined && (brain.stuckMs -= dtMs) > 0) return;
     brain.stuckMs = undefined;

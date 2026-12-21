@@ -1,4 +1,4 @@
-import { BULLET_RANGE, PROJECTILES, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
 import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */
@@ -54,9 +54,6 @@ export function shotForSending(shot: BulletShot): BulletShot {
 export function projectileForSending(shot: ProjectileShot): ProjectileShot {
   return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1), reach: round(shot.reach, 2) };
 }
-
-/** The furthest a projectile flies. */
-const PROJECTILE_RANGE = Math.max(...Object.values(PROJECTILES).map((p) => p.range));
 
 const WORK_KINDS: readonly WorkKind[] = ["bubbles", "stumps", "rocks"];
 
@@ -134,7 +131,8 @@ export class StateMessages {
     const gone = [...sent.balls.keys()].filter((id) => !near.has(id));
     // A bullet fired outside the view can fly into it.
     const shotsNear = shots.filter((s) => inView(center, view, s, VIEW_MARGIN + BULLET_RANGE));
-    const projectilesNear = this.projectiles.filter((s) => inView(center, view, s, VIEW_MARGIN + PROJECTILE_RANGE));
+    // A projectile shot outside the view can fly into it: as far as its reach (the Dragon's is long).
+    const projectilesNear = this.projectiles.filter((s) => inView(center, view, s, VIEW_MARGIN + s.reach));
     // Only the ends of projectiles near: those of the others mean nothing to this player.
     const endsNear: ProjectileEnd[] = projectileEnds.filter((e) => inView(center, view, e, VIEW_MARGIN)).map((e) => ({ id: e.id, time: round(e.time, 1) }));
     const work = this.workFor(sent, center, view);
