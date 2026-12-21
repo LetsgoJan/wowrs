@@ -1,17 +1,13 @@
 import {
   PROJECTILES,
   projectileEndTime,
-  projectileFloorEndTime,
-  projectileFloorReach,
   projectileHitTime,
   projectilePosition,
   projectileReach,
-  terrainAtPoint,
   type GameMap,
   type ProjectileEnd,
   type ProjectileShot,
   type ShootingStyle,
-  type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 
@@ -23,11 +19,6 @@ export interface Projectile {
   byNpc: boolean;
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
-  /**
-   * The terrain its shooter stood on, and those it shoots over (the Dragon: lava); null when its shooter walks on every
-   * terrain. It only hits who stands on one of them, or walks on every terrain (see Combat styles).
-   */
-  floors: readonly Terrain[] | null;
 }
 
 /** Where a projectile hit a ball (only on the server: to send it only to who can see it). */
@@ -73,12 +64,8 @@ export class Projectiles {
     const x = shooter.x + dx * shooter.radius;
     const y = shooter.y + dy * shooter.radius;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), radius);
-    // It stays on the terrain of its shooter, unless its shooter walks on every terrain (see Combat styles).
-    const floor = shooter.brain?.walksAnywhere ? null : terrainAtPoint(map, shooter.x, shooter.y);
-    const floors = floor === null ? null : [floor, ...(shooter.brain?.shootsOver ?? [])];
-    const floorReach = floors === null ? undefined : projectileFloorReach(map, floors, x, y, dx, dy, reach);
-    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach, ...(floorReach !== undefined ? { floorReach } : {}) };
-    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage, floors };
+    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach };
+    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage };
     this.flying.push(projectile);
     this.shots.push(shot);
     return projectile;
@@ -86,8 +73,7 @@ export class Projectiles {
 
   /**
    * Moves every projectile from server time `from` to `to` and returns the hits: each one hits the first ball it touches
-   * of those `canHit` allows (a player's projectile an NPC, an NPC's a player), and is gone. Once it has left the terrain
-   * of its shooter, it only hits who walks on every terrain.
+   * of those `canHit` allows (a player's projectile an NPC, an NPC's a player), and is gone.
    */
   tick(from: number, to: number, balls: readonly Ball[], canHit: (projectile: Projectile, target: Ball) => boolean): ProjectileHit[] {
     const hits: ProjectileHit[] = [];
@@ -96,7 +82,7 @@ export class Projectiles {
       for (const b of balls) {
         if (b.isNpc === projectile.byNpc || !canHit(projectile, b)) continue;
         const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius);
-        if (time === null || (time > projectileFloorEndTime(projectile.shot) && !b.brain?.walksAnywhere)) continue;
+        if (time === null) continue;
         if (!hit || time < hit.time) hit = { projectile, target: b, time };
       }
       if (hit) {

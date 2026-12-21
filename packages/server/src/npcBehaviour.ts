@@ -61,8 +61,6 @@ export interface NpcBrain {
   walksAnywhere?: boolean;
   /** Its projectiles fly this many times as far, and it shoots from this many times as far (undefined: 1). */
   shootingRangeFactor?: number;
-  /** Its projectiles also fly over these terrains, not only over the terrain it stands on (undefined: none). */
-  shootsOver?: readonly Terrain[];
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
   mode: NpcMode;
@@ -159,7 +157,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style" | "shootingRangeFactor" | "shootsOver">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style" | "shootingRangeFactor">,
   x: number,
   y: number,
   map: GameMap,
@@ -190,7 +188,6 @@ export function createNpcBrain(
     floor,
     walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
     shootingRangeFactor: type.shootingRangeFactor,
-    shootsOver: type.shootsOver,
     chasesStillPlayers: type.race && NPC_RACES[type.race].chasesStillPlayers,
     mode: "home",
     stuckMs: undefined,

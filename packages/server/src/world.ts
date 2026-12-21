@@ -824,16 +824,10 @@ export class World {
 
   /**
    * May this projectile hit this ball? A player's an NPC that can be fought by it; an NPC's a player that is there.
-   * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him, and through who stands on other
-   * terrain than the shooter (unless it walks on every terrain).
+   * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
    */
   private canHit(projectile: Projectile, target: Ball): boolean {
     if (target.watching || target.crossing || target.shielded || target.evading) return false;
-    // No safe spots: it only hits who stands on the terrain of its shooter, also right behind the edge of it.
-    if (projectile.floors !== null && !target.brain?.walksAnywhere) {
-      const terrain = terrainAtPoint(this.map, target.x, target.y);
-      if (terrain === null || !projectile.floors.includes(terrain)) return false;
-    }
     if (projectile.byNpc) return !target.isNpc;
     const shooter = this.balls.get(projectile.shooterId);
     return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));

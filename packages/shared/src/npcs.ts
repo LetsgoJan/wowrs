@@ -4,7 +4,7 @@ import type { Element } from "./elements";
 import { WIZARD_NAME } from "./spells";
 import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
-import type { Marker, Terrain } from "./map";
+import type { Marker } from "./map";
 import type { ItemType } from "./inventory";
 import { QUEST_NPC_NAMES } from "./fortyPaces";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
@@ -78,8 +78,6 @@ export interface NpcType {
   style?: CombatStyle;
   /** Special (ranged and magic): its projectiles fly this many times as far, and it shoots from this many times as far. */
   shootingRangeFactor?: number;
-  /** Special (ranged and magic): its projectiles also fly over these terrains, not only over the terrain it stands on. */
-  shootsOver?: readonly Terrain[];
   /** The race it belongs to, with what all NPCs of that race have in common (see NPC_RACES). */
   race?: NpcRace;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -445,7 +443,6 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     hitIntervalMs: 2000,
     burn: { damagePerSecond: 10, durationMs: 4000 },
     shootingRangeFactor: 2,
-    shootsOver: ["lava"], // the lava pools in its nest
     fullAttackOnEach: true, // its breath reaches everybody who fights it: one projectile at each
     spawnMarker: "dragonSpawn",
   },

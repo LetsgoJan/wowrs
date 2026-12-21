@@ -736,8 +736,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Dragon: ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
   at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
   (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
-  stands 460 units from its target; its leash range (800) is long enough for that. Its projectiles also fly over the
-  lava pools of its nest (not only over the hot floor it stands on). It leaves a Fire Talisman 1 in 200 times (see
+  stands 460 units from its target; its leash range (800) is long enough for that. It leaves a Fire Talisman 1 in 200 times (see
   Inventory and coins).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
@@ -1052,13 +1051,8 @@ combat style. Armour does nothing yet; it is only displayed.
     not a job NPC, not the people of the quests), for an NPC a player. Players do not hit players and NPCs do not hit
     NPCs; others fly through, and so does who cannot be hurt now (the Tide Warden behind his shield). It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
     terrain that blocks players, except water and lava: it flies over those.
-  - A projectile does not leave the terrain its shooter stands on (against safe spots: an NPC can only walk on its own
-    floor, see NPC behaviour): where its middle comes on another terrain, it is gone. It also only hits a ball whose
-    middle stands on that terrain (also not one right behind the edge that it touches before its middle gets there). So
-    a player cannot hit an NPC from another terrain, and an NPC cannot hit a player on another terrain. The Dragon's projectiles also fly over lava (see
-    NPC specials). The exception are the sea monsters, that walk on
-    every terrain: their projectiles fly on over other terrain, and a projectile that left the terrain of its shooter
-    still hits a sea monster (it flies on unseen, and only hits sea monsters).
+  - A projectile flies over every terrain that does not stop it, and hits on every terrain: a player can hit an NPC
+    on another terrain, and an NPC a player.
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.
   - An NPC hit by a projectile of a player is in a fight with that player: it chases it, also from outside its aggro
     range, and counts the player as one who fought it (kills, XP, drops). The same goes for an NPC that a player

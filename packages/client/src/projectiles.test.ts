@@ -19,14 +19,6 @@ describe("the projectiles as the client knows them", () => {
     expect(view.visible(1000 + (200 / 300) * 1000 + 1)).toEqual([]); // past its reach
   });
 
-  it("are gone where they leave the terrain of their shooter, unless they hit someone there (a sea monster)", () => {
-    const view = new ProjectileView();
-    // magic flies 300 a second: it leaves the terrain at 1000 + 1000 * 60 / 300 = 1200.
-    view.receive(1000, [shot(1, { floorReach: 60 }), shot(2, { y: 50, floorReach: 60 })], [{ id: 2, time: 1400 }]);
-    expect(view.visible(1100).map((p) => p.y)).toEqual([0, 50]);
-    expect(view.visible(1300).map((p) => p.y)).toEqual([50]);
-  });
-
   it("forget old ones, and ends of projectiles they never saw", () => {
     const view = new ProjectileView();
     view.receive(1000, [shot(1)], [{ id: 9, time: 1000 }]);

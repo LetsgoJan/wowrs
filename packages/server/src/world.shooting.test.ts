@@ -112,7 +112,7 @@ describe("World: shooting with ranged and magic", () => {
     expect(health(world, npc)).toBe(10_000);
   });
 
-  describe("projectiles do not leave the terrain of their shooter (no safe spots)", () => {
+  describe("projectiles fly over every terrain that does not stop them", () => {
     // Ground with the player on it, dark grass from 4 tiles to the right of the player.
     const twoFloors = () => {
       const rows = Array.from({ length: 9 }, (_, y) => (y === 4 ? "ggggPgggddddddd" : "ggggggggddddddd"));
@@ -121,48 +121,21 @@ describe("World: shooting with ranged and magic", () => {
       return world;
     };
 
-    it("a player's projectile stops where the terrain changes, and does not hurt an NPC on other terrain", () => {
+    it("a player's projectile hurts an NPC on other terrain", () => {
       const world = twoFloors();
       world.setStyle("a", "ranged");
       const npc = world.spawnNpcAt(DUMMY, tileCenter(12), tileCenter(4));
       world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
       ticks(world, 1000);
-      const [shot] = world.takeProjectileEvents().projectiles;
-      expect(shot.floorReach).toBeLessThan(tileCenter(8) - tileCenter(4));
-      expect(health(world, npc)).toBe(10_000);
-    });
-
-    it("an NPC right behind the edge of the terrain is not hit either, nor a player right behind it by an NPC", () => {
-      // The player right at the edge of its ground, the NPC just over it on the dark grass: their edges almost touch.
-      const world = twoFloors();
-      const me = world.takePlayer("a")!;
-      me.x = tileCenter(8) - 5 - me.radius;
-      world.putPlayer(me);
-      world.setStyle("a", "ranged");
-      const npc = world.spawnNpcAt({ ...DUMMY, style: "ranged", stats: { ...DUMMY.stats, attack: 10 } }, tileCenter(8) - 5 + GOBLIN.radius + 1, tileCenter(4));
-      world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
-      walking(world);
-      ticks(world, 2000);
-      expect(health(world, npc)).toBe(10_000);
-      expect(hp(world)).toBe(FULL);
-    });
-
-    it("a sea monster, that walks on every terrain, is hit on other terrain", () => {
-      const world = twoFloors();
-      world.setStyle("a", "ranged");
-      const npc = world.spawnNpcAt({ ...DUMMY, race: "seaMonster" }, tileCenter(12), tileCenter(4));
-      world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
-      ticks(world, 1000);
       expect(health(world, npc)).toBeLessThan(10_000);
     });
 
-    it("an NPC's projectile does not hurt a player on other terrain either", () => {
+    it("an NPC's projectile hurts a player on other terrain", () => {
       const world = twoFloors();
       walking(world);
       world.spawnNpcAt({ ...GOBLIN, style: "ranged", speed: 0, aggroRange: 200, stats: { ...GOBLIN.stats, maxHealth: 10_000 } }, tileCenter(12), tileCenter(4));
       ticks(world, 2000);
-      expect(world.takeProjectileEvents().projectiles.length).toBeGreaterThan(0);
-      expect(hp(world)).toBe(FULL);
+      expect(hp(world)).toBeLessThan(FULL);
     });
   });
 
