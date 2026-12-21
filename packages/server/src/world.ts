@@ -79,7 +79,7 @@ import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, moveNpc, playerSpeedFactor, spares, standsStill, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
@@ -859,6 +859,14 @@ export class World {
     }
   }
 
+  /** Takes an NPC away without a fight or a kill; it is back at its spawn, as a new NPC, at the next respawn. */
+  private despawnNpc(id: string): void {
+    const spawn = this.npcSpawns.get(id);
+    if (!spawn || !this.balls.delete(id)) return;
+    this.npcSpawns.delete(id);
+    this.respawns.push({ ...spawn, atMs: this.timeMs });
+  }
+
   /** Server time: the sum of all ticks so far (ms). */
   get time(): number {
     return this.timeMs;
@@ -907,12 +915,14 @@ export class World {
     callHerd(started, npcs);
     callCrows(this.nests, npcs, targets);
     const obstacles = [...all, ...this.obstacles];
+    const stuck: Ball[] = [];
     for (const npc of npcs) {
       const brain = npc.brain;
       if (!brain || brain.mode === "home") continue; // most NPCs stand still
       // A friend of the Giant cannot hold him back either: they walk through each other.
       const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
       moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
+      if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
@@ -940,6 +950,8 @@ export class World {
       if (p.crossing.phase === "in" && p.crossing.ms >= SCREEN_FADE_MS) delete p.crossing;
     }
     this.finishUnlocks(players, dtMs);
+    // An NPC that is stuck on its way home is gone, and back at home right away (when it did not die this tick).
+    for (const npc of stuck) this.despawnNpc(npc.id);
     // Dead NPCs whose time has come are back from the end of this tick.
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.

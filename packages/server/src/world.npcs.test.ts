@@ -13,6 +13,7 @@ import {
 import { holdKeys } from "./testKeys";
 import { mapFromRows, testNpcType } from "./testBalls";
 import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp, walking } from "./testWorld";
+import { parseProgress } from "./progress";
 import { World } from "./world";
 
 describe("World: NPCs", () => {
@@ -161,6 +162,26 @@ describe("World: NPC behaviour", () => {
     holdKeys(world, "a", NO_INPUT);
     for (let i = 0; i < 20 * 10; i++) world.tick(50);
     expect(npcPos(world, npc)).toEqual(home);
+  });
+
+  it("an NPC that is stuck on its way home for a second is gone, and back at home right away with full health", () => {
+    const world = worldWithEarthPlayer();
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
+    world.tick(ACCELERATION_MS);
+    const home = { x: world.snapshot().find((b) => b.id === "a")!.x + 60, y: CENTER };
+    const npc = world.spawnNpcAt(GOBLIN, home.x, home.y);
+    // It chases the player, which outruns it, and is on its way home.
+    for (let i = 0; i < 20 * 8; i++) world.tick(50);
+    holdKeys(world, "a", NO_INPUT);
+    // Bob stands still on its home: it cannot get there.
+    world.addPlayer("b", "Bob", { progress: { ...parseProgress("{}", "fire"), position: home } });
+    for (let i = 0; i < 20 * 5 && world.hasBall(npc); i++) world.tick(50);
+    expect(world.hasBall(npc)).toBe(false);
+    const back = world.snapshot().filter((b) => b.isNpc);
+    expect(back).toHaveLength(1);
+    expect(back[0]).toMatchObject({ x: home.x, y: home.y, health: GOBLIN.stats.maxHealth });
+    expect(world.progress("a")!.counts).toBeUndefined();
+    expect(world.takeDeaths()).toEqual([]);
   });
 
   it("NPCs block each other", () => {

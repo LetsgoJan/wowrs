@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
-import { STUCK_RETRY_MS, createNpcBrain, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
+import { STUCK_GIVE_UP_MS, STUCK_RETRY_MS, createNpcBrain, gaveUp, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer as stillPlayer } from "./testBalls";
 import type { Element } from "@wowrs/shared";
 
@@ -249,9 +249,12 @@ describe("an NPC that is stuck on its way home", () => {
     for (let t = 0; t < ms; t += 50) moveNpc(s.npc, s.brain, 50, [], obstacles, MAP);
   };
 
-  it("rests, and goes on when the way is free at its next try", () => {
+  it("gives up after a second, rests, and goes on when the way is free at its next try", () => {
     const s = stuckNpc();
-    move(s, 200, s.wall);
+    move(s, STUCK_GIVE_UP_MS - 50, s.wall);
+    expect(s.brain.stuckMs).toBeUndefined();
+    move(s, 50, s.wall);
+    expect(gaveUp(s.brain)).toBe(true);
     expect(s.brain.stuckMs).toBe(STUCK_RETRY_MS);
     move(s, STUCK_RETRY_MS - 50, []);
     expect(s.npc.x).toBeCloseTo(600);
@@ -262,11 +265,19 @@ describe("an NPC that is stuck on its way home", () => {
 
   it("chases a player right away", () => {
     const s = stuckNpc();
-    move(s, 200, s.wall);
+    move(s, STUCK_GIVE_UP_MS, s.wall);
     const player = testPlayer("a", 680, 500);
     updateNpcTarget(s.npc, s.brain, [player]);
     moveNpc(s.npc, s.brain, 50, [player], s.wall, MAP);
     expect(s.npc.x).toBeGreaterThan(600);
+    expect(s.brain.stuckMs).toBeUndefined();
+  });
+
+  it("starts counting again when it comes closer to home in between", () => {
+    const s = stuckNpc();
+    move(s, STUCK_GIVE_UP_MS - 200, s.wall);
+    moveNpc(s.npc, s.brain, 200, [], [], MAP);
+    move(s, STUCK_GIVE_UP_MS - 200, [{ ...s.wall[0], x: s.npc.x - TOUCH }]);
     expect(s.brain.stuckMs).toBeUndefined();
   });
 

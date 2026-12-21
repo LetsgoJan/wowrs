@@ -58,8 +58,10 @@ export interface NpcBrain {
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
   mode: NpcMode;
-  /** Stuck behind something on its way home: how long until it tries again (ms). */
+  /** Gave up on its way home: how long until it tries again (ms). An NPC that respawns is brought home instead (see World). */
   stuckMs?: number;
+  /** On its way home: how long it has not come closer to home (ms). */
+  stuckForMs?: number;
   /** On its way home: how far it was from home at the last check whether it is stuck, and how long ago that was (ms). */
   progress?: { distance: number; ms: number };
   /** The player being chased. */
@@ -71,8 +73,10 @@ export function spares(brain: Pick<NpcBrain, "spares"> | undefined, player: Ball
   return brain?.spares !== undefined && wears(brain.spares, player.equipment);
 }
 
+/** An NPC that does not come closer to home for this long (ms) gives up: it is stuck. */
+export const STUCK_GIVE_UP_MS = 1000;
 /**
- * An NPC that is stuck on its way home tries again after this long. Trying every tick is a lot of work for
+ * An NPC that gave up on its way home (and does not respawn) tries again after this long. Trying every tick is a lot of work for
  * the server: after a while there are many of them, and they can stay stuck for good.
  */
 export const STUCK_RETRY_MS = 2000;
@@ -195,6 +199,7 @@ export function moveNpc(
   let stopAt: number; // stop this far from the destination
   if (brain.mode === "chasing") {
     brain.stuckMs = undefined;
+    brain.stuckForMs = undefined;
     brain.progress = undefined;
     const target = players.find((p) => p.id === brain.targetId);
     if (!target) return;
@@ -227,16 +232,30 @@ export function moveNpc(
     npc.y = brain.homeY;
     brain.mode = "home";
     brain.stuckMs = undefined;
+    brain.stuckForMs = undefined;
     brain.progress = undefined;
   }
 }
 
-/** After a step on its way home, from `before` away from it: an NPC that hardly comes closer rests for STUCK_RETRY_MS. */
+/**
+ * After a step on its way home, from `before` away from it: an NPC that hardly comes closer for STUCK_GIVE_UP_MS
+ * gives up, and rests for STUCK_RETRY_MS.
+ */
 function checkStuck(npc: Ball, brain: NpcBrain, before: number, dtMs: number): void {
   const progress = (brain.progress ??= { distance: before, ms: 0 });
   progress.ms += dtMs;
   if (progress.ms < STUCK_CHECK_MS) return;
   const distance = Math.hypot(brain.homeX - npc.x, brain.homeY - npc.y);
-  if (distance >= HOME_EPSILON && progress.distance - distance < STUCK_DISTANCE) brain.stuckMs = STUCK_RETRY_MS;
+  const stuck = distance >= HOME_EPSILON && progress.distance - distance < STUCK_DISTANCE;
+  brain.stuckForMs = stuck ? (brain.stuckForMs ?? 0) + progress.ms : undefined;
+  if ((brain.stuckForMs ?? 0) >= STUCK_GIVE_UP_MS) {
+    brain.stuckMs = STUCK_RETRY_MS;
+    brain.stuckForMs = undefined;
+  }
   brain.progress = undefined;
+}
+
+/** Did this NPC just give up on its way home (see checkStuck)? */
+export function gaveUp(brain: NpcBrain): boolean {
+  return brain.mode === "returning" && brain.stuckMs === STUCK_RETRY_MS;
 }
