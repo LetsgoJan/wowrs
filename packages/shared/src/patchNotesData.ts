@@ -39,5 +39,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.7",
     "date": "2026-12-21",
     "text": "- Tutorial tasks per job (find the NPC, make 5, hand in 5), saved and sent to the player\n- Tutorial task list \"Explore the world\" below the menu, and its rules in the design\n- Tutorial tasks: collapsible, \"Start your first quest\" after the 7 job tasks, and gone once a quest is started\n- Switching to a locked spell tells the player to change element at the Wizard\n- A job with the wrong element tells which element it needs and to change it at the Wizard\n- A job with the wrong element always tells to change it at the Wizard, also when the level is too low\n- Players that have a quest never see the tutorial tasks"
+  },
+  {
+    "version": "0.0.8",
+    "date": "2026-12-21",
+    "text": "- The leaderboard shows which players are online\n- Fix the type of the leaderboard characters (online)\n- The friends window has an All tab with the players online now\n- Projectiles fly over and hit on every terrain, not only the terrain of their shooter\n- Shooting NPCs only stand still and shoot with a clear shot; else they come closer\n- The town gates keep out NPCs and projectiles; a player in the town never hurts an NPC outside\n- NPCs walk on every terrain a player can walk on, not only the terrain they spawned on"
   }
 ];
