@@ -29,5 +29,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.5",
     "date": "2026-12-21",
     "text": "- Pets: level 99 in an element in all three combat styles unlocks its pet\n- The Dragon shoots over the lava of its nest, and twice as far"
+  },
+  {
+    "version": "0.0.6",
+    "date": "2026-12-21",
+    "text": "- Players explore Frelyord, and what they explored is saved\n- The world map reply has the friends in Frelyord at their place, and what the player explored\n- World map: a Frelyord tab that shows only what the player explored\n- NPCs evade when they are cheesed"
   }
 ];
