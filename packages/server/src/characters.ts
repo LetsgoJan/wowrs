@@ -313,7 +313,7 @@ export class Characters {
    * the connections `ids` as it is now in the game (they are online). Without the developers.
    */
   leaderboard(ids: Iterable<string>): RankedCharacter[] {
-    const all = new Map(this.store.all().map((c) => [c.name, c]));
+    const all = new Map<string, RankedCharacter>(this.store.all().map((c) => [c.name, c]));
     for (const id of ids) {
       const name = this.nameOf(id);
       const progress = this.dead.get(id)?.progress ?? this.world.progress(id);
