@@ -14,6 +14,7 @@ import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
 import { BANK_MAX_SLOTS } from "./bank";
 import type { LeaderboardRow } from "./leaderboard";
+import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
@@ -152,7 +153,7 @@ export type ClientMessage =
   | { type: "bankDepositAll" }
   | { type: "bankWithdraw"; slot: number }
   /** A page of the leaderboard (0 is the first), also from the title screen. */
-  | { type: "leaderboard"; page: number }
+  | { type: "leaderboard"; page: number; ranking: string }
   /** Where the friends are (for a developer: everybody), for the world map. */
   | { type: "mapPlayers" }
   /** A developer turns its free camera on or off (see Free camera in docs/DESIGN.md). */
@@ -221,7 +222,7 @@ export type ServerMessage =
   /** Only to the player itself: the Banker opens its bank. */
   | { type: "bank" }
   /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
-  | { type: "leaderboard"; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
+  | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -306,7 +307,9 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "buy":
       return SHOP_ARTICLES.some((a) => a.item === msg.item) ? { type: "buy", item: msg.item as (typeof SHOP_ARTICLES)[number]["item"] } : null;
     case "leaderboard":
-      return Number.isInteger(msg.page) && (msg.page as number) >= 0 && (msg.page as number) <= 100_000 ? { type: "leaderboard", page: msg.page as number } : null;
+      return Number.isInteger(msg.page) && (msg.page as number) >= 0 && (msg.page as number) <= 100_000
+        ? { type: "leaderboard", page: msg.page as number, ranking: isRankingId(msg.ranking) ? msg.ranking : TOTAL_LEVEL }
+        : null;
     case "answer":
       return msg.option === null ||
         (Number.isInteger(msg.option) && (msg.option as number) >= 0 && (msg.option as number) < MAX_DIALOG_OPTIONS)
