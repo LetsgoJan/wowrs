@@ -195,15 +195,17 @@ export function render(
 
     const label = nameLabel(p);
     const style = nameLabelStyle(p);
-    const labelY = p.y - p.radius - 8;
-    if (style.border) {
-      ctx.lineWidth = LABEL_BORDER_WIDTH;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = style.border;
-      ctx.strokeText(label, p.x, labelY);
-    }
-    ctx.fillStyle = style.fill;
-    ctx.fillText(label, p.x, labelY);
+    atNormalSize(ctx, p.x, p.y - p.radius, zoom, () => {
+      const labelY = p.y - p.radius - 8;
+      if (style.border) {
+        ctx.lineWidth = LABEL_BORDER_WIDTH;
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = style.border;
+        ctx.strokeText(label, p.x, labelY);
+      }
+      ctx.fillStyle = style.fill;
+      ctx.fillText(label, p.x, labelY);
+    });
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
@@ -212,16 +214,22 @@ export function render(
 
   // What E and T do here, above the own name; other texts above the own ball go above it.
   const hints = own.hints ?? [];
-  if (me) drawActionHints(ctx, me.x, me.y - me.radius, hints);
+  if (me) atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawActionHints(ctx, me.x, me.y - me.radius, hints));
 
   // What job NPCs say and what players write in the chat, above their name.
   for (const s of own.speech ?? []) {
     const npc = balls.find((b) => b.id === s.npcId);
-    if (npc) drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text);
+    if (npc) {
+      atNormalSize(ctx, npc.x, npc.y - npc.radius, zoom, () =>
+        drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text),
+      );
+    }
   }
 
   // "+45 coins" after a job rises above the own ball.
-  if (me && coinPopups.length > 0) drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups);
+  if (me && coinPopups.length > 0) {
+    atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups));
+  }
 
   // Fire bullets fly over everything in the world.
   for (const b of bullets) {
@@ -278,5 +286,19 @@ function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: numbe
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(x, y, HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT);
+  ctx.restore();
+}
+
+/**
+ * Draws texts above a ball (names, hints, speech, coins) at their normal size when the camera zooms in (see viewZoom):
+ * `draw` draws in world coordinates around the top of the ball (x, y), with its distances to it in pixels.
+ */
+function atNormalSize(ctx: CanvasRenderingContext2D, x: number, y: number, zoom: number, draw: () => void): void {
+  if (zoom === 1) return draw();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1 / zoom, 1 / zoom);
+  ctx.translate(-x, -y);
+  draw();
   ctx.restore();
 }

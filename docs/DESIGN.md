@@ -3,8 +3,9 @@
 ## World and view
 - Top-down camera, like agar.io.
 - The camera always follows the player.
-- Inside a house (see Insides of houses) the camera zooms in 2 times: the world, with the names above the balls, is
-  drawn twice as big, so a player sees a part half as wide and half as high. The interface does not change.
+- Inside a house (see Insides of houses) the camera zooms in 2 times: the world is drawn twice as big, so a player
+  sees a part half as wide and half as high. The texts above the balls (names, what E does, speech, coins) and the
+  interface keep their normal size.
 - Every character is a ball. A player has a radius of 10; every NPC type has its own radius (see NPCs),
   small for small creatures and large for large ones. Two balls touch when the distance between their
   centers is at most the sum of their radii. Characters are drawn as what they are (see Player or NPC),
