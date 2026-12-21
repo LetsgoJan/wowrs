@@ -37,6 +37,7 @@ describe("the text of patch notes", () => {
         "Space drinks a health potion",
         "Space drinks a health potion",
         "Patch notes 0.0.1",
+        "npm run deploy: patch notes",
       ]),
     ).toBe("- The rankings of the leaderboard\n- The leaderboard lists every ranking\n- Space drinks a health potion");
   });

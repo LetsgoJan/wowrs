@@ -42,8 +42,8 @@ export function nextVersion(last: string | null, chosen?: string): string {
   return `${major}.${minor}.${patch + 1}`;
 }
 
-/** Commits that only change tests, the design or the patch notes are not news for players. */
-const NOT_NEWS = /^(server tests|client tests|shared tests|tests|design|docs|patch notes)\b/i;
+/** Commits that only change tests, the design, the patch notes or the deploy are not news for players. */
+const NOT_NEWS = /^(server tests|client tests|shared tests|tests|design|docs|patch notes|npm run)\b/i;
 /** The part of the game a commit was in, in front of what it did: "Server: ", "Client: ", "Shared: ". */
 const PART = /^(server|client|shared):\s*/i;
 

@@ -27,6 +27,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
   generated, not drawn by hand: change the script, not the image), then generates the map data
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
+- npm run deploy: makes the patch notes of the next version from the commits, commits and tags them, then runs
+  fly deploy. Always deploy this way, never with a bare fly deploy (except to retry a failed one). See docs/HOSTING.md
 
 ## Where things are
 - shared/protocol.ts: the messages between client and server.

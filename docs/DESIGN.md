@@ -1692,7 +1692,7 @@ The attack on the village:
   as its text, by "Patch notes". Nobody posts there by hand: they are made just before every deploy (see
   docs/HOSTING.md) from the commits since the version before, without the commits that only change tests or the
   design. A developer can change them (title and text) and delete them; what was changed stays, also after the next
-  deploy. The first version is 0.0.1; every deploy adds 1 to the last number, unless the developer chooses another.
+  deploy, and deleted patch notes do not come back. The first version is 0.0.1; every deploy adds 1 to the last number, unless the developer chooses another.
 - Comments under every post of both tabs, with the rules of the dev board: everybody with an account writes (a
   guest only reads), at most 500 characters, once every 10 seconds, the oldest first (at most the last 200), and
   players who look at the same post see a new comment right away. A player can delete its own comments, a

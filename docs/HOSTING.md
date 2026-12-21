@@ -55,7 +55,24 @@ Then open http://localhost:2567. Set `NODE_ENV=production` to turn the debug fea
    "characters database: /data/characters.db".
 
 ## Every update
-Commit, then run `fly deploy`. Players lose the connection while the server restarts. Their page then asks
+Commit everything, then run `npm run deploy`. It:
+1. stops when tracked files have changes that are not committed (Fly uploads the files on disk, so they would go
+   along without being in the patch notes);
+2. takes the next version: 1 more in the last number of the version before (the first is 0.0.1), or the one given:
+   `npm run deploy -- 0.1.0`;
+3. makes the patch notes of that version from the subjects of the commits since the version before (the tag
+   `v<version>`; for 0.0.1 the tag `patch-notes-start`, the last commit deployed before there were patch notes),
+   without those that only change tests, the design or the deploy, and writes them into
+   `packages/shared/src/patchNotesData.ts`;
+4. commits that file ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `fly deploy`.
+
+When the server starts it puts the patch notes of a new version on the news board (see News board in
+docs/DESIGN.md). A developer changes them there, in the game, not in the file: what was changed on the board stays,
+and patch notes deleted on the board do not come back. `npm run deploy -- --no-deploy` only makes the patch notes.
+When `fly deploy` fails, the patch notes are committed already: run `fly deploy` again, not `npm run deploy`.
+The tags stay local unless they are pushed (`git push --tags`).
+
+Players lose the connection while the server restarts. Their page then asks
 the server every 3 seconds (for at most 5 minutes) whether it is back; when it serves a newer client (another
 hashed script in `index.html`), the page reloads itself and says "The game was updated." A page that was left on
 the title screen checks the same before it connects. `index.html` is never cached, the hashed scripts forever.
@@ -68,5 +85,6 @@ the title screen checks the same before it connects. `index.html` is never cache
 
 ## Files
 - `Dockerfile`: builds the client and starts the server with `npm start`
+- `packages/shared/scripts/deploy.ts`: `npm run deploy`
 - `fly.toml`: region, port, always-on machine, connection limit, health check, machine size,
   the volume and where it is mounted
