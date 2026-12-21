@@ -1227,7 +1227,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   an item with the mouse shows a tooltip with its name, and for an item that can be used what a
   click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
-  bonus. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
+  bonus. Its only source is the Tide Warden (see Quests): 1 in 200 every time he is beaten. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
 - Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 200
   every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
