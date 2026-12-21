@@ -440,7 +440,7 @@ export class World {
    */
   bank(id: string, action: { type: "deposit" | "withdraw"; slot: number } | { type: "depositAll" }): void {
     const ball = this.balls.get(id);
-    if (!ball?.bank || ball.isNpc || this.mapId !== STARTER_MAP || Math.hypot(ball.x - BANKER_PLACE.x, ball.y - BANKER_PLACE.y) > BANK_RANGE) return;
+    if (!ball?.bank || ball.isNpc || this.mapId !== "bank" || Math.hypot(ball.x - BANKER_PLACE.x, ball.y - BANKER_PLACE.y) > BANK_RANGE) return;
     const inventory = (ball.inventory ??= emptyInventory());
     const notice =
       action.type === "depositAll"

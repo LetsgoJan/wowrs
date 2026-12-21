@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
-import { SMITHY } from "@wowrs/shared";
+import { BANK_HOUSE, KITCHEN, SMITHY } from "@wowrs/shared";
 import { landAt, mapNames, mapPoint, mapSymbols, pinPoint, questMarks, roughMap, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
@@ -21,8 +21,10 @@ describe("the pin", () => {
     const spawn = playerSpawnPoint(TOWN_MAP);
     expect(pinPoint({ mapId: "town", ...spawn })).toEqual(mapPoint(TOWN_MAP, spawn.x, spawn.y));
     expect(pinPoint({ mapId: "frelyord", ...playerSpawnPoint(FRELYORD_MAP) })).toBeNull();
-    // Inside the smithy: at its door.
+    // Inside a house: at its door.
     expect(pinPoint({ mapId: "smithy", x: 50, y: 50 })).toEqual(mapPoint(TOWN_MAP, SMITHY.outside.x, SMITHY.outside.y));
+    expect(pinPoint({ mapId: "kitchen", x: 50, y: 50 })).toEqual(mapPoint(TOWN_MAP, KITCHEN.outside.x, KITCHEN.outside.y));
+    expect(pinPoint({ mapId: "bank", x: 50, y: 50 })).toEqual(mapPoint(TOWN_MAP, BANK_HOUSE.outside.x, BANK_HOUSE.outside.y));
     expect(pinPoint(null)).toBeNull();
   });
 

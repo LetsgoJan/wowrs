@@ -1,4 +1,4 @@
-import { TIDE_WARDEN, type MapId, type ZoneName } from "@wowrs/shared";
+import { TIDE_WARDEN, isInterior, type MapId, type ZoneName } from "@wowrs/shared";
 import type { TuneId } from "./tunes";
 
 /** Every zone of the town map has its own tune; the zones of Frelyord have that of Frelyord. */
@@ -19,11 +19,11 @@ export interface Place {
   battle?: Battle | null;
 }
 
-/** The tune of a place: in a battle that of the battle, otherwise that of its zone, and outside the zones that of the map (inside the smithy that of the town). The title screen (null) has that of the town. */
+/** The tune of a place: in a battle that of the battle, otherwise that of its zone, and outside the zones that of the map (inside a house that of the town). The title screen (null) has that of the town. */
 export function tuneOf(place: Place | null): TuneId {
   if (!place) return "town";
   if (place.battle) return place.battle === "warden" ? "tideWarden" : "seaAttack";
-  return (place.zone && ZONE_TUNES[place.zone]) || (place.mapId === "smithy" ? "town" : place.mapId);
+  return (place.zone && ZONE_TUNES[place.zone]) || (isInterior(place.mapId) ? "town" : place.mapId);
 }
 
 /** A player must be this long in another zone before its tune starts, so walking along a border does not keep changing it. */

@@ -1,4 +1,4 @@
-import { QUEST_IDS, QUEST_STARTS, SMITHY, TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
@@ -167,9 +167,11 @@ export function pinPoint(player: Whereabouts | null): MapPoint | null {
   return at?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, at.x, at.y) : null;
 }
 
-/** Where a player is on the big maps: inside the smithy it is at its door in the town. */
+/** Where a player is on the big maps: inside a house it is at its door in the town. */
 export function onTownMap(player: Whereabouts | null): Whereabouts | null {
-  return player?.mapId === "smithy" ? { mapId: "town", x: SMITHY.outside.x, y: SMITHY.outside.y } : player;
+  if (!player || !isInterior(player.mapId)) return player;
+  const { outside } = INTERIORS[player.mapId];
+  return { mapId: "town", x: outside.x, y: outside.y };
 }
 
 /** The quests that the player can still begin, and where on the map; `begun`: those it has already. */

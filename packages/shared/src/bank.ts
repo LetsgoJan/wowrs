@@ -7,8 +7,11 @@ import { INVENTORY_SLOTS, isItemType, type Inventory, type ItemType } from "./in
  */
 
 export const BANKER = "Banker";
-/** Where the Banker stands: in front of the door of the bank, on the east side of the square. */
-export const BANKER_PLACE = { x: tileCenter(794), y: tileCenter(705), radius: 10 };
+/**
+ * Where the Banker stands, on the map of the inside of the bank (see Insides of houses in docs/DESIGN.md): in the
+ * hall, 6 tiles east of the door (tile (806, 707) of the house on the town map).
+ */
+export const BANKER_PLACE = { x: tileCenter(8), y: tileCenter(3), radius: 10 };
 /** Where the name of the bank is shown: on its roof, east of the door. */
 export const BANK_SIGN = { x: tileCenter(807), y: tileCenter(705) };
 /** The bank window works within this distance of the Banker (center to center), like the Wizard's shop. */

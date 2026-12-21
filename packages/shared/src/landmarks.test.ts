@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS } from "./constants";
-import { BANKER_PLACE } from "./bank";
 import { mapJobNpcs } from "./jobStations";
 import { TOWN_MAP, MAPS } from "./maps";
 import { playerSpawnPoint, tileCenter } from "./map";
@@ -31,7 +30,6 @@ describe("the landmarks of the starter town", () => {
     const others = [
       ...mapObstacles(TOWN_MAP).filter((o) => !own.has(`${o.x},${o.y}`)),
       ...mapJobNpcs(TOWN_MAP).map(({ x, y }) => ({ x, y, radius: BALL_RADIUS })),
-      { ...BANKER_PLACE },
       { ...playerSpawnPoint(TOWN_MAP), radius: BALL_RADIUS },
       ...TOWN_MAP.markers.filter((m) => m.type === "wizardSpawn").map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY), radius: BALL_RADIUS })),
     ];

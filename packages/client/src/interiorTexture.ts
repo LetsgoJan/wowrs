@@ -2,7 +2,7 @@ import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
 import { hexToRgb, setPixel, type Rgb, type TilePainter } from "./terrainChunks";
 
 /**
- * The inside of a house (see Inside the smithy in docs/DESIGN.md): wooden floorboards, walls of stone blocks, and the
+ * The inside of a house (see Insides of houses in docs/DESIGN.md): wooden floorboards, walls of stone blocks, and the
  * door. A wall tile that has no floor next to it is black, like what lies beyond the map.
  */
 

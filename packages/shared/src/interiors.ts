@@ -2,7 +2,7 @@ import { TILE_SIZE } from "./constants";
 import { type GameMap, type MapMarker, type Marker, type Terrain } from "./map";
 
 /**
- * The inside of a house (see Inside the smithy in docs/DESIGN.md): a small map of its own, made from the house tiles
+ * The inside of a house (see Insides of houses in docs/DESIGN.md): a small map of its own, made from the house tiles
  * of the map of the town, so it always has the shape of the house. The edge of the house is a wall, the rest floor.
  * A map made here is placed like the house: its tile (0, 0) is the top left tile of the house on the town map.
  */
@@ -15,6 +15,8 @@ export interface InteriorPlace {
 }
 
 export interface InteriorPlan {
+  /** Its name on the town map, above its door (null: none there). */
+  label: string | null;
   /** A tile of the house on the town map. */
   houseTileX: number;
   houseTileY: number;
@@ -31,6 +33,8 @@ export interface DoorSide {
 
 export interface Interior {
   map: GameMap;
+  /** See InteriorPlan. */
+  label: string | null;
   /** The door on the town map, and inside. */
   outside: DoorSide;
   inside: DoorSide;
@@ -104,11 +108,18 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
     const t = terrain[m.tileY * width + m.tileX];
     if (t !== "floorboards") throw new Error(`buildInterior: ${m.type} is not on the floor`);
   }
-  return { map: { width, height, terrain, markers }, outside, inside };
+  // A door is never in a corner: inside, the player arrives with floor all around it.
+  const ax = Math.floor(inside.arrive.x / TILE_SIZE);
+  const ay = Math.floor(inside.arrive.y / TILE_SIZE);
+  for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if (terrain[(ay + ey) * width + ax + ex] !== "floorboards") throw new Error("buildInterior: the door is too close to a corner");
+  }
+  return { map: { width, height, terrain, markers }, label: plan.label, outside, inside };
 }
 
-/** The smithy (see Inside the smithy in docs/DESIGN.md), on the tiles of the town map. */
+/** The smithy (see Insides of houses in docs/DESIGN.md), on the tiles of the town map. */
 export const SMITHY_PLAN: InteriorPlan = {
+  label: "Smithy",
   houseTileX: 812,
   houseTileY: 666,
   places: [
@@ -119,4 +130,27 @@ export const SMITHY_PLAN: InteriorPlan = {
     { type: "smithSpawn", tileX: 821, tileY: 663 },
     { type: "barRack", tileX: 821, tileY: 671 },
   ],
+};
+
+/** The kitchen, on the tiles of the town map; its door is in the middle of its east side. */
+export const KITCHEN_PLAN: InteriorPlan = {
+  label: "Kitchen",
+  houseTileX: 722,
+  houseTileY: 706,
+  places: [
+    // Against the east wall: the fireplace south of the door, the meat barrel north of it.
+    { type: "fireplace", tileX: 728, tileY: 710 },
+    { type: "meatBarrel", tileX: 728, tileY: 702 },
+    // The cook and the serving table in the west part.
+    { type: "cookSpawn", tileX: 718, tileY: 704 },
+    { type: "servingTable", tileX: 718, tileY: 708 },
+  ],
+};
+
+/** The bank, on the tiles of the town map. The Banker is no marker (see BANKER_PLACE); "Bank" is on its roof. */
+export const BANK_PLAN: InteriorPlan = {
+  label: null,
+  houseTileX: 806,
+  houseTileY: 712,
+  places: [],
 };

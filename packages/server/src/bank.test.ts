@@ -8,7 +8,7 @@ import {
   BANK_SLOTS_STEP,
   BANK_UPGRADE_COST,
   ITEM_TYPES,
-  TOWN_MAP,
+  BANK_MAP,
   emptyBank,
   emptyInventory,
   parseBank,
@@ -18,12 +18,12 @@ import {
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
 
-/** The real town, with Alice next to the Banker (or this far to its left) and these coins, items and bank. */
+/** The real inside of the bank, with Alice next to the Banker (or this far to its left) and these coins, items and bank. */
 function setup(coins: number, more: { inventory?: Inventory; bank?: Bank; away?: number } = {}) {
-  const world = new World(Math.random, TOWN_MAP, "town");
+  const world = new World(Math.random, BANK_MAP, "bank");
   world.spawnQuestNpcs();
   const position = { x: BANKER_PLACE.x - 22 - (more.away ?? 0), y: BANKER_PLACE.y };
-  const progress = { ...parseProgress("{}", "fire"), mapId: "town" as const, coins, position, inventory: more.inventory ?? emptyInventory(), ...(more.bank ? { bank: more.bank } : {}) };
+  const progress = { ...parseProgress("{}", "fire"), mapId: "bank" as const, coins, position, inventory: more.inventory ?? emptyInventory(), ...(more.bank ? { bank: more.bank } : {}) };
   world.addPlayer("a", "Alice", { progress });
   /** E at the Banker, then these answers (by their place in the list). */
   const talk = (...answers: number[]) => {

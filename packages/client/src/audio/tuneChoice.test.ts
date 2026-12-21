@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { MAP_IDS, ZONES } from "@wowrs/shared";
+import { INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
   it("is another one in every zone of the town map and on every big map; the zones of Frelyord have that of Frelyord", () => {
     const townZones = ZONES.filter((z) => z.mapId === "town");
-    const bigMaps = MAP_IDS.filter((m) => m !== "smithy");
+    const bigMaps = MAP_IDS.filter((m) => !isInterior(m));
     const tunes = [...townZones.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...bigMaps.map((mapId) => tuneOf({ mapId, zone: null }))];
     expect(new Set(tunes).size).toBe(townZones.length + bigMaps.length);
     for (const z of ZONES.filter((z) => z.mapId === "frelyord")) expect(tuneOf({ mapId: "frelyord", zone: z.name })).toBe("frelyord");
   });
 
-  it("inside the smithy is that of the town", () => {
-    expect(tuneOf({ mapId: "smithy", zone: null })).toBe("town");
+  it("inside a house is that of the town", () => {
+    for (const mapId of INTERIOR_IDS) expect(tuneOf({ mapId, zone: null })).toBe("town");
   });
 
   it("on the title screen is that of the town", () => {

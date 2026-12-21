@@ -1,7 +1,7 @@
 import { decodeRle, parseMap, type GameMap } from "./map";
 import * as frelyord from "./frelyordMapData";
 import * as town from "./townMapData";
-import { SMITHY_PLAN, buildInterior } from "./interiors";
+import { BANK_PLAN, KITCHEN_PLAN, SMITHY_PLAN, buildInterior, type Interior } from "./interiors";
 
 /** Frelyord, the big map, generated from docs/frelyord.png. */
 export const FRELYORD_MAP: GameMap = parseMap(frelyord.MAP_WIDTH, frelyord.MAP_HEIGHT, decodeRle(frelyord.MAP_RLE));
@@ -9,14 +9,36 @@ export const FRELYORD_MAP: GameMap = parseMap(frelyord.MAP_WIDTH, frelyord.MAP_H
 /** The starter town, generated from docs/town.png. */
 export const TOWN_MAP: GameMap = parseMap(town.MAP_WIDTH, town.MAP_HEIGHT, decodeRle(town.MAP_RLE));
 
-/** The inside of the smithy (see Inside the smithy in docs/DESIGN.md): its map and its door on both sides. */
-export const SMITHY = buildInterior(TOWN_MAP, SMITHY_PLAN);
-export const SMITHY_MAP: GameMap = SMITHY.map;
+/** The houses of the town with an inside (see Insides of houses in docs/DESIGN.md). */
+export const INTERIOR_IDS = ["smithy", "kitchen", "bank"] as const;
+export type InteriorId = (typeof INTERIOR_IDS)[number];
 
-export const MAP_IDS = ["frelyord", "town", "smithy"] as const;
+/** The insides of the houses: their maps and their doors on both sides. */
+export const INTERIORS: Record<InteriorId, Interior> = {
+  smithy: buildInterior(TOWN_MAP, SMITHY_PLAN),
+  kitchen: buildInterior(TOWN_MAP, KITCHEN_PLAN),
+  bank: buildInterior(TOWN_MAP, BANK_PLAN),
+};
+export const SMITHY = INTERIORS.smithy;
+export const SMITHY_MAP: GameMap = SMITHY.map;
+export const KITCHEN = INTERIORS.kitchen;
+export const KITCHEN_MAP: GameMap = KITCHEN.map;
+export const BANK_HOUSE = INTERIORS.bank;
+export const BANK_MAP: GameMap = BANK_HOUSE.map;
+
+export const MAP_IDS = ["frelyord", "town", ...INTERIOR_IDS] as const;
 export type MapId = (typeof MAP_IDS)[number];
 
-export const MAPS: Record<MapId, GameMap> = { frelyord: FRELYORD_MAP, town: TOWN_MAP, smithy: SMITHY_MAP };
+export const MAPS: Record<MapId, GameMap> = {
+  frelyord: FRELYORD_MAP,
+  town: TOWN_MAP,
+  ...(Object.fromEntries(INTERIOR_IDS.map((id) => [id, INTERIORS[id].map])) as Record<InteriorId, GameMap>),
+};
+
+/** Whether a map is the inside of a house. */
+export function isInterior(id: MapId): id is InteriorId {
+  return (INTERIOR_IDS as readonly string[]).includes(id);
+}
 
 /** A door between two maps: where it is (units, its middle), and where a player that goes through it comes out. */
 export interface Door {
@@ -29,11 +51,14 @@ export interface Door {
   hint: string;
 }
 
-/** The doors between maps: the smithy's, from the town into it and back. */
-export const DOORS: readonly Door[] = [
-  { from: "town", x: SMITHY.outside.x, y: SMITHY.outside.y, to: "smithy", arrive: SMITHY.inside.arrive, hint: "Press E to enter" },
-  { from: "smithy", x: SMITHY.inside.x, y: SMITHY.inside.y, to: "town", arrive: SMITHY.outside.arrive, hint: "Press E to leave" },
-];
+/** The doors between maps: those of the houses with an inside, from the town into them and back. */
+export const DOORS: readonly Door[] = INTERIOR_IDS.flatMap((id): Door[] => {
+  const { outside, inside } = INTERIORS[id];
+  return [
+    { from: "town", x: outside.x, y: outside.y, to: id, arrive: inside.arrive, hint: "Press E to enter" },
+    { from: id, x: inside.x, y: inside.y, to: "town", arrive: outside.arrive, hint: "Press E to leave" },
+  ];
+});
 
 /** New characters start here, and dead characters come back here. */
 export const STARTER_MAP: MapId = "town";

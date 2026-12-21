@@ -108,9 +108,9 @@ export class Quests {
       this.quests = [...quests];
       return;
     }
-    // The places are on the real map of the town; on other maps (Frelyord, test maps) there are none.
+    // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new Banker(world)] : []), new GiantsRing(world), new DragonTalisman(world)];
+    this.quests = [...(map === MAPS.town ? [new FortyPaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), new GiantsRing(world), new DragonTalisman(world)];
   }
 
   spawnNpcs(): void {
