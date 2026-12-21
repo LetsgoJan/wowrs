@@ -1656,12 +1656,29 @@ The attack on the village:
 - Everything is kept in the same database as the characters.
 
 ## Leaderboard
-- A window from the menu (the trophy): every character, accounts and guests, ranked by total level (see Stats). The
-  developers are not on it. Equal total levels go by all XP together, then by name.
-- A row: the rank, the name, the total level and the best element with its level (in its color; with equal levels the
-  first in the order of the elements). 25 rows per page, with Previous and Next; the own row is highlighted, and below
-  the list it says the own place: "You: #12, total level 40".
-- Players in the game count as they are now, the others as they were saved. The ranking is made anew at most every
+- A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
+  chosen one. It opens on Total level.
+  - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...).
+  - Kills: All kills, and one for every kind of NPC ("Goblins", "Baby Giants", ...).
+  - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
+    successful attempts.
+  - Other: Deaths, Quests done and Coins earned.
+- Every character is in it, accounts and guests, except the developers. In every ranking but Total level only those
+  with more than 0 are in it.
+- Total level: equal total levels go by all XP together, then by name. A row shows the rank, the name, the total level
+  and the best element with its level (in its color; with equal levels the first in the order of the elements). The
+  other rankings: the rank, the name and the number (play time in hours and minutes); equal numbers go by name.
+- 25 rows per page, with Previous and Next; the own row is highlighted, and below the list it says the own place:
+  "You: #12, total level 40" (in other rankings: "You: #3, 120"). Not in that ranking: nothing.
+- What counts:
+  - A kill: a player gets one for every NPC that dies that it fought, also when others fought it too. NPCs of quests
+    count as their kind.
+  - A death: every time the player dies.
+  - Coins earned: the coins a player gets for items at a deposit and for treasure, not what it buys or what a
+    developer gives itself.
+  - Quests done: the quests it has finished. Play time: the total time it played. These and the XP count from the
+    start; the kills, deaths, jobs and coins earned are counted from when the rankings came (they were not kept before).
+- Players in the game count as they are now, the others as they were saved. The rankings are made anew at most every
   2 seconds. On the title screen it only says to join the game first.
 
 ## Admin
