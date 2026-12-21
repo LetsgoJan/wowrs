@@ -325,17 +325,40 @@
   house back into the town ("Press E to leave"). The player comes out 2 tiles from the door on the other side, facing
   away from it, and stands still. Everything else of the player (health, a job in progress stops, ...) is as when
   teleporting.
-- Inside the smithy stand the furnace against the west wall next to the door, the ore crate north of it, and the smith
-  with the bar rack in the east wing. The smelting job works there as everywhere.
-- Inside the kitchen stand the fireplace against the east wall south of the door, the meat barrel against the east
-  wall north of the door, and the cook with the serving table in the west part. The cooking job works there as
-  everywhere.
-- Inside the bank stands the Banker in the hall, 6 tiles east of the door, facing it (see Bank).
+- Every inside has furniture and decoration on natural places, drawn from above with simple shapes. Furniture blocks
+  like a wall (its tiles, see Furniture tiles below); flat things (a carpet, things on or hanging from a wall or over a
+  table) do not block. There is always a path of at least 2 tiles wide to the door, the job objects and the people.
+  Positions are tiles of the inside, (0, 0) its top left (the corner wall tile).
+- The smithy: the west wing is the forge, the east wing the shop.
+  - The furnace (2, 6) against the west wall, with the bellows (1, 8) south of it, the ore crate (2, 2) north of it and
+    a coal heap (4-5, 1) against the north wall; the anvil (5, 8) between the furnace and the hall; a quench trough
+    of water (5, 10-11) against the east wall of the wing, next to the door.
+  - In the hall, tools hanging on its north wall (9-14, 5; flat).
+  - In the east wing the smith (20, 3) and the bar rack (20, 11), a workbench with hammers and tongs against the east
+    wall (22, 5-8), a grindstone (22, 1) and a barrel of finished swords (22, 12).
+  - The smelting job works there as everywhere.
+- The kitchen:
+  - The fireplace is a big hearth in the middle of the west wall (1, 6), facing the door, with the cook (3, 3) beside it.
+  - A long work table in the middle (6-9, 5-7) with bread, a knife and vegetables, and herbs and sausages hanging
+    above it (7-8, 4; flat).
+  - The pantry corner (north-east): the meat barrel (13, 2) and flour sacks (11-12, 1).
+  - The serving table by the door (12, 10), a water barrel (1, 10) and a shelf with pots on the south wall (3-8, 11; flat).
+  - The cooking job works there as everywhere.
+- The bank:
+  - A counter from wall to wall across the hall (1-15, 8), with a closed flap at its east end; the Banker (7, 10) stands
+    behind it, facing the door. Players stay in front of it: talking and the bank window work across the counter.
+  - In front of the counter a red carpet from the door (1-7, 2-4; flat), a bench for waiting (6-10, 1) and two potted
+    plants (1, 1) and (15, 1).
+  - Behind the counter a desk with a ledger and scales (3-4, 14) and a strongbox (14, 14).
+  - The east wing is the vault, behind iron bars (16, 6-13): it can be seen but not entered. In it two treasure chests
+    (18, 7) and (18, 12), two stacks of gold bars (24-25, 7) and (24-25, 12), and a round vault door on its east wall
+    (27, 9-10; flat).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.
 - The floorboards are drawn as light brown planks with thin dark seams, the walls as dark grey stone blocks; a wall
   tile that has no floor next to it is black.
+- Furniture tiles: under blocking furniture the floor is a tile of its own kind that blocks (drawn as floorboards).
 
 ## Zones
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
