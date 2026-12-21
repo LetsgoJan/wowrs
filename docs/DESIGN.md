@@ -1054,7 +1054,8 @@ combat style. Armour does nothing yet; it is only displayed.
 
 ## Interface
 - Name label: above every ball (player and NPC), its name followed by the level of its active
-  element in parentheses, e.g. "Goblin (1)" or "Alice (12)". A player's label is black. An NPC's label is
+  element in parentheses, e.g. "Goblin (1)" or "Alice (12)"; for a player the level of that element in its active
+  combat style. A player's label is black. An NPC's label is
   in the color of its element (that is how its element shows), with a dark border so it can be read
   on any terrain.
 - Action hint: when E does something where the player stands, a small tooltip above the player's own

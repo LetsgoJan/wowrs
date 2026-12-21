@@ -1,10 +1,14 @@
-import { ELEMENT_COLORS, type BallState } from "@wowrs/shared";
+import { ELEMENT_COLORS, levelForXp, type BallState } from "@wowrs/shared";
 
-/** Text above a ball: its name and the level of its active element, e.g. "Goblin (1)". */
-export function nameLabel(ball: Pick<BallState, "name" | "element" | "elementLevels" | "friendly">): string {
+/**
+ * Text above a ball: its name and the level it fights with, e.g. "Goblin (1)": for a player the level of its active
+ * element in its active combat style, for an NPC the level of its element.
+ */
+export function nameLabel(ball: Pick<BallState, "name" | "element" | "elementLevels" | "friendly" | "style" | "styleXp">): string {
   // A friendly NPC (the Wizard) has no level: just its name.
   if (ball.friendly) return ball.name;
-  return `${ball.name} (${ball.elementLevels[ball.element]})`;
+  const level = ball.styleXp ? levelForXp(ball.styleXp[ball.style][ball.element]) : ball.elementLevels[ball.element];
+  return `${ball.name} (${level})`;
 }
 
 /** Width of the dark border around the text of an NPC's label, so it can be read on any terrain. */

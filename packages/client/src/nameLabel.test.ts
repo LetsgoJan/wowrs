@@ -1,19 +1,27 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENT_COLORS, perElement } from "@wowrs/shared";
+import { ELEMENT_COLORS, perElement, xpForLevel } from "@wowrs/shared";
 import { LABEL_BORDER_COLOR, nameLabel, nameLabelStyle } from "./nameLabel";
 
 describe("nameLabel", () => {
   it("shows the name with the level of the active element", () => {
-    expect(nameLabel({ name: "Goblin", element: "earth", elementLevels: perElement(1), friendly: false })).toBe("Goblin (1)");
-    expect(nameLabel({ name: "Frog", element: "water", elementLevels: { ...perElement(1), water: 8 }, friendly: false })).toBe(
+    expect(nameLabel({ name: "Goblin", element: "earth", elementLevels: perElement(1), friendly: false, style: "melee" })).toBe("Goblin (1)");
+    expect(nameLabel({ name: "Frog", element: "water", elementLevels: { ...perElement(1), water: 8 }, friendly: false, style: "melee" })).toBe(
       "Frog (8)",
     );
   });
 
   it("follows the active element", () => {
     const levels = { ...perElement(1), fire: 12, ice: 3 };
-    expect(nameLabel({ name: "Alice", element: "fire", elementLevels: levels, friendly: false })).toBe("Alice (12)");
-    expect(nameLabel({ name: "Alice", element: "ice", elementLevels: levels, friendly: false })).toBe("Alice (3)");
+    expect(nameLabel({ name: "Alice", element: "fire", elementLevels: levels, friendly: false, style: "melee" })).toBe("Alice (12)");
+    expect(nameLabel({ name: "Alice", element: "ice", elementLevels: levels, friendly: false, style: "melee" })).toBe("Alice (3)");
+  });
+
+  it("for a player: the level of the active element in the active combat style", () => {
+    const styleXp = { melee: perElement(0), ranged: { ...perElement(0), fire: xpForLevel(40) }, magic: { ...perElement(0), fire: xpForLevel(20) } };
+    const alice = { name: "Alice", element: "fire" as const, elementLevels: { ...perElement(1), fire: 40 }, friendly: false, styleXp };
+    expect(nameLabel({ ...alice, style: "ranged" })).toBe("Alice (40)");
+    expect(nameLabel({ ...alice, style: "magic" })).toBe("Alice (20)");
+    expect(nameLabel({ ...alice, style: "melee" })).toBe("Alice (1)");
   });
 });
 
@@ -30,7 +38,7 @@ describe("nameLabelStyle", () => {
 
 describe("the Wizard's label", () => {
   it("is just its name, white with the dark border", () => {
-    expect(nameLabel({ name: "Wizard", element: "nature", elementLevels: perElement(1), friendly: true })).toBe("Wizard");
+    expect(nameLabel({ name: "Wizard", element: "nature", elementLevels: perElement(1), friendly: true, style: "melee" })).toBe("Wizard");
     expect(nameLabelStyle({ isNpc: true, element: "nature", friendly: true })).toEqual({ fill: "#fff", border: LABEL_BORDER_COLOR });
   });
 });
