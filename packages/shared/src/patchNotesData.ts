@@ -49,5 +49,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.9",
     "date": "2026-12-21",
     "text": "- A shooting NPC that misses because the player dodged does not evade\n- Repeat XP: half the XP from a spawn the player killed or reset in the last 5 minutes\n- Bosses: the Dragon and the Tide Warden always give full XP, and have their own leaderboard group"
+  },
+  {
+    "version": "0.0.10",
+    "date": "2026-12-21",
+    "text": "- Admin: every table and every saved value, and lists sorted on any column (server)\n- Admin window: tabs for every table, lists sorted by a click on a column head\n- Fishing: always 4 free bubble spots, a new one right away when one is taken or runs out\n- General Store: the inside of the L-shaped house west of the square, its furniture, and the rules for selling armour (shared)\n- General Store: the Shopkeeper opens the store, where a player sells armour for 30 coins a piece (server)\n- General Store: the store window, the Shopkeeper and the new furniture drawn (client), and the rules in DESIGN.md\n- First start: the arrow points at the i wherever it is in the menu, and the Discord link is dimmed and inert too"
   }
 ];
