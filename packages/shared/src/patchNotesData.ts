@@ -24,5 +24,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.4",
     "date": "2026-12-21",
     "text": "- Projectiles do not leave the terrain of their shooter: no more safe spots\n- Projectiles only hit who stands on the terrain of their shooter, also at the edge"
+  },
+  {
+    "version": "0.0.5",
+    "date": "2026-12-21",
+    "text": "- Pets: level 99 in an element in all three combat styles unlocks its pet\n- The Dragon shoots over the lava of its nest, and twice as far"
   }
 ];
