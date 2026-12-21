@@ -36,6 +36,8 @@ export interface SavedProgress {
   counts?: Counts;
   /** The element of its pet (nothing: no pet). */
   pet?: Element;
+  /** What it explored of Frelyord, as exploredToText makes it (nothing: nothing yet). */
+  explored?: string;
 }
 
 /**
@@ -127,6 +129,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(quests ? { quests } : {}),
     ...(bank ? { bank } : {}),
     ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
+    ...(typeof raw.explored === "string" && /^[0-9a-f]+$/.test(raw.explored) ? { explored: raw.explored } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
     styleXp,
     ...(isCombatStyle(raw.style) && raw.style !== "melee" ? { style: raw.style } : {}),

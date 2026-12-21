@@ -18,6 +18,7 @@ import {
   totalLevel,
   xpPerElement,
   type BallState,
+  type Explored,
   type CombatStyle,
   type PerElement,
   type StyleXp,
@@ -50,6 +51,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   poison?: { damagePerSecond: number; msLeft: number }[];
   /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
   frozenMs?: number;
+  /** Only for players: what it explored of Frelyord (nothing: nothing yet). See World map in docs/DESIGN.md. */
+  explored?: Explored;
   /** Only for players: the elemental spells unlocked at their altars (for good). */
   unlockedSpells: Set<Element>;
   /** Only for players: the coins in the coin pouch. */

@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -358,6 +358,7 @@ export class World {
     ball.quests = structuredClone(progress?.quests ?? {});
     if (progress?.bank) ball.bank = [...progress.bank];
     if (progress?.pet) ball.pet = progress.pet;
+    if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
     ball.counts = { ...progress?.counts };
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
@@ -396,6 +397,7 @@ export class World {
       ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
       ...(ball.pet ? { pet: ball.pet } : {}),
       ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
+      ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
     };
   }
 
@@ -1016,6 +1018,22 @@ export class World {
     return deaths;
   }
 
+  /** Players in Frelyord explore what is around them (see World map in docs/DESIGN.md); not in a copy of it. */
+  private explore(players: readonly Ball[]): void {
+    if (this.map !== FRELYORD_MAP) return;
+    for (const p of players) {
+      if (p.watching) continue; // a free camera explores nothing
+      explore((p.explored ??= emptyExplored(this.map.width, this.map.height)), p.x, p.y);
+    }
+  }
+
+  /** What a player explored of Frelyord, as text (null: no such player). */
+  exploredOf(id: string): string | null {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return null;
+    return exploredToText(ball.explored ?? emptyExplored(FRELYORD_MAP.width, FRELYORD_MAP.height));
+  }
+
   /** Returns the ids of balls that died since the previous call. */
   takeDeaths(): string[] {
     const deaths = this.deaths;
@@ -1032,6 +1050,7 @@ export class World {
     const targets = players.filter((p) => !p.watching);
     // Frozen balls (hit by a Yeti) cannot move or attack this tick.
     const frozen = thaw(all, dtMs);
+    this.explore(players);
     // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     // Frozen players run their steps with speed 0: they stand still.
@@ -1129,7 +1148,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),
