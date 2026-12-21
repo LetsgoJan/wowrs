@@ -108,6 +108,14 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(-0.05, 0, 0.42, "#1f1f1f");
     s.circle(-0.05, 0, 0.3, "#333");
   },
+  Shopkeeper: (s) => {
+    // A red shirt with a long leather apron, a pencil behind the ear and short brown hair.
+    humanoid(s, "#a3362e", SKIN);
+    s.ellipse(0.25, 0, 0.32, 0.5, "#8a5a32");
+    s.circle(-0.05, 0, 0.44, "#5d3a1e");
+    s.circle(0.05, 0, 0.3, SKIN);
+    s.line([-0.25, 0.42, 0.15, 0.5], 0.06, "#f2c14e");
+  },
   // The people of the quest "Forty Paces" (see Quests in docs/DESIGN.md).
   Aldous: (s) => {
     // An old man in an oilskin coat, with white hair around a bald head and a small lantern.

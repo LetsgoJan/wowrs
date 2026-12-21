@@ -1,4 +1,4 @@
-import { ITEMS, levelForXp, styleSkillName, styleTotalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, ITEMS, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
@@ -19,8 +19,11 @@ interface Point {
   y: number;
 }
 
-/** What the tooltip at the mouse says, or null. The shop lies over the inventory screen (`bag`; null: not open). */
-export function tooltipAt(width: number, height: number, mouse: Point, shopOpen: boolean, bag: Bag | null): string | null {
+/**
+ * What the tooltip at the mouse says, or null. The shop lies over the inventory screen (`bag`; null: not open). With the
+ * General Store open (`selling`) a click on armour in the inventory sells it.
+ */
+export function tooltipAt(width: number, height: number, mouse: Point, shopOpen: boolean, bag: Bag | null, selling = false): string | null {
   if (shopOpen && insideShop(width, height, mouse.x, mouse.y)) return articleAt(width, height, mouse.x, mouse.y)?.description ?? null;
   if (!bag) return null;
   const at = [width, height, mouse.x, mouse.y] as const;
@@ -41,7 +44,9 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   }
   const slot = slotAt(...at);
   const item = slot === null ? null : bag.possessions.inventory[slot];
-  return item ? itemText(item, useHint(item)) : null;
+  if (!item) return null;
+  if (selling) return itemText(item, sellable(item) ? `Click to sell for ${ARMOUR_SELL_PRICE} coins` : null);
+  return itemText(item, useHint(item));
 }
 
 const capital = (text: Element | EquipmentSlot) => text.charAt(0).toUpperCase() + text.slice(1);

@@ -52,6 +52,7 @@ import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
 import type { ActionHint } from "./actionHint";
 import { ShopScreen, articleAt, insideShop, nearWizard } from "./shopScreen";
 import { BankScreen, bankTarget, nearBanker } from "./bankScreen";
+import { StoreScreen, nearShopkeeper, storeTarget } from "./storeScreen";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
@@ -277,6 +278,7 @@ function showDeath(): void {
   fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, inCombat: false, recall: undefined } : null;
   shop.open = false;
   bank.open = false;
+  store.open = false;
   board.close();
   dialog.show(null);
   ownJob = null;
@@ -305,6 +307,15 @@ const bank = new BankScreen();
 function closeBank(): void {
   if (!bank.open) return;
   bank.open = false;
+  sounds.add({ sound: "uiClick" });
+}
+
+// The General Store: opened by the server (the Shopkeeper); E, Escape or walking away closes it.
+const store = new StoreScreen();
+
+function closeStore(): void {
+  if (!store.open) return;
+  store.open = false;
   sounds.add({ sound: "uiClick" });
 }
 
@@ -398,6 +409,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   chatPanel.showLines();
   shop.reset();
   bank.reset();
+  store.reset();
   board.reset();
   admin.reset();
   friends.reset();
@@ -568,6 +580,10 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       bank.open = true;
       inventoryScreen.openInventory();
       sounds.add({ sound: "uiClick" });
+    } else if (msg.type === "store") {
+      store.open = true;
+      inventoryScreen.openInventory();
+      sounds.add({ sound: "uiClick" });
     } else if (msg.type === "shop") {
       shop.open = true;
       inventoryScreen.openInventory();
@@ -672,6 +688,10 @@ const releaseKeys = listenToKeyboard({
       closeBank();
       return;
     }
+    if (pressed && store.open) {
+      closeStore();
+      return;
+    }
     // In a dialog E goes on when there is nothing to choose.
     if (pressed && dialog.isOpen()) {
       dialog.goOn();
@@ -685,6 +705,7 @@ const releaseKeys = listenToKeyboard({
     else {
       closeShop();
       closeBank();
+      closeStore();
     }
   },
   onQuestLog: () => questLog.toggle(),
@@ -711,7 +732,7 @@ canvas.addEventListener("mouseleave", () => {
 function coveredByPanel(x: number, y: number): boolean {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   const own = openBank();
-  return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
+  return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (store.open && storeTarget(w, h, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
 }
 
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
@@ -763,6 +784,11 @@ canvas.addEventListener("mousedown", (e) => {
     else if (inBank !== "panel" && ownBank[inBank.slot]) send({ type: "bankWithdraw", slot: inBank.slot });
     return;
   }
+  const inStore = store.open ? storeTarget(w, h, e.offsetX, e.offsetY) : null;
+  if (inStore) {
+    if (inStore === "sellAll") send({ type: "storeSellAll" });
+    return;
+  }
   const spell = e.button === 0 ? clickableSpell(e.offsetX, e.offsetY) : null;
   if (spell) {
     send(spell === "recall" ? { type: "recall" } : { type: "setElement", element: spell });
@@ -795,6 +821,11 @@ canvas.addEventListener("mousedown", (e) => {
   const slot = slotAt(w, h, e.offsetX, e.offsetY);
   const item = slot === null ? null : possessions.inventory[slot];
   if (slot === null || !item) return;
+  if (store.open && !e.shiftKey) {
+    // With the store open a click sells the item (the server says so when it does not buy it).
+    send({ type: "storeSell", slot });
+    return;
+  }
   if (ownBank && !e.shiftKey) {
     // With the bank open a click puts the item into the bank (the server says so when it cannot).
     send({ type: "bankDeposit", slot });
@@ -861,6 +892,7 @@ function frame() {
       worldMap.update({ mapId, x: me.x, y: me.y }, quests);
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
+      if (store.open && !nearShopkeeper(me, balls)) closeStore();
     }
     render(
       canvas,
@@ -888,10 +920,11 @@ function frame() {
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || shop.open || bank.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || shop.open || bank.open || store.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         shop: shop.open ? possessions : null,
         bank: openBank(),
+        store: store.open,
         mouse,
         fallen,
         camera: freeCamera.position,

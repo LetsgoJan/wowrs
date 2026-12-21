@@ -257,7 +257,7 @@
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
   mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
-  with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen and the bank lead inside (see Insides of houses); the others do nothing yet:
+  with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank and the General Store lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
@@ -287,6 +287,9 @@
     goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
 - One house on the east side of the square is the bank (see Bank): "Bank" above its door, and the Banker
   inside (see Insides of houses). Its door is on its west side, 2 tiles south of the north-west corner.
+- The L-shaped house west of the square, next to the kitchen (from tile (690, 705)), is the General Store (see General
+  Store): "General Store" above its door, and the Shopkeeper inside (see Insides of houses). Its door is on the north side
+  of its north wing.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace of the smithy and the fireplace of the kitchen stand inside them (see Insides of
   houses); the door of the kitchen is in the middle of its east side; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -325,8 +328,9 @@
   The wall and its gates keep them out of the town (see Starter town).
 
 ### Insides of houses
-- The smithy, the kitchen and the bank have an inside: each a small map of its own with exactly the shape of the house
-  on the map of the town (the smithy an H: two wings joined by a hall; the kitchen a rectangle; the bank an L). It is
+- The smithy, the kitchen, the bank and the General Store have an inside: each a small map of its own with exactly the
+  shape of the house on the map of the town (the smithy an H: two wings joined by a hall; the kitchen a rectangle; the
+  bank and the General Store an L). It is
   made from the house tiles of the town map, so it always has the shape of the house: the edge of the house is a wall,
   the rest wooden floorboards. Beyond the walls the screen is black.
 - The door is in the same place inside as outside, never in a corner of the house. E near the door (within 30 units
@@ -361,6 +365,15 @@
   - Behind the counter a desk with a ledger and scales (2-4, 12-13) and a strongbox (13-14, 13-14).
   - The east wing is the vault, behind iron bars (16, 6-13): it can be seen but not entered. In it two treasure chests
     (18-19, 7-8) and (18-19, 11-12), and two stacks of gold bars (22-24, 7-8) and (22-24, 11-12).
+- The General Store (30 x 24 tiles): the north wing (1-16, 1-12) is the shop floor, the south wing (1-28, 13-22) the counter.
+  - From the door (6-8, 0) a red carpet (6-8, 1-12; flat) runs to the south wing.
+  - Three armour stands against the west wall (1-2, 2-3), (1-2, 6-7) and (1-2, 10-11), a display table with armour of
+    every element (11-14, 5-7), a shelf with goods on the north wall (10-15, 1; flat) and crates (15-16, 10-11).
+  - In the south wing a potted plant (1-2, 13-14), crates (1-2, 21-22) and sacks (4-5, 22).
+  - A counter from the east wall (13-28, 16-17), with a side piece down to the south wall (13, 18-22); the Shopkeeper
+    (20, 19) stands behind it. Players stay in front of it: talking and selling work across the counter.
+  - Behind the counter crates (15-16, 19-20), a strongbox (26-27, 19-20) and a shelf with goods on the south wall
+    (15-27, 22; flat).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.
@@ -1404,11 +1417,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   without room in either it is lost. It is drawn as a flame in a gold disc on a cord. Both talismans are worn as an
   amulet, so a player wears only one of them at a time.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
-  Coins come from handing in job items (see Jobs) and are spent in the Wizard's shop and at the bank.
+  Coins come from handing in job items (see Jobs) and selling armour in the General Store, and are spent in the Wizard's
+  shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background. Three buttons at the bottom switch between its views, each with a picture and its name in a tooltip: the
   inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars). It opens on
-  the view it had, but the shop and the bank open it on the inventory.
+  the view it had, but the shop, the bank and the General Store open it on the inventory.
 - The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It starts closed.
 - Both are saved with the character (see Characters and saving) and kept when dying.
@@ -1445,6 +1459,23 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   name) and a column for melee, ranged and magic (a sword, a bow, a staff), with the level in every cell, and the total
   level with the picture of the skills. The tooltip of a cell tells its name ("Fire ranged"), level and XP in this
   level. The active element and style are marked.
+
+## General Store
+- The General Store is a house in the starter town (see Starter town). The Shopkeeper, a friendly person (radius 10) in a
+  red shirt and a leather apron behind the counter (see Insides of houses), talks like the Banker (E: "Press E to talk"):
+  "Welcome to the General Store. I buy armour: 30 coins a piece, whatever its element." with "Sell armour" and "Goodbye".
+- "Sell armour" opens the store window with the inventory: a small panel in the middle at the top of the screen,
+  "General Store", "Click armour to sell it: 30 coins each" and a "Sell all armour" button.
+  - A click on a piece of elemental armour in the inventory sells it: it is gone and the player gets 30 coins (a coin
+    popup and the coin jingle, like handing in at a job). Its tooltip says e.g. "Fire Helmet: 1% less damage from fire
+    while you wear it. Click to sell for 30 coins".
+  - Only elemental armour can be sold, not the talismans, the Giant's Ring or any other item: a click on one says
+    "I only buy armour." (Shift + click still drops an item.)
+  - "Sell all armour" sells every piece of elemental armour in the inventory at once, 30 coins each; without any it says
+    "You have no armour to sell.".
+  - Worn items are not sold (they are not in the inventory).
+  - E, Escape or walking away from the Shopkeeper (more than 50 units) closes it.
+- Selling works only near the Shopkeeper (the server checks).
 
 ## Bank
 - The bank is a house in the starter town (see Starter town). The Banker, a friendly person (radius 10) inside it (see

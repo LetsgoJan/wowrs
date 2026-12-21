@@ -32,6 +32,16 @@ describe("the item tooltip", () => {
     expect(tooltipAt(W, H, inside(slots[0]), false, null)).toBeNull();
   });
 
+  it("with the General Store open, tells that a click sells armour, and nothing to click for other items", () => {
+    const inventory = emptyInventory();
+    inventory[0] = "fireHelmet";
+    inventory[1] = "healthPotion";
+    const { slots } = inventoryLayout(W, H);
+    const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, bag("inventory", inventory), true);
+    expect(at(0)).toBe("Fire Helmet: 1% less damage from fire while you wear it. Click to sell for 30 coins");
+    expect(at(1)).toBe("Health potion");
+  });
+
   it("names the buttons, worn items, empty equipment slots and skills", () => {
     const { tabs, equipment, skills, slots } = inventoryLayout(W, H);
     expect(tabs.map((t) => tooltipAt(W, H, inside(t), false, bag("skills")))).toEqual(["Inventory", "Equipment", "Skills"]);

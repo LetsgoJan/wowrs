@@ -23,6 +23,7 @@ import { drawElementBar, drawRecallSpell, drawStyleButtons } from "./elementBar"
 import type { UnlockPhase } from "./spellUnlock";
 import { drawShop } from "./shopScreen";
 import { bankTooltip, drawBank } from "./bankScreen";
+import { drawStore } from "./storeScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { shakeOffset } from "./shake";
@@ -79,6 +80,8 @@ export interface OwnOverlay {
   shop?: PlayerPossessions | null;
   /** The own bank, when its window is open. */
   bank?: Bank | null;
+  /** Whether the General Store window is open: a click on armour in the inventory sells it. */
+  store?: boolean;
   /** The edges of the private battle the player is in, or null. */
   wall?: Bounds | null;
   /** How black the screen is (into and out of a private battle): 0 to 1. */
@@ -264,10 +267,11 @@ export function render(
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
   if (own.bank) drawBank(ctx, width, height, own.bank);
+  if (own.store) drawStore(ctx, width, height);
   if (own.mouse) {
     const text =
       (own.bank && bankTooltip(width, height, own.bank, own.mouse.x, own.mouse.y)) ||
-      tooltipAt(width, height, own.mouse, !!own.shop, inventory ?? null);
+      tooltipAt(width, height, own.mouse, !!own.shop, inventory ?? null, !!own.store);
     if (text) drawTooltip(ctx, width, height, own.mouse, text);
   }
   if (own.black) {
