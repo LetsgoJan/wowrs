@@ -128,7 +128,7 @@ export function render(
 
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#ddd"; // outside the world
+  ctx.fillStyle = "#000"; // outside the world: black
   ctx.fillRect(0, 0, width, height);
 
   const me = balls.find((p) => p.id === myId) ?? own.fallen;

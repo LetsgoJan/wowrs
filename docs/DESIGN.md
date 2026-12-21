@@ -11,6 +11,7 @@
   is on one map; a player only sees the balls on its own map. A ball cannot cross the edge of its
   map: it stops against it. Players go from one map to the other by teleporting at a Wizard (see
   Elemental spells).
+- Beyond the edge of the map the screen is black.
 - The server runs at 20 ticks per second (50 ms per tick). After every tick it sends each player only
   what is near it: the balls and the work objects (fishing bubbles, stumps, ore rocks) on its screen and
   up to 300 units outside it (on every side), and the fire bullets that can fly into that. A dead player gets what is near the place where it died. The
