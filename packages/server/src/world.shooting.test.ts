@@ -132,6 +132,21 @@ describe("World: shooting with ranged and magic", () => {
       expect(health(world, npc)).toBe(10_000);
     });
 
+    it("an NPC right behind the edge of the terrain is not hit either, nor a player right behind it by an NPC", () => {
+      // The player right at the edge of its ground, the NPC just over it on the dark grass: their edges almost touch.
+      const world = twoFloors();
+      const me = world.takePlayer("a")!;
+      me.x = tileCenter(8) - 5 - me.radius;
+      world.putPlayer(me);
+      world.setStyle("a", "ranged");
+      const npc = world.spawnNpcAt({ ...DUMMY, style: "ranged", stats: { ...DUMMY.stats, attack: 10 } }, tileCenter(8) - 5 + GOBLIN.radius + 1, tileCenter(4));
+      world.aim("a", { x: tileCenter(12), y: tileCenter(4) });
+      walking(world);
+      ticks(world, 2000);
+      expect(health(world, npc)).toBe(10_000);
+      expect(hp(world)).toBe(FULL);
+    });
+
     it("a sea monster, that walks on every terrain, is hit on other terrain", () => {
       const world = twoFloors();
       world.setStyle("a", "ranged");

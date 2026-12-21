@@ -1036,8 +1036,9 @@ combat style. Armour does nothing yet; it is only displayed.
     NPCs; others fly through, and so does who cannot be hurt now (the Tide Warden behind his shield). It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
     terrain that blocks players, except water and lava: it flies over those.
   - A projectile does not leave the terrain its shooter stands on (against safe spots: an NPC can only walk on its own
-    floor, see NPC behaviour): where its middle comes on another terrain, it is gone. So a player cannot hit an NPC from
-    another terrain, and an NPC cannot hit a player on another terrain. The exception are the sea monsters, that walk on
+    floor, see NPC behaviour): where its middle comes on another terrain, it is gone. It also only hits a ball whose
+    middle stands on that terrain (also not one right behind the edge that it touches before its middle gets there). So
+    a player cannot hit an NPC from another terrain, and an NPC cannot hit a player on another terrain. The exception are the sea monsters, that walk on
     every terrain: their projectiles fly on over other terrain, and a projectile that left the terrain of its shooter
     still hits a sea monster (it flies on unseen, and only hits sea monsters).
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.

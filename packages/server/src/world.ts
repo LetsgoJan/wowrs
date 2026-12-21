@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -818,10 +818,13 @@ export class World {
 
   /**
    * May this projectile hit this ball? A player's an NPC that can be fought by it; an NPC's a player that is there.
-   * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
+   * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him, and through who stands on other
+   * terrain than the shooter (unless it walks on every terrain).
    */
   private canHit(projectile: Projectile, target: Ball): boolean {
     if (target.watching || target.crossing || target.shielded) return false;
+    // No safe spots: it only hits who stands on the terrain of its shooter, also right behind the edge of it.
+    if (projectile.floor !== null && !target.brain?.walksAnywhere && terrainAtPoint(this.map, target.x, target.y) !== projectile.floor) return false;
     if (projectile.byNpc) return !target.isNpc;
     const shooter = this.balls.get(projectile.shooterId);
     return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));

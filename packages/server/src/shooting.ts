@@ -11,6 +11,7 @@ import {
   type ProjectileEnd,
   type ProjectileShot,
   type ShootingStyle,
+  type Terrain,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 
@@ -22,6 +23,11 @@ export interface Projectile {
   byNpc: boolean;
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
+  /**
+   * The terrain its shooter stood on; null when its shooter walks on every terrain. It only hits who stands on that
+   * terrain, or walks on every terrain (see Combat styles).
+   */
+  floor: Terrain | null;
 }
 
 /** Where a projectile hit a ball (only on the server: to send it only to who can see it). */
@@ -70,7 +76,7 @@ export class Projectiles {
     const floor = shooter.brain?.walksAnywhere ? null : terrainAtPoint(map, shooter.x, shooter.y);
     const floorReach = floor === null ? undefined : projectileFloorReach(map, floor, x, y, dx, dy, reach);
     const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach, ...(floorReach !== undefined ? { floorReach } : {}) };
-    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage };
+    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage, floor };
     this.flying.push(projectile);
     this.shots.push(shot);
     return projectile;
