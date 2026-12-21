@@ -24,6 +24,24 @@ export function rememberStart(storage: () => StartStorage): void {
   }
 }
 
+/** The size of the arrow (its viewBox in index.html), the gap above it, and the width of the text below it. */
+const ARROW = { width: 120, height: 170 };
+const ARROW_GAP = 2;
+const TEXT_GAP = 26;
+const TEXT_WIDTH = 190;
+const MARGIN = 8;
+
+/**
+ * Where the arrow and its text go (left and top, pixels): the arrow right below the middle of the i (`button`), the text
+ * below it, also in the middle but kept on the screen (`screenWidth`).
+ */
+export function guidePlacement(button: { left: number; bottom: number; width: number }, screenWidth: number) {
+  const middle = button.left + button.width / 2;
+  const arrow = { left: middle - ARROW.width / 2, top: button.bottom + ARROW_GAP };
+  const textLeft = Math.max(MARGIN, Math.min(screenWidth - MARGIN - TEXT_WIDTH, middle - TEXT_WIDTH / 2));
+  return { arrow, text: { left: textLeft, top: arrow.top + ARROW.height + TEXT_GAP } };
+}
+
 /** The arrow that points at the i. The menu itself opens the help on the click. */
 export class FirstStartGuide {
   private storage: () => StartStorage;
@@ -33,6 +51,7 @@ export class FirstStartGuide {
 
   constructor(storage: () => StartStorage) {
     this.storage = storage;
+    window.addEventListener("resize", () => this.isActive() && this.place());
     this.help.addEventListener("click", () => {
       if (!this.isActive()) return;
       this.stop();
@@ -51,7 +70,17 @@ export class FirstStartGuide {
     this.menu.querySelector<HTMLElement>("#menu-items")!.hidden = false;
     this.menu.querySelector("#menu-toggle")!.setAttribute("aria-expanded", "true");
     this.setActive(true);
+    this.place();
     this.help.focus();
+  }
+
+  /** Puts the arrow below the i, wherever the i is (the menu has more buttons now and then). */
+  private place(): void {
+    const { arrow, text } = guidePlacement(this.help.getBoundingClientRect(), window.innerWidth);
+    const svg = this.guide.querySelector<SVGElement>("svg")!;
+    const p = this.guide.querySelector<HTMLElement>("p")!;
+    Object.assign(svg.style, { left: `${arrow.left}px`, top: `${arrow.top}px` });
+    Object.assign(p.style, { left: `${text.left}px`, top: `${text.top}px` });
   }
 
   /** Takes the arrow away (also when the connection is lost: then it comes back the next time). */
@@ -64,7 +93,7 @@ export class FirstStartGuide {
     this.menu.classList.toggle("guided", active);
     // Inert: neither the mouse nor the keyboard does anything there.
     const others = [...document.body.children].filter((el) => el !== this.menu && el !== this.guide);
-    const buttons = [...this.menu.querySelectorAll("button")].filter((b) => b !== this.help);
+    const buttons = [...this.menu.querySelectorAll<HTMLElement>("button, a")].filter((b) => b !== this.help);
     for (const el of [...others, ...buttons]) el.toggleAttribute("inert", active);
   }
 }
