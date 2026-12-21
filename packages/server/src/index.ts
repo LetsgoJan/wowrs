@@ -253,6 +253,16 @@ wss.on("connection", (socket, req) => {
       send(socket, mapPlayersFor(viewer, adminDesk.adminOf(id) !== null, world.playerPlaces(), new Set(friends.friendsOf(viewer))));
       return;
     }
+    if (msg.type === "freeCamera") {
+      // Only for developers (see Free camera in docs/DESIGN.md).
+      if (adminDesk.adminOf(id) === null) return;
+      send(socket, { type: "freeCamera", on: world.setFreeCamera(id, msg.on) });
+      return;
+    }
+    if (msg.type === "camera") {
+      world.moveCamera(id, msg.x, msg.y);
+      return;
+    }
     if (msg.type === "leaderboard") {
       send(socket, leaderboardReply(leaderboard.get(), msg.page, characters.characterOf(id)));
       return;
@@ -282,6 +292,8 @@ wss.on("connection", (socket, req) => {
       });
       return;
     }
+    // With the free camera on the own ball does nothing.
+    if (world.cameraOf(id)) return;
     // The client hides its dialog until it hears what comes next, also when that is the same page again.
     if (msg.type === "answer") sentDialogs.delete(id);
     // Developers have the debug features on every server.
@@ -339,6 +351,12 @@ setInterval(() => {
     console.log(`saving deaths failed: ${String(err)}`);
   }
 
+  // A free camera whose player went to another map, died or left is off (see Free camera in docs/DESIGN.md).
+  for (const id of world.endLostCameras()) {
+    const socket = sockets.get(id);
+    if (socket?.readyState === WebSocket.OPEN) send(socket, { type: "freeCamera", on: false });
+  }
+
   // Every player gets what is near it on its map; a dead one what is near the place where it died.
   const states = new Map(world.takeStates().map((s) => [s.mapId, new StateMessages(s)]));
   const battles = world.takeBattleStates();
@@ -349,7 +367,7 @@ setInterval(() => {
     const battle = battles.get(id);
     const state = battle ? new StateMessages(battle) : mapId && states.get(mapId);
     if (!state) continue; // not in the game yet
-    const center = state.placeOf(id) ?? died;
+    const center = (!battle && world.cameraOf(id)) || state.placeOf(id) || died;
     if (!center) continue;
     let sent = sentStates.get(id);
     if (!sent) sentStates.set(id, (sent = new SentState()));

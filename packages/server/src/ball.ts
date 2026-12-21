@@ -67,6 +67,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   crossing?: { phase: "out" | "in"; ms: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
+  /** Only for a developer with its free camera on: it stands still, nothing can hurt it and NPCs leave it alone. */
+  watching?: boolean;
 }
 
 /** New ball with full health and its own copy of the stats. */

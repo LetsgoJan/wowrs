@@ -154,10 +154,16 @@ export type ClientMessage =
   /** A page of the leaderboard (0 is the first), also from the title screen. */
   | { type: "leaderboard"; page: number }
   /** Where the friends are (for a developer: everybody), for the world map. */
-  | { type: "mapPlayers" };
+  | { type: "mapPlayers" }
+  /** A developer turns its free camera on or off (see Free camera in docs/DESIGN.md). */
+  | { type: "freeCamera"; on: boolean }
+  /** Where the free camera is now (units on the own map). */
+  | { type: "camera"; x: number; y: number };
 
 // ---- server -> client ----
 export type ServerMessage =
+  /** The free camera is on or off now (also when it turned off by itself). */
+  | { type: "freeCamera"; on: boolean }
   | BoardReply
   | AdminReply
   | FriendReply
@@ -324,6 +330,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         : null;
     case "mapPlayers":
       return { type: "mapPlayers" };
+    case "freeCamera":
+      return typeof msg.on === "boolean" ? { type: "freeCamera", on: msg.on } : null;
+    case "camera":
+      return Number.isFinite(msg.x) && Number.isFinite(msg.y) ? { type: "camera", x: msg.x as number, y: msg.y as number } : null;
     default:
       return parseBoardRequest(msg) ?? parseAdminRequest(msg) ?? parseFriendRequest(msg);
   }
@@ -360,6 +370,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "bank" ||
     msg.type === "leaderboard" ||
     msg.type === "mapPlayers" ||
+    (msg.type === "freeCamera" && typeof msg.on === "boolean") ||
     (typeof msg.type === "string" && /^(board|admin|friend)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {

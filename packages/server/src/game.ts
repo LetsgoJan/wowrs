@@ -5,6 +5,7 @@ import {
   STARTER_MAP,
   otherMap,
   validateName,
+  worldSize,
   type Element,
   type ItemType,
   type EquipmentSlot,
@@ -33,6 +34,8 @@ export class Game {
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the sea has come. */
   private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
   private random: Random;
+  /** The free cameras of developers (see Free camera in docs/DESIGN.md): on which map, and where. */
+  private cameras = new Map<string, { mapId: MapId; x: number; y: number }>();
 
   /** `maps`: the maps to play on; a map that is left out (in tests) is the real one. */
   constructor(random: Random = Math.random, maps: Partial<Record<MapId, GameMap>> = MAPS) {
@@ -63,6 +66,50 @@ export class Game {
         .filter((b) => !b.isNpc)
         .map((b) => ({ name: b.name, mapId, x: b.x, y: b.y })),
     );
+  }
+
+  /**
+   * A developer turns its free camera on (it starts at its ball) or off. Only on a map all players share, not in a
+   * private battle. Whether it is on now.
+   */
+  setFreeCamera(id: string, on: boolean): boolean {
+    const mapId = MAP_IDS.find((m) => this.worlds[m].hasBall(id));
+    const ball = mapId && this.worlds[mapId].places().find((b) => b.id === id);
+    if (!on || !mapId || !ball) {
+      this.stopFreeCamera(id);
+      return false;
+    }
+    this.cameras.set(id, { mapId, x: ball.x, y: ball.y });
+    this.worlds[mapId].setWatching(id, true);
+    return true;
+  }
+
+  /** Moves a free camera, but not off its map. */
+  moveCamera(id: string, x: number, y: number): void {
+    const camera = this.cameras.get(id);
+    if (!camera) return;
+    const size = worldSize(this.worlds[camera.mapId].map);
+    camera.x = Math.max(0, Math.min(size.width, x));
+    camera.y = Math.max(0, Math.min(size.height, y));
+  }
+
+  /** Where the free camera of a player is, or null when it has none. */
+  cameraOf(id: string): { x: number; y: number } | null {
+    const camera = this.cameras.get(id);
+    return camera ? { x: camera.x, y: camera.y } : null;
+  }
+
+  /** Turns off the free cameras of players that are no longer on their map (another map, dead, gone); their ids. */
+  endLostCameras(): string[] {
+    const lost = [...this.cameras].filter(([id, camera]) => !this.worlds[camera.mapId].hasBall(id)).map(([id]) => id);
+    for (const id of lost) this.stopFreeCamera(id);
+    return lost;
+  }
+
+  private stopFreeCamera(id: string): void {
+    const camera = this.cameras.get(id);
+    this.cameras.delete(id);
+    if (camera) this.worlds[camera.mapId].setWatching(id, false);
   }
 
   /** The map a player is on, or undefined. */

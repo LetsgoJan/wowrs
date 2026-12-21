@@ -203,7 +203,7 @@ export class World {
       damage: (id, amount) => this.damage(id, amount),
       walk: (id, to, distance) => this.walk(id, to, distance),
       remove: (id) => void this.balls.delete(id),
-      playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && Math.hypot(b.x - at.x, b.y - at.y) <= range),
+      playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
     this.quests = new Quests(map, questWorld, makeQuests?.(questWorld));
     this.work.extraActions = (player) => [...this.quests.actions(player), ...this.doorActions(player)];
@@ -774,6 +774,21 @@ export class World {
     if (ball && !ball.isNpc) ball.coins = (ball.coins ?? 0) + coins;
   }
 
+  /** A developer's free camera (see Free camera in docs/DESIGN.md): its ball stands still, cannot be hurt and is left alone. */
+  setWatching(id: string, on: boolean): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    if (!on) {
+      delete ball.watching;
+      return;
+    }
+    ball.watching = true;
+    delete ball.burn;
+    delete ball.poison;
+    delete ball.recalling;
+    this.stopUnlocking(ball);
+  }
+
   /** Debug: switches walking DEBUG_FAST_FACTOR times faster on or off for a player. */
   toggleFast(id: string): void {
     const ball = this.balls.get(id);
@@ -788,7 +803,7 @@ export class World {
    */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0 || ball.crossing || ball.shielded) return;
+    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.watching) return;
     ball.health = Math.max(0, ball.health - amount);
     ball.msSinceDamage = 0;
     delete ball.recalling;
@@ -843,6 +858,8 @@ export class World {
     const all = [...this.balls.values()];
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
+    // A developer with its free camera on is not there for NPCs, fights and hazards.
+    const targets = players.filter((p) => !p.watching);
     // Frozen balls (hit by a Yeti) cannot move or attack this tick.
     const frozen = thaw(all, dtMs);
     // Players cannot move through NPCs, altars or blocking terrain.
@@ -856,24 +873,24 @@ export class World {
     // NPCs chase players in range and return home when they get too far away;
     // crow nests call their crows on players that come near.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
-    const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, players));
+    const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));
     callHerd(started, npcs);
-    callCrows(this.nests, npcs, players);
+    callCrows(this.nests, npcs, targets);
     const obstacles = [...all, ...this.obstacles];
     for (const npc of npcs) {
       const brain = npc.brain;
       if (!brain || brain.mode === "home") continue; // most NPCs stand still
       // A friend of the Giant cannot hold him back either: they walk through each other.
       const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
-      moveNpc(npc, brain, dtMs, players, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
+      moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
-    const damage = addDamage(fight(all, dtMs, frozen), floorDamage(players, this.map, dtMs));
+    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen), floorDamage(targets, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));
-    addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, players));
+    addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
     for (const p of players) {
@@ -924,7 +941,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

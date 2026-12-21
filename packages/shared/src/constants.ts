@@ -85,6 +85,8 @@ export const DEBUG_DAMAGE = 20;
 
 /** With the debug key (T) switched on, a player walks this many times faster. */
 export const DEBUG_FAST_FACTOR = 5;
+/** How fast the free camera of a developer moves (units per second, see Free camera in docs/DESIGN.md). */
+export const FREE_CAMERA_SPEED = 1500;
 
 /** Health bar: after being at max health this long it starts to fade... */
 export const HEALTHBAR_FADE_DELAY_MS = 3000;
