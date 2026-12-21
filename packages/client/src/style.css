@@ -350,11 +350,70 @@ body {
   }
 }
 
-#guest-save,
-#guest-panel {
+/* Below the menu, from top to bottom: the button and the panel to save a guest, and the tutorial tasks. */
+#below-menu {
   position: fixed;
-  top: 68px; /* below the menu */
+  top: 68px;
   right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#below-menu > * {
+  pointer-events: auto;
+}
+
+#below-menu > [hidden] {
+  display: none;
+}
+
+/* The tutorial tasks (see tutorialPanel.ts), in the style of the chat box. */
+#tutorial {
+  width: 220px;
+  padding: 6px 10px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: 14px/18px system-ui, sans-serif;
+  pointer-events: none;
+}
+
+#tutorial h2 {
+  margin: 0 0 4px;
+  font: bold 14px/20px system-ui, sans-serif;
+  color: #ffd54f;
+}
+
+#tutorial ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#tutorial li {
+  padding-left: 18px;
+  text-indent: -18px;
+}
+
+#tutorial li::before {
+  content: "\25CB"; /* an open circle */
+  display: inline-block;
+  width: 18px;
+  text-indent: 0;
+  color: #bbb;
+}
+
+#tutorial li.done {
+  color: #9a9a9a;
+  text-decoration: line-through;
+}
+
+#tutorial li.done::before {
+  content: "\2714"; /* a check mark */
+  color: #66bb6a;
+  text-decoration: none;
 }
 
 #guest-panel {

@@ -66,6 +66,7 @@ import { FreeCamera } from "./freeCamera";
 import { StepBatcher } from "./stepBatcher";
 import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
+import { TutorialPanel } from "./tutorialPanel";
 import { AccountTab } from "./accountTab";
 import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
@@ -150,6 +151,7 @@ const accountTab = new AccountTab({
 });
 /** Asks a guest to choose a name and a PIN. */
 const guestPanel = new GuestPanel(claim, () => releaseKeys());
+const tutorialPanel = new TutorialPanel();
 
 let socket: WebSocket | null = null;
 let myId: string | null = null;
@@ -414,6 +416,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bulletSounds.clear();
   hideDeath();
   guestPanel.reset();
+  tutorialPanel.reset();
   accountTab.show(null);
   menu.allowDebug(false);
   menu.allowAdmin(false);
@@ -539,6 +542,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (msg.type === "questNews") {
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "chime" });
+    } else if (msg.type === "tutorial") {
+      tutorialPanel.update(msg.tutorial);
     } else if (msg.type === "quests") {
       quests = msg.quests;
       questLog.update(quests);

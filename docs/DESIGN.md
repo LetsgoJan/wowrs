@@ -898,7 +898,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins, the inventory, the bank, how far it is in its quests and what it explored of Frelyord.
+  health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, and what it explored of Frelyord.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -1204,6 +1204,19 @@ combat style. Armour does nothing yet; it is only displayed.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come
     from the game rules. It does not give away the solutions of a quest.
+
+### Tutorial tasks
+- Right below the menu (below the "Save progress" button of guests, when it is there) a task list in the style of the
+  chat box, only in the game. Its title is "Explore the world" with how many tasks are done, e.g. "Explore the world (2/7)".
+- It has 7 tasks, one per job in the order of the Jobs table. Each starts as "Find the <job NPC>" ("Find the Fisher",
+  "Find the Smith", ...). Talking to that NPC (E) changes it into making 5 items of its job: "Catch 5 fish",
+  "Chop 5 logs", "Mine 5 copper ore", "Smelt 5 iron bars", "Cook 5 meat", "Saw 5 ice blocks", "Brew 5 barrels of ale",
+  with how far it is behind it, e.g. "(2/5)". Only successful attempts count, from the talk on.
+- After 5, the task is handing them in at the job's deposit object: e.g. "Hand in 5 fish (1/5)". Items of the job
+  handed in since the talk count (also those handed in while still making them). After 5 the task is done: an open
+  circle in front of it becomes a green check mark, and its text is grey and struck through.
+- There is no reward. The list stays, also when all tasks are done. The server keeps it and saves it with the character
+  (see Characters and saving); characters from before start with every NPC still to find.
 
 ### World map
 - The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole
