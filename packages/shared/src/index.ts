@@ -34,6 +34,7 @@ export * from "./fishingGear";
 export * from "./board";
 export * from "./bank";
 export * from "./leaderboard";
+export * from "./bosses";
 export * from "./rankings";
 export * from "./landmarks";
 export * from "./admin";

@@ -23,7 +23,7 @@ describe("the leaderboard window", () => {
 
   it("lists every ranking once, in groups", () => {
     const groups = rankingGroups();
-    expect(groups.map((g) => g.group)).toEqual(["Overall", "Kills", "Jobs", "Other"]);
+    expect(groups.map((g) => g.group)).toEqual(["Overall", "Kills", "Bosses", "Jobs", "Other"]);
     expect(groups.flatMap((g) => g.rankings.map((r) => r.id))).toEqual(RANKINGS.map((r) => r.id));
   });
 

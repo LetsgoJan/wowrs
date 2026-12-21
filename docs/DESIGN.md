@@ -674,6 +674,8 @@
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
+- Bosses: the Dragon and the Tide Warden (see Forty Paces). They always give full XP (no repeat XP, see Experience and
+  levels), and have their own group on the leaderboard.
 
 Combat styles of the NPCs (see Combat styles); a baby has the style of the grown-up:
 
@@ -981,7 +983,7 @@ combat style. Armour does nothing yet; it is only displayed.
   kill or reset starts the 5 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
   recently: you get only 50% XP from it for 3 more minutes.". Only XP is halved: kills, drops and quests are not.
-  NPCs that do not respawn (of quests) always give full XP. It is kept per character (also when it leaves and comes
+  NPCs that do not respawn (of quests) and bosses (see NPCs) always give full XP. It is kept per character (also when it leaves and comes
   back), but not when the server restarts.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
   goes up by the same amount (e.g. 50/100 becomes 55/105). A level up shows a popup (see Interface).
@@ -1839,8 +1841,11 @@ The attack on the village:
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
   chosen one. It opens on Total level.
   - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...: its three combat styles together).
-  - Kills: All kills, one for every kind of NPC ("Goblins", "Baby Giants", ...), and "Tide Wardens": how often the
-    player beat the Tide Warden (see Forty Paces), also when it was summoned. The other sea monsters only count in All kills.
+  - Kills: All kills, and one for every kind of NPC that is not a boss ("Goblins", "Baby Giants", ...). The sea
+    monsters other than the Tide Warden only count in All kills.
+  - Bosses: All bosses (the kills of every boss together, also those from before this group came), then one for
+    every boss: "Dragons", and "Tide Wardens": how often the player beat the Tide Warden (see Forty Paces), also when it
+    was summoned. Boss kills also count in All kills.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
   - Other: Deaths, Quests done and Coins earned.

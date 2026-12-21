@@ -1,3 +1,4 @@
+import { BOSSES, isBoss } from "./bosses";
 import { ELEMENTS, type Element } from "./elements";
 import { TIDE_WARDEN } from "./fortyPaces";
 import { JOB_IDS, type JobId } from "./jobs";
@@ -16,8 +17,10 @@ export const jobCounter = (job: JobId): string => `job:${job}`;
 export const KILLS = "kills";
 export const DEATHS = "deaths";
 export const COINS_EARNED = "coinsEarned";
+/** Not counted, but the kills of all bosses together (so also those from before this ranking came). */
+export const BOSS_KILLS = "bossKills";
 
-export type RankingGroup = "Overall" | "Kills" | "Jobs" | "Other";
+export type RankingGroup = "Overall" | "Kills" | "Bosses" | "Jobs" | "Other";
 
 export interface RankingInfo {
   id: string;
@@ -59,7 +62,9 @@ export const RANKINGS: readonly RankingInfo[] = [
   { id: PLAY_TIME, group: "Overall", title: "Play time", time: true },
   ...ELEMENTS.map((e): RankingInfo => ({ id: xpRanking(e), group: "Overall", title: `${e.charAt(0).toUpperCase()}${e.slice(1)} XP` })),
   { id: KILLS, group: "Kills", title: "All kills" },
-  ...KILLABLE_NPCS.map((name): RankingInfo => ({ id: killCounter(name), group: "Kills", title: plural(name) })),
+  ...KILLABLE_NPCS.filter((name) => !isBoss(name)).map((name): RankingInfo => ({ id: killCounter(name), group: "Kills", title: plural(name) })),
+  { id: BOSS_KILLS, group: "Bosses", title: "All bosses" },
+  ...BOSSES.map((name): RankingInfo => ({ id: killCounter(name), group: "Bosses", title: plural(name) })),
   ...JOB_IDS.map((job): RankingInfo => ({ id: jobCounter(job), group: "Jobs", title: JOB_TITLES[job] })),
   { id: DEATHS, group: "Other", title: "Deaths" },
   { id: QUESTS_DONE, group: "Other", title: "Quests done" },

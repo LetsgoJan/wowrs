@@ -90,6 +90,15 @@ describe("World: repeat XP", () => {
     expect(world.ownState("b")!.events.filter((e) => e.type === "notice")).toEqual([]);
   });
 
+  it("a boss (the Dragon) always gives full XP", () => {
+    const { world } = setup();
+    world.spawnNpcAt({ ...DUMMY, name: "Dragon", speed: 0 }, CENTER + TOUCH, CENTER);
+    const full = gained(world, 1000);
+    ticks(world, CHEESE_MS); // it evades: a reset
+    expect(gained(world, 1000)).toBeCloseTo(full);
+    expect(notices(world)).toEqual([]);
+  });
+
   it("an NPC that does not respawn (of a quest) always gives full XP", () => {
     const { world } = setup();
     const id = world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);

@@ -1,11 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { JOB_IDS, NPC_TYPES, TIDE_WARDEN, parseClientMessage, rankBy } from ".";
-import { KILLABLE_NPCS, RANKINGS, TOTAL_LEVEL, count, isRankingId, jobCounter, killCounter, parseCounts, plural, type Counts } from "./rankings";
+import { BOSSES, JOB_IDS, NPC_TYPES, TIDE_WARDEN, parseClientMessage, rankBy } from ".";
+import { BOSS_KILLS, KILLABLE_NPCS, RANKINGS, TOTAL_LEVEL, count, isRankingId, jobCounter, killCounter, parseCounts, plural, type Counts } from "./rankings";
 
 describe("the rankings", () => {
-  it("are every kind of NPC once, the Tide Warden, every job, and the overall and other ones, each with its own id", () => {
+  it("are every kind of NPC once, the Tide Warden, the bosses, every job, and the overall and other ones, each with its own id", () => {
     expect(KILLABLE_NPCS).toEqual([...new Set(NPC_TYPES.map((t) => t.name)), TIDE_WARDEN]);
-    expect(RANKINGS.find((r) => r.id === killCounter(TIDE_WARDEN))).toMatchObject({ group: "Kills", title: "Tide Wardens" });
+    // The bosses have their own group, with all of them together first.
+    expect(RANKINGS.filter((r) => r.group === "Bosses").map((r) => [r.id, r.title])).toEqual([
+      [BOSS_KILLS, "All bosses"],
+      [killCounter("Dragon"), "Dragons"],
+      [killCounter(TIDE_WARDEN), "Tide Wardens"],
+    ]);
+    expect(RANKINGS.filter((r) => r.group === "Kills" && BOSSES.some((b) => r.id === killCounter(b)))).toEqual([]);
     expect(KILLABLE_NPCS).toContain("Baby Giant");
     for (const name of KILLABLE_NPCS) expect(isRankingId(killCounter(name))).toBe(true);
     for (const job of JOB_IDS) expect(isRankingId(jobCounter(job))).toBe(true);
@@ -48,5 +54,12 @@ describe("the counters", () => {
     expect(parseCounts({ kills: 3, "kill:Goblin": 2, deaths: -1, coinsEarned: 1.5, hacks: 9, "job:fishing": 4 })).toEqual({ kills: 3, "kill:Goblin": 2, "job:fishing": 4 });
     expect(parseCounts(null)).toEqual({});
     expect(parseCounts([1])).toEqual({});
+  });
+});
+
+describe("the bosses", () => {
+  it("are the Dragon and the Tide Warden, both NPCs that exist", () => {
+    expect(BOSSES).toEqual(["Dragon", TIDE_WARDEN]);
+    expect(NPC_TYPES.some((t) => t.name === "Dragon")).toBe(true);
   });
 });

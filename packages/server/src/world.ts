@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -956,11 +956,11 @@ export class World {
 
   /**
    * The factor of the XP a player gets for damage to an NPC (see Experience and levels in docs/DESIGN.md): less when it
-   * killed one on its spawn, or one reset after a fight with it, recently. Decided at its first damage since the NPC
+   * killed one on its spawn, or one reset after a fight with it, recently (not from a boss). Decided at its first damage since the NPC
    * last reset; then the player is told.
    */
   private xpFactor(player: Ball, npc: Ball): number {
-    if (!npc.isNpc) return 1;
+    if (!npc.isNpc || isBoss(npc.name)) return 1; // bosses always give full XP
     const known = npc.xpFighters?.get(player.id);
     if (known) return known.factor;
     const spawn = this.spawnKey(npc.id);
