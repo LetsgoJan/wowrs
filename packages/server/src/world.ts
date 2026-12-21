@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, clearShot, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -160,6 +160,8 @@ export class World {
   private altars: { x: number; y: number; radius: number; element: Element }[];
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
   private obstacles: { x: number; y: number; radius: number }[];
+  /** The town within its wall and its gates, per tile (null: this map has no town). */
+  private walled: Uint8Array | null;
   /** The Wizards, once spawned (they never die). */
   private wizards: Ball[] = [];
   /** Server time: the sum of all ticks (ms). */
@@ -195,6 +197,7 @@ export class World {
     this.fireSpitters = new FireSpitters(spitters, random);
     this.altars = mapAltars(map);
     this.obstacles = mapObstacles(map);
+    this.walled = walledTiles(map);
     this.work = new JobSystems(map, random);
     const questWorld: QuestWorld = {
       random,
@@ -824,6 +827,19 @@ export class World {
     }
   }
 
+  /** Is this ball in the town: inside its wall, or on one of its gates? Never on a map without a town. */
+  private inTown(ball: Ball): boolean {
+    if (!this.walled) return false;
+    const tileX = Math.floor(ball.x / TILE_SIZE);
+    const tileY = Math.floor(ball.y / TILE_SIZE);
+    return tileX >= 0 && tileY >= 0 && tileX < this.map.width && tileY < this.map.height && this.walled[tileY * this.map.width + tileX] === 1;
+  }
+
+  /** A player in the town never hurts an NPC outside it (see Starter town in docs/DESIGN.md). */
+  private safeFromPlayer(attacker: Ball, target: Ball): boolean {
+    return !attacker.isNpc && target.isNpc && this.inTown(attacker) && !this.inTown(target);
+  }
+
   /** Can this ranged or magic NPC hit this ball from where it stands, with nothing in the way? (Melee: always true.) */
   private npcClearShot(npc: Ball, target: Ball): boolean {
     const style = npc.brain?.style;
@@ -853,6 +869,7 @@ export class World {
       if (target.shielded || target.evading || !this.balls.has(target.id)) continue;
       const { shot } = projectile;
       const shooter = this.balls.get(projectile.shooterId);
+      if (shooter && this.safeFromPlayer(shooter, target)) continue; // shot from outside, but the shooter is in the town now
       const amount =
         projectile.damage *
         elementDamageMultiplier(shot.element, target.element) *
@@ -1108,7 +1125,8 @@ export class World {
     this.shootPlayers(players, dtMs);
     this.shootNpcs(npcs, targets, dtMs, frozen);
     // All damage of this tick (combat, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
-    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen), floorDamage(targets, this.map, dtMs));
+    const harmless = (attacker: Ball, target: Ball) => this.safeFromPlayer(attacker, target);
+    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless), floorDamage(targets, this.map, dtMs));
     this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.canHit(p, b)), damage);
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));

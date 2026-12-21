@@ -45,10 +45,13 @@ export function projectileFlying(shot: ProjectileShot, time: number): boolean {
   return time >= shot.firedAt && time <= projectileEndTime(shot);
 }
 
-/** Do projectiles fly over this point? Not over terrain that blocks players, except water and lava, and not off the map. */
+/**
+ * Do projectiles fly over this point? Not over terrain that blocks players, except water and lava, not through the gates
+ * of the town, and not off the map.
+ */
 export function projectilePasses(map: GameMap, x: number, y: number): boolean {
   const terrain = terrainAtPoint(map, x, y);
-  if (terrain === null) return false;
+  if (terrain === null || terrain === "gate") return false;
   return !BLOCKING_TERRAINS.has(terrain) || terrain === "water" || terrain === "lava";
 }
 

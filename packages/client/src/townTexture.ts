@@ -1,10 +1,10 @@
-import { TILE_SIZE, terrainAt, tileCenter, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, tileCenter, walledTiles, type GameMap, type Terrain } from "@wowrs/shared";
 import { hexToRgb, setPixel, type TilePainter } from "./terrainChunks";
 
 /**
- * The starter town's tiles, seen from above: the wooden wall as a row of posts, the pier
- * as planks, and ships as a hull with a deck. The mast and sail of every ship are drawn on top
- * by drawTownDetails. The houses and their doors are in houseRoofs.ts.
+ * The starter town's tiles, seen from above: the wooden wall as a row of posts, the gates as a threshold of planks, the
+ * pier as planks, and ships as a hull with a deck. The mast and sail of every ship, and the open doors of every gate,
+ * are drawn on top by drawTownDetails. The houses and their doors are in houseRoofs.ts.
  */
 
 export const WALL_POST_COLOR = "#5d3a1a";
@@ -50,6 +50,109 @@ export const woodenWallPainter: TilePainter = (map, tileX, tileY, chunk, px0, py
     }
   }
 };
+
+export const GATE_COLOR = "#8a5a2b";
+const GATE_DOOR_COLOR = "#6e4320";
+const GATE_IRON_COLOR = "#3a3430";
+
+/**
+ * Does the opening of the gate with this tile run left-right (walls on its left and right: a street going north-south)?
+ * Else it runs up-down.
+ */
+function gateRunsLeftRight(map: GameMap, tileX: number, tileY: number): boolean {
+  // Walk left and right along the gate: a wall on either end means the towers stand left and right.
+  for (const dx of [-1, 1]) {
+    let x = tileX;
+    while (terrainAt(map, x, tileY) === "gate") x += dx;
+    if (terrainAt(map, x, tileY) === "woodenWall") return true;
+  }
+  return false;
+}
+
+/** A gate: a threshold of heavy planks laid across the opening, with dark seams between them. */
+export const gatePainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
+  const base = hexToRgb(GATE_COLOR);
+  const leftRight = gateRunsLeftRight(map, tileX, tileY);
+  for (let y = 0; y < TILE_SIZE; y++) {
+    for (let x = 0; x < TILE_SIZE; x++) {
+      // Planks lie across the opening: their seams run across it too, every 5 pixels along the street.
+      const along = leftRight ? tileY * TILE_SIZE + y : tileX * TILE_SIZE + x;
+      setPixel(chunk, px0 + x, py0 + y, ...shade(base, along % 5 === 0 ? SEAM_SHADE : 1 - 0.06 * (along % 2)));
+    }
+  }
+};
+
+/** A gate as it is drawn: its tiles, which way the opening runs, and on which side (-1 or 1 along the street) is outside. */
+export interface GateLayout extends TileGroup {
+  leftRight: boolean;
+  outside: -1 | 1;
+}
+
+/** Every gate of a map (none on a map without a town). */
+export function gateLayouts(map: GameMap): GateLayout[] {
+  const walled = walledTiles(map);
+  if (!walled) return [];
+  return terrainGroups(map, "gate").map((g) => {
+    const leftRight = gateRunsLeftRight(map, g.x0, g.y0);
+    // The tile just past the gate on its "after" side (down or right): inside the town or not?
+    const after = leftRight ? { x: Math.round((g.x0 + g.x1) / 2), y: g.y1 + 1 } : { x: g.x1 + 1, y: Math.round((g.y0 + g.y1) / 2) };
+    const afterInside = walled[after.y * map.width + after.x] === 1;
+    return { ...g, leftRight, outside: afterInside ? -1 : 1 };
+  });
+}
+
+/**
+ * The open doors of a gate: two heavy doors swung outward, flat against the towers on both sides of the opening, and a
+ * faint glimmer across the opening (it keeps monsters and projectiles out; players walk through).
+ */
+function drawGate(ctx: CanvasRenderingContext2D, g: GateLayout, timeMs: number): void {
+  const left = g.x0 * TILE_SIZE;
+  const top = g.y0 * TILE_SIZE;
+  const right = (g.x1 + 1) * TILE_SIZE;
+  const bottom = (g.y1 + 1) * TILE_SIZE;
+  const opening = g.leftRight ? right - left : bottom - top;
+  const doorLength = opening / 2 - 2;
+  const thick = 6;
+  // The outer edge of the gate, where the doors hang.
+  const edge = g.leftRight ? (g.outside === 1 ? bottom : top) : g.outside === 1 ? right : left;
+  const doors = g.leftRight
+    ? [
+        { x: left, y: g.outside === 1 ? edge : edge - doorLength, w: thick, h: doorLength },
+        { x: right - thick, y: g.outside === 1 ? edge : edge - doorLength, w: thick, h: doorLength },
+      ]
+    : [
+        { x: g.outside === 1 ? edge : edge - doorLength, y: top, w: doorLength, h: thick },
+        { x: g.outside === 1 ? edge : edge - doorLength, y: bottom - thick, w: doorLength, h: thick },
+      ];
+  for (const d of doors) {
+    ctx.fillStyle = GATE_DOOR_COLOR;
+    ctx.fillRect(d.x, d.y, d.w, d.h);
+    ctx.strokeStyle = GATE_IRON_COLOR;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(d.x + 0.5, d.y + 0.5, d.w - 1, d.h - 1);
+    // Two iron bands across the door.
+    ctx.fillStyle = GATE_IRON_COLOR;
+    for (const f of [0.25, 0.75]) {
+      if (g.leftRight) ctx.fillRect(d.x, d.y + d.h * f - 1, d.w, 2);
+      else ctx.fillRect(d.x + d.w * f - 1, d.y, 2, d.h);
+    }
+  }
+  // The glimmer: a thin line across the middle of the opening that slowly brightens and fades.
+  const alpha = 0.45 + 0.2 * Math.sin(timeMs / 600);
+  ctx.strokeStyle = `rgba(255, 228, 160, ${alpha.toFixed(3)})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (g.leftRight) {
+    const y = (top + bottom) / 2;
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+  } else {
+    const x = (left + right) / 2;
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+  }
+  ctx.stroke();
+}
 
 /** The pier: light planks with thin dark seams across the length of the pier. */
 export const pierPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) => {
@@ -122,9 +225,16 @@ export function terrainGroups(map: GameMap, terrain: Terrain): TileGroup[] {
 }
 
 const shipCache = new WeakMap<GameMap, TileGroup[]>();
+const gateCache = new WeakMap<GameMap, GateLayout[]>();
 
-/** Draws the mast and sail of every ship, in world coordinates. */
-export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap): void {
+/** Draws the mast and sail of every ship and the doors of every gate, in world coordinates. */
+export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap, timeMs = performance.now()): void {
+  let gates = gateCache.get(map);
+  if (!gates) {
+    gates = gateLayouts(map);
+    gateCache.set(map, gates);
+  }
+  for (const g of gates) drawGate(ctx, g, timeMs);
   let ships = shipCache.get(map);
   if (!ships) {
     ships = terrainGroups(map, "ship");

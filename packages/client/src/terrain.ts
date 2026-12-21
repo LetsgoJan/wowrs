@@ -22,7 +22,7 @@ import { drawFishingGear } from "./fishingGear";
 import { drawLandmarks } from "./landmarkSprites";
 import { drawFurniture } from "./furnitureSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
-import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
+import { drawTownDetails, gatePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import { floorboardsPainter, innerDoorPainter, innerWallPainter } from "./interiorTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
@@ -179,6 +179,7 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "activeVolcano" ? activeVolcanoTilePainter
     : terrain === "house" ? housePainter
     : terrain === "woodenWall" ? woodenWallPainter
+    : terrain === "gate" ? gatePainter
     : terrain === "pier" ? pierPainter
     : terrain === "ship" ? shipPainter
     : terrain === "door" ? doorPainter

@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, tileCenter } from "@wowrs/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
-import { PIER_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, terrainGroups } from "./townTexture";
+import { PIER_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, gateLayouts, terrainGroups } from "./townTexture";
 
 /** Map codes: "#" house, "|" wooden wall, "=" pier, "^" ship, "a" grass, "P" player spawn. */
 function map(rows: string[]) {
@@ -57,5 +57,20 @@ describe("town tiles", () => {
     const m = map(["aaaaa", "a^^^a", "a^^^a", "a^^^a", "aaPaa"]);
     expect(pixel(m, TILE_SIZE, 2 * TILE_SIZE + 5)).toEqual(hexToRgb(SHIP_HULL_COLOR));
     expect(pixel(m, 2 * TILE_SIZE + 5, 2 * TILE_SIZE + 5)).toEqual(hexToRgb(SHIP_DECK_COLOR));
+  });
+
+  it("knows for every gate of the town which way it runs and which side is outside (away from the square)", () => {
+    const spawn = playerSpawnPoint(TOWN_MAP);
+    const gates = gateLayouts(TOWN_MAP);
+    expect(gates).toHaveLength(4);
+    for (const g of gates) {
+      const cx = (tileCenter(g.x0) + tileCenter(g.x1)) / 2;
+      const cy = (tileCenter(g.y0) + tileCenter(g.y1)) / 2;
+      // A north or south gate runs left-right; outside is further from the square.
+      const northSouth = Math.abs(cy - spawn.y) > Math.abs(cx - spawn.x);
+      expect(g.leftRight).toBe(northSouth);
+      expect(g.outside).toBe(Math.sign(northSouth ? cy - spawn.y : cx - spawn.x));
+    }
+    expect(gateLayouts(map(["aPa"]))).toEqual([]);
   });
 });

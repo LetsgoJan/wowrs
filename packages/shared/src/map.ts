@@ -27,6 +27,7 @@ export const TERRAINS = [
   "shallowWater",
   "house",
   "woodenWall",
+  "gate",
   "pier",
   "ship",
   "door",
@@ -175,6 +176,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "shallowWater", color: "#4cc8b5", code: "c" },
   { item: "house", color: "#a0522d", code: "#" },
   { item: "woodenWall", color: "#5d3a1a", code: "|" },
+  { item: "gate", color: "#8a5a2b", code: "Π" },
   { item: "pier", color: "#c19a6b", code: "=" },
   { item: "ship", color: "#6b4226", code: "^" },
   { item: "door", color: "#7b3f00", code: "+" },
@@ -394,6 +396,34 @@ export function worldSize(map: GameMap): { width: number; height: number } {
 export function mapBounds(map: GameMap): Bounds {
   const { width, height } = worldSize(map);
   return map.bounds ?? { left: 0, top: 0, right: width, bottom: height };
+}
+
+/**
+ * The town within its wall (see Starter town in docs/DESIGN.md): per tile 1 when it lies inside the wooden wall around the
+ * player spawn, or is a gate in it; null when the player spawn is not inside a closed wall (a map without a town).
+ */
+export function walledTiles(map: GameMap): Uint8Array | null {
+  const spawn = map.markers.find((m) => m.type === "playerSpawn");
+  if (!spawn) return null;
+  const inside = new Uint8Array(map.width * map.height);
+  const stack = [spawn.tileY * map.width + spawn.tileX];
+  inside[stack[0]] = 1;
+  while (stack.length > 0) {
+    const i = stack.pop()!;
+    const x = i % map.width;
+    const y = (i - x) / map.width;
+    if (x === 0 || y === 0 || x === map.width - 1 || y === map.height - 1) return null; // it is not closed
+    for (const n of [i - 1, i + 1, i - map.width, i + map.width]) {
+      const t = map.terrain[n];
+      if (inside[n] || t === "woodenWall" || t === "gate") continue;
+      inside[n] = 1;
+      stack.push(n);
+    }
+  }
+  map.terrain.forEach((t, i) => {
+    if (t === "gate") inside[i] = 1;
+  });
+  return inside;
 }
 
 /** Where players appear: the center of the player spawn tile. */

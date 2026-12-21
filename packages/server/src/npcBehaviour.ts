@@ -212,6 +212,9 @@ export function playerSpeedFactor(playerId: string, npcs: readonly Ball[]): numb
 }
 
 /** NPCs are blocked by blocking terrain and by every terrain other than their own floor. */
+/** What blocks an NPC that walks on every terrain (the sea monsters): what blocks players, and the gates of the town. */
+const blockedForSeaMonsters: TerrainBlocker = (terrain) => blockedForPlayers(terrain) || terrain === "gate";
+
 export function npcBlocks(floor: Terrain | null): TerrainBlocker {
   return (terrain) => BLOCKING_TERRAINS.has(terrain) || terrain !== floor;
 }
@@ -297,7 +300,7 @@ export function moveNpc(
     moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {
       map,
       obstacles,
-      blocks: brain.walksAnywhere ? blockedForPlayers : npcBlocks(brain.floor),
+      blocks: brain.walksAnywhere ? blockedForSeaMonsters : npcBlocks(brain.floor),
     });
     if (brain.mode === "returning") checkStuck(npc, brain, dist, dtMs);
   }

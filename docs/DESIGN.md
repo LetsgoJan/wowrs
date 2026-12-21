@@ -248,6 +248,12 @@
   a ring road runs around the square. Inside the wall they are almost straight and the ring is almost
   round, never perfectly so; outside the town roads wind. Each end of the two long streets is a gate
   in the wall (4 gates), an opening with a square tower of posts (5 x 5 tiles) on both sides.
+  - Players walk through a gate; NPCs (also the sea monsters) and all projectiles (of players and of NPCs) do not.
+    A gate is its own terrain in the opening between the two towers, drawn as a threshold of heavy planks, with its two
+    doors swung outward flat against the towers and a faint glimmer across the opening.
+  - A player in the town (inside the wall, or on a gate) never hurts an NPC outside it: not by touching it, and not with a
+    projectile (also not one shot from outside before it came in). The NPC still fights back. Outside the town players
+    fight as usual.
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
   mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
@@ -529,7 +535,7 @@
 - Players are blocked by blocking terrain, by NPCs (but not by the Giant when they wear his ring), by altars and by other
   solid objects (e.g. the boats in the fishing village). Players pass through each other.
 - NPCs are blocked by blocking terrain, by every terrain other than their own floor (see NPC
-  behaviour), by players, by other NPCs, by altars and by other solid objects.
+  behaviour), by the gates of the town (also the sea monsters), by players, by other NPCs, by altars and by other solid objects.
 
 ## Hazards
 - Super hot floor: a player whose center is on super hot floor loses 10% of their max health per
@@ -1050,7 +1056,7 @@ combat style. Armour does nothing yet; it is only displayed.
   - It hits the first enemy it touches and is gone: for a player a hostile NPC that does not spare it (not the Wizard,
     not a job NPC, not the people of the quests), for an NPC a player. Players do not hit players and NPCs do not hit
     NPCs; others fly through, and so does who cannot be hurt now (the Tide Warden behind his shield). It is stopped by everything round that blocks (altars, boards, objects, landmarks) and by
-    terrain that blocks players, except water and lava: it flies over those.
+    terrain that blocks players, except water and lava: it flies over those. The gates of the town stop it too (see Starter town).
   - A projectile flies over every terrain that does not stop it, and hits on every terrain: a player can hit an NPC
     on another terrain, and an NPC a player.
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.

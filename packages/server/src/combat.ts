@@ -31,9 +31,15 @@ export function touching(a: Ball, b: Ball): boolean {
  * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
  *
  * Sets `inCombat`, starts burns, gives players XP and heals life stealers, but does not apply the damage: it returns
- * the total damage per ball id, so the caller can apply all of it at the same time.
+ * the total damage per ball id, so the caller can apply all of it at the same time. An attacker deals nothing to a
+ * target that `harmless` names (a player in the town to an NPC outside it); the target still fights back.
  */
-export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<string> = new Set()): Map<string, number> {
+export function fight(
+  balls: readonly Ball[],
+  dtMs: number,
+  frozen: ReadonlySet<string> = new Set(),
+  harmless: (attacker: Ball, target: Ball) => boolean = () => false,
+): Map<string, number> {
   const opponents = new Map<string, Ball[]>();
   const addOpponent = (a: Ball, b: Ball) => {
     const list = opponents.get(a.id);
@@ -62,7 +68,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
-      if (target.shielded) continue; // the Tide Warden behind his shield of water
+      if (target.shielded || harmless(p, target)) continue; // the Tide Warden behind his shield of water
       const amount =
         share *
         elementDamageMultiplier(p.element, target.element) *

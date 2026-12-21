@@ -23,6 +23,7 @@ import {
   terrainAt,
   tileCenter,
   worldSize,
+  walledTiles,
 } from "./index";
 
 /** Map from rows of legend codes (see MAP_LEGEND). */
@@ -54,6 +55,7 @@ describe("map legend", () => {
       shallowWater: "#4cc8b5",
       house: "#a0522d",
       woodenWall: "#5d3a1a",
+      gate: "#8a5a2b",
       pier: "#c19a6b",
       ship: "#6b4226",
       door: "#7b3f00",
@@ -306,6 +308,32 @@ describe("the maps of the game", () => {
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "oreRock")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("stone");
     for (const m of TOWN_MAP.markers.filter((m) => m.type === "iceSpot")) expect(TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]).toBe("frozenLake");
     expect(BLOCKING_TERRAINS.has("frozenLake")).toBe(false);
+  });
+
+  it("the wall of the starter town has 4 gates and closes the town; players walk through the gates", () => {
+    const walled = walledTiles(TOWN_MAP)!;
+    expect(walled).not.toBeNull();
+    const spawn = TOWN_MAP.markers.find((m) => m.type === "playerSpawn")!;
+    expect(walled[spawn.tileY * TOWN_MAP.width + spawn.tileX]).toBe(1);
+    expect(walled[0]).toBe(0);
+    // 4 gates: groups of gate tiles.
+    const seen = new Set<number>();
+    let gates = 0;
+    TOWN_MAP.terrain.forEach((t, i) => {
+      if (t !== "gate" || seen.has(i)) return;
+      gates++;
+      const stack = [i];
+      seen.add(i);
+      while (stack.length) {
+        const j = stack.pop()!;
+        for (const n of [j - 1, j + 1, j - TOWN_MAP.width, j + TOWN_MAP.width]) {
+          if (TOWN_MAP.terrain[n] === "gate" && !seen.has(n)) (seen.add(n), stack.push(n));
+        }
+      }
+    });
+    expect(gates).toBe(4);
+    expect(BLOCKING_TERRAINS.has("gate")).toBe(false);
+    expect(walledTiles(FRELYORD_MAP)).toBeNull();
   });
 
   it("houses, the wooden wall and ships block; the pier does not", () => {
