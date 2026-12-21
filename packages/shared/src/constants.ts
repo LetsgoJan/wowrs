@@ -34,6 +34,13 @@ export const DEFAULT_NPC_AGGRO_RANGE = 100;
  */
 export const DEFAULT_NPC_LEASH_RANGE = 300;
 
+/**
+ * Repeat XP: a player gets this percentage of the XP from an NPC whose spawn it killed, or that reset after a fight with
+ * it, within REPEAT_XP_MS (see Experience and levels in docs/DESIGN.md).
+ */
+export const REPEAT_XP_PERCENT = 50;
+export const REPEAT_XP_MS = 5 * 60 * 1000;
+
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;
 

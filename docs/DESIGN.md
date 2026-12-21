@@ -973,6 +973,16 @@ combat style. Armour does nothing yet; it is only displayed.
   Damage is continuous, so XP is too (it does not have to be a whole number).
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
+- Repeat XP (against killing the same NPCs over and over, or hurting them and letting them reset): a player gets only
+  50% of the XP from an NPC of a spawn where, in the last 5 minutes, it killed one (it was one of those that fought it),
+  or one reset after a fight with it. A reset is an NPC that goes home without dying after the player damaged it: it
+  ran back home (leash), it evaded (see Evading), or it was stuck on its way home (see NPC behaviour). "The same NPC"
+  is its spawn: the NPC that respawns there counts too, an NPC of the same type on another spawn does not. Every new
+  kill or reset starts the 5 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
+  first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
+  recently: you get only 50% XP from it for 3 more minutes.". Only XP is halved: kills, drops and quests are not.
+  NPCs that do not respawn (of quests) always give full XP. It is kept per character (also when it leaves and comes
+  back), but not when the server restarts.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
   goes up by the same amount (e.g. 50/100 becomes 55/105). A level up shows a popup (see Interface).
 - Levels only go down with the debug key (see below). When max health goes down, current health

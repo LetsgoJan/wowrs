@@ -6,6 +6,7 @@ import {
   type Element,
 } from "@wowrs/shared";
 import { openMap } from "./testBalls";
+import { RepeatXp } from "./repeatXp";
 import { World, type Random } from "./world";
 
 /** Shared setup for the World tests (world.*.test.ts). */
@@ -79,4 +80,14 @@ export function walking(world: World, id = "a"): void {
   const ball = world.takePlayer(id)!;
   ball.vx = 1e-6;
   world.putPlayer(ball);
+}
+
+/**
+ * For tests about XP that fight a harmless dummy for long: it evades (it deals no damage), which is a reset, and after
+ * that the player would get repeat XP. This world forgets every kill and reset, so the player always gets full XP.
+ */
+export function withoutRepeatXp(world: World): World {
+  world.repeatXp = new RepeatXp(() => 0);
+  world.repeatXp.mark = () => {};
+  return world;
 }

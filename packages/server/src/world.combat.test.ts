@@ -9,7 +9,7 @@ import {
   xpForLevel,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, testWorld, pos, chooseSpell, hp } from "./testWorld";
+import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, testWorld, pos, chooseSpell, hp, withoutRepeatXp } from "./testWorld";
 import { GOBLIN } from "./testBalls";
 import { World } from "./world";
 
@@ -229,7 +229,7 @@ describe("World: experience", () => {
   });
 
   it("levels up when enough XP is gained", () => {
-    const world = testWorld(EARTH_RANDOM);
+    const world = withoutRepeatXp(testWorld(EARTH_RANDOM));
     world.addPlayer("a", "Alice");
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
@@ -242,7 +242,7 @@ describe("World: experience", () => {
 
   /** Earth player "a" without regeneration, 30 health below max, touching a tough Goblin with 0 attack. */
   function levelingFight() {
-    const world = testWorld(EARTH_RANDOM);
+    const world = withoutRepeatXp(testWorld(EARTH_RANDOM));
     world.addPlayer("a", "Alice", { stats: { ...DEFAULT_PLAYER_STATS, regenPercent: 0 } });
     world.damage("a", 30);
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };

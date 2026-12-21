@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { BALL_RADIUS, NPC_RESPAWN_MS, REPEAT_XP_MS, TICK_MS, type NpcType } from "@wowrs/shared";
+import type { Ball } from "./ball";
+import { CHEESE_MS } from "./npcBehaviour";
+import { RepeatXp } from "./repeatXp";
+import { GOBLIN } from "./testBalls";
+import { CENTER, worldWithEarthPlayer } from "./testWorld";
+import type { World } from "./world";
+
+const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
+/** A Goblin that does nothing back: no attack, lots of health, no regeneration. */
+const DUMMY: NpcType = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 10_000, attack: 0, regenPercent: 0 } };
+
+const balls = (world: World) => (world as unknown as { balls: Map<string, Ball> }).balls;
+const xp = (world: World) => balls(world).get("a")!.elementXp.earth;
+const moveTo = (world: World, x: number) => {
+  balls(world).get("a")!.x = x;
+};
+const notices = (world: World) => world.ownState("a")!.events.flatMap((e) => (e.type === "notice" ? [e.text] : []));
+const ticks = (world: World, ms: number) => {
+  for (let t = 0; t < ms; t += TICK_MS) world.tick(TICK_MS);
+};
+/** XP the player gains in `ms`. */
+const gained = (world: World, ms: number) => {
+  const before = xp(world);
+  ticks(world, ms);
+  return xp(world) - before;
+};
+
+/** An earth player "a" in the center, with a repeat XP clock the test controls. */
+function setup() {
+  const world = worldWithEarthPlayer();
+  const clock = { ms: 0 };
+  world.repeatXp = new RepeatXp(() => clock.ms);
+  return { world, clock };
+}
+
+describe("World: repeat XP", () => {
+  it("a player gets half the XP from the next NPC of a spawn it killed in the last 5 minutes, and is told why", () => {
+    const { world, clock } = setup();
+    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth); // dead: all its health is XP
+    // Away while it respawns (else it would respawn on top of the player), then back to it.
+    moveTo(world, CENTER - 1000);
+    ticks(world, NPC_RESPAWN_MS);
+    moveTo(world, CENTER);
+    expect(notices(world)).toEqual([]);
+    expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth / 2);
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 50% XP from it for 5 more minutes."]);
+    // That kill started the 5 minutes over; after them, full XP again.
+    clock.ms += REPEAT_XP_MS;
+    moveTo(world, CENTER - 1000);
+    ticks(world, NPC_RESPAWN_MS);
+    moveTo(world, CENTER);
+    expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth);
+    expect(notices(world)).toEqual([]);
+  });
+
+  it("after it evades (a reset), the player that fought it gets half the XP from it", () => {
+    const { world } = setup();
+    world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);
+    const full = gained(world, 1000);
+    expect(full).toBeGreaterThan(0);
+    // It deals no damage and does not move: it evades, and is home (and whole) right away.
+    ticks(world, CHEESE_MS);
+    expect(gained(world, 1000)).toBeCloseTo(full / 2);
+    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 50% XP from it for 5 more minutes."]);
+  });
+
+  it("after it ran home without dying (leash), the player that fought it gets half the XP from it; another player full XP", () => {
+    const { world } = setup();
+    world.addPlayer("b", "Bob");
+    balls(world).get("b")!.x = CENTER - 1000;
+    // It deals damage, so it does not evade.
+    world.spawnNpcAt({ ...DUMMY, stats: { ...DUMMY.stats, attack: 1 } }, CENTER + TOUCH, CENTER);
+    const full = gained(world, 1000);
+    // The player goes far beyond its leash range: it goes home (where it already is).
+    moveTo(world, CENTER - 1000);
+    ticks(world, 200);
+    moveTo(world, CENTER);
+    expect(gained(world, 1000)).toBeCloseTo(full / 2);
+    expect(notices(world)).toHaveLength(1);
+    // Bob never fought it: he gets full XP from it.
+    moveTo(world, CENTER - 1000);
+    const b = balls(world).get("b")!;
+    b.x = CENTER;
+    const before = b.elementXp[b.element];
+    ticks(world, 1000);
+    expect(b.elementXp[b.element] - before).toBeGreaterThan(0);
+    expect(world.ownState("b")!.events.filter((e) => e.type === "notice")).toEqual([]);
+  });
+
+  it("an NPC that does not respawn (of a quest) always gives full XP", () => {
+    const { world } = setup();
+    const id = world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);
+    (world as unknown as { npcSpawns: Map<string, unknown> }).npcSpawns.delete(id);
+    const full = gained(world, 1000);
+    ticks(world, CHEESE_MS); // it evades
+    expect(gained(world, 1000)).toBeCloseTo(full);
+    expect(notices(world)).toEqual([]);
+  });
+});

@@ -46,6 +46,11 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   lastPhase?: number;
   /** Only for NPCs: the players that damaged it. */
   foughtBy?: Set<string>;
+  /**
+   * Only for NPCs: the players that damaged it since it last reset, by id: their name, and the factor of the XP they get
+   * from it (decided at their first damage, see Repeat XP in repeatXp.ts).
+   */
+  xpFighters?: Map<string, { name: string; factor: number }>;
   /** Burning (from a Lava Gollum hit): damage per second and how long it still lasts. */
   burn?: { damagePerSecond: number; msLeft: number };
   /** Poisoned (by Swamp Toads): one entry per stack, each with its damage per second and time left. */

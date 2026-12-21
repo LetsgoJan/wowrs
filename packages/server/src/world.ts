@@ -80,8 +80,9 @@ import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, teleportHome, updateNpcTarget, watchCheese } from "./npcBehaviour";
+import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
+import { REPEAT_XP_FACTOR, RepeatXp, repeatXpNotice, type RepeatReason } from "./repeatXp";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
 import { JobSystems, type KeyAction } from "./jobGames";
@@ -173,6 +174,8 @@ export class World {
 
   /** Which map of the game this world is. */
   readonly mapId: MapId;
+  /** Spawns a player killed or that reset after a fight with it: less XP there for a while. Game shares one over all maps. */
+  repeatXp = new RepeatXp();
   /** The jobs on this map: work spots, minigames and what they change in the world. */
   private work: JobSystems;
   /** The quests with places on this map. */
@@ -894,7 +897,7 @@ export class World {
         if (brain && dealt > 0) brain.dealt = true;
         continue;
       }
-      addXp(shooter, shot.element, dealt, shot.style);
+      addXp(shooter, shot.element, dealt > 0 ? dealt * this.xpFactor(shooter, target) : 0, shot.style);
       if (dealt > 0) foughtBy(target, shooter);
     }
   }
@@ -943,6 +946,42 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     ball.health = ball.maxHealth;
+  }
+
+  /** Where this NPC respawns, as a key for repeat XP; null for an NPC that does not respawn (of a quest). */
+  private spawnKey(npcId: string): string | null {
+    const spawn = this.npcSpawns.get(npcId);
+    return spawn ? `${this.mapId}:${spawn.x},${spawn.y}` : null;
+  }
+
+  /**
+   * The factor of the XP a player gets for damage to an NPC (see Experience and levels in docs/DESIGN.md): less when it
+   * killed one on its spawn, or one reset after a fight with it, recently. Decided at its first damage since the NPC
+   * last reset; then the player is told.
+   */
+  private xpFactor(player: Ball, npc: Ball): number {
+    if (!npc.isNpc) return 1;
+    const known = npc.xpFighters?.get(player.id);
+    if (known) return known.factor;
+    const spawn = this.spawnKey(npc.id);
+    const repeat = spawn ? this.repeatXp.check(player.name, spawn) : null;
+    const factor = repeat ? REPEAT_XP_FACTOR : 1;
+    (npc.xpFighters ??= new Map()).set(player.id, { name: player.name, factor });
+    if (repeat) this.tell(player.id, repeatXpNotice(npc.name, repeat));
+    return factor;
+  }
+
+  /** These players (by name) get less XP from this NPC's spawn for a while. */
+  private markRepeat(npc: Ball, players: readonly string[], reason: RepeatReason): void {
+    const spawn = this.spawnKey(npc.id);
+    if (spawn) for (const name of players) this.repeatXp.mark(name, spawn, reason);
+  }
+
+  /** An NPC reset (home again, evading, or stuck): who damaged it since its last reset gets less XP from it for a while. */
+  private resetFight(npc: Ball): void {
+    if (!npc.xpFighters) return;
+    this.markRepeat(npc, [...npc.xpFighters.values()].map((f) => f.name), "reset");
+    delete npc.xpFighters;
   }
 
   /** Every player that fought a dead NPC gets a kill (see Leaderboard in docs/DESIGN.md). */
@@ -1006,7 +1045,10 @@ export class World {
       return;
     }
     if (ball.health === 0) {
-      if (ball.isNpc) this.countKill(ball);
+      if (ball.isNpc) {
+        this.countKill(ball);
+        if (!ball.friendly) this.markRepeat(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p)?.name ?? []), "killed");
+      }
       else count((ball.counts ??= {}), DEATHS);
       // A dead character keeps its progress, but starts on the player spawn with full health.
       const progress = this.progress(id);
@@ -1106,7 +1148,10 @@ export class World {
       if (!brain || brain.mode === "home") continue; // most NPCs stand still
       // A friend of the Giant cannot hold him back either: they walk through each other.
       const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
+      const returning = brain.mode === "returning";
       moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map, (target) => this.npcClearShot(npc, target));
+      // Home again after a fight: it reset (an evading NPC already did when it started to evade).
+      if (returning && (brain.mode as NpcBrain["mode"]) === "home") this.resetFight(npc); // moveNpc changed the mode
       // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.
       if (gaveUp(brain) && npc.evading) teleportHome(npc, brain);
       else if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);
@@ -1128,7 +1173,8 @@ export class World {
     this.shootNpcs(npcs, targets, dtMs, frozen);
     // All damage of this tick (combat, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
     const harmless = (attacker: Ball, target: Ball) => this.safeFromPlayer(attacker, target);
-    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless), floorDamage(targets, this.map, dtMs));
+    const xpFactor = (player: Ball, npc: Ball) => this.xpFactor(player, npc);
+    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless, xpFactor), floorDamage(targets, this.map, dtMs));
     this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.canHit(p, b)), damage);
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));
@@ -1138,6 +1184,7 @@ export class World {
     // An NPC that is cheesed (it takes damage, but deals none and hardly moves) goes home and cannot be hurt.
     for (const npc of npcs) {
       if (!npc.brain || !this.balls.has(npc.id) || !watchCheese(npc, npc.brain, dtMs)) continue;
+      this.resetFight(npc);
       delete npc.foughtBy; // nobody gets a kill or XP for it
       delete npc.burn;
       delete npc.poison;
@@ -1150,7 +1197,11 @@ export class World {
     }
     this.finishUnlocks(players, dtMs);
     // An NPC that is stuck on its way home is gone, and back at home right away (when it did not die this tick).
-    for (const npc of stuck) this.despawnNpc(npc.id);
+    for (const npc of stuck) {
+      if (!this.balls.has(npc.id)) continue;
+      this.resetFight(npc);
+      this.despawnNpc(npc.id);
+    }
     // Dead NPCs whose time has come are back from the end of this tick.
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.

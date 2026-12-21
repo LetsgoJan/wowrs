@@ -21,6 +21,7 @@ import type { SavedProgress } from "./progress";
 import type { Viewer } from "./quests";
 import type { MapState } from "./stateMessage";
 import { VillageAttack } from "./villageAttack";
+import { RepeatXp } from "./repeatXp";
 import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
@@ -32,6 +33,8 @@ import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Ran
 export class Game {
   /** The maps all players share. */
   readonly worlds: Record<MapId, World>;
+  /** Repeat XP (see repeatXp.ts), the same on every map. */
+  readonly repeatXp = new RepeatXp();
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the sea has come. */
   private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
   private random: Random;
@@ -43,6 +46,7 @@ export class Game {
     this.random = random;
     this.worlds = Object.fromEntries(MAP_IDS.map((id) => [id, new World(random, maps[id] ?? MAPS[id], id)])) as Record<MapId, World>;
     for (const world of Object.values(this.worlds)) {
+      world.repeatXp = this.repeatXp;
       world.spawnNpcs();
       world.spawnWizards();
       world.spawnJobNpcs();
@@ -316,6 +320,7 @@ export class Game {
   private startBattle(id: string, from: World): void {
     let attack!: VillageAttack;
     const world = new World(this.random, BATTLE_MAP, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
+    world.repeatXp = this.repeatXp;
     movePlayer(id, from, world);
     attack.prepare();
     this.battles.set(id, { world, attack, started: false });

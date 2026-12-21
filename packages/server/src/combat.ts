@@ -32,13 +32,15 @@ export function touching(a: Ball, b: Ball): boolean {
  *
  * Sets `inCombat`, starts burns, gives players XP and heals life stealers, but does not apply the damage: it returns
  * the total damage per ball id, so the caller can apply all of it at the same time. An attacker deals nothing to a
- * target that `harmless` names (a player in the town to an NPC outside it); the target still fights back.
+ * target that `harmless` names (a player in the town to an NPC outside it); the target still fights back. A player
+ * gets `xpFactor` times the XP for the damage it deals to an NPC (less from an NPC it fought recently, see repeatXp.ts).
  */
 export function fight(
   balls: readonly Ball[],
   dtMs: number,
   frozen: ReadonlySet<string> = new Set(),
   harmless: (attacker: Ball, target: Ball) => boolean = () => false,
+  xpFactor: (player: Ball, npc: Ball) => number = () => 1,
 ): Map<string, number> {
   const opponents = new Map<string, Ball[]>();
   const addOpponent = (a: Ball, b: Ball) => {
@@ -92,7 +94,7 @@ export function fight(
     const incoming = damageTaken.get(target.id)!;
     const dealt = amount * Math.min(1, target.health / incoming);
     if (!attacker.isNpc) {
-      addXp(attacker, attacker.element, dealt);
+      addXp(attacker, attacker.element, dealt > 0 ? dealt * xpFactor(attacker, target) : 0);
       if (dealt > 0) foughtBy(target, attacker);
     } else if (dealt > 0 && attacker.brain) attacker.brain.dealt = true;
     const lifeSteal = attacker.brain?.lifeStealPercent;
