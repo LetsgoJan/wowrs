@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BANKER, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { BALL_RADIUS, MOVE_STEP_MS, NO_INPUT, TICK_MS, BANKER, BANKER_PLACE, TILE_SIZE, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
 
@@ -86,7 +86,7 @@ describe("the doors of the kitchen and the bank", () => {
 describe("inside the kitchen", () => {
   it("the cook is there, and E at the fireplace is the cooking job", () => {
     const fireplace = mapWorkObjects(KITCHEN_MAP).find((o) => o.type === "fireplace")!;
-    const game = gameWithPlayerAt("kitchen", { x: fireplace.x - 30, y: fireplace.y });
+    const game = gameWithPlayerAt("kitchen", { x: fireplace.x + 30, y: fireplace.y });
     expect(game.worlds.kitchen.snapshot().some((b) => b.name === JOB_NPCS.cooking.name)).toBe(true);
     expect(game.worlds.town.snapshot().some((b) => b.name === JOB_NPCS.cooking.name)).toBe(false);
     expect(game.ownState("a")!.hint).toBe(jobHint("cooking"));
@@ -98,5 +98,20 @@ describe("inside the bank", () => {
     const game = gameWithPlayerAt("bank", INTERIORS.bank.inside.arrive);
     expect(game.worlds.bank.snapshot().some((b) => b.name === BANKER)).toBe(true);
     expect(game.worlds.town.snapshot().some((b) => b.name === BANKER)).toBe(false);
+  });
+});
+
+describe("the counter of the bank", () => {
+  it("a player in front of it can talk to the Banker behind it, and cannot walk through it", () => {
+    const front = { x: BANKER_PLACE.x, y: BANKER_PLACE.y - 35 };
+    const game = gameWithPlayerAt("bank", front);
+    expect(game.ownState("a")!.hint).toBe("Press E to talk");
+    // Walking down for a second stops against the counter.
+    const perTick = Math.round(TICK_MS / MOVE_STEP_MS);
+    for (let tick = 0; tick < 20; tick++) {
+      for (let i = 1; i <= perTick; i++) game.setInput("a", { ...NO_INPUT, down: true }, tick * perTick + i);
+      game.tick(TICK_MS);
+    }
+    expect(me(game).y).toBeLessThanOrEqual(8 * TILE_SIZE - BALL_RADIUS + 0.01);
   });
 });

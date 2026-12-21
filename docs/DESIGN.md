@@ -331,7 +331,7 @@
   Positions are tiles of the inside, (0, 0) its top left (the corner wall tile).
 - The smithy: the west wing is the forge, the east wing the shop.
   - The furnace (2, 6) against the west wall, with the bellows (1, 8) south of it, the ore crate (2, 2) north of it and
-    a coal heap (4-5, 1) against the north wall; the anvil (5, 8) between the furnace and the hall; a quench trough
+    a coal heap (4-5, 1) against the north wall; the anvil (7, 5) where the hall begins; a quench trough
     of water (5, 10-11) against the east wall of the wing, next to the door.
   - In the hall, tools hanging on its north wall (9-14, 5; flat).
   - In the east wing the smith (20, 3) and the bar rack (20, 11), a workbench with hammers and tongs against the east

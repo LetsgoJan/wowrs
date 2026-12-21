@@ -3,7 +3,14 @@ import { TILE_SIZE } from "./constants";
 import { isBlocked, tileCenter, terrainAt } from "./map";
 import { BANKER_PLACE } from "./bank";
 import { BANK_HOUSE, BANK_MAP, DOORS, INTERIOR_IDS, INTERIORS, KITCHEN, KITCHEN_MAP, MAPS, SMITHY, SMITHY_MAP, TOWN_MAP } from "./maps";
-import { mapPlaceLabels } from "./workObjects";
+import { mapObstacles, mapPlaceLabels } from "./workObjects";
+import { BALL_RADIUS } from "./constants";
+import { FURNITURE, mapFurniture } from "./furniture";
+import { mapJobNpcs, mapStations } from "./jobStations";
+import { mapWorkObjects } from "./workObjects";
+import { isBlockedAt } from "./terrainShape";
+import { JOB_START_RANGE } from "./jobs";
+import type { GameMap } from "./map";
 
 const SMITHY_THINGS = ["furnace", "oreCrate", "barRack", "smithSpawn"];
 
@@ -93,9 +100,10 @@ describe("the inside of the bank", () => {
     expect(BANK_HOUSE.inside).toEqual({ x: tileCenter(0), y: tileCenter(3), arrive: { x: tileCenter(2), y: tileCenter(3) } });
   });
 
-  it("has the Banker on the floor, 6 tiles east of the door, facing it", () => {
-    expect([BANKER_PLACE.x, BANKER_PLACE.y]).toEqual([BANK_HOUSE.inside.arrive.x + 6 * TILE_SIZE, BANK_HOUSE.inside.arrive.y]);
-    expect(terrainAt(BANK_MAP, Math.floor(BANKER_PLACE.x / TILE_SIZE), Math.floor(BANKER_PLACE.y / TILE_SIZE))).toBe("floorboards");
+  it("has the Banker on the floor behind the counter, and nothing else as a marker", () => {
+    expect([BANKER_PLACE.x, BANKER_PLACE.y]).toEqual([tileCenter(7), tileCenter(10)]);
+    expect(terrainAt(BANK_MAP, 7, 10)).toBe("floorboards");
+    expect([1, 7, 15].map((x) => terrainAt(BANK_MAP, x, 8))).toEqual(["furniture", "furniture", "furniture"]);
     expect(BANK_MAP.markers.map((m) => m.type)).toEqual(["playerSpawn"]);
   });
 });
@@ -116,5 +124,80 @@ describe("the houses with an inside", () => {
       expect(labels.find((l) => l.text === label)).toMatchObject({ x: outside.x });
     }
     expect(INTERIORS.bank.label).toBeNull();
+  });
+});
+
+/**
+ * Where a ball can go inside, from the door: the middles (on a grid of 5 units) where a ball fits between the walls,
+ * the furniture and the objects and people, reachable from where a player comes in.
+ */
+function reachable(map: GameMap, start: { x: number; y: number }, people: readonly { x: number; y: number; radius: number }[]) {
+  const step = 5;
+  const circles = [...mapObstacles(map), ...people];
+  const fits = (x: number, y: number) => {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      if (isBlockedAt(map, x + Math.cos(a) * (BALL_RADIUS - 0.5), y + Math.sin(a) * (BALL_RADIUS - 0.5))) return false;
+    }
+    return !isBlockedAt(map, x, y) && circles.every((c) => Math.hypot(c.x - x, c.y - y) >= c.radius + BALL_RADIUS);
+  };
+  const key = (x: number, y: number) => `${x},${y}`;
+  const seen = new Set<string>();
+  const points: { x: number; y: number }[] = [];
+  const todo = [{ x: Math.round(start.x / step) * step, y: Math.round(start.y / step) * step }];
+  while (todo.length > 0) {
+    const p = todo.pop()!;
+    if (seen.has(key(p.x, p.y))) continue;
+    seen.add(key(p.x, p.y));
+    if (!fits(p.x, p.y)) continue;
+    points.push(p);
+    for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) todo.push({ x: p.x + dx, y: p.y + dy });
+  }
+  return points;
+}
+
+/** Can a ball get within reach (E) of this spot? */
+const canReach = (points: { x: number; y: number }[], spot: { x: number; y: number; radius: number }) =>
+  points.some((p) => Math.hypot(p.x - spot.x, p.y - spot.y) - BALL_RADIUS - spot.radius <= JOB_START_RANGE);
+
+describe("the furniture of the houses", () => {
+  it("stands on the floor; blocking furniture turns its tiles into furniture tiles, flat things do not", () => {
+    for (const id of INTERIOR_IDS) {
+      const map = INTERIORS[id].map;
+      expect(mapFurniture(map).length, id).toBeGreaterThan(0);
+      for (const f of mapFurniture(map)) {
+        for (let y = f.tileY; y < f.tileY + f.height; y++) {
+          for (let x = f.tileX; x < f.tileX + f.width; x++) expect(terrainAt(map, x, y), `${f.type} ${x},${y}`).toBe(FURNITURE[f.type].blocking ? "furniture" : "floorboards");
+        }
+      }
+    }
+    expect(mapFurniture(TOWN_MAP)).toEqual([]);
+  });
+
+  it("leaves a way from the door to every job object, supply and deposit object, job NPC and the Banker", () => {
+    for (const id of INTERIOR_IDS) {
+      const map = INTERIORS[id].map;
+      const npcs = mapJobNpcs(map).map(({ x, y }) => ({ x, y, radius: BALL_RADIUS }));
+      const people = id === "bank" ? [...npcs, BANKER_PLACE] : npcs;
+      const points = reachable(map, INTERIORS[id].inside.arrive, people);
+      for (const spot of [...mapWorkObjects(map), ...mapStations(map), ...people]) expect(canReach(points, spot), `${id}: ${spot.x}, ${spot.y}`).toBe(true);
+    }
+  });
+
+  it("the smithy and the kitchen can be walked through: every part of the house can be reached", () => {
+    for (const id of ["smithy", "kitchen"] as const) {
+      const map = INTERIORS[id].map;
+      const npcs = mapJobNpcs(map).map(({ x, y }) => ({ x, y, radius: BALL_RADIUS }));
+      const points = reachable(map, INTERIORS[id].inside.arrive, npcs);
+      // Every corner area of the house has a reachable point in it.
+      const corners = id === "smithy" ? [[4, 3], [3, 11], [20, 7], [12, 6]] : [[6, 2], [3, 9], [11, 3], [11, 9]];
+      for (const [tx, ty] of corners) expect(points.some((p) => Math.hypot(p.x - tileCenter(tx), p.y - tileCenter(ty)) <= 15), `${id} ${tx},${ty}`).toBe(true);
+    }
+  });
+
+  it("players stay in front of the counter of the bank and out of the vault", () => {
+    const points = reachable(BANK_MAP, BANK_HOUSE.inside.arrive, [BANKER_PLACE]);
+    expect(points.length).toBeGreaterThan(100);
+    expect(points.every((p) => p.y < 8 * TILE_SIZE && p.x < 16 * TILE_SIZE)).toBe(true);
   });
 });

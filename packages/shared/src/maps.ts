@@ -1,6 +1,7 @@
 import { decodeRle, parseMap, type GameMap } from "./map";
 import * as frelyord from "./frelyordMapData";
 import * as town from "./townMapData";
+import { registerFurniture } from "./furniture";
 import { BANK_PLAN, KITCHEN_PLAN, SMITHY_PLAN, buildInterior, type Interior } from "./interiors";
 
 /** Frelyord, the big map, generated from docs/frelyord.png. */
@@ -19,6 +20,7 @@ export const INTERIORS: Record<InteriorId, Interior> = {
   kitchen: buildInterior(TOWN_MAP, KITCHEN_PLAN),
   bank: buildInterior(TOWN_MAP, BANK_PLAN),
 };
+for (const id of INTERIOR_IDS) registerFurniture(INTERIORS[id].map, INTERIORS[id].furniture);
 export const SMITHY = INTERIORS.smithy;
 export const SMITHY_MAP: GameMap = SMITHY.map;
 export const KITCHEN = INTERIORS.kitchen;

@@ -1,5 +1,6 @@
 import { TILE_SIZE } from "./constants";
 import { type GameMap, type MapMarker, type Marker, type Terrain } from "./map";
+import { FURNITURE, type Furniture } from "./furniture";
 
 /**
  * The inside of a house (see Insides of houses in docs/DESIGN.md): a small map of its own, made from the house tiles
@@ -7,7 +8,7 @@ import { type GameMap, type MapMarker, type Marker, type Terrain } from "./map";
  * A map made here is placed like the house: its tile (0, 0) is the top left tile of the house on the town map.
  */
 
-/** Where something stands inside, on the tiles of the town map (the house there). */
+/** Where something stands inside, on the tiles of the inside ((0, 0) is its top left, the corner wall tile). */
 export interface InteriorPlace {
   type: Marker;
   tileX: number;
@@ -20,8 +21,10 @@ export interface InteriorPlan {
   /** A tile of the house on the town map. */
   houseTileX: number;
   houseTileY: number;
-  /** What stands inside, on the tiles of the town map; the player spawn is added next to the door. */
+  /** What stands inside (markers), on the tiles of the inside; the player spawn is added next to the door. */
   places: readonly InteriorPlace[];
+  /** The furniture and decoration, on the tiles of the inside. */
+  furniture: readonly Furniture[];
 }
 
 /** One side of a door: its middle (units) on its map, and where a player that comes through it stands. */
@@ -35,6 +38,7 @@ export interface Interior {
   map: GameMap;
   /** See InteriorPlan. */
   label: string | null;
+  furniture: readonly Furniture[];
   /** The door on the town map, and inside. */
   outside: DoorSide;
   inside: DoorSide;
@@ -101,9 +105,18 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
     arrive: { x: units(insideX - dx * ARRIVE_TILES, left), y: units(insideY - dy * ARRIVE_TILES, top) },
   };
   const markers: MapMarker[] = [
-    ...plan.places.map((p) => ({ type: p.type, tileX: p.tileX - left, tileY: p.tileY - top })),
+    ...plan.places.map((p) => ({ type: p.type, tileX: p.tileX, tileY: p.tileY })),
     { type: "playerSpawn", tileX: Math.floor(inside.arrive.x / TILE_SIZE), tileY: Math.floor(inside.arrive.y / TILE_SIZE) },
   ];
+  // Furniture stands on the floor; under blocking furniture the floor blocks.
+  for (const f of plan.furniture) {
+    for (let y = f.tileY; y < f.tileY + f.height; y++) {
+      for (let x = f.tileX; x < f.tileX + f.width; x++) {
+        if (terrain[y * width + x] !== "floorboards") throw new Error(`buildInterior: ${f.type} at ${x}, ${y} is not on the floor`);
+        if (FURNITURE[f.type].blocking) terrain[y * width + x] = "furniture";
+      }
+    }
+  }
   for (const m of markers) {
     const t = terrain[m.tileY * width + m.tileX];
     if (t !== "floorboards") throw new Error(`buildInterior: ${m.type} is not on the floor`);
@@ -114,43 +127,79 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
   for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     if (terrain[(ay + ey) * width + ax + ex] !== "floorboards") throw new Error("buildInterior: the door is too close to a corner");
   }
-  return { map: { width, height, terrain, markers }, label: plan.label, outside, inside };
+  return { map: { width, height, terrain, markers }, label: plan.label, furniture: plan.furniture, outside, inside };
 }
 
-/** The smithy (see Insides of houses in docs/DESIGN.md), on the tiles of the town map. */
+/** Furniture `type` from tile (tileX, tileY), `width` x `height` tiles. */
+const piece = (type: Furniture["type"], tileX: number, tileY: number, width = 1, height = 1): Furniture => ({ type, tileX, tileY, width, height });
+
+/** The smithy (see Insides of houses in docs/DESIGN.md): the west wing is the forge, the east wing the shop. */
 export const SMITHY_PLAN: InteriorPlan = {
   label: "Smithy",
   houseTileX: 812,
   houseTileY: 666,
   places: [
-    // Against the west wall, next to the door, and the ore crate north of it.
-    { type: "furnace", tileX: 803, tileY: 666 },
-    { type: "oreCrate", tileX: 803, tileY: 662 },
-    // The smith and his bar rack in the east wing, north and south of the hall.
-    { type: "smithSpawn", tileX: 821, tileY: 663 },
-    { type: "barRack", tileX: 821, tileY: 671 },
+    { type: "furnace", tileX: 2, tileY: 6 },
+    { type: "oreCrate", tileX: 2, tileY: 2 },
+    { type: "smithSpawn", tileX: 20, tileY: 3 },
+    { type: "barRack", tileX: 20, tileY: 11 },
+  ],
+  furniture: [
+    piece("bellows", 1, 8),
+    piece("coalHeap", 4, 1, 2, 1),
+    piece("anvil", 7, 5),
+    piece("quenchTrough", 5, 10, 1, 2),
+    piece("toolRack", 9, 5, 6, 1),
+    piece("workbench", 22, 5, 1, 4),
+    piece("grindstone", 22, 1),
+    piece("swordBarrel", 22, 12),
   ],
 };
 
-/** The kitchen, on the tiles of the town map; its door is in the middle of its east side. */
+/** The kitchen; its door is in the middle of its east side. */
 export const KITCHEN_PLAN: InteriorPlan = {
   label: "Kitchen",
   houseTileX: 722,
   houseTileY: 706,
   places: [
-    // Against the east wall: the fireplace south of the door, the meat barrel north of it.
-    { type: "fireplace", tileX: 728, tileY: 710 },
-    { type: "meatBarrel", tileX: 728, tileY: 702 },
-    // The cook and the serving table in the west part.
-    { type: "cookSpawn", tileX: 718, tileY: 704 },
-    { type: "servingTable", tileX: 718, tileY: 708 },
+    // The hearth in the middle of the west wall, facing the door, with the cook beside it.
+    { type: "fireplace", tileX: 1, tileY: 6 },
+    { type: "cookSpawn", tileX: 3, tileY: 3 },
+    // The pantry corner, and the serving table by the door.
+    { type: "meatBarrel", tileX: 13, tileY: 2 },
+    { type: "servingTable", tileX: 12, tileY: 10 },
+  ],
+  furniture: [
+    piece("workTable", 6, 5, 4, 3),
+    piece("hangingHerbs", 7, 4, 2, 1),
+    piece("flourSacks", 11, 1, 2, 1),
+    piece("waterBarrel", 1, 10),
+    piece("potShelf", 3, 11, 6, 1),
   ],
 };
 
-/** The bank, on the tiles of the town map. The Banker is no marker (see BANKER_PLACE); "Bank" is on its roof. */
+/** The bank. The Banker is no marker (see BANKER_PLACE); "Bank" is on its roof. */
 export const BANK_PLAN: InteriorPlan = {
   label: null,
   houseTileX: 806,
   houseTileY: 712,
   places: [],
+  furniture: [
+    // The counter from wall to wall, the Banker behind it; in front of it the carpet, a bench and plants.
+    piece("counter", 1, 8, 15, 1),
+    piece("carpet", 1, 2, 7, 3),
+    piece("bench", 6, 1, 5, 1),
+    piece("pottedPlant", 1, 1),
+    piece("pottedPlant", 15, 1),
+    // Behind the counter.
+    piece("desk", 3, 14, 2, 1),
+    piece("strongbox", 14, 14),
+    // The vault in the east wing, behind bars.
+    piece("vaultBars", 16, 6, 1, 8),
+    piece("chest", 18, 7),
+    piece("chest", 18, 12),
+    piece("goldBars", 24, 7, 2, 1),
+    piece("goldBars", 24, 12, 2, 1),
+    piece("vaultDoor", 27, 9, 1, 2),
+  ],
 };

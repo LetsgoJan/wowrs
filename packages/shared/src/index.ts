@@ -35,3 +35,4 @@ export * from "./admin";
 export * from "./friends";
 export * from "./pets";
 export * from "./interiors";
+export * from "./furniture";

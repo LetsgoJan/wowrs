@@ -30,9 +30,14 @@ function shaded(color: Rgb, factor: number): Rgb {
   return [Math.round(color[0] * factor), Math.round(color[1] * factor), Math.round(color[2] * factor)];
 }
 
-/** Is there floor next to (or diagonally next to) this tile? */
+/** Is there floor (also under furniture) next to (or diagonally next to) this tile? */
 export function besideFloor(map: GameMap, tileX: number, tileY: number): boolean {
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (terrainAt(map, tileX + dx, tileY + dy) === "floorboards") return true;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const t = terrainAt(map, tileX + dx, tileY + dy);
+      if (t === "floorboards" || t === "furniture") return true;
+    }
+  }
   return false;
 }
 

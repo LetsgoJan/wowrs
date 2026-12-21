@@ -20,6 +20,7 @@ import { drawStation } from "./stationSprites";
 import { drawBoard } from "./boardSprite";
 import { drawFishingGear } from "./fishingGear";
 import { drawLandmarks } from "./landmarkSprites";
+import { drawFurniture } from "./furnitureSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
 import { floorboardsPainter, innerDoorPainter, innerWallPainter } from "./interiorTexture";
@@ -182,7 +183,7 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "ship" ? shipPainter
     : terrain === "door" ? doorPainter
     : terrain === "frozenLake" ? frozenLakePainter
-    : terrain === "floorboards" ? floorboardsPainter
+    : terrain === "floorboards" || terrain === "furniture" ? floorboardsPainter
     : terrain === "innerWall" ? innerWallPainter
     : terrain === "innerDoor" ? innerDoorPainter
     : grassTilePainter;
@@ -294,6 +295,7 @@ export function drawTerrain(
     }
   }
 
+  drawFurniture(ctx, map);
   for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
   for (const s of stationsOf(map)) drawStation(ctx, s);
   drawBoard(ctx, map);

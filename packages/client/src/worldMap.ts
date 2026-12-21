@@ -32,6 +32,7 @@ const LAND_OF: Record<Terrain, Land> = {
   floorboards: "house",
   innerWall: "house",
   innerDoor: "house",
+  furniture: "house",
   woodenWall: "house",
   pier: "pier",
   ship: "pier",

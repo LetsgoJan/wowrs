@@ -1,0 +1,214 @@
+import { TILE_SIZE, mapFurniture, type FurnitureType, type GameMap } from "@wowrs/shared";
+import { canvasShapes, type Shapes } from "./npcSprites";
+
+/**
+ * The furniture and decoration inside the houses (see Insides of houses in docs/DESIGN.md), seen from above with simple
+ * shapes. A drawing is in tiles: (0, 0) is the top left corner of the piece, (w, h) its bottom right corner.
+ */
+
+const WOOD = "#8b5a2b";
+const WOOD_DARK = "#6d4422";
+const WOOD_LIGHT = "#b07a45";
+const IRON = "#4a4f55";
+const IRON_LIGHT = "#7d848c";
+const GOLD = "#e0b23a";
+const GOLD_DARK = "#b8860b";
+
+function rect(s: Shapes, x: number, y: number, w: number, h: number, color: string): void {
+  s.poly([x, y, x + w, y, x + w, y + h, x, y + h], color);
+}
+
+/** A barrel from above: a round lid with two hoops. */
+function barrel(s: Shapes, cx: number, cy: number, r: number, top: string): void {
+  s.circle(cx, cy, r, WOOD);
+  s.circle(cx, cy, r * 0.82, WOOD_DARK);
+  s.circle(cx, cy, r * 0.7, top);
+}
+
+export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h: number) => void> = {
+  bellows: (s) => {
+    // A leather wedge with pleats and a nozzle pointing at the furnace.
+    s.line([0.5, 0.3, 0.75, 0.02], 0.12, IRON);
+    s.poly([0.15, 0.92, 0.85, 0.92, 0.65, 0.25, 0.35, 0.25], "#7a5230");
+    for (const y of [0.45, 0.6, 0.75]) s.line([0.3, y, 0.7, y], 0.04, "#4e3420");
+    rect(s, 0.1, 0.85, 0.8, 0.1, WOOD_DARK);
+  },
+  anvil: (s) => {
+    // The iron block with its horn, on a wooden stump.
+    s.circle(0.5, 0.5, 0.42, WOOD_DARK);
+    s.poly([0.12, 0.34, 0.68, 0.34, 0.95, 0.5, 0.68, 0.66, 0.12, 0.66], IRON);
+    rect(s, 0.18, 0.4, 0.45, 0.2, IRON_LIGHT);
+  },
+  coalHeap: (s, w, h) => {
+    // A heap of black lumps.
+    for (const [x, y, r] of [[0.4, 0.55, 0.32], [0.9, 0.45, 0.4], [1.45, 0.55, 0.34], [0.7, 0.7, 0.25], [1.2, 0.75, 0.22], [1.1, 0.3, 0.2]]) s.circle((x * w) / 2, (y * h), r, "#22201e");
+    for (const [x, y] of [[0.8, 0.35], [1.3, 0.5], [0.45, 0.45]]) s.circle(x, y, 0.07, "#4a4642");
+  },
+  quenchTrough: (s, w, h) => {
+    // A long wooden trough of water.
+    rect(s, 0.1, 0.1, w - 0.2, h - 0.2, WOOD);
+    rect(s, 0.22, 0.22, w - 0.44, h - 0.44, "#3f7fae");
+    s.line([0.35, 0.6, 0.6, 0.6], 0.04, "#8cc3e8");
+  },
+  toolRack: (s, w) => {
+    // A board on the wall with hammers, tongs and a saw hanging from it.
+    rect(s, 0, 0.05, w, 0.18, WOOD_DARK);
+    for (let i = 0; i < w; i++) {
+      const x = i + 0.5;
+      const kind = i % 3;
+      if (kind === 0) {
+        s.line([x, 0.2, x, 0.8], 0.08, WOOD_LIGHT);
+        rect(s, x - 0.18, 0.7, 0.36, 0.16, IRON);
+      } else if (kind === 1) {
+        s.line([x - 0.1, 0.2, x - 0.05, 0.85], 0.06, IRON);
+        s.line([x + 0.1, 0.2, x + 0.05, 0.85], 0.06, IRON);
+      } else {
+        s.poly([x - 0.12, 0.2, x + 0.12, 0.2, x + 0.06, 0.85, x - 0.06, 0.85], IRON_LIGHT);
+      }
+    }
+  },
+  workbench: (s, w, h) => {
+    // A heavy table with a hammer and tongs on it.
+    rect(s, 0.05, 0.05, w - 0.1, h - 0.1, WOOD);
+    s.line([0.5, 0.4, 0.5, 1.3], 0.1, WOOD_LIGHT);
+    rect(s, 0.3, 0.3, 0.4, 0.18, IRON);
+    s.line([0.35, 2.1, 0.45, 3.2], 0.06, IRON);
+    s.line([0.65, 2.1, 0.55, 3.2], 0.06, IRON);
+    s.circle(0.5, 1.75, 0.14, IRON_LIGHT);
+  },
+  grindstone: (s) => {
+    // A round stone in a wooden frame, with a crank.
+    rect(s, 0.15, 0.2, 0.7, 0.6, WOOD_DARK);
+    s.ellipse(0.5, 0.5, 0.18, 0.4, "#a8a39b");
+    s.line([0.5, 0.5, 0.92, 0.5, 0.92, 0.75], 0.06, IRON);
+  },
+  swordBarrel: (s) => {
+    // A barrel full of swords: their hilts and guards stick out.
+    barrel(s, 0.5, 0.5, 0.45, "#3a2a1a");
+    for (const [x, y] of [[0.35, 0.4], [0.6, 0.35], [0.5, 0.62], [0.68, 0.58]]) {
+      s.line([x - 0.12, y, x + 0.12, y], 0.05, GOLD_DARK);
+      s.circle(x, y, 0.05, IRON_LIGHT);
+    }
+  },
+  workTable: (s, w, h) => {
+    // A long table with a cutting board, bread, a knife and vegetables.
+    rect(s, 0.1, 0.1, w - 0.2, h - 0.2, WOOD_LIGHT);
+    for (let x = 0.1; x < w - 0.2; x += 0.5) s.line([x + 0.5, 0.12, x + 0.5, h - 0.12], 0.02, WOOD);
+    rect(s, 1.3, 1.0, 1.2, 0.9, "#d8b27a");
+    s.line([1.5, 1.6, 2.3, 1.3], 0.06, IRON_LIGHT);
+    s.ellipse(0.75, 0.8, 0.35, 0.22, "#c98a3d");
+    s.ellipse(0.75, 1.45, 0.3, 0.2, "#d49a4a");
+    for (const [x, y, c] of [[3.1, 0.7, "#e07a2f"], [3.35, 0.95, "#e07a2f"], [3.0, 1.9, "#6aa84f"], [3.3, 2.15, "#8e44ad"], [0.8, 2.2, "#c0392b"]] as const) s.circle(x, y, 0.16, c);
+  },
+  hangingHerbs: (s, w) => {
+    // A string across, with bunches of herbs and sausages hanging from it.
+    s.line([0.05, 0.25, w - 0.05, 0.25], 0.04, "#5a4630");
+    for (let i = 0; i < 4; i++) {
+      const x = 0.3 + i * ((w - 0.6) / 3);
+      if (i % 2 === 0) s.poly([x - 0.15, 0.3, x + 0.15, 0.3, x, 0.9], "#5f8f3a");
+      else s.ellipse(x, 0.55, 0.08, 0.25, "#9b3b2e");
+    }
+  },
+  flourSacks: (s) => {
+    // Two plump sacks, tied at the top.
+    for (const x of [0.5, 1.5]) {
+      s.ellipse(x, 0.55, 0.42, 0.38, "#e6d7b5");
+      s.circle(x, 0.3, 0.1, "#b89a62");
+    }
+  },
+  waterBarrel: (s) => barrel(s, 0.5, 0.5, 0.45, "#3f7fae"),
+  potShelf: (s, w) => {
+    // A shelf on the (south) wall with pots and pans.
+    rect(s, 0, 0.5, w, 0.45, WOOD_DARK);
+    for (let i = 0; i < w; i++) {
+      const x = i + 0.5;
+      if (i % 2 === 0) s.circle(x, 0.62, 0.3, "#b87333");
+      else {
+        s.circle(x, 0.62, 0.26, "#3a3a3a");
+        s.line([x + 0.26, 0.62, x + 0.48, 0.45], 0.06, "#3a3a3a");
+      }
+    }
+  },
+  counter: (s, w) => {
+    // A long wooden counter with a darker top, a closed flap at its east end, a bell and a few coins.
+    rect(s, 0, 0.05, w, 0.9, WOOD);
+    rect(s, 0, 0.05, w, 0.25, WOOD_DARK);
+    s.line([w - 1, 0.1, w - 1, 0.9], 0.08, "#3b2410");
+    s.circle(w - 1.15, 0.5, 0.05, GOLD_DARK);
+    s.circle(7.5, 0.55, 0.18, GOLD);
+    s.circle(7.5, 0.55, 0.06, GOLD_DARK);
+    for (const x of [4.4, 4.6, 10.3]) s.circle(x, 0.6, 0.1, GOLD);
+  },
+  carpet: (s, w, h) => {
+    // A red carpet with a gold border.
+    rect(s, 0, 0.1, w, h - 0.2, GOLD_DARK);
+    rect(s, 0.15, 0.25, w - 0.15, h - 0.5, "#a4282c");
+    s.line([0.4, h / 2, w - 0.3, h / 2], 0.05, "#c9a227");
+  },
+  bench: (s, w) => {
+    // A wooden bench of planks.
+    rect(s, 0.05, 0.15, w - 0.1, 0.7, WOOD);
+    s.line([0.1, 0.5, w - 0.1, 0.5], 0.03, WOOD_DARK);
+  },
+  pottedPlant: (s) => {
+    // A terracotta pot with a round, leafy plant.
+    s.circle(0.5, 0.5, 0.42, "#b5603a");
+    for (const [x, y] of [[0.38, 0.4], [0.62, 0.42], [0.5, 0.62], [0.5, 0.42]]) s.circle(x, y, 0.2, "#3f8a3a");
+    s.circle(0.48, 0.45, 0.1, "#5fae4f");
+  },
+  desk: (s, w) => {
+    // A desk with an open ledger and a pair of scales.
+    rect(s, 0.05, 0.1, w - 0.1, 0.8, WOOD_DARK);
+    rect(s, 0.25, 0.25, 0.7, 0.5, "#f4ecd8");
+    s.line([0.6, 0.27, 0.6, 0.73], 0.03, "#8a7a5a");
+    s.line([1.2, 0.5, 1.8, 0.5], 0.05, GOLD_DARK);
+    s.circle(1.2, 0.5, 0.14, GOLD);
+    s.circle(1.8, 0.5, 0.14, GOLD);
+  },
+  strongbox: (s) => {
+    // An iron box with a lock.
+    rect(s, 0.12, 0.18, 0.76, 0.64, IRON);
+    rect(s, 0.12, 0.42, 0.76, 0.1, IRON_LIGHT);
+    s.circle(0.5, 0.47, 0.09, GOLD);
+  },
+  vaultBars: (s, _w, h) => {
+    // Iron bars from wall to wall: a rail with the round tops of the bars along it.
+    rect(s, 0.15, 0, 0.7, h, "#2f3237");
+    for (let y = 0.25; y < h; y += 0.5) s.circle(0.5, y, 0.17, IRON_LIGHT);
+  },
+  chest: (s) => {
+    // A wooden chest with gold bands and a lock.
+    rect(s, 0.1, 0.2, 0.8, 0.6, WOOD);
+    for (const x of [0.25, 0.75]) s.line([x, 0.2, x, 0.8], 0.08, GOLD_DARK);
+    s.circle(0.5, 0.5, 0.08, GOLD);
+  },
+  goldBars: (s) => {
+    // A stack of gold bars.
+    for (const [x, y] of [[0.15, 0.25], [1.0, 0.25], [0.55, 0.5], [0.15, 0.62], [1.0, 0.62]]) {
+      s.poly([x, y, x + 0.8, y, x + 0.72, y + 0.25, x + 0.08, y + 0.25], GOLD);
+    }
+  },
+  vaultDoor: (s, w, h) => {
+    // A round steel door in the wall, with a wheel of spokes.
+    const cx = w / 2;
+    const cy = h / 2;
+    s.circle(cx, cy, 0.95, IRON);
+    s.circle(cx, cy, 0.8, IRON_LIGHT);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      s.line([cx, cy, cx + Math.cos(a) * 0.5, cy + Math.sin(a) * 0.5], 0.07, IRON);
+    }
+    s.circle(cx, cy, 0.15, GOLD_DARK);
+  },
+};
+
+/** Draws the furniture of this map (none outside the houses), in world coordinates. */
+export function drawFurniture(ctx: CanvasRenderingContext2D, map: GameMap): void {
+  for (const f of mapFurniture(map)) {
+    ctx.save();
+    ctx.translate(f.tileX * TILE_SIZE, f.tileY * TILE_SIZE);
+    ctx.scale(TILE_SIZE, TILE_SIZE);
+    FURNITURE_DRAWINGS[f.type](canvasShapes(ctx, 0.08, "#2b2118"), f.width, f.height);
+    ctx.restore();
+  }
+}
