@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { JOB_IDS, NPC_TYPES, parseClientMessage, rankBy } from ".";
+import { JOB_IDS, NPC_TYPES, TIDE_WARDEN, parseClientMessage, rankBy } from ".";
 import { KILLABLE_NPCS, RANKINGS, TOTAL_LEVEL, count, isRankingId, jobCounter, killCounter, parseCounts, plural, type Counts } from "./rankings";
 
 describe("the rankings", () => {
-  it("are every kind of NPC once, every job, and the overall and other ones, each with its own id", () => {
-    expect(KILLABLE_NPCS).toEqual([...new Set(NPC_TYPES.map((t) => t.name))]);
+  it("are every kind of NPC once, the Tide Warden, every job, and the overall and other ones, each with its own id", () => {
+    expect(KILLABLE_NPCS).toEqual([...new Set(NPC_TYPES.map((t) => t.name)), TIDE_WARDEN]);
+    expect(RANKINGS.find((r) => r.id === killCounter(TIDE_WARDEN))).toMatchObject({ group: "Kills", title: "Tide Wardens" });
     expect(KILLABLE_NPCS).toContain("Baby Giant");
     for (const name of KILLABLE_NPCS) expect(isRankingId(killCounter(name))).toBe(true);
     for (const job of JOB_IDS) expect(isRankingId(jobCounter(job))).toBe(true);

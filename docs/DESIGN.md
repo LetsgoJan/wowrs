@@ -1666,7 +1666,8 @@ The attack on the village:
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
   chosen one. It opens on Total level.
   - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...).
-  - Kills: All kills, and one for every kind of NPC ("Goblins", "Baby Giants", ...).
+  - Kills: All kills, one for every kind of NPC ("Goblins", "Baby Giants", ...), and "Tide Wardens": how often the
+    player beat the Tide Warden (see Forty Paces), also when it was summoned. The other sea monsters only count in All kills.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
   - Other: Deaths, Quests done and Coins earned.

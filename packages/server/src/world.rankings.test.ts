@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS } from "@wowrs/shared";
+import { BALL_RADIUS, TIDE_WARDEN, killCounter } from "@wowrs/shared";
 import { GOBLIN } from "./testBalls";
 import { CENTER, worldWithEarthPlayer } from "./testWorld";
 import { parseProgress } from "./progress";
+import { WARDEN_TYPE } from "./villageAttack";
 
 describe("World: what is counted for the rankings", () => {
   it("every player that fought an NPC gets a kill of its kind when it dies", () => {
@@ -14,6 +15,15 @@ describe("World: what is counted for the rankings", () => {
     expect(world.progress("a")!.counts).toEqual({ kills: 1, "kill:Goblin": 1 });
     // Bob was not near it.
     expect(world.progress("b")!.counts).toBeUndefined();
+  });
+
+  it("beating the Tide Warden counts as a kill of his own kind", () => {
+    const world = worldWithEarthPlayer();
+    const warden = world.spawnNpcAt(WARDEN_TYPE, CENTER + BALL_RADIUS + WARDEN_TYPE.radius, CENTER);
+    world.damage(warden, WARDEN_TYPE.stats.maxHealth - 1);
+    for (let i = 0; i < 100 && world.hasBall(warden); i++) world.tick(50);
+    expect(world.hasBall(warden)).toBe(false);
+    expect(world.progress("a")!.counts).toEqual({ kills: 1, [killCounter(TIDE_WARDEN)]: 1 });
   });
 
   it("a player that dies counts a death, which is kept with its progress", () => {
