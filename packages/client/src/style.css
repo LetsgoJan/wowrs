@@ -326,6 +326,11 @@ a.plank.icon {
   display: block;
 }
 
+/* The free camera of a developer while it is on. */
+#free-camera-button[aria-pressed="true"] {
+  color: #7fd4ff;
+}
+
 .plank.icon svg {
   display: block;
   width: 100%;

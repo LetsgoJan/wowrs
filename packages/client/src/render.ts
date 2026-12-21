@@ -52,6 +52,8 @@ const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
 
 export interface OwnOverlay {
+  /** Where the free camera of a developer looks, when it is on (see Free camera in docs/DESIGN.md). */
+  camera?: { x: number; y: number } | null;
   /** The own ball as it was when the player died, until it respawns: the camera stays there. It is not drawn. */
   fallen?: BallState | null;
   /** The own coins and inventory, when the inventory screen is open. */
@@ -134,8 +136,8 @@ export function render(
 
   const me = balls.find((p) => p.id === myId) ?? own.fallen;
   const world = worldSize(map);
-  const camX = me ? me.x : world.width / 2;
-  const camY = me ? me.y : world.height / 2;
+  const camX = own.camera ? own.camera.x : me ? me.x : world.width / 2;
+  const camY = own.camera ? own.camera.y : me ? me.y : world.height / 2;
   // Inside a house the camera zooms in: the world on screen is smaller.
   const zoom = viewZoom(map);
   ctx.translate(width / 2, height / 2);

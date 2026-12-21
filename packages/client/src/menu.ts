@@ -36,6 +36,8 @@ export interface MenuHandlers {
   onFocus(): void;
   /** The admin window was opened. */
   onAdminOpen(): void;
+  /** The eye of a developer was clicked: turn the free camera on or off. */
+  onFreeCamera(on: boolean): void;
   /** The leaderboard was opened. */
   onLeaderboardOpen(): void;
   /** The map was opened. */
@@ -60,6 +62,7 @@ export class Menu {
     pets: document.querySelector<HTMLElement>("#pets")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
+  private freeCameraButton = this.root.querySelector<HTMLButtonElement>("#free-camera-button")!;
   private petsButton = this.root.querySelector<HTMLButtonElement>('[data-window="pets"]')!;
   private handlers: MenuHandlers;
   private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
@@ -80,6 +83,7 @@ export class Menu {
         if (e.detail > 0) button.blur();
       });
     }
+    this.freeCameraButton.addEventListener("click", () => handlers.onFreeCamera(this.freeCameraButton.ariaPressed !== "true"));
     this.toggle.addEventListener("click", () => {
       this.items.hidden = !this.items.hidden;
       this.toggle.setAttribute("aria-expanded", String(!this.items.hidden));
@@ -120,7 +124,13 @@ export class Menu {
   /** The admin window is only for developers, in the game. */
   allowAdmin(allowed: boolean): void {
     this.adminButton.hidden = !allowed;
+    this.freeCameraButton.hidden = !allowed;
     if (!allowed && !this.windows.admin.hidden) this.show(null);
+  }
+
+  /** Shows whether the free camera is on. */
+  showFreeCamera(on: boolean): void {
+    this.freeCameraButton.setAttribute("aria-pressed", String(on));
   }
 
   /** The pets window is only there in the game, once the player has unlocked a pet. */

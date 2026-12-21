@@ -9,6 +9,7 @@ import {
   StateReceiver,
   isFriendReply,
   type ClientMessage,
+  type MoveInput,
   type PlayerPossessions,
   type BallState,
   CHAT_MAX_LENGTH,
@@ -55,6 +56,7 @@ import { SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
 import { Predictor } from "./prediction";
+import { FreeCamera } from "./freeCamera";
 import { StepBatcher } from "./stepBatcher";
 import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
@@ -151,6 +153,9 @@ let mapId: MapId | null = null;
 let inPrivate = false;
 /** Predicts the own ball, so moving responds right away (new for every connection). */
 let predictor = new Predictor();
+// The free camera of a developer (see Free camera in docs/DESIGN.md): while it is on, the movement keys move it.
+const freeCamera = new FreeCamera();
+const NO_KEYS: MoveInput = { up: false, down: false, left: false, right: false };
 let stepBatcher = new StepBatcher();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
@@ -215,6 +220,7 @@ const menu = new Menu(volumes, {
   onDebug: (message) => send(message),
   onFocus: () => releaseKeys(),
   onAdminOpen: () => admin.opened(),
+  onFreeCamera: (on) => send({ type: "freeCamera", on }),
   onLeaderboardOpen: () => leaderboard.opened(myId !== null),
   onMapOpen: () => worldMap.opened(whereabouts(), quests),
   onFriendsOpen: () => friends.opened(myId !== null),
@@ -399,6 +405,8 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   accountTab.show(null);
   menu.allowDebug(false);
   menu.allowAdmin(false);
+  freeCamera.stop();
+  menu.showFreeCamera(false);
   menu.allowPets(false);
   menu.close();
   firstStart.stop();
@@ -547,6 +555,12 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       sounds.add({ sound: "uiClick" });
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
+    } else if (msg.type === "freeCamera") {
+      const at = predictor.position(performance.now()) ?? lastBalls?.find((b) => b.id === myId);
+      if (msg.on && at) freeCamera.start(at.x, at.y);
+      else freeCamera.stop();
+      predictor.setKeys(NO_KEYS);
+      menu.showFreeCamera(freeCamera.on);
     } else if (msg.type === "mapPlayers") {
       worldMap.showPlayers(msg);
     } else if (msg.type === "leaderboard") {
@@ -608,7 +622,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
 }
 
 const releaseKeys = listenToKeyboard({
-  onMove: (input) => predictor.setKeys(input),
+  onMove: (input) => (freeCamera.on ? freeCamera.setKeys(input) : predictor.setKeys(input)),
   onElement: (element) => send({ type: "setElement", element }),
   onTeleport: () => send({ type: "teleport" }),
   onRecall: () => send({ type: "recall" }),
@@ -777,6 +791,8 @@ function frame() {
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
     if (fallen) stepBatcher.clear();
     else for (const msg of stepBatcher.add(predictor.update(now), now)) send(msg);
+    const cameraAt = freeCamera.update(now, MAPS[mapId]);
+    if (cameraAt) send({ type: "camera", ...cameraAt });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = predictor.position(now);
     const shownTime = snapshots.timeAt(now) ?? 0;
@@ -821,13 +837,14 @@ function frame() {
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: shop.open || bank.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || shop.open || bank.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         chat: { box: chatBox, typing: !chatInput.hidden },
         shop: shop.open ? possessions : null,
         bank: openBank(),
         mouse,
         fallen,
+        camera: freeCamera.position,
         unlocking: (element) => spellUnlocks.phase(element, now),
         work,
         job: ownJob,
