@@ -4,7 +4,7 @@ import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
 import { questObstacles } from "./fortyPaces";
 import { gearObstacles } from "./fishingGear";
-import { boardObstacles } from "./board";
+import { boardObstacles, mapBoards } from "./board";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { INTERIOR_IDS, INTERIORS, TOWN_MAP } from "./maps";
 import { DOOR_RADIUS } from "./interiors";
@@ -81,7 +81,7 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
       y: group.reduce((s, o) => s + o.y, 0) / group.length,
     });
   }
-  for (const b of boardObstacles(map)) labels.push({ text: "Dev board", x: b.x, y: b.y - b.radius - 14 });
+  for (const b of mapBoards(map)) labels.push({ text: b.label, x: b.x, y: b.y - b.radius - 14 });
   // The houses with an inside: above their door.
   for (const id of INTERIOR_IDS) {
     const { label, outside } = INTERIORS[id];

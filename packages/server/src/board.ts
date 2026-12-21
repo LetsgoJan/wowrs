@@ -7,8 +7,11 @@ import {
   BOARD_COMMENT_MAX,
   BOARD_PAGE_SIZE,
   BOARD_TEXT_MAX,
+  NEWS_TEXT_MAX,
   cleanBoardText,
   cleanBoardTitle,
+  isNewsTab,
+  type PatchNote,
   type BoardItem,
   type BoardList,
   type BoardReply,
@@ -39,6 +42,8 @@ interface ItemRow {
 }
 
 const ONLY_READING = "Save your progress first: then you can vote and write.";
+/** The author of the patch notes on the news board. Names of players have no space, so nobody has it. */
+export const PATCH_NOTES_AUTHOR = "Patch notes";
 
 /** The items with their score, the vote of one player (the first parameter) and the number of comments. */
 const SELECT_ITEMS = `SELECT i.*,
@@ -87,10 +92,13 @@ export class Board {
       text TEXT NOT NULL,
       created_at INTEGER NOT NULL
     );
-    CREATE INDEX IF NOT EXISTS board_comment_items ON board_comments (item_id)`);
+    CREATE INDEX IF NOT EXISTS board_comment_items ON board_comments (item_id);
+    CREATE TABLE IF NOT EXISTS board_deleted_versions (version TEXT PRIMARY KEY)`);
     // Implemented posts came later: databases from before have no column for them.
     const columns = this.db.prepare("PRAGMA table_info(board_items)").all() as { name: string }[];
     if (!columns.some((c) => c.name === "implemented_at")) this.db.exec("ALTER TABLE board_items ADD COLUMN implemented_at INTEGER");
+    // So do the patch notes: the version they are of.
+    if (!columns.some((c) => c.name === "version")) this.db.exec("ALTER TABLE board_items ADD COLUMN version TEXT");
   }
 
   roleOf(member: BoardMember): BoardRole {
@@ -100,8 +108,9 @@ export class Board {
 
   list(member: BoardMember, tab: BoardList, sort: BoardSort, page: number): BoardReply {
     const implemented = tab === "implemented";
-    const newest = implemented ? "i.implemented_at DESC, i.id DESC" : "i.id DESC";
-    const order = sort === "top" ? `score DESC, ${newest}` : newest;
+    const newest = implemented ? "i.implemented_at DESC, i.id DESC" : isNewsTab(tab) ? "i.created_at DESC, i.id DESC" : "i.id DESC";
+    // The news board has no votes: always the newest first.
+    const order = sort === "top" && !isNewsTab(tab) ? `score DESC, ${newest}` : newest;
     const where = implemented ? "i.implemented_at IS NOT NULL" : "i.implemented_at IS NULL AND i.tab = ?";
     // One more than a page, to know whether there is a next one.
     const rows = this.db
@@ -149,6 +158,7 @@ export class Board {
     const row = this.row(member, id);
     if (!row) return { type: "boardGone", item: id };
     if (row.implemented_at !== null) return { type: "boardError", text: "This is in the game already: you can only comment on it." };
+    if (isNewsTab(row.tab)) return { type: "boardError", text: "There are no votes on the news board." };
     if (vote === 0) this.db.prepare("DELETE FROM board_votes WHERE item_id = ? AND voter = ?").run(id, member.name);
     else this.db.prepare("INSERT OR REPLACE INTO board_votes (item_id, voter, vote, weight) VALUES (?, ?, ?, ?)").run(id, member.name, vote, member.totalLevel);
     const { score, own_vote } = this.row(member, id)!;
@@ -158,14 +168,44 @@ export class Board {
   post(member: BoardMember, tab: BoardTab, rawTitle: string, rawText: string): BoardReply {
     const role = this.roleOf(member);
     if (role === "guest") return { type: "boardError", text: ONLY_READING };
-    if (tab === "dev" && role !== "dev") return { type: "boardError", text: "Only the developers can post here." };
+    if (tab === "patchNotes") return { type: "boardError", text: "Patch notes are made when the game is updated." };
+    if ((tab === "dev" || tab === "announcements") && role !== "dev") return { type: "boardError", text: "Only the developers can post here." };
     const title = cleanBoardTitle(rawTitle);
     if (!title) return { type: "boardError", text: "Give it a title." };
     const now = this.now();
     const { lastInsertRowid } = this.db
       .prepare("INSERT INTO board_items (tab, author, title, text, created_at) VALUES (?, ?, ?, ?, ?)")
-      .run(tab, member.name, title, cleanBoardText(rawText, BOARD_TEXT_MAX), now);
+      .run(tab, member.name, title, cleanBoardText(rawText, isNewsTab(tab) ? NEWS_TEXT_MAX : BOARD_TEXT_MAX), now);
     return { type: "boardDone", done: "post", item: Number(lastInsertRowid) };
+  }
+
+  /** A developer changes the title and text of a post on the news board. */
+  edit(member: BoardMember, id: number, rawTitle: string, rawText: string): BoardReply {
+    const row = this.row(member, id);
+    if (!row) return { type: "boardGone", item: id };
+    if (!this.canEdit(member, row.tab)) return { type: "boardError", text: "Only the developers can change the news." };
+    const title = cleanBoardTitle(rawTitle);
+    if (!title) return { type: "boardError", text: "Give it a title." };
+    this.db.prepare("UPDATE board_items SET title = ?, text = ? WHERE id = ?").run(title, cleanBoardText(rawText, NEWS_TEXT_MAX), id);
+    return { type: "boardDone", done: "edit", item: id };
+  }
+
+  /**
+   * Puts patch notes on the news board that are not on it yet (also not when a developer deleted them: then they
+   * stay away). What a developer changed in those that are on it stays. Returns the versions that were added.
+   */
+  addPatchNotes(notes: readonly PatchNote[]): string[] {
+    const known = this.db.prepare("SELECT 1 FROM board_items WHERE version = ?");
+    const knownDeleted = this.db.prepare("SELECT 1 FROM board_deleted_versions WHERE version = ?");
+    const insert = this.db.prepare("INSERT INTO board_items (tab, author, title, text, created_at, version) VALUES ('patchNotes', ?, ?, ?, ?, ?)");
+    const added: string[] = [];
+    for (const note of notes) {
+      if (known.get(note.version) || knownDeleted.get(note.version)) continue;
+      const created = Date.parse(note.date);
+      insert.run(PATCH_NOTES_AUTHOR, `Patch ${note.version}`, cleanBoardText(note.text, NEWS_TEXT_MAX), Number.isFinite(created) ? created : this.now(), note.version);
+      added.push(note.version);
+    }
+    return added;
   }
 
   comment(member: BoardMember, id: number, raw: string): BoardReply {
@@ -186,7 +226,7 @@ export class Board {
     if (this.roleOf(member) !== "dev") return false;
     // An item that is implemented already keeps its date.
     const { changes } = implemented
-      ? this.db.prepare("UPDATE board_items SET implemented_at = ? WHERE id = ? AND implemented_at IS NULL").run(this.now(), id)
+      ? this.db.prepare("UPDATE board_items SET implemented_at = ? WHERE id = ? AND implemented_at IS NULL AND tab IN ('dev', 'community')").run(this.now(), id)
       : this.db.prepare("UPDATE board_items SET implemented_at = NULL WHERE id = ? AND implemented_at IS NOT NULL").run(id);
     return Number(changes) > 0;
   }
@@ -198,6 +238,9 @@ export class Board {
     if (!this.canDelete(member, row.author)) return false;
     this.db.exec("BEGIN");
     try {
+      // Deleted patch notes do not come back at the next start.
+      const { version } = this.db.prepare("SELECT version FROM board_items WHERE id = ?").get(id) as { version: string | null };
+      if (version !== null) this.db.prepare("INSERT OR IGNORE INTO board_deleted_versions (version) VALUES (?)").run(version);
       this.db.prepare("DELETE FROM board_items WHERE id = ?").run(id);
       this.db.prepare("DELETE FROM board_votes WHERE item_id = ?").run(id);
       this.db.prepare("DELETE FROM board_comments WHERE item_id = ?").run(id);
@@ -259,8 +302,13 @@ export class Board {
       ownVote: member.guest ? 0 : row.own_vote,
       comments: row.comments,
       canDelete: this.canDelete(member, row.author),
+      canEdit: this.canEdit(member, row.tab),
       implementedAge: row.implemented_at === null ? null : this.age(row.implemented_at),
     };
+  }
+
+  private canEdit(member: BoardMember, tab: BoardTab): boolean {
+    return isNewsTab(tab) && this.roleOf(member) === "dev";
   }
 
   private canDelete(member: BoardMember, author: string): boolean {

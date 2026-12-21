@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
+import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
@@ -50,6 +50,8 @@ const friends = new Friends(resolve(DATA_DIR, "characters.db"));
 /** The accounts of the developers (see docs/HOSTING.md): they run the dev board and can use the admin window. */
 const devAccounts = parseDevAccounts(process.env.DEV_ACCOUNTS);
 const board = new Board(resolve(DATA_DIR, "characters.db"), devAccounts);
+// The patch notes of a new version go on the news board (see News board in docs/DESIGN.md).
+for (const version of board.addPatchNotes(PATCH_NOTES)) console.log(`patch notes ${version} are on the news board`);
 characters.devAccounts = new Set(devAccounts);
 characters.onSaved = (name, totalLevel) => board.setLevel(name, totalLevel);
 characters.onRenamed = (name, newName) => board.rename(name, newName);

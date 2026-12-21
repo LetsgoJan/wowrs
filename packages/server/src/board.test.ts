@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it, expect } from "vitest";
-import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
-import { Board, parseDevAccounts, type BoardMember } from "./board";
+import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_TEXT_MAX, NEWS_BOARD_HINT, NEWS_BOARD_PLACE, NEWS_TEXT_MAX, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
+import { Board, PATCH_NOTES_AUTHOR, parseDevAccounts, type BoardMember } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { parseProgress } from "./progress";
 import { testWorld } from "./testWorld";
@@ -167,6 +167,80 @@ describe("implemented posts", () => {
   });
 });
 
+describe("the news board", () => {
+  const NOTES = [
+    { version: "0.0.1", date: "2026-12-20", text: "- Armour" },
+    { version: "0.0.2", date: "2026-12-21", text: "- A news board" },
+  ];
+  const news = (board: Board, member = ALICE, tab: BoardList = "announcements") => list(board, member, "top", 0, tab);
+
+  it("only developers post announcements; nobody posts patch notes by hand", () => {
+    const { board } = setup();
+    expect(board.post(ALICE, "announcements", "Hi", "")).toEqual({ type: "boardError", text: "Only the developers can post here." });
+    expect(board.post(DEV, "patchNotes", "0.0.9", "").type).toBe("boardError");
+    const id = (board.post(DEV, "announcements", "Server moves", "x".repeat(NEWS_TEXT_MAX + 10)) as Reply<"boardDone">).item;
+    expect(open(board, id).text).toHaveLength(NEWS_TEXT_MAX);
+    expect(BOARD_TEXT_MAX).toBeLessThan(NEWS_TEXT_MAX);
+    expect(news(board).items).toMatchObject([{ id, title: "Server moves", byDev: true, canEdit: false, canDelete: false }]);
+    expect(news(board, DEV).items[0]).toMatchObject({ canEdit: true, canDelete: true });
+  });
+
+  it("has no votes and is not implemented; the newest is first", () => {
+    const { board, clock } = setup();
+    const ids = [1, 2, 3].map((i) => {
+      clock.now += 1000;
+      return (board.post(DEV, "announcements", `News ${i}`, "") as Reply<"boardDone">).item;
+    });
+    board.vote(ALICE, ids[0], 1);
+    expect(board.vote(ALICE, ids[0], 1)).toEqual({ type: "boardError", text: "There are no votes on the news board." });
+    expect(news(board).items.map((i) => i.id)).toEqual([...ids].reverse());
+    expect(board.setImplemented(DEV, ids[0], true)).toBe(false);
+    expect(list(board, ALICE, "new", 0, "implemented").items).toEqual([]);
+    // Nothing of the news is on the dev board.
+    expect(list(board, ALICE, "new", 0, "dev").items).toEqual([]);
+  });
+
+  it("everybody with an account comments under the news", () => {
+    const { board } = setup();
+    const id = (board.post(DEV, "announcements", "News", "") as Reply<"boardDone">).item;
+    expect(board.comment(BOB, id, "Nice").type).toBe("boardDone");
+    expect(board.comment(GUEST, id, "Nice").type).toBe("boardError");
+    expect(open(board, id).comments).toMatchObject([{ author: "Bob", text: "Nice" }]);
+  });
+
+  it("a developer changes a post of the news, nobody else, and nothing on the dev board", () => {
+    const { board } = setup();
+    const id = (board.post(DEV, "announcements", "News", "Old") as Reply<"boardDone">).item;
+    expect(board.edit(ALICE, id, "Mine", "")).toEqual({ type: "boardError", text: "Only the developers can change the news." });
+    expect(board.edit(DEV, id, " ", "")).toEqual({ type: "boardError", text: "Give it a title." });
+    expect(board.edit(DEV, id, "Better news", "New")).toEqual({ type: "boardDone", done: "edit", item: id });
+    expect(open(board, id)).toMatchObject({ item: { title: "Better news" }, text: "New" });
+    const idea = post(board, DEV, "Idea", "dev");
+    expect(board.edit(DEV, idea, "Changed", "").type).toBe("boardError");
+    expect(board.edit(DEV, 999, "Changed", "").type).toBe("boardGone");
+  });
+
+  it("gets the patch notes of every new version once, with their date, and keeps what a developer changed", () => {
+    const { board } = setup();
+    expect(board.addPatchNotes(NOTES)).toEqual(["0.0.1", "0.0.2"]);
+    const items = news(board, ALICE, "patchNotes").items;
+    expect(items.map((i) => [i.title, i.author])).toEqual([["Patch 0.0.2", PATCH_NOTES_AUTHOR], ["Patch 0.0.1", PATCH_NOTES_AUTHOR]]);
+    expect(open(board, items[1].id).text).toBe("- Armour");
+    board.edit(DEV, items[1].id, "Patch 0.0.1: armour", "- Elemental armour");
+    expect(board.addPatchNotes([...NOTES, { version: "0.0.3", date: "2026-12-22", text: "- More" }])).toEqual(["0.0.3"]);
+    expect(open(board, items[1].id)).toMatchObject({ item: { title: "Patch 0.0.1: armour" }, text: "- Elemental armour" });
+  });
+
+  it("does not bring back patch notes that a developer deleted", () => {
+    const { board } = setup();
+    board.addPatchNotes(NOTES);
+    const [newest] = news(board, ALICE, "patchNotes").items;
+    expect(board.deleteItem(DEV, newest.id)).toBe(true);
+    expect(board.addPatchNotes(NOTES)).toEqual([]);
+    expect(news(board, ALICE, "patchNotes").items.map((i) => i.title)).toEqual(["Patch 0.0.1"]);
+  });
+});
+
 describe("deleting", () => {
   it("is for who wrote it and for developers; an item goes with everything on it", () => {
     const { board } = setup();
@@ -202,7 +276,16 @@ it("E at the board in the town opens it", () => {
   world.addPlayer("a", "Alice", { progress });
   expect(world.ownState("a")!.hint).toBe(BOARD_HINT);
   world.jobKey("a", true);
-  expect(world.ownState("a")!.events).toEqual([{ type: "board" }]);
+  expect(world.ownState("a")!.events).toEqual([{ type: "board", board: "dev" }]);
+});
+
+it("E at the news board in the town opens that one", () => {
+  const world = testWorld(undefined, TOWN_MAP);
+  const progress = { ...parseProgress("{}", "fire"), mapId: "town" as const, position: { x: NEWS_BOARD_PLACE.x, y: NEWS_BOARD_PLACE.y + NEWS_BOARD_PLACE.radius + 12 } };
+  world.addPlayer("a", "Alice", { progress });
+  expect(world.ownState("a")!.hint).toBe(NEWS_BOARD_HINT);
+  world.jobKey("a", true);
+  expect(world.ownState("a")!.events).toEqual([{ type: "board", board: "news" }]);
 });
 
 it("the board is kept in its file", () => {
@@ -259,6 +342,16 @@ describe("the messages about the board", () => {
     d.handle("b", { type: "boardDelete", item: id }); // not allowed
     d.handle("a", { type: "boardDelete", item: id });
     expect(take()).toEqual(["b:boardItem", "a:boardGone", "b:boardGone"]);
+  });
+
+  it("everybody who looks at a post of the news sees it changed", () => {
+    const { desk: d, take, board, members } = desk();
+    members.d = DEV;
+    const id = (board.post(DEV, "announcements", "News", "") as Reply<"boardDone">).item;
+    d.handle("a", { type: "boardOpen", item: id });
+    take();
+    d.handle("d", { type: "boardEdit", item: id, title: "News!", text: "More" });
+    expect(take()).toEqual(["d:boardDone", "a:boardItem"]);
   });
 
   it("everybody who looks at a post sees that it is implemented", () => {

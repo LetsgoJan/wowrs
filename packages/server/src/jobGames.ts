@@ -1,7 +1,6 @@
 import {
-  BOARD_HINT,
   WIZARD_RANGE,
-  boardObstacles,
+  mapBoards,
   JOB_NPCS,
   JOB_START_RANGE,
   SHOP_HINT,
@@ -52,8 +51,8 @@ export class JobSystems {
   /** The job NPCs on the map (their balls are in the World). */
   private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
   private wizards: { x: number; y: number; radius: number }[] = [];
-  /** The dev board, on the map of the town. */
-  private boards: { x: number; y: number; radius: number }[];
+  /** The dev board and the news board, on the map of the town. */
+  private boards: ReturnType<typeof mapBoards>;
   /** What else E can do for a player (quests). It goes before a job NPC at the same distance. */
   extraActions: (player: Ball) => KeyAction[] = () => [];
 
@@ -61,7 +60,7 @@ export class JobSystems {
     this.fishing = new FishingWaters(map, random);
     this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
     this.stations = mapStations(map);
-    this.boards = boardObstacles(map);
+    this.boards = mapBoards(map);
     this.quarry = new Quarry(
       this.fixedSpots.filter((s) => s.job === "mining"),
       random,
@@ -138,7 +137,7 @@ export class JobSystems {
       });
     }
     for (const board of this.boards) {
-      options.push({ distance: distanceToSpot(player, board), hint: BOARD_HINT, act: () => this.jobs.tell(player.id, { type: "board" }) });
+      options.push({ distance: distanceToSpot(player, board), hint: board.hint, act: () => this.jobs.tell(player.id, { type: "board", board: board.kind }) });
     }
     for (const wizard of this.wizards) {
       if (Math.hypot(player.x - wizard.x, player.y - wizard.y) > WIZARD_RANGE) continue;

@@ -2,30 +2,56 @@ import { tileCenter, type GameMap } from "./map";
 import { TOWN_MAP } from "./maps";
 
 /**
- * The dev board in the starter town (see Dev board in docs/DESIGN.md): what players and developers
- * want in the game, with votes and comments. The server decides everything.
+ * The boards in the starter town (see Dev board and News board in docs/DESIGN.md). The dev board: what players and
+ * developers want in the game, with votes and comments. The news board: announcements and patch notes, with comments.
+ * Both keep their posts in the same way. The server decides everything.
  */
 
-/** Where it stands: on the square, north-west of the player spawn. Nothing can move through it. */
+/** Which board. */
+export type BoardKind = "dev" | "news";
+
+/** Where the dev board stands: on the square, north-west of the player spawn. Nothing can move through it. */
 export const BOARD_PLACE = { x: tileCenter(755), y: tileCenter(676), radius: 20 };
 export const BOARD_HINT = "Press E to read the dev board";
+/** The news board: across the fountain from the dev board, north-east of the player spawn. */
+export const NEWS_BOARD_PLACE = { x: tileCenter(778), y: tileCenter(676), radius: 20 };
+export const NEWS_BOARD_HINT = "Press E to read the news board";
 
-export function boardObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
-  return map === TOWN_MAP ? [BOARD_PLACE] : [];
+/** The boards on a map, with what they are. */
+export function mapBoards(map: GameMap): { kind: BoardKind; x: number; y: number; radius: number; hint: string; label: string }[] {
+  if (map !== TOWN_MAP) return [];
+  return [
+    { kind: "dev", ...BOARD_PLACE, hint: BOARD_HINT, label: "Dev board" },
+    { kind: "news", ...NEWS_BOARD_PLACE, hint: NEWS_BOARD_HINT, label: "News board" },
+  ];
 }
 
-/** Only developers post in "dev", everybody with an account in "community". */
-export const BOARD_TABS = ["dev", "community"] as const;
+export function boardObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
+  return mapBoards(map).map(({ x, y, radius }) => ({ x, y, radius }));
+}
+
+/**
+ * The tabs where posts are. Dev board: only developers post in "dev", everybody with an account in "community".
+ * News board: only developers post in "announcements"; "patchNotes" come from the deploys.
+ */
+export const BOARD_TABS = ["dev", "community", "announcements", "patchNotes"] as const;
 export type BoardTab = (typeof BOARD_TABS)[number];
-/** The lists of the board: the posts of a tab that are not in the game yet, or all that are. */
+/** The tabs of the news board: no votes, the newest first, and developers can change the posts. */
+export const NEWS_TABS: readonly BoardTab[] = ["announcements", "patchNotes"];
+export const isNewsTab = (tab: BoardTab | BoardList): boolean => (NEWS_TABS as readonly string[]).includes(tab);
+/** The lists of the boards: the posts of a tab (on the dev board those that are not in the game yet), or all that are. */
 export const BOARD_LISTS = [...BOARD_TABS, "implemented"] as const;
 export type BoardList = (typeof BOARD_LISTS)[number];
+/** The lists of each board, in the order of its tabs. */
+export const BOARD_LISTS_OF: Record<BoardKind, readonly BoardList[]> = { dev: ["dev", "community", "implemented"], news: ["announcements", "patchNotes"] };
 /** The highest score first, or the newest first (the last implemented under "implemented"). */
 export const BOARD_SORTS = ["top", "new"] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
 export const BOARD_TITLE_MAX = 80;
 export const BOARD_TEXT_MAX = 1000;
+/** A post on the news board can be longer: patch notes are. */
+export const NEWS_TEXT_MAX = 5000;
 export const BOARD_COMMENT_MAX = 500;
 /** Items on one page of the list. */
 export const BOARD_PAGE_SIZE = 20;
@@ -55,6 +81,8 @@ export interface BoardItem {
   ownVote: BoardVote;
   comments: number;
   canDelete: boolean;
+  /** A developer can change posts on the news board. */
+  canEdit: boolean;
   /** How long ago it was implemented (ms); null: it is not. Nobody can vote on it any more then. */
   implementedAge: number | null;
 }
@@ -79,6 +107,8 @@ export type BoardRequest =
   | { type: "boardClose" }
   | { type: "boardVote"; item: number; vote: BoardVote }
   | { type: "boardPost"; tab: BoardTab; title: string; text: string }
+  /** A developer changes a post on the news board. */
+  | { type: "boardEdit"; item: number; title: string; text: string }
   | { type: "boardComment"; item: number; text: string }
   | { type: "boardDelete"; item: number }
   /** A developer tells that a post is in the game now, or is not after all. */
@@ -86,8 +116,8 @@ export type BoardRequest =
   | { type: "boardDeleteComment"; comment: number };
 
 export type BoardReply =
-  /** E at the board: open the window. */
-  | { type: "board" }
+  /** E at a board: open its window. */
+  | { type: "board"; board: BoardKind }
   /** A page of a list. `votes`: for how much a vote of this player counts. */
   | { type: "boardItems"; tab: BoardList; sort: BoardSort; page: number; more: boolean; items: BoardItem[]; role: BoardRole; votes: number }
   /** One item, with its text and its comments (the oldest first). */
@@ -95,7 +125,7 @@ export type BoardReply =
   /** The own vote is counted. */
   | { type: "boardVoted"; item: number; score: number; ownVote: BoardVote }
   /** What was written is on the board: `item` is where. */
-  | { type: "boardDone"; done: "post" | "comment"; item: number }
+  | { type: "boardDone"; done: "post" | "comment" | "edit"; item: number }
   /** This item is deleted. */
   | { type: "boardGone"; item: number }
   | { type: "boardError"; text: string };
@@ -126,6 +156,8 @@ export function parseBoardRequest(msg: Record<string, unknown>): BoardRequest | 
       return isId(item) && typeof implemented === "boolean" ? { type: "boardImplemented", item, implemented } : null;
     case "boardPost":
       return isTab(tab) && typeof title === "string" && typeof text === "string" ? { type: "boardPost", tab, title, text } : null;
+    case "boardEdit":
+      return isId(item) && typeof title === "string" && typeof text === "string" ? { type: "boardEdit", item, title, text } : null;
     case "boardComment":
       return isId(item) && typeof text === "string" ? { type: "boardComment", item, text } : null;
     case "boardDeleteComment":

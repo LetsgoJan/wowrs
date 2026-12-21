@@ -15,6 +15,7 @@ import {
   JOB_START_RANGE,
   jobBlocker,
   levelForXp,
+  type BoardKind,
   type Element,
   type JobId,
   type JobView,
@@ -75,8 +76,8 @@ export type JobEvent =
   | { type: "shop" }
   /** The Banker: open the bank. */
   | { type: "bank" }
-  /** E at the dev board: open its window. */
-  | { type: "board" };
+  /** E at a board: open its window. */
+  | { type: "board"; board: BoardKind };
 
 /** Distance between the edge of a ball and the edge of a work spot (negative when they overlap). */
 export function distanceToSpot(ball: Ball, spot: { x: number; y: number; radius: number }): number {

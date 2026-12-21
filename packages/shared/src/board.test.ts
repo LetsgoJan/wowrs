@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { BOARD_PLACE, BOARD_TEXT_MAX, BOARD_TITLE_MAX, cleanBoardText, cleanBoardTitle } from "./board";
-import { TILE_SIZE } from "./constants";
+import { BOARD_PLACE, BOARD_TEXT_MAX, BOARD_TITLE_MAX, NEWS_BOARD_PLACE, cleanBoardText, cleanBoardTitle, mapBoards } from "./board";
+import { BALL_RADIUS, TILE_SIZE } from "./constants";
 import { isBlocked } from "./map";
 import { TOWN_MAP } from "./maps";
 import { parseClientMessage } from "./protocol";
-import { mapObstacles } from "./workObjects";
+import { mapObstacles, mapPlaceLabels } from "./workObjects";
 
 const parse = (msg: object) => parseClientMessage(JSON.stringify(msg));
 
@@ -21,6 +21,9 @@ describe("messages about the dev board", () => {
       { type: "boardDelete", item: 3 },
       { type: "boardDeleteComment", comment: 8 },
       { type: "boardImplemented", item: 3, implemented: true },
+      { type: "boardList", tab: "patchNotes", sort: "new", page: 0 },
+      { type: "boardPost", tab: "announcements", title: "A", text: "B" },
+      { type: "boardEdit", item: 3, title: "A", text: "B" },
     ];
     for (const msg of good) expect(parse({ ...msg, extra: 1 })).toEqual(msg);
   });
@@ -38,6 +41,7 @@ describe("messages about the dev board", () => {
       { type: "boardImplemented", item: 3, implemented: 1 },
       { type: "boardComment", item: 3 },
       { type: "boardDeleteComment", comment: 0 },
+      { type: "boardEdit", item: 3, title: "A" },
     ]) expect(parse(msg)).toBeNull();
   });
 });
@@ -51,11 +55,29 @@ describe("texts on the dev board", () => {
   });
 });
 
-describe("the dev board on the map", () => {
-  it("stands on the square, where a player can walk around it, and blocks", () => {
-    const reach = Math.ceil((BOARD_PLACE.radius + 20) / TILE_SIZE);
-    const tile = { x: Math.floor(BOARD_PLACE.x / TILE_SIZE), y: Math.floor(BOARD_PLACE.y / TILE_SIZE) };
-    for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) expect(isBlocked(TOWN_MAP, tile.x + dx, tile.y + dy)).toBe(false);
-    expect(mapObstacles(TOWN_MAP)).toContainEqual(BOARD_PLACE);
+describe("the boards on the map", () => {
+  it("stand on the square, where a player can walk around them, and block", () => {
+    for (const place of [BOARD_PLACE, NEWS_BOARD_PLACE]) {
+      const reach = Math.ceil((place.radius + 20) / TILE_SIZE);
+      const tile = { x: Math.floor(place.x / TILE_SIZE), y: Math.floor(place.y / TILE_SIZE) };
+      for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) expect(isBlocked(TOWN_MAP, tile.x + dx, tile.y + dy)).toBe(false);
+      expect(mapObstacles(TOWN_MAP)).toContainEqual(place);
+    }
+  });
+
+  it("leave room for a player between them and everything else that blocks", () => {
+    for (const place of [BOARD_PLACE, NEWS_BOARD_PLACE]) {
+      for (const o of mapObstacles(TOWN_MAP)) {
+        if (o.x === place.x && o.y === place.y) continue;
+        expect(Math.hypot(o.x - place.x, o.y - place.y) - o.radius - place.radius).toBeGreaterThan(2 * BALL_RADIUS);
+      }
+    }
+  });
+
+  it("are the dev board and the news board, both named on the map", () => {
+    expect(mapBoards(TOWN_MAP).map((b) => b.kind)).toEqual(["dev", "news"]);
+    const labels = mapPlaceLabels(TOWN_MAP).map((l) => l.text);
+    expect(labels).toContain("Dev board");
+    expect(labels).toContain("News board");
   });
 });

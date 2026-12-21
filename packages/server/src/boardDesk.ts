@@ -44,6 +44,12 @@ export class BoardDesk {
         if (reply.type === "boardDone") this.show(id, member, reply.item);
         break;
       }
+      case "boardEdit": {
+        const reply = this.board.edit(member, msg.item, msg.title, msg.text);
+        this.send(id, reply);
+        if (reply.type === "boardDone") this.refresh(msg.item);
+        break;
+      }
       case "boardComment": {
         const reply = this.board.comment(member, msg.item, msg.text);
         this.send(id, reply);
