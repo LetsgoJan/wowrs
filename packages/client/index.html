@@ -360,6 +360,12 @@
         <button type="button" role="tab" data-admin-table="board_items" aria-selected="false">Posts</button>
         <button type="button" role="tab" data-admin-table="board_votes" aria-selected="false">Votes</button>
         <button type="button" role="tab" data-admin-table="board_comments" aria-selected="false">Comments</button>
+        <button type="button" role="tab" data-admin-table="board_deleted_versions" aria-selected="false">Deleted versions</button>
+        <button type="button" role="tab" data-admin-table="friend_requests" aria-selected="false">Friend requests</button>
+        <button type="button" role="tab" data-admin-table="friendships" aria-selected="false">Friendships</button>
+        <button type="button" role="tab" data-admin-table="friend_messages" aria-selected="false">Messages</button>
+        <button type="button" role="tab" data-admin-table="friend_reads" aria-selected="false">Messages read</button>
+        <button type="button" role="tab" data-admin-table="chat_lines" aria-selected="false">Chat</button>
       </div>
       <p id="admin-message" class="message" role="alert"></p>
 
@@ -385,7 +391,7 @@
         <div id="admin-fields"></div>
         <div class="admin-bar">
           <button type="button" id="admin-delete" class="plank small quiet">Delete</button>
-          <button type="submit" class="plank small">Save</button>
+          <button type="submit" id="admin-save" class="plank small">Save</button>
         </div>
       </form>
     </section>

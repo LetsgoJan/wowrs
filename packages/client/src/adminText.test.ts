@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ADMIN_PAGE_SIZE } from "@wowrs/shared";
-import { cellText, changedValues, hasNextPage, pageText } from "./adminText";
+import { cellText, changedValues, hasNextPage, headText, nextSort, pageText, sameSort } from "./adminText";
 
 describe("admin window texts", () => {
   it("shows a time as a date, and other values as they are", () => {
@@ -24,5 +24,21 @@ describe("admin window texts", () => {
     const original = { name: "Bob", coins: "5", health: "" };
     expect(changedValues(original, { name: "Bob", coins: "6", health: "", pin: "" })).toEqual({ coins: "6" });
     expect(changedValues(original, { name: "Bob", coins: "5", health: "", pin: "1234" })).toEqual({ pin: "1234" });
+  });
+
+  it("sorts on a column: a new one ascending (times newest first), the same one the other way", () => {
+    expect(nextSort(undefined, 2)).toEqual({ column: 2, desc: false });
+    expect(nextSort(undefined, 4, "time")).toEqual({ column: 4, desc: true });
+    expect(nextSort({ column: 2, desc: false }, 2)).toEqual({ column: 2, desc: true });
+    expect(nextSort({ column: 2, desc: true }, 2)).toEqual({ column: 2, desc: false });
+    expect(nextSort({ column: 2, desc: true }, 0)).toEqual({ column: 0, desc: false });
+  });
+
+  it("shows the order with an arrow on the head of its column", () => {
+    expect(headText("Coins", 3, undefined)).toBe("Coins");
+    expect(headText("Coins", 3, { column: 3, desc: false })).toBe("Coins ▲");
+    expect(headText("Coins", 3, { column: 3, desc: true })).toBe("Coins ▼");
+    expect(headText("Coins", 3, { column: 1, desc: true })).toBe("Coins");
+    expect([sameSort(undefined, undefined), sameSort({ column: 1, desc: true }, { column: 1, desc: true }), sameSort(undefined, { column: 0, desc: false })]).toEqual([true, true, false]);
   });
 });

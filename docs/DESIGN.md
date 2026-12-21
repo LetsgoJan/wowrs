@@ -1869,19 +1869,33 @@ The attack on the village:
   2 seconds. On the title screen it only says to join the game first.
 
 ## Admin
-- A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: the characters, and the posts,
-  votes and comments of the dev board. Only in the game, also on the real server. The server checks every request.
+- A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: every table of the database
+  (the characters; the posts, votes and comments of the boards and the versions of deleted patch notes; the friend
+  requests, friendships, messages and what was read of them; the chat lines). Only in the game, also on the real server.
+  The server checks every request.
 - First the PIN of the own account again, once per connection; wrong PINs count like wrong PINs when logging in.
-- A tab per table. The list shows 25 rows per page, the last saved or newest first, with a search field. A click on a row
+- A tab per table. The list shows 25 rows per page, the last saved or newest first, with a search field. A click on the
+  head of a column sorts the list on it (over all pages, also with a search): first ascending (times and durations:
+  the newest or longest first), a second click the other way; an arrow shows it. Numbers sort as numbers, names and
+  texts without regard to capitals. Another tab starts in the usual order again. A click on a row
   opens its form: change it (only what was changed is sent), or delete it (a second click makes sure). "New row" makes
   one. A value that is not right is refused with what is wrong, and nothing of the change is saved.
 - Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
-  inventory, equipment, quests and bank as JSON (an empty bank: no account). A crate of the Grey Gull needs that step of Forty Paces.
+  inventory, equipment, quests and bank as JSON (an empty bank: no account), the pet (none or its element), the
+  counters of the leaderboard and the tutorial tasks as JSON, and how much of Frelyord it explored (a percentage; it
+  can only be reset to nothing). A crate of the Grey Gull needs that step of Forty Paces.
   A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN. The total play time is shown in the list and the form, in hours and
   minutes; it cannot be changed.
+- Posts: also whether it is implemented (only posts of the dev and community tabs; yes keeps the time it already had,
+  else from now) and the version of patch notes (only patch notes; each version once).
+- Friend requests and friendships are between two characters that exist and are not the same, once per two (in
+  either order), and a request not between friends. A message goes from a character to another one, with a text of
+  at most the length of a chat message. A chat line is the JSON of a line of a player or of the server; the chat in
+  the game shows a change after a restart of the server. What was read of the messages and the versions of deleted
+  patch notes can only be looked at and deleted.
 - A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
   was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its
   connection.

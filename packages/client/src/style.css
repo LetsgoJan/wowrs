@@ -1626,6 +1626,34 @@ li.board-row:hover {
 
 #admin th {
   color: var(--gold);
+  white-space: nowrap;
+}
+
+/* A column to sort on: click the head; the arrow shows the order. */
+#admin th button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#admin th button:hover,
+#admin th button:focus-visible {
+  color: #fff4d8;
+  outline: none;
+  text-decoration: underline;
+}
+
+/* Ten tables: the tabs wrap onto a second line. */
+#admin .tabs {
+  flex-wrap: wrap;
+}
+
+#admin .tabs button {
+  flex: 1 1 auto;
+  font-size: 17px;
 }
 
 #admin tbody tr {
@@ -1673,7 +1701,12 @@ li.board-row:hover {
 }
 
 #admin-fields [data-field="inventory"],
-#admin-fields [data-field="quests"] {
+#admin-fields [data-field="quests"],
+#admin-fields [data-field="equipment"],
+#admin-fields [data-field="bank"],
+#admin-fields [data-field="counts"],
+#admin-fields [data-field="tutorial"],
+#admin-fields [data-field="line"] {
   font: 13px/1.4 ui-monospace, Consolas, monospace;
 }
 

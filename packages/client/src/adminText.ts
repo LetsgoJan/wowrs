@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, type AdminFieldKind, type AdminValues } from "@wowrs/shared";
+import { ADMIN_PAGE_SIZE, type AdminFieldKind, type AdminSort, type AdminValues } from "@wowrs/shared";
 
 /** What the admin window shows of a value: a time as a date and time of this computer, a duration in hours and minutes. */
 export function cellText(value: string, kind?: AdminFieldKind): string {
@@ -28,4 +28,23 @@ export function hasNextPage(page: number, total: number): boolean {
 /** The values that were changed in the form; a PIN only when one is filled in. */
 export function changedValues(original: AdminValues, current: AdminValues): AdminValues {
   return Object.fromEntries(Object.entries(current).filter(([name, value]) => (name === "pin" ? value !== "" : value !== (original[name] ?? ""))));
+}
+
+/**
+ * The order after a click on the head of a column: ascending on a new column (descending for times and durations:
+ * the newest or longest first), the other way on the same column.
+ */
+export function nextSort(current: AdminSort | undefined, column: number, kind?: AdminFieldKind): AdminSort {
+  if (current?.column === column) return { column, desc: !current.desc };
+  return { column, desc: kind === "time" || kind === "duration" };
+}
+
+/** The head of a column, with an arrow when the list is sorted on it. */
+export function headText(label: string, column: number, sort: AdminSort | undefined): string {
+  return sort?.column === column ? `${label} ${sort.desc ? "▼" : "▲"}` : label;
+}
+
+/** Are these the same order (both none, or the same column and direction)? */
+export function sameSort(a: AdminSort | undefined, b: AdminSort | undefined): boolean {
+  return a?.column === b?.column && a?.desc === b?.desc;
 }

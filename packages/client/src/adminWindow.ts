@@ -2,14 +2,16 @@ import {
   ADMIN_FIELDS,
   ADMIN_LIST,
   ADMIN_SEARCH_MAX,
+  ADMIN_VIEW_ONLY,
   MAX_PIN_LENGTH,
   type AdminField,
   type AdminReply,
   type AdminRequest,
+  type AdminSort,
   type AdminTable,
   type AdminValues,
 } from "@wowrs/shared";
-import { cellText, changedValues, hasNextPage, pageText } from "./adminText";
+import { cellText, changedValues, hasNextPage, headText, nextSort, pageText, sameSort } from "./adminText";
 import { button, element } from "./dom";
 
 /**
@@ -39,11 +41,15 @@ export class AdminWindow {
   private fields = this.root.querySelector<HTMLElement>("#admin-fields")!;
   private rowTitle = this.root.querySelector<HTMLElement>("#admin-row-title")!;
   private deleteButton = this.root.querySelector<HTMLButtonElement>("#admin-delete")!;
+  private newButton = this.root.querySelector<HTMLButtonElement>("#admin-new")!;
+  private saveButton = this.root.querySelector<HTMLButtonElement>("#admin-save")!;
 
   private send: (message: AdminRequest) => void;
   private unlocked = false;
   private table: AdminTable = "characters";
   private page = 0;
+  /** The order of the list; none: the last saved or newest first. */
+  private sort: AdminSort | undefined;
   private view: View = "unlock";
   /** The row in the form (null: a new one), and its values as the server sent them. */
   private key: string | null = null;
@@ -63,6 +69,7 @@ export class AdminWindow {
       tab.addEventListener("click", () => {
         this.table = tab.dataset.adminTable as AdminTable;
         this.search.value = "";
+        this.sort = undefined;
         this.showList();
       });
     }
@@ -73,7 +80,7 @@ export class AdminWindow {
         this.askList();
       }, SEARCH_DELAY_MS);
     });
-    this.root.querySelector("#admin-new")!.addEventListener("click", () => this.openRow(null));
+    this.newButton.addEventListener("click", () => this.openRow(null));
     this.root.querySelector("#admin-back")!.addEventListener("click", () => this.showList(false));
     this.form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -121,7 +128,9 @@ export class AdminWindow {
         this.showList();
         break;
       case "adminRows":
-        if (this.view === "list" && msg.table === this.table && msg.page === this.page && msg.search === this.search.value.trim()) this.drawList(msg);
+        if (this.view === "list" && msg.table === this.table && msg.page === this.page && msg.search === this.search.value.trim() && sameSort(msg.sort, this.sort)) {
+          this.drawList(msg);
+        }
         break;
       case "adminRow":
         if (this.view === "row" && msg.table === this.table && msg.key === this.key) this.drawRow(msg.values);
@@ -157,6 +166,10 @@ export class AdminWindow {
       tab.hidden = view === "unlock";
       tab.setAttribute("aria-selected", String(tab.dataset.adminTable === this.table));
     }
+    // Some tables can only be looked at and deleted from.
+    const viewOnly = ADMIN_VIEW_ONLY.includes(this.table);
+    this.newButton.hidden = viewOnly;
+    this.saveButton.hidden = viewOnly;
   }
 
   /** The list of the table: from the first page, or as it was. */
@@ -170,7 +183,7 @@ export class AdminWindow {
   }
 
   private askList(): void {
-    this.send({ type: "adminList", table: this.table, search: this.search.value.trim(), page: this.page });
+    this.send({ type: "adminList", table: this.table, search: this.search.value.trim(), page: this.page, ...(this.sort ? { sort: this.sort } : {}) });
   }
 
   private turnPage(change: 1 | -1): void {
@@ -180,7 +193,15 @@ export class AdminWindow {
 
   private drawList({ rows, total }: Extract<AdminReply, { type: "adminRows" }>): void {
     const columns = ADMIN_LIST[this.table];
-    const head = element("tr", "", ...columns.map((c) => element("th", "", c.label)));
+    const head = element(
+      "tr",
+      "",
+      ...columns.map((c, i) => {
+        const th = element("th", "", button("", headText(c.label, i, this.sort), () => this.sortOn(i)));
+        th.setAttribute("aria-sort", this.sort?.column === i ? (this.sort.desc ? "descending" : "ascending") : "none");
+        return th;
+      }),
+    );
     const body = rows.map((row) => {
       const tr = element("tr", "", ...row.cells.map((cell, i) => element("td", "", cellText(cell, columns[i]?.kind))));
       tr.tabIndex = 0;
@@ -196,6 +217,13 @@ export class AdminWindow {
       element("span", "", pageText(this.page, total)),
       ...(hasNextPage(this.page, total) ? [button("help-link", "Next ›", () => this.turnPage(1))] : []),
     );
+  }
+
+  /** A click on the head of a column: sort on it, or the other way; from the first page. */
+  private sortOn(column: number): void {
+    this.sort = nextSort(this.sort, column, ADMIN_LIST[this.table][column]?.kind);
+    this.page = 0;
+    this.askList();
   }
 
   private openRow(key: string | null): void {
