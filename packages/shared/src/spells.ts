@@ -23,6 +23,8 @@ export const ALTAR_ELEMENTS: Partial<Record<Marker, Element>> = {
 export const WIZARD_NAME = "Wizard";
 /** Within this distance of the Wizard (center to center), every spell is unlocked. */
 export const WIZARD_RANGE = 50;
+/** What a player is told when it tries to switch to a spell that is locked (key or click). */
+export const SPELL_LOCKED_NOTICE = "Change your element at the Wizard.";
 
 /** Does a ball of radius `radius` at (x, y) touch the altar at (altarX, altarY)? */
 export function touchesAltar(x: number, y: number, radius: number, altarX: number, altarY: number, tolerance: number): boolean {

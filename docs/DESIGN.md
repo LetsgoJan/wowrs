@@ -799,7 +799,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 
 ## Elemental spells
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
-- Every spell starts locked: a player cannot switch to a locked spell (the key does nothing).
+- Every spell starts locked: a player cannot switch to a locked spell. Trying it (its key or a click on it) shows
+  "Change your element at the Wizard." (like a job message); the key or a click of the active element shows nothing.
   Their random start element stays active even though it is locked.
 - A player unlocks a spell for good at the altar of its element (see Map): their ball touches the stone (distance at
   most their radius + 18 + the contact tolerance) and stands still there, without taking damage, for 1.3 seconds

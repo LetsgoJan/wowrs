@@ -142,8 +142,13 @@ describe("World: elemental spells", () => {
     for (let i = 0; i < 10; i++) world.tick(50);
     expect(spells(world)).toEqual([]);
     expect(element(world)).toBe(target);
+    world.ownState("a"); // forget the events so far
     world.setElement("a", ELEMENTS.find((e) => e !== target)!);
     expect(element(world)).toBe(target);
+    expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: "Change your element at the Wizard." }]);
+    // The active element is no switch: nothing to tell.
+    world.setElement("a", target);
+    expect(world.ownState("a")!.events).toEqual([]);
   });
 
   it("the Wizard cannot be fought and does not move", () => {

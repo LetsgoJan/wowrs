@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -878,11 +878,16 @@ export class World {
 
   /**
    * Switches the active element (elemental spell) of a player, but only to a spell that is
-   * available: unlocked at its altar, or any while near the Wizard.
+   * available: unlocked at its altar, or any while near the Wizard. Trying a locked one tells the
+   * player SPELL_LOCKED_NOTICE.
    */
   setElement(id: string, element: Element): void {
     const ball = this.balls.get(id);
-    if (!ball || !this.availableSpells(ball).includes(element)) return;
+    if (!ball || ball.isNpc || element === ball.element) return;
+    if (!this.availableSpells(ball).includes(element)) {
+      this.tell(id, SPELL_LOCKED_NOTICE);
+      return;
+    }
     ball.element = element;
     updatePlayerStats(ball); // attack follows the active element
   }
