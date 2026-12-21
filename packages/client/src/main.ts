@@ -221,7 +221,7 @@ const menu = new Menu(volumes, {
   onFriendsClose: () => friends.closed(),
 });
 // The map (in the menu).
-const worldMap = new WorldMapWindow();
+const worldMap = new WorldMapWindow(() => send({ type: "mapPlayers" }));
 
 // The leaderboard (in the menu).
 const leaderboard = new LeaderboardWindow((message) => send(message));
@@ -547,6 +547,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       sounds.add({ sound: "uiClick" });
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
+    } else if (msg.type === "mapPlayers") {
+      worldMap.showPlayers(msg);
     } else if (msg.type === "leaderboard") {
       leaderboard.receive(msg);
     } else if (isFriendReply(msg)) {

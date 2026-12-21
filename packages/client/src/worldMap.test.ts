@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
 import { BANK_HOUSE, KITCHEN, SMITHY } from "@wowrs/shared";
-import { landAt, mapNames, mapPoint, mapSymbols, pinPoint, questMarks, roughMap, whereText } from "./worldMap";
+import { frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
 
@@ -106,5 +106,30 @@ describe("what is drawn on the map", () => {
     for (const kind of Object.keys(on)) expect(symbols.filter((s) => s.kind === kind).length).toBeGreaterThan(5);
     for (const s of symbols) expect(landAt(rough, s.x, s.y)).toBe(on[s.kind]);
     expect(mapSymbols(rough, names)).toEqual(symbols);
+  });
+});
+
+describe("other players on the map", () => {
+  const reply = {
+    type: "mapPlayers" as const,
+    players: [
+      { name: "Bob", x: 7000, y: 7000, friend: true },
+      { name: "Dave", x: 100, y: 200, friend: false },
+    ],
+    frelyord: [{ name: "Ann", friend: true }, { name: "Carl", friend: false }],
+  };
+
+  it("are dots at their place, friends marked as friends", () => {
+    expect(playerDots(reply)).toEqual([
+      { name: "Bob", at: mapPoint(TOWN_MAP, 7000, 7000), friend: true },
+      { name: "Dave", at: mapPoint(TOWN_MAP, 100, 200), friend: false },
+    ]);
+    expect(playerDots(null)).toEqual([]);
+  });
+
+  it("in Frelyord are named in a line below the map, which is empty when nobody is there", () => {
+    expect(frelyordText(reply)).toBe("In Frelyord: Ann, Carl");
+    expect(frelyordText({ ...reply, frelyord: [] })).toBe("");
+    expect(frelyordText(null)).toBe("");
   });
 });

@@ -1,7 +1,10 @@
-import type { QuestView } from "@wowrs/shared";
+import type { MapPlayersReply, QuestView } from "@wowrs/shared";
 import { element } from "./dom";
-import { pinPoint, questMarks, whereText, type Whereabouts } from "./worldMap";
+import { frelyordText, pinPoint, playerDots, questMarks, whereText, type Whereabouts } from "./worldMap";
 import { drawWorldMap } from "./worldMapDrawing";
+
+/** While the window is open, where the friends are is asked this often (ms). */
+const ASK_PLAYERS_MS = 1000;
 
 /** The window with the map (see World map in docs/DESIGN.md). The pin is an element over the canvas, so moving it does not draw the map again. */
 export class WorldMapWindow {
@@ -9,12 +12,20 @@ export class WorldMapWindow {
   private canvas = document.querySelector<HTMLCanvasElement>("#world-map-canvas")!;
   private pin = document.querySelector<SVGElement>("#world-map-pin")!;
   private where = document.querySelector<HTMLElement>("#world-map-where")!;
+  private players = document.querySelector<HTMLElement>("#world-map-players")!;
+  private frelyord = document.querySelector<HTMLElement>("#world-map-frelyord")!;
 
   /** The quest marks on the map now (their ids). */
   private marksShown = "";
   private marks = document.querySelector<HTMLElement>("#world-map-quests")!;
+  /** When the server was last asked where the other players are. */
+  private askedAt = -Infinity;
 
-  constructor() {
+  /** Asks the server where the friends are (it answers with showPlayers). */
+  private askPlayers: () => void;
+
+  constructor(askPlayers: () => void) {
+    this.askPlayers = askPlayers;
     window.addEventListener("resize", () => this.draw());
   }
 
@@ -23,6 +34,8 @@ export class WorldMapWindow {
     this.draw();
     // The letters of the names may still have to load.
     void document.fonts.load('44px "Pirata One"').then(() => this.draw());
+    this.showPlayers(null);
+    this.askedAt = -Infinity;
     this.update(player, quests);
   }
 
@@ -38,6 +51,27 @@ export class WorldMapWindow {
     this.updateMarks(quests);
     const text = whereText(player);
     if (this.where.textContent !== text) this.where.textContent = text;
+    const now = performance.now();
+    if (player && now - this.askedAt >= ASK_PLAYERS_MS) {
+      this.askedAt = now;
+      this.askPlayers();
+    }
+  }
+
+  /** Where the friends are (for a developer: everybody), from the server; null: nobody (yet). */
+  showPlayers(reply: MapPlayersReply | null): void {
+    this.players.replaceChildren(
+      ...playerDots(reply).map(({ name, at, friend }) => {
+        const dot = element("span", `world-map-player ${friend ? "friend" : "other"}`);
+        dot.style.left = `${at.x * 100}%`;
+        dot.style.top = `${at.y * 100}%`;
+        dot.append(element("span", "world-map-player-name", name));
+        return dot;
+      }),
+    );
+    const text = frelyordText(reply);
+    this.frelyord.textContent = text;
+    this.frelyord.hidden = text === "";
   }
 
   private updateMarks(quests: readonly QuestView[]): void {

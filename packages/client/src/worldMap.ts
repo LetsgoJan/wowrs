@@ -1,4 +1,4 @@
-import { INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
@@ -263,4 +263,15 @@ export function mapSymbols(rough: RoughMap, names: readonly MapName[]): MapSymbo
     }
   }
   return symbols.sort((a, b) => a.y - b.y);
+}
+
+/** The other players on the map (see World map in docs/DESIGN.md): friends, and for a developer everybody. */
+export function playerDots(reply: MapPlayersReply | null): { name: string; at: MapPoint; friend: boolean }[] {
+  return (reply?.players ?? []).map((p) => ({ name: p.name, at: mapPoint(TOWN_MAP, p.x, p.y), friend: p.friend }));
+}
+
+/** The line below the map with who is in Frelyord, which is not on it; empty when nobody is. */
+export function frelyordText(reply: MapPlayersReply | null): string {
+  const names = (reply?.frelyord ?? []).map((p) => p.name);
+  return names.length > 0 ? `In Frelyord: ${names.join(", ")}` : "";
 }
