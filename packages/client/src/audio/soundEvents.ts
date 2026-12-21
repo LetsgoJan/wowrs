@@ -1,5 +1,4 @@
 import {
-  ELEMENTS,
   ITEM_TYPES,
   TIDE_WARDEN,
   bulletPosition,
@@ -39,7 +38,8 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     if (b.frozen && !prev.frozen) events.push({ sound: "freeze", ...at });
     if (b.isNpc) continue;
     if (b.element !== prev.element) events.push({ sound: SPELL_SOUNDS[b.element], ...at });
-    if (ELEMENTS.some((e) => b.elementLevels[e] > prev.elementLevels[e])) events.push({ sound: "levelUp", ...at });
+    // Every level up (of any element in any combat style) raises the total level.
+    if (b.totalLevel > prev.totalLevel) events.push({ sound: "levelUp", ...at });
     if (b.id !== myId) continue;
     if (b.availableSpells.some((e) => !prev.availableSpells.includes(e))) events.push({ sound: nearWizard(b, now) ? "spellAvailable" : "spellUnlock" });
     if (b.recall !== undefined && recallStep(b.recall) !== recallStep(prev.recall)) events.push({ sound: RECALL_SOUNDS[recallStep(b.recall)] });

@@ -4,14 +4,17 @@ import {
   EQUIPMENT_SLOTS,
   INVENTORY_COLUMNS,
   INVENTORY_SLOTS,
-  elementLevels,
-  totalLevel,
+  COMBAT_STYLES,
+  styleLevels,
+  styleTotalLevel,
+  type CombatStyle,
   type Element,
   type Equipment,
   type EquipmentSlot,
-  type PerElement,
   type PlayerPossessions,
+  type StyleXp,
 } from "@wowrs/shared";
+import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
 import { drawItem } from "./itemIcons";
 import { drawSlotIcon, drawViewIcon } from "./panelIcons";
@@ -26,12 +29,16 @@ export const BAG_VIEWS = ["inventory", "equipment", "skills"] as const;
 export type BagView = (typeof BAG_VIEWS)[number];
 export const BAG_VIEW_NAMES: Record<BagView, string> = { inventory: "Inventory", equipment: "Equipment", skills: "Skills" };
 
-/** What the open inventory screen shows; `xp`: the own XP per element. */
+/** What the open inventory screen shows; `xp`: the own XP of every element in every combat style; `active`: its element and style. */
 export interface Bag {
   view: BagView;
   possessions: PlayerPossessions;
-  xp: PerElement | null;
+  xp: StyleXp | null;
+  active?: { element: Element; style: CombatStyle } | null;
 }
+
+/** A skill: an element in a combat style, or the total level. */
+export type Skill = { element: Element; style: CombatStyle } | "total";
 
 export const SLOT_SIZE = 40;
 const SLOT_GAP = 4;
@@ -53,9 +60,13 @@ const EQUIPMENT_CELLS: Record<EquipmentSlot, [column: number, row: number]> = {
   ring: [2, 4],
 };
 const EQUIPMENT_STEP = { x: 58, y: 60 };
-/** The skills: 2 columns and 4 rows; the last place is for the total level. */
-const SKILL_RADIUS = 21;
-const LEVEL_FONT = "bold 20px system-ui, sans-serif";
+/**
+ * The skills: a row for each element (its symbol, then its level in melee, ranged and magic), below a row with the
+ * pictures of the combat styles, and the total level at the bottom.
+ */
+const SKILL_RADIUS = 14;
+const SKILL_SYMBOL_WIDTH = 40;
+const LEVEL_FONT = "bold 18px system-ui, sans-serif";
 const FONT = "bold 16px system-ui, sans-serif";
 
 const COLORS = {
@@ -89,8 +100,14 @@ export interface InventoryLayout {
   slots: Rect[];
   /** One square per equipment slot, in the order of EQUIPMENT_SLOTS. */
   equipment: Rect[];
-  /** One place per element, in their order, and the last for the total level. */
-  skills: Rect[];
+  /** One cell per element in each combat style: row by row (elements in their order), melee, ranged, magic. */
+  skills: { element: Element; style: CombatStyle; rect: Rect }[];
+  /** The middle of the symbol of every element, in their order. */
+  skillSymbols: { element: Element; x: number; y: number }[];
+  /** The middle of the picture of every combat style, above its column. */
+  styleHeads: { style: CombatStyle; x: number; y: number }[];
+  /** The total level, at the bottom. */
+  total: Rect;
 }
 
 /** Where everything of the inventory screen goes on a screen of width x height. */
@@ -114,7 +131,11 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const tabWidth = (gridWidth - (BAG_VIEWS.length - 1) * SLOT_GAP) / BAG_VIEWS.length;
   const contentHeight = POUCH_HEIGHT + PADDING + gridHeight;
   const equipmentTop = top + (contentHeight - 4 * EQUIPMENT_STEP.y - SLOT_SIZE) / 2;
-  const skillHeight = contentHeight / 4;
+  // A row for the pictures, one per element and one for the total level.
+  const skillHeight = contentHeight / (ELEMENTS.length + 2);
+  const cellWidth = (gridWidth - SKILL_SYMBOL_WIDTH) / COMBAT_STYLES.length;
+  const cellX = (i: number) => gridX + SKILL_SYMBOL_WIDTH + i * cellWidth;
+  const rowY = (row: number) => top + row * skillHeight;
   return {
     panel,
     tabs: BAG_VIEWS.map((_, i) => ({ x: gridX + i * (tabWidth + SLOT_GAP), y: top + contentHeight + PADDING, width: tabWidth, height: TAB_HEIGHT })),
@@ -122,12 +143,12 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
       const [column, row] = EQUIPMENT_CELLS[slot];
       return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * EQUIPMENT_STEP.x, y: equipmentTop + row * EQUIPMENT_STEP.y, width: SLOT_SIZE, height: SLOT_SIZE };
     }),
-    skills: Array.from({ length: ELEMENTS.length + 1 }, (_, i) => ({
-      x: gridX + (i % 2) * (gridWidth / 2),
-      y: top + Math.floor(i / 2) * skillHeight,
-      width: gridWidth / 2,
-      height: skillHeight,
-    })),
+    skills: ELEMENTS.flatMap((element, row) =>
+      COMBAT_STYLES.map((style, i) => ({ element, style, rect: { x: cellX(i), y: rowY(row + 1), width: cellWidth, height: skillHeight } })),
+    ),
+    skillSymbols: ELEMENTS.map((element, row) => ({ element, x: gridX + SKILL_SYMBOL_WIDTH / 2, y: rowY(row + 1) + skillHeight / 2 })),
+    styleHeads: COMBAT_STYLES.map((style, i) => ({ style, x: cellX(i) + cellWidth / 2, y: rowY(0) + skillHeight / 2 })),
+    total: { x: gridX, y: rowY(ELEMENTS.length + 1), width: gridWidth, height: skillHeight },
     coin: { x: gridX + COIN_RADIUS, y: coinY },
     coinText: { x: gridX + COIN_RADIUS * 2 + 8, y: coinY },
     slots,
@@ -153,10 +174,12 @@ export function equipmentSlotAt(width: number, height: number, x: number, y: num
   return EQUIPMENT_SLOTS[indexAt(inventoryLayout(width, height).equipment, x, y)] ?? null;
 }
 
-/** The skill under the point: an element, "total", or null. */
-export function skillAt(width: number, height: number, x: number, y: number): Element | "total" | null {
-  const i = indexAt(inventoryLayout(width, height).skills, x, y);
-  return i === ELEMENTS.length ? "total" : (ELEMENTS[i] ?? null);
+/** The skill under the point: an element in a combat style, "total", or null. */
+export function skillAt(width: number, height: number, x: number, y: number): Skill | null {
+  const layout = inventoryLayout(width, height);
+  if (inside(layout.total, x, y)) return "total";
+  const cell = layout.skills.find((c) => inside(c.rect, x, y));
+  return cell ? { element: cell.element, style: cell.style } : null;
 }
 
 /** Is the point (x, y) on the panel of the inventory screen? */
@@ -204,7 +227,7 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
   });
   if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown);
   else if (bag.view === "equipment") drawEquipment(ctx, layout, bag.possessions.equipment);
-  else if (bag.xp) drawSkills(ctx, layout, bag.xp);
+  else if (bag.xp) drawSkills(ctx, layout, bag.xp, bag.active ?? null);
   ctx.restore();
 }
 
@@ -228,30 +251,42 @@ function drawEquipment(ctx: CanvasRenderingContext2D, layout: InventoryLayout, e
   });
 }
 
-/** The level of every element next to its symbol, and the total level next to the picture of the skills. */
-function drawSkills(ctx: CanvasRenderingContext2D, layout: InventoryLayout, xp: PerElement): void {
-  const levels = elementLevels(xp);
-  layout.skills.forEach((r, i) => {
-    const element = ELEMENTS[i] as Element | undefined;
-    const [x, y] = [r.x + SKILL_RADIUS + 2, r.y + r.height / 2];
-    if (element) {
-      ctx.beginPath();
-      ctx.arc(x, y, SKILL_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = ELEMENT_COLORS[element];
-      ctx.fill();
+/**
+ * A grid of levels: a row per element (its symbol on the left) and a column per combat style (its picture on top); the
+ * active element in the active style is framed. The total level next to the picture of the skills at the bottom.
+ */
+function drawSkills(ctx: CanvasRenderingContext2D, layout: InventoryLayout, xp: StyleXp, active: Bag["active"]): void {
+  const levels = styleLevels(xp);
+  for (const head of layout.styleHeads) drawStyleIcon(ctx, head.style, head.x, head.y, SKILL_RADIUS * 2.2);
+  for (const { element, x, y } of layout.skillSymbols) {
+    ctx.beginPath();
+    ctx.arc(x, y, SKILL_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = ELEMENT_COLORS[element];
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+    drawSymbolStone(ctx, element, x, y, SKILL_RADIUS * 0.7);
+  }
+  ctx.font = LEVEL_FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const { element, style, rect } of layout.skills) {
+    if (active && active.element === element && active.style === style) {
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "#fff";
-      ctx.stroke();
-      drawSymbolStone(ctx, element, x, y, SKILL_RADIUS * 0.7);
-    } else {
-      drawViewIcon(ctx, "skills", x, y, SKILL_RADIUS * 1.7);
+      ctx.strokeStyle = COLORS.activeBorder;
+      ctx.strokeRect(rect.x + 3, rect.y + 2, rect.width - 6, rect.height - 4);
     }
-    ctx.font = LEVEL_FONT;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = element ? COLORS.level : COLORS.coinText;
-    ctx.fillText(String(element ? levels[element] : totalLevel(levels)), x + SKILL_RADIUS + 6, y);
-  });
+    ctx.fillStyle = COLORS.level;
+    ctx.fillText(String(levels[style][element]), rect.x + rect.width / 2, rect.y + rect.height / 2);
+  }
+  const { total } = layout;
+  const iconX = total.x + SKILL_SYMBOL_WIDTH / 2;
+  const y = total.y + total.height / 2;
+  drawViewIcon(ctx, "skills", iconX, y, SKILL_RADIUS * 1.9);
+  ctx.textAlign = "left";
+  ctx.fillStyle = COLORS.coinText;
+  ctx.fillText(`Total level ${styleTotalLevel(xp)}`, total.x + SKILL_SYMBOL_WIDTH + 6, y);
 }
 
 /** The coin pouch and the slots with their items. */

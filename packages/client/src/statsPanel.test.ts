@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, ELEMENTS, ELEMENT_COLORS, perElement, type BallState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, ELEMENTS, ELEMENT_COLORS, perElement, xpForLevel, type BallState } from "@wowrs/shared";
 import { healthText, statLines } from "./statsPanel";
 
 function ball(extra: Partial<BallState> = {}): BallState {
@@ -49,11 +49,20 @@ describe("statsPanel", () => {
       "Armour: 0",
       "Attack: 10",
       ...ELEMENTS.map((e) => (e === "water" ? "Water (4) - active" : `${e[0].toUpperCase()}${e.slice(1)} (1)`)),
+      "Style: melee",
       "Total level: 7",
     ]);
     expect(lines[0].color).toBe("#66bb6a");
     expect(lines.slice(3, 10).map((l) => l.color)).toEqual(ELEMENTS.map((e) => ELEMENT_COLORS[e]));
-    expect(lines[10].color).toBe("#ffffff");
+    expect(lines[11].color).toBe("#ffffff");
+  });
+
+  it("expanded, for the own player: the three levels of every element and the combat style; attack to 2 decimals", () => {
+    const styleXp = { melee: perElement(0), ranged: { ...perElement(0), water: xpForLevel(40) }, magic: { ...perElement(0), water: xpForLevel(20) } };
+    const lines = statLines(ball({ styleXp, style: "ranged", attack: 10.6 }), true).map((l) => l.text);
+    expect(lines).toContain("Water (melee 1, ranged 40, magic 20) - active");
+    expect(lines).toContain("Style: ranged");
+    expect(lines).toContain("Attack: 10.6");
   });
 
   it("shows regen in exact HP/s, depending on max health", () => {

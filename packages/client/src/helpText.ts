@@ -45,6 +45,9 @@ import {
   type Element,
   type ItemType,
   type NpcType,
+  PROJECTILES,
+  SHOOTING_SLOW_PERCENT,
+  STYLE_BONUS,
 } from "@wowrs/shared";
 
 /**
@@ -89,6 +92,7 @@ export const SUMMARY_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "I", does: "Hold: all stats" },
   { keys: "B", does: `Home: stand still ${RECALL_MS / 1000} s` },
   { keys: "Shift + click", does: "Drop an item" },
+  { keys: "Shift + 1, 2, 3", does: "Melee, ranged, magic" },
 ];
 
 /** Where to be at which average level, with a creature that lives there. */
@@ -132,6 +136,8 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["W A S D or arrows", "Walk. Two keys together: diagonal"],
   ["Space", "Drink a health potion from your inventory"],
   ["1 - 7", "Switch to that element, if its spell is not locked. In a conversation: choose an answer"],
+  ["Shift + 1, 2, 3", "Fight in melee, ranged or magic"],
+  ["Hold the left mouse button", "In ranged or magic: shoot towards the mouse"],
   ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
   ["T", "Teleport to the other land, near a Wizard"],
   ["B", "Recall to the town"],
@@ -246,6 +252,16 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       }) } },
       "The spells at the bottom of the screen show this for the element you have now: green is good for you, red is bad.",
       "More damage is also more XP, so it pays to pick the right element.",
+    ],
+  },
+  {
+    title: "Combat styles",
+    blocks: [
+      "You fight in one of three combat styles: melee, ranged or magic. Switch with Shift + 1, 2 and 3, or click the sword, bow or staff above the spells.",
+      "Melee: touch a creature to fight it, as above.",
+      `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
+      `Melee does +${Math.round((STYLE_BONUS - 1) * 100)}% damage to ranged, ranged to magic, and magic to melee. This comes on top of the elements. Every creature fights in a style too: those of ranged and magic shoot at you from a distance.`,
+      "A creature you hurt from a distance comes after you.",
     ],
   },
   {

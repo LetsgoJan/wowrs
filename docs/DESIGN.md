@@ -1082,9 +1082,9 @@ combat style. Armour does nothing yet; it is only displayed.
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
   spells) is drawn darker, with a small yellow padlock in the ball above the key number.
-- Combat style: left of the elemental spells three small round buttons, a sword (melee), a bow (ranged) and a staff
-  (magic), with "Shift 1", "Shift 2" and "Shift 3" below them; the active one has a wide white border. A click on one
-  is the same as its keys.
+- Combat style: in a row just above the left end of the elemental spells three small round buttons, a sword (melee),
+  a bow (ranged) and a staff (magic), with "Shift 1", "Shift 2" and "Shift 3" above them; the active one has a wide
+  white border. A click on one is the same as its keys.
 - Matchups: in every elemental spell but the active one, small, right of the lock and the key number and halfway
   between them in height, stands how the active element
   does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "+50%"

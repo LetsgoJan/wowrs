@@ -19,7 +19,7 @@ import type { VisibleCooldown } from "./potionCooldown";
 import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
 import { drawCarriedBody, drawQuestPlaces, drawShield } from "./questPlaces";
-import { drawElementBar, drawRecallSpell } from "./elementBar";
+import { drawElementBar, drawRecallSpell, drawStyleButtons } from "./elementBar";
 import type { UnlockPhase } from "./spellUnlock";
 import { drawShop } from "./shopScreen";
 import { bankTooltip, drawBank } from "./bankScreen";
@@ -38,6 +38,7 @@ import { drawSpeechBubble } from "./speechBubbles";
 import { PetFollower } from "./petMotion";
 import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
+import { drawProjectiles, type VisibleProjectile } from "./projectiles";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -85,6 +86,8 @@ export interface OwnOverlay {
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
   /** The global chat: its box, and whether the line to type in is open. */
+  /** The projectiles of ranged and magic flying now. */
+  projectiles?: readonly VisibleProjectile[];
   /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
   unlocking?: (element: Element) => UnlockPhase | null;
   /** When (timeMs) the own job started (see restartsClock), for minigames the client animates itself (the woodcutting ring). */
@@ -231,7 +234,8 @@ export function render(
     atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups));
   }
 
-  // Fire bullets fly over everything in the world.
+  // Projectiles of ranged and magic, and fire bullets, fly over everything in the world.
+  if (own.projectiles) drawProjectiles(ctx, own.projectiles);
   for (const b of bullets) {
     ctx.beginPath();
     ctx.arc(b.x, b.y, BULLET_RADIUS, 0, Math.PI * 2);
@@ -248,8 +252,11 @@ export function render(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
-  drawElementBar(ctx, width, height, me ? me.element : null, me ? me.elementXp : null, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs);
+  const styleXp = me?.styleXp ? me.styleXp[me.style] : (me?.elementXp ?? null);
+  const styleLabel = me ? me.style.charAt(0).toUpperCase() + me.style.slice(1) : "Level";
+  drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
   drawRecallSpell(ctx, width, height, me?.recall !== undefined);
+  drawStyleButtons(ctx, width, height, me ? me.style : null);
   if (me) drawStatsPanel(ctx, me, inspecting);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);

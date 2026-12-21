@@ -1,4 +1,5 @@
-import { ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type Element, type PerElement } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@wowrs/shared";
+import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
 import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
 import { xpBarText } from "./xpBar";
@@ -50,6 +51,44 @@ const RECALL_COLOR = "#78909c";
 export function recallSpellPosition(screenWidth: number, screenHeight: number): { x: number; y: number } {
   const last = elementBarLayout(screenWidth, screenHeight)[ELEMENTS.length - 1];
   return { x: last.x + ELEMENT_BAR_RADIUS + GAP + RECALL_RADIUS, y: last.y };
+}
+
+/**
+ * The buttons of the combat styles: a row of three small balls just above the left end of the elemental spells (the
+ * chat is left of the spells, the inventory screen right), with their keys above them.
+ */
+export const STYLE_RADIUS = 22;
+const STYLE_GAP = 8;
+const STYLE_COLOR = "#455a64";
+
+export function styleButtonPositions(screenWidth: number, screenHeight: number): { style: CombatStyle; x: number; y: number }[] {
+  const first = elementBarLayout(screenWidth, screenHeight)[0];
+  const left = first.x - ELEMENT_BAR_RADIUS + STYLE_RADIUS;
+  const y = first.y - ELEMENT_BAR_RADIUS - ACTIVE_BORDER - STYLE_GAP - STYLE_RADIUS;
+  return COMBAT_STYLES.map((style, i) => ({ style, x: left + i * (STYLE_RADIUS * 2 + STYLE_GAP), y }));
+}
+
+/** The combat style of the button under the point (x, y) of the screen, or null. */
+export function styleButtonAt(screenWidth: number, screenHeight: number, x: number, y: number): CombatStyle | null {
+  return styleButtonPositions(screenWidth, screenHeight).find((b) => Math.hypot(x - b.x, y - b.y) <= STYLE_RADIUS + BORDER)?.style ?? null;
+}
+
+/** Draws the buttons of the combat styles; the active one has a wide border. Expects a context in screen coordinates. */
+export function drawStyleButtons(ctx: CanvasRenderingContext2D, screenWidth: number, screenHeight: number, active: CombatStyle | null): void {
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  styleButtonPositions(screenWidth, screenHeight).forEach((b, i) => {
+    drawSpellBall(ctx, b.x, b.y, STYLE_RADIUS, STYLE_COLOR, b.style === active ? 6 : BORDER);
+    drawStyleIcon(ctx, b.style, b.x, b.y, STYLE_RADIUS * 1.5);
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(`Shift ${i + 1}`, b.x, b.y - STYLE_RADIUS - 12);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(`Shift ${i + 1}`, b.x, b.y - STYLE_RADIUS - 12);
+  });
+  ctx.restore();
 }
 
 /** The spell under the point (x, y) of the screen: an element, "recall", or null. */
@@ -147,7 +186,8 @@ function drawMatchup(ctx: CanvasRenderingContext2D, slot: ElementSlot, percent: 
 
 /**
  * Draws the elemental spells, each with its matchup with the active one. Expects a context in screen coordinates.
- * `xp` is the own player's XP per element; `xpBarAlpha` how visible each XP bar is;
+ * `xp` is the own player's XP per element in its active combat style, `levelLabel` that style ("Ranged 5");
+ * `xpBarAlpha` how visible each XP bar is;
  * `available` the spells the own player can switch to (the others are drawn locked);
  * `unlocking` where the unlock animation of a spell is, if it has one now.
  */
@@ -161,6 +201,7 @@ export function drawElementBar(
   available: readonly Element[] | null,
   unlocking: (element: Element) => UnlockPhase | null = () => null,
   timeMs = 0,
+  levelLabel = "Level",
 ): void {
   ctx.save();
   ctx.textAlign = "center";
@@ -183,7 +224,7 @@ export function drawElementBar(
     const matchup = active ? matchupPercent(active, slot.element) : 0;
     if (matchup !== 0) drawMatchup(ctx, slot, matchup);
 
-    if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element));
+    if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element), levelLabel);
   }
   // Locks that are being unlocked get bigger than their ball: over all the balls.
   for (const slot of slots) {
@@ -261,7 +302,7 @@ function drawLock(ctx: CanvasRenderingContext2D, x: number, y: number): void {
 }
 
 /** Level text with a purple XP bar below it, showing progress within the level. */
-function drawXpBar(ctx: CanvasRenderingContext2D, slot: ElementSlot, xp: number, alpha: number): void {
+function drawXpBar(ctx: CanvasRenderingContext2D, slot: ElementSlot, xp: number, alpha: number, label: string): void {
   if (alpha <= 0) return;
   const progress = levelProgress(xp);
   const x = slot.x - XP_BAR_WIDTH / 2;
@@ -270,7 +311,7 @@ function drawXpBar(ctx: CanvasRenderingContext2D, slot: ElementSlot, xp: number,
 
   ctx.font = "bold 14px system-ui, sans-serif";
   ctx.fillStyle = "#000";
-  ctx.fillText(`Level ${progress.level}`, slot.x, slot.levelY);
+  ctx.fillText(`${label} ${progress.level}`, slot.x, slot.levelY);
 
   ctx.fillStyle = XP_COLORS.background;
   ctx.fillRect(x, slot.xpBarY, XP_BAR_WIDTH, XP_BAR_HEIGHT);

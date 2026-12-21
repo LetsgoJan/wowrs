@@ -59,19 +59,22 @@ describe("the views of the inventory screen", () => {
     const { tabs, equipment, skills } = inventoryLayout(1280, 800);
     expect(tabs.map((r) => tabAt(...middle(r)))).toEqual(["inventory", "equipment", "skills"]);
     expect(equipment.map((r) => equipmentSlotAt(...middle(r)))).toEqual([...EQUIPMENT_SLOTS]);
-    expect(skills.map((r) => skillAt(...middle(r)))).toEqual([...ELEMENTS, "total"]);
+    expect(skills.map((c) => skillAt(...middle(c.rect)))).toEqual(ELEMENTS.flatMap((element) => (["melee", "ranged", "magic"] as const).map((style) => ({ element, style }))));
+    expect(skillAt(...middle(inventoryLayout(1280, 800).total))).toBe("total");
     expect([tabAt(1280, 800, 5, 5), equipmentSlotAt(1280, 800, 5, 5), skillAt(1280, 800, 5, 5)]).toEqual([null, null, null]);
   });
 
   it("fits everything in the panel, above the buttons, without overlap", () => {
-    const { panel, tabs, slots, equipment, skills } = inventoryLayout(1280, 800);
-    for (const rects of [slots, equipment, skills]) {
+    const { panel, tabs, slots, equipment, skills, total } = inventoryLayout(1280, 800);
+    for (const rects of [slots, equipment, [...skills.map((c) => c.rect), total]]) {
       rects.forEach((r, i) => {
         expect(r.x).toBeGreaterThanOrEqual(panel.x);
         expect(r.x + r.width).toBeLessThanOrEqual(panel.x + panel.width);
         expect(r.y).toBeGreaterThanOrEqual(panel.y);
         expect(r.y + r.height).toBeLessThanOrEqual(tabs[0].y);
-        for (const o of rects.slice(i + 1)) expect(r.x + r.width <= o.x || o.x + o.width <= r.x || r.y + r.height <= o.y || o.y + o.height <= r.y).toBe(true);
+        // (a tiny margin against rounding: the cells of the skills are fractions of a pixel wide)
+        const e = 1e-9;
+        for (const o of rects.slice(i + 1)) expect(r.x + r.width <= o.x + e || o.x + o.width <= r.x + e || r.y + r.height <= o.y + e || o.y + o.height <= r.y + e).toBe(true);
       });
     }
   });

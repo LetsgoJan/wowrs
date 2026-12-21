@@ -42,7 +42,7 @@ describe("sounds of the balls", () => {
   it("getting hit, freezing, switching spell and a level up, where the ball is", () => {
     const before = [ball("a"), ball("g", { isNpc: true })];
     const now = [
-      ball("a", { health: 40, element: "ice", elementLevels: { ...LEVELS, ice: 2 } }),
+      ball("a", { health: 40, element: "ice", elementLevels: { ...LEVELS, ice: 2 }, totalLevel: 8 }),
       ball("g", { isNpc: true, health: 30, frozen: true, element: "earth" }),
     ];
     expect(ballSounds(before, now, null)).toEqual([

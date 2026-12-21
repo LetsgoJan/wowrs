@@ -22,8 +22,12 @@ import {
   type BoardReply,
   type AdminReply,
   unlockedPets,
+  styleLevels,
 } from "@wowrs/shared";
-import { spellAt } from "./elementBar";
+import { Aiming, screenToWorld } from "./aiming";
+import { ProjectileView } from "./projectiles";
+import { viewZoom } from "./viewZoom";
+import { spellAt, styleButtonAt } from "./elementBar";
 import { restartsClock } from "./jobViews/common";
 import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from "./inventoryScreen";
 import { PotionCooldown } from "./potionCooldown";
@@ -165,6 +169,9 @@ const levelUps = new LevelUpPopups();
 const spellUnlocks = new SpellUnlocks();
 const zoneTitle = new ZoneTitle();
 const bullets = new BulletView();
+// Projectiles of ranged and magic, and shooting them with the mouse (see Combat styles in docs/DESIGN.md).
+const projectiles = new ProjectileView();
+const aiming = new Aiming();
 const inventoryScreen = new InventoryScreen();
 const potionCooldown = new PotionCooldown();
 const notice = new Notice();
@@ -375,6 +382,8 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   zoneTitle.clear();
   spellUnlocks.clear();
   bullets.clear();
+  projectiles.clear();
+  stopShooting();
   inspect.reset();
   inventoryScreen.reset();
   potionCooldown.clear();
@@ -589,6 +598,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         mapId = msg.mapId;
         snapshots.clear();
         bullets.clear();
+  projectiles.clear();
+  stopShooting();
         predictor.changeMap(MAPS[mapId]);
       } else if (inPrivate !== (msg.private ?? false)) {
         // Into or out of a private battle: the same place, but other balls, another clock and a wall around it.
@@ -598,6 +609,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         bulletSounds.clear();
         snapshots.clear();
         bullets.clear();
+  projectiles.clear();
+  stopShooting();
       }
       inPrivate = msg.private ?? false;
       battlePart.update(inPrivate, msg.balls);
@@ -609,6 +622,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         pets.update(me.elementLevels, me.pet ?? null);
       }
       bullets.receive(msg.time, msg.shots, msg.hits);
+      projectiles.receive(msg.time, msg.projectiles, msg.projectileEnds);
       spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
       sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
@@ -627,6 +641,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
 const releaseKeys = listenToKeyboard({
   onMove: (input) => (freeCamera.on ? freeCamera.setKeys(input) : predictor.setKeys(input)),
   onElement: (element) => send({ type: "setElement", element }),
+  onStyle: (style) => send({ type: "setStyle", style }),
   onTeleport: () => send({ type: "teleport" }),
   onRecall: () => send({ type: "recall" }),
   onDrinkPotion: () => send({ type: "drinkPotion" }),
@@ -700,6 +715,23 @@ function chatCovered(): boolean {
   return xs.some((x) => ys.some((y) => coveredByPanel(x, y)));
 }
 
+/** The point of the world under a point of the screen (the camera follows the own ball), or null. */
+function worldPoint(x: number, y: number, now: number): { x: number; y: number } | null {
+  const me = predictor.position(now);
+  if (!me || !mapId) return null;
+  return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom(MAPS[mapId]));
+}
+
+/** Lets go of the mouse button for shooting, if it was held. */
+function stopShooting(): void {
+  const msg = aiming.release();
+  if (msg) send(msg);
+}
+window.addEventListener("mouseup", (e) => {
+  if (e.button === 0) stopShooting();
+});
+window.addEventListener("blur", stopShooting);
+
 /** The spell at a point of the screen that a click casts, or null. */
 function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
   if (!possessions || fallen || coveredByPanel(x, y)) return null;
@@ -726,6 +758,17 @@ canvas.addEventListener("mousedown", (e) => {
   const spell = e.button === 0 ? clickableSpell(e.offsetX, e.offsetY) : null;
   if (spell) {
     send(spell === "recall" ? { type: "recall" } : { type: "setElement", element: spell });
+    return;
+  }
+  const style = e.button === 0 && !coveredByPanel(e.offsetX, e.offsetY) ? styleButtonAt(w, h, e.offsetX, e.offsetY) : null;
+  if (style) {
+    send({ type: "setStyle", style });
+    return;
+  }
+  // Anywhere else on the game: hold the button to shoot there (ranged and magic; the server ignores it for melee).
+  if (e.button === 0 && !coveredByPanel(e.offsetX, e.offsetY) && !freeCamera.on) {
+    const at = worldPoint(e.offsetX, e.offsetY, performance.now());
+    if (at) send(aiming.press(performance.now(), at));
     return;
   }
   if (!inventoryScreen.open) return;
@@ -788,15 +831,24 @@ function frame() {
       .map((b) => (b.id === myId && predicted ? { ...b, ...predicted } : b));
     // Bullets are drawn at the same time as the balls, so a bullet reaches a player on screen.
     const bulletPositions = bullets.positions(shownTime);
+    const flying = projectiles.visible(shownTime);
+    // While the button is held, the server follows the mouse (also when only the camera moves).
+    if (fallen) stopShooting();
+    else if (aiming.shooting) {
+      const msg = aiming.update(now, mouse ? worldPoint(mouse.x, mouse.y, now) : null);
+      if (msg) send(msg);
+    }
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
     const onTab = mouse && inventoryScreen.open && !fallen && tabAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y);
-    canvas.style.cursor = mouse && (onTab || clickableSpell(mouse.x, mouse.y)) ? "pointer" : "";
+    const onButton = mouse && (onTab || clickableSpell(mouse.x, mouse.y) || (!coveredByPanel(mouse.x, mouse.y) && styleButtonAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y)));
+    const aimsHere = mouse && me && me.style !== "melee" && !coveredByPanel(mouse.x, mouse.y);
+    canvas.style.cursor = onButton ? "pointer" : aimsHere ? "crosshair" : "";
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
       xpBars.update(now, me.elementXp);
-      levelUps.update(now, me.elementLevels);
+      if (me.styleXp) levelUps.update(now, styleLevels(me.styleXp));
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
       worldMap.update({ mapId, x: me.x, y: me.y }, quests);
       if (shop.open && !nearWizard(me, balls)) closeShop();
@@ -815,7 +867,11 @@ function frame() {
       now,
       predictor.facing(),
       {
-        inventory: inventoryScreen.open && possessions ? { view: inventoryScreen.view, possessions, xp: me?.elementXp ?? null } : null,
+        inventory:
+          inventoryScreen.open && possessions
+            ? { view: inventoryScreen.view, possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null }
+            : null,
+        projectiles: flying,
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
         quest: quests.find((q) => q.id === "fortyPaces") ?? null,

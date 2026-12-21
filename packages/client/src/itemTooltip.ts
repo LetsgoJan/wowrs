@@ -1,4 +1,4 @@
-import { ITEMS, elementLevels, totalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
+import { ITEMS, levelForXp, styleSkillName, styleTotalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
@@ -29,9 +29,9 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   if (bag.view === "skills") {
     const skill = skillAt(...at);
     if (!skill || !bag.xp) return null;
-    const levels = elementLevels(bag.xp);
-    if (skill === "total") return `Total level: ${totalLevel(levels)}`;
-    return `${capital(skill)}: level ${levels[skill]} (${xpBarText(bag.xp[skill])} XP)`;
+    if (skill === "total") return `Total level: ${styleTotalLevel(bag.xp)}`;
+    const xp = bag.xp[skill.style][skill.element];
+    return `${styleSkillName(skill.element, skill.style)}: level ${levelForXp(xp)} (${xpBarText(xp)} XP)`;
   }
   if (bag.view === "equipment") {
     const slot = equipmentSlotAt(...at);

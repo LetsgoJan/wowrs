@@ -1,4 +1,4 @@
-import { NO_INPUT, elementForKey, type Element, type MoveInput } from "@wowrs/shared";
+import { COMBAT_STYLES, NO_INPUT, elementForKey, type CombatStyle, type Element, type MoveInput } from "@wowrs/shared";
 
 const MOVE_KEYS: Record<string, keyof MoveInput> = {
   KeyW: "up",
@@ -17,6 +17,8 @@ const INSPECT_KEYS = new Set(["KeyI"]);
 export interface InputHandlers {
   onMove(input: MoveInput): void;
   onElement(element: Element): void;
+  /** Shift + 1, 2, 3: fight in melee, ranged, magic. */
+  onStyle(style: CombatStyle): void;
   /** Key T: teleport to the other map (the server only does it near a Wizard). */
   onTeleport(): void;
   /** Key B: start a recall to the starter town. */
@@ -53,6 +55,12 @@ export function debugLevelChange(key: string): 1 | -1 | null {
   if (key === "+" || key === "=") return 1;
   if (key === "-") return -1;
   return null;
+}
+
+/** Shift + 1, 2, 3: the combat style of that key (not an element), or null. */
+export function styleForKey(digit: string, shift: boolean): CombatStyle | null {
+  if (!shift || digit === "") return null;
+  return COMBAT_STYLES[Number(digit) - 1] ?? null;
 }
 
 /** Is the key going to a text field or a button (the chat line, saving a guest)? Then it is not for the game. */
@@ -123,6 +131,11 @@ export function listenToKeyboard(handlers: InputHandlers, inGame: () => boolean)
     }
     if (e.code === "KeyQ") {
       if (!e.repeat) handlers.onQuestLog();
+      return;
+    }
+    const style = styleForKey(digit, e.shiftKey);
+    if (style) {
+      if (!e.repeat) handlers.onStyle(style);
       return;
     }
     if (digit !== "" && !e.repeat && handlers.onAnswer(Number(digit))) return;

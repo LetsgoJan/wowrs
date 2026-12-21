@@ -1,4 +1,4 @@
-import { ELEMENTS, ELEMENT_COLORS, regenPerSecond, type BallState } from "@wowrs/shared";
+import { ELEMENTS, ELEMENT_COLORS, regenPerSecond, styleLevels, type BallState } from "@wowrs/shared";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -39,13 +39,17 @@ export function healthText(p: BallState): string {
  */
 export function statLines(p: BallState, expanded: boolean): StatLine[] {
   const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
-  const attack = { text: `Attack: ${p.attack}`, color: COLORS.attack };
+  const attack = { text: `Attack: ${formatNumber(p.attack)}`, color: COLORS.attack };
   if (!expanded) return [armour, attack];
+  const levels = p.styleXp ? styleLevels(p.styleXp) : null;
+  const elementText = (e: (typeof ELEMENTS)[number]) =>
+    levels ? `${capitalize(e)} (melee ${levels.melee[e]}, ranged ${levels.ranged[e]}, magic ${levels.magic[e]})` : `${capitalize(e)} (${p.elementLevels[e]})`;
   return [
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
     armour,
     attack,
-    ...ELEMENTS.map((e) => ({ text: `${capitalize(e)} (${p.elementLevels[e]})${e === p.element ? " - active" : ""}`, color: ELEMENT_COLORS[e] })),
+    ...ELEMENTS.map((e) => ({ text: `${elementText(e)}${e === p.element ? " - active" : ""}`, color: ELEMENT_COLORS[e] })),
+    { text: `Style: ${p.style}`, color: COLORS.level },
     { text: `Total level: ${p.totalLevel}`, color: COLORS.level },
   ];
 }

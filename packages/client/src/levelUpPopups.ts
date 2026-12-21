@@ -4,12 +4,15 @@ import {
   LEVEL_UP_POPUP_FADE_START,
   LEVEL_UP_POPUP_MS,
   LEVEL_UP_POPUP_RISE,
+  COMBAT_STYLES,
+  type CombatStyle,
   type Element,
-  type PerElement,
+  type StyleLevels,
 } from "@wowrs/shared";
 
 interface Popup {
   element: Element;
+  style: CombatStyle;
   level: number;
   start: number;
 }
@@ -28,22 +31,23 @@ function capitalize(text: string): string {
 }
 
 /**
- * Detects level ups of the own player and keeps the popups that show them,
- * e.g. "Fire Level 15!" in the element's color, rising and fading out.
+ * Detects level ups of the own player (every element in every combat style) and keeps the popups that show them,
+ * e.g. "Fire ranged level 15!" in the element's color, rising and fading out.
  */
 export class LevelUpPopups {
-  private lastLevels: PerElement | null = null;
+  private lastLevels: StyleLevels | null = null;
   private popups: Popup[] = [];
 
-  update(now: number, levels: PerElement): void {
-    if (this.lastLevels) {
-      for (const element of ELEMENTS) {
-        if (levels[element] > this.lastLevels[element]) {
-          this.popups.push({ element, level: levels[element], start: now });
+  update(now: number, levels: StyleLevels): void {
+    const last = this.lastLevels;
+    if (last) {
+      for (const style of COMBAT_STYLES) {
+        for (const element of ELEMENTS) {
+          if (levels[style][element] > last[style][element]) this.popups.push({ element, style, level: levels[style][element], start: now });
         }
       }
     }
-    this.lastLevels = { ...levels };
+    this.lastLevels = { melee: { ...levels.melee }, ranged: { ...levels.ranged }, magic: { ...levels.magic } };
     this.popups = this.popups.filter((p) => now - p.start < LEVEL_UP_POPUP_MS);
   }
 
@@ -54,7 +58,7 @@ export class LevelUpPopups {
         const t = Math.max(0, (now - p.start) / LEVEL_UP_POPUP_MS); // 0..1
         const fade = (t - LEVEL_UP_POPUP_FADE_START) / (1 - LEVEL_UP_POPUP_FADE_START);
         return {
-          text: `${capitalize(p.element)} Level ${p.level}!`,
+          text: `${capitalize(p.element)} ${p.style} level ${p.level}!`,
           color: ELEMENT_COLORS[p.element],
           alpha: Math.min(1, Math.max(0, 1 - fade)),
           rise: t * LEVEL_UP_POPUP_RISE,

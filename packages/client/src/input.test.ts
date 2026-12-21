@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { debugLevelChange, isTypingTarget } from "./input";
+import { debugLevelChange, isTypingTarget, styleForKey } from "./input";
 
 describe("debugLevelChange", () => {
   it("+ (and = on the same key) is one level up, - is one level down", () => {
@@ -22,5 +22,12 @@ describe("typing in a text field", () => {
     expect(isTypingTarget({ tagName: "CANVAS" })).toBe(false);
     expect(isTypingTarget({ tagName: "BODY" })).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("the keys of the combat styles", () => {
+  it("are Shift + 1, 2 and 3; without Shift the numbers are elements", () => {
+    expect([styleForKey("1", true), styleForKey("2", true), styleForKey("3", true)]).toEqual(["melee", "ranged", "magic"]);
+    expect([styleForKey("4", true), styleForKey("1", false), styleForKey("", true)]).toEqual([null, null, null]);
   });
 });
