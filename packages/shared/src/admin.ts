@@ -1,6 +1,7 @@
 import { COMBAT_STYLES, type CombatStyle } from "./combatStyles";
 import { BOARD_COMMENT_MAX, BOARD_TABS, BOARD_TEXT_MAX, BOARD_TITLE_MAX } from "./board";
 import { MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "./constants";
+import { FRIEND_MESSAGE_MAX } from "./friends";
 import { ELEMENTS, type Element } from "./elements";
 import { MAP_IDS } from "./maps";
 
@@ -9,8 +10,27 @@ import { MAP_IDS } from "./maps";
  * database. This describes the tables; the server checks who asks and every value.
  */
 
-export const ADMIN_TABLES = ["characters", "board_items", "board_votes", "board_comments"] as const;
+export const ADMIN_TABLES = [
+  "characters",
+  "board_items",
+  "board_votes",
+  "board_comments",
+  "board_deleted_versions",
+  "friend_requests",
+  "friendships",
+  "friend_messages",
+  "friend_reads",
+  "chat_lines",
+] as const;
 export type AdminTable = (typeof ADMIN_TABLES)[number];
+
+/** Tables that can only be looked at and deleted from: what is in them is kept up by the game itself. */
+export const ADMIN_VIEW_ONLY: readonly AdminTable[] = ["board_deleted_versions", "friend_reads"];
+
+/** The longest version of the patch notes. */
+export const ADMIN_VERSION_MAX = 20;
+/** The pet of a character: none, or the element of its pet. */
+export const PET_CHOICES = ["none", ...ELEMENTS] as const;
 
 /** Rows on one page of a table. */
 export const ADMIN_PAGE_SIZE = 25;
@@ -72,6 +92,11 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("equipment", "Equipment", "json", { max: ADMIN_JSON_MAX, note: 'What is worn, e.g. {"ring":"giantsRing"}; {}: nothing.' }),
     editable("quests", "Quests", "json", { max: ADMIN_JSON_MAX, note: "{}: no quests." }),
     editable("bank", "Bank", "json", { max: ADMIN_JSON_MAX, note: "Empty: no account. A list of items; null is an empty slot; the slots go up to a multiple of 28 (at most 140)." }),
+    editable("pet", "Pet", "choice", { options: PET_CHOICES }),
+    editable("counts", "Counts", "json", { max: ADMIN_JSON_MAX, note: 'The counters of the leaderboard, e.g. {"kills":3,"kill:Goblin":3}; {}: nothing counted.' }),
+    editable("tutorial", "Tutorial", "json", { max: ADMIN_JSON_MAX, note: 'Per job what was made and handed in, e.g. {"fishing":{"made":2,"handedIn":1}}; {}: nothing yet.' }),
+    readOnly("explored", "Explored"),
+    editable("reset_explored", "Reset explored", "choice", { options: YES_NO, note: "Yes: it has explored nothing of Frelyord again." }),
   ],
   board_items: [
     readOnly("id", "Id"),
@@ -80,6 +105,9 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("author", "Author", "text", { max: MAX_NAME_LENGTH }),
     editable("title", "Title", "text", { max: BOARD_TITLE_MAX }),
     editable("text", "Text", "area", { max: BOARD_TEXT_MAX }),
+    readOnly("implemented_at", "Implemented at", "time"),
+    editable("implemented", "Implemented", "choice", { options: YES_NO, note: "Only posts of the dev and community tabs. Yes: it is in the game (from now, when it was not yet)." }),
+    editable("version", "Version", "text", { max: ADMIN_VERSION_MAX, note: "Only patch notes: the version they are of. Empty: none." }),
   ],
   board_votes: [
     editable("item_id", "Post id", "number"),
@@ -94,6 +122,32 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("author", "Author", "text", { max: MAX_NAME_LENGTH }),
     editable("text", "Text", "area", { max: BOARD_COMMENT_MAX }),
   ],
+  board_deleted_versions: [readOnly("version", "Version")],
+  friend_requests: [
+    editable("sender", "Sender", "text", { max: MAX_NAME_LENGTH }),
+    editable("receiver", "Receiver", "text", { max: MAX_NAME_LENGTH }),
+    readOnly("created_at", "Created", "time"),
+  ],
+  friendships: [
+    editable("a", "Friend", "text", { max: MAX_NAME_LENGTH }),
+    editable("b", "Other friend", "text", { max: MAX_NAME_LENGTH }),
+    readOnly("created_at", "Created", "time"),
+  ],
+  friend_messages: [
+    readOnly("id", "Id"),
+    readOnly("created_at", "Created", "time"),
+    editable("sender", "Sender", "text", { max: MAX_NAME_LENGTH }),
+    editable("receiver", "Receiver", "text", { max: MAX_NAME_LENGTH }),
+    editable("text", "Text", "area", { max: FRIEND_MESSAGE_MAX }),
+  ],
+  friend_reads: [readOnly("reader", "Reader"), readOnly("friend", "Friend"), readOnly("last_read", "Last read message id")],
+  chat_lines: [
+    readOnly("id", "Id"),
+    editable("line", "Line", "json", {
+      max: ADMIN_JSON_MAX,
+      note: 'E.g. {"kind":"system","text":"..."} or {"kind":"player","senderId":"...","name":"Alice","element":"fire","text":"..."}. The game shows changes after a restart of the server.',
+    }),
+  ],
 };
 
 /** The columns of the list of every table. */
@@ -102,7 +156,19 @@ export const ADMIN_LIST: Record<AdminTable, readonly { label: string; kind?: "ti
   board_items: [{ label: "Id" }, { label: "Tab" }, { label: "Author" }, { label: "Title" }, { label: "Created", kind: "time" }],
   board_votes: [{ label: "Post id" }, { label: "Voter" }, { label: "Vote" }, { label: "Counts for" }],
   board_comments: [{ label: "Id" }, { label: "Post id" }, { label: "Author" }, { label: "Text" }, { label: "Created", kind: "time" }],
+  board_deleted_versions: [{ label: "Version" }],
+  friend_requests: [{ label: "Sender" }, { label: "Receiver" }, { label: "Created", kind: "time" }],
+  friendships: [{ label: "Friend" }, { label: "Other friend" }, { label: "Created", kind: "time" }],
+  friend_messages: [{ label: "Id" }, { label: "Sender" }, { label: "Receiver" }, { label: "Text" }, { label: "Created", kind: "time" }],
+  friend_reads: [{ label: "Reader" }, { label: "Friend" }, { label: "Last read message id" }],
+  chat_lines: [{ label: "Id" }, { label: "Kind" }, { label: "Name" }, { label: "Text" }],
 };
+
+/** The order of a list: by this column of ADMIN_LIST, ascending or descending. Without it: the last saved or newest first. */
+export interface AdminSort {
+  column: number;
+  desc: boolean;
+}
 
 /** The values of a row, by the name of the field. */
 export type AdminValues = Record<string, string>;
@@ -110,7 +176,7 @@ export type AdminValues = Record<string, string>;
 export type AdminRequest =
   /** The own PIN again, once per connection, before anything else. */
   | { type: "adminUnlock"; pin: string }
-  | { type: "adminList"; table: AdminTable; search: string; page: number }
+  | { type: "adminList"; table: AdminTable; search: string; page: number; sort?: AdminSort }
   /** One row; without a key the values a new row starts with. */
   | { type: "adminOpen"; table: AdminTable; key: string | null }
   /** Changes the row with this key (only the values given), or makes a new one. */
@@ -122,7 +188,7 @@ export type AdminReply =
   | { type: "adminLocked" }
   | { type: "adminUnlocked" }
   /** A page of a table: `cells` are the columns of ADMIN_LIST. `total`: how many rows there are. */
-  | { type: "adminRows"; table: AdminTable; search: string; page: number; total: number; rows: { key: string; cells: string[] }[] }
+  | { type: "adminRows"; table: AdminTable; search: string; page: number; sort?: AdminSort; total: number; rows: { key: string; cells: string[] }[] }
   | { type: "adminRow"; table: AdminTable; key: string | null; values: AdminValues }
   | { type: "adminSaved"; table: AdminTable; key: string }
   | { type: "adminDeleted"; table: AdminTable }
@@ -134,20 +200,23 @@ export function isAdminRequest(msg: { type: string }): msg is AdminRequest {
 
 /** Reads an admin message from a client; null when it is not a right one. Values of fields that cannot be changed are refused here. */
 export function parseAdminRequest(msg: Record<string, unknown>): AdminRequest | null {
-  const { type, pin, search, page, key, values } = msg;
+  const { type, pin, search, page, key, values, sort } = msg;
   if (type === "adminUnlock") return typeof pin === "string" ? { type, pin } : null;
   const table = ADMIN_TABLES.find((t) => t === msg.table);
   if (!table) return null;
   switch (type) {
-    case "adminList":
-      return typeof search === "string" && Number.isSafeInteger(page) && (page as number) >= 0 && (page as number) < 1e6
-        ? { type, table, search: search.trim().slice(0, ADMIN_SEARCH_MAX), page: page as number }
-        : null;
+    case "adminList": {
+      if (typeof search !== "string" || !Number.isSafeInteger(page) || (page as number) < 0 || (page as number) >= 1e6) return null;
+      const order = sort === undefined ? undefined : parseSort(table, sort);
+      if (order === null) return null;
+      return { type, table, search: search.trim().slice(0, ADMIN_SEARCH_MAX), page: page as number, ...(order ? { sort: order } : {}) };
+    }
     case "adminOpen":
       return typeof key === "string" || key === null ? { type, table, key } : null;
     case "adminDelete":
       return typeof key === "string" ? { type, table, key } : null;
     case "adminSave": {
+      if (ADMIN_VIEW_ONLY.includes(table)) return null;
       if ((typeof key !== "string" && key !== null) || typeof values !== "object" || values === null || Array.isArray(values)) return null;
       const right = Object.entries(values).every(([name, value]) => typeof value === "string" && ADMIN_FIELDS[table].some((f) => f.name === name && f.edit));
       return right ? { type, table, key, values: values as AdminValues } : null;
@@ -155,4 +224,12 @@ export function parseAdminRequest(msg: Record<string, unknown>): AdminRequest | 
     default:
       return null;
   }
+}
+
+/** A sort on a column of the list of this table, or null when it is not a right one. */
+function parseSort(table: AdminTable, sort: unknown): AdminSort | null {
+  if (typeof sort !== "object" || sort === null) return null;
+  const { column, desc } = sort as Record<string, unknown>;
+  if (!Number.isInteger(column) || (column as number) < 0 || (column as number) >= ADMIN_LIST[table].length || typeof desc !== "boolean") return null;
+  return { column: column as number, desc };
 }

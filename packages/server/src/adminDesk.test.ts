@@ -97,6 +97,10 @@ describe("the admin window", () => {
     const found = (await ask({ type: "adminList", table: "characters", search: "player 1", page: 0 })) as Extract<AdminReply, { type: "adminRows" }>;
     expect(found.rows.map((r) => r.key).sort()).toEqual(["Player 1", "Player 10", "Player 11", "Player 12", "Player 13", "Player 14", "Player 15", "Player 16", "Player 17", "Player 18", "Player 19"]);
     expect(found.rows.find((r) => r.key === "Player 1")!.cells).toEqual(["Player 1", "account", "21", "0", "town", "", "0", expect.any(String)]);
+    // Sorted on a column (the name, from Z), and the reply says so.
+    const sorted = (await ask({ type: "adminList", table: "characters", search: "player 1", page: 0, sort: { column: 0, desc: true } })) as Extract<AdminReply, { type: "adminRows" }>;
+    expect(sorted.sort).toEqual({ column: 0, desc: true });
+    expect(sorted.rows.slice(0, 3).map((r) => r.key)).toEqual(["Player 19", "Player 18", "Player 17"]);
   });
 
   it("never shows the hash of a PIN or of a guest's token", async () => {

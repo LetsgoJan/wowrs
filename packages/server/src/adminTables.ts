@@ -31,20 +31,34 @@ import {
   COMBAT_STYLES,
   cloneStyleXp,
   styleTotalLevel,
+  ADMIN_VERSION_MAX,
+  FRELYORD_MAP,
+  PET_CHOICES,
+  exploredFromText,
+  parseCounts,
+  parseTutorial,
+  JOB_IDS,
+  type AdminSort,
   type AdminTable,
   type AdminValues,
+  type Counts,
+  type TutorialState,
   type Element,
   type Inventory,
   type MapId,
 } from "@wowrs/shared";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 import { parseQuests } from "./quests";
+import { AdminError } from "./adminError";
+import { SOCIAL_LISTS, SocialTables, isSocialTable } from "./adminSocial";
+
+export { AdminError };
 
 /** More than this is not a number anybody wants, and it stays exact. */
 const NUMBER_MAX = 1e12;
 
-/** Why a change is refused, to show to the admin. */
-export class AdminError extends Error {}
+/** The tabs of the dev board whose posts can be implemented. */
+const IMPLEMENTABLE_TABS: readonly string[] = ["dev", "community"];
 
 interface CharacterRow {
   name: string;
@@ -61,6 +75,8 @@ interface ItemRow {
   title: string;
   text: string;
   created_at: number;
+  implemented_at: number | null;
+  version: string | null;
 }
 interface VoteRow {
   item_id: number;
@@ -93,12 +109,16 @@ export interface AdminChange {
 
 /** Not the hashes of the PIN and the token: those never leave the database. */
 const CHARACTER_COLUMNS = "name, progress, created_at, updated_at, total_play_ms, guest_token_hash IS NOT NULL AS guest";
-/** Where a search looks, and the order of the list. */
-const LISTS: Record<AdminTable, { columns: string; search: string[]; order: string }> = {
+/**
+ * Where a search looks, the order of the list, and what each column of the list (see ADMIN_LIST) sorts by. The
+ * characters are sorted after reading them (their level, coins and map are in their progress): no `sorts`.
+ */
+const LISTS: Record<AdminTable, { columns: string; search: string[]; order: string; sorts?: string[] }> = {
   characters: { columns: CHARACTER_COLUMNS, search: ["name"], order: "updated_at DESC, name" },
-  board_items: { columns: "*", search: ["id", "author", "title", "text"], order: "id DESC" },
-  board_votes: { columns: "*", search: ["item_id", "voter"], order: "item_id DESC, voter" },
-  board_comments: { columns: "*", search: ["id", "item_id", "author", "text"], order: "id DESC" },
+  board_items: { columns: "*", search: ["id", "author", "title", "text"], order: "id DESC", sorts: ["id", "tab", "author", "title", "created_at"] },
+  board_votes: { columns: "*", search: ["item_id", "voter"], order: "item_id DESC, voter", sorts: ["item_id", "voter", "vote", "weight"] },
+  board_comments: { columns: "*", search: ["id", "item_id", "author", "text"], order: "id DESC", sorts: ["id", "item_id", "author", "text", "created_at"] },
+  ...(Object.fromEntries(Object.entries(SOCIAL_LISTS).map(([table, list]) => [table, { columns: "*", ...list }])) as Record<keyof typeof SOCIAL_LISTS, { columns: string; search: string[]; order: string; sorts: string[] }>),
 };
 
 /**
@@ -110,27 +130,36 @@ export class AdminTables {
   private db: DatabaseSync;
   private options: AdminOptions;
   private now: () => number;
+  private social: SocialTables;
 
   constructor(path: string, options: AdminOptions) {
     mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.options = options;
     this.now = options.now ?? Date.now;
+    this.social = new SocialTables(this.db, this.now);
   }
 
-  list(table: AdminTable, search: string, page: number): { total: number; rows: { key: string; cells: string[] }[] } {
-    const { columns, search: searched, order } = LISTS[table];
+  /** A page of a table, in the order of `sort` (or the last saved or newest first), with ties in that order too. */
+  list(table: AdminTable, search: string, page: number, sort?: AdminSort): { total: number; rows: { key: string; cells: string[] }[] } {
+    const { columns, search: searched, order, sorts } = LISTS[table];
     const where = search ? `WHERE ${searched.map((c) => `instr(lower(${c}), lower(?)) > 0`).join(" OR ")}` : "";
     const values = search ? searched.map(() => search) : [];
     const { total } = this.db.prepare(`SELECT COUNT(*) AS total FROM ${table} ${where}`).get(...values) as { total: number };
-    const rows = this.db.prepare(`SELECT ${columns} FROM ${table} ${where} ORDER BY ${order} LIMIT ? OFFSET ?`).all(...values, ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
-    return {
-      total,
-      rows: rows.map((row) => {
-        const { key, cells } = this.listRow(table, row);
-        return { key, cells: cells.map((c) => shorten(String(c), ADMIN_CELL_MAX)) };
-      }),
-    };
+    let rows: { key: string; cells: (string | number)[] }[];
+    if (sort && !sorts) {
+      // Sorted after reading: all of them (only developers ask, and not often).
+      const all = this.db.prepare(`SELECT ${columns} FROM ${table} ${where} ORDER BY ${order}`).all(...values).map((row) => this.listRow(table, row));
+      rows = sortRows(all, sort).slice(page * ADMIN_PAGE_SIZE, (page + 1) * ADMIN_PAGE_SIZE);
+    } else {
+      // COLLATE NOCASE: names and texts without regard to capitals; it changes nothing for numbers.
+      const by = sort && sorts ? `${sorts[sort.column]} COLLATE NOCASE ${sort.desc ? "DESC" : "ASC"}, ${order}` : order;
+      rows = this.db
+        .prepare(`SELECT ${columns} FROM ${table} ${where} ORDER BY ${by} LIMIT ? OFFSET ?`)
+        .all(...values, ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE)
+        .map((row) => this.listRow(table, row));
+    }
+    return { total, rows: rows.map(({ key, cells }) => ({ key, cells: cells.map((c) => shorten(String(c), ADMIN_CELL_MAX)) })) };
   }
 
   /** The values of one row, or null when it is not there (any more). */
@@ -147,12 +176,17 @@ export class AdminTables {
           ...characterValues(row.name, this.progressOf(row)),
         };
       }
-      case "board_items":
-        return asValues(this.item(key));
+      case "board_items": {
+        const row = this.item(key);
+        if (!row) return null;
+        return { ...asValues(row)!, implemented_at: row.implemented_at === null ? "" : String(row.implemented_at), implemented: row.implemented_at === null ? "no" : "yes", version: row.version ?? "" };
+      }
       case "board_votes":
         return asValues(this.vote(key));
       case "board_comments":
         return asValues(this.comment(key));
+      default:
+        return this.social.open(table, key);
     }
   }
 
@@ -162,13 +196,15 @@ export class AdminTables {
       case "characters":
         return characterValues("", parseProgress("{}", this.options.fallbackElement()));
       case "board_items":
-        return { tab: "dev", author: admin, title: "", text: "" };
+        return { tab: "dev", author: admin, title: "", text: "", implemented: "no", version: "" };
       case "board_votes": {
         const row = this.character(admin);
         return { item_id: "", voter: admin, vote: "1", weight: String(row ? levelOf(this.progressOf(row)) : ELEMENTS.length) };
       }
       case "board_comments":
         return { item_id: "", author: admin, text: "" };
+      default:
+        return this.social.blank(table, admin);
     }
   }
 
@@ -184,6 +220,8 @@ export class AdminTables {
           return this.saveVote(key, values);
         case "board_comments":
           return this.saveComment(key, values);
+        default:
+          return { key: this.social.save(table, key, values), items: [] };
       }
     });
   }
@@ -216,6 +254,9 @@ export class AdminTables {
           this.db.prepare("DELETE FROM board_comments WHERE id = ?").run(row.id);
           return [row.item_id];
         }
+        default:
+          this.social.delete(table, key);
+          return [];
       }
     });
   }
@@ -256,6 +297,9 @@ export class AdminTables {
         const row = raw as CommentRow;
         return { key: String(row.id), cells: [row.id, row.item_id, row.author, row.text, row.created_at] };
       }
+      default:
+        if (!isSocialTable(table)) throw new Error(`No list for ${table}`);
+        return this.social.listRow(table, raw);
     }
   }
 
@@ -320,15 +364,23 @@ export class AdminTables {
       for (const e of ELEMENTS) styleXp[s][e] = given(xpField(e, s), styleXp[s][e], (v) => number("characters", xpField(e, s), v));
     }
     const style = given("style", before.style ?? "melee", (v) => choice("characters", "style", v, COMBAT_STYLES));
-    const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, ...rest } = before;
+    const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, pet: oldPet, counts: oldCounts, tutorial: oldTutorial, explored: oldExplored, ...rest } = before;
     const quests = given("quests", oldQuests, readQuests);
     const bank = given("bank", oldBank, readBank);
     const equipment = given("equipment", oldEquipment ?? {}, readEquipment);
+    const pet = given("pet", oldPet ?? "none", (v) => choice("characters", "pet", v, PET_CHOICES));
+    const counts = given("counts", oldCounts, readCounts);
+    const tutorial = given("tutorial", oldTutorial, readTutorial);
+    const explored = yes("reset_explored", false) ? undefined : oldExplored;
     const progress: SavedProgress = {
       ...rest,
       ...(quests ? { quests } : {}),
       ...(bank ? { bank } : {}),
       ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
+      ...(pet !== "none" ? { pet } : {}),
+      ...(counts ? { counts } : {}),
+      ...(tutorial ? { tutorial } : {}),
+      ...(explored !== undefined ? { explored } : {}),
       ...this.changePlace(before, values),
       styleXp,
       ...(style !== "melee" ? { style } : {}),
@@ -384,8 +436,21 @@ export class AdminTables {
     const title = values.title === undefined && row ? row.title : cleanBoardTitle(values.title ?? "");
     if (!title) throw new AdminError("Give it a title.");
     const text = values.text === undefined && row ? row.text : cleanBoardText(values.text ?? "", BOARD_TEXT_MAX);
-    if (row) this.db.prepare("UPDATE board_items SET tab = ?, author = ?, title = ?, text = ? WHERE id = ?").run(tab, author, title, text, row.id);
-    const saved = row?.id ?? this.insert("INSERT INTO board_items (tab, author, title, text, created_at) VALUES (?, ?, ?, ?, ?)", tab, author, title, text, this.now());
+    const implemented = values.implemented === undefined ? (row?.implemented_at ?? null) !== null : choice("board_items", "implemented", values.implemented, YES_NO) === "yes";
+    if (implemented && !IMPLEMENTABLE_TABS.includes(tab)) throw new AdminError("Implemented: only posts of the dev and community tabs can be in the game.");
+    const implementedAt = implemented ? (row?.implemented_at ?? this.now()) : null;
+    const version = values.version === undefined ? (row?.version ?? null) : values.version.trim() || null;
+    if (version !== null) {
+      if (tab !== "patchNotes") throw new AdminError("Version: only patch notes have a version.");
+      if (version.length > ADMIN_VERSION_MAX) throw new AdminError(`Version: at most ${ADMIN_VERSION_MAX} characters.`);
+      if (this.db.prepare("SELECT 1 FROM board_items WHERE version = ? AND id IS NOT ?").get(version, row?.id ?? null)) throw new AdminError("Version: other patch notes have this version.");
+    }
+    if (row) {
+      this.db.prepare("UPDATE board_items SET tab = ?, author = ?, title = ?, text = ?, implemented_at = ?, version = ? WHERE id = ?").run(tab, author, title, text, implementedAt, version, row.id);
+    }
+    const saved =
+      row?.id ??
+      this.insert("INSERT INTO board_items (tab, author, title, text, created_at, implemented_at, version) VALUES (?, ?, ?, ?, ?, ?, ?)", tab, author, title, text, this.now(), implementedAt, version);
     return { key: String(saved), items: [saved] };
   }
 
@@ -459,7 +524,31 @@ function characterValues(name: string, progress: SavedProgress): AdminValues {
     equipment: JSON.stringify(progress.equipment ?? {}),
     quests: JSON.stringify(progress.quests ?? {}),
     bank: progress.bank ? JSON.stringify(progress.bank) : "",
+    pet: progress.pet ?? "none",
+    counts: JSON.stringify(progress.counts ?? {}),
+    tutorial: JSON.stringify(progress.tutorial ?? {}),
+    explored: exploredText(progress.explored),
+    reset_explored: "no",
   };
+}
+
+/** How much of Frelyord a character explored, e.g. "12.5% of Frelyord". */
+function exploredText(text: string | undefined): string {
+  const explored = exploredFromText(text ?? "", FRELYORD_MAP.width, FRELYORD_MAP.height);
+  let cells = 0;
+  for (const byte of explored.bits) for (let b = byte; b; b &= b - 1) cells++;
+  return cells === 0 ? "Nothing" : `${((cells / (explored.columns * explored.rows)) * 100).toFixed(1)}% of Frelyord`;
+}
+
+/** The rows sorted on a column (numbers as numbers, the rest without regard to capitals); ties keep their order. */
+export function sortRows<T extends { cells: (string | number)[] }>(rows: T[], { column, desc }: AdminSort): T[] {
+  const sign = desc ? -1 : 1;
+  return [...rows].sort((x, y) => {
+    const a = x.cells[column];
+    const b = y.cells[column];
+    const by = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
+    return sign * by;
+  });
 }
 
 function shorten(text: string, max: number): string {
@@ -541,4 +630,26 @@ function readQuests(value: string): SavedProgress["quests"] {
   const quests = parseQuests(raw);
   if (!quests || Object.keys(raw).some((name) => !Object.hasOwn(quests, name))) throw new AdminError("Quests: this is not a valid state of the quests.");
   return quests;
+}
+
+function readCounts(value: string): Counts | undefined {
+  const raw = readJson("Counts", value);
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new AdminError("Counts: fill in {} or the counters with their numbers.");
+  const counts = parseCounts(raw);
+  const wrong = Object.keys(raw).find((id) => !(id in counts));
+  if (wrong !== undefined) throw new AdminError(`Counts: ${shorten(JSON.stringify(wrong), 40)} is not a counter with a whole number above 0.`);
+  return Object.keys(counts).length > 0 ? counts : undefined;
+}
+
+function readTutorial(value: string): TutorialState | undefined {
+  const raw = readJson("Tutorial", value);
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new AdminError("Tutorial: fill in {} or per job what was made and handed in.");
+  const tutorial = parseTutorial(raw);
+  for (const [job, progress] of Object.entries(raw)) {
+    const read = tutorial[job as (typeof JOB_IDS)[number]];
+    if (!read || JSON.stringify(progress) !== JSON.stringify(read)) {
+      throw new AdminError(`Tutorial: ${shorten(JSON.stringify(job), 40)} needs a job with {"made":n,"handedIn":n}, whole numbers within the goal.`);
+    }
+  }
+  return Object.keys(tutorial).length > 0 ? tutorial : undefined;
 }

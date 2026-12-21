@@ -1,5 +1,6 @@
 import { JOIN_ERROR_TEXT, validatePin, type AdminReply, type AdminRequest, type AdminTable, type AdminValues } from "@wowrs/shared";
-import { AdminError, type AdminTables } from "./adminTables";
+import { AdminError } from "./adminError";
+import type { AdminTables } from "./adminTables";
 import type { Characters } from "./characters";
 import type { PinHasher } from "./pins";
 
@@ -61,7 +62,7 @@ export class AdminDesk {
     try {
       switch (msg.type) {
         case "adminList":
-          send({ type: "adminRows", table: msg.table, search: msg.search, page: msg.page, ...this.tables.list(msg.table, msg.search, msg.page) });
+          send({ type: "adminRows", table: msg.table, search: msg.search, page: msg.page, ...(msg.sort ? { sort: msg.sort } : {}), ...this.tables.list(msg.table, msg.search, msg.page, msg.sort) });
           break;
         case "adminOpen": {
           if (msg.key !== null) this.saveNow(msg.table, msg.key);
