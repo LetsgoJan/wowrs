@@ -28,10 +28,10 @@ const full = (): Inventory => emptyInventory().map(() => "fish");
 const has = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? [])].filter((i) => i === "fireTalisman").length;
 
 describe("the Fire Talisman of the Dragon", () => {
-  it("drops 1 in 1,000 times", () => {
-    expect(FIRE_TALISMAN_CHANCE).toBe(1 / 1000);
+  it("drops 1 in 200 times", () => {
+    expect(FIRE_TALISMAN_CHANCE).toBe(1 / 200);
     const [a, b] = [fighter("a"), fighter("b")];
-    expect(defeat([0.001, 0], [a, b])).toEqual([]);
+    expect(defeat([0.005, 0], [a, b])).toEqual([]);
     expect(has(a) + has(b)).toBe(0);
   });
 

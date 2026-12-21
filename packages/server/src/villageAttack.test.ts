@@ -326,10 +326,10 @@ describe("the Water Talisman", () => {
   }
   const full = () => emptyInventory().map(() => "fish" as const);
 
-  it("is a drop of 1 in 1000 of the Tide Warden", () => {
-    expect(TALISMAN_CHANCE).toBe(0.001);
-    expect(loot(0.0009).inventory).toContain("waterTalisman");
-    expect(loot(0.001, emptyInventory()).inventory).not.toContain("waterTalisman");
+  it("is a drop of 1 in 200 of the Tide Warden", () => {
+    expect(TALISMAN_CHANCE).toBe(1 / 200);
+    expect(loot(0.0049).inventory).toContain("waterTalisman");
+    expect(loot(0.005, emptyInventory()).inventory).not.toContain("waterTalisman");
   });
 
   it("goes into the bank when the inventory is full", () => {

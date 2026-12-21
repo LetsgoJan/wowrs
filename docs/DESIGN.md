@@ -699,7 +699,7 @@
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
 - Dragon: its breath hits everybody who fights it: every 2 seconds each of them takes the full 120 (not split, like
   the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
-  (a new hit restarts the burn). It leaves a Fire Talisman 1 in 1,000 times (see Inventory and coins).
+  (a new hit restarts the burn). It leaves a Fire Talisman 1 in 200 times (see Inventory and coins).
 - Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
   fighting it takes its full attack (50 per second), with the elemental bonus per target.
 
@@ -1229,7 +1229,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
   bonus. Its only source is the Tide Warden (see Quests): 1 in 1,000 every time he is beaten. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
-- Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 1,000
+- Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 200
   every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
   random. That player is told so, and the others who got it. It goes into the inventory, or into the bank when that is full;
   without room in either it is lost. It is drawn as a flame in a gold disc on a cord. Both talismans are worn as an
@@ -1545,7 +1545,7 @@ The attack on the village:
   no damage until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
-- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 1,000 (see Inventory and coins).
+- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 200 (see Inventory and coins).
   It goes into the inventory, or into the bank when that is full; without room in either it is lost, and the player is told so.
 - Nobody respawns. The battle is lost when the player dies, recalls or disconnects. Who dies starts again in the town, as always. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again, with the same black screen

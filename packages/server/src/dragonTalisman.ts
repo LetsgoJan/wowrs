@@ -3,7 +3,7 @@ import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 
 /** The chance that the Dragon leaves a Fire Talisman, every time it is defeated. */
-export const FIRE_TALISMAN_CHANCE = 1 / 1000;
+export const FIRE_TALISMAN_CHANCE = 1 / 200;
 
 /**
  * The Fire Talisman (see Inventory and coins in docs/DESIGN.md): when the Dragon is defeated, it leaves one with a
