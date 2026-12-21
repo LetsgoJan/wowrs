@@ -22,6 +22,7 @@ import { drawFishingGear } from "./fishingGear";
 import { drawLandmarks } from "./landmarkSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
+import { floorboardsPainter, innerDoorPainter, innerWallPainter } from "./interiorTexture";
 import {
   ACTIVE_VOLCANO_COLOR,
   GROUND_COLOR,
@@ -181,6 +182,9 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "ship" ? shipPainter
     : terrain === "door" ? doorPainter
     : terrain === "frozenLake" ? frozenLakePainter
+    : terrain === "floorboards" ? floorboardsPainter
+    : terrain === "innerWall" ? innerWallPainter
+    : terrain === "innerDoor" ? innerDoorPainter
     : grassTilePainter;
   painter(map, tileX, tileY, chunk, px0, py0);
 };

@@ -1,4 +1,4 @@
-import { QUEST_IDS, QUEST_STARTS, TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { QUEST_IDS, QUEST_STARTS, SMITHY, TILE_SIZE, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type GameMap, type MapId, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
@@ -163,7 +163,13 @@ export interface Whereabouts {
 
 /** The pin for a player (null: not in the game), or null when they are not on this map. */
 export function pinPoint(player: Whereabouts | null): MapPoint | null {
-  return player?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, player.x, player.y) : null;
+  const at = onTownMap(player);
+  return at?.mapId === WORLD_MAP_ID ? mapPoint(TOWN_MAP, at.x, at.y) : null;
+}
+
+/** Where a player is on the big maps: inside the smithy it is at its door in the town. */
+export function onTownMap(player: Whereabouts | null): Whereabouts | null {
+  return player?.mapId === "smithy" ? { mapId: "town", x: SMITHY.outside.x, y: SMITHY.outside.y } : player;
 }
 
 /** The quests that the player can still begin, and where on the map; `begun`: those it has already. */
@@ -175,7 +181,8 @@ export function questMarks(begun: readonly { id: QuestId }[]): { id: QuestId; at
 }
 
 /** The line below the map. */
-export function whereText(player: Whereabouts | null): string {
+export function whereText(inside: Whereabouts | null): string {
+  const player = onTownMap(inside);
   if (!player) return "Join the game to see where you are.";
   if (player.mapId !== WORLD_MAP_ID) return "You are in Frelyord, a land that is not on this map.";
   return `You are here: ${placeNameAt(player.mapId, player.x, player.y)}`;
