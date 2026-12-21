@@ -1085,6 +1085,7 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
+  Next to it, also only for developers in the game, an eye that turns the free camera on and off (see Free camera).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
@@ -1687,6 +1688,19 @@ The attack on the village:
 - Posts, votes and comments: their author or voter is an account that exists, and their post too. A vote counts for
   the total level of the voter again when that one plays.
 - Every change is written in the log of the server, with who did it (never a PIN). Nothing can be undone.
+
+## Free camera
+- For the developers (DEV_ACCOUNTS) in the game, also on the real server: the eye in the menu turns it on and off.
+  The server checks that it is a developer.
+- While it is on, the movement keys move the camera instead of the own ball: fast (1500 units a second), through
+  everything, over the whole map the player is on but not off it. Inside a house the camera stays zoomed in.
+- The own ball stays where it is and does nothing: the server ignores walking, elements, spells, items, the shop, the
+  bank, jobs and E. Chat and the windows of the menu still work.
+- The own ball cannot be hurt by anything and NPCs leave it alone: they do not chase it and do not fight it. Other
+  players still see it standing there.
+- The server sends what is around the camera instead of around the own ball, with the same size of view.
+- It turns off with the eye again, and by itself when the player goes to another map, dies or leaves the game: the
+  camera is back on the own ball.
 
 ## Open questions (not decided yet, do not fill in yourself)
 - Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
