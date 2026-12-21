@@ -5,6 +5,10 @@ import {
   keepInside,
   BANKER_PLACE,
   BANK_RANGE,
+  SHOPKEEPER_PLACE,
+  STORE_RANGE,
+  sellAllArmour,
+  sellSlot,
   deposit,
   depositAll,
   withdraw,
@@ -468,6 +472,21 @@ export class World {
           ? deposit(inventory, ball.bank, action.slot)
           : withdraw(inventory, ball.bank, action.slot);
     if (notice) this.tell(id, notice);
+  }
+
+  /** A player near the Shopkeeper sells the armour in an inventory slot (`slot`), or all armour in its inventory (`all`). */
+  sell(id: string, action: { type: "slot"; slot: number } | { type: "all" }): void {
+    const ball = this.balls.get(id);
+    if (!ball?.inventory || ball.isNpc || this.mapId !== "store") return;
+    if (Math.hypot(ball.x - SHOPKEEPER_PLACE.x, ball.y - SHOPKEEPER_PLACE.y) > STORE_RANGE) return;
+    const result = action.type === "all" ? sellAllArmour(ball.inventory) : sellSlot(ball.inventory, action.slot);
+    if (!result) return;
+    if ("notice" in result) {
+      this.tell(id, result.notice);
+      return;
+    }
+    ball.coins = (ball.coins ?? 0) + result.coins;
+    this.jobs.tell(id, { type: "coins", coins: result.coins });
   }
 
   /** A player uses (clicks) the item in a slot of its inventory. */

@@ -229,6 +229,11 @@ export class Game {
     this.worldOf(id)?.bank(id, action);
   }
 
+  /** A player sells armour to the Shopkeeper (near him). */
+  sell(id: string, action: Parameters<World["sell"]>[1]): void {
+    this.worldOf(id)?.sell(id, action);
+  }
+
   /** A player uses (clicks) the item in a slot of its inventory. */
   useItem(id: string, slot: number): void {
     this.worldOf(id)?.useItem(id, slot);

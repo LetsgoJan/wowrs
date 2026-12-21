@@ -34,6 +34,12 @@ export function handleMessage(
     case "bankDepositAll":
       world.bank(id, { type: "depositAll" });
       break;
+    case "storeSell":
+      world.sell(id, { type: "slot", slot: msg.slot });
+      break;
+    case "storeSellAll":
+      world.sell(id, { type: "all" });
+      break;
     case "bankWithdraw":
       world.bank(id, { type: "withdraw", slot: msg.slot });
       break;

@@ -165,6 +165,9 @@ export type ClientMessage =
   | { type: "bankDeposit"; slot: number }
   | { type: "bankDepositAll" }
   | { type: "bankWithdraw"; slot: number }
+  /** Near the Shopkeeper, with the store open: sell the item in this inventory slot, or all armour. */
+  | { type: "storeSell"; slot: number }
+  | { type: "storeSellAll" }
   /** A page of the leaderboard (0 is the first), also from the title screen. */
   | { type: "leaderboard"; page: number; ranking: string }
   /** Where the friends are (for a developer: everybody), for the world map. */
@@ -236,6 +239,8 @@ export type ServerMessage =
   | { type: "shop" }
   /** Only to the player itself: the Banker opens its bank. */
   | { type: "bank" }
+  /** Only to the player itself: the Shopkeeper opens the store. */
+  | { type: "store" }
   /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
   | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
@@ -349,6 +354,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "bankDepositAll" };
     case "bankDeposit":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "bankDeposit", slot: msg.slot as number } : null;
+    case "storeSellAll":
+      return { type: "storeSellAll" };
+    case "storeSell":
+      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "storeSell", slot: msg.slot as number } : null;
     case "bankWithdraw":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < BANK_MAX_SLOTS ? { type: "bankWithdraw", slot: msg.slot as number } : null;
     case "dropItem":
@@ -398,6 +407,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "dialog" ||
     msg.type === "shop" ||
     msg.type === "bank" ||
+    msg.type === "store" ||
     msg.type === "leaderboard" ||
     msg.type === "mapPlayers" ||
     (msg.type === "freeCamera" && typeof msg.on === "boolean") ||
