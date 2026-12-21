@@ -55,6 +55,16 @@ export class Game {
     return [...MAP_IDS.map((m) => this.worlds[m]), ...[...this.battles.values()].map((b) => b.world)];
   }
 
+  /** Where every player in the game is (not in a private battle, not dead), with its name. */
+  playerPlaces(): { name: string; mapId: MapId; x: number; y: number }[] {
+    return MAP_IDS.flatMap((mapId) =>
+      this.worlds[mapId]
+        .snapshot()
+        .filter((b) => !b.isNpc)
+        .map((b) => ({ name: b.name, mapId, x: b.x, y: b.y })),
+    );
+  }
+
   /** The map a player is on, or undefined. */
   mapOf(id: string): MapId | undefined {
     return this.worldOf(id)?.mapId;

@@ -14,6 +14,7 @@ import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
 import { BANK_MAX_SLOTS } from "./bank";
 import type { LeaderboardRow } from "./leaderboard";
+import type { MapPlayersReply } from "./mapPlayers";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 
 /** State of the movement keys. */
@@ -151,13 +152,16 @@ export type ClientMessage =
   | { type: "bankDepositAll" }
   | { type: "bankWithdraw"; slot: number }
   /** A page of the leaderboard (0 is the first), also from the title screen. */
-  | { type: "leaderboard"; page: number };
+  | { type: "leaderboard"; page: number }
+  /** Where the friends are (for a developer: everybody), for the world map. */
+  | { type: "mapPlayers" };
 
 // ---- server -> client ----
 export type ServerMessage =
   | BoardReply
   | AdminReply
   | FriendReply
+  | MapPlayersReply
   /**
    * In the game, as the character with this name. Only for a guest: its secret token, and whether it
    * was asked to save already. `debug`: this server allows the debug features. `admin`: this account
@@ -318,6 +322,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }
         : null;
+    case "mapPlayers":
+      return { type: "mapPlayers" };
     default:
       return parseBoardRequest(msg) ?? parseAdminRequest(msg) ?? parseFriendRequest(msg);
   }
@@ -353,6 +359,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "shop" ||
     msg.type === "bank" ||
     msg.type === "leaderboard" ||
+    msg.type === "mapPlayers" ||
     (typeof msg.type === "string" && /^(board|admin|friend)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")
   ) {

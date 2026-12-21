@@ -1,0 +1,50 @@
+import { describe, it, expect } from "vitest";
+import { INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { Game } from "./game";
+import { mapPlayersFor } from "./mapPlayers";
+import { openMap } from "./testBalls";
+
+const PLAYERS = [
+  { name: "Alice", mapId: "town" as const, x: 100, y: 200 },
+  { name: "Bob", mapId: "kitchen" as const, x: 50, y: 50 },
+  { name: "Carol", mapId: "frelyord" as const, x: 300, y: 300 },
+  { name: "Dave", mapId: "town" as const, x: 400, y: 500 },
+  { name: "Eve", mapId: "frelyord" as const, x: 10, y: 10 },
+];
+
+describe("players on the world map", () => {
+  it("a player sees only its friends: in the town at their place, in a house at its door, in Frelyord by name", () => {
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Bob", "Carol"]))).toEqual({
+      type: "mapPlayers",
+      players: [{ name: "Bob", x: INTERIORS.kitchen.outside.x, y: INTERIORS.kitchen.outside.y, friend: true }],
+      frelyord: [{ name: "Carol", friend: true }],
+    });
+  });
+
+  it("a player without friends sees nobody, and never itself", () => {
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set())).toEqual({ type: "mapPlayers", players: [], frelyord: [] });
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Alice"])).players).toEqual([]);
+  });
+
+  it("a developer sees everybody but itself, its friends marked as friends", () => {
+    const reply = mapPlayersFor("Alice", true, PLAYERS, new Set(["Dave"]));
+    expect(reply.players.map((p) => [p.name, p.friend])).toEqual([["Bob", false], ["Dave", true]]);
+    expect(reply.frelyord).toEqual([{ name: "Carol", friend: false }, { name: "Eve", friend: false }]);
+  });
+});
+
+describe("Game: where the players are", () => {
+  it("gives every player in the game with its map, and no NPCs", () => {
+    const game = new Game(() => 0, { frelyord: openMap(30) });
+    const join = (id: string, name: string, mapId: MapId, position: { x: number; y: number }) =>
+      game.addPlayer(id, name, {
+        progress: { elementXp: perElement(xpForLevel(1)), unlockedSpells: [], element: "fire", mapId, position, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
+      });
+    join("a", "Alice", "kitchen", INTERIORS.kitchen.inside.arrive);
+    join("b", "Bob", "frelyord", { x: 150, y: 150 });
+    expect(game.playerPlaces()).toEqual([
+      { name: "Bob", mapId: "frelyord", x: 150, y: 150 },
+      { name: "Alice", mapId: "kitchen", ...INTERIORS.kitchen.inside.arrive },
+    ]);
+  });
+});

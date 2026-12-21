@@ -10,6 +10,7 @@ import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { Friends } from "./friends";
 import { FriendsDesk } from "./friendsDesk";
+import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { AdminTables } from "./adminTables";
@@ -244,6 +245,12 @@ wss.on("connection", (socket, req) => {
       const { line, notice } = chat.say({ id, ...sender }, msg.text);
       if (notice) send(socket, { type: "notice", text: notice });
       if (line) sendChat(line);
+      return;
+    }
+    if (msg.type === "mapPlayers") {
+      const viewer = characters.playerInfo(id)?.name;
+      if (viewer === undefined) return;
+      send(socket, mapPlayersFor(viewer, adminDesk.adminOf(id) !== null, world.playerPlaces(), new Set(friends.friendsOf(viewer))));
       return;
     }
     if (msg.type === "leaderboard") {
