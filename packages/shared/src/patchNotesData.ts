@@ -4,4 +4,10 @@ import type { PatchNote } from "./patchNotes";
  * The patch notes of every version, the oldest first (see News board in docs/DESIGN.md). Made by `npm run deploy`
  * (packages/shared/scripts/deploy.ts) just before every deploy: do not change them here, but on the news board.
  */
-export const PATCH_NOTES: readonly PatchNote[] = [];
+export const PATCH_NOTES: readonly PatchNote[] = [
+  {
+    "version": "0.0.1",
+    "date": "2026-12-21",
+    "text": "- The chat box is text on the page, so its lines can be selected and copied\n- An NPC that respawns on a player standing still does not fight it until it moves\n- Leaderboard: a Tide Wardens ranking, how often a player beat the Tide Warden\n- An NPC stuck on its way home for a second is gone, and back at home right away\n- Elemental armour: five pieces per element, 1% defence each against its element, dropped by NPCs by level\n- The news board with announcements and patch notes, which developers can change\n- The news board on the square, its window with announcements and patch notes, and the version on the title screen\n- Hosting: deploy with npm run deploy, which writes the patch notes first\n- The gold bars in the bank stand with their wide foot down"
+  }
+];
