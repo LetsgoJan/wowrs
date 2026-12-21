@@ -252,7 +252,7 @@ wss.on("connection", (socket, req) => {
     if (msg.type === "mapPlayers") {
       const viewer = characters.playerInfo(id)?.name;
       if (viewer === undefined) return;
-      send(socket, mapPlayersFor(viewer, adminDesk.adminOf(id) !== null, world.playerPlaces(), new Set(friends.friendsOf(viewer))));
+      send(socket, mapPlayersFor(viewer, adminDesk.adminOf(id) !== null, world.playerPlaces(), new Set(friends.friendsOf(viewer)), world.exploredOf(id) ?? ""));
       return;
     }
     if (msg.type === "freeCamera") {

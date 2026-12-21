@@ -191,6 +191,11 @@ export class Game {
   }
 
   /** What only this player is told: its coins and inventory, the job it is doing, its quests and job events. */
+  /** What a player explored of Frelyord, as text (null: no such player). */
+  exploredOf(id: string): string | null {
+    return this.worldOf(id)?.exploredOf(id) ?? null;
+  }
+
   ownState(id: string): OwnState | undefined {
     return this.worldOf(id)?.ownState(id);
   }

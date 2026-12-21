@@ -116,7 +116,8 @@ describe("other players on the map", () => {
       { name: "Bob", x: 7000, y: 7000, friend: true },
       { name: "Dave", x: 100, y: 200, friend: false },
     ],
-    frelyord: [{ name: "Ann", friend: true }, { name: "Carl", friend: false }],
+    frelyord: [{ name: "Ann", x: 4000, y: 4000, friend: true }, { name: "Carl", x: 10, y: 10, friend: false }],
+    explored: "",
   };
 
   it("are dots at their place, friends marked as friends", () => {

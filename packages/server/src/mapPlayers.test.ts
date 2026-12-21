@@ -14,23 +14,24 @@ const PLAYERS = [
 ];
 
 describe("players on the world map", () => {
-  it("a player sees only its friends: in the town at their place, in a house at its door, in Frelyord by name", () => {
-    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Bob", "Carol"]))).toEqual({
+  it("a player sees only its friends: in the town at their place, in a house at its door, in Frelyord at their place there", () => {
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Bob", "Carol"]), "00ff")).toEqual({
       type: "mapPlayers",
       players: [{ name: "Bob", x: INTERIORS.kitchen.outside.x, y: INTERIORS.kitchen.outside.y, friend: true }],
-      frelyord: [{ name: "Carol", friend: true }],
+      frelyord: [{ name: "Carol", x: 300, y: 300, friend: true }],
+      explored: "00ff",
     });
   });
 
   it("a player without friends sees nobody, and never itself", () => {
-    expect(mapPlayersFor("Alice", false, PLAYERS, new Set())).toEqual({ type: "mapPlayers", players: [], frelyord: [] });
-    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Alice"])).players).toEqual([]);
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(), "")).toEqual({ type: "mapPlayers", players: [], frelyord: [], explored: "" });
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Alice"]), "").players).toEqual([]);
   });
 
   it("a developer sees everybody but itself, its friends marked as friends", () => {
-    const reply = mapPlayersFor("Alice", true, PLAYERS, new Set(["Dave"]));
+    const reply = mapPlayersFor("Alice", true, PLAYERS, new Set(["Dave"]), "");
     expect(reply.players.map((p) => [p.name, p.friend])).toEqual([["Bob", false], ["Dave", true]]);
-    expect(reply.frelyord).toEqual([{ name: "Carol", friend: false }, { name: "Eve", friend: false }]);
+    expect(reply.frelyord.map((p) => [p.name, p.friend])).toEqual([["Carol", false], ["Eve", false]]);
   });
 });
 
