@@ -19,5 +19,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.3",
     "date": "2026-12-21",
     "text": "- The Dragon is ranged: its breath shoots a projectile at each player that fights it"
+  },
+  {
+    "version": "0.0.4",
+    "date": "2026-12-21",
+    "text": "- Projectiles do not leave the terrain of their shooter: no more safe spots\n- Projectiles only hit who stands on the terrain of their shooter, also at the edge"
   }
 ];
