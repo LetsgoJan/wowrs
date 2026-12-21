@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, KILLABLE_NPCS, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -126,6 +126,7 @@ export interface OwnState {
   job: JobView | null;
   hint: string | null;
   quests: QuestView[];
+  tutorial: TutorialState;
   dialog: DialogView | null;
   events: JobEvent[];
 }
@@ -360,6 +361,7 @@ export class World {
     if (progress?.pet) ball.pet = progress.pet;
     if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
     ball.counts = { ...progress?.counts };
+    ball.tutorial = structuredClone(progress?.tutorial ?? {});
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -398,6 +400,7 @@ export class World {
       ...(ball.pet ? { pet: ball.pet } : {}),
       ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
       ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
+      ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
     };
   }
 
@@ -513,6 +516,7 @@ export class World {
       job: this.jobs.view(id),
       hint: dialog || ball.crossing ? null : this.work.hint(ball),
       quests: questViews(ball),
+      tutorial: structuredClone(ball.tutorial ?? {}),
       dialog,
       events: this.jobs.takeEvents(id),
     };
@@ -1159,7 +1163,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

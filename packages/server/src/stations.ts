@@ -1,4 +1,4 @@
-import { COINS_EARNED, count as addCount } from "@wowrs/shared";
+import { COINS_EARNED, count as addCount, tutorialHandedIn } from "@wowrs/shared";
 import {
   INVENTORY_FULL,
   JOB_ITEMS,
@@ -28,5 +28,6 @@ export function useStation(player: Ball, station: Station): JobEvent | null {
   const coins = count * itemValue(item);
   player.coins = (player.coins ?? 0) + coins;
   addCount((player.counts ??= {}), COINS_EARNED, coins);
+  tutorialHandedIn((player.tutorial ??= {}), station.job, count);
   return { type: "coins", coins };
 }

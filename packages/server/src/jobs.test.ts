@@ -91,6 +91,25 @@ describe("jobs", () => {
     expect(jobs.takeEvents("a")).toEqual([]);
   });
 
+  it("a success counts for the tutorial task of the job once its NPC was found; a fail does not", () => {
+    const { jobs } = setup("success");
+    const p = fisher();
+    jobs.key(p, true);
+    jobs.key(p, true);
+    expect(p.tutorial).toEqual({});
+    p.tutorial = { fishing: { made: 0, handedIn: 0 } };
+    jobs.key(p, true);
+    jobs.key(p, true);
+    expect(p.tutorial.fishing!.made).toBe(1);
+
+    const failed = setup("fail");
+    const q = fisher();
+    q.tutorial = { fishing: { made: 0, handedIn: 0 } };
+    failed.jobs.key(q, true);
+    failed.jobs.key(q, true);
+    expect(q.tutorial.fishing!.made).toBe(0);
+  });
+
   it("a gathering job does not start with a full inventory", () => {
     const { jobs } = setup();
     const p = fisher();

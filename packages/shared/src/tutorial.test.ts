@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { TUTORIAL_GOAL, parseTutorial, tutorialHandedIn, tutorialMade, tutorialTalked, tutorialTasks, type TutorialState } from "./tutorial";
+
+describe("tutorial tasks", () => {
+  it("start with finding the 7 job NPCs, in the order of the jobs", () => {
+    expect(tutorialTasks({}).map((t) => t.text)).toEqual([
+      "Find the Fisher",
+      "Find the Woodcutter",
+      "Find the Miner",
+      "Find the Smith",
+      "Find the Cook",
+      "Find the Ice Sawyer",
+      "Find the Brewer",
+    ]);
+    expect(tutorialTasks({}).some((t) => t.done)).toBe(false);
+  });
+
+  it("nothing counts before the NPC was found", () => {
+    const state: TutorialState = {};
+    tutorialMade(state, "smelting");
+    tutorialHandedIn(state, "smelting", 3);
+    expect(state).toEqual({});
+  });
+
+  it("go from finding to making, to handing in, to done", () => {
+    const state: TutorialState = {};
+    tutorialTalked(state, "smelting");
+    const smelting = () => tutorialTasks(state).find((t) => t.job === "smelting")!;
+    expect(smelting()).toEqual({ job: "smelting", text: "Smelt 5 iron bars (0/5)", done: false });
+    for (let i = 0; i < TUTORIAL_GOAL + 2; i++) tutorialMade(state, "smelting");
+    expect(state.smelting!.made).toBe(TUTORIAL_GOAL);
+    expect(smelting()).toEqual({ job: "smelting", text: "Hand in 5 iron bars (0/5)", done: false });
+    tutorialHandedIn(state, "smelting", 2);
+    expect(smelting().text).toBe("Hand in 5 iron bars (2/5)");
+    tutorialHandedIn(state, "smelting", 9);
+    expect(smelting()).toEqual({ job: "smelting", text: "Hand in 5 iron bars", done: true });
+  });
+
+  it("items handed in while making them count for handing in", () => {
+    const state: TutorialState = {};
+    tutorialTalked(state, "fishing");
+    tutorialHandedIn(state, "fishing", 5);
+    expect(tutorialTasks(state)[0].text).toBe("Catch 5 fish (0/5)");
+    for (let i = 0; i < 5; i++) tutorialMade(state, "fishing");
+    expect(tutorialTasks(state)[0].done).toBe(true);
+  });
+
+  it("talking again changes nothing", () => {
+    const state: TutorialState = {};
+    tutorialTalked(state, "cooking");
+    tutorialMade(state, "cooking");
+    tutorialTalked(state, "cooking");
+    expect(state.cooking).toEqual({ made: 1, handedIn: 0 });
+  });
+
+  it("are read defensively", () => {
+    expect(parseTutorial(null)).toEqual({});
+    expect(parseTutorial([1])).toEqual({});
+    expect(parseTutorial({ fishing: { made: 99, handedIn: -3 }, cooking: "x", nope: { made: 1 }, mining: {} })).toEqual({
+      fishing: { made: 5, handedIn: 0 },
+      mining: { made: 0, handedIn: 0 },
+    });
+  });
+});

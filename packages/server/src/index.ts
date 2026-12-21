@@ -77,11 +77,13 @@ const sentPossessions = new Map<string, string>();
 const sentHints = new Map<string, string | null>();
 /** The last quests and dialog message sent to each player, so they are only sent again when they changed. */
 const sentQuests = new Map<string, string>();
+/** The last tutorial message sent to each player, so it is only sent again when it changed. */
+const sentTutorials = new Map<string, string>();
 const sentDialogs = new Map<string, string>();
 
 /** Forgets what a player was told, so it is told everything again. */
 function forgetSent(id: string): void {
-  for (const sent of [sentPossessions, sentHints, sentQuests, sentDialogs]) sent.delete(id);
+  for (const sent of [sentPossessions, sentHints, sentQuests, sentTutorials, sentDialogs]) sent.delete(id);
 }
 
 /** Sends a message to a player when it is not the same as the last one in `sent`. */
@@ -390,6 +392,7 @@ setInterval(() => {
     }
     sendChanged(sentPossessions, id, socket, { type: "you", ...own.possessions, job: own.job });
     sendChanged(sentQuests, id, socket, { type: "quests", quests: own.quests });
+    sendChanged(sentTutorials, id, socket, { type: "tutorial", tutorial: own.tutorial });
     sendChanged(sentDialogs, id, socket, { type: "dialog", dialog: own.dialog });
   }
 }, TICK_MS);

@@ -43,3 +43,4 @@ export * from "./interiors";
 export * from "./furniture";
 export * from "./mapPlayers";
 export * from "./explored";
+export * from "./tutorial";

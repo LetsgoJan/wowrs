@@ -53,6 +53,14 @@ describe("E near the stations and job NPCs of the jobs", () => {
     systems.key(player(tileCenter(16)), true);
     expect(systems.jobs.takeEvents("a")).toEqual([{ type: "speech", npcId: "npc-7", text: JOB_NPCS.smelting.speech }]);
   });
+
+  it("talking to a job NPC starts the tutorial task of its job", () => {
+    const systems = new JobSystems(MAP, () => 0);
+    systems.addJobNpc({ id: "npc-7", job: "smelting", x: tileCenter(16), y: ROW, radius: 10 });
+    const p = player(tileCenter(16));
+    systems.key(p, true);
+    expect(p.tutorial).toEqual({ smelting: { made: 0, handedIn: 0 } });
+  });
 });
 
 describe("the hint that tells what E does", () => {
@@ -97,5 +105,21 @@ describe("World: job NPCs", () => {
     expect(world.ownState("a")!.hint).toBe("Press E to talk");
     world.jobKey("a", true);
     expect(world.ownState("a")!.events).toEqual([{ type: "speech", npcId: id, text: JOB_NPCS.smelting.speech }]);
+  });
+
+  it("the player is told its tutorial tasks, and they are saved", () => {
+    const world = new World(() => 0, map);
+    world.spawnJobNpcs();
+    world.addPlayer("a", "Alice");
+    expect(world.ownState("a")!.tutorial).toEqual({});
+    expect(world.progress("a")!.tutorial).toBeUndefined();
+    world.jobKey("a", true);
+    expect(world.ownState("a")!.tutorial).toEqual({ smelting: { made: 0, handedIn: 0 } });
+    const saved = world.progress("a")!;
+    expect(saved.tutorial).toEqual({ smelting: { made: 0, handedIn: 0 } });
+
+    const next = new World(() => 0, map);
+    next.addPlayer("b", "Bob", { progress: saved });
+    expect(next.ownState("b")!.tutorial).toEqual({ smelting: { made: 0, handedIn: 0 } });
   });
 });

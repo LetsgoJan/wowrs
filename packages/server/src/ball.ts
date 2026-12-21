@@ -1,5 +1,6 @@
 import type { NpcBrain } from "./npcBehaviour";
 import type { QuestStates } from "./quests";
+import type { TutorialState } from "@wowrs/shared";
 import {
   BALL_RADIUS,
   REGEN_DELAY_MS,
@@ -67,6 +68,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   scrollBought?: boolean;
   /** Only for players: how far it is in its quests. */
   quests?: QuestStates;
+  /** Only for players: how far it is in the tutorial tasks (see Tutorial tasks in docs/DESIGN.md). */
+  tutorial?: TutorialState;
   /** Only for players with a bank account: its slots. */
   bank?: Bank;
   /** Only for players: how long until the next health potion can be drunk (ms). */

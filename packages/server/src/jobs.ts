@@ -1,4 +1,4 @@
-import { count, jobCounter } from "@wowrs/shared";
+import { count, jobCounter, tutorialMade } from "@wowrs/shared";
 import {
   INVENTORY_FULL,
   JOBS,
@@ -240,6 +240,7 @@ export class Jobs {
     if (outcome === "success") {
       rewardJob(player, job.spot.job);
       count((player.counts ??= {}), jobCounter(job.spot.job));
+      tutorialMade((player.tutorial ??= {}), job.spot.job);
       this.tell(player.id, { type: "reward", job: job.spot.job, xp: JOBS[job.spot.job].xp });
     } else if (outcome === "fail") {
       failJob(player, job.spot.job);

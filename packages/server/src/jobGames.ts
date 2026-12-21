@@ -9,6 +9,7 @@ import {
   mapStations,
   mapWorkObjects,
   stationHint,
+  tutorialTalked,
   type GameMap,
   type JobId,
   type MoveInput,
@@ -133,7 +134,10 @@ export class JobSystems {
       options.push({
         distance: distanceToSpot(player, npc),
         hint: TALK_HINT,
-        act: () => this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech }),
+        act: () => {
+          tutorialTalked((player.tutorial ??= {}), npc.job);
+          this.jobs.tell(player.id, { type: "speech", npcId: npc.id, text: JOB_NPCS[npc.job].speech });
+        },
       });
     }
     for (const board of this.boards) {

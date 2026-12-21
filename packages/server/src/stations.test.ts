@@ -38,6 +38,19 @@ describe("supply and deposit objects", () => {
     expect(p.inventory.slice(0, 6)).toEqual([null, "fish", null, null, null, null]);
   });
 
+  it("items handed in count for the tutorial task of their job once its NPC was found", () => {
+    const p = testPlayer("a", 0, 30);
+    p.inventory = emptyInventory();
+    p.inventory[0] = "log";
+    useStation(p, WOODPILE);
+    expect(p.tutorial).toEqual({});
+    p.tutorial = { woodcutting: { made: 5, handedIn: 1 } };
+    p.inventory[0] = "log";
+    p.inventory[1] = "log";
+    useStation(p, WOODPILE);
+    expect(p.tutorial.woodcutting).toEqual({ made: 5, handedIn: 3 });
+  });
+
   it("a deposit object without any of its items says so; raw items are not taken", () => {
     const p = testPlayer("a", 0, 30);
     p.inventory = emptyInventory();

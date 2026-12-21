@@ -1,4 +1,4 @@
-import { COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, type CombatStyle, type Counts, type StyleXp } from "@wowrs/shared";
+import { COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@wowrs/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
@@ -38,6 +38,8 @@ export interface SavedProgress {
   pet?: Element;
   /** What it explored of Frelyord, as exploredToText makes it (nothing: nothing yet). */
   explored?: string;
+  /** How far it is in the tutorial tasks (nothing: no NPC found yet). */
+  tutorial?: TutorialState;
 }
 
 /**
@@ -124,6 +126,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const inventory = parseInventory(raw.inventory).map(stillExists);
   const equipment = parseEquipment(raw.equipment);
   const counts = parseCounts(raw.counts);
+  const tutorial = parseTutorial(raw.tutorial);
   return {
     ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
     ...(quests ? { quests } : {}),
@@ -131,6 +134,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
     ...(typeof raw.explored === "string" && /^[0-9a-f]+$/.test(raw.explored) ? { explored: raw.explored } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
+    ...(Object.keys(tutorial).length > 0 ? { tutorial } : {}),
     styleXp,
     ...(isCombatStyle(raw.style) && raw.style !== "melee" ? { style: raw.style } : {}),
     unlockedSpells,

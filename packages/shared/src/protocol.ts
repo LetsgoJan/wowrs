@@ -19,6 +19,7 @@ import type { LeaderboardRow } from "./leaderboard";
 import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
+import type { TutorialState } from "./tutorial";
 
 /** State of the movement keys. */
 export interface MoveInput {
@@ -243,6 +244,8 @@ export type ServerMessage =
   | { type: "questNews"; text: string }
   /** Only to the player itself, when they change: the quests it has. */
   | { type: "quests"; quests: QuestView[] }
+  /** Only to the player itself, when it changes: how far it is in the tutorial tasks. */
+  | { type: "tutorial"; tutorial: TutorialState }
   /** Only to the player itself, when it changes: the dialog it is in, or null. */
   | { type: "dialog"; dialog: DialogView | null }
   /** The last lines of the global chat, when joining. */
@@ -390,6 +393,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "chat" ||
     msg.type === "chatHistory" ||
     msg.type === "quests" ||
+    msg.type === "tutorial" ||
     msg.type === "questNews" ||
     msg.type === "dialog" ||
     msg.type === "shop" ||

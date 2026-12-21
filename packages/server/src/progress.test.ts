@@ -118,6 +118,9 @@ describe("parseProgress", () => {
     expect(parseProgress(serializeProgress(saved({ mapId: "town" })), "water")).toEqual(saved({ mapId: "town" }));
     expect(parseProgress(serializeProgress(saved({ explored: "00ff10" })), "water")).toEqual(saved({ explored: "00ff10" }));
     expect(parseProgress(serializeProgress({ ...saved(), explored: "not hex" } as SavedProgress), "water")).toEqual(saved());
+    const tutorial = { fishing: { made: 5, handedIn: 2 } };
+    expect(parseProgress(serializeProgress(saved({ tutorial })), "water")).toEqual(saved({ tutorial }));
+    expect(parseProgress(serializeProgress({ ...saved(), tutorial: "x" } as unknown as SavedProgress), "water")).toEqual(saved());
   });
 
   it("moves a position in the starter town saved before it grew to the same spot in the new town", () => {
