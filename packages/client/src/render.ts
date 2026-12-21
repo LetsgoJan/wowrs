@@ -186,6 +186,7 @@ export function render(
 
     ctx.globalAlpha = 1;
     if (p.shielded) drawShield(ctx, x, y, p.radius, timeMs);
+    if (p.evading) drawEvading(ctx, x, y, p.radius);
 
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.
@@ -306,5 +307,18 @@ function atNormalSize(ctx: CanvasRenderingContext2D, x: number, y: number, zoom:
   ctx.scale(1 / zoom, 1 / zoom);
   ctx.translate(-x, -y);
   draw();
+  ctx.restore();
+}
+
+/** An NPC that evades (it was cheesed and goes home, see Evading in docs/DESIGN.md): a blue circle around it. */
+function drawEvading(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(66, 133, 244, 0.18)";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(30, 110, 255, 0.9)";
+  ctx.stroke();
   ctx.restore();
 }

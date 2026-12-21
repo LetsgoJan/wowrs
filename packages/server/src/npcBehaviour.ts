@@ -66,6 +66,15 @@ export interface NpcBrain {
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
   mode: NpcMode;
+  /**
+   * Since it last took damage without dealing any and without moving CHEESE_DISTANCE: from where, and how long (ms).
+   * Undefined: not being cheesed. See Evading in docs/DESIGN.md.
+   */
+  cheese?: { x: number; y: number; ms: number };
+  /** It took damage this tick. */
+  hurt?: boolean;
+  /** It dealt damage this tick. */
+  dealt?: boolean;
   /** Gave up on its way home: how long until it tries again (ms). An NPC that respawns is brought home instead (see World). */
   stuckMs?: number;
   /** On its way home: how long it has not come closer to home (ms). */
@@ -95,6 +104,55 @@ export const STUCK_RETRY_MS = 2000;
 /** Stuck: in this time (ms) it came less than STUCK_DISTANCE closer to home. Many slide back and forth, so one tick says too little. */
 const STUCK_CHECK_MS = 200;
 const STUCK_DISTANCE = 1;
+
+/**
+ * Evading (see docs/DESIGN.md): an NPC that takes damage while it deals none and moves less than CHEESE_DISTANCE units
+ * for CHEESE_MS is being cheesed: it goes home, and cannot be hurt until it is there.
+ */
+export const CHEESE_MS = 3000;
+export const CHEESE_DISTANCE = 30;
+
+/**
+ * After the damage of a tick: is this NPC being cheesed (see CHEESE_MS)? Then it evades: it goes home, without a target,
+ * and takes no damage until it is there (see moveNpc). Returns whether it started to evade.
+ */
+export function watchCheese(npc: Ball, brain: NpcBrain, dtMs: number): boolean {
+  const { hurt, dealt } = brain;
+  brain.hurt = brain.dealt = false;
+  if (npc.evading) return false;
+  const cheese = brain.cheese;
+  if (dealt || (cheese && distance(npc, cheese) >= CHEESE_DISTANCE)) delete brain.cheese;
+  else if (cheese) cheese.ms += dtMs;
+  if (!brain.cheese) {
+    if (hurt && !dealt) brain.cheese = { x: npc.x, y: npc.y, ms: 0 };
+    return false;
+  }
+  if (brain.cheese.ms < CHEESE_MS) return false;
+  delete brain.cheese;
+  npc.evading = true;
+  brain.mode = "returning";
+  brain.targetId = null;
+  return true;
+}
+
+/** An evading NPC is home again: with full health, and it can be fought again. */
+function endEvading(npc: Ball): void {
+  if (!npc.evading) return;
+  delete npc.evading;
+  npc.health = npc.maxHealth;
+}
+
+/** An evading NPC that is stuck on its way home is put there right away (see Evading in docs/DESIGN.md). */
+export function teleportHome(npc: Ball, brain: NpcBrain): void {
+  npc.x = brain.homeX;
+  npc.y = brain.homeY;
+  npc.vx = npc.vy = 0;
+  brain.mode = "home";
+  brain.stuckMs = undefined;
+  brain.stuckForMs = undefined;
+  brain.progress = undefined;
+  endEvading(npc);
+}
 
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
@@ -178,6 +236,7 @@ export function standsStill(player: Ball): boolean {
  * Returns true when the NPC started chasing a player this way (by itself).
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): boolean {
+  if (npc.evading) return false; // it goes home, whoever is there
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId && !spares(brain, p));
     if (target && distance(npc, target) <= brain.leashRange) return false;
@@ -251,6 +310,7 @@ export function moveNpc(
     brain.stuckMs = undefined;
     brain.stuckForMs = undefined;
     brain.progress = undefined;
+    endEvading(npc);
   }
 }
 

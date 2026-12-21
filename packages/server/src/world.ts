@@ -80,7 +80,7 @@ import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, teleportHome, updateNpcTarget, watchCheese } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
@@ -824,7 +824,7 @@ export class World {
    * terrain than the shooter (unless it walks on every terrain).
    */
   private canHit(projectile: Projectile, target: Ball): boolean {
-    if (target.watching || target.crossing || target.shielded) return false;
+    if (target.watching || target.crossing || target.shielded || target.evading) return false;
     // No safe spots: it only hits who stands on the terrain of its shooter, also right behind the edge of it.
     if (projectile.floors !== null && !target.brain?.walksAnywhere) {
       const terrain = terrainAtPoint(this.map, target.x, target.y);
@@ -842,7 +842,7 @@ export class World {
    */
   private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
     for (const { projectile, target } of hits) {
-      if (target.shielded || !this.balls.has(target.id)) continue;
+      if (target.shielded || target.evading || !this.balls.has(target.id)) continue;
       const { shot } = projectile;
       const shooter = this.balls.get(projectile.shooterId);
       const amount =
@@ -864,6 +864,7 @@ export class World {
           brain.msSincePoison = 0;
         }
         if (brain?.lifeStealPercent) shooter.health = Math.min(shooter.maxHealth, shooter.health + (dealt * brain.lifeStealPercent) / 100);
+        if (brain && dealt > 0) brain.dealt = true;
         continue;
       }
       addXp(shooter, shot.element, dealt, shot.style);
@@ -960,8 +961,9 @@ export class World {
    */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.watching) return;
+    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.evading || ball.watching) return;
     ball.health = Math.max(0, ball.health - amount);
+    if (ball.brain) ball.brain.hurt = true;
     ball.msSinceDamage = 0;
     delete ball.recalling;
     this.stopUnlocking(ball);
@@ -1073,7 +1075,9 @@ export class World {
       // A friend of the Giant cannot hold him back either: they walk through each other.
       const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
       moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map);
-      if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);
+      // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.
+      if (gaveUp(brain) && npc.evading) teleportHome(npc, brain);
+      else if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
@@ -1098,6 +1102,13 @@ export class World {
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount);
+    // An NPC that is cheesed (it takes damage, but deals none and hardly moves) goes home and cannot be hurt.
+    for (const npc of npcs) {
+      if (!npc.brain || !this.balls.has(npc.id) || !watchCheese(npc, npc.brain, dtMs)) continue;
+      delete npc.foughtBy; // nobody gets a kill or XP for it
+      delete npc.burn;
+      delete npc.poison;
+    }
     for (const p of players) {
       if (p.recalling) p.recalling.ms += dtMs;
       if (!p.crossing) continue;
@@ -1141,7 +1152,7 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.phase}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;

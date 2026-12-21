@@ -760,11 +760,24 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - An NPC that is stuck on its way home (behind terrain or another ball: it comes no closer to home for 1 second) is gone,
   and is back at its home right away, as a new NPC with full health, like after a respawn. It is no kill and gives no XP.
   NPCs that do not respawn (of quests, like the sea monsters) instead stand still and try again every 2 seconds.
-- While running back it does not ignore players: a player within its aggro range is chased again.
+- While running back it does not ignore players: a player within its aggro range is chased again (not while it evades,
+  see Evading).
 - Running back does not heal; health only comes back through normal regeneration.
 - Like players, NPCs regenerate while moving (chasing or running back).
 - Floor: an NPC (but not a sea monster) can only walk on the terrain of its spawn tile. Every other terrain is a wall
   for it (e.g. a Goblin on dark grass cannot walk on grass).
+
+### Evading
+- Against cheesing (hurting an NPC from a place where it cannot hurt back): an NPC that takes damage while it deals
+  none and moves less than 30 units for 3 seconds evades. The 3 seconds start at the first damage it takes; dealing
+  damage (a hit, or a projectile that hits) or moving 30 units from where they started ends them. Every hostile NPC does
+  this, also the sea monsters and the Tide Warden.
+- An evading NPC goes home and cannot be hurt: projectiles fly through it, touching it is no fight, and burning and
+  poison on it are gone. It chases nobody until it is home, also not who comes within its aggro range. Who fought it gets
+  no kill and no XP for it later (it forgets who fought it). Everybody sees a blue circle around it.
+- Home again, it has full health, and can be fought as usual. An evading NPC that is stuck on its way home (it comes
+  no closer for 1 second, like under NPC behaviour) is put at home right away, with full health: the same NPC, not a
+  new one.
 
 ## Start of the game
 1. The player sees the title screen: the name of the game (WoWRS) big in the middle, with three buttons:

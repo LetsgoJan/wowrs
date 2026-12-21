@@ -44,7 +44,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   for (const p of balls) {
     if (p.isNpc) continue;
     for (const npc of npcs) {
-      if (touching(p, npc) && !spares(npc.brain, p) && !npc.spawnedOn?.has(p.id)) {
+      if (touching(p, npc) && !spares(npc.brain, p) && !npc.spawnedOn?.has(p.id) && !npc.evading) {
         addOpponent(p, npc);
         addOpponent(npc, p);
       }
@@ -88,7 +88,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (!attacker.isNpc) {
       addXp(attacker, attacker.element, dealt);
       if (dealt > 0) foughtBy(target, attacker);
-    }
+    } else if (dealt > 0 && attacker.brain) attacker.brain.dealt = true;
     const lifeSteal = attacker.brain?.lifeStealPercent;
     if (lifeSteal) attacker.health = Math.min(attacker.maxHealth, attacker.health + (dealt * lifeSteal) / 100);
   }

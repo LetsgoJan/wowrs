@@ -74,6 +74,8 @@ export interface BallState extends Stats {
   unlocking?: { element: Element; progress: number };
   /** Only while this NPC is behind a shield (the Tide Warden): it takes no damage. */
   shielded?: boolean;
+  /** Only while this NPC goes home because it was cheesed (see Evading in docs/DESIGN.md): it takes no damage. */
+  evading?: boolean;
   /** Only for an NPC that fights in phases (the Tide Warden): which one it is in, from 0. Every phase has a full health bar. */
   phase?: number;
   /** Only for a player with a pet (see pets.ts): the element of its pet. */
