@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE } from "./constants";
 import { isBlocked, tileCenter, terrainAt } from "./map";
 import { BANKER_PLACE } from "./bank";
-import { BANK_HOUSE, BANK_MAP, DOORS, INTERIOR_IDS, INTERIORS, KITCHEN, KITCHEN_MAP, MAPS, SMITHY, SMITHY_MAP, TOWN_MAP } from "./maps";
+import { SHOPKEEPER_PLACE, STORE_RANGE } from "./generalStore";
+import { BANK_HOUSE, BANK_MAP, DOORS, STORE, STORE_MAP, INTERIOR_IDS, INTERIORS, KITCHEN, KITCHEN_MAP, MAPS, SMITHY, SMITHY_MAP, TOWN_MAP } from "./maps";
 import { mapObstacles, mapPlaceLabels } from "./workObjects";
 import { BALL_RADIUS } from "./constants";
 import { FURNITURE, mapFurniture } from "./furniture";
@@ -108,18 +109,38 @@ describe("the inside of the bank", () => {
   });
 });
 
+describe("the inside of the General Store", () => {
+  it("has the shape of the house: an L of 30 x 24 tiles from tile (690, 705)", () => {
+    expectShapeOfHouse(STORE_MAP, 690, 705, 30, 24);
+  });
+
+  it("has its door on the north side of the north wing, the same as outside", () => {
+    expect([6, 7, 8].map((x) => terrainAt(STORE_MAP, x, 0))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
+    expect([696, 697, 698].map((x) => terrainAt(TOWN_MAP, x, 704))).toEqual(["door", "door", "door"]);
+    expect(STORE.outside).toEqual({ x: tileCenter(697), y: tileCenter(704), arrive: { x: tileCenter(697), y: tileCenter(702) } });
+    expect(STORE.inside).toEqual({ x: tileCenter(7), y: tileCenter(0), arrive: { x: tileCenter(7), y: tileCenter(2) } });
+  });
+
+  it("has the Shopkeeper on the floor behind the counter, and nothing else as a marker", () => {
+    expect(terrainAt(STORE_MAP, 20, 19)).toBe("floorboards");
+    expect([13, 20, 28].map((x) => terrainAt(STORE_MAP, x, 16))).toEqual(["furniture", "furniture", "furniture"]);
+    expect([18, 22].map((y) => terrainAt(STORE_MAP, 13, y))).toEqual(["furniture", "furniture"]);
+    expect(STORE_MAP.markers.map((m) => m.type)).toEqual(["playerSpawn"]);
+  });
+});
+
 describe("the houses with an inside", () => {
-  it("are the smithy, the kitchen and the bank, each with a door both ways", () => {
-    expect(INTERIOR_IDS).toEqual(["smithy", "kitchen", "bank"]);
+  it("are the smithy, the kitchen, the bank and the General Store, each with a door both ways", () => {
+    expect(INTERIOR_IDS).toEqual(["smithy", "kitchen", "bank", "store"]);
     for (const id of INTERIOR_IDS) {
       expect(DOORS.filter((d) => d.from === "town" && d.to === id)).toHaveLength(1);
       expect(DOORS.filter((d) => d.from === id && d.to === "town")).toHaveLength(1);
     }
   });
 
-  it("the smithy, the kitchen and the bank are named above their door, once", () => {
+  it("the smithy, the kitchen, the bank and the General Store are named above their door, once", () => {
     const labels = mapPlaceLabels(TOWN_MAP);
-    for (const id of ["smithy", "kitchen", "bank"] as const) {
+    for (const id of ["smithy", "kitchen", "bank", "store"] as const) {
       const { label, outside } = INTERIORS[id];
       expect(labels.filter((l) => l.text === label)).toEqual([{ text: label, x: outside.x, y: expect.any(Number) }]);
       expect(labels.find((l) => l.text === label)!.y).toBeLessThan(outside.y);
@@ -174,11 +195,11 @@ describe("the furniture of the houses", () => {
     expect(mapFurniture(TOWN_MAP)).toEqual([]);
   });
 
-  it("leaves a way from the door to every job object, supply and deposit object, job NPC and the Banker", () => {
+  it("leaves a way from the door to every job object, supply and deposit object, job NPC, the Banker and the Shopkeeper", () => {
     for (const id of INTERIOR_IDS) {
       const map = INTERIORS[id].map;
       const npcs = mapJobNpcs(map).map(({ x, y }) => ({ x, y, radius: BALL_RADIUS }));
-      const people = id === "bank" ? [...npcs, BANKER_PLACE] : npcs;
+      const people = id === "bank" ? [...npcs, BANKER_PLACE] : id === "store" ? [...npcs, SHOPKEEPER_PLACE] : npcs;
       const points = reachable(map, INTERIORS[id].inside.arrive, people);
       for (const spot of [...mapWorkObjects(map), ...mapStations(map), ...people]) expect(canReach(points, spot), `${id}: ${spot.x}, ${spot.y}`).toBe(true);
     }
@@ -199,5 +220,15 @@ describe("the furniture of the houses", () => {
     const points = reachable(BANK_MAP, BANK_HOUSE.inside.arrive, [BANKER_PLACE]);
     expect(points.length).toBeGreaterThan(100);
     expect(points.every((p) => p.y < 8 * TILE_SIZE && p.x < 16 * TILE_SIZE)).toBe(true);
+  });
+
+  it("players stay in front of the counter of the General Store, and can sell from there", () => {
+    const points = reachable(STORE_MAP, STORE.inside.arrive, [SHOPKEEPER_PLACE]);
+    expect(points.length).toBeGreaterThan(100);
+    const behind = (p: { x: number; y: number }) => p.x >= 13 * TILE_SIZE && p.y >= 16 * TILE_SIZE;
+    expect(points.some(behind)).toBe(false);
+    expect(points.some((p) => Math.hypot(p.x - SHOPKEEPER_PLACE.x, p.y - SHOPKEEPER_PLACE.y) <= STORE_RANGE)).toBe(true);
+    // The whole shop floor can be walked: both wings.
+    for (const [tx, ty] of [[4, 4], [13, 10], [5, 18], [25, 14]]) expect(points.some((p) => Math.hypot(p.x - tileCenter(tx), p.y - tileCenter(ty)) <= 15), `${tx},${ty}`).toBe(true);
   });
 });

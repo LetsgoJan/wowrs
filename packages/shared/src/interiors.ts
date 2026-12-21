@@ -202,3 +202,34 @@ export const BANK_PLAN: InteriorPlan = {
     piece("goldBars", 22, 11, 3, 2),
   ],
 };
+
+/**
+ * The General Store, an L: the shop floor in the north wing, the counter across the south wing. The Shopkeeper is no
+ * marker (see SHOPKEEPER_PLACE).
+ */
+export const STORE_PLAN: InteriorPlan = {
+  label: "General Store",
+  houseTileX: 690,
+  houseTileY: 705,
+  places: [],
+  furniture: [
+    // From the door a carpet to the counter; armour on stands and a table, goods on a shelf.
+    piece("carpet", 6, 1, 3, 12),
+    piece("armourStand", 1, 2, 2, 2),
+    piece("armourStand", 1, 6, 2, 2),
+    piece("armourStand", 1, 10, 2, 2),
+    piece("goodsShelf", 10, 1, 6, 1),
+    piece("displayTable", 11, 5, 4, 3),
+    piece("crates", 15, 10, 2, 2),
+    // The south wing: a plant, barrels and sacks in the west, the counter from the east wall to the south wall.
+    piece("pottedPlant", 1, 13, 2, 2),
+    piece("crates", 1, 21, 2, 2),
+    piece("flourSacks", 4, 22, 2, 1),
+    piece("storeCounter", 13, 16, 16, 2),
+    piece("storeCounter", 13, 18, 1, 5),
+    // Behind the counter.
+    piece("crates", 15, 19, 2, 2),
+    piece("strongbox", 26, 19, 2, 2),
+    piece("goodsShelf", 15, 22, 13, 1),
+  ],
+};

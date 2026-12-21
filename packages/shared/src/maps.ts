@@ -2,7 +2,7 @@ import { decodeRle, parseMap, type GameMap } from "./map";
 import * as frelyord from "./frelyordMapData";
 import * as town from "./townMapData";
 import { registerFurniture } from "./furniture";
-import { BANK_PLAN, KITCHEN_PLAN, SMITHY_PLAN, buildInterior, type Interior } from "./interiors";
+import { BANK_PLAN, KITCHEN_PLAN, SMITHY_PLAN, STORE_PLAN, buildInterior, type Interior } from "./interiors";
 
 /** Frelyord, the big map, generated from docs/frelyord.png. */
 export const FRELYORD_MAP: GameMap = parseMap(frelyord.MAP_WIDTH, frelyord.MAP_HEIGHT, decodeRle(frelyord.MAP_RLE));
@@ -11,7 +11,7 @@ export const FRELYORD_MAP: GameMap = parseMap(frelyord.MAP_WIDTH, frelyord.MAP_H
 export const TOWN_MAP: GameMap = parseMap(town.MAP_WIDTH, town.MAP_HEIGHT, decodeRle(town.MAP_RLE));
 
 /** The houses of the town with an inside (see Insides of houses in docs/DESIGN.md). */
-export const INTERIOR_IDS = ["smithy", "kitchen", "bank"] as const;
+export const INTERIOR_IDS = ["smithy", "kitchen", "bank", "store"] as const;
 export type InteriorId = (typeof INTERIOR_IDS)[number];
 
 /** The insides of the houses: their maps and their doors on both sides. */
@@ -19,6 +19,7 @@ export const INTERIORS: Record<InteriorId, Interior> = {
   smithy: buildInterior(TOWN_MAP, SMITHY_PLAN),
   kitchen: buildInterior(TOWN_MAP, KITCHEN_PLAN),
   bank: buildInterior(TOWN_MAP, BANK_PLAN),
+  store: buildInterior(TOWN_MAP, STORE_PLAN),
 };
 for (const id of INTERIOR_IDS) registerFurniture(INTERIORS[id].map, INTERIORS[id].furniture);
 export const SMITHY = INTERIORS.smithy;
@@ -27,6 +28,8 @@ export const KITCHEN = INTERIORS.kitchen;
 export const KITCHEN_MAP: GameMap = KITCHEN.map;
 export const BANK_HOUSE = INTERIORS.bank;
 export const BANK_MAP: GameMap = BANK_HOUSE.map;
+export const STORE = INTERIORS.store;
+export const STORE_MAP: GameMap = STORE.map;
 
 export const MAP_IDS = ["frelyord", "town", ...INTERIOR_IDS] as const;
 export type MapId = (typeof MAP_IDS)[number];

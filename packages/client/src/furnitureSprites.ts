@@ -208,6 +208,78 @@ export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h:
     for (let i = 0; i < 2; i++) bar(0.5 + i * (w - 1) / 2, h - 1.25);
     bar(w / 2 - 0.45, h - 1.8);
   },
+  storeCounter: (s, w, h) => {
+    // A wooden counter in a dark frame; a long one has a bell and scales with coins on it.
+    rect(s, 0, 0, w, h, WOOD_DARK);
+    rect(s, 0.12, 0.12, w - 0.24, h - 0.24, WOOD);
+    for (let x = 1; x < w; x++) s.line([x, 0.15, x, h - 0.15], 0.04, WOOD_DARK);
+    if (w < 6) return;
+    s.circle(3, h / 2, 0.22, GOLD_DARK);
+    s.circle(3, h / 2, 0.1, GOLD);
+    s.line([w - 5.4, h / 2, w - 3.6, h / 2], 0.08, IRON);
+    for (const x of [w - 5.4, w - 3.6]) s.circle(x, h / 2, 0.32, IRON_LIGHT);
+    for (const [x, y] of [[w - 5.5, 0.45], [w - 5.3, 0.55]]) s.circle(x, y * h, 0.14, GOLD);
+  },
+  armourStand: (s, w, h) => {
+    // A mannequin on a round wooden base, in a breastplate with shoulder plates and a helmet.
+    const cx = w / 2;
+    const cy = h / 2;
+    s.circle(cx, cy, Math.min(w, h) * 0.45, WOOD_DARK);
+    s.ellipse(cx, cy, 0.75, 0.45, IRON);
+    s.circle(cx - 0.62, cy, 0.24, IRON_LIGHT);
+    s.circle(cx + 0.62, cy, 0.24, IRON_LIGHT);
+    s.ellipse(cx, cy, 0.55, 0.3, "#9aa1a9");
+    s.circle(cx, cy, 0.28, IRON);
+    s.line([cx - 0.14, cy, cx + 0.14, cy], 0.06, "#1c1e21");
+  },
+  displayTable: (s, w, h) => {
+    // A table with armour laid out in the colors of the elements: helmets, gloves and boots.
+    rect(s, 0.05, 0.05, w - 0.1, h - 0.1, WOOD_DARK);
+    rect(s, 0.15, 0.15, w - 0.3, h - 0.3, WOOD_LIGHT);
+    const colors = ["#e53935", "#1e88e5", "#7cb342", "#8d6e63", "#90caf9", "#fdd835", "#8e24aa"];
+    let i = 0;
+    for (let y = 0.7; y < h - 0.3; y += 0.85) {
+      for (let x = 0.65; x < w - 0.3; x += 0.9) {
+        const color = colors[i % colors.length];
+        const kind = i % 3;
+        if (kind === 0) {
+          s.circle(x, y, 0.3, color);
+          s.line([x - 0.15, y, x + 0.15, y], 0.06, "#1c1e21");
+        } else if (kind === 1) {
+          s.ellipse(x - 0.12, y, 0.12, 0.24, color);
+          s.ellipse(x + 0.12, y, 0.12, 0.24, color);
+        } else {
+          s.ellipse(x - 0.13, y + 0.04, 0.11, 0.26, color);
+          s.ellipse(x + 0.13, y + 0.04, 0.11, 0.26, color);
+        }
+        i++;
+      }
+    }
+  },
+  goodsShelf: (s, w, h) => {
+    // A shelf on the wall with jars, rolls of cloth and boxes.
+    rect(s, 0, h * 0.3, w, h * 0.4, WOOD_DARK);
+    for (let i = 0; i < w; i++) {
+      const x = i + 0.5;
+      const kind = i % 4;
+      if (kind === 0) s.circle(x, h / 2, 0.24, "#c99a5b");
+      else if (kind === 1) s.ellipse(x, h / 2, 0.36, 0.16, ["#b23a48", "#3d6fb0", "#5a8f3e"][i % 3]);
+      else if (kind === 2) rect(s, x - 0.22, h / 2 - 0.2, 0.44, 0.4, WOOD_LIGHT);
+      else s.circle(x, h / 2, 0.18, "#6fa8a0");
+    }
+  },
+  crates: (s, w, h) => {
+    // Wooden crates with planks nailed across them.
+    const crate = (x: number, y: number, size: number) => {
+      rect(s, x, y, size, size, WOOD);
+      rect(s, x + 0.08, y + 0.08, size - 0.16, size - 0.16, WOOD_LIGHT);
+      s.line([x + 0.1, y + 0.1, x + size - 0.1, y + size - 0.1], 0.1, WOOD_DARK);
+      s.line([x + size - 0.1, y + 0.1, x + 0.1, y + size - 0.1], 0.1, WOOD_DARK);
+    };
+    crate(0.05, 0.05, w * 0.5);
+    crate(w * 0.5, 0.1, w * 0.45);
+    crate(w * 0.2, h * 0.52, h * 0.45);
+  },
 };
 
 /** Draws the furniture of this map (none outside the houses), in world coordinates. */

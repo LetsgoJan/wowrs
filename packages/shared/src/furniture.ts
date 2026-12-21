@@ -30,6 +30,11 @@ export const FURNITURE_TYPES = [
   "vaultBars",
   "chest",
   "goldBars",
+  "storeCounter",
+  "armourStand",
+  "displayTable",
+  "goodsShelf",
+  "crates",
 ] as const;
 export type FurnitureType = (typeof FURNITURE_TYPES)[number];
 
@@ -42,7 +47,7 @@ export interface Furniture {
   height: number;
 }
 
-const FLAT: ReadonlySet<FurnitureType> = new Set<FurnitureType>(["toolRack", "hangingHerbs", "potShelf", "carpet"]);
+const FLAT: ReadonlySet<FurnitureType> = new Set<FurnitureType>(["toolRack", "hangingHerbs", "potShelf", "carpet", "goodsShelf"]);
 
 /** Whether each kind of furniture blocks. */
 export const FURNITURE: Record<FurnitureType, { blocking: boolean }> = Object.fromEntries(
