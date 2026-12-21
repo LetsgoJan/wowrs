@@ -62,7 +62,7 @@ Commit everything, then run `npm run deploy`. It:
    `npm run deploy -- 0.1.0`;
 3. makes the patch notes of that version from the subjects of the commits since the version before (the tag
    `v<version>`; for 0.0.1 the tag `patch-notes-start`, the last commit deployed before there were patch notes),
-   without those that only change tests, the design or the deploy, and writes them into
+   without those that only change tests, the design, the hosting or the deploy, and writes them into
    `packages/shared/src/patchNotesData.ts`;
 4. commits that file ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `fly deploy`.
 
