@@ -1,3 +1,4 @@
+import { walking } from "./testWorld";
 import { describe, it, expect } from "vitest";
 import { emptyInventory, tileCenter } from "@wowrs/shared";
 import { Game } from "./game";
@@ -81,6 +82,7 @@ describe("Game", () => {
     const world = mapFromRows(["ggggggggggg", "gxgPggggggg", "ggggggggggg"]);
     const game = new Game(() => 0, { frelyord: world, town: TOWN });
     game.addPlayer("a", "Alice", { progress: { ...fakeProgress(), mapId: "frelyord", position: null, teleportUnlocked: true } });
+    walking(game.worlds.frelyord); // NPCs only start chasing players that do not stand still
     const goblin = game.worlds.frelyord.spawnNpcAt(GOBLIN, tileCenter(3) + 60, tileCenter(1));
     game.tick(50);
     const chasing = () => game.worlds.frelyord.snapshot().find((b) => b.id === goblin)!;

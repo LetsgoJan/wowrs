@@ -55,6 +55,8 @@ export interface NpcBrain {
   floor: Terrain | null;
   /** It walks on every terrain that does not block players instead. */
   walksAnywhere?: boolean;
+  /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
+  chasesStillPlayers?: boolean;
   mode: NpcMode;
   /** Stuck behind something on its way home: how long until it tries again (ms). */
   stuckMs?: number;
@@ -113,6 +115,7 @@ export function createNpcBrain(
     homeY: y,
     floor,
     walksAnywhere: type.race && NPC_RACES[type.race].walksAnywhere,
+    chasesStillPlayers: type.race && NPC_RACES[type.race].chasesStillPlayers,
     mode: "home",
     stuckMs: undefined,
     progress: undefined,
@@ -142,10 +145,16 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/** A player that stands completely still: it makes no NPC start chasing it. */
+export function standsStill(player: Ball): boolean {
+  return player.vx === 0 && player.vy === 0;
+}
+
 /**
  * Chooses what the NPC does this tick:
  * - Chasing, and the target is gone or further than its leash range: return home.
- * - Not chasing (at home or returning): chase the nearest player within its aggro range.
+ * - Not chasing (at home or returning): chase the nearest player within its aggro range that is not standing
+ *   completely still (against training while away from the keyboard).
  * Returns true when the NPC started chasing a player this way (by itself).
  */
 export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ball[]): boolean {
@@ -158,7 +167,7 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
   let nearest: Ball | null = null;
   for (const p of players) {
     // Most players are far away: this is much faster than the distance.
-    if (Math.abs(p.x - npc.x) > brain.aggroRange || Math.abs(p.y - npc.y) > brain.aggroRange || spares(brain, p)) continue;
+    if (Math.abs(p.x - npc.x) > brain.aggroRange || Math.abs(p.y - npc.y) > brain.aggroRange || spares(brain, p) || (standsStill(p) && !brain.chasesStillPlayers)) continue;
     const d = distance(npc, p);
     if (d <= brain.aggroRange && (!nearest || d < distance(npc, nearest))) nearest = p;
   }

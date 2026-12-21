@@ -12,7 +12,7 @@ import {
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
 import { mapFromRows, testNpcType } from "./testBalls";
-import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp } from "./testWorld";
+import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp, walking } from "./testWorld";
 import { World } from "./world";
 
 describe("World: NPCs", () => {
@@ -93,6 +93,7 @@ describe("World: NPC respawn", () => {
 
   it("respawns on the spawn position, not where the NPC died", () => {
     const world = worldWithPlayerInCenter();
+    walking(world);  // NPCs only start chasing players that do not stand still
     const spawnX = CENTER + 80; // within the Goblin's aggro range of the player
     const id = world.spawnNpcAt(GOBLIN, spawnX, CENTER);
     world.tick(200); // the Goblin runs towards the player
@@ -138,6 +139,7 @@ describe("World: NPC behaviour", () => {
 
   it("an NPC runs to a player within 100 units and starts fighting", () => {
     const world = worldWithEarthPlayer();
+    walking(world);  // NPCs only start chasing players that do not stand still
     const npc = world.spawnNpcAt(GOBLIN, CENTER + 100, CENTER);
     world.tick(100); // 15 units at 150 per second
     expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 85);
@@ -171,8 +173,19 @@ describe("World: NPC behaviour", () => {
     expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeGreaterThanOrEqual(2 * GOBLIN.radius - 1e-9);
   });
 
+  it("an NPC does not come for a player that stands completely still, until it moves", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + 80, CENTER);
+    world.tick(1000);
+    expect(npcPos(world, npc).x).toBe(CENTER + 80);
+    walking(world);
+    world.tick(100);
+    expect(npcPos(world, npc).x).toBeLessThan(CENTER + 80);
+  });
+
   it("NPC types can have their own speed", () => {
     const world = worldWithEarthPlayer();
+    walking(world);  // NPCs only start chasing players that do not stand still
     const npc = world.spawnNpcAt({ ...GOBLIN, speed: 50 }, CENTER + 100, CENTER);
     world.tick(1000);
     expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 50);
@@ -194,6 +207,7 @@ describe("World: Ent slow", () => {
 
   it("Ents get aggro from 200 units, Goblins only from 100", () => {
     const world = worldWithPlayerInCenter();
+    walking(world);  // NPCs only start chasing players that do not stand still
     const ent = world.spawnNpcAt(ENT, CENTER + 200, CENTER);
     const goblin = world.spawnNpcAt(NPC_TYPES[0], CENTER - 150, CENTER);
     world.tick(100);

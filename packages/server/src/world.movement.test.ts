@@ -12,7 +12,7 @@ import {
   TICK_MS,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { fixedRandom, WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell } from "./testWorld";
+import { fixedRandom, WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, walking } from "./testWorld";
 import { testNpcType } from "./testBalls";
 import { World } from "./world";
 
@@ -225,6 +225,7 @@ describe("World: movement steps", () => {
 
   it("reports the speed factor: 1 normally, lower with slows, 0 while frozen", () => {
     const world = worldWithPlayerInCenter();
+    walking(world);  // NPCs only start chasing players that do not stand still
     expect(me(world).speedFactor).toBe(1);
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.tick(50); // the Ent gets aggro

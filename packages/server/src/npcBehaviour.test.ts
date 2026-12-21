@@ -1,7 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
 import { STUCK_RETRY_MS, createNpcBrain, moveNpc, npcBlocks, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
-import { mapFromRows, openMap, testNpc, testPlayer } from "./testBalls";
+import { mapFromRows, openMap, testNpc, testPlayer as stillPlayer } from "./testBalls";
+import type { Element } from "@wowrs/shared";
+
+/** A player that is walking (not standing still): NPCs only start chasing players that move. */
+function testPlayer(id: string, x: number, y: number, element?: Element) {
+  const player = stillPlayer(id, x, y, element);
+  player.vx = 1;
+  return player;
+}
 
 const TOUCH = 2 * BALL_RADIUS;
 const MAP = openMap(200); // open ground, 2000 x 2000 units
@@ -43,6 +51,18 @@ describe("updateNpcTarget", () => {
     const npc = testNpc("n", x, y, MAP);
     return { npc, brain: npc.brain! };
   }
+
+  it("does not start chasing a player that stands completely still, but goes on chasing one that stops", () => {
+    const { npc, brain } = npcAt();
+    const player = stillPlayer("p", 550, 500);
+    expect(updateNpcTarget(npc, brain, [player])).toBe(false);
+    expect(brain.mode).toBe("home");
+    player.vx = 1;
+    expect(updateNpcTarget(npc, brain, [player])).toBe(true);
+    player.vx = 0;
+    updateNpcTarget(npc, brain, [player]);
+    expect(brain).toMatchObject({ mode: "chasing", targetId: "p" });
+  });
 
   it("chases a player within the aggro range (center to center)", () => {
     const { npc, brain } = npcAt();

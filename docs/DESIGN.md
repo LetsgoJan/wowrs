@@ -685,6 +685,10 @@
 - Aggro: when a player comes within the aggro range of an NPC (see the table), the NPC runs to
   that player in a straight line. With several players in range, it chases the nearest one,
   and keeps chasing that player even when another one comes closer.
+- A player that stands completely still (velocity 0) does not make an NPC start chasing it: it is not in anyone's
+  aggro range until it moves (against training while away from the keyboard). A chase or a fight that has started goes on
+  when the player stands still, and a player that walks into an NPC fights it as usual. The sea monsters of the attack on
+  the village (see Forty Paces) are an exception: they also come for a player that stands still.
 - It stops when it touches the player; then they fight (see Combat).
 - Leash: when the chased player is further away from the NPC than its leash range (or died or left),
   the NPC runs back to its home in a straight line.

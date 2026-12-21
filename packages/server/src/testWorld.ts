@@ -69,3 +69,14 @@ export function worldWithEarthPlayer() {
   return world;
 }
 
+
+/**
+ * Makes a player count as walking (its velocity is not 0) without moving it: NPCs only start chasing players
+ * that do not stand completely still (see NPC behaviour in docs/DESIGN.md). Its next movement step sets its
+ * velocity as usual.
+ */
+export function walking(world: World, id = "a"): void {
+  const ball = world.takePlayer(id)!;
+  ball.vx = 1e-6;
+  world.putPlayer(ball);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Equipment, type Inventory, type NpcType } from "@wowrs/shared";
-import { CENTER, fixedRandom, hp, pos, testWorld } from "./testWorld";
+import { CENTER, fixedRandom, hp, pos, testWorld, walking } from "./testWorld";
 import { World } from "./world";
 import { holdKeys } from "./testKeys";
 
@@ -26,6 +26,7 @@ function world(inventory: Inventory = emptyInventory(), equipment: Equipment = {
       scrollBought: false,
     },
   });
+  walking(w); // NPCs only start chasing players that do not stand still
   return w;
 }
 
@@ -93,6 +94,7 @@ describe("the pass of the Giant, on the real map", () => {
           scrollBought: true,
         },
       });
+      walking(w, id); // NPCs only start chasing players that do not stand still
     }
     return w;
   }
