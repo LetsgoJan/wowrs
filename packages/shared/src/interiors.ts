@@ -200,6 +200,5 @@ export const BANK_PLAN: InteriorPlan = {
     piece("chest", 18, 11, 2, 2),
     piece("goldBars", 22, 7, 3, 2),
     piece("goldBars", 22, 11, 3, 2),
-    piece("vaultDoor", 26, 8, 2, 4),
   ],
 };

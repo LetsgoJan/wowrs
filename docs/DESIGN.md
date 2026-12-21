@@ -354,8 +354,7 @@
     potted plants (14-15, 1-2) and (1-2, 6-7).
   - Behind the counter a desk with a ledger and scales (2-4, 12-13) and a strongbox (13-14, 13-14).
   - The east wing is the vault, behind iron bars (16, 6-13): it can be seen but not entered. In it two treasure chests
-    (18-19, 7-8) and (18-19, 11-12), two stacks of gold bars (22-24, 7-8) and (22-24, 11-12), and a big round vault door
-    against its east wall (26-27, 8-11; flat).
+    (18-19, 7-8) and (18-19, 11-12), and two stacks of gold bars (22-24, 7-8) and (22-24, 11-12).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.

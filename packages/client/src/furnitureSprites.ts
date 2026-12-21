@@ -207,19 +207,6 @@ export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h:
     for (let i = 0; i < 2; i++) bar(0.5 + i * (w - 1) / 2, h - 1.25);
     bar(w / 2 - 0.45, h - 1.8);
   },
-  vaultDoor: (s, w, h) => {
-    // A big round steel door in the wall, with a wheel of spokes.
-    const cx = w * 0.6;
-    const cy = h / 2;
-    const r = 1.2;
-    s.circle(cx, cy, r, IRON);
-    s.circle(cx, cy, r * 0.82, IRON_LIGHT);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      s.line([cx, cy, cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55], 0.14, IRON);
-    }
-    s.circle(cx, cy, r * 0.2, GOLD_DARK);
-  },
 };
 
 /** Draws the furniture of this map (none outside the houses), in world coordinates. */
