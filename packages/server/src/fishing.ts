@@ -125,7 +125,6 @@ export class FishingGame implements JobGame {
 export class FishingWaters {
   private bubbles: Bubble[] = [];
   private nextId = 1;
-  private msToNext: number;
   private waters: { x: number; y: number }[];
 
   constructor(
@@ -133,26 +132,19 @@ export class FishingWaters {
     private random: Random,
   ) {
     this.waters = fishingWaters(map);
-    this.msToNext = this.spawnDelay();
-  }
-
-  private spawnDelay(): number {
-    return FISHING.spawnMinMs + this.random() * (FISHING.spawnMaxMs - FISHING.spawnMinMs);
   }
 
   tick(dtMs: number): void {
     for (const b of this.bubbles) if (!b.busy) b.msLeft -= dtMs;
     this.bubbles = this.bubbles.filter((b) => b.busy || b.msLeft > 0);
-    this.msToNext -= dtMs;
-    if (this.msToNext > 0) return;
-    this.msToNext = this.spawnDelay();
-    if (this.bubbles.length >= FISHING.maxBubbles || this.waters.length === 0) return;
-    // A random water spot, not too close to another bubble (a few tries).
-    for (let i = 0; i < 10; i++) {
+    // Top up to FISHING.freeBubbles free spots: random water spots, not too close to another bubble (a few tries
+    // each; a crowded pier gets the missing ones in a later tick).
+    let free = this.bubbles.filter((b) => !b.busy).length;
+    for (let tries = 0; free < FISHING.freeBubbles && this.waters.length > 0 && tries < 10 * FISHING.freeBubbles; tries++) {
       const w = this.waters[Math.floor(this.random() * this.waters.length)];
       if (this.bubbles.some((b) => Math.hypot(b.x - w.x, b.y - w.y) < BUBBLE_SPACING)) continue;
       this.bubbles.push({ id: this.nextId++, x: w.x, y: w.y, msLeft: FISHING.bubbleMs, busy: false });
-      return;
+      free++;
     }
   }
 

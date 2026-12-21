@@ -1583,8 +1583,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   barrel of ale a barrel.
 - Fishing: bubble spots appear in the water within 40 units of the pier of the town (not by the piers in the
   zones, such as those of the Driftmoor Coast), and only where a player can stand on that pier within
-  50 units of them (so not around its end, where the lighthouse leaves no room), one every 3 to 6 seconds,
-  at most 4 at once; each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
+  50 units of them (so not around its end, where the lighthouse leaves no room), at least 30 units apart.
+  There are always 4 free bubble spots (nobody fishing on them), so they do not run out when many
+  players fish: when one is taken or runs out, a new one appears right away. Each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8
   seconds: E during the dip catches the fish (success). E before the dip, or no E during it, and
   the fish flees (fail). Either way the bubble spot is gone. Only one player at a time fishes on a bubble

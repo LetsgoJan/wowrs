@@ -335,10 +335,11 @@ export const COOKING = {
 export const FISHING = {
   /** Bubble spots appear in the water within this distance (units) of the pier. */
   pierReach: 40,
-  /** A new bubble spot every 3 to 6 seconds, at most 4 at once, each lasting 15 seconds. */
-  spawnMinMs: 3000,
-  spawnMaxMs: 6000,
-  maxBubbles: 4,
+  /**
+   * There are always 4 free bubble spots (nobody fishing on them): when one is taken or runs out, a new one
+   * appears right away. Each lasts 15 seconds.
+   */
+  freeBubbles: 4,
   bubbleMs: 15000,
   /** E casts the line within 50 units (center to center) of a bubble spot: its work spot radius makes the edge distance JOB_START_RANGE. */
   castRange: 50,

@@ -37,26 +37,48 @@ describe("fishing waters", () => {
 });
 
 describe("bubble spots", () => {
-  it("appear one every 3 to 6 seconds, at most 4, and last 15 seconds", () => {
-    const waters = new FishingWaters(MAP, () => 0); // every 3 s, always the first water tile...
-    waters.tick(2999);
-    expect(waters.state()).toEqual([]);
+  /** A random that walks over the water tiles, so the bubbles find room. */
+  const spread = () => {
+    let n = 0;
+    return () => (n++ * 0.37) % 1;
+  };
+
+  it("there are always 4 free ones, right from the start, and each lasts 15 seconds", () => {
+    const waters = new FishingWaters(fishingWatersMap(), spread());
+    waters.tick(0);
+    expect(waters.state()).toHaveLength(FISHING.freeBubbles);
+    const first = waters.state().map((b) => b.id);
+    waters.tick(FISHING.bubbleMs - 1);
+    expect(waters.state().map((b) => b.id)).toEqual(first);
     waters.tick(1);
-    expect(waters.state()).toHaveLength(1);
-    // ...so the next ones would be too close to it and are skipped.
-    waters.tick(3000);
-    expect(waters.state()).toHaveLength(1);
-    waters.tick(FISHING.bubbleMs);
-    expect(waters.state().map((b) => b.id)).not.toContain(1);
+    // They ran out and 4 new ones appeared right away.
+    expect(waters.state()).toHaveLength(FISHING.freeBubbles);
+    expect(waters.state().some((b) => first.includes(b.id))).toBe(false);
+    for (let i = 0; i < 40; i++) waters.tick(1000);
+    expect(waters.state()).toHaveLength(FISHING.freeBubbles);
   });
 
-  it("never more than 4 at once", () => {
-    let n = 0;
-    const waters = new FishingWaters(MAP, () => (n++ * 0.37) % 1);
-    for (let i = 0; i < 40; i++) waters.tick(1000);
-    expect(waters.state().length).toBeLessThanOrEqual(FISHING.maxBubbles);
+  it("a bubble somebody fishes on does not count: a new free one appears right away", () => {
+    const waters = new FishingWaters(fishingWatersMap(), spread());
+    waters.tick(0);
+    const [b] = waters.state();
+    expect(waters.factory({ job: "fishing", x: b.x, y: b.y, radius: BUBBLE_SPOT_RADIUS }, testPlayer("a", b.x, b.y, "water"))).not.toBeNull();
+    waters.tick(0);
+    expect(waters.state()).toHaveLength(FISHING.freeBubbles + 1);
+  });
+
+  it("not too close to each other: on a small pier there are fewer", () => {
+    const waters = new FishingWaters(MAP, () => 0); // always the first water tile
+    waters.tick(0);
+    expect(waters.state()).toHaveLength(1);
   });
 });
+
+/** A long pier with lots of water around it, room for many bubble spots. */
+function fishingWatersMap() {
+  const water = "w".repeat(40);
+  return mapFromRows(["gg" + water, "gg" + water, "gg" + "=".repeat(40), "gP" + "=".repeat(40), "gg" + "=".repeat(40), "gg" + water, "gg" + water]);
+}
 
 describe("a cast", () => {
   const ends: string[] = [];
@@ -89,7 +111,7 @@ describe("a cast", () => {
 
 describe("fishing as a job", () => {
   function setup() {
-    // Random 0: a bubble after 3 s on the first water tile, the bite after 2 s.
+    // Random 0: one bubble, on the first water tile (the others would be too close to it), the bite after 2 s.
     const systems = new JobSystems(MAP, () => 0);
     systems.tick(new Map(), 3000);
     const [bubble] = systems.state().bubbles;
