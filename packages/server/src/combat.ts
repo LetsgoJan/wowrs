@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, elementDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
@@ -60,7 +60,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
     if (!(share > 0)) continue;
     for (const target of list) {
       if (target.shielded) continue; // the Tide Warden behind his shield of water
-      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target) * talismanMultiplier(p);
+      const amount = share * elementDamageMultiplier(p.element, target.element) * bloodlustMultiplier(p, target) * talismanMultiplier(p) * armourMultiplier(target, p);
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
@@ -91,6 +91,11 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
 function talismanMultiplier(attacker: Ball): number {
   const amulet = attacker.equipment?.amulet;
   return amulet && TALISMANS[amulet] === attacker.element ? 1 + TALISMAN_PERCENT / 100 : 1;
+}
+
+/** 1, or less for a target that wears elemental armour of the attacker's element. */
+function armourMultiplier(target: Ball, attacker: Ball): number {
+  return target.equipment ? 1 - armourDefencePercent(Object.values(target.equipment), attacker.element) / 100 : 1;
 }
 
 /** 1, or more when the attacker has bloodlust and the target's health is low enough. */

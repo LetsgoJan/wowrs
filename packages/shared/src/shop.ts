@@ -1,3 +1,4 @@
+import { ARMOUR_DEFENCE_PERCENT, armourOf } from "./armour";
 import { equipmentSlotOf, type Equipment } from "./equipment";
 import type { Element } from "./elements";
 import { ownsItem, type Inventory, type ItemType } from "./inventory";
@@ -84,6 +85,8 @@ export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "w
 export function wornEffect(item: ItemType): string | null {
   const element = TALISMANS[item];
   if (element) return `${TALISMAN_PERCENT}% more ${element} damage while you wear it`;
+  const armour = armourOf(item);
+  if (armour) return `${ARMOUR_DEFENCE_PERCENT}% less damage from ${armour.element} while you wear it`;
   return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;
 }
 

@@ -228,6 +228,24 @@ describe("the talismans", () => {
   });
 });
 
+describe("elemental armour", () => {
+  /** The damage a player with this armour takes in a second from a Goblin (attack 5) of this element, with no elemental bonus. */
+  const taken = (element: "water" | "fire", worn: Equipment) => {
+    const a = testPlayer("a", 500, 500, element);
+    a.equipment = worn;
+    const n = testGoblin("n", 500 + TOUCH, 500, element);
+    return fight([a, n], 1000).get("a")!;
+  };
+
+  it("takes 1% off the damage of an opponent of its element for every worn piece", () => {
+    expect(taken("water", {})).toBeCloseTo(5);
+    expect(taken("water", { head: "waterHelmet" })).toBeCloseTo(5 * 0.99);
+    const set: Equipment = { head: "waterHelmet", chest: "waterArmour", legs: "waterLeggings", hands: "waterGloves", feet: "waterBoots" };
+    expect(taken("water", set)).toBeCloseTo(5 * 0.95);
+    expect(taken("fire", set)).toBeCloseTo(5);
+  });
+});
+
 describe("poison (Swamp Toads)", () => {
   const TOAD = testNpcType("Swamp Toad", 250, 10, { poison: { damagePerSecond: 2, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } });
   const map = openMap(50);

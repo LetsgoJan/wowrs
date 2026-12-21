@@ -1,3 +1,4 @@
+import { armourOf } from "./armour";
 import { isItemType, type Inventory, type ItemType } from "./inventory";
 
 /** What a player wears (see Equipment in docs/DESIGN.md). Worn items do not take an inventory slot. */
@@ -17,7 +18,7 @@ export function isEquipmentSlot(value: unknown): value is EquipmentSlot {
 
 /** Where this item is worn, or null when it cannot be. */
 export function equipmentSlotOf(item: ItemType): EquipmentSlot | null {
-  return WEARABLE[item] ?? null;
+  return WEARABLE[item] ?? armourOf(item)?.slot ?? null;
 }
 
 /** Does this player wear the item? Only then it does something. */

@@ -988,7 +988,8 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   | water | fire | ice, earth |
 
   The elements form a circle: each has +50% against the next one and +25% against the two after that. Against every other element (including its own) the bonus is 0%.
-- Armour does nothing yet.
+- Armour (the stat) does nothing yet. Elemental armour (see Equipment) takes 1% per worn piece off the damage from an
+  opponent of its element, after the elemental bonus.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
 - A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
 - Players pass through each other and do not fight each other (for now).
@@ -1288,8 +1289,22 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   they change.
 
 ### Equipment
-- A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The only
-  items to wear now are the Water Talisman and the Fire Talisman (amulet) and the Giant's Ring (ring); the other slots are for later items.
+- A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The
+  items to wear now are the Water Talisman and the Fire Talisman (amulet), the Giant's Ring (ring) and the elemental armour
+  (head, chest, legs, hands and feet); the weapon and shield slots are for later items.
+- Elemental armour: for every element five pieces, a Helmet (head), Armour (chest), Leggings (legs), Gloves (hands) and
+  Boots (feet), e.g. "Fire Helmet". Every worn piece takes 1% off the combat damage from an opponent whose active element
+  is the element of the piece (a full set: 5%). Burning, poison, fire bullets and the floor are not affected. Pieces of
+  different elements can be worn together; there is no level needed to wear them. Its tooltip says e.g. "Fire Helmet:
+  1% less damage from fire while you wear it. Click to wear". Every piece is drawn in the color of its element with a
+  lighter trim: a round helmet with a slit, a breastplate, two legs under a waistband, two gloves, two boots.
+- Elemental armour drops from NPCs that respawn (not those of quests, like the sea monsters), only of their own element.
+  When such an NPC is defeated it drops on average (level of its element) / 500 pieces: a level 5 NPC 1 in 100 times,
+  level 50 1 in 10 times, level 500 always one; above level 500 that many pieces for sure, and a chance of one more for
+  the rest (level 750: one, and half of the times two). Every piece is a random one of the five, for one of the players
+  who fought the NPC (dealt it damage and are still on the map), chosen at random, who is told so ("The Goblin dropped
+  Earth Boots."). It goes into the inventory, or into the bank when that is full; without room in either it is lost, and
+  the player is told so.
 - An item only does something while it is worn, not in the inventory or the bank. A worn item takes no inventory slot.
 - Clicking an item in the inventory puts it on; what was worn in that slot comes into its place. Clicking a worn item takes
   it off, into the first free slot; without one it stays on ("Your inventory is full."). With the bank open a click in the

@@ -1,3 +1,4 @@
+import { ARMOUR_ITEMS, armourOf, type ArmourItem } from "./armour";
 import type { Equipment } from "./equipment";
 
 /** The inventory and the coin pouch (see Inventory and coins in docs/DESIGN.md). */
@@ -8,7 +9,7 @@ export const INVENTORY_COLUMNS = 4;
 
 /**
  * The kinds of items: what the jobs give, the raw items of the processing jobs (see Jobs in
- * docs/DESIGN.md), the articles of the Wizard's shop, and the items of the quests.
+ * docs/DESIGN.md), the articles of the Wizard's shop, the items of the quests and the elemental armour.
  */
 export const ITEM_TYPES = [
   "fish",
@@ -30,8 +31,9 @@ export const ITEM_TYPES = [
   "giantsRing",
   "waterTalisman",
   "fireTalisman",
+  ...ARMOUR_ITEMS,
 ] as const;
-export type ItemType = (typeof ITEM_TYPES)[number];
+export type ItemType = (typeof ITEM_TYPES)[number] | ArmourItem;
 
 /** Names of the items: one, and several (for messages like "You have no logs."). */
 export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
@@ -54,7 +56,19 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   giantsRing: { name: "Giant's Ring", plural: "Giant's Rings" },
   waterTalisman: { name: "Water Talisman", plural: "Water Talismans" },
   fireTalisman: { name: "Fire Talisman", plural: "Fire Talismans" },
+  ...armourNames(),
 };
+
+/** "Fire Helmet" (plural "Fire Helmets"), "Fire Armour" ("pieces of Fire Armour"), "Fire Boots" ("Fire Boots"), ... */
+function armourNames(): Record<ArmourItem, { name: string; plural: string }> {
+  return Object.fromEntries(
+    ARMOUR_ITEMS.map((item) => {
+      const { element, piece } = armourOf(item)!;
+      const name = `${element.charAt(0).toUpperCase()}${element.slice(1)} ${piece}`;
+      return [item, { name, plural: piece === "Helmet" ? `${name}s` : piece === "Armour" ? `pieces of ${name}` : name }];
+    }),
+  ) as Record<ArmourItem, { name: string; plural: string }>;
+}
 
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */
 export type Inventory = (ItemType | null)[];

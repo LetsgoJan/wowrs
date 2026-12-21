@@ -1,4 +1,4 @@
-import type { ItemType } from "@wowrs/shared";
+import { ARMOUR_ITEMS, ELEMENT_COLORS, armourOf, type ArmourItem, type ArmourPiece, type ItemType } from "@wowrs/shared";
 
 /**
  * The pictures of the items in the inventory, made of simple shapes (see Jobs in docs/DESIGN.md).
@@ -63,6 +63,63 @@ function letterIcon(ctx: Ctx, paper: string, writing: readonly (readonly [y: num
     ctx.lineTo(end, y);
   }
   ctx.stroke();
+}
+
+/** A color halfway between `hex` ("#rrggbb") and white: the trim of a piece of armour. */
+function lighter(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) / 2);
+  return `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`;
+}
+
+/** The pieces of elemental armour: the same shape for every element, in the color of the element with a lighter trim. */
+const ARMOUR_SHAPES: Record<ArmourPiece, (ctx: Ctx, color: string, trim: string) => void> = {
+  // A round helmet with a brim and a dark slit to look through.
+  Helmet: (ctx, color, trim) => {
+    shape(ctx, () => ctx.arc(0, 0.2, 0.7, Math.PI, 0), color);
+    shape(ctx, () => ctx.rect(-0.82, 0.2, 1.64, 0.26), trim);
+    shape(ctx, () => ctx.rect(-0.45, -0.12, 0.9, 0.14), "#222");
+    circle(ctx, 0, -0.55, 0.12, trim);
+  },
+  // A breastplate with shoulders and a band across the middle.
+  Armour: (ctx, color, trim) => {
+    poly(ctx, [-0.85, -0.6, -0.3, -0.75, 0, -0.55, 0.3, -0.75, 0.85, -0.6, 0.65, -0.1, 0.55, 0.8, -0.55, 0.8, -0.65, -0.1], color);
+    shape(ctx, () => ctx.rect(-0.58, 0.12, 1.16, 0.18), trim);
+    circle(ctx, 0, -0.2, 0.14, trim);
+  },
+  // Two legs under a waistband.
+  Leggings: (ctx, color, trim) => {
+    poly(ctx, [-0.6, -0.55, 0.6, -0.55, 0.62, 0.9, 0.12, 0.9, 0, -0.05, -0.12, 0.9, -0.62, 0.9], color);
+    shape(ctx, () => ctx.rect(-0.64, -0.78, 1.28, 0.26), trim);
+    for (const x of [-0.37, 0.37]) shape(ctx, () => ctx.rect(x - 0.25, 0.62, 0.5, 0.14), trim);
+  },
+  // Two gloves with a thumb and a cuff each.
+  Gloves: (ctx, color, trim) => {
+    for (const side of [-1, 1]) {
+      const x = side * 0.42;
+      ellipse(ctx, x + side * 0.24, 0.0, 0.1, 0.22, color, side * -0.6);
+      ellipse(ctx, x, -0.18, 0.3, 0.42, color);
+      shape(ctx, () => ctx.rect(x - 0.27, 0.22, 0.54, 0.3), trim);
+    }
+  },
+  // Two boots, with the toes pointing outwards and a cuff at the top.
+  Boots: (ctx, color, trim) => {
+    for (const side of [-1, 1]) {
+      const x = side * 0.42;
+      poly(ctx, [x - side * 0.18, -0.6, x + side * 0.18, -0.6, x + side * 0.18, 0.3, x + side * 0.5, 0.42, x + side * 0.5, 0.75, x - side * 0.2, 0.75], color);
+      shape(ctx, () => ctx.rect(x - 0.22, -0.78, 0.44, 0.24), trim);
+    }
+  },
+};
+
+function armourIcons(): Record<ArmourItem, (ctx: Ctx) => void> {
+  return Object.fromEntries(
+    ARMOUR_ITEMS.map((item) => {
+      const { element, piece } = armourOf(item)!;
+      const color = ELEMENT_COLORS[element];
+      return [item, (ctx: Ctx) => ARMOUR_SHAPES[piece](ctx, color, lighter(color))];
+    }),
+  ) as Record<ArmourItem, (ctx: Ctx) => void>;
 }
 
 const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
@@ -147,6 +204,7 @@ const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
     poly(ctx, [0, -0.2, 0.3, 0.25, 0.22, 0.55, 0, 0.66, -0.22, 0.55, -0.3, 0.25, -0.1, 0.32], "#e64a19");
     poly(ctx, [0.02, 0.18, 0.14, 0.42, 0, 0.56, -0.14, 0.42], "#ffca28");
   },
+  ...armourIcons(),
 };
 
 /** Draws the picture of an item centered on (x, y), `size` pixels big. */
