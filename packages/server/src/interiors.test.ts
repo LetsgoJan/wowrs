@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { JOB_NPCS, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { BANKER, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
 
-/** The real town and smithy; a small Frelyord. Player "a" (lava, level 10) stands on `place` of `mapId`. */
+/** The real town and insides of houses; a small Frelyord. Player "a" (lava, level 10) stands on `place` of `mapId`. */
 function gameWithPlayerAt(mapId: MapId, place: { x: number; y: number }) {
   const game = new Game(() => 0, { frelyord: openMap(30) });
   game.addPlayer("a", "Alice", {
@@ -62,5 +62,41 @@ describe("inside the smithy", () => {
   it("a player that leaves the game inside comes back inside", () => {
     const game = gameWithPlayerAt("smithy", SMITHY.inside.arrive);
     expect(game.progress("a")!.mapId).toBe("smithy");
+  });
+});
+
+describe("the doors of the kitchen and the bank", () => {
+  for (const id of INTERIOR_IDS) {
+    it(`E at the door of the ${id} goes in, and E at the door inside goes out again`, () => {
+      const { outside, inside } = INTERIORS[id];
+      const game = gameWithPlayerAt("town", outside.arrive);
+      expect(game.ownState("a")!.hint).toBe("Press E to enter");
+      game.jobKey("a", true);
+      game.jobKey("a", false);
+      expect(game.mapOf("a")).toBe(id);
+      expect([me(game).x, me(game).y]).toEqual([inside.arrive.x, inside.arrive.y]);
+      expect(game.ownState("a")!.hint).toBe("Press E to leave");
+      game.jobKey("a", true);
+      expect(game.mapOf("a")).toBe("town");
+      expect([me(game).x, me(game).y]).toEqual([outside.arrive.x, outside.arrive.y]);
+    });
+  }
+});
+
+describe("inside the kitchen", () => {
+  it("the cook is there, and E at the fireplace is the cooking job", () => {
+    const fireplace = mapWorkObjects(KITCHEN_MAP).find((o) => o.type === "fireplace")!;
+    const game = gameWithPlayerAt("kitchen", { x: fireplace.x - 30, y: fireplace.y });
+    expect(game.worlds.kitchen.snapshot().some((b) => b.name === JOB_NPCS.cooking.name)).toBe(true);
+    expect(game.worlds.town.snapshot().some((b) => b.name === JOB_NPCS.cooking.name)).toBe(false);
+    expect(game.ownState("a")!.hint).toBe(jobHint("cooking"));
+  });
+});
+
+describe("inside the bank", () => {
+  it("the Banker is there, and no more in the town", () => {
+    const game = gameWithPlayerAt("bank", INTERIORS.bank.inside.arrive);
+    expect(game.worlds.bank.snapshot().some((b) => b.name === BANKER)).toBe(true);
+    expect(game.worlds.town.snapshot().some((b) => b.name === BANKER)).toBe(false);
   });
 });
