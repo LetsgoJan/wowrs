@@ -1121,6 +1121,12 @@ NPC stats are fixed per type and listed under NPCs. Armour does nothing yet; it 
   screen too: "Join the game to see where you are."
 - A gold mark with an exclamation mark shows where a quest can be begun (Forty Paces: Aldous on the cape), also for who has no high enough
   level yet. Pointing at it tells "A quest begins here". It is gone once the player has the quest: the map does not tell where to go next.
+- Friends on the map: every friend that is in the game and alive is a green dot with its name beside it; a friend inside
+  a house is at its door, like the own pin. Friends in Frelyord are not on the map but in a line below it:
+  "In Frelyord: Bob, Ann". The dots move along while the window is open (once a second).
+- Developers (see Admin) also see all other players, as blue dots with their name (friends stay green), and those in
+  Frelyord in the same line. This works on the real server too.
+- The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
 - Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
 - The map does not give away the stone circle, the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
   it shows the land around them instead.
