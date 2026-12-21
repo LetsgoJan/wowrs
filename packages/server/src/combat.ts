@@ -41,7 +41,7 @@ export function fight(balls: readonly Ball[], dtMs: number, frozen: ReadonlySet<
   for (const p of balls) {
     if (p.isNpc) continue;
     for (const npc of npcs) {
-      if (touching(p, npc) && !spares(npc.brain, p)) {
+      if (touching(p, npc) && !spares(npc.brain, p) && !npc.spawnedOn?.has(p.id)) {
         addOpponent(p, npc);
         addOpponent(npc, p);
       }

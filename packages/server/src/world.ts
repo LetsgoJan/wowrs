@@ -73,13 +73,13 @@ import {
 } from "@wowrs/shared";
 import { createBall, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { burnDamage, fight, poisonDamage, thaw } from "./combat";
+import { burnDamage, fight, poisonDamage, thaw, touching } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, moveNpc, playerSpeedFactor, spares, updateNpcTarget } from "./npcBehaviour";
+import { createNpcBrain, moveNpc, playerSpeedFactor, spares, standsStill, updateNpcTarget } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
@@ -669,7 +669,13 @@ export class World {
     const due = this.respawns.filter((r) => r.atMs <= this.timeMs);
     if (due.length === 0) return;
     this.respawns = this.respawns.filter((r) => r.atMs > this.timeMs);
-    for (const r of due) this.spawnNpcAt(r.type, r.x, r.y);
+    for (const r of due) {
+      const npc = this.balls.get(this.spawnNpcAt(r.type, r.x, r.y))!;
+      // On top of a player that stands there: no fight with it until it moves (against farming while away).
+      if (npc.brain?.chasesStillPlayers) continue;
+      const under = [...this.balls.values()].filter((b) => !b.isNpc && touching(b, npc));
+      if (under.length > 0) npc.spawnedOn = new Set(under.map((b) => b.id));
+    }
   }
 
   removePlayer(id: string): void {
@@ -910,6 +916,16 @@ export class World {
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
+    // An NPC that spawned on a player fights it once it moves or no longer touches it.
+    for (const npc of npcs) {
+      if (!npc.spawnedOn) continue;
+      for (const id of npc.spawnedOn) {
+        const player = this.balls.get(id);
+        const moves = player && (!standsStill(player) || Object.values(player.input).some(Boolean));
+        if (!player || moves || !touching(player, npc)) npc.spawnedOn.delete(id);
+      }
+      if (npc.spawnedOn.size === 0) delete npc.spawnedOn;
+    }
     // All damage of this tick (combat, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen), floorDamage(targets, this.map, dtMs));
     addDamage(damage, burnDamage(all, dtMs));
@@ -965,7 +981,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, recalling, unlocking, ...ball } = full;
     const levels = elementLevels(ball.elementXp);
     return {
       ...ball,

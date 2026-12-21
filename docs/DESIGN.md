@@ -737,6 +737,9 @@
   aggro range until it moves (against training while away from the keyboard). A chase or a fight that has started goes on
   when the player stands still, and a player that walks into an NPC fights it as usual. The sea monsters of the attack on
   the village (see Forty Paces) are an exception: they also come for a player that stands still.
+- An NPC that respawns on top of a player (they touch) does not fight that player while it stands still on it: else a
+  player could stand on a spawn while away from the keyboard and farm every new NPC there. Once that player moves (or holds a
+  movement key) or no longer touches it, they fight as usual. The sea monsters of the attack on the village are an exception here too.
 - It stops when it touches the player; then they fight (see Combat).
 - Leash: when the chased player is further away from the NPC than its leash range (or died or left),
   the NPC runs back to its home in a straight line.

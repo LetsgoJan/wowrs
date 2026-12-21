@@ -66,6 +66,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   crossing?: { phase: "out" | "in"; ms: number };
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
+  /** Only for NPCs: the players it respawned on top of; it does not fight them while they stand still on it. */
+  spawnedOn?: Set<string>;
   /** Only for players: what is counted for the rankings (kills, jobs, deaths, coins earned; see Leaderboard in docs/DESIGN.md). */
   counts?: Counts;
   /** Only for a developer with its free camera on: it stands still, nothing can hurt it and NPCs leave it alone. */
