@@ -103,7 +103,7 @@ describe("inside the bank", () => {
 
 describe("the counter of the bank", () => {
   it("a player in front of it can talk to the Banker behind it, and cannot walk through it", () => {
-    const front = { x: BANKER_PLACE.x, y: BANKER_PLACE.y - 35 };
+    const front = { x: BANKER_PLACE.x, y: BANKER_PLACE.y - 45 };
     const game = gameWithPlayerAt("bank", front);
     expect(game.ownState("a")!.hint).toBe("Press E to talk");
     // Walking down for a second stops against the counter.

@@ -18,11 +18,11 @@ import {
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
 
-/** The real inside of the bank, with Alice in front of the counter before the Banker (or this far to the left) and these coins, items and bank. */
+/** The real inside of the bank, with Alice in front of the counter, before the Banker (or this far to the left) and these coins, items and bank. */
 function setup(coins: number, more: { inventory?: Inventory; bank?: Bank; away?: number } = {}) {
   const world = new World(Math.random, BANK_MAP, "bank");
   world.spawnQuestNpcs();
-  const position = { x: BANKER_PLACE.x - (more.away ?? 0), y: BANKER_PLACE.y - 35 };
+  const position = { x: BANKER_PLACE.x - (more.away ?? 0), y: BANKER_PLACE.y - 45 };
   const progress = { ...parseProgress("{}", "fire"), mapId: "bank" as const, coins, position, inventory: more.inventory ?? emptyInventory(), ...(more.bank ? { bank: more.bank } : {}) };
   world.addPlayer("a", "Alice", { progress });
   /** E at the Banker, then these answers (by their place in the list). */

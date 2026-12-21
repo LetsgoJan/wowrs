@@ -173,7 +173,7 @@ export const KITCHEN_PLAN: InteriorPlan = {
     piece("workTable", 6, 5, 4, 3),
     piece("hangingHerbs", 7, 4, 2, 1),
     piece("flourSacks", 11, 1, 2, 1),
-    piece("waterBarrel", 1, 10),
+    piece("waterBarrel", 1, 10, 2, 2),
     piece("potShelf", 3, 11, 6, 1),
   ],
 };
@@ -186,20 +186,20 @@ export const BANK_PLAN: InteriorPlan = {
   places: [],
   furniture: [
     // The counter from wall to wall, the Banker behind it; in front of it the carpet, a bench and plants.
-    piece("counter", 1, 8, 15, 1),
+    piece("counter", 1, 8, 15, 2),
     piece("carpet", 1, 2, 7, 3),
-    piece("bench", 6, 1, 5, 1),
-    piece("pottedPlant", 1, 1),
-    piece("pottedPlant", 15, 1),
+    piece("bench", 9, 1, 5, 2),
+    piece("pottedPlant", 14, 1, 2, 2),
+    piece("pottedPlant", 1, 6, 2, 2),
     // Behind the counter.
-    piece("desk", 3, 14, 2, 1),
-    piece("strongbox", 14, 14),
+    piece("desk", 2, 12, 3, 2),
+    piece("strongbox", 13, 13, 2, 2),
     // The vault in the east wing, behind bars.
     piece("vaultBars", 16, 6, 1, 8),
-    piece("chest", 18, 7),
-    piece("chest", 18, 12),
-    piece("goldBars", 24, 7, 2, 1),
-    piece("goldBars", 24, 12, 2, 1),
-    piece("vaultDoor", 27, 9, 1, 2),
+    piece("chest", 18, 7, 2, 2),
+    piece("chest", 18, 11, 2, 2),
+    piece("goldBars", 22, 7, 3, 2),
+    piece("goldBars", 22, 11, 3, 2),
+    piece("vaultDoor", 26, 8, 2, 4),
   ],
 };

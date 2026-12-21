@@ -342,17 +342,17 @@
   - A long work table in the middle (6-9, 5-7) with bread, a knife and vegetables, and herbs and sausages hanging
     above it (7-8, 4; flat).
   - The pantry corner (north-east): the meat barrel (13, 2) and flour sacks (11-12, 1).
-  - The serving table by the door (12, 10), a water barrel (1, 10) and a shelf with pots on the south wall (3-8, 11; flat).
+  - The serving table by the door (12, 10), a water barrel (1-2, 10-11) and a shelf with pots on the south wall (3-8, 11; flat).
   - The cooking job works there as everywhere.
 - The bank:
-  - A counter from wall to wall across the hall (1-15, 8), with a closed flap at its east end; the Banker (7, 10) stands
-    behind it, facing the door. Players stay in front of it: talking and the bank window work across the counter.
-  - In front of the counter a red carpet from the door (1-7, 2-4; flat), a bench for waiting (6-10, 1) and two potted
-    plants (1, 1) and (15, 1).
-  - Behind the counter a desk with a ledger and scales (3-4, 14) and a strongbox (14, 14).
+  - A counter from wall to wall across the hall (1-15, 8-9), with a closed flap at its east end; the Banker (7, 11)
+    stands behind it, facing the door. Players stay in front of it: talking and the bank window work across the counter.
+  - In front of the counter a red carpet from the door (1-7, 2-4; flat), a bench for waiting (9-13, 1-2) and two big
+    potted plants (14-15, 1-2) and (1-2, 6-7).
+  - Behind the counter a desk with a ledger and scales (2-4, 12-13) and a strongbox (13-14, 13-14).
   - The east wing is the vault, behind iron bars (16, 6-13): it can be seen but not entered. In it two treasure chests
-    (18, 7) and (18, 12), two stacks of gold bars (24-25, 7) and (24-25, 12), and a round vault door on its east wall
-    (27, 9-10; flat).
+    (18-19, 7-8) and (18-19, 11-12), two stacks of gold bars (22-24, 7-8) and (22-24, 11-12), and a big round vault door
+    against its east wall (26-27, 8-11; flat).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.

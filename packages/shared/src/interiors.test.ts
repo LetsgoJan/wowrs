@@ -101,9 +101,9 @@ describe("the inside of the bank", () => {
   });
 
   it("has the Banker on the floor behind the counter, and nothing else as a marker", () => {
-    expect([BANKER_PLACE.x, BANKER_PLACE.y]).toEqual([tileCenter(7), tileCenter(10)]);
-    expect(terrainAt(BANK_MAP, 7, 10)).toBe("floorboards");
-    expect([1, 7, 15].map((x) => terrainAt(BANK_MAP, x, 8))).toEqual(["furniture", "furniture", "furniture"]);
+    expect([BANKER_PLACE.x, BANKER_PLACE.y]).toEqual([tileCenter(7), tileCenter(11)]);
+    expect(terrainAt(BANK_MAP, 7, 11)).toBe("floorboards");
+    for (const y of [8, 9]) expect([1, 7, 15].map((x) => terrainAt(BANK_MAP, x, y))).toEqual(["furniture", "furniture", "furniture"]);
     expect(BANK_MAP.markers.map((m) => m.type)).toEqual(["playerSpawn"]);
   });
 });
