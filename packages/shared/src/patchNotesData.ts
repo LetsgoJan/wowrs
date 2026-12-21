@@ -14,5 +14,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.2",
     "date": "2026-12-21",
     "text": "- Levels per element in melee, ranged and magic: 21 levels, attack and health from them\n- Ranged and magic shoot projectiles; NPCs fight in their combat style\n- Combat styles (Shift+1/2/3 and buttons), shooting with the mouse, projectiles, skills per style\n- Name label: a player's level of its active element in its active combat style"
+  },
+  {
+    "version": "0.0.3",
+    "date": "2026-12-21",
+    "text": "- The Dragon is ranged: its breath shoots a projectile at each player that fights it"
   }
 ];
