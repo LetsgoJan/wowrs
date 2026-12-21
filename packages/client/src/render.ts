@@ -1,3 +1,4 @@
+import { viewZoom } from "./viewZoom";
 import {
   type GameMap,
   ALDOUS,
@@ -135,9 +136,13 @@ export function render(
   const world = worldSize(map);
   const camX = me ? me.x : world.width / 2;
   const camY = me ? me.y : world.height / 2;
-  ctx.translate(width / 2 - camX, height / 2 - camY);
+  // Inside a house the camera zooms in: the world on screen is smaller.
+  const zoom = viewZoom(map);
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-camX, -camY);
 
-  drawTerrain(ctx, map, camX, camY, width, height, work);
+  drawTerrain(ctx, map, camX, camY, width / zoom, height / zoom, work);
   if (work) drawWork(ctx, work, timeMs);
   drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
   drawFountainWater(ctx, map, timeMs);
