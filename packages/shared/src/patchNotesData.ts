@@ -44,5 +44,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.8",
     "date": "2026-12-21",
     "text": "- The leaderboard shows which players are online\n- Fix the type of the leaderboard characters (online)\n- The friends window has an All tab with the players online now\n- Projectiles fly over and hit on every terrain, not only the terrain of their shooter\n- Shooting NPCs only stand still and shoot with a clear shot; else they come closer\n- The town gates keep out NPCs and projectiles; a player in the town never hurts an NPC outside\n- NPCs walk on every terrain a player can walk on, not only the terrain they spawned on"
+  },
+  {
+    "version": "0.0.9",
+    "date": "2026-12-21",
+    "text": "- A shooting NPC that misses because the player dodged does not evade\n- Repeat XP: half the XP from a spawn the player killed or reset in the last 5 minutes\n- Bosses: the Dragon and the Tide Warden always give full XP, and have their own leaderboard group"
   }
 ];
