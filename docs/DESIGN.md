@@ -1493,6 +1493,19 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   against the north wall of the barracks. The back door of the barracks is the only way in and out.
 - Projectiles do not pass its wall. Around it lies a strip of grass inside the wall of the town, so players can walk around it
   and look over the wall. "Arena" stands above it.
+- Fighting other players (PvP): players hurt each other only when both are in the arena. Everywhere else they walk through each other
+  without a fight, as always. In the arena they also walk through each other, but touching is fighting.
+  - Melee, ranged and magic all work, with the same bonuses as against monsters: elements, combat styles, talismans
+    and elemental armour. A melee player that touches several players splits its attack over them.
+  - Everybody fights with its own levels.
+  - A player that comes in cannot be hurt for 3 seconds, or until it attacks: it shoots, or with melee walks into another
+    player. Until then it has a shield of light around it, and it hurts nobody.
+  - After a hit of another player, nobody can leave for 5 seconds: the back door, recalling and the Driftmoor Shell do
+    not work ("You cannot leave the arena within 5 seconds after a hit.").
+  - Dying there costs nothing. The player respawns in the barracks, by the front door, with full health. It does not count
+    as a death for the leaderboard.
+  - Defeating a player gives no XP, coins or items, and no kill for the leaderboard. Who hit last is told "You defeated <name>!".
+  - Who leaves the game in the arena comes back in the barracks, by the front door, with the health it had.
 
 ## General Store
 - The General Store is a house in the starter town (see Starter town). The Shopkeeper, a friendly person (radius 10) in a

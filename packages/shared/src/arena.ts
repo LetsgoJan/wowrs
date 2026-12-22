@@ -9,6 +9,12 @@ import type { MapId } from "./maps";
 /** Its middle (units), and the distance from there to a corner, wall included. */
 export const ARENA = { x: 709.5 * TILE_SIZE, y: (623 - 11 * Math.sqrt(3)) * TILE_SIZE, radius: 22 * TILE_SIZE } as const;
 
+/** Who comes in cannot be hurt for this long, or until it attacks. */
+export const ARENA_SAFE_MS = 3000;
+/** After a hit of another player nobody can leave for this long. */
+export const ARENA_STAY_MS = 5000;
+export const ARENA_STAY_NOTICE = `You cannot leave the arena within ${ARENA_STAY_MS / 1000} seconds after a hit.`;
+
 /** Is this place (units) in the arena? Its wall and the back door count too. */
 export function inArena(mapId: MapId, x: number, y: number): boolean {
   if (mapId !== "town") return false;

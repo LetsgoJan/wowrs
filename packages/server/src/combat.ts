@@ -34,6 +34,7 @@ export function touching(a: Ball, b: Ball): boolean {
  * the total damage per ball id, so the caller can apply all of it at the same time. An attacker deals nothing to a
  * target that `harmless` names (a player in the town to an NPC outside it); the target still fights back. A player
  * gets `xpFactor` times the XP for the damage it deals to an NPC (less from an NPC it fought recently, see repeatXp.ts).
+ * Players only fight each other where `rivals` says so (in the arena), and get no XP for it.
  */
 export function fight(
   balls: readonly Ball[],
@@ -41,6 +42,7 @@ export function fight(
   frozen: ReadonlySet<string> = new Set(),
   harmless: (attacker: Ball, target: Ball) => boolean = () => false,
   xpFactor: (player: Ball, npc: Ball) => number = () => 1,
+  rivals: (a: Ball, b: Ball) => boolean = () => false,
 ): Map<string, number> {
   const opponents = new Map<string, Ball[]>();
   const addOpponent = (a: Ball, b: Ball) => {
@@ -58,6 +60,15 @@ export function fight(
       }
     }
   }
+
+  const players = balls.filter((b) => !b.isNpc);
+  players.forEach((a, i) => {
+    for (const b of players.slice(i + 1)) {
+      if (!touching(a, b) || !rivals(a, b)) continue;
+      addOpponent(a, b);
+      addOpponent(b, a);
+    }
+  });
 
   const hits: { attacker: Ball; target: Ball; amount: number }[] = [];
   const damageTaken = new Map<string, number>();
@@ -93,7 +104,9 @@ export function fight(
   for (const { attacker, target, amount } of hits) {
     const incoming = damageTaken.get(target.id)!;
     const dealt = amount * Math.min(1, target.health / incoming);
-    if (!attacker.isNpc) {
+    if (!attacker.isNpc && !target.isNpc) {
+      if (dealt > 0) hurtByRival(target, attacker);
+    } else if (!attacker.isNpc) {
       addXp(attacker, attacker.element, dealt > 0 ? dealt * xpFactor(attacker, target) : 0);
       if (dealt > 0) foughtBy(target, attacker);
     } else if (dealt > 0 && attacker.brain) attacker.brain.dealt = true;
@@ -102,6 +115,11 @@ export function fight(
   }
 
   return damageTaken;
+}
+
+/** A player hurt another player (in the arena). */
+export function hurtByRival(target: Ball, attacker: Ball): void {
+  target.rival = { id: attacker.id, msAgo: 0 };
 }
 
 /** A player damaged an NPC: the NPC counts it as one who fought it, and comes for it when it is not chasing anyone. */

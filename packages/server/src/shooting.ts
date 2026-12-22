@@ -15,7 +15,7 @@ import type { Ball } from "./ball";
 export interface Projectile {
   shot: ProjectileShot;
   shooterId: string;
-  /** Shot by an NPC (it hits players) or by a player (it hits NPCs). */
+  /** Shot by an NPC (it hits players) or by a player (it hits NPCs, and other players in the arena). */
   byNpc: boolean;
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
@@ -73,14 +73,14 @@ export class Projectiles {
 
   /**
    * Moves every projectile from server time `from` to `to` and returns the hits: each one hits the first ball it touches
-   * of those `canHit` allows (a player's projectile an NPC, an NPC's a player), and is gone.
+   * of those `canHit` allows (never who shot it, or an NPC by an NPC), and is gone.
    */
   tick(from: number, to: number, balls: readonly Ball[], canHit: (projectile: Projectile, target: Ball) => boolean): ProjectileHit[] {
     const hits: ProjectileHit[] = [];
     this.flying = this.flying.filter((projectile) => {
       let hit: ProjectileHit | null = null;
       for (const b of balls) {
-        if (b.isNpc === projectile.byNpc || !canHit(projectile, b)) continue;
+        if (b.id === projectile.shooterId || (b.isNpc && projectile.byNpc) || !canHit(projectile, b)) continue;
         const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius);
         if (time === null) continue;
         if (!hit || time < hit.time) hit = { projectile, target: b, time };

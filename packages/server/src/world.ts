@@ -48,7 +48,9 @@ import {
   worldSize,
   elementLevels,
   petUnlocked,
+  ARENA_STAY_NOTICE,
   DOORS,
+  inArena,
   DOOR_RADIUS,
   type Door,
   levelForXp,
@@ -79,9 +81,10 @@ import {
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, poisonDamage, talismanMultiplier, thaw, touching } from "./combat";
+import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
+import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
 import { callHerd } from "./herd";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
@@ -229,8 +232,17 @@ export class World {
     return DOORS.filter((door) => door.from === this.mapId).map((door) => ({
       distance: distanceToSpot(player, { x: door.x, y: door.y, radius: DOOR_RADIUS }),
       hint: door.hint,
-      act: () => void this.doorPasses.set(player.id, door),
+      act: () => {
+        if (this.mayLeave(player)) this.doorPasses.set(player.id, door);
+      },
     }));
+  }
+
+  /** Can this player leave where it is? Not right after a hit in the arena: then it is told so. */
+  private mayLeave(player: Ball): boolean {
+    if (!mustStay(player, this.mapId)) return true;
+    this.jobs.tell(player.id, { type: "notice", text: ARENA_STAY_NOTICE });
+    return false;
   }
 
   /** The door a player just went through with E, if it did; it is forgotten here. */
@@ -284,6 +296,7 @@ export class World {
     ball.vx = 0; // stands still after a teleport
     ball.vy = 0;
     delete ball.recalling;
+    arriveInArena(ball, this.mapId);
     this.balls.set(ball.id, ball);
   }
 
@@ -316,7 +329,7 @@ export class World {
   /** A player starts a recall, to a place in the starter town (otherwise its player spawn). Walking (in a movement step after this) or damage stops it. */
   startRecall(id: string, to?: { x: number; y: number }): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.recalling || ball.crossing) return;
+    if (!ball || ball.isNpc || ball.recalling || ball.crossing || !this.mayLeave(ball)) return;
     ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq, ...(to ? { to } : {}) };
   }
 
@@ -825,6 +838,7 @@ export class World {
         const at = this.timeMs + dtMs + p.msUntilShot;
         this.projectiles.fire(p, style, p.aim!.x, p.aim!.y, Math.max(this.timeMs, at), damage, this.map, this.obstacles);
         p.msUntilShot += shotIntervalMs(style);
+        endProtection(p);
       }
       delete p.recalling;
       this.stopUnlocking(p);
@@ -880,13 +894,15 @@ export class World {
   }
 
   /**
-   * May this projectile hit this ball? A player's an NPC that can be fought by it; an NPC's a player that is there.
+   * May this projectile hit this ball? A player's an NPC that can be fought by it, or another player in the arena; an
+   * NPC's a player that is there.
    * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
    */
   private canHit(projectile: Projectile, target: Ball): boolean {
     if (target.watching || target.crossing || target.shielded || target.evading) return false;
     if (projectile.byNpc) return !target.isNpc;
     const shooter = this.balls.get(projectile.shooterId);
+    if (!target.isNpc) return shooter !== undefined && rivals(this.mapId, shooter, target);
     return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));
   }
 
@@ -921,6 +937,10 @@ export class World {
         }
         if (brain?.lifeStealPercent) shooter.health = Math.min(shooter.maxHealth, shooter.health + (dealt * brain.lifeStealPercent) / 100);
         if (brain && dealt > 0) brain.dealt = true;
+        continue;
+      }
+      if (!target.isNpc) {
+        if (dealt > 0) hurtByRival(target, shooter);
         continue;
       }
       addXp(shooter, shot.element, dealt > 0 ? dealt * this.xpFactor(shooter, target) : 0, shot.style);
@@ -1075,10 +1095,13 @@ export class World {
         this.countKill(ball);
         if (!ball.friendly) this.markRepeat(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p)?.name ?? []), "killed");
       }
-      else count((ball.counts ??= {}), DEATHS);
-      // A dead character keeps its progress, but starts on the player spawn with full health.
+      // A death in the arena costs nothing, and gives who did it nothing but the news.
+      const arena = !ball.isNpc && inArena(this.mapId, ball.x, ball.y);
+      if (arena && ball.rival) this.jobs.tell(ball.rival.id, { type: "questNews", text: `You defeated ${ball.name}!` });
+      if (!ball.isNpc && !arena) count((ball.counts ??= {}), DEATHS);
+      // A dead character keeps its progress, but starts on the player spawn (from the arena: in the barracks) with full health.
       const progress = this.progress(id);
-      if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: STARTER_MAP, position: null, health: null } });
+      if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: arena ? "barracks" : STARTER_MAP, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
       if (ball.isNpc) this.quests.defeated(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p) ?? []));
@@ -1196,11 +1219,12 @@ export class World {
     }
     // Ranged and magic shoot.
     this.shootPlayers(players, dtMs);
+    tickArena(players, this.mapId, dtMs);
     this.shootNpcs(npcs, targets, dtMs, frozen);
     // All damage of this tick (combat, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
     const harmless = (attacker: Ball, target: Ball) => this.safeFromPlayer(attacker, target);
     const xpFactor = (player: Ball, npc: Ball) => this.xpFactor(player, npc);
-    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless, xpFactor), floorDamage(targets, this.map, dtMs));
+    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless, xpFactor, (a, b) => rivals(this.mapId, a, b)), floorDamage(targets, this.map, dtMs));
     this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.canHit(p, b)), damage);
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));
@@ -1269,7 +1293,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

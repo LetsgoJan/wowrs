@@ -44,6 +44,10 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   brain?: NpcBrain;
   /** Only for NPCs that fight in phases: the last one. Only in that one it can die. */
   lastPhase?: number;
+  /** Only for players that just came into the arena: how long nothing can hurt it yet (ms); it is "shielded" until then. */
+  arenaSafeMs?: number;
+  /** Only for players: the last player that hurt it in the arena, and how long ago (ms). */
+  rival?: { id: string; msAgo: number };
   /** Only for NPCs: the players that damaged it. */
   foughtBy?: Set<string>;
   /**

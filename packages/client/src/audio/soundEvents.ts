@@ -33,7 +33,7 @@ export function ballSounds(before: readonly BallState[] | null, now: readonly Ba
     // The Tide Warden comes out of the sea; his shield of water comes and goes with a splash.
     if (b.isNpc && b.name === TIDE_WARDEN && !prev) events.push({ sound: "seaRises", ...at });
     if (!prev) continue;
-    if (!b.shielded !== !prev.shielded) events.push({ sound: "splash", ...at });
+    if (b.isNpc && !b.shielded !== !prev.shielded) events.push({ sound: "splash", ...at });
     if (b.health < prev.health) events.push({ sound: "hit", ...at });
     if (b.frozen && !prev.frozen) events.push({ sound: "freeze", ...at });
     if (b.isNpc) continue;

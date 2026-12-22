@@ -3,6 +3,7 @@ import {
   MAPS,
   MAP_IDS,
   STARTER_MAP,
+  inArena,
   otherMap,
   validateName,
   worldSize,
@@ -135,11 +136,15 @@ export class Game {
     return this.worlds[STARTER_MAP].randomElement();
   }
 
-  /** Adds a player on the map of its saved progress; a new character starts in the starter town. */
+  /** Adds a player on the map of its saved progress; a new character starts in the starter town. Who left in the arena comes back in the barracks. */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
     const name = this.validatePlayerName(rawName);
     if (!name.ok) return name;
-    return this.worlds[options.progress?.mapId ?? STARTER_MAP].addPlayer(id, name.name, options);
+    const { progress } = options;
+    if (progress?.position && inArena(progress.mapId, progress.position.x, progress.position.y)) {
+      return this.worlds.barracks.addPlayer(id, name.name, { ...options, progress: { ...progress, mapId: "barracks", position: null } });
+    }
+    return this.worlds[progress?.mapId ?? STARTER_MAP].addPlayer(id, name.name, options);
   }
 
   renamePlayer(id: string, name: string): void {
