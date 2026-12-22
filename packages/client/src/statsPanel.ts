@@ -1,4 +1,4 @@
-import { ELEMENTS, ELEMENT_COLORS, regenPerSecond, styleLevels, type BallState } from "@wowrs/shared";
+import { BOUNTY_KILLS, plural, type Bounty, ELEMENTS, ELEMENT_COLORS, regenPerSecond, styleLevels, type BallState } from "@wowrs/shared";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -13,6 +13,7 @@ const COLORS = {
   armour: "#42a5f5", // blue
   attack: "#ef5350", // red
   level: "#ffffff", // white
+  bounty: "#ffd54f", // gold
 };
 
 export interface StatLine {
@@ -54,9 +55,15 @@ export function statLines(p: BallState, expanded: boolean): StatLine[] {
   ];
 }
 
-/** Draws the stats panel top left. Expects a context in screen coordinates. */
-export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: BallState, expanded: boolean): void {
-  const lines = statLines(p, expanded);
+/** The bounty of the Captain: "Goblins 4 / 10", or where to go when it is done. */
+export function bountyLine(bounty: Bounty): StatLine {
+  const done = bounty.kills >= BOUNTY_KILLS;
+  return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.kills} / ${BOUNTY_KILLS}`, color: COLORS.bounty };
+}
+
+/** Draws the stats panel top left, with the bounty of the player as its last line. Expects a context in screen coordinates. */
+export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: BallState, expanded: boolean, bounty: Bounty | null = null): void {
+  const lines = [...statLines(p, expanded), ...(bounty ? [bountyLine(bounty)] : [])];
   const height = PADDING * 2 + BAR_HEIGHT + lines.length * LINE_HEIGHT;
   const x = MARGIN + PADDING;
   const barWidth = WIDTH - PADDING * 2;

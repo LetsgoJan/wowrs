@@ -18,6 +18,7 @@ import {
   moveItem,
   type ItemType,
   notForSale,
+  type Bounty,
   type JobView,
   type QuestView,
   type WorkState,
@@ -192,6 +193,7 @@ const speech = new SpeechBubbles();
 let possessions: PlayerPossessions | null = null;
 /** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
 let ownJob: JobView | null = null;
+let ownBounty: Bounty | null = null;
 /** The quests of the own player (from the server). */
 let quests: QuestView[] = [];
 /** When (performance.now()) the own job started. */
@@ -288,6 +290,7 @@ function showDeath(): void {
   board.close();
   dialog.show(null);
   ownJob = null;
+  ownBounty = null;
   actionHint = null;
   respawnButton.disabled = false;
   deathScreen.hidden = false;
@@ -428,6 +431,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   possessions = null;
   canvas.style.cursor = "";
   ownJob = null;
+  ownBounty = null;
   actionHint = null;
   work = null;
   lastBalls = null;
@@ -546,6 +550,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       possessions = next;
       if (msg.job && restartsClock(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
+      ownBounty = msg.bounty ?? null;
     } else if (msg.type === "hint") {
       actionHint = msg.text;
     } else if (msg.type === "notice") {
@@ -976,6 +981,7 @@ function frame() {
         unlocking: (element) => spellUnlocks.phase(element, now),
         work,
         job: ownJob,
+        bounty: ownBounty,
         jobStartedAt: ownJobStartedAt,
       },
     );

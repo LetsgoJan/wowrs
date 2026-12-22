@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { DEFAULT_PLAYER_STATS, ELEMENTS, ELEMENT_COLORS, perElement, xpForLevel, type BallState } from "@wowrs/shared";
-import { healthText, statLines } from "./statsPanel";
+import { bountyLine, healthText, statLines } from "./statsPanel";
 
 function ball(extra: Partial<BallState> = {}): BallState {
   return {
@@ -40,6 +40,11 @@ describe("statsPanel", () => {
 
   it("compact: shows only armour and attack below the health bar", () => {
     expect(statLines(ball(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
+  });
+
+  it("shows the bounty of the Captain, and where to go when it is done", () => {
+    expect(bountyLine({ npc: "Goblin", kills: 4 }).text).toBe("Goblins 4 / 10");
+    expect(bountyLine({ npc: "Wolf", kills: 10 }).text).toBe("Bounty: see the Captain");
   });
 
   it("expanded (inspect mode): shows all lines, with the level of every element, in the right order and colors", () => {

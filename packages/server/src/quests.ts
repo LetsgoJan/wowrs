@@ -1,7 +1,7 @@
 import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { Banker } from "./bank";
-import { Captain } from "./captain";
+import { Bounties, Captain } from "./captain";
 import { Shopkeeper } from "./generalStore";
 import { FortyPaces } from "./fortyPaces";
 import { fortyPacesView } from "./fortyPacesLog";
@@ -112,8 +112,8 @@ export class Quests {
       return;
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
-    // The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new FortyPaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world)];
+    // Bounties are counted on every map. The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
+    this.quests = [...(map === MAPS.town ? [new FortyPaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {

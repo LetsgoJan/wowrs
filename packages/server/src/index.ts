@@ -390,7 +390,7 @@ setInterval(() => {
       sentHints.set(id, own.hint);
       send(socket, { type: "hint", text: own.hint });
     }
-    sendChanged(sentPossessions, id, socket, { type: "you", ...own.possessions, job: own.job });
+    sendChanged(sentPossessions, id, socket, { type: "you", ...own.possessions, job: own.job, ...(own.bounty ? { bounty: own.bounty } : {}) });
     // The quests go first: a player that has a quest never sees the tutorial tasks, not even for a moment.
     sendChanged(sentQuests, id, socket, { type: "quests", quests: own.quests });
     sendChanged(sentTutorials, id, socket, { type: "tutorial", tutorial: own.tutorial });

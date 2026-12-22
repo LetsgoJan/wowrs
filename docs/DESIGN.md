@@ -934,7 +934,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, and what it explored of Frelyord.
+  health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, its bounty (see Bounties), and what it explored of Frelyord.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -1440,7 +1440,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   without room in either it is lost. It is drawn as a flame in a gold disc on a cord. Both talismans are worn as an
   amulet, so a player wears only one of them at a time.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
-  Coins come from handing in job items (see Jobs) and selling armour in the General Store, and are spent in the Wizard's
+  Coins come from handing in job items (see Jobs) and selling armour in the General Store and bounties (see Bounties), and are spent in the Wizard's
   shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background. Three buttons at the bottom switch between its views, each with a picture and its name in a tooltip: the
@@ -1486,6 +1486,22 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 ## Barracks
 - The barracks are a house in the starter town (see Starter town). The Captain, a friendly person (radius 10) in a steel
   breastplate and a helmet with a red plume, stands behind a desk (see Insides of houses) and talks like the Banker (E: "Press E to talk").
+  He gives bounties. A back door leads to the arena (see Arena).
+
+### Bounties
+- A bounty is to defeat 10 NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
+- He picks a random kind of which the level (of its element) is between 15 below and 5 above the average level of the player (over
+  the seven elements, in its active combat style); when there is none, the kind with the nearest level. Never bosses, monsters of a
+  quest, or kinds of which there is only one (the Giant, the Baby Giant and the Hydra). Kinds that only live in Frelyord
+  only for players that unlocked teleporting.
+- He says where they live: "around the town", or the zone (see Zones) where most of them live. All of that kind count, also elsewhere.
+- A kill counts for every player that fought the NPC, like for the leaderboard. After the tenth: "Your bounty is done!
+  Collect your coins from the Captain in the barracks."
+- The reward is 10% of the health of the 10 NPCs together, in coins: 50 for Baby Goblins, 385 for Goblins, 3405 for
+  Mammoths. Talking to the Captain pays it, and he has a new one right away.
+- "Give me something else" gives another kind for free; the kills so far are lost (he asks first when there are any).
+- How far it is stands as the last line of the stats panel ("Goblins 4 / 10"; done: "Bounty: see the Captain"). It is saved
+  with the character, and dying does not change it.
 
 ## Arena
 - The arena is on the map of the town, behind the barracks. It is a regular hexagon of 44 x 38 tiles with its wall: an
@@ -1963,7 +1979,7 @@ The attack on the village:
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the
   inventory, equipment, quests and bank as JSON (an empty bank: no account), the pet (none or its element), the
-  counters of the leaderboard and the tutorial tasks as JSON, and how much of Frelyord it explored (a percentage; it
+  counters of the leaderboard, the tutorial tasks and the bounty as JSON, and how much of Frelyord it explored (a percentage; it
   can only be reset to nothing). A crate of the Grey Gull needs that step of Forty Paces.
   A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN. The total play time is shown in the list and the form, in hours and

@@ -64,6 +64,7 @@ import {
   type JobView,
   type WorkState,
   type BallState,
+  type Bounty,
   type BulletHit,
   type BulletShot,
   type Circle,
@@ -133,6 +134,7 @@ function obstaclesNear(ball: Circle, reach: number, obstacles: readonly Circle[]
 export interface OwnState {
   possessions: PlayerPossessions;
   job: JobView | null;
+  bounty?: Bounty;
   hint: string | null;
   quests: QuestView[];
   tutorial: TutorialState;
@@ -386,6 +388,7 @@ export class World {
     if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
     ball.counts = { ...progress?.counts };
     ball.tutorial = structuredClone(progress?.tutorial ?? {});
+    if (progress?.bounty) ball.bounty = { ...progress.bounty };
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -425,6 +428,7 @@ export class World {
       ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
       ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
       ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
+      ...(ball.bounty ? { bounty: { ...ball.bounty } } : {}),
     };
   }
 
@@ -559,6 +563,7 @@ export class World {
     return {
       possessions,
       job: this.jobs.view(id),
+      ...(ball.bounty ? { bounty: { ...ball.bounty } } : {}),
       hint: dialog || ball.crossing ? null : this.work.hint(ball),
       quests: questViews(ball),
       tutorial: structuredClone(ball.tutorial ?? {}),
@@ -1293,7 +1298,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

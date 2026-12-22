@@ -9,6 +9,7 @@ import {
   type BallState, type Bounds,
   type Bank,
   type PlayerPossessions,
+  type Bounty,
   type JobView,
   type QuestView,
   type WorkState,
@@ -71,6 +72,8 @@ export interface OwnOverlay {
   work?: WorkState | null;
   /** The minigame of the job the own player is doing. */
   job?: JobView | null;
+  /** The bounty of the own player, or null. */
+  bounty?: Bounty | null;
   /** What E and T do here ("Press E to talk"): tooltips above the own name. */
   hints?: readonly ActionHint[];
   /** Speech bubbles of job NPCs (by ball id), only for the own player. */
@@ -261,7 +264,7 @@ export function render(
   drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
   drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   drawStyleButtons(ctx, width, height, me ? me.style : null);
-  if (me) drawStatsPanel(ctx, me, inspecting);
+  if (me) drawStatsPanel(ctx, me, inspecting, own.bounty);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);

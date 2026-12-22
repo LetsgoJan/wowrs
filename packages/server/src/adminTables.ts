@@ -36,12 +36,14 @@ import {
   PET_CHOICES,
   exploredFromText,
   parseCounts,
+  parseBounty,
   parseTutorial,
   JOB_IDS,
   type AdminSort,
   type AdminTable,
   type AdminValues,
   type Counts,
+  type Bounty,
   type TutorialState,
   type Element,
   type Inventory,
@@ -364,13 +366,14 @@ export class AdminTables {
       for (const e of ELEMENTS) styleXp[s][e] = given(xpField(e, s), styleXp[s][e], (v) => number("characters", xpField(e, s), v));
     }
     const style = given("style", before.style ?? "melee", (v) => choice("characters", "style", v, COMBAT_STYLES));
-    const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, pet: oldPet, counts: oldCounts, tutorial: oldTutorial, explored: oldExplored, ...rest } = before;
+    const { quests: oldQuests, bank: oldBank, equipment: oldEquipment, pet: oldPet, counts: oldCounts, tutorial: oldTutorial, bounty: oldBounty, explored: oldExplored, ...rest } = before;
     const quests = given("quests", oldQuests, readQuests);
     const bank = given("bank", oldBank, readBank);
     const equipment = given("equipment", oldEquipment ?? {}, readEquipment);
     const pet = given("pet", oldPet ?? "none", (v) => choice("characters", "pet", v, PET_CHOICES));
     const counts = given("counts", oldCounts, readCounts);
     const tutorial = given("tutorial", oldTutorial, readTutorial);
+    const bounty = given("bounty", oldBounty, readBounty);
     const explored = yes("reset_explored", false) ? undefined : oldExplored;
     const progress: SavedProgress = {
       ...rest,
@@ -380,6 +383,7 @@ export class AdminTables {
       ...(pet !== "none" ? { pet } : {}),
       ...(counts ? { counts } : {}),
       ...(tutorial ? { tutorial } : {}),
+      ...(bounty ? { bounty } : {}),
       ...(explored !== undefined ? { explored } : {}),
       ...this.changePlace(before, values),
       styleXp,
@@ -527,6 +531,7 @@ function characterValues(name: string, progress: SavedProgress): AdminValues {
     pet: progress.pet ?? "none",
     counts: JSON.stringify(progress.counts ?? {}),
     tutorial: JSON.stringify(progress.tutorial ?? {}),
+    bounty: JSON.stringify(progress.bounty ?? {}),
     explored: exploredText(progress.explored),
     reset_explored: "no",
   };
@@ -639,6 +644,14 @@ function readCounts(value: string): Counts | undefined {
   const wrong = Object.keys(raw).find((id) => !(id in counts));
   if (wrong !== undefined) throw new AdminError(`Counts: ${shorten(JSON.stringify(wrong), 40)} is not a counter with a whole number above 0.`);
   return Object.keys(counts).length > 0 ? counts : undefined;
+}
+
+function readBounty(value: string): Bounty | undefined {
+  const raw = readJson("Bounty", value);
+  if (typeof raw === "object" && raw !== null && !Array.isArray(raw) && Object.keys(raw).length === 0) return undefined;
+  const bounty = parseBounty(raw);
+  if (!bounty) throw new AdminError('Bounty: fill in {} or {"npc":name,"kills":0 to 10}, with an NPC the Captain can ask for.');
+  return bounty;
 }
 
 function readTutorial(value: string): TutorialState | undefined {

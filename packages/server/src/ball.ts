@@ -19,6 +19,7 @@ import {
   totalLevel,
   xpPerElement,
   type BallState,
+  type Bounty,
   type Explored,
   type CombatStyle,
   type PerElement,
@@ -79,6 +80,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   quests?: QuestStates;
   /** Only for players: how far it is in the tutorial tasks (see Tutorial tasks in docs/DESIGN.md). */
   tutorial?: TutorialState;
+  /** Only for players: the bounty it has from the Captain. */
+  bounty?: Bounty;
   /** Only for players with a bank account: its slots. */
   bank?: Bank;
   /** Only for players: how long until the next health potion can be drunk (ms). */

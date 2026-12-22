@@ -1,4 +1,4 @@
-import { COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@wowrs/shared";
+import { parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@wowrs/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@wowrs/shared";
@@ -40,6 +40,8 @@ export interface SavedProgress {
   explored?: string;
   /** How far it is in the tutorial tasks (nothing: no NPC found yet). */
   tutorial?: TutorialState;
+  /** The bounty it has from the Captain (nothing: none). */
+  bounty?: Bounty;
 }
 
 /**
@@ -127,6 +129,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const equipment = parseEquipment(raw.equipment);
   const counts = parseCounts(raw.counts);
   const tutorial = parseTutorial(raw.tutorial);
+  const bounty = parseBounty(raw.bounty);
   return {
     ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
     ...(quests ? { quests } : {}),
@@ -135,6 +138,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(typeof raw.explored === "string" && /^[0-9a-f]+$/.test(raw.explored) ? { explored: raw.explored } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
     ...(Object.keys(tutorial).length > 0 ? { tutorial } : {}),
+    ...(bounty ? { bounty } : {}),
     styleXp,
     ...(isCombatStyle(raw.style) && raw.style !== "melee" ? { style: raw.style } : {}),
     unlockedSpells,
