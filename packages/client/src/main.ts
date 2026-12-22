@@ -355,6 +355,9 @@ const chatPanel = new ChatPanel(chatBox, () => {
   chatBox.setCollapsed(!chatBox.collapsed);
   chatPanel.update();
   sounds.add({ sound: "uiClick" });
+}, () => {
+  menu.toggleWindow("chatSettings");
+  sounds.add({ sound: "uiClick" });
 });
 const chatInput = chatPanel.input;
 chatInput.maxLength = CHAT_MAX_LENGTH;

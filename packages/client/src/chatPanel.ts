@@ -1,9 +1,10 @@
 import type { ChatLine } from "@wowrs/shared";
-import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox } from "./chatBox";
+import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox, type JoinLeaveKind } from "./chatBox";
 
 /**
  * The chat box on the page (see Interface in docs/DESIGN.md): its lines are text, so they can be selected with the mouse
- * and copied. The mouse wheel scrolls them; while reading back a new line does not move them.
+ * and copied. The mouse wheel scrolls them; while reading back a new line does not move them. The gear in its bar opens
+ * the window with the chat settings.
  */
 export class ChatPanel {
   private root = document.querySelector<HTMLElement>("#chat")!;
@@ -13,8 +14,8 @@ export class ChatPanel {
   readonly input = document.querySelector<HTMLInputElement>("#chat-input")!;
   private box: ChatBox;
 
-  /** `onToggle`: the bar was clicked (it collapses or expands the box). */
-  constructor(box: ChatBox, onToggle: () => void) {
+  /** `onToggle`: the bar was clicked (it collapses or expands the box); `onSettings`: the gear was. */
+  constructor(box: ChatBox, onToggle: () => void, onSettings: () => void) {
     this.box = box;
     this.list.style.maxHeight = `${CHAT_ROWS * CHAT_LINE_HEIGHT}px`;
     this.header.addEventListener("click", (e) => {
@@ -22,6 +23,21 @@ export class ChatPanel {
       // A click gives the keyboard back to the game.
       if (e.detail > 0) this.header.blur();
     });
+    const gear = document.querySelector<HTMLButtonElement>("#chat-settings-button")!;
+    gear.addEventListener("click", (e) => {
+      onSettings();
+      if (e.detail > 0) gear.blur();
+    });
+    for (const input of document.querySelectorAll<HTMLInputElement>("#chat-settings [data-join-leave]")) {
+      const kind = input.dataset.joinLeave as JoinLeaveKind;
+      input.checked = box.showsJoinLeave(kind);
+      input.addEventListener("change", () => {
+        box.setJoinLeave(kind, input.checked);
+        this.showLines();
+        // Clicked with the mouse: the keyboard goes back to the game.
+        if (!input.matches(":focus-visible")) input.blur();
+      });
+    }
     this.showLines();
   }
 
@@ -61,7 +77,7 @@ export class ChatPanel {
     const before = list.scrollHeight;
     for (let i = 0; i < gone && list.firstChild; i++) list.firstChild.remove();
     const removed = before - list.scrollHeight;
-    list.append(lineElement(line));
+    if (this.box.shows(line)) list.append(lineElement(line));
     if (stay) list.scrollTop -= removed;
     else this.toNewest();
     this.update();

@@ -1,4 +1,5 @@
 import { isElement, type Element } from "./elements";
+import { isGuestName } from "./names";
 
 /** The global chat (see Interface in docs/DESIGN.md). */
 
@@ -21,6 +22,12 @@ export function isChatLine(value: unknown): value is ChatLine {
   const line = value as Record<string, unknown>;
   if (typeof line.text !== "string") return false;
   return line.kind === "system" || (line.kind === "player" && typeof line.senderId === "string" && typeof line.name === "string" && isElement(line.element));
+}
+
+/** Who a line that somebody joined or left is about: a guest (it has a guest name) or a player with an account; null for a message. */
+export function joinLeaveKind(line: ChatLine): "guest" | "player" | null {
+  if (line.kind !== "system") return null;
+  return isGuestName(line.text.replace(/ (joined|left) the game\.$/, "")) ? "guest" : "player";
 }
 
 /** The text of a message as the server takes it: trimmed and cut off at CHAT_MAX_LENGTH; empty when nothing is left. */

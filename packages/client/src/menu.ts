@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties" | "chatSettings";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -62,6 +62,7 @@ export class Menu {
     friends: document.querySelector<HTMLElement>("#friends")!,
     pets: document.querySelector<HTMLElement>("#pets")!,
     bounties: document.querySelector<HTMLElement>("#bounties")!,
+    chatSettings: document.querySelector<HTMLElement>("#chat-settings")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
   private freeCameraButton = this.root.querySelector<HTMLButtonElement>("#free-camera-button")!;
@@ -92,7 +93,7 @@ export class Menu {
     });
     for (const button of this.root.querySelectorAll<HTMLButtonElement>("[data-window]")) {
       const name = button.dataset.window as WindowName;
-      button.addEventListener("click", () => this.show(this.windows[name].hidden ? name : null));
+      button.addEventListener("click", () => this.toggleWindow(name));
     }
     for (const tab of this.tabs) tab.addEventListener("click", () => this.showTab(tab.dataset.tab as TabName));
     for (const el of Object.values(this.windows)) {
@@ -114,6 +115,11 @@ export class Menu {
   /** Opens a window, as its button does. */
   open(name: WindowName): void {
     this.show(name);
+  }
+
+  /** Opens a window, or closes it when it is open. */
+  toggleWindow(name: WindowName): void {
+    this.show(this.windows[name].hidden ? name : null);
   }
 
   /** Closes the open window. */

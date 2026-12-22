@@ -188,6 +188,22 @@ body {
   font: 17px var(--book);
 }
 
+.panel .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.panel .check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
 .panel input:focus {
   border-color: var(--gold);
   outline: 1px solid var(--gold);
@@ -250,18 +266,45 @@ body {
   display: none;
 }
 
+/* The bar on top: a click on it collapses or expands the box, the gear at its end opens the chat settings. */
+#chat-bar {
+  display: flex;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
 #chat-header {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
-  height: 22px;
-  padding: 0 8px;
+  padding: 0 4px 0 8px;
   border: none;
-  background: rgba(255, 255, 255, 0.12);
+  background: none;
   color: #fff;
   font: bold 14px system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
+}
+
+#chat-settings-button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+#chat-settings-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+#chat-settings-button:hover {
+  color: #ffd54f;
 }
 
 #chat-header.unread {

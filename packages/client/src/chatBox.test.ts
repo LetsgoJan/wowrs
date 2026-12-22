@@ -70,6 +70,31 @@ describe("chat box", () => {
     expect(blocked.collapsed).toBe(true);
   });
 
+  it("hides who joined and left, apart for players and guests, and remembers that in the browser", () => {
+    const storage = fakeStorage();
+    const chat = new ChatBox(() => storage);
+    const [alice, guest, hello] = [system("Alice joined the game."), system("Guest 4821 left the game."), message("hello")];
+    chat.history([alice, guest, hello]);
+    expect(chat.lines).toEqual([alice, guest, hello]);
+    chat.setJoinLeave("guest", false);
+    expect(chat.lines).toEqual([alice, hello]);
+    chat.setJoinLeave("player", false);
+    expect(chat.lines).toEqual([hello]);
+    const later = new ChatBox(() => storage);
+    expect([later.showsJoinLeave("player"), later.showsJoinLeave("guest")]).toEqual([false, false]);
+    // They were kept.
+    chat.setJoinLeave("guest", true);
+    expect(chat.lines).toEqual([guest, hello]);
+  });
+
+  it("counts only lines that showed as gone", () => {
+    const chat = new ChatBox(fakeStorage);
+    chat.setJoinLeave("guest", false);
+    chat.history([system("Guest 1234 joined the game."), ...Array.from({ length: CHAT_HISTORY - 1 }, () => message("x"))]);
+    expect(chat.add(message("new"))).toBe(0);
+    expect(chat.add(message("new"))).toBe(1);
+  });
+
   it("stays at the newest line only when it was there", () => {
     expect(atBottom(856, 1000, 144)).toBe(true);
     expect(atBottom(855, 1000, 144)).toBe(true);

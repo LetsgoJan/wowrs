@@ -1256,6 +1256,10 @@ combat style. Armour does nothing yet; it is only displayed.
     bar is left, at the bottom, with how many messages of players came in since ("Chat (3 new)"; joined
     and left lines do not count). Enter expands the chat to type. The browser remembers whether it is
     collapsed. The bar also works while the player is dead.
+  - A small gear next to the arrow in the bar opens the window "Chat settings" (a second click closes it), with two check
+    marks: show a message when players join or leave, and when guests join or leave (who has a guest name; a guest that
+    chose a name counts as a player). Both are on at first, and the browser remembers them. Lines that are turned off
+    are only hidden: they are back when the check mark is, and still count towards the 100.
   - A chat message also shows above the sender's ball for 6 seconds, as a speech bubble like those
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
   - A message of another player plays a soft tick (see Audio).
