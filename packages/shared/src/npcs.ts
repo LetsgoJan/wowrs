@@ -6,6 +6,7 @@ import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
 import type { ItemType } from "./inventory";
+import { ELDERGROVE_BOSS_NAMES } from "./eldergroveBoss";
 import { QUEST_NPC_NAMES } from "./fortyPaces";
 import { DEFAULT_REGEN_PERCENT, perElement, type Stats } from "./stats";
 
@@ -565,6 +566,7 @@ export function isNpcName(name: string): boolean {
     lower === WIZARD_NAME.toLowerCase() ||
     NPC_TYPES.some((t) => t.name.toLowerCase() === lower) ||
     JOB_NPC_NAMES.some((n) => n.toLowerCase() === lower) ||
-    QUEST_NPC_NAMES.some((n) => n.toLowerCase() === lower)
+    QUEST_NPC_NAMES.some((n) => n.toLowerCase() === lower) ||
+    ELDERGROVE_BOSS_NAMES.some((n) => n.toLowerCase() === lower)
   );
 }

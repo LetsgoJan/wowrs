@@ -1,0 +1,38 @@
+import { TILE_SIZE } from "./constants";
+
+/**
+ * The boss of Eldergrove (see The Eldergrove Ancient in docs/DESIGN.md): what both the server and the client need to
+ * know. The fight itself is on the server (eldergroveBoss.ts).
+ */
+
+/** The tree in the middle of the forest while it is asleep: scenery that blocks the way. */
+export const ANCIENT_TREE = "Ancient Tree";
+export const ELDERGROVE_ANCIENT = "Eldergrove Ancient";
+/** One of the five branches of the second phase. */
+export const ANCIENT_BRANCH = "Ancient Branch";
+/** The three ents that keep the tree asleep. */
+export const ANCIENT_ENT = "Ancient Ent";
+export const ELDERGROVE_BOSS_NAMES: readonly string[] = [ANCIENT_TREE, ELDERGROVE_ANCIENT, ANCIENT_BRANCH, ANCIENT_ENT];
+
+/** The open place around the tree, where the fight is. */
+export const GROVE = { x: 270.5 * TILE_SIZE, y: 830.5 * TILE_SIZE, radius: 43 * TILE_SIZE } as const;
+/** The radius of the tree, asleep and awake. */
+export const ANCIENT_RADIUS = 70;
+
+/** The phases of the fight: the ball's `phase`. */
+export const TRUNK_PHASE = 0;
+export const BRANCH_PHASE = 1;
+export const FIRE_PHASE = 2;
+
+/** How far from the middle of the tree the shaking ground hurts, per phase (0: it does not shake). */
+export const SHAKE_RANGES: readonly number[] = [200, 100, 0];
+
+/** Is this place in the grove (measured to the middle of a ball)? */
+export function inGrove(at: { x: number; y: number }): boolean {
+  return Math.hypot(at.x - GROVE.x, at.y - GROVE.y) <= GROVE.radius;
+}
+
+/** Can balls walk through this NPC? Only the branches, that swing over the ground. */
+export function blocksWay(npc: { name: string }): boolean {
+  return npc.name !== ANCIENT_BRANCH;
+}

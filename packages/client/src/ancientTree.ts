@@ -1,7 +1,6 @@
 /**
  * The ancient tree of Eldergrove (see docs/DESIGN.md), seen from above: thick roots around a huge
- * crown of round tufts of leaves, lighter towards the top. It stands on a round block of forest
- * tiles, which is what stops the balls.
+ * crown of round tufts of leaves, lighter towards the top. Asleep or awake (see ancientBoss.ts) it is a ball of the server.
  */
 
 export interface Tuft {
@@ -10,6 +9,8 @@ export interface Tuft {
   y: number;
   radius: number;
   color: string;
+  /** Which ring it is in: 0 is the outside. */
+  ring: number;
 }
 
 /** The crown reaches at most this far from the middle. */
@@ -30,14 +31,19 @@ export const ANCIENT_TREE_TUFTS: readonly Tuft[] = RINGS.flatMap((ring, r) =>
     const angle = ((i + r * 0.37) / ring.count) * Math.PI * 2;
     const wobble = Math.sin(i * 2.4 + r * 1.7); // not a perfect circle
     const distance = ring.distance + wobble * 3;
-    return { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, radius: ring.radius - wobble * 2, color: ring.colors[i % 2] };
+    return { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, radius: ring.radius - wobble * 2, color: ring.colors[i % 2], ring: r };
   }),
 );
 
-/** Draws the tree with its middle at (x, y), in world coordinates. */
-export function drawAncientTree(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+/** The leaves when the tree is on fire, by ring. */
+const BURNT = ["#3a1d12", "#5b2613", "#8a3413", "#b5471a"];
+
+/** Draws the tree with its middle at (x, y), in world coordinates: its crown a little wider than its ball (`radius`). */
+export function drawAncientTree(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, burning = false): void {
+  const scale = (radius * 1.1) / ANCIENT_TREE_RADIUS;
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
   // The roots: tapered arms that come out from under the crown.
   for (let i = 0; i < 11; i++) {
     const angle = (i / 11) * Math.PI * 2 + Math.sin(i * 1.9) * 0.15;
@@ -64,7 +70,7 @@ export function drawAncientTree(ctx: CanvasRenderingContext2D, x: number, y: num
   for (const t of ANCIENT_TREE_TUFTS) {
     ctx.beginPath();
     ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
-    ctx.fillStyle = t.color;
+    ctx.fillStyle = burning ? BURNT[t.ring] : t.color;
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = OUTLINE;

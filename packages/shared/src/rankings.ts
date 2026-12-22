@@ -1,5 +1,6 @@
 import { BOSSES, isBoss } from "./bosses";
 import { ELEMENTS, type Element } from "./elements";
+import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { TIDE_WARDEN } from "./fortyPaces";
 import { JOB_IDS, type JobId } from "./jobs";
 import { NPC_TYPES } from "./npcs";
@@ -53,8 +54,8 @@ export function plural(name: string): string {
   return name + "s";
 }
 
-/** The kinds of NPCs that have a kill ranking, each once: those of NPC_TYPES in their order, then the Tide Warden. */
-export const KILLABLE_NPCS: readonly string[] = [...new Set([...NPC_TYPES.map((t) => t.name), TIDE_WARDEN])];
+/** The kinds of NPCs that have a kill ranking, each once: those of NPC_TYPES in their order, then the bosses that are called: the Tide Warden and the Eldergrove Ancient. */
+export const KILLABLE_NPCS: readonly string[] = [...new Set([...NPC_TYPES.map((t) => t.name), TIDE_WARDEN, ELDERGROVE_ANCIENT])];
 
 /** All rankings, in the order of the list in the window. */
 export const RANKINGS: readonly RankingInfo[] = [

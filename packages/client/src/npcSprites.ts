@@ -550,6 +550,28 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0, 0, 0.5, "#2e7d32");
     for (const [x, y] of [[0.3, -0.5], [-0.5, 0.3], [0.1, 0.6]]) s.circle(x, y, 0.1, "#e65100");
   },
+  "Ancient Ent": (s) => {
+    // Like an Elder Ent, with four arms, moss of gold and a glowing heart.
+    bothSides((side) => {
+      s.line([0, side * 0.5, 1.1, side * 0.6], 0.2, "#3e2723");
+      s.line([0, side * 0.5, 0.4, side * 1.1], 0.16, "#3e2723");
+    });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      s.circle(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.45, "#33501f");
+    }
+    s.circle(0, 0, 0.5, "#4b6b2a");
+    for (const [x, y] of [[0.3, -0.5], [-0.5, 0.3], [0.1, 0.6], [-0.35, -0.45]]) s.circle(x, y, 0.12, "#ffca28");
+    s.circle(0, 0, 0.2, "#b2ff59");
+  },
+  "Ancient Branch": (s) => {
+    // The end of a branch of the Eldergrove Ancient: a tuft of leaves (its arm is drawn with the boss).
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      s.circle(Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0.5, "#38753a");
+    }
+    s.circle(0, 0, 0.5, "#68ab5a");
+  },
   "Granite Golem": (s) => {
     // Like the Stone Golem, of speckled pale granite.
     bothSides((side) => {

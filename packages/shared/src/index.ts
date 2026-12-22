@@ -35,6 +35,7 @@ export * from "./board";
 export * from "./bank";
 export * from "./generalStore";
 export * from "./leaderboard";
+export * from "./eldergroveBoss";
 export * from "./bosses";
 export * from "./rankings";
 export * from "./landmarks";

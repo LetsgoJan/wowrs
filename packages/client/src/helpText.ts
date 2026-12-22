@@ -372,6 +372,15 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    title: "The Eldergrove Ancient",
+    blocks: [
+      `The great tree in the middle of Eldergrove sleeps as long as three Ancient Ents live, each somewhere in the forest. Defeat all three, and ${seconds(10_000)} later it wakes up. Come with a group: it is the strongest creature there is.`,
+      "In its middle glows an element, that changes every few seconds. Only the element with +50% against that one hurts it, and only from inside the open place.",
+      "First it walks around: use ranged, and stay out of the ring where the ground shakes. Then break its five branches with magic. At last it burns and stands still: step aside for its fire, and strike its blinking red spot in melee.",
+      "When nobody is left in the open place it heals, and the fight starts from the beginning.",
+    ],
+  },
+  {
     title: "Dangers of the land",
     blocks: [
       `Super hot floor, the red ground near a volcano, takes ${SUPER_HOT_FLOOR_DAMAGE_PERCENT}% of your health per second.`,

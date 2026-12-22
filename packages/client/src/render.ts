@@ -1,6 +1,7 @@
 import {
   type GameMap,
   ALDOUS,
+  ANCIENT_TREE,
   BALL_RADIUS,
   BULLET_RADIUS,
   ELEMENT_COLORS,
@@ -34,6 +35,8 @@ import { drawTerrain } from "./terrain";
 import { drawFountainWater } from "./landmarkSprites";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
+import { drawAncientBoss, isAncientBoss } from "./ancientBoss";
+import { drawAncientTree } from "./ancientTree";
 import { drawNpc } from "./npcSprites";
 import { drawSpeechBubble } from "./speechBubbles";
 import { PetFollower } from "./petMotion";
@@ -177,6 +180,8 @@ export function render(
     const x = p.x + shake.x;
     const y = p.y + shake.y;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
+    else if (p.name === ANCIENT_TREE) drawAncientTree(ctx, p.x, p.y, p.radius);
+    else if (isAncientBoss(p)) drawAncientBoss(ctx, p, balls, timeMs);
     else if (!drawNpc(ctx, p.name, x, y, angle, p.radius, p.phase)) {
       // Unknown type: a plain ball.
       ctx.beginPath();
@@ -202,6 +207,8 @@ export function render(
       ctx.strokeStyle = FROZEN_RING_COLOR;
       ctx.stroke();
     }
+
+    if (p.name === ANCIENT_TREE) continue; // scenery: no name and no health
 
     const label = nameLabel(p);
     const style = nameLabelStyle(p);
@@ -289,17 +296,19 @@ export function render(
 function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: number): void {
   if (alpha <= 0) return;
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
-  const x = p.x - HEALTHBAR_WIDTH / 2;
+  // A big boss has a wider one.
+  const width = Math.max(HEALTHBAR_WIDTH, p.radius * 1.6);
+  const x = p.x - width / 2;
   const y = p.y + p.radius + HEALTHBAR_GAP;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#d32f2f";
-  ctx.fillRect(x, y, HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT);
+  ctx.fillRect(x, y, width, HEALTHBAR_HEIGHT);
   ctx.fillStyle = "#43a047";
-  ctx.fillRect(x, y, HEALTHBAR_WIDTH * fraction, HEALTHBAR_HEIGHT);
+  ctx.fillRect(x, y, width * fraction, HEALTHBAR_HEIGHT);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
-  ctx.strokeRect(x, y, HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT);
+  ctx.strokeRect(x, y, width, HEALTHBAR_HEIGHT);
   ctx.restore();
 }
 

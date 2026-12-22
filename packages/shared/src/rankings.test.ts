@@ -1,15 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { BOSSES, JOB_IDS, NPC_TYPES, TIDE_WARDEN, parseClientMessage, rankBy } from ".";
+import { BOSSES, ELDERGROVE_ANCIENT, JOB_IDS, NPC_TYPES, TIDE_WARDEN, parseClientMessage, rankBy } from ".";
 import { BOSS_KILLS, KILLABLE_NPCS, RANKINGS, TOTAL_LEVEL, count, isRankingId, jobCounter, killCounter, parseCounts, plural, type Counts } from "./rankings";
 
 describe("the rankings", () => {
   it("are every kind of NPC once, the Tide Warden, the bosses, every job, and the overall and other ones, each with its own id", () => {
-    expect(KILLABLE_NPCS).toEqual([...new Set(NPC_TYPES.map((t) => t.name)), TIDE_WARDEN]);
+    expect(KILLABLE_NPCS).toEqual([...new Set(NPC_TYPES.map((t) => t.name)), TIDE_WARDEN, ELDERGROVE_ANCIENT]);
     // The bosses have their own group, with all of them together first.
     expect(RANKINGS.filter((r) => r.group === "Bosses").map((r) => [r.id, r.title])).toEqual([
       [BOSS_KILLS, "All bosses"],
       [killCounter("Dragon"), "Dragons"],
       [killCounter(TIDE_WARDEN), "Tide Wardens"],
+      [killCounter(ELDERGROVE_ANCIENT), "Eldergrove Ancients"],
     ]);
     expect(RANKINGS.filter((r) => r.group === "Kills" && BOSSES.some((b) => r.id === killCounter(b)))).toEqual([]);
     expect(KILLABLE_NPCS).toContain("Baby Giant");
@@ -58,8 +59,8 @@ describe("the counters", () => {
 });
 
 describe("the bosses", () => {
-  it("are the Dragon and the Tide Warden, both NPCs that exist", () => {
-    expect(BOSSES).toEqual(["Dragon", TIDE_WARDEN]);
+  it("are the Dragon, the Tide Warden and the Eldergrove Ancient", () => {
+    expect(BOSSES).toEqual(["Dragon", TIDE_WARDEN, ELDERGROVE_ANCIENT]);
     expect(NPC_TYPES.some((t) => t.name === "Dragon")).toBe(true);
   });
 });

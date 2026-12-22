@@ -80,6 +80,10 @@ export interface BallState extends Stats {
   evading?: boolean;
   /** Only for an NPC that fights in phases (the Tide Warden): which one it is in, from 0. Every phase has a full health bar. */
   phase?: number;
+  /** Only for the Eldergrove Ancient on fire: the direction of its weak spot, seen from its middle (radians). */
+  weakSpot?: number;
+  /** Only for the Eldergrove Ancient: how often it shook the ground; the client shows every next time. */
+  shakes?: number;
   /** Only for a player with a pet (see pets.ts): the element of its pet. */
   pet?: Element;
   /** A friendly NPC (the Wizard): it cannot be fought. */

@@ -1,4 +1,4 @@
-import { DEATHS, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -82,7 +82,7 @@ import {
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching } from "./combat";
+import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching, typeMultiplier } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
@@ -222,6 +222,9 @@ export class World {
       ball: (id) => this.balls.get(id),
       damage: (id, amount) => this.damage(id, amount),
       walk: (id, to, distance) => this.walk(id, to, distance),
+      time: () => this.timeMs,
+      showShot: (shot) => this.projectiles.show(shot),
+      endShot: (end) => this.projectiles.showEnd(end),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
@@ -788,7 +791,7 @@ export class World {
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
       const hidden = this.hiddenFrom(p.id);
       const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
-      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
+      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => blocksWay(npc) && !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, this.map, factor);
         this.work.moved(p, step.input);
@@ -904,7 +907,7 @@ export class World {
    * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
    */
   private canHit(projectile: Projectile, target: Ball): boolean {
-    if (target.watching || target.crossing || target.shielded || target.evading) return false;
+    if (target.watching || target.crossing || target.shielded || target.evading || target.ward?.untouchable) return false;
     if (projectile.byNpc) return !target.isNpc;
     const shooter = this.balls.get(projectile.shooterId);
     if (!target.isNpc) return shooter !== undefined && rivals(this.mapId, shooter, target);
@@ -918,14 +921,13 @@ export class World {
    */
   private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
     for (const { projectile, target } of hits) {
-      if (target.shielded || target.evading || !this.balls.has(target.id)) continue;
+      if (target.shielded || target.evading || target.ward?.untouchable || !this.balls.has(target.id)) continue;
       const { shot } = projectile;
       const shooter = this.balls.get(projectile.shooterId);
       if (shooter && this.safeFromPlayer(shooter, target)) continue; // shot from outside, but the shooter is in the town now
       const amount =
         projectile.damage *
-        elementDamageMultiplier(shot.element, target.element) *
-        styleDamageMultiplier(shot.style, target.style) *
+        typeMultiplier({ style: shot.style, element: shot.element, from: projectile.from, firedAt: shot.firedAt }, target) *
         armourMultiplier(target, shot.element) *
         (shooter ? bloodlustMultiplier(shooter, target) : 1);
       const before = damage.get(target.id) ?? 0;
@@ -1037,7 +1039,7 @@ export class World {
 
   /** Every player that fought a dead NPC gets a kill (see Leaderboard in docs/DESIGN.md). */
   private countKill(npc: Ball): void {
-    if (npc.friendly) return;
+    if (npc.friendly || npc.name === ANCIENT_BRANCH) return; // a branch is part of the boss
     const kind = KILLABLE_NPCS.includes(npc.name) ? killCounter(npc.name) : null;
     for (const id of npc.foughtBy ?? []) {
       const player = this.balls.get(id);
@@ -1083,7 +1085,7 @@ export class World {
    */
   damage(id: string, amount: number): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.evading || ball.watching) return;
+    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.evading || ball.ward?.untouchable || ball.watching) return;
     ball.health = Math.max(0, ball.health - amount);
     if (ball.brain) ball.brain.hurt = true;
     ball.msSinceDamage = 0;
@@ -1092,7 +1094,9 @@ export class World {
     if (ball.health === 0 && ball.phase !== undefined && ball.phase < (ball.lastPhase ?? 0)) {
       ball.phase++;
       ball.health = ball.maxHealth;
-      ball.shielded = true;
+      // The Eldergrove Ancient has no shield: its quest begins the next phase.
+      if (ball.ward) ball.ward.untouchable = true;
+      else ball.shielded = true;
       return;
     }
     if (ball.health === 0) {
@@ -1195,13 +1199,14 @@ export class World {
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));
     callHerd(started, npcs);
     callCrows(this.nests, npcs, targets);
-    const obstacles = [...all, ...this.obstacles];
+    const solid = all.filter(blocksWay);
+    const obstacles = [...solid, ...this.obstacles];
     const stuck: Ball[] = [];
     for (const npc of npcs) {
       const brain = npc.brain;
       if (!brain || brain.mode === "home") continue; // most NPCs stand still
       // A friend of the Giant cannot hold him back either: they walk through each other.
-      const inTheWay = brain.spares ? [...all.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
+      const inTheWay = brain.spares ? [...solid.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
       const returning = brain.mode === "returning";
       moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map, (target) => this.npcClearShot(npc, target));
       // Home again after a fight: it reset (an evading NPC already did when it started to evade).
@@ -1291,14 +1296,14 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

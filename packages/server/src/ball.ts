@@ -31,6 +31,24 @@ import {
   type MoveInput,
   type Stats, type Counts } from "@wowrs/shared";
 
+/** An attack on a ball with a ward. */
+export interface WardedHit {
+  style: CombatStyle;
+  element: Element;
+  /** Where the attacker was: when it shot, or now for melee. */
+  from: { x: number; y: number };
+  /** Server time of the shot; undefined for melee (now). */
+  firedAt?: number;
+}
+
+/** What makes a ball harder to hurt than others (see eldergroveBoss.ts). */
+export interface Ward {
+  /** Nothing hurts it now; projectiles fly through it. */
+  untouchable?: boolean;
+  /** The factor of the damage, instead of the bonuses of element and combat style; undefined: those bonuses as usual. */
+  factor(hit: WardedHit): number | undefined;
+}
+
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
 export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall" | "unlocking"> {
   /** The keys held in the last movement step that ran (players). */
@@ -43,6 +61,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */
   brain?: NpcBrain;
+  /** Only for the Eldergrove Ancient, its branches and what comes to help it: who can hurt it, and how much. */
+  ward?: Ward;
   /** Only for NPCs that fight in phases: the last one. Only in that one it can die. */
   lastPhase?: number;
   /** Only for players that just came into the arena: how long nothing can hurt it yet (ms); it is "shielded" until then. */

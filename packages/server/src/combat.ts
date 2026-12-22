@@ -1,5 +1,5 @@
 import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, shoots, styleDamageMultiplier, type Element } from "@wowrs/shared";
-import { addXp, type Ball } from "./ball";
+import { addXp, type Ball, type WardedHit } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
 /** Do these two balls touch (and so fight)? */
@@ -81,14 +81,14 @@ export function fight(
     if (frozen.has(p.id)) continue;
     if (!(share > 0)) continue;
     for (const target of list) {
-      if (target.shielded || harmless(p, target)) continue; // the Tide Warden behind his shield of water
+      if (target.shielded || target.ward?.untouchable || harmless(p, target)) continue; // the Tide Warden behind his shield of water
       const amount =
         share *
-        elementDamageMultiplier(p.element, target.element) *
-        styleDamageMultiplier(p.style, target.style) *
+        typeMultiplier({ style: p.style, element: p.element, from: p }, target) *
         bloodlustMultiplier(p, target) *
         talismanMultiplier(p) *
         armourMultiplier(target, p.element);
+      if (amount === 0) continue;
       hits.push({ attacker: p, target, amount });
       damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
       const burn = p.brain?.burn;
@@ -115,6 +115,11 @@ export function fight(
   }
 
   return damageTaken;
+}
+
+/** The bonuses of the element and the combat style of an attack, or what the ward of the target makes of them. */
+export function typeMultiplier(hit: WardedHit, target: Ball): number {
+  return target.ward?.factor(hit) ?? elementDamageMultiplier(hit.element, target.element) * styleDamageMultiplier(hit.style, target.style);
 }
 
 /** A player hurt another player (in the arena). */

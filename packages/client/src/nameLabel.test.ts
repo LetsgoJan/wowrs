@@ -39,6 +39,10 @@ describe("nameLabelStyle", () => {
 describe("the Wizard's label", () => {
   it("is just its name, white with the dark border", () => {
     expect(nameLabel({ name: "Wizard", element: "nature", elementLevels: perElement(1), friendly: true, style: "melee" })).toBe("Wizard");
+  });
+
+  it("shows the total level of the Eldergrove Ancient, whose element keeps changing", () => {
+    expect(nameLabel({ name: "Eldergrove Ancient", element: "fire", elementLevels: perElement(9), totalLevel: 153, friendly: false, style: "melee" })).toBe("Eldergrove Ancient (153)");
     expect(nameLabelStyle({ isNpc: true, element: "nature", friendly: true })).toEqual({ fill: "#fff", border: LABEL_BORDER_COLOR });
   });
 });

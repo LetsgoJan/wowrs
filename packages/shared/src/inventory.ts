@@ -31,6 +31,7 @@ export const ITEM_TYPES = [
   "giantsRing",
   "waterTalisman",
   "fireTalisman",
+  "natureTalisman",
   ...ARMOUR_ITEMS,
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number] | ArmourItem;
@@ -56,6 +57,7 @@ export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
   giantsRing: { name: "Giant's Ring", plural: "Giant's Rings" },
   waterTalisman: { name: "Water Talisman", plural: "Water Talismans" },
   fireTalisman: { name: "Fire Talisman", plural: "Fire Talismans" },
+  natureTalisman: { name: "Nature Talisman", plural: "Nature Talismans" },
   ...armourNames(),
 };
 

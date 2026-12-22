@@ -1,22 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, TOWN_MAP, terrainAt } from "@wowrs/shared";
 import { ANCIENT_TREE_RADIUS, ANCIENT_TREE_TUFTS } from "./ancientTree";
 
 describe("the ancient tree", () => {
-  it("covers the whole block of forest it stands on", () => {
-    const trees = TOWN_MAP.markers.filter((m) => m.type === "ancientTree");
-    expect(trees).toHaveLength(1);
-    const { tileX, tileY } = trees[0];
-    let tiles = 0;
-    for (let y = -12; y <= 12; y++) {
-      for (let x = -12; x <= 12; x++) {
-        if (terrainAt(TOWN_MAP, tileX + x, tileY + y) !== "forest") continue;
-        tiles++;
-        const covered = ANCIENT_TREE_TUFTS.some((t) => Math.hypot(t.x - x * TILE_SIZE, t.y - y * TILE_SIZE) <= t.radius);
-        expect([x, y, covered]).toEqual([x, y, true]);
+  it("covers the ball it is, without holes", () => {
+    const ball = ANCIENT_TREE_RADIUS / 1.1;
+    for (let y = -90; y <= 90; y += 5) {
+      for (let x = -90; x <= 90; x += 5) {
+        if (Math.hypot(x, y) > ball - 3) continue;
+        expect([x, y, ANCIENT_TREE_TUFTS.some((t) => Math.hypot(t.x - x, t.y - y) <= t.radius)]).toEqual([x, y, true]);
       }
     }
-    expect(tiles).toBeGreaterThan(150);
   });
 
   it("stays within its radius", () => {

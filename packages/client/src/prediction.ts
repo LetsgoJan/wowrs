@@ -5,6 +5,7 @@ import {
   NPC_TYPES,
   mapObstacles,
   stepPlayer,
+  blocksWay,
   type BallState,
   type Circle,
   type GameMap,
@@ -141,7 +142,7 @@ export class Predictor {
       const item = FRIEND_ITEMS.get(npc.name);
       return item !== undefined && wears(item, equipment);
     };
-    this.obstacles = [...balls.filter((b) => b.isNpc && !isFriend(b)), ...this.fixedObstacles];
+    this.obstacles = [...balls.filter((b) => b.isNpc && blocksWay(b) && !isFriend(b)), ...this.fixedObstacles];
     // Steps the server has run are done: forget them.
     this.history = this.history.filter((s) => s.seq > me.inputSeq);
     // A new ball (joined, teleported) has had no step yet: its steps start from here.

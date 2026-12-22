@@ -33,6 +33,6 @@ describe("the Wizard's shop", () => {
   });
 
   it("tells what the talismans do", () => {
-    expect([wornEffect("waterTalisman"), wornEffect("fish"), useHint("waterTalisman"), wornEffect("fireTalisman"), useHint("fireTalisman")]).toEqual(["10% more water damage while you wear it", null, "Click to wear", "10% more fire damage while you wear it", "Click to wear"]);
+    expect([wornEffect("waterTalisman"), wornEffect("fish"), useHint("waterTalisman"), wornEffect("fireTalisman"), useHint("fireTalisman"), wornEffect("natureTalisman")]).toEqual(["10% more water damage while you wear it", null, "Click to wear", "10% more fire damage while you wear it", "Click to wear", "10% more nature damage while you wear it"]);
   });
 });

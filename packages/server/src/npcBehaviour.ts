@@ -56,6 +56,8 @@ export interface NpcBrain {
   shootingRangeFactor?: number;
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
+  /** It stays in this circle, and only chases players in it (what comes to help the Eldergrove Ancient). */
+  within?: Circle;
   mode: NpcMode;
   /**
    * Since it last took damage without dealing any and without moving CHEESE_DISTANCE: from where, and how long (ms).
@@ -211,6 +213,15 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/** Puts a ball that sticks out of a circle back against its edge. */
+function keepWithin(ball: Ball, circle: Circle): void {
+  const away = distance(ball, circle);
+  const most = circle.radius - ball.radius;
+  if (away <= most) return;
+  ball.x = circle.x + ((ball.x - circle.x) / away) * most;
+  ball.y = circle.y + ((ball.y - circle.y) / away) * most;
+}
+
 /** A player that stands completely still: it makes no NPC start chasing it. */
 export function standsStill(player: Ball): boolean {
   return player.vx === 0 && player.vy === 0;
@@ -227,12 +238,13 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
   if (npc.evading) return false; // it goes home, whoever is there
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId && !spares(brain, p));
-    if (target && distance(npc, target) <= brain.leashRange) return false;
+    if (target && distance(npc, target) <= brain.leashRange && !(brain.within && distance(target, brain.within) > brain.within.radius)) return false;
     brain.mode = "returning";
     brain.targetId = null;
   }
   let nearest: Ball | null = null;
   for (const p of players) {
+    if (brain.within && distance(p, brain.within) > brain.within.radius) continue;
     // Most players are far away: this is much faster than the distance.
     if (Math.abs(p.x - npc.x) > brain.aggroRange || Math.abs(p.y - npc.y) > brain.aggroRange || spares(brain, p) || (standsStill(p) && !brain.chasesStillPlayers)) continue;
     const d = distance(npc, p);
@@ -290,6 +302,7 @@ export function moveNpc(
       obstacles,
       blocks: blockedForNpcs,
     });
+    if (brain.within) keepWithin(npc, brain.within);
     if (brain.mode === "returning") checkStuck(npc, brain, dist, dtMs);
   }
 

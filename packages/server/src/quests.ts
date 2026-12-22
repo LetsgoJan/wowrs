@@ -1,4 +1,4 @@
-import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { Banker } from "./bank";
 import { Bounties, Captain } from "./captain";
@@ -8,6 +8,7 @@ import { fortyPacesView } from "./fortyPacesLog";
 import { parseFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { ArmourDrops } from "./armourDrops";
 import { DragonTalisman } from "./dragonTalisman";
+import { EldergroveBoss } from "./eldergroveBoss";
 import { GiantsRing } from "./giantsRing";
 import type { KeyAction } from "./jobGames";
 import { distanceToSpot, type JobEvent } from "./jobs";
@@ -61,6 +62,12 @@ export interface QuestWorld {
   damage(id: string, amount: number): void;
   /** Moves a person or NPC this far towards a point, around what is in the way. */
   walk(id: string, to: { x: number; y: number }, distance: number): void;
+  /** Server time (ms), at the start of the tick. */
+  time(): number;
+  /** Lets everybody see a projectile that the quest itself moves and lets hit; returns its id. */
+  showShot(shot: Omit<ProjectileShot, "id">): number;
+  /** A projectile of showShot hit a ball there. */
+  endShot(end: ProjectileEnd & { x: number; y: number }): void;
   /** Takes an NPC out of the world. */
   remove(id: string): void;
   /** The players within this distance (center to center). */
@@ -113,7 +120,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new FortyPaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new EldergroveBoss(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {

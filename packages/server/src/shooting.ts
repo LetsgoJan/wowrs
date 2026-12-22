@@ -17,6 +17,8 @@ export interface Projectile {
   shooterId: string;
   /** Shot by an NPC (it hits players) or by a player (it hits NPCs, and other players in the arena). */
   byNpc: boolean;
+  /** Where the shooter was when it shot. */
+  from: { x: number; y: number };
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
 }
@@ -65,7 +67,7 @@ export class Projectiles {
     const y = shooter.y + dy * shooter.radius;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), radius);
     const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach };
-    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, damage };
+    const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, from: { x: shooter.x, y: shooter.y }, damage };
     this.flying.push(projectile);
     this.shots.push(shot);
     return projectile;
@@ -93,6 +95,18 @@ export class Projectiles {
       return projectileEndTime(projectile.shot) > to;
     });
     return hits;
+  }
+
+  /** Lets everybody see a projectile that somebody else moves and lets hit (the bullets of the Eldergrove Ancient). Returns its id. */
+  show(shot: Omit<ProjectileShot, "id">): number {
+    const id = this.nextId++;
+    this.shots.push({ ...shot, id });
+    return id;
+  }
+
+  /** A projectile of `show` hit a ball. */
+  showEnd(end: PlacedEnd): void {
+    this.ends.push(end);
   }
 
   /** The projectiles in the air (for tests). */
