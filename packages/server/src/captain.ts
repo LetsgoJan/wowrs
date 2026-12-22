@@ -1,10 +1,10 @@
-import { BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@wowrs/shared";
-import type { Ball } from "./ball";
+import { BOUNTIES_DONE, BOUNTY_KILLS, BOUNTY_XP_PERCENT, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@wowrs/shared";
+import { addXp, updatePlayerStats, type Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 
 /**
- * The Captain of the barracks, who gives bounties (see Bounties in docs/DESIGN.md): defeat 10 of a kind of NPC for
- * coins. Not a quest, but someone to talk to like the Banker. The kills are counted by Bounties, on every map.
+ * The Captain of the barracks, who gives bounties (see Bounties in docs/DESIGN.md): defeat 10 different NPCs of a
+ * kind for coins and extra XP. Not a quest, but someone to talk to like the Banker. The kills are counted by Bounties, on every map.
  */
 export class Captain implements Quest {
   constructor(private world: QuestWorld) {}
@@ -27,24 +27,25 @@ export class Captain implements Quest {
     if (!bounty || !kind) {
       return {
         speaker: CAPTAIN,
-        text: "Welcome to the barracks. There are too many monsters out there, and I have coins for whoever hunts them.",
+        text: "Welcome to the barracks. There are too many monsters in the mountains. I have coins for whoever hunts them, and a bounty gives extra XP too.",
         options: [{ text: "Give me a bounty", choose: () => this.give(player) }, { text: "Goodbye" }],
       };
     }
     const names = plural(bounty.npc);
-    if (bounty.kills >= BOUNTY_KILLS) return this.pay(player, names, kind.reward);
+    if (bounty.spawns.length >= BOUNTY_KILLS) return this.pay(player, names, kind.reward);
     return {
       speaker: CAPTAIN,
-      text: `You have defeated ${bounty.kills} of the ${BOUNTY_KILLS} ${names}. You find them ${kind.where}. ${kind.reward} coins are waiting here for you.`,
+      text: `You have defeated ${bounty.spawns.length} of the ${BOUNTY_KILLS} ${names}. You find them ${kind.where}. Look for others every time: each one counts only once. ${kind.reward} coins are waiting here for you.`,
       options: [
         { text: "I'm on it" },
-        { text: "Give me something else", choose: () => (bounty.kills > 0 ? this.askCancel(player, names) : this.give(player, bounty.npc)) },
+        { text: "Give me something else", choose: () => (bounty.spawns.length > 0 ? this.askCancel(player, names) : this.give(player, bounty.npc)) },
       ],
     };
   }
 
   private askCancel(player: Ball, names: string): Dialog {
-    const { npc, kills } = player.bounty!;
+    const { npc, spawns } = player.bounty!;
+    const kills = spawns.length;
     return {
       speaker: CAPTAIN,
       text: `Then the ${kills === 1 ? npc : `${kills} ${names}`} you defeated will not count any more. Are you sure?`,
@@ -56,15 +57,16 @@ export class Captain implements Quest {
   private give(player: Ball, not?: string): Dialog {
     const levels = styleLevels(player.styleXp ?? emptyStyleXp())[player.style];
     const average = ELEMENTS.reduce((sum, e) => sum + levels[e], 0) / ELEMENTS.length;
-    const kind = pickBounty(average, player.teleportUnlocked ?? false, this.world.random(), not);
-    player.bounty = { npc: kind.npc, kills: 0 };
-    return say(CAPTAIN, `Defeat ${BOUNTY_KILLS} ${plural(kind.npc)}. You find them ${kind.where}. Come back when it is done, and ${kind.reward} coins are yours.`, "I'm on it");
+    const kind = pickBounty(average, this.world.random(), not);
+    player.bounty = { npc: kind.npc, spawns: [] };
+    return say(CAPTAIN, `Defeat ${BOUNTY_KILLS} different ${plural(kind.npc)}: each one counts only once. You find them ${kind.where}. Every one that counts gives you ${BOUNTY_XP_PERCENT}% extra XP, and ${kind.reward} coins are yours when it is done.`, "I'm on it");
   }
 
   private pay(player: Ball, names: string, coins: number): Dialog {
     delete player.bounty;
     player.coins = (player.coins ?? 0) + coins;
     count((player.counts ??= {}), COINS_EARNED, coins);
+    count(player.counts, BOUNTIES_DONE);
     this.world.tell(player.id, { type: "coins", coins });
     return {
       speaker: CAPTAIN,
@@ -74,7 +76,7 @@ export class Captain implements Quest {
   }
 }
 
-/** Counts the kills for the bounties of the players, on every map: everybody who fought the NPC gets it. */
+/** Counts the kills for the bounties of the players, on every map: everybody who fought the NPC gets it, once per spawn. */
 export class Bounties implements Quest {
   constructor(private world: QuestWorld) {}
 
@@ -85,10 +87,20 @@ export class Bounties implements Quest {
   }
 
   defeated(npc: Ball, players: readonly Ball[]): void {
-    for (const { id, bounty } of players) {
-      if (!bounty || bounty.npc !== npc.name || bounty.kills >= BOUNTY_KILLS) continue;
-      bounty.kills++;
-      if (bounty.kills === BOUNTY_KILLS) this.world.tell(id, { type: "questNews", text: "Your bounty is done! Collect your coins from the Captain in the barracks." });
+    const kind = bountyKind(npc.name);
+    const spawn = this.world.spawnOf(npc.id);
+    if (!kind || spawn === null) return;
+    for (const player of players) {
+      const { id, bounty } = player;
+      if (!bounty || bounty.npc !== npc.name || bounty.spawns.length >= BOUNTY_KILLS) continue;
+      if (bounty.spawns.includes(spawn)) {
+        this.world.tell(id, { type: "questNews", text: `This ${npc.name} already counted for your bounty. Look for another one.` });
+        continue;
+      }
+      bounty.spawns.push(spawn);
+      addXp(player, player.element, kind.xp);
+      updatePlayerStats(player);
+      if (bounty.spawns.length === BOUNTY_KILLS) this.world.tell(id, { type: "questNews", text: "Your bounty is done! Collect your coins from the Captain in the barracks." });
     }
   }
 

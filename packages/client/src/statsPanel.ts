@@ -57,8 +57,8 @@ export function statLines(p: BallState, expanded: boolean): StatLine[] {
 
 /** The bounty of the Captain: "Goblins 4 / 10", or where to go when it is done. */
 export function bountyLine(bounty: Bounty): StatLine {
-  const done = bounty.kills >= BOUNTY_KILLS;
-  return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.kills} / ${BOUNTY_KILLS}`, color: COLORS.bounty };
+  const done = bounty.spawns.length >= BOUNTY_KILLS;
+  return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.spawns.length} / ${BOUNTY_KILLS}`, color: COLORS.bounty };
 }
 
 /** Draws the stats panel top left, with the bounty of the player as its last line. Expects a context in screen coordinates. */

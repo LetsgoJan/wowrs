@@ -312,9 +312,9 @@ describe("Stonecrown and Frostpeak", () => {
   it("have only their own NPCs, where players can reach them", () => {
     const count = (name: string) => spawns.filter((m) => m.npc.name === name).length;
     expect(MOUNTAIN_NPCS.map((name) => [name, count(name)])).toEqual([
-      ["Mountain Goat", 25], ["Harpy", 20], ["Snow Leopard", 17], ["Storm Spirit", 14], ["Mountain Troll", 15], ["Stone Golem", 17], ["Dragon", 1],
+      ["Mountain Goat", 25], ["Harpy", 20], ["Snow Leopard", 17], ["Storm Spirit", 15], ["Mountain Troll", 15], ["Stone Golem", 17], ["Dragon", 1],
     ]);
-    expect(spawns).toHaveLength(109);
+    expect(spawns).toHaveLength(110);
     for (const m of spawns) expect([m.tileX, m.tileY, reach[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.tileX, m.tileY, 1]);
   });
 

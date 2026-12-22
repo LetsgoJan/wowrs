@@ -501,7 +501,7 @@
     gates in the north and the south;
   - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
     rock with one way in.
-- NPCs (42): 14 Storm Spirits on the glacier and the high snow, 9 Mountain Trolls, 9 Stone Golems in the
+- NPCs (43): 15 Storm Spirits on the glacier and the high snow, 9 Mountain Trolls, 9 Stone Golems in the
   fortress and in stony glades, 7 Snow Leopards, 2 Mountain Goats and the Dragon in its nest.
 
 ## Frelyord
@@ -1253,7 +1253,7 @@ combat style. Armour does nothing yet; it is only displayed.
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
   A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
-  two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A red number on the friends button counts the unread messages of
+  two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A target opens the bounties window (see Bounties). A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
@@ -1525,18 +1525,22 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   He gives bounties. A back door leads to the arena (see Arena).
 
 ### Bounties
-- A bounty is to defeat 10 NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
-- He picks a random kind of which the level (of its element) is between 15 below and 5 above the average level of the player (over
-  the seven elements, in its active combat style); when there is none, the kind with the nearest level. Never bosses, monsters of a
-  quest, or kinds of which there is only one (the Giant, the Baby Giant and the Hydra). Kinds that only live in Frelyord
-  only for players that unlocked teleporting.
-- He says where they live: "around the town", or the zone (see Zones) where most of them live. All of that kind count, also elsewhere.
-- A kill counts for every player that fought the NPC, like for the leaderboard. After the tenth: "Your bounty is done!
-  Collect your coins from the Captain in the barracks."
-- The reward is 10% of the health of the 10 NPCs together, in coins: 50 for Baby Goblins, 385 for Goblins, 3405 for
-  Mammoths. Talking to the Captain pays it, and he has a new one right away.
+- A bounty is to defeat 10 different NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
+- Only six kinds, all of the mountains: Mountain Goat, Harpy, Snow Leopard, Storm Spirit, Mountain Troll and Stone
+  Golem. Stonecrown and Frostpeak together always have at least 15 of each.
+- He picks a random kind of which the level (of its element) is at most 5 above the average level of the player (over
+  the seven elements, in its active combat style); when all are stronger, the weakest.
+- He says in which of the two zones they live, that each one counts only once, and that a bounty gives extra XP.
+- A kill counts for every player that fought the NPC, like for the leaderboard. Every NPC counts once per bounty: one
+  that respawned does not count again, and the player is told: "This Harpy already counted for your bounty. Look for another one."
+  A next bounty starts anew. After the tenth: "Your bounty is done! Collect your coins from the Captain in the barracks."
+- Every kill that counts gives extra XP at once: 50% of the health of the NPC, in the active element and combat style.
+- The reward is 10% of the health of the 10 NPCs together, in coins: 650 for Mountain Goats, 1100 for Storm Spirits.
+  Talking to the Captain pays it, and he has a new one right away.
 - "Give me something else" gives another kind for free; the kills so far are lost (he asks first when there are any).
-- How far it is stands as the last line of the stats panel ("Goblins 4 / 10"; done: "Bounty: see the Captain"). It is saved
+- The bounties window (see Menu) shows the kind, how far it is with a bar, where they live and the reward; without a
+  bounty where the Captain is. Its Highscore button opens the ranking Bounties done (see Leaderboard).
+- How far it is also stands as the last line of the stats panel ("Harpies 4 / 10"; done: "Bounty: see the Captain"). It is saved
   with the character, and dying does not change it.
 
 ## Arena
@@ -1979,7 +1983,7 @@ The attack on the village:
     was summoned, and "Eldergrove Ancients". Boss kills also count in All kills.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
-  - Other: Deaths, Quests done and Coins earned.
+  - Other: Deaths, Quests done, Bounties done (those the Captain paid for) and Coins earned.
 - Every character is in it, accounts and guests, except the developers. In every ranking but Total level only those
   with more than 0 are in it.
 - Total level: equal total levels go by all XP together, then by name. A row shows the rank, the name, the total level

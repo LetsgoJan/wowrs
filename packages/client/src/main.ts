@@ -18,6 +18,7 @@ import {
   moveItem,
   type ItemType,
   notForSale,
+  BOUNTIES_DONE,
   type Bounty,
   type JobView,
   type QuestView,
@@ -81,6 +82,7 @@ import { AdminWindow } from "./adminWindow";
 import { LeaderboardWindow } from "./leaderboardWindow";
 import { FriendsWindow } from "./friendsWindow";
 import { PetsWindow } from "./petsWindow";
+import { BountiesWindow } from "./bountiesWindow";
 import { UPDATED_TEXT, isOutdated, noteUpdate, ownClientScript, servedClientScript, takeUpdateNote, type UpdatedView } from "./clientVersion";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
@@ -260,6 +262,10 @@ const friends = new FriendsWindow({
 
 // The pets window (in the menu), once a pet is unlocked.
 const pets = new PetsWindow((message) => send(message));
+const bounties = new BountiesWindow(() => {
+  menu.open("leaderboard");
+  leaderboard.choose(BOUNTIES_DONE);
+});
 
 // The admin window, for developers (in the menu).
 const admin = new AdminWindow((message) => send(message));
@@ -290,7 +296,6 @@ function showDeath(): void {
   board.close();
   dialog.show(null);
   ownJob = null;
-  ownBounty = null;
   actionHint = null;
   respawnButton.disabled = false;
   deathScreen.hidden = false;
@@ -432,6 +437,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   canvas.style.cursor = "";
   ownJob = null;
   ownBounty = null;
+  bounties.update(null);
   actionHint = null;
   work = null;
   lastBalls = null;
@@ -551,6 +557,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       if (msg.job && restartsClock(ownJob, msg.job)) ownJobStartedAt = performance.now();
       ownJob = msg.job;
       ownBounty = msg.bounty ?? null;
+      bounties.update(ownBounty);
     } else if (msg.type === "hint") {
       actionHint = msg.text;
     } else if (msg.type === "notice") {

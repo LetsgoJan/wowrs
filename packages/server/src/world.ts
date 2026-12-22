@@ -225,6 +225,7 @@ export class World {
       time: () => this.timeMs,
       showShot: (shot) => this.projectiles.show(shot),
       endShot: (end) => this.projectiles.showEnd(end),
+      spawnOf: (id) => this.spawnKey(id),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
@@ -391,7 +392,7 @@ export class World {
     if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
     ball.counts = { ...progress?.counts };
     ball.tutorial = structuredClone(progress?.tutorial ?? {});
-    if (progress?.bounty) ball.bounty = { ...progress.bounty };
+    if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -431,7 +432,7 @@ export class World {
       ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
       ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
       ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
-      ...(ball.bounty ? { bounty: { ...ball.bounty } } : {}),
+      ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
     };
   }
 
@@ -566,7 +567,7 @@ export class World {
     return {
       possessions,
       job: this.jobs.view(id),
-      ...(ball.bounty ? { bounty: { ...ball.bounty } } : {}),
+      ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
       hint: dialog || ball.crossing ? null : this.work.hint(ball),
       quests: questViews(ball),
       tutorial: structuredClone(ball.tutorial ?? {}),
@@ -1001,7 +1002,7 @@ export class World {
     ball.health = ball.maxHealth;
   }
 
-  /** Where this NPC respawns, as a key for repeat XP; null for an NPC that does not respawn (of a quest). */
+  /** Where this NPC respawns, as a key for repeat XP and bounties; null for an NPC that does not respawn (of a quest). */
   private spawnKey(npcId: string): string | null {
     const spawn = this.npcSpawns.get(npcId);
     return spawn ? `${this.mapId}:${spawn.x},${spawn.y}` : null;

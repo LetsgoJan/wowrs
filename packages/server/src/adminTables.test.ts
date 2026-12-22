@@ -65,10 +65,10 @@ describe("the admin tables: characters", () => {
   it("show and change the bounty", () => {
     const { tables } = setup();
     expect(tables.open("characters", "Alice")).toMatchObject({ bounty: "{}" });
-    tables.save("characters", "Alice", { bounty: '{"npc":"Goblin","kills":4}' });
-    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Goblin","kills":4}' });
+    tables.save("characters", "Alice", { bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
+    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
     tables.save("characters", "Alice", { coins: "3" });
-    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Goblin","kills":4}' });
+    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
     tables.save("characters", "Alice", { bounty: "{}" });
     expect(tables.open("characters", "Alice")).toMatchObject({ bounty: "{}" });
   });
@@ -78,7 +78,7 @@ describe("the admin tables: characters", () => {
     refused(() => tables.save("characters", "Alice", { counts: '{"kills":-1}' }));
     refused(() => tables.save("characters", "Alice", { counts: '{"cheats":5}' }));
     refused(() => tables.save("characters", "Alice", { counts: "[]" }));
-    refused(() => tables.save("characters", "Alice", { bounty: '{"npc":"Dragon","kills":1}' }));
+    refused(() => tables.save("characters", "Alice", { bounty: '{"npc":"Dragon","spawns":[]}' }));
     refused(() => tables.save("characters", "Alice", { tutorial: '{"flying":{"made":1,"handedIn":0}}' }));
     refused(() => tables.save("characters", "Alice", { tutorial: '{"fishing":{"made":1.5,"handedIn":0}}' }));
     refused(() => tables.save("characters", "Alice", { pet: "dragon" }));

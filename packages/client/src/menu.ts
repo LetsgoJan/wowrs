@@ -7,7 +7,7 @@ import { HelpWindow } from "./helpWindow";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties";
 type TabName = "sound" | "account" | "debug";
 
 /** The debug features, each with the key that does the same (if there is one). */
@@ -60,6 +60,7 @@ export class Menu {
     admin: document.querySelector<HTMLElement>("#admin")!,
     friends: document.querySelector<HTMLElement>("#friends")!,
     pets: document.querySelector<HTMLElement>("#pets")!,
+    bounties: document.querySelector<HTMLElement>("#bounties")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
   private freeCameraButton = this.root.querySelector<HTMLButtonElement>("#free-camera-button")!;
@@ -107,6 +108,11 @@ export class Menu {
       },
       { capture: true },
     );
+  }
+
+  /** Opens a window, as its button does. */
+  open(name: WindowName): void {
+    this.show(name);
   }
 
   /** Closes the open window. */

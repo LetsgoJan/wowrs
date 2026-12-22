@@ -1947,6 +1947,38 @@ li.board-row:hover {
   width: min(420px, calc(100vw - 24px));
 }
 
+#bounties {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.bounty-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bounty-progress progress {
+  flex: 1;
+  height: 16px;
+  border: 2px solid var(--gold-dark);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  appearance: none;
+}
+
+.bounty-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.bounty-progress progress::-webkit-progress-value {
+  background: var(--gold);
+}
+
+.bounty-progress progress::-moz-progress-bar {
+  background: var(--gold);
+}
+
 #pets-slots {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

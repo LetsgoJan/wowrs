@@ -110,7 +110,7 @@ export class LeaderboardWindow {
     this.own.textContent = msg.own ? ownPlaceText(this.ranking, msg.own) : "";
   }
 
-  private choose(ranking: string): void {
+  choose(ranking: string): void {
     this.ranking = ranking;
     for (const button of this.list.querySelectorAll<HTMLButtonElement>("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.ranking === ranking));

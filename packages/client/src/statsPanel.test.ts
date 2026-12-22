@@ -43,8 +43,8 @@ describe("statsPanel", () => {
   });
 
   it("shows the bounty of the Captain, and where to go when it is done", () => {
-    expect(bountyLine({ npc: "Goblin", kills: 4 }).text).toBe("Goblins 4 / 10");
-    expect(bountyLine({ npc: "Wolf", kills: 10 }).text).toBe("Bounty: see the Captain");
+    expect(bountyLine({ npc: "Harpy", spawns: ["a", "b"] }).text).toBe("Harpies 2 / 10");
+    expect(bountyLine({ npc: "Harpy", spawns: Array.from({ length: 10 }, (_, i) => `${i}`) }).text).toBe("Bounty: see the Captain");
   });
 
   it("expanded (inspect mode): shows all lines, with the level of every element, in the right order and colors", () => {

@@ -650,7 +650,7 @@ function readBounty(value: string): Bounty | undefined {
   const raw = readJson("Bounty", value);
   if (typeof raw === "object" && raw !== null && !Array.isArray(raw) && Object.keys(raw).length === 0) return undefined;
   const bounty = parseBounty(raw);
-  if (!bounty) throw new AdminError('Bounty: fill in {} or {"npc":name,"kills":0 to 10}, with an NPC the Captain can ask for.');
+  if (!bounty) throw new AdminError('Bounty: fill in {} or {"npc":name,"spawns":[at most 10, each once]}, with an NPC the Captain can ask for.');
   return bounty;
 }
 

@@ -18,6 +18,8 @@ export const jobCounter = (job: JobId): string => `job:${job}`;
 export const KILLS = "kills";
 export const DEATHS = "deaths";
 export const COINS_EARNED = "coinsEarned";
+/** The bounties of the Captain it was paid for. */
+export const BOUNTIES_DONE = "bounties";
 /** Not counted, but the kills of all bosses together (so also those from before this ranking came). */
 export const BOSS_KILLS = "bossKills";
 
@@ -69,6 +71,7 @@ export const RANKINGS: readonly RankingInfo[] = [
   ...JOB_IDS.map((job): RankingInfo => ({ id: jobCounter(job), group: "Jobs", title: JOB_TITLES[job] })),
   { id: DEATHS, group: "Other", title: "Deaths" },
   { id: QUESTS_DONE, group: "Other", title: "Quests done" },
+  { id: BOUNTIES_DONE, group: "Other", title: "Bounties done" },
   { id: COINS_EARNED, group: "Other", title: "Coins earned" },
 ];
 
@@ -90,7 +93,7 @@ export function count(counts: Counts, id: string, amount = 1): void {
 /** Reads saved counters: only whole numbers above 0, of counters that exist. */
 export function parseCounts(raw: unknown): Counts {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
-  const counters = new Set([KILLS, DEATHS, COINS_EARNED, ...KILLABLE_NPCS.map(killCounter), ...JOB_IDS.map(jobCounter)]);
+  const counters = new Set([KILLS, DEATHS, COINS_EARNED, BOUNTIES_DONE, ...KILLABLE_NPCS.map(killCounter), ...JOB_IDS.map(jobCounter)]);
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>).filter(
       ([id, n]) => counters.has(id) && typeof n === "number" && Number.isInteger(n) && n > 0,
