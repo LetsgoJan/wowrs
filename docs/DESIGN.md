@@ -129,7 +129,7 @@
   | #d6eef6 | Baby Snow Fox spawn | yes |
   | #b83fc4 | Baby Crab spawn | yes |
   | #9a32cf | Baby Mosquito spawn | yes |
-  | #1e5b2a | ancient tree (see Eldergrove) | no (as the forest around it) |
+  | #1e5b2a | ancient tree (see Eldergrove); it is a ball of the server, not terrain | yes |
   | #cdb89a | Mountain Goat spawn | yes |
   | #a04a7d | Harpy spawn | yes |
   | #8fa3c4 | Snow Leopard spawn | yes |
@@ -459,8 +459,8 @@
 - Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island and the rocks in the sea cannot be reached.
 - Places:
-  - the ancient tree: one giant tree (a crown of about 19 tiles across, drawn by the client on a round
-    block of forest) in the middle of a large light glade, at the heart of the loop;
+  - the ancient tree: one giant tree (radius 70) in the middle of the grove, a round open place of light grass with a radius
+    of 43 tiles, at the heart of the loop. It can wake up (see The Eldergrove Ancient);
   - the forest lake, in the north, with a small island that can be reached through a ford of
     shallow water;
   - the abandoned lumber camp: three huts around a bare yard, in the north-east;
@@ -470,7 +470,7 @@
 - NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
   Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
   All but the baby NPCs live away from the main path: a player on it does not come within their aggro
-  range. There are none near the ancient tree or on the island in the lake.
+  range. There are none near the ancient tree or on the island in the lake. Three Ancient Ents come on top of these (see below).
 
 ### Stonecrown
 - The rocky mountains in the north (about tile row 210 to 400, and in the west and the middle to about 510, down
@@ -577,6 +577,40 @@
   stands on an active volcano (in the Cinderfields and the Ashen Peaks, see Frelyord) and is drawn as a yellow ball; bullets as small yellow balls with an orange edge.
   The server decides shots and hits; clients get only when and where each bullet was fired and
   when it hit, and draw its flight themselves (with the same delay as the balls).
+
+### The Eldergrove Ancient
+- A boss for a group, in the open world: everybody can join. The ancient tree sleeps as long as three Ancient Ents live. They are as strong as an Elder Ent
+  (3,000 health, level 62) and stand on random places in the forest: at least 1,200 units from the grove and 1,000 from each other, with room
+  around them, and so far from the main path that who walks there is outside their aggro range. They do not respawn. Everybody in Eldergrove is
+  told when one falls. 10 seconds after the last one the tree wakes up.
+- The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
+  Its label shows its total level. The fight is in the grove, the circle of 430 units around the middle.
+- The element in its middle changes every 3 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
+  style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: now); the previous one still counts for 0.2 seconds.
+- Every phase has its own combat style, the only one that hurts it, and its own health bar:
+
+  | Phase | Style | Health | It moves | The ground shakes | Creatures: 1 per player every |
+  |---|---|---|---|---|---|
+  | 1: the trunk | ranged | 15,000 | 150 | within 200 units | 10 seconds |
+  | 2: the branches | magic | 5 x 1,500 | 150 | within 100 units | 7.5 seconds |
+  | 3: on fire | melee | 12,000 | stands still | no | 5 seconds |
+
+- It walks to random places in the grove, with bends, not in circles. Its edge never comes closer than 100 units to the trees around the grove. Players do not stop it.
+- Shaking the ground: one hit of 1,000 damage every second for everybody within the range (from its middle to that of the player). A ring shows the range.
+- Phase 2: five branches (radius 12) swing fast, 100 to 140 units from its middle, each in its own rhythm. They have the element of the tree. Balls walk
+  through them. The trunk cannot be hurt (projectiles fly through it); its health bar is that of the branches together. When all are broken, phase 3 begins.
+- Phase 3: every second it shoots a magic bullet at every player in the grove: 400 damage, speed 300, no range limit. It starts at the far side of the tree and
+  flies over it. It turns towards its player by at most 0.9 radians per second, so it cannot make sharp turns: who stands still is hit, who steps aside is missed. It ends
+  when it hits a player or something that stops projectiles, such as the forest.
+- The weak spot: one spot on its edge blinks red. Melee only hurts it within 28 units of that spot. After 4 seconds another spot blinks, at least a quarter turn further.
+- The damage of the shaking and the bullets is always the same: elements, styles and armour do not change it.
+- Creatures: Goblins, Crows, Crabs and Frogs, as strong as always, come on random places in the grove, at most 8 per player at the same time. They chase whoever is in
+  the grove, also who stands still, and never leave it. They do not respawn, and are gone when the fight ends.
+- Attacks from outside the grove do no damage to the boss, its branches and the creatures.
+- Reset: when no player is left in the grove (dead or gone), the creatures, branches and bullets are gone and it walks back to the middle, in phase 1 with full health.
+  Until it is there nothing can hurt it (the blue circle of evading). It stays awake: the fight begins again when a player is in the grove. The Ancient Ents only come back after it was defeated.
+- Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places. It leaves a Nature Talisman 1 in 80 times (see Inventory and coins).
+- When the server restarts, it begins with the tree asleep.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |
@@ -704,7 +738,7 @@
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
-- Bosses: the Dragon and the Tide Warden (see Forty Paces). They always give full XP (no repeat XP, see Experience and
+- Bosses: the Dragon, the Tide Warden (see Forty Paces) and the Eldergrove Ancient (see The Eldergrove Ancient). They always give full XP (no repeat XP, see Experience and
   levels), and have their own group on the leaderboard.
 
 Combat styles of the NPCs (see Combat styles); a baby has the style of the grown-up:
@@ -1437,7 +1471,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 200
   every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
   random. That player is told so, and the others who got it. It goes into the inventory, or into the bank when that is full;
-  without room in either it is lost. It is drawn as a flame in a gold disc on a cord. Both talismans are worn as an
+  without room in either it is lost. It is drawn as a flame in a gold disc on a cord.
+- Nature Talisman: the same for nature. Its only source is the Eldergrove Ancient: 1 in 80 every time it is defeated, one for one of
+  the players who fought it, in the same way. It is drawn as a green leaf in a wooden disc on a cord. All talismans are worn as an
   amulet, so a player wears only one of them at a time.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and selling armour in the General Store and bounties (see Bounties), and are spent in the Wizard's
@@ -1454,7 +1490,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ### Equipment
 - A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The
-  items to wear now are the Water Talisman and the Fire Talisman (amulet), the Giant's Ring (ring) and the elemental armour
+  items to wear now are the Water, Fire and Nature Talisman (amulet), the Giant's Ring (ring) and the elemental armour
   (head, chest, legs, hands and feet); the weapon and shield slots are for later items.
 - Elemental armour: for every element five pieces, a Helmet (head), Armour (chest), Leggings (legs), Gloves (hands) and
   Boots (feet), e.g. "Fire Helmet". Every worn piece takes 1% off the combat damage from an opponent whose active element
@@ -1940,7 +1976,7 @@ The attack on the village:
     monsters other than the Tide Warden only count in All kills.
   - Bosses: All bosses (the kills of every boss together, also those from before this group came), then one for
     every boss: "Dragons", and "Tide Wardens": how often the player beat the Tide Warden (see Forty Paces), also when it
-    was summoned. Boss kills also count in All kills.
+    was summoned, and "Eldergrove Ancients". Boss kills also count in All kills.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
   - Other: Deaths, Quests done and Coins earned.

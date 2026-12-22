@@ -1,4 +1,5 @@
 import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, FIRE_PHASE, SHAKE_RANGES, type BallState } from "@wowrs/shared";
+import { drawSymbolStone } from "./altars";
 import { drawAncientTree } from "./ancientTree";
 
 /**
@@ -58,6 +59,7 @@ export function drawAncientBoss(ctx: CanvasRenderingContext2D, boss: BallState, 
   glow.addColorStop(1, "rgba(255, 255, 255, 0)");
   disc(ctx, x, y, 38, glow);
   disc(ctx, x, y, 22, color);
+  drawSymbolStone(ctx, boss.element, x, y, 14);
   ring(ctx, x, y, 22, 4, "#fff");
   ring(ctx, x, y, 25, 2, "#1b1b1b");
   if (boss.weakSpot !== undefined) {
