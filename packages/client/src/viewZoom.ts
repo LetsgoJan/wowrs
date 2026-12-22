@@ -4,7 +4,7 @@ import { INTERIOR_IDS, MAPS, type GameMap } from "@wowrs/shared";
 export const INTERIOR_ZOOM = 2;
 /** On the big maps the player zooms with the mouse wheel: from the normal view to this many times bigger. */
 export const MIN_ZOOM = 1;
-export const MAX_ZOOM = 2;
+export const MAX_ZOOM = 3;
 /** Turning the wheel this far (in pixels; one notch is about 100) goes from the normal view to 2 times bigger. */
 const WHEEL_PER_DOUBLING = 500;
 /** Some browsers give the wheel in lines or pages instead of pixels (WheelEvent.deltaMode 1 and 2). */

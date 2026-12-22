@@ -4,10 +4,13 @@ import { ViewZoom } from "./viewZoom";
 
 const NOTCH = 100;
 
+/** The time of the last frame: it only goes forward, as in the game. */
+let now = 0;
+
 /** The zoom in the town after the view has glided to it. */
 function settled(zoom: ViewZoom): number {
-  zoom.update(0);
-  zoom.update(10_000);
+  zoom.update((now += 16));
+  zoom.update((now += 10_000));
   return zoom.on(MAPS.town);
 }
 
@@ -24,20 +27,20 @@ describe("ViewZoom", () => {
     zoom.wheel(MAPS.town, -2 * NOTCH);
     const closer = settled(zoom);
     expect(closer).toBeGreaterThan(1);
-    expect(closer).toBeLessThan(2);
+    expect(closer).toBeLessThan(3);
     zoom.wheel(MAPS.town, NOTCH);
     expect(settled(zoom)).toBeLessThan(closer);
   });
 
-  it("never goes further out than the normal view or further in than 2 times", () => {
+  it("never goes further out than the normal view or further in than 3 times", () => {
     const zoom = new ViewZoom();
     zoom.wheel(MAPS.town, 50 * NOTCH);
     expect(settled(zoom)).toBe(1);
     zoom.wheel(MAPS.town, -50 * NOTCH);
-    expect(settled(zoom)).toBe(2);
+    expect(settled(zoom)).toBe(3);
     // Turning past the end is not remembered: one notch back works right away.
     zoom.wheel(MAPS.town, NOTCH);
-    expect(settled(zoom)).toBeLessThan(2);
+    expect(settled(zoom)).toBeLessThan(3);
   });
 
   it("does nothing inside a house, and keeps the chosen zoom for outside", () => {
@@ -59,7 +62,7 @@ describe("ViewZoom", () => {
     zoom.update(16);
     const first = zoom.on(MAPS.town);
     expect(first).toBeGreaterThan(1);
-    expect(first).toBeLessThan(2);
+    expect(first).toBeLessThan(3);
     zoom.update(32);
     expect(zoom.on(MAPS.town)).toBeGreaterThan(first);
   });

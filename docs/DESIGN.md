@@ -3,8 +3,8 @@
 ## World and view
 - Top-down camera, like agar.io.
 - The camera always follows the player.
-- The mouse wheel zooms the camera: up zooms in to at most 2 times, down zooms out again, never further than the
-  normal view (1 time). Five notches go all the way, and the view glides to the new zoom. A player starts at the
+- The mouse wheel zooms the camera: up zooms in to at most 3 times, down zooms out again, never further than the
+  normal view (1 time). About eight notches go all the way, and the view glides to the new zoom. A player starts at the
   normal view; the zoom stays the same between the big maps until the page is reloaded.
 - Inside a house (see Insides of houses) the camera zooms in 2 times: the world is drawn twice as big, so a player
   sees a part half as wide and half as high. The mouse wheel does nothing there; outside again the player has the zoom
