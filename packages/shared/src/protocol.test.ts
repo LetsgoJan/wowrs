@@ -51,6 +51,7 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage('{"type":"debugHeal"}')).toEqual({ type: "debugHeal" });
     expect(parseClientMessage('{"type":"teleport"}')).toEqual({ type: "teleport" });
     expect(parseClientMessage('{"type":"debugFast"}')).toEqual({ type: "debugFast" });
+    expect(parseClientMessage('{"type":"debugStrong"}')).toEqual({ type: "debugStrong" });
   });
 
   it("parses debugCoins and debugSpells, and changing the name or the PIN of an account", () => {

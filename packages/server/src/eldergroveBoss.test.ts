@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, MAPS, TICK_MS, TILE_SIZE,
+  ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_ARENA, MAPS, TICK_MS, TILE_SIZE,
   allStyles, blockedForPlayers, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
@@ -161,7 +161,7 @@ describe("the first phase", () => {
       run(1500, () => {
         alive();
         const b = boss();
-        Object.assign(p, dx > 300 ? { x: GROVE.x + GROVE.radius + 5, y: GROVE.y } : { x: b.x + dx, y: b.y });
+        Object.assign(p, dx > 300 ? { x: GROVE.x + GROVE_ARENA.radius + 5, y: GROVE.y } : { x: b.x + dx, y: b.y });
         if (dx > 300) Object.assign(ball(b.id), { x: GROVE.x + WALK_RADIUS, y: GROVE.y });
         world.aim("a", b);
       });
@@ -329,9 +329,9 @@ describe("the creatures that help", () => {
     run(120_000, () => {
       alive();
       heal(ball("b"));
-      p.x = GROVE.x + GROVE.radius - 5; // at the edge
+      p.x = GROVE.x + GROVE_ARENA.radius - 5; // at the edge
     });
-    for (const b of world.snapshot()) if (ids.has(b.id)) expect(Math.hypot(b.x - GROVE.x, b.y - GROVE.y) + b.radius).toBeLessThanOrEqual(GROVE.radius + 0.001);
+    for (const b of world.snapshot()) if (ids.has(b.id)) expect(Math.hypot(b.x - GROVE.x, b.y - GROVE.y) + b.radius).toBeLessThanOrEqual(GROVE_ARENA.radius + 0.001);
     expect(helpers().length).toBe(MAX_HELPERS_PER_PLAYER * 2);
   });
 
@@ -339,28 +339,38 @@ describe("the creatures that help", () => {
     const { world, run, join, alive, ball } = inPhase(0);
     run(HELPER_MS[0] + 200, alive);
     const helper = world.snapshot().find((b) => b.isNpc && b.name !== ELDERGROVE_ANCIENT && inGrove(b))!;
-    const place = { x: GROVE.x, y: GROVE.y - GROVE.radius + 20 };
-    const out = join("b", 0, -GROVE.radius - 5);
-    const shoot = (y: number) => {
+    const place = { x: GROVE.x + GROVE_ARENA.radius - 20, y: GROVE.y }; // on the path to the east
+    const out = join("b", GROVE_ARENA.radius + 5);
+    const shoot = (x: number) => {
       const before = ball(helper.id).health;
       run(1000, () => {
         alive();
         heal(out);
-        out.y = y;
+        Object.assign(out, { x, y: GROVE.y });
         Object.assign(ball(helper.id), place);
         world.aim("b", place);
       });
       return before - ball(helper.id).health;
     };
-    expect(shoot(GROVE.y - GROVE.radius - 5)).toBe(0);
-    expect(shoot(GROVE.y - GROVE.radius + 80)).toBeGreaterThan(0);
+    expect(shoot(GROVE.x + GROVE_ARENA.radius + 5)).toBe(0);
+    expect(shoot(GROVE.x + GROVE_ARENA.radius - 80)).toBeGreaterThan(0);
   });
 });
 
 describe("the end of the fight", () => {
+  it("goes on for who stands just outside the light grass", () => {
+    const { p, boss, run, alive } = inPhase(1);
+    run(1000, () => {
+      alive();
+      Object.assign(p, { x: GROVE.x + GROVE.radius + 40, y: GROVE.y });
+    });
+    expect(boss().phase).toBe(1);
+    expect(boss().evading).toBeUndefined();
+  });
+
   it("nobody left: it goes back to the middle, immune, and begins again from the first phase, awake", () => {
     const { world, named, p, boss, run } = inPhase(1);
-    p.x = GROVE.x + GROVE.radius + 20;
+    p.x = GROVE.x + GROVE_ARENA.radius + 20;
     run(TICK_MS);
     expect(boss()).toMatchObject({ phase: 0, health: PHASE_HEALTH[0], evading: true });
     expect(named(ANCIENT_BRANCH)).toHaveLength(0);

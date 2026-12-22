@@ -23,6 +23,7 @@ import {
   WIZARD_RANGE,
   touchesAltar,
   DEBUG_FAST_FACTOR,
+  DEBUG_STRONG_FACTOR,
   RECALL_MS,
   ALTAR_UNLOCK_MS,
   MAX_LATE_STEPS,
@@ -82,7 +83,7 @@ import {
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching, typeMultiplier } from "./combat";
+import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching, typeMultiplier } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
@@ -930,7 +931,7 @@ export class World {
         projectile.damage *
         typeMultiplier({ style: shot.style, element: shot.element, from: projectile.from, firedAt: shot.firedAt }, target) *
         armourMultiplier(target, shot.element) *
-        (shooter ? bloodlustMultiplier(shooter, target) : 1);
+        (shooter ? bloodlustMultiplier(shooter, target) * debugMultiplier(shooter) : 1);
       const before = damage.get(target.id) ?? 0;
       const dealt = Math.max(0, Math.min(amount, target.health - before));
       damage.set(target.id, before + amount);
@@ -1077,6 +1078,14 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
     ball.debugFast = !ball.debugFast;
+  }
+
+  /** Debug: switches dealing DEBUG_STRONG_FACTOR times more damage on or off for a player, and tells it. */
+  toggleStrong(id: string): void {
+    const ball = this.balls.get(id);
+    if (!ball || ball.isNpc) return;
+    ball.debugStrong = !ball.debugStrong;
+    this.jobs.tell(id, { type: "questNews", text: `${DEBUG_STRONG_FACTOR}x damage: ${ball.debugStrong ? "on" : "off"}` });
   }
 
   /**
@@ -1304,7 +1313,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

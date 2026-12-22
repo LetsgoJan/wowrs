@@ -1,10 +1,10 @@
 import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
-import { DEBUG_FAST_FACTOR, DEFAULT_PLAYER_STATS, ELEMENTS, NO_INPUT } from "@wowrs/shared";
+import { DEBUG_FAST_FACTOR, DEBUG_STRONG_FACTOR, DEFAULT_PLAYER_STATS, ELEMENTS, NO_INPUT } from "@wowrs/shared";
 import type { GameMap } from "@wowrs/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
-import { mapFromRows, openMap } from "./testBalls";
+import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 
 const DEV = { debug: true };
 const PROD = { debug: false };
@@ -148,6 +148,31 @@ describe("handleMessage", () => {
     prod.addPlayer("a", "Alice");
     handleMessage(prod, "a", { type: "debugFast" }, PROD);
     expect(walk(prod)).toBeCloseTo(normal);
+  });
+
+  it("switches dealing 10 times more damage on and off with debugStrong in development only", () => {
+    /** The damage of one melee tick, or of one arrow, on a Goblin. */
+    const deal = (style: "melee" | "ranged", options: { debug: boolean }, times: number) => {
+      const game = new Game(() => 0, { frelyord: openMap(50), town: openMap(50) }); // always the same element
+      game.addPlayer("a", "Alice");
+      handleMessage(game, "a", { type: "setStyle", style }, PROD);
+      for (let i = 0; i < times; i++) handleMessage(game, "a", { type: "debugStrong" }, options);
+      const world = game.worldOf("a")!;
+      const { x, y, radius } = me(game);
+      const id = world.spawnNpcAt(GOBLIN, x + radius + GOBLIN.radius + (style === "melee" ? 0 : 30), y);
+      const health = () => world.snapshot().find((b) => b.id === id)!.health;
+      const before = health();
+      if (style === "ranged") handleMessage(game, "a", { type: "shoot", at: { x: x + 100, y } }, PROD);
+      for (let i = 0; i < 40 && health() === before; i++) world.tick(50);
+      return before - health();
+    };
+    for (const style of ["melee", "ranged"] as const) {
+      const normal = deal(style, DEV, 0);
+      expect(normal).toBeGreaterThan(0);
+      expect(deal(style, DEV, 1)).toBeCloseTo(normal * DEBUG_STRONG_FACTOR);
+      expect(deal(style, DEV, 2)).toBeCloseTo(normal);
+      expect(deal(style, PROD, 1)).toBeCloseTo(normal);
+    }
   });
 
   it("changes the level of the active element with debugLevel in development", () => {

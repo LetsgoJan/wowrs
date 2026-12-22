@@ -319,6 +319,10 @@ export class Game {
     this.worldOf(id)?.toggleFast(id);
   }
 
+  toggleStrong(id: string): void {
+    this.worldOf(id)?.toggleStrong(id);
+  }
+
   changeLevel(id: string, change: 1 | -1): void {
     this.worldOf(id)?.changeLevel(id, change);
   }

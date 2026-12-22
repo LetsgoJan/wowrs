@@ -16,6 +16,8 @@ export const ELDERGROVE_BOSS_NAMES: readonly string[] = [ANCIENT_TREE, ELDERGROV
 
 /** The open place around the tree, where the fight is. */
 export const GROVE = { x: 270.5 * TILE_SIZE, y: 830.5 * TILE_SIZE, radius: 43 * TILE_SIZE } as const;
+/** Who fights is in this circle: a bit larger than the light grass, so that nobody steps out of the fight by accident. */
+export const GROVE_ARENA = { ...GROVE, radius: GROVE.radius + 5 * TILE_SIZE } as const;
 /** The radius of the tree, asleep and awake. */
 export const ANCIENT_RADIUS = 70;
 
@@ -27,9 +29,9 @@ export const FIRE_PHASE = 2;
 /** How far from the middle of the tree the shaking ground hurts, per phase (0: it does not shake). */
 export const SHAKE_RANGES: readonly number[] = [200, 100, 0];
 
-/** Is this place in the grove (measured to the middle of a ball)? */
+/** Is this place in the arena of the grove (measured to the middle of a ball)? */
 export function inGrove(at: { x: number; y: number }): boolean {
-  return Math.hypot(at.x - GROVE.x, at.y - GROVE.y) <= GROVE.radius;
+  return Math.hypot(at.x - GROVE.x, at.y - GROVE.y) <= GROVE_ARENA.radius;
 }
 
 /** Can balls walk through this NPC? Only the branches, that swing over the ground. */

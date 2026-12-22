@@ -585,7 +585,7 @@
   element (it begins with nature), with the usual bonuses in attack and defence. A symbol above its name shows the element; its label keeps showing level 56. They do not respawn. Everybody in Eldergrove is
   told when one falls. 10 seconds after the last one the tree wakes up.
 - The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
-  Its label shows its total level. The fight is in the grove, the circle of 430 units around the middle.
+  Its label shows its total level. The fight is in the grove: the light grass (430 units around the middle) and 50 units more, so that nobody steps out of it by accident.
 - The element in its middle changes every 3 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
   style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: now); the previous one still counts for 0.2 seconds.
 - Every phase has its own combat style, the only one that hurts it, and its own health bar:
@@ -1076,6 +1076,8 @@ combat style. Armour does nothing yet; it is only displayed.
   visible again immediately.
 - Debug feature: U deals 20 damage to yourself. This does not work when the server runs
   with NODE_ENV=production.
+- Debug feature: a button in the menu (no key) switches dealing 10 times more damage on and off, in every combat style; a message tells which.
+  It is off again after a change of map, a death or leaving the game. This does not work when the server runs with NODE_ENV=production.
 - Debug feature: Y heals you to max health. F switches walking 5 times faster on (with every
   slow still applied on top); pressing F again switches it off. Neither works when the server
   runs with NODE_ENV=production.
@@ -1269,7 +1271,7 @@ combat style. Armour does nothing yet; it is only displayed.
   - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
     that asks for it (see Guests). An account can change its name and its PIN here (see Characters
     and saving). On the title screen it only says to log in first.
-  - Debug: a button for every debug feature: get 10,000 coins and unlock all elemental spells for good (these have no key), walk fast on or off, a level
+  - Debug: a button for every debug feature: get 10,000 coins and unlock all elemental spells for good (these have no key), walk fast on or off, 10 times more damage on or off, a level
     up or down, full health and take 20 damage. This tab is only there in the game, and not when the
     server runs with NODE_ENV=production (the debug features do not work there).
 - How to play has two tabs:

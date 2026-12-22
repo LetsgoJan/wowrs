@@ -146,6 +146,8 @@ export type ClientMessage =
   | { type: "debugHeal" }
   /** Debug: switch walking DEBUG_FAST_FACTOR times faster on or off. */
   | { type: "debugFast" }
+  /** Debug: switch dealing DEBUG_STRONG_FACTOR times more damage on or off. */
+  | { type: "debugStrong" }
   /** Debug: get DEBUG_COINS coins. */
   | { type: "debugCoins" }
   /** Debug: unlock every elemental spell for good. */
@@ -338,6 +340,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "debugSpells" };
     case "debugFast":
       return { type: "debugFast" };
+    case "debugStrong":
+      return { type: "debugStrong" };
     case "debugLevel":
       return msg.change === 1 || msg.change === -1 ? { type: "debugLevel", change: msg.change } : null;
     case "jobKey":

@@ -92,6 +92,8 @@ export const DEBUG_DAMAGE = 20;
 
 /** With the debug key (T) switched on, a player walks this many times faster. */
 export const DEBUG_FAST_FACTOR = 5;
+/** With the debug feature for it switched on, a player deals this many times more damage. */
+export const DEBUG_STRONG_FACTOR = 10;
 /** How fast the free camera of a developer moves (units per second, see Free camera in docs/DESIGN.md). */
 export const FREE_CAMERA_SPEED = 1500;
 

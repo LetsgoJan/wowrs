@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, shoots, styleDamageMultiplier, type Element } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, shoots, styleDamageMultiplier, type Element } from "@wowrs/shared";
 import { addXp, type Ball, type WardedHit } from "./ball";
 import { spares, type NpcBrain } from "./npcBehaviour";
 
@@ -87,6 +87,7 @@ export function fight(
         typeMultiplier({ style: p.style, element: p.element, from: p }, target) *
         bloodlustMultiplier(p, target) *
         talismanMultiplier(p) *
+        debugMultiplier(p) *
         armourMultiplier(target, p.element);
       if (amount === 0) continue;
       hits.push({ attacker: p, target, amount });
@@ -135,6 +136,11 @@ export function foughtBy(npc: Ball, player: Ball): void {
     brain.mode = "chasing";
     brain.targetId = player.id;
   }
+}
+
+/** 1, or more for a player with the debug feature for more damage switched on. */
+export function debugMultiplier(attacker: Ball): number {
+  return attacker.debugStrong ? DEBUG_STRONG_FACTOR : 1;
 }
 
 /** 1, or more for a player that wears the talisman of the element it fights with. */

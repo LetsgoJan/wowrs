@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, type ClientMessage } from "@wowrs/shared";
+import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@wowrs/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
 import { HelpWindow } from "./helpWindow";
 
@@ -15,6 +15,7 @@ export const DEBUG_BUTTONS: readonly { text: string; key?: string; message: Clie
   { text: `Get ${DEBUG_COINS.toLocaleString("en-US")} coins`, message: { type: "debugCoins" } },
   { text: "Unlock all spells", message: { type: "debugSpells" } },
   { text: "Walk fast on/off", key: "F", message: { type: "debugFast" } },
+  { text: `${DEBUG_STRONG_FACTOR}x damage on/off`, message: { type: "debugStrong" } },
   { text: "Level up", key: "+", message: { type: "debugLevel", change: 1 } },
   { text: "Level down", key: "-", message: { type: "debugLevel", change: -1 } },
   { text: "Full health", key: "Y", message: { type: "debugHeal" } },
