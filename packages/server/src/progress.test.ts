@@ -188,3 +188,26 @@ describe("parseProgress", () => {
     expect(parseProgress(JSON.stringify(saved({ mapId: "town" })), "water").mapId).toBe("town");
   });
 });
+
+describe("progress saved while air was called steam", () => {
+  it("keeps everything of that element, as air", () => {
+    const old = {
+      styleXp: { melee: { fire: 5, steam: 100 }, ranged: { steam: 200 }, magic: {} },
+      unlockedSpells: ["fire", "steam"],
+      element: "steam",
+      pet: "steam",
+      inventory: [{ type: "steamGloves", count: 1 }, "steamGloves"],
+    };
+    const now = JSON.parse(JSON.stringify(old).replaceAll("steam", "air"));
+    const progress = parseProgress(JSON.stringify(old), "fire");
+    expect(progress).toEqual(parseProgress(JSON.stringify(now), "fire"));
+    expect([progress.styleXp.melee.air, progress.styleXp.ranged.air, progress.element, progress.pet]).toEqual([100, 200, "air", "air"]);
+    expect(progress.unlockedSpells).toEqual(["fire", "air"]);
+    expect(JSON.stringify(progress.inventory)).toContain("airGloves");
+    expect(serializeProgress(progress)).not.toContain("steam");
+  });
+
+  it("also from before there were combat styles", () => {
+    expect(parseProgress('{"elementXp":{"steam":70}}', "fire").styleXp.melee.air).toBe(70);
+  });
+});

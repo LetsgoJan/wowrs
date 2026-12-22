@@ -67,7 +67,7 @@ export const PET_DRAWINGS: Record<Element, (s: Shapes) => void> = {
     s.circle(0.4, -0.08, 0.07, "#fff");
     s.circle(0.45, -0.55, 0.14, "#fff");
   },
-  steam: (s) => {
+  air: (s) => {
     // A little cloud that puffs: small puffs drift behind it.
     s.translucent();
     s.circle(-1.15, 0.05, 0.22, "#eceff1");

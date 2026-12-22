@@ -17,7 +17,7 @@ export const SOUND_IDS = [
   "spellNature",
   "spellIce",
   "spellWater",
-  "spellSteam",
+  "spellAir",
   "freeze",
   "spellAvailable",
   "spellUnlock",
@@ -69,7 +69,7 @@ export const SPELL_SOUNDS: Record<Element, SoundId> = {
   nature: "spellNature",
   ice: "spellIce",
   water: "spellWater",
-  steam: "spellSteam",
+  air: "spellAir",
 };
 
 /** A recall is heard in equal steps, one after the other, each higher: one that is stopped goes no further. */
@@ -153,8 +153,8 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
     o.tone({ freq: 380, freqEnd: 820, duration: 0.11, volume: 0.28 });
     o.tone({ freq: 480, freqEnd: 1050, at: 0.12, duration: 0.12, volume: 0.22 });
   },
-  // A puff of steam that blows off.
-  spellSteam: (o) => {
+  // A puff of air that blows off.
+  spellAir: (o) => {
     o.noise({ duration: 0.5, volume: 0.22, filter: "highpass", freq: 2200, freqEnd: 5000, attack: 0.03 });
     o.noise({ duration: 0.15, volume: 0.2, filter: "bandpass", freq: 700 });
   },

@@ -61,7 +61,7 @@ describe("pets", () => {
   });
 
   it("a saved pet that is not unlocked, or not a pet, does not come back", () => {
-    expect(parseProgress(JSON.stringify({ pet: "air" }), "fire").pet).toBeUndefined();
+    expect(parseProgress(JSON.stringify({ pet: "wood" }), "fire").pet).toBeUndefined();
     const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice", { progress: parseProgress(JSON.stringify({ pet: "water" }), "fire") });
     expect(petOf(world)).toBeUndefined();

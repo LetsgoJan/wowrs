@@ -12,7 +12,7 @@ import { openMap } from "./testBalls";
 const fakeProgress = () => ({ ...parseProgress("{}", "fire"), mapId: "town" as const, position: null });
 
 const xp = (levels: Partial<PerElement> = {}): PerElement =>
-  Object.fromEntries((["fire", "lava", "earth", "nature", "ice", "water", "steam"] as const).map((e) => [e, xpForLevel(levels[e] ?? 1)])) as PerElement;
+  Object.fromEntries((["fire", "lava", "earth", "nature", "ice", "water", "air"] as const).map((e) => [e, xpForLevel(levels[e] ?? 1)])) as PerElement;
 
 describe("the leaderboard", () => {
   it("ranks by total level, then by all XP, then by name, with the best element", () => {
@@ -20,7 +20,7 @@ describe("the leaderboard", () => {
       { name: "Low", styleXp: meleeOnly(xp()) },
       { name: "Bea", styleXp: meleeOnly(xp({ ice: 10 })) },
       { name: "Ann", styleXp: meleeOnly(xp({ fire: 10 })) },
-      { name: "More", styleXp: meleeOnly({ ...xp({ water: 10 }), steam: xpForLevel(1) + 1 }) },
+      { name: "More", styleXp: meleeOnly({ ...xp({ water: 10 }), air: xpForLevel(1) + 1 }) },
       { name: "Top", styleXp: meleeOnly(xp({ lava: 5, earth: 12 })) },
     ]);
     expect(rows.map((r) => [r.rank, r.name, r.value])).toEqual([

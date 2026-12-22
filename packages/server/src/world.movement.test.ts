@@ -134,8 +134,8 @@ describe("World: movement", () => {
 describe("World: switching element", () => {
   it("switches the element", () => {
     const world = worldWithPlayerInCenter();
-    chooseSpell(world, "a", "steam");
-    expect(world.snapshot()[0].element).toBe("steam");
+    chooseSpell(world, "a", "air");
+    expect(world.snapshot()[0].element).toBe("air");
   });
 });
 

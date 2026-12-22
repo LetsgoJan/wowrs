@@ -74,6 +74,19 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 /**
+ * For JSON.parse: air was called steam before. Gives everything saved with that name its new one: the XP, the spells, the
+ * active element, the pet, and the armour ("steamGloves").
+ */
+function steamToAir(_key: string, value: unknown): unknown {
+  if (typeof value === "string") return value.replace(/^steam(?=$|[A-Z])/, "air");
+  if (typeof value === "object" && value !== null && "steam" in value) {
+    const { steam, ...others } = value;
+    return { air: steam, ...others };
+  }
+  return value;
+}
+
+/**
  * Reads saved progress from JSON. Defensive: a field that is missing or invalid gets its
  * value for a fresh start (0 XP, no spells, the player spawn, full health, no coins, an empty
  * inventory); a missing or
@@ -84,7 +97,7 @@ function isFiniteNumber(value: unknown): value is number {
 export function parseProgress(json: string, fallbackElement: Element): SavedProgress {
   let raw: Record<string, unknown> = {};
   try {
-    const parsed: unknown = JSON.parse(json);
+    const parsed: unknown = JSON.parse(json, steamToAir);
     if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) raw = parsed as Record<string, unknown>;
   } catch {
     // corrupt: start fresh

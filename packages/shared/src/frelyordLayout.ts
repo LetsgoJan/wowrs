@@ -16,7 +16,7 @@ export const ALTAR_DISTANCE = 335;
 /** The biomes, clockwise from the north. Each is a slice of the island around its own direction. */
 export const FRELYORD_BIOMES = [
   { element: "water", zone: "The Shattered Isles" },
-  { element: "steam", zone: "Mistmire" },
+  { element: "air", zone: "Mistmire" },
   { element: "nature", zone: "The Thornwood" },
   { element: "fire", zone: "The Cinderfields" },
   { element: "lava", zone: "The Ashen Peaks" },

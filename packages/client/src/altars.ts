@@ -9,7 +9,7 @@ import { canvasShapes, type Shapes } from "./npcSprites";
 /** The element of every altar. */
 export const ALTAR_ELEMENTS: Partial<Record<Marker, Element>> = {
   natureAltar: "nature",
-  steamAltar: "steam",
+  airAltar: "air",
   lavaAltar: "lava",
   fireAltar: "fire",
   iceAltar: "ice",
@@ -75,8 +75,8 @@ export const ELEMENT_SYMBOLS: Record<Element, (s: Shapes) => void> = {
     s.circle(-0.35, 0.3, 0.13, "#4e1a00");
     s.circle(0.35, 0.35, 0.1, "#4e1a00");
   },
-  steam: (s) => {
-    // Three wavy plumes rising, white so they show on the grey stone (the steam color is grey).
+  air: (s) => {
+    // Three wavy plumes rising, white so they show on the grey stone (the air color is grey).
     for (const x of [-0.5, 0, 0.5]) {
       s.line([x, 0.85, x + 0.18, 0.45, x - 0.18, 0.05, x + 0.18, -0.35, x, -0.8], 0.16, "#f5f5f5");
     }

@@ -24,7 +24,7 @@ describe("stats", () => {
       regenPercent: 5,
       armour: 0,
       attack: 10,
-      elementXp: { fire: 0, lava: 0, earth: 0, nature: 0, ice: 0, water: 0, steam: 0 },
+      elementXp: { fire: 0, lava: 0, earth: 0, nature: 0, ice: 0, water: 0, air: 0 },
     });
     expect(elementLevels(DEFAULT_PLAYER_STATS.elementXp)).toEqual(perElement(1));
   });
@@ -46,7 +46,7 @@ describe("stats", () => {
 
   it("total level is the sum of all element levels", () => {
     expect(totalLevel(elementLevels(DEFAULT_PLAYER_STATS.elementXp))).toBe(7);
-    expect(totalLevel({ fire: 3, lava: 0, earth: 2, nature: 0, ice: 0, water: 5, steam: 1 })).toBe(11);
+    expect(totalLevel({ fire: 3, lava: 0, earth: 2, nature: 0, ice: 0, water: 5, air: 1 })).toBe(11);
   });
 
   it("computes health regen in HP per second", () => {
@@ -143,7 +143,7 @@ describe("stats", () => {
       const levels = elementLevels(t.stats.elementXp);
       return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, levels[t.element], t.spawnMarker];
     };
-    expect(row("Crow")).toEqual([345, 18, 200, 30, "steam", 22, "crowSpawn"]);
+    expect(row("Crow")).toEqual([345, 18, 200, 30, "air", 22, "crowSpawn"]);
     expect(row("Wolf")).toEqual([365, 28, 300, 200, "ice", 27, "wolfSpawn"]);
     expect(row("Gollum")).toEqual([655, 89, 120, 100, "earth", 34, "gollumSpawn"]);
     expect(row("Lava Gollum")).toEqual([740, 97, 120, 100, "lava", 38, "lavaGollumSpawn"]);
@@ -312,9 +312,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
     });
     expect(rows).toEqual([
       ["Mountain Goat", "earth", 40, 650, 30, 220, 35, 300, { herdRange: 150 }],
-      ["Harpy", "steam", 44, 800, 45, 280, 180, 450, { style: "ranged" }],
+      ["Harpy", "air", 44, 800, 45, 280, 180, 450, { style: "ranged" }],
       ["Snow Leopard", "ice", 48, 950, 50, 310, 200, 450, { bloodlust: { belowHealthPercent: 50, bonusPercent: 50 } }],
-      ["Storm Spirit", "steam", 52, 1100, 60, 190, 200, 350, { lifeStealPercent: 25, style: "magic" }],
+      ["Storm Spirit", "air", 52, 1100, 60, 190, 200, 350, { lifeStealPercent: 25, style: "magic" }],
       ["Mountain Troll", "nature", 56, 2000, 45, 130, 150, 300, { constantRegenPercent: 1 }],
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
       ["Dragon", "fire", 78, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2 }],

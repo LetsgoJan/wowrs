@@ -11,7 +11,7 @@ describe("elemental armour", () => {
     expect(new Set(ARMOUR_ITEMS).size).toBe(ARMOUR_ITEMS.length);
     for (const item of ARMOUR_ITEMS) expect(isItemType(item)).toBe(true);
     expect((["fireHelmet", "fireArmour", "fireLeggings", "fireGloves", "fireBoots"] as const).map((i) => equipmentSlotOf(i))).toEqual(["head", "chest", "legs", "hands", "feet"]);
-    expect(armourOf("steamGloves")).toEqual({ element: "steam", piece: "Gloves", slot: "hands" });
+    expect(armourOf("airGloves")).toEqual({ element: "air", piece: "Gloves", slot: "hands" });
     expect(armourOf("fireTalisman")).toBeUndefined();
   });
 

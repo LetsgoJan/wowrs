@@ -1,5 +1,5 @@
 /** The 7 elements, in the order of keys 1 to 7. */
-export const ELEMENTS = ["fire", "lava", "earth", "nature", "ice", "water", "steam"] as const;
+export const ELEMENTS = ["fire", "lava", "earth", "nature", "ice", "water", "air"] as const;
 
 export type Element = (typeof ELEMENTS)[number];
 
@@ -10,7 +10,7 @@ export const ELEMENT_COLORS: Record<Element, string> = {
   nature: "#43a047", // green
   ice: "#81d4fa", // light blue
   water: "#1e63d6", // blue
-  steam: "#9e9e9e", // grey
+  air: "#9e9e9e", // grey
 };
 
 export function isElement(value: unknown): value is Element {
@@ -29,10 +29,10 @@ export function elementForKey(key: string): Element | null {
  * each is strong against the next one, and good against the two after that.
  */
 export const ELEMENT_ADVANTAGES: Record<Element, { strong: Element; good: readonly Element[] }> = {
-  fire: { strong: "ice", good: ["earth", "steam"] },
-  ice: { strong: "earth", good: ["steam", "lava"] },
-  earth: { strong: "steam", good: ["lava", "nature"] },
-  steam: { strong: "lava", good: ["nature", "water"] },
+  fire: { strong: "ice", good: ["earth", "air"] },
+  ice: { strong: "earth", good: ["air", "lava"] },
+  earth: { strong: "air", good: ["lava", "nature"] },
+  air: { strong: "lava", good: ["nature", "water"] },
   lava: { strong: "nature", good: ["water", "fire"] },
   nature: { strong: "water", good: ["fire", "ice"] },
   water: { strong: "fire", good: ["ice", "earth"] },

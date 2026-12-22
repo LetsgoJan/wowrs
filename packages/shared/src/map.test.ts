@@ -65,7 +65,7 @@ describe("map legend", () => {
       innerDoor: "#6b3a12",
       furniture: "#6a4a2e",
       natureAltar: "#d900ff",
-      steamAltar: "#991fb1",
+      airAltar: "#991fb1",
       lavaAltar: "#bb2cb6",
       fireAltar: "#bd5dbe",
       iceAltar: "#d063d4",

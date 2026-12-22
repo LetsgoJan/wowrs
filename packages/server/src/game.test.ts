@@ -113,7 +113,7 @@ describe("Game", () => {
 
 function fakeProgress() {
   return {
-    styleXp: meleeOnly({ earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, steam: 0, water: 0 }),
+    styleXp: meleeOnly({ earth: 0, fire: 0, ice: 0, lava: 0, nature: 0, air: 0, water: 0 }),
     unlockedSpells: [],
     element: "fire" as const,
     mapId: "town" as const,

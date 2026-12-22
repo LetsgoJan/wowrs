@@ -12,7 +12,7 @@ import { tileCenter, type GameMap, type Marker } from "./map";
 /** The element of every altar. */
 export const ALTAR_ELEMENTS: Partial<Record<Marker, Element>> = {
   natureAltar: "nature",
-  steamAltar: "steam",
+  airAltar: "air",
   lavaAltar: "lava",
   fireAltar: "fire",
   iceAltar: "ice",

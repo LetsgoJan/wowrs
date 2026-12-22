@@ -49,8 +49,8 @@ describe("LevelUpPopups", () => {
   it("shows popups for several elements at once", () => {
     const p = new LevelUpPopups();
     p.update(0, inMelee(perElement(1)));
-    p.update(50, inMelee({ ...perElement(1), fire: 2, steam: 2 }));
-    expect(p.visible(50).map((v) => v.text)).toEqual(["Fire melee level 2!", "Steam melee level 2!"]);
+    p.update(50, inMelee({ ...perElement(1), fire: 2, air: 2 }));
+    expect(p.visible(50).map((v) => v.text)).toEqual(["Fire melee level 2!", "Air melee level 2!"]);
   });
 
   it("shows a level up in every combat style, also when switching style", () => {

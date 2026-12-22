@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ELEMENTS, emptyInventory, type BallState, type JobView, type WorkState } from "@wowrs/shared";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./soundEvents";
 
-const LEVELS = { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, steam: 1 };
+const LEVELS = { fire: 1, lava: 1, earth: 1, nature: 1, ice: 1, water: 1, air: 1 };
 
 function ball(id: string, changes: Partial<BallState> = {}): BallState {
   return {

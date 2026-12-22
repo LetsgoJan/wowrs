@@ -10,7 +10,7 @@ describe("the leaderboard window", () => {
 
   it("shows rank, name, total level and the best element with its level", () => {
     expect(leaderboardHeaders("totalLevel")).toEqual(["#", "Name", "Total level", "Best element"]);
-    expect(leaderboardCells("totalLevel", { rank: 3, name: "Bob", value: 42, best: "steam", bestLevel: 12 })).toEqual(["3", "Bob", "42", "Steam 12"]);
+    expect(leaderboardCells("totalLevel", { rank: 3, name: "Bob", value: 42, best: "air", bestLevel: 12 })).toEqual(["3", "Bob", "42", "Air 12"]);
     expect(ownPlaceText("totalLevel", { rank: 12, name: "Me", value: 40, best: "fire", bestLevel: 9 })).toBe("You: #12, total level 40");
   });
 

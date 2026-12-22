@@ -86,8 +86,8 @@ describe("parseClientMessage", () => {
     for (const keys of ["[]", "[16]", "[-1]", "[1.5]", "[true]", "5", JSON.stringify(Array(61).fill(1))]) {
       expect(parseClientMessage(`{"type":"steps","seq":1,"keys":${keys}}`)).toBeNull();
     }
-    expect(parseClientMessage('{"type":"setElement","element":"air"}')).toBeNull();
-    expect(parseClientMessage('{"type":"choosePet","pet":"air"}')).toBeNull();
+    expect(parseClientMessage('{"type":"setElement","element":"wood"}')).toBeNull();
+    expect(parseClientMessage('{"type":"choosePet","pet":"wood"}')).toBeNull();
     expect(parseClientMessage('{"type":"choosePet"}')).toBeNull();
   });
 

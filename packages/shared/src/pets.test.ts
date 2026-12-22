@@ -20,6 +20,6 @@ describe("pets", () => {
 
   it("lists the unlocked pets in the order of the elements", () => {
     expect(unlockedPets(levels())).toEqual([]);
-    expect(unlockedPets(levels({ steam: 99, fire: 99 }))).toEqual(["fire", "steam"]);
+    expect(unlockedPets(levels({ air: 99, fire: 99 }))).toEqual(["fire", "air"]);
   });
 });

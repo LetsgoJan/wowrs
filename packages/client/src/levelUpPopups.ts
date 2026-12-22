@@ -94,7 +94,7 @@ export function drawLevelUpPopups(
     const x = screenWidth / 2;
     const y = screenHeight / 2 - 100 + i * 56 - popup.rise;
     ctx.globalAlpha = popup.alpha;
-    // Black outline keeps light colors (ice, steam) readable on the white world.
+    // Black outline keeps light colors (ice, air) readable on the white world.
     ctx.lineWidth = 5;
     ctx.strokeStyle = "#000";
     ctx.strokeText(popup.text, x, y);

@@ -147,8 +147,8 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
   {
     name: "Crow",
     radius: 7,
-    element: "steam",
-    stats: npcStats(345, 18, xpWithLevel("steam", 22)),
+    element: "air",
+    stats: npcStats(345, 18, xpWithLevel("air", 22)),
     speed: 200,
     aggroRange: 30,
     leashRange: DEFAULT_NPC_LEASH_RANGE,
@@ -376,8 +376,8 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
   {
     name: "Harpy",
     radius: 10,
-    element: "steam",
-    stats: npcStats(800, 45, xpWithLevel("steam", 44)),
+    element: "air",
+    stats: npcStats(800, 45, xpWithLevel("air", 44)),
     speed: 280,
     aggroRange: 180,
     leashRange: 450,
@@ -397,8 +397,8 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
   {
     name: "Storm Spirit",
     radius: 11,
-    element: "steam",
-    stats: npcStats(1100, 60, xpWithLevel("steam", 52)),
+    element: "air",
+    stats: npcStats(1100, 60, xpWithLevel("air", 52)),
     speed: 190,
     aggroRange: 200,
     leashRange: 350,
@@ -548,7 +548,7 @@ export const NPC_TYPES: readonly NpcType[] = [
   ...GROWN_UP_NPC_TYPES,
   baby("Goblin", npcStats(50, 5, perElement(0)), "babyGoblinSpawn"),
   baby("Mosquito", npcStats(25, 4, xpWithLevel("nature", 2)), "babyMosquitoSpawn"),
-  baby("Crow", npcStats(70, 7, xpWithLevel("steam", 3)), "babyCrowSpawn"),
+  baby("Crow", npcStats(70, 7, xpWithLevel("air", 3)), "babyCrowSpawn"),
   baby("Crab", npcStats(60, 8, xpWithLevel("water", 4)), "babyCrabSpawn"),
   baby("Snow Fox", npcStats(80, 12, xpWithLevel("ice", 6)), "babySnowFoxSpawn"),
 ].map((t) => {

@@ -283,7 +283,7 @@ interface Biome {
 }
 
 const WATER = 0;
-const STEAM = 1;
+const AIR = 1;
 const NATURE = 2;
 const FIRE = 3;
 const LAVA = 4;
@@ -335,10 +335,10 @@ const water: Biome = {
 };
 
 /** Mistmire: firm ground between pools of deep and shallow water, with clumps of trees; strong NPCs on the narrow ways. */
-const swampRoute = trail(STEAM, MEADOW_RADIUS, ALTAR_DISTANCE, (d) => (34 * Math.sin(d / 41) + 14 * Math.sin(d / 13 + 1)) * Math.min(1, (d - MEADOW_RADIUS) / 40, (ALTAR_DISTANCE - d) / 40));
-const steam: Biome = {
+const swampRoute = trail(AIR, MEADOW_RADIUS, ALTAR_DISTANCE, (d) => (34 * Math.sin(d / 41) + 14 * Math.sin(d / 13 + 1)) * Math.min(1, (d - MEADOW_RADIUS) / 40, (ALTAR_DISTANCE - d) / 40));
+const air: Biome = {
   paint() {
-    forEachOwn(STEAM, (x, y, d) => {
+    forEachOwn(AIR, (x, y, d) => {
       const n = noise(x, y, 16, 11);
       const deep = 0.6 - 0.07 * depth(d);
       let t: Terrain = "ground";
@@ -349,9 +349,9 @@ const steam: Biome = {
       terrain[index(x, y)] = d < MEADOW_RADIUS + 6 ? "ground" : t;
     });
     // One way through stays open, 4 tiles wide.
-    stroke(STEAM, swampRoute, 2, "ground");
-    const a = altarOf(STEAM);
-    disk(STEAM, a.x, a.y, 11, "ground");
+    stroke(AIR, swampRoute, 2, "ground");
+    const a = altarOf(AIR);
+    disk(AIR, a.x, a.y, 11, "ground");
   },
   populate() {
     // On the way: Bog Trolls block it, the Hydra waits before the altar.
@@ -362,7 +362,7 @@ const steam: Biome = {
     const beforeAltar = swampRoute[swampRoute.length - 8];
     markNear("hydraSpawn", beforeAltar.x, beforeAltar.y, "ground");
     for (let g = 0; g < 6; g++) {
-      const p = spot(STEAM, between(80, 180), between(-60, 60));
+      const p = spot(AIR, between(80, 180), between(-60, 60));
       for (let tries = 0; tries < 30; tries++) {
         const q = { x: p.x + between(-12, 12), y: p.y + between(-12, 12) };
         if (freeFloor(Math.round(q.x), Math.round(q.y), "ground", 3) && reach[index(Math.round(q.x), Math.round(q.y))]) {
@@ -371,13 +371,13 @@ const steam: Biome = {
         }
       }
     }
-    scatter("leechSpawn", 14, STEAM, "shallowWater", 70, 320, 8);
-    scatter("swampToadSpawn", 10, STEAM, "ground", 120, 260, 10);
-    scatter("crowSpawn", 8, STEAM, "darkGrass", 90, 240, 8);
-    scatter("frogSpawn", 6, STEAM, "ground", 70, 200, 12);
-    scatter("bogTrollSpawn", 3, STEAM, "ground", 200, 300, 20);
-    scatter("bogTrollSpawn", 4, STEAM, "ground", 280, 345, 14);
-    const a = altarOf(STEAM);
+    scatter("leechSpawn", 14, AIR, "shallowWater", 70, 320, 8);
+    scatter("swampToadSpawn", 10, AIR, "ground", 120, 260, 10);
+    scatter("crowSpawn", 8, AIR, "darkGrass", 90, 240, 8);
+    scatter("frogSpawn", 6, AIR, "ground", 70, 200, 12);
+    scatter("bogTrollSpawn", 3, AIR, "ground", 200, 300, 20);
+    scatter("bogTrollSpawn", 4, AIR, "ground", 280, 345, 14);
+    const a = altarOf(AIR);
     markNear("bogTrollSpawn", a.x + 6, a.y, "ground");
     markNear("bogTrollSpawn", a.x - 6, a.y, "ground");
   },
@@ -800,7 +800,7 @@ const ice: Biome = {
 };
 const ringValleyEnd = { x: 0, y: 0 };
 
-const BIOMES: Record<number, Biome> = { [WATER]: water, [STEAM]: steam, [NATURE]: nature, [FIRE]: fire, [LAVA]: lava, [EARTH]: earth, [ICE]: ice };
+const BIOMES: Record<number, Biome> = { [WATER]: water, [AIR]: air, [NATURE]: nature, [FIRE]: fire, [LAVA]: lava, [EARTH]: earth, [ICE]: ice };
 
 /** The seeds of every biome, for its terrain and for its NPCs: a change in one biome leaves the others as they are. */
 const SEEDS: readonly (readonly [paint: number, populate: number])[] = [
@@ -822,7 +822,7 @@ Object.values(BIOMES).forEach((b, i) => {
 // The altars stand on the floor around them.
 const altarMarker: Record<FrelyordBiome, Marker> = {
   water: "waterAltar",
-  steam: "steamAltar",
+  air: "airAltar",
   nature: "natureAltar",
   fire: "fireAltar",
   lava: "lavaAltar",

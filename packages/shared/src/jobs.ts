@@ -40,7 +40,7 @@ export const JOBS: Record<JobId, JobInfo> = {
   smelting: job("lava", "Smelting", "smelt", 7, 6),
   cooking: job("fire", "Cooking", "cook", 8, 6),
   iceSawing: job("ice", "Ice sawing", "saw ice", 9, 8),
-  brewing: job("steam", "Brewing", "brew", 10, 12),
+  brewing: job("air", "Brewing", "brew", 10, 12),
 };
 
 /**

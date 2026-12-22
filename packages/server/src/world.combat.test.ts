@@ -153,11 +153,11 @@ describe("World: experience", () => {
   it("gives XP to whichever element is active at the time", () => {
     const { world } = fight();
     world.tick(1000);
-    chooseSpell(world, "a", "steam"); // steam has no bonus against earth either
+    chooseSpell(world, "a", "air"); // air has no bonus against earth either
     world.tick(1000);
     const a = ball(world, "a");
     expect(a.elementXp.earth).toBeCloseTo(10);
-    expect(a.elementXp.steam).toBeCloseTo(10);
+    expect(a.elementXp.air).toBeCloseTo(10);
   });
 
   it("only counts damage actually dealt, not overkill", () => {
@@ -273,12 +273,12 @@ describe("World: elemental damage bonus", () => {
     expect(fightAs("fire").goblin.health).toBeCloseTo(50 - 12.5);
   });
 
-  it("no bonus: steam vs earth", () => {
-    expect(fightAs("steam").goblin.health).toBeCloseTo(50 - 10);
+  it("no bonus: air vs earth", () => {
+    expect(fightAs("air").goblin.health).toBeCloseTo(50 - 10);
   });
 
-  it("applies to NPCs too: earth vs steam is +50%, earth vs lava is +25%", () => {
-    expect(fightAs("steam").player.health).toBeCloseTo(FULL - 7.5);
+  it("applies to NPCs too: earth vs air is +50%, earth vs lava is +25%", () => {
+    expect(fightAs("air").player.health).toBeCloseTo(FULL - 7.5);
     expect(fightAs("lava").player.health).toBeCloseTo(FULL - 6.25);
     expect(fightAs("fire").player.health).toBeCloseTo(FULL - 5);
   });

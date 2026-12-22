@@ -130,7 +130,7 @@ describe("the admin window", () => {
       [{ coins: "-1" }, "Coins: fill in a whole number from 0."],
       [{ coins: "1.5" }, "Coins: fill in a whole number from 0."],
       [{ health: "0" }, "Health: fill in a number above 0."],
-      [{ element: "wood" }, "Active element: choose one of fire, lava, earth, nature, ice, water, steam."],
+      [{ element: "wood" }, "Active element: choose one of fire, lava, earth, nature, ice, water, air."],
       [{ inventory: '["sword"]' }, 'Inventory: "sword" is not an item.'],
       [{ inventory: "[" }, "Inventory: this is not valid JSON."],
       [{ inventory: '["salvage"]' }, "The inventory has an item of Forty Paces, but the character is not at the step of that item. Take it out too, or change the quest."],

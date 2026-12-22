@@ -411,7 +411,7 @@ function duel(type: CalledNpcType, level: number, potions: number): number | nul
 
 /**
  * Plays the attack like a good player: an inventory full of potions, the first wave one by one with a rest after each, nature
- * in melee against the Warden, steam with ranged against his sailors (shooting the nearest), and a rest after each shield.
+ * in melee against the Warden, air with ranged against his sailors (shooting the nearest), and a rest after each shield.
  */
 function playWell(level: number): { won: boolean; potions: number } {
   let potions = emptyInventory().length;
@@ -435,7 +435,7 @@ function playWell(level: number): { won: boolean; potions: number } {
       world.putPlayer(me);
     }
     shielded = !!boss?.shielded;
-    world.setElement("a", shielded ? "steam" : "nature");
+    world.setElement("a", shielded ? "air" : "nature");
     world.setStyle("a", shielded ? "ranged" : "melee");
     const me = world.snapshot().find((b) => b.id === "a");
     const sailors = world.snapshot().filter((b) => b.name === DROWNED_SAILOR);

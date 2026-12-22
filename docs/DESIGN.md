@@ -62,7 +62,7 @@
   | #fffb00 | sand | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
-  | #991fb1 | steam altar | yes |
+  | #991fb1 | air altar | yes |
   | #bb2cb6 | lava altar | yes |
   | #bd5dbe | fire altar | yes |
   | #d063d4 | ice altar | yes |
@@ -210,7 +210,7 @@
   and NPCs cannot move through it (they slide around it, like around a ball). It is drawn as a big
   round grey stone seen from above (lit from the upper left, with a shadow to the lower right), with the symbol
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
-  nature a leaf, ice a snowflake, water a drop, steam three white rising plumes.
+  nature a leaf, ice a snowflake, water a drop, air three white rising plumes.
 - Every map built from an image has exactly one player spawn and exactly one wizard spawn. The inside of a house
   (see Insides of houses) has a player spawn and no Wizard.
 - Houses, doors, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen
@@ -519,10 +519,10 @@
   - The Shattered Isles (water): sea, with three chains of sand and shallow water islands that lead from the beach of the
     meadow to the island of the altar. All three can be walked from begin to end. The NPCs on the three ways are of about the same level, but each way has other
     elements: water and ice on the western one (Crabs, Snow Foxes, Sea Lions, Wolves, Sharks, Yetis), earth and
-    nature in the middle (Goblins, Swamp Toads, Turtles, Ents, Bog Trolls, Gollums), fire, steam and lava on the eastern
+    nature in the middle (Goblins, Swamp Toads, Turtles, Ents, Bog Trolls, Gollums), fire, air and lava on the eastern
     one (Fire Imps, Crows, Lava Gollums, Fire Elementals). So which way is easiest depends on the element of the
     player. Water Spirits and a Shark guard the altar.
-  - Mistmire (steam): a swamp that is a mess: firm ground between pools of deep and shallow water and clumps of
+  - Mistmire (air): a swamp that is a mess: firm ground between pools of deep and shallow water and clumps of
     trees, with dark grass. One narrow way winds through to the altar; the rest has dead ends and pockets that cannot
     be reached. Bog Trolls stand on the narrow way, the Hydra waits before the altar, swarms of Mosquitoes, Leeches in
     the shallow water, Frogs, Swamp Toads, and Crows.
@@ -620,7 +620,7 @@
 | 4 | nature | green |
 | 5 | ice | light blue |
 | 6 | water | blue |
-| 7 | steam | grey |
+| 7 | air | grey |
 
 ## Player or NPC
 - A player is drawn as a very simple figure seen from above, made of simple shapes: shoulders
@@ -656,7 +656,7 @@
 | Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
 | Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 25, every other element level 1 | 31 |
 | Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
-| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | steam; steam level 22, every other element level 1 | 28 |
+| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | air; air level 22, every other element level 1 | 28 |
 | Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice; ice level 27, every other element level 1 | 33 |
 | Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
 | Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
@@ -702,7 +702,7 @@
   |---|---|---|---|---|---|---|---|---|---|---|
   | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
   | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 300 | steam; steam level 3, every other element level 1 | 9 |
+  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 300 | air; air level 3, every other element level 1 | 9 |
   | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 30 | 300 | water; water level 4, every other element level 1 | 10 |
   | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
@@ -712,9 +712,9 @@
   | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
   |---|---|---|---|---|---|---|---|---|---|---|
   | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 35 | 300 | earth; earth level 40, every other element level 1 | 46 |
-  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | steam; steam level 44, every other element level 1 | 50 |
+  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | air; air level 44, every other element level 1 | 50 |
   | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 200 | 450 | ice; ice level 48, every other element level 1 | 54 |
-  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | steam; steam level 52, every other element level 1 | 58 |
+  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air; air level 52, every other element level 1 | 58 |
   | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 56, every other element level 1 | 62 |
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
   | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire; fire level 78, every other element level 1 | 84 |
@@ -965,7 +965,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
   Characters saved before there were two maps are in Frelyord. Characters saved on the map by its old
-  name "world" are in Frelyord. When the starter town grew
+  name "world" are in Frelyord. What was saved while air was still called steam (XP, spells, the active element, the pet,
+  armour) is that of air now. When the starter town grew
   (60 tiles to the west, 150 to the north), positions saved in the old town moved with it to the
   same spot.
 - The total play time of every character, account or guest, is saved too: the time it is in the world, over all visits
@@ -1085,10 +1086,10 @@ combat style. Armour does nothing yet; it is only displayed.
 
   | Element | +50% damage against | +25% damage against |
   |---|---|---|
-  | fire | ice | earth, steam |
-  | ice | earth | steam, lava |
-  | earth | steam | lava, nature |
-  | steam | lava | nature, water |
+  | fire | ice | earth, air |
+  | ice | earth | air, lava |
+  | earth | air | lava, nature |
+  | air | lava | nature, water |
   | lava | nature | water, fire |
   | nature | water | fire, ice |
   | water | fire | ice, earth |
@@ -1386,7 +1387,7 @@ combat style. Armour does nothing yet; it is only displayed.
   - a fire bullet fired: a short rising hiss; a fire bullet hitting something: a small burst;
   - a level up (a player's level of an element goes up): a short rising tune of three notes;
   - switching elemental spell (a player's active element changes): a short sound of the new element: fire flares up,
-    lava bubbles, earth thumps, nature rustles, ice tinkles, water drips, steam puffs;
+    lava bubbles, earth thumps, nature rustles, ice tinkles, water drips, air puffs;
   - getting frozen (by a Yeti): a crack of ice.
 - Only the own player hears:
   - an elemental spell unlocked at its altar, in time with its animation: a metal lock that rattles harder and higher
@@ -1643,7 +1644,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | earth | a pebble with little legs |
   | ice | a little penguin |
   | lava | a glowing slug |
-  | steam | a little cloud that puffs |
+  | air | a little cloud that puffs |
 
 ## Jobs
 - In and around the starter town every element has a job: a work spot where a player plays a
@@ -1675,7 +1676,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | lava | Smelting | 7 | the smithy (a house in the town) | about 6 s | 192 | 38 |
   | fire | Cooking | 8 | the kitchen (a house in the town) | about 6 s | 204 | 41 |
   | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 288 | 58 |
-  | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 456 | 91 |
+  | air | Brewing | 10 | the brewery (a house in the town) | about 12 s | 456 | 91 |
 
 - A success shows the XP like XP from combat (the XP bar of that element and the XP popup). Handing in items
   shows a short "+45 coins" text in gold above the player's ball that rises and fades in 1.5
@@ -1792,12 +1793,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   faint band of 20 units around the line, the line dotted in dark blue with a ring at its end, the
   sawn part in white, and the seconds left above their ball (red in the last 3 seconds).
 - Brewing: E at the brewing kettle in the brewery starts it. Three valves sit around the kettle.
-  One valve at a time whistles (steam comes out) while a pressure gauge fills in 2.5 seconds:
+  One valve at a time whistles (air comes out) while a pressure gauge fills in 2.5 seconds:
   touching that valve and pressing E before the gauge is full releases it, and the next valve
   whistles. 5 releases fill a barrel (success); a full gauge bursts it (fail). The valves sit on
   the rim of the kettle, on sides where a ball can stand (not against a wall), as far apart as
   possible. E elsewhere, or at a valve that does not whistle, does nothing. The brewer sees the
-  valves (the whistling one yellow, with steam puffs), a pressure gauge above their ball (green,
+  valves (the whistling one yellow, with puffs of air), a pressure gauge above their ball (green,
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
 ## Quests
@@ -1909,7 +1910,7 @@ The attack on the village:
 - Balance (a test plays out these fights; the user tried it before the combat styles, and for a real player it could be done
   from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield,
-  every monster of the first wave in its own combat style, nature in melee against the Warden and steam with ranged against
+  every monster of the first wave in its own combat style, nature in melee against the Warden and air with ranged against
   his sailors, shooting the nearest through the shielded Warden) just wins with level 37 in every element, with no potion
   left, and loses at level 36. (With melee only, before the combat styles, this was level 40 and 39.)
 

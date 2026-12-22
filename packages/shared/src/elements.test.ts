@@ -15,7 +15,7 @@ describe("elements", () => {
 
   it("maps keys 1 to 7 to the elements", () => {
     expect(elementForKey("1")).toBe("fire");
-    expect(elementForKey("7")).toBe("steam");
+    expect(elementForKey("7")).toBe("air");
     expect(elementForKey("0")).toBeNull();
     expect(elementForKey("8")).toBeNull();
     expect(elementForKey("w")).toBeNull();
@@ -24,10 +24,10 @@ describe("elements", () => {
 
 describe("elemental damage bonus", () => {
   it.each([
-    ["fire", "ice", "earth", "steam"],
-    ["ice", "earth", "steam", "lava"],
-    ["earth", "steam", "lava", "nature"],
-    ["steam", "lava", "nature", "water"],
+    ["fire", "ice", "earth", "air"],
+    ["ice", "earth", "air", "lava"],
+    ["earth", "air", "lava", "nature"],
+    ["air", "lava", "nature", "water"],
     ["lava", "nature", "water", "fire"],
     ["nature", "water", "fire", "ice"],
     ["water", "fire", "ice", "earth"],
@@ -46,7 +46,7 @@ describe("elemental damage bonus", () => {
 describe("elementMatchups", () => {
   it("lists strengths and weaknesses of fire", () => {
     expect(elementMatchups("fire")).toEqual({
-      strongAgainst: { plus50: ["ice"], plus25: ["earth", "steam"] },
+      strongAgainst: { plus50: ["ice"], plus25: ["earth", "air"] },
       weakAgainst: { plus50: ["water"], plus25: ["lava", "nature"] },
     });
   });

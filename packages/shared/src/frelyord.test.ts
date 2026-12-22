@@ -270,6 +270,6 @@ describe("Frelyord", () => {
     const elements = new Set(
       npcMarkers.filter((m) => FRELYORD_BIOMES[biomeOf(m).biome].element === "water").map((m) => npcTypeOf.get(m.type)!.element),
     );
-    expect([...elements].sort()).toEqual(["earth", "fire", "ice", "lava", "nature", "steam", "water"]);
+    expect([...elements].sort()).toEqual(["air", "earth", "fire", "ice", "lava", "nature", "water"]);
   });
 });

@@ -11,7 +11,7 @@ const VALVES = [
 ];
 
 describe("brewing", () => {
-  const at = (v: { x: number; y: number }) => testPlayer("a", v.x, v.y + 5, "steam");
+  const at = (v: { x: number; y: number }) => testPlayer("a", v.x, v.y + 5, "air");
 
   it("E while touching the whistling valve releases it; the next valve whistles and the gauge starts again", () => {
     const g = new BrewingGame({ x: 0, y: 0 }, VALVES, () => 0);
@@ -63,11 +63,11 @@ describe("the valves", () => {
 });
 
 describe("brewing as a job", () => {
-  it("at the kettle with steam active and level 10", () => {
+  it("at the kettle with air active and level 10", () => {
     const map = mapFromRows(["ggggggg", "gggggPg", "ggg$ggg", "ggggggg", "ggggggg"]);
     const systems = new JobSystems(map, () => 0);
-    const p = testPlayer("a", tileCenter(3), tileCenter(2) - 14 - BALL_RADIUS, "steam");
-    p.styleXp!.melee.steam = xpForLevel(10);
+    const p = testPlayer("a", tileCenter(3), tileCenter(2) - 14 - BALL_RADIUS, "air");
+    p.styleXp!.melee.air = xpForLevel(10);
     p.coins = 0;
     p.inventory = emptyInventory();
     p.inventory[0] = "malt";

@@ -42,7 +42,7 @@ export type Terrain = (typeof TERRAINS)[number];
 /** Special points on the map. A marker tile looks like (and is) the terrain around it. */
 export const MARKERS = [
   "natureAltar",
-  "steamAltar",
+  "airAltar",
   "lavaAltar",
   "fireAltar",
   "iceAltar",
@@ -186,7 +186,7 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "innerDoor", color: "#6b3a12", code: "[" },
   { item: "furniture", color: "#6a4a2e", code: "]" },
   { item: "natureAltar", color: "#d900ff", code: "A" },
-  { item: "steamAltar", color: "#991fb1", code: "M" },
+  { item: "airAltar", color: "#991fb1", code: "M" },
   { item: "lavaAltar", color: "#bb2cb6", code: "N" },
   { item: "fireAltar", color: "#bd5dbe", code: "O" },
   { item: "iceAltar", color: "#d063d4", code: "Y" },

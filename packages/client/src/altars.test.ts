@@ -32,7 +32,7 @@ function record(element: (typeof ELEMENTS)[number]) {
 describe("ALTAR_ELEMENTS", () => {
   it("gives every altar its element", () => {
     const altars = MARKERS.filter((m) => m.endsWith("Altar"));
-    expect(altars.sort()).toEqual(["earthAltar", "fireAltar", "iceAltar", "lavaAltar", "natureAltar", "steamAltar", "waterAltar"]);
+    expect(altars.sort()).toEqual(["airAltar", "earthAltar", "fireAltar", "iceAltar", "lavaAltar", "natureAltar", "waterAltar"]);
     for (const a of altars) expect(ALTAR_ELEMENTS[a]).toBe(a.replace("Altar", ""));
   });
 });

@@ -6,12 +6,12 @@ export function pressureColor(pressure: number): string {
   return pressure < 0.5 ? "#51cf66" : pressure < 0.8 ? "#ffa94d" : "#ff6b6b";
 }
 
-/** The valves around the kettle (the whistling one blowing steam), a pressure gauge above the ball and the releases. */
+/** The valves around the kettle (the whistling one blowing air), a pressure gauge above the ball and the releases. */
 export function drawBrewing(ctx: CanvasRenderingContext2D, view: Extract<JobView, { job: "brewing" }>, me: BallState, timeMs: number): void {
   view.valves.forEach((v, i) => {
     const whistling = i === view.whistling;
     if (whistling) {
-      // Steam puffs rise from it.
+      // Puffs of air rise from it.
       for (let k = 0; k < 4; k++) {
         const t = ((timeMs / 700 + k / 4) % 1 + 1) % 1;
         const dx = (v.x - view.x) / 18;
