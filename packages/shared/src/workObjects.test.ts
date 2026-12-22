@@ -24,8 +24,8 @@ describe("work objects", () => {
     ]);
   });
 
-  it("names the smithy, kitchen, brewery, bank, General Store, dev board, news board and the roads of the signposts, and the areas of the woodcutter, the quarry and the frozen lake", () => {
+  it("names the smithy, kitchen, brewery, bank, General Store, barracks, dev board, news board and the roads of the signposts, and the areas of the woodcutter, the quarry and the frozen lake", () => {
     const texts = mapPlaceLabels(TOWN_MAP).map((l) => l.text).sort();
-    expect(texts).toEqual(["Bank", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", "Frozen lake", "General Store", "Kitchen", "News board", "Quarry", "Smithy", "Stonecrown", "Woodcutter"]);
+    expect(texts).toEqual(["Bank", "Barracks", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", "Frozen lake", "General Store", "Kitchen", "News board", "Quarry", "Smithy", "Stonecrown", "Woodcutter"]);
   });
 });

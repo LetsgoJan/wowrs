@@ -105,7 +105,7 @@ describe("Game", () => {
     const game = testGame();
     game.addPlayer("a", "Alice");
     const states = game.takeStates();
-    expect(states.map((s) => s.mapId)).toEqual(["frelyord", "town", "smithy", "kitchen", "bank", "store"]);
+    expect(states.map((s) => s.mapId)).toEqual(["frelyord", "town", "smithy", "kitchen", "bank", "store", "barracks"]);
     expect(states[1].balls.some((b) => b.id === "a")).toBe(true);
     expect(states[0].balls.some((b) => b.id === "a")).toBe(false);
   });

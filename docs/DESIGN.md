@@ -261,7 +261,7 @@
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
   mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
-  with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank and the General Store lead inside (see Insides of houses); the others do nothing yet:
+  with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank, the General Store and the barracks lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
 - From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
   (about 26 to 42 tiles long, with a pointed bow).
@@ -294,6 +294,8 @@
 - The L-shaped house west of the square, next to the kitchen (from tile (690, 705)), is the General Store (see General
   Store): "General Store" above its door, and the Shopkeeper inside (see Insides of houses). Its door is on the north side
   of its north wing.
+- The big L-shaped house in the north-west of the town (from tile (696, 623)) is the barracks (see Barracks): "Barracks"
+  above its door on the south side, and the Captain inside (see Insides of houses).
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace of the smithy and the fireplace of the kitchen stand inside them (see Insides of
   houses); the door of the kitchen is in the middle of its east side; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -332,9 +334,9 @@
   The wall and its gates keep them out of the town (see Starter town).
 
 ### Insides of houses
-- The smithy, the kitchen, the bank and the General Store have an inside: each a small map of its own with exactly the
+- The smithy, the kitchen, the bank, the General Store and the barracks have an inside: each a small map of its own with exactly the
   shape of the house on the map of the town (the smithy an H: two wings joined by a hall; the kitchen a rectangle; the
-  bank and the General Store an L). It is
+  bank, the General Store and the barracks an L). It is
   made from the house tiles of the town map, so it always has the shape of the house: the edge of the house is a wall,
   the rest wooden floorboards. Beyond the walls the screen is black.
 - The door is in the same place inside as outside, never in a corner of the house. E near the door (within 30 units
@@ -378,6 +380,14 @@
     (20, 19) stands behind it. Players stay in front of it: talking and selling work across the counter.
   - Behind the counter crates (15-16, 19-20), a strongbox (26-27, 19-20) and a shelf with goods on the south wall
     (15-27, 22; flat).
+- The barracks (26 x 28 tiles): the south wing (1-11, 15-26) is the guardroom, with the front door in its south wall; the
+  north wing (1-24, 1-14) has the Captain's corner in the west and the dormitory in the east.
+  - The guardroom: a long mess table with benches (6-9, 18-21), a rack with swords, spears and axes on the west wall (1, 16-21; flat),
+    crates (10-11, 15-16) and round shields on the south wall (5-10, 26; flat).
+  - The Captain (5, 2) stands behind a desk (4-7, 4-5), under a map of the land on the north wall (3-8, 1; flat).
+  - The dormitory: seven beds, three against the north wall (16-17, 19-20 and 22-23, 1-3) and four against the south
+    wall (13-14, 16-17, 19-20 and 22-23, 12-14), with two straw dummies between them (16-17, 7-8) and (20-21, 7-8). The
+    dummies are only decoration.
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.
@@ -1469,6 +1479,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   name) and a column for melee, ranged and magic (a sword, a bow, a staff), with the level in every cell, and the total
   level with the picture of the skills. The tooltip of a cell tells its name ("Fire ranged"), level and XP in this
   level. The active element and style are marked.
+
+## Barracks
+- The barracks are a house in the starter town (see Starter town). The Captain, a friendly person (radius 10) in a steel
+  breastplate and a helmet with a red plume, stands behind a desk (see Insides of houses) and talks like the Banker (E: "Press E to talk").
 
 ## General Store
 - The General Store is a house in the starter town (see Starter town). The Shopkeeper, a friendly person (radius 10) in a

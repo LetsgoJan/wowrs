@@ -116,6 +116,16 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0.05, 0, 0.3, SKIN);
     s.line([-0.25, 0.42, 0.15, 0.5], 0.06, "#f2c14e");
   },
+  Captain: (s) => {
+    // A steel breastplate over a red tunic, gold shoulder plates, a sword at the hip and a helmet with a red plume.
+    humanoid(s, "#8e2a2a", SKIN);
+    s.line([-0.55, -0.75, 0.45, -0.85], 0.1, "#b0b7be");
+    s.line([-0.3, -0.92, -0.26, -0.62], 0.08, "#c9a227");
+    s.ellipse(0, 0, 0.4, 0.66, "#9aa1a9");
+    bothSides((side) => s.circle(-0.02, side * 0.7, 0.2, "#c9a227"));
+    s.circle(-0.03, 0, 0.44, "#6d757d");
+    s.ellipse(-0.12, 0, 0.42, 0.12, "#c62828");
+  },
   // The people of the quest "Forty Paces" (see Quests in docs/DESIGN.md).
   Aldous: (s) => {
     // An old man in an oilskin coat, with white hair around a bald head and a small lantern.

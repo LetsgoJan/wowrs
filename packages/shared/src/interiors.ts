@@ -233,3 +233,29 @@ export const STORE_PLAN: InteriorPlan = {
     piece("goodsShelf", 15, 22, 13, 1),
   ],
 };
+
+/**
+ * The barracks, an L: the guardroom in the south wing with the front door, the Captain (no marker, see CAPTAIN_PLACE)
+ * and the dormitory in the north wing.
+ */
+export const BARRACKS_PLAN: InteriorPlan = {
+  label: "Barracks",
+  houseTileX: 696,
+  houseTileY: 623,
+  places: [],
+  furniture: [
+    // The guardroom.
+    piece("weaponRack", 1, 16, 1, 6),
+    piece("messTable", 6, 18, 4, 4),
+    piece("crates", 10, 15, 2, 2),
+    piece("shields", 5, 26, 6, 1),
+    // The Captain's corner.
+    piece("wallMap", 3, 1, 6, 1),
+    piece("desk", 4, 4, 4, 2),
+    // The dormitory: beds along both walls, straw dummies between them.
+    ...[16, 19, 22].map((x) => piece("bed", x, 1, 2, 3)),
+    ...[13, 16, 19, 22].map((x) => piece("bed", x, 12, 2, 3)),
+    piece("strawDummy", 16, 7, 2, 2),
+    piece("strawDummy", 20, 7, 2, 2),
+  ],
+};

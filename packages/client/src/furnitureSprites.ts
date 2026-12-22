@@ -280,6 +280,76 @@ export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h:
     crate(w * 0.5, 0.1, w * 0.45);
     crate(w * 0.2, h * 0.52, h * 0.45);
   },
+  bed: (s, w, h) => {
+    // A wooden bed with a white sheet, a pillow and a dark red blanket.
+    rect(s, 0.08, 0.05, w - 0.16, h - 0.1, WOOD_DARK);
+    rect(s, 0.2, 0.18, w - 0.4, h - 0.36, "#e8e2d2");
+    s.ellipse(w / 2, 0.55, w * 0.3, 0.26, "#ffffff");
+    rect(s, 0.2, h * 0.38, w - 0.4, h * 0.56, "#7d2b2b");
+    rect(s, 0.2, h * 0.38, w - 0.4, 0.2, "#a34a43");
+  },
+  messTable: (s, w, h) => {
+    // A long table with a bench on both sides, plates, mugs and a loaf of bread.
+    for (const x of [0.05, w - 0.75]) {
+      rect(s, x, 0.2, 0.7, h - 0.4, WOOD);
+      s.line([x + 0.35, 0.25, x + 0.35, h - 0.25], 0.04, WOOD_DARK);
+    }
+    rect(s, 0.95, 0.05, w - 1.9, h - 0.1, WOOD_LIGHT);
+    for (let y = 0.6; y < h - 0.3; y += 0.95) {
+      for (const x of [1.3, w - 1.3]) {
+        s.circle(x, y, 0.24, "#cfd3d6");
+        s.circle(x, y, 0.12, "#b5763a");
+      }
+      s.circle(w / 2 + 0.1, y + 0.4, 0.13, WOOD_DARK);
+    }
+    s.ellipse(w / 2, h / 2, 0.18, 0.36, "#c98a3d");
+  },
+  weaponRack: (s, w, h) => {
+    // A rail on the (west) wall with swords, spears and axes sticking out of it.
+    rect(s, 0.02, 0, 0.2, h, WOOD_DARK);
+    for (let i = 0; i < h; i++) {
+      const y = i + 0.5;
+      const kind = i % 3;
+      if (kind === 0) {
+        s.line([0.1, y, w * 0.95, y], 0.12, "#b0b7be");
+        s.line([0.32, y - 0.18, 0.32, y + 0.18], 0.08, GOLD_DARK);
+      } else if (kind === 1) {
+        s.line([0.1, y, w * 0.75, y], 0.07, WOOD_LIGHT);
+        s.poly([w * 0.7, y - 0.13, w * 0.98, y, w * 0.7, y + 0.13], IRON_LIGHT);
+      } else {
+        s.line([0.1, y, w * 0.85, y], 0.08, WOOD_LIGHT);
+        s.poly([w * 0.6, y, w * 0.55, y + 0.36, w * 0.95, y + 0.36, w * 0.85, y], IRON);
+      }
+    }
+  },
+  shields: (s, w, h) => {
+    // Round shields in a row on the wall, red and blue in turn, with an iron boss.
+    for (let i = 0; i < Math.floor(w / 1.2); i++) {
+      const x = 0.6 + i * 1.2;
+      s.circle(x, h / 2, 0.45, IRON);
+      s.circle(x, h / 2, 0.36, i % 2 === 0 ? "#a4282c" : "#2f5f9e");
+      s.circle(x, h / 2, 0.12, GOLD);
+    }
+  },
+  wallMap: (s, w, h) => {
+    // A map of the land on parchment, with the sea, a road and red marks.
+    rect(s, 0, 0.05, w, h - 0.1, "#e2cf9c");
+    s.ellipse(w * 0.8, h / 2, w * 0.14, h * 0.3, "#7fb0c9");
+    s.ellipse(w * 0.22, h / 2, w * 0.15, h * 0.28, "#86a35c");
+    s.line([w * 0.1, h * 0.7, w * 0.45, h * 0.4, w * 0.65, h * 0.6], 0.06, WOOD_DARK);
+    for (const x of [0.3, 0.52]) s.circle(w * x, h * 0.4, 0.1, "#c62828");
+  },
+  strawDummy: (s, w, h) => {
+    // A straw man on a pole for sword practice, from above: arms wide, a sack for a head and a target on the chest.
+    const cx = w / 2;
+    const cy = h / 2;
+    s.circle(cx, cy, Math.min(w, h) * 0.42, WOOD_DARK);
+    s.line([0.15, cy, w - 0.15, cy], 0.3, "#d9b451");
+    s.ellipse(cx, cy, 0.5, 0.42, "#c79c3a");
+    s.circle(cx, cy, 0.3, "#e6d7b5");
+    s.line([cx - 0.12, cy - 0.12, cx + 0.12, cy + 0.12], 0.06, "#a4282c");
+    s.line([cx + 0.12, cy - 0.12, cx - 0.12, cy + 0.12], 0.06, "#a4282c");
+  },
 };
 
 /** Draws the furniture of this map (none outside the houses), in world coordinates. */
