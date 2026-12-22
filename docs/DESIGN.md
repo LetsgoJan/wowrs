@@ -591,9 +591,9 @@
 
   | Phase | Style | Health | It moves | The ground shakes | Creatures: 1 per player every |
   |---|---|---|---|---|---|
-  | 1: the trunk | ranged | 15,000 | 150 | within 200 units | 10 seconds |
-  | 2: the branches | magic | 5 x 1,500 | 150 | within 100 units | 7.5 seconds |
-  | 3: on fire | melee | 12,000 | stands still | no | 5 seconds |
+  | 1: the trunk | ranged | 15,000 | 150 | within 200 units | 20 seconds |
+  | 2: the branches | magic | 5 x 1,500 | 150 | within 100 units | 15 seconds |
+  | 3: on fire | melee | 12,000 | stands still | no | 10 seconds |
 
 - It walks to random places in the grove, with bends, not in circles. Its edge never comes closer than 100 units to the trees around the grove. Players do not stop it.
 - Shaking the ground: one hit of 1,000 damage every second for everybody within the range (from its middle to that of the player). A ring shows the range.

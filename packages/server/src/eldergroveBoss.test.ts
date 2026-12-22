@@ -312,7 +312,7 @@ describe("the creatures that help", () => {
     run(400, () => { alive(); heal(ball("b")); });
     expect(helpers()).toHaveLength(2);
     const ids = new Set(helpers().map((b) => b.id));
-    run(120_000, () => {
+    run(MAX_HELPERS_PER_PLAYER * HELPER_MS[0], () => {
       alive();
       heal(ball("b"));
       p.x = GROVE.x + GROVE_ARENA.radius - 5; // at the edge

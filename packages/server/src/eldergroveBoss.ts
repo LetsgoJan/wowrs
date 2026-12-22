@@ -87,7 +87,7 @@ export const WEAK_SPOT_MS = 4000;
 export const WEAK_SPOT_REACH = 28;
 
 /** One creature per player this often, per phase, and at most this many per player at the same time. */
-export const HELPER_MS: readonly number[] = [10_000, 7500, 5000];
+export const HELPER_MS: readonly number[] = [20_000, 15_000, 10_000];
 export const MAX_HELPERS_PER_PLAYER = 8;
 const HELPERS: readonly CalledNpcType[] = ["Goblin", "Crow", "Crab", "Frog"].map((name) => ({
   ...NPC_TYPES.find((t) => t.name === name)!,
