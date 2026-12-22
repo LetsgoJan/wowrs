@@ -86,7 +86,6 @@ import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStat
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, foughtBy, hitEffects, hurtByRival, poisonDamage, talismanMultiplier, thaw, typeMultiplier } from "./combat";
-import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
 import { callHerd } from "./herd";
@@ -166,8 +165,6 @@ export class World {
   private nextNpcId = 1;
   private random: Random;
   readonly map: GameMap;
-  /** Centers of the crow nests. */
-  private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
   private projectiles = new Projectiles();
   /** The swings of melee since the last takeSwings. */
@@ -206,9 +203,6 @@ export class World {
     this.random = random;
     this.map = map;
     this.mapId = mapId;
-    this.nests = map.markers
-      .filter((m) => m.type === "crowNest")
-      .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     const spitters = map.markers
       .filter((m) => m.type === "fireSpitter")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
@@ -1009,7 +1003,8 @@ export class World {
     }
     if (dealt === 0) return;
     addXp(attacker, hit.element, dealt * this.xpFactor(attacker, target), hit.style);
-    foughtBy(target, attacker);
+    // A herd animal that is hurt calls its herd too.
+    if (foughtBy(target, attacker) && target.brain?.herdRange) callHerd([target], [...this.balls.values()]);
   }
 
   /**
@@ -1265,12 +1260,10 @@ export class World {
     this.work.tick(this.balls, dtMs);
     this.quests.tick(this.balls, dtMs);
     coolDownPotions(players, dtMs);
-    // NPCs chase players in range and return home when they get too far away;
-    // crow nests call their crows on players that come near.
+    // NPCs chase players in range and return home when they get too far away.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));
     callHerd(started, npcs);
-    callCrows(this.nests, npcs, targets);
     const solid = all.filter(blocksWay);
     const obstacles = [...solid, ...this.obstacles];
     const stuck: Ball[] = [];

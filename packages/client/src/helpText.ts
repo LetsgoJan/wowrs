@@ -183,7 +183,6 @@ export function specials(t: NpcType): string {
   if (t.poison) found.push(`Poison: ${t.poison.damagePerSecond} per second, adds up to ${t.poison.maxStacks} times`);
   if (t.constantRegenPercent) found.push(`Heals ${t.constantRegenPercent}% per second, also in a fight`);
   if (t.herdRange) found.push("Calls others of its kind that are near");
-  if (t.answersNest) found.push("Comes when you get near a crow nest");
   if (t.spares) found.push(`Leaves you alone while you wear the ${ITEMS[t.spares].name}`);
   return found.join(". ");
 }
@@ -388,7 +387,6 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Super hot floor, the red ground near a volcano, takes ${SUPER_HOT_FLOOR_DAMAGE_PERCENT}% of your health per second.`,
       `Fire spitters, the yellow balls in the lava, shoot in all directions. Each bullet that hits you does ${BULLET_DAMAGE} damage.`,
       `In snow you walk ${SNOW_SLOW_PERCENT}% slower. Slows of creatures come on top of that.`,
-      "Near a crow nest, a brown ring, every Crow in the neighbourhood comes for you, as long as you stay there.",
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { BALL_RADIUS } from "./constants";
 import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
@@ -89,9 +90,17 @@ describe("stats", () => {
     expect([speed("Goblin"), speed("Frog"), speed("Ent")]).toEqual([150, 300, 150]);
   });
 
-  it("aggro ranges: Ents 200, the others the default of 100", () => {
+  it("aggro ranges: Goblins the default of 100, Frogs 150, Ents 200", () => {
     const range = (name: string) => NPC_TYPES.find((t) => t.name === name)!.aggroRange;
-    expect([range("Goblin"), range("Frog"), range("Ent")]).toEqual([100, 100, 200]);
+    expect([range("Goblin"), range("Frog"), range("Ent")]).toEqual([100, 150, 200]);
+  });
+
+  it("passive NPCs only get aggro when a player almost touches them", () => {
+    for (const name of ["Crab", "Crow", "Turtle", "Mountain Goat", "Swamp Toad", "Mammoth", "Baby Crab", "Baby Crow"]) {
+      const t = NPC_TYPES.find((t) => t.name === name)!;
+      const beyondTouch = t.aggroRange - t.radius - BALL_RADIUS;
+      expect([name, beyondTouch >= 0 && beyondTouch <= 20]).toEqual([name, true]);
+    }
   });
 
   it("leash ranges: Crows 800, Wolves 400, the others the default of 300", () => {
@@ -134,26 +143,26 @@ describe("stats", () => {
       const levels = elementLevels(t.stats.elementXp);
       return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, levels[t.element], t.spawnMarker];
     };
-    expect(row("Crow")).toEqual([345, 18, 200, 100, "steam", 22, "crowSpawn"]);
-    expect(row("Wolf")).toEqual([365, 28, 300, 150, "ice", 27, "wolfSpawn"]);
+    expect(row("Crow")).toEqual([345, 18, 200, 30, "steam", 22, "crowSpawn"]);
+    expect(row("Wolf")).toEqual([365, 28, 300, 200, "ice", 27, "wolfSpawn"]);
     expect(row("Gollum")).toEqual([655, 89, 120, 100, "earth", 34, "gollumSpawn"]);
     expect(row("Lava Gollum")).toEqual([740, 97, 120, 100, "lava", 38, "lavaGollumSpawn"]);
     expect(row("Baby Giant")).toEqual([1825, 36, 130, 150, "earth", 49, "babyGiantSpawn"]);
     expect(row("Giant")).toEqual([100_000, 500, 300, 200, "earth", 99, "giantSpawn"]);
-    expect(row("Snow Fox")).toEqual([265, 26, 260, 150, "ice", 24, "snowFoxSpawn"]);
+    expect(row("Snow Fox")).toEqual([265, 26, 260, 200, "ice", 24, "snowFoxSpawn"]);
     expect(row("Frost Wraith")).toEqual([525, 23, 150, 200, "ice", 33, "frostWraithSpawn"]);
-    expect(row("Yeti")).toEqual([925, 101, 120, 100, "ice", 43, "yetiSpawn"]);
+    expect(row("Yeti")).toEqual([925, 101, 120, 150, "ice", 43, "yetiSpawn"]);
     expect(row("Mammoth")).toEqual([3405, 45, 110, 30, "ice", 57, "mammothSpawn"]);
-    expect(row("Crab")).toEqual([245, 19, 120, 80, "water", 22, "crabSpawn"]);
-    expect(row("Turtle")).toEqual([1905, 17, 80, 100, "earth", 36, "turtleSpawn"]);
-    expect(row("Sea Lion")).toEqual([655, 30, 220, 120, "water", 34, "seaLionSpawn"]);
-    expect(row("Water Spirit")).toEqual([350, 60, 170, 150, "water", 40, "waterSpiritSpawn"]);
-    expect(row("Shark")).toEqual([1755, 69, 260, 180, "water", 53, "sharkSpawn"]);
+    expect(row("Crab")).toEqual([245, 19, 120, 30, "water", 22, "crabSpawn"]);
+    expect(row("Turtle")).toEqual([1905, 17, 80, 35, "earth", 36, "turtleSpawn"]);
+    expect(row("Sea Lion")).toEqual([655, 30, 220, 60, "water", 34, "seaLionSpawn"]);
+    expect(row("Water Spirit")).toEqual([350, 60, 170, 200, "water", 40, "waterSpiritSpawn"]);
+    expect(row("Shark")).toEqual([1755, 69, 260, 250, "water", 53, "sharkSpawn"]);
     expect(row("Mosquito")).toEqual([150, 11, 280, 120, "nature", 21, "mosquitoSpawn"]);
     expect(row("Leech")).toEqual([325, 12, 100, 60, "water", 25, "leechSpawn"]);
-    expect(row("Swamp Toad")).toEqual([460, 16, 150, 100, "nature", 31, "swampToadSpawn"]);
+    expect(row("Swamp Toad")).toEqual([460, 16, 150, 40, "nature", 31, "swampToadSpawn"]);
     expect(row("Bog Troll")).toEqual([1240, 46, 120, 100, "earth", 42, "bogTrollSpawn"]);
-    expect(row("Hydra")).toEqual([4420, 55, 90, 150, "nature", 61, "hydraSpawn"]);
+    expect(row("Hydra")).toEqual([4420, 55, 90, 200, "nature", 61, "hydraSpawn"]);
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
@@ -217,7 +226,7 @@ describe("stats", () => {
       [13, 2400, 95, 130, 150, 350, "fire", 56, 62, 2000, { damagePerSecond: 10, durationMs: 4000 }],
       [16, 3200, 130, 90, 120, 300, "lava", 58, 64, 3000, { damagePerSecond: 8, durationMs: 4000 }],
       [17, 3000, 40, 120, 200, 300, "nature", 56, 62, undefined, undefined],
-      [17, 3600, 120, 80, 100, 300, "earth", 58, 64, 3000, undefined],
+      [17, 3600, 120, 80, 150, 300, "earth", 58, 64, 3000, undefined],
     ]);
     for (const name of HEART_NPCS) {
       const t = NPC_TYPES.find((t) => t.name === name)!;
@@ -302,13 +311,13 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       return [name, element, elementLevels(stats.elementXp)[element], stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials];
     });
     expect(rows).toEqual([
-      ["Mountain Goat", "earth", 40, 650, 30, 220, 80, 300, { herdRange: 150 }],
-      ["Harpy", "steam", 44, 800, 45, 280, 140, 450, { style: "ranged" }],
-      ["Snow Leopard", "ice", 48, 950, 50, 310, 150, 450, { bloodlust: { belowHealthPercent: 50, bonusPercent: 50 } }],
-      ["Storm Spirit", "steam", 52, 1100, 60, 190, 150, 350, { lifeStealPercent: 25, style: "magic" }],
-      ["Mountain Troll", "nature", 56, 2000, 45, 130, 120, 300, { constantRegenPercent: 1 }],
+      ["Mountain Goat", "earth", 40, 650, 30, 220, 35, 300, { herdRange: 150 }],
+      ["Harpy", "steam", 44, 800, 45, 280, 180, 450, { style: "ranged" }],
+      ["Snow Leopard", "ice", 48, 950, 50, 310, 200, 450, { bloodlust: { belowHealthPercent: 50, bonusPercent: 50 } }],
+      ["Storm Spirit", "steam", 52, 1100, 60, 190, 200, 350, { lifeStealPercent: 25, style: "magic" }],
+      ["Mountain Troll", "nature", 56, 2000, 45, 130, 150, 300, { constantRegenPercent: 1 }],
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
-      ["Dragon", "fire", 78, 9000, 120, 140, 200, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2 }],
+      ["Dragon", "fire", 78, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2 }],
     ]);
   });
 });

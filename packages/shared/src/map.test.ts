@@ -94,7 +94,6 @@ describe("map legend", () => {
       swampToadSpawn: "#a325e4",
       bogTrollSpawn: "#b348eb",
       hydraSpawn: "#7e14b4",
-      crowNest: "#a5751c",
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
       wizardSpawn: "#6a1b9a",

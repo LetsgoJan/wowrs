@@ -63,10 +63,6 @@ import {
   type WorkState,
 } from "@wowrs/shared";
 
-/** The crow nest is drawn as a brown ring. */
-export const CROW_NEST_COLOR = "#a5751c";
-const CROW_NEST_RADIUS = 14;
-
 /** A fire spitter is drawn as a yellow ball with a dark edge. */
 export const FIRE_SPITTER_COLOR = "#f1e311";
 const FIRE_SPITTER_RADIUS = 8;
@@ -227,8 +223,8 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
 }
 
 /**
- * Draws the visible terrain, the masts of the ships, the altars, the
- * crow nest and the fire spitters, in world coordinates.
+ * Draws the visible terrain, the masts of the ships, the altars and
+ * the fire spitters, in world coordinates.
  */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
@@ -283,12 +279,6 @@ export function drawTerrain(
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#5d1a00";
-      ctx.stroke();
-    } else if (m.type === "crowNest") {
-      ctx.beginPath();
-      ctx.arc(x, y, CROW_NEST_RADIUS, 0, Math.PI * 2);
-      ctx.strokeStyle = CROW_NEST_COLOR;
-      ctx.lineWidth = 4;
       ctx.stroke();
     }
   }

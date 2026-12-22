@@ -2,7 +2,7 @@ import type { Ball } from "./ball";
 
 /**
  * Herds (Mammoths): when an NPC with a herd range gets aggro on a player by itself (the player
- * came within its aggro range), every NPC of the same type within its herd range (center to
+ * came within its aggro range) or because a player hurt it, every NPC of the same type within its herd range (center to
  * center) that is not chasing anyone gets aggro on that player too. NPCs called this way do
  * not call others in turn.
  */

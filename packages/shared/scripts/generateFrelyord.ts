@@ -374,7 +374,6 @@ const steam: Biome = {
     scatter("leechSpawn", 14, STEAM, "shallowWater", 70, 320, 8);
     scatter("swampToadSpawn", 10, STEAM, "ground", 120, 260, 10);
     scatter("crowSpawn", 8, STEAM, "darkGrass", 90, 240, 8);
-    scatter("crowNest", 2, STEAM, "darkGrass", 120, 220, 40);
     scatter("frogSpawn", 6, STEAM, "ground", 70, 200, 12);
     scatter("bogTrollSpawn", 3, STEAM, "ground", 200, 300, 20);
     scatter("bogTrollSpawn", 4, STEAM, "ground", 280, 345, 14);

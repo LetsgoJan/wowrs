@@ -24,7 +24,6 @@ describe("createNpcBrain", () => {
       leashRange: 300,
       aggroSlowPercent: 0,
       msSincePoison: 0, // no poison
-      answersNest: false,
       homeX: 15,
       homeY: 15,
       mode: "home",

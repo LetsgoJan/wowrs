@@ -19,14 +19,16 @@ export function hurtByRival(target: Ball, attacker: Ball): void {
   target.rival = { id: attacker.id, msAgo: 0 };
 }
 
-/** A player damaged an NPC: the NPC counts it as one who fought it, and comes for it when it is not chasing anyone. */
-export function foughtBy(npc: Ball, player: Ball): void {
+/** A player damaged an NPC: the NPC counts it as one who fought it, and comes for it when it is not chasing anyone. Returns true when it started to chase the player. */
+export function foughtBy(npc: Ball, player: Ball): boolean {
   (npc.foughtBy ??= new Set()).add(player.id);
   const brain = npc.brain;
   if (brain && brain.mode !== "chasing" && !spares(brain, player)) {
     brain.mode = "chasing";
     brain.targetId = player.id;
+    return true;
   }
+  return false;
 }
 
 /** 1, or more for a player with the debug feature for more damage switched on. */

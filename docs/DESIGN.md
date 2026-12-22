@@ -91,7 +91,6 @@
   | #a325e4 | Swamp Toad spawn | yes |
   | #b348eb | Bog Troll spawn | yes |
   | #7e14b4 | Hydra spawn | yes |
-  | #a5751c | crow nest (see NPC specials) | yes |
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (an active volcano) |
   | #e879d6 | player spawn | yes |
   | #6a1b9a | wizard spawn (see Elemental spells) | yes (the Wizard stands on it) |
@@ -205,7 +204,7 @@
   The game rules use the same shape: what blocks a ball, the borders of NPCs, and the floor under the center of a
   ball (super hot floor, snow, the frozen lake of ice sawing, the floor of an NPC). Filled corners are only in
   inner corners, where a ball does not fit anyway, so no passage gets narrower than in the tiles.
-- Spawns, altars, the crow nest and fire spitters are special tiles (markers). They look like (and are) the most common terrain
+- Spawns, altars and fire spitters are special tiles (markers). They look like (and are) the most common terrain
   of the 8 tiles around them.
 - Altars do nothing yet. An altar is a round stone of radius 18 on the center of its tile: players
   and NPCs cannot move through it (they slide around it, like around a ball). It is drawn as a big
@@ -526,7 +525,7 @@
   - Mistmire (steam): a swamp that is a mess: firm ground between pools of deep and shallow water and clumps of
     trees, with dark grass. One narrow way winds through to the altar; the rest has dead ends and pockets that cannot
     be reached. Bog Trolls stand on the narrow way, the Hydra waits before the altar, swarms of Mosquitoes, Leeches in
-    the shallow water, Frogs, Swamp Toads, and Crows with two crow nests.
+    the shallow water, Frogs, Swamp Toads, and Crows.
   - The Thornwood (nature): a maze of corridors (4 tiles wide) between walls of forest, made with a maze algorithm,
     with a few extra openings and 14 clearings of light grass. The altar stands in a clearing deep inside. Many
     Goblins (about 70) on the corridors of the outer two thirds, often in twos and threes, and goblin camps (4 Goblins
@@ -655,33 +654,33 @@
 | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
-| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 100 | 300 | water; water level 25, every other element level 1 | 31 |
+| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 25, every other element level 1 | 31 |
 | Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
-| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 100 | 800 | steam; steam level 22, every other element level 1 | 28 |
-| Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 150 | 400 | ice; ice level 27, every other element level 1 | 33 |
+| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 800 | steam; steam level 22, every other element level 1 | 28 |
+| Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice; ice level 27, every other element level 1 | 33 |
 | Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
 | Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
 | Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 49, every other element level 1 | 55 |
 | Giant | 26 | 100,000 | 5% | 0 | 500 | 300 | 200 | 400 | earth; earth level 99, every other element level 1 | 105 |
-| Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 150 | 400 | ice; ice level 24, every other element level 1 | 30 |
+| Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 200 | 400 | ice; ice level 24, every other element level 1 | 30 |
 | Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice; ice level 33, every other element level 1 | 39 |
-| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 100 | 300 | ice; ice level 43, every other element level 1 | 49 |
+| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 150 | 300 | ice; ice level 43, every other element level 1 | 49 |
 | Mammoth | 20 | 3,405 | 5% | 0 | 45 | 110 | 30 | 450 | ice; ice level 57, every other element level 1 | 63 |
-| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 80 | 300 | water; water level 22, every other element level 1 | 28 |
-| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 100 | 300 | earth; earth level 36, every other element level 1 | 42 |
-| Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 120 | 350 | water; water level 34, every other element level 1 | 40 |
-| Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 150 | 350 | water; water level 40, every other element level 1 | 46 |
-| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 180 | 500 | water; water level 53, every other element level 1 | 59 |
+| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 30 | 300 | water; water level 22, every other element level 1 | 28 |
+| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 35 | 300 | earth; earth level 36, every other element level 1 | 42 |
+| Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 60 | 350 | water; water level 34, every other element level 1 | 40 |
+| Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 200 | 350 | water; water level 40, every other element level 1 | 46 |
+| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 250 | 500 | water; water level 53, every other element level 1 | 59 |
 | Mosquito | 4 | 150 | 5% | 0 | 11 | 280 | 120 | 400 | nature; nature level 21, every other element level 1 | 27 |
 | Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water; water level 25, every other element level 1 | 31 |
-| Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 100 | 300 | nature; nature level 31, every other element level 1 | 37 |
+| Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 40 | 300 | nature; nature level 31, every other element level 1 | 37 |
 | Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth; earth level 42, every other element level 1 | 48 |
-| Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 150 | 300 | nature; nature level 61, every other element level 1 | 67 |
+| Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 200 | 300 | nature; nature level 61, every other element level 1 | 67 |
 | Fire Imp | 7 | 520 | 5% | 0 | 24 | 230 | 150 | 400 | fire; fire level 32, every other element level 1 | 38 |
 | Fire Elemental | 13 | 2,400 | 5% | 0 | 95 per hit | 130 | 150 | 350 | fire; fire level 56, every other element level 1 | 62 |
 | Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava; lava level 58, every other element level 1 | 64 |
 | Elder Ent | 17 | 3,000 | 5% | 0 | 40 | 120 | 200 | 300 | nature; nature level 56, every other element level 1 | 62 |
-| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 100 | 300 | earth; earth level 58, every other element level 1 | 64 |
+| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 150 | 300 | earth; earth level 58, every other element level 1 | 64 |
 
 - The NPCs of Frelyord get stronger on the way to the altars (see Frelyord): from a total level of about 26 at the edge
   of a biome to about 67 near the altars. The last five of the table live only near the altars, in the hearts of the
@@ -703,22 +702,22 @@
   |---|---|---|---|---|---|---|---|---|---|---|
   | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
   | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 100 | 800 | steam; steam level 3, every other element level 1 | 9 |
-  | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 80 | 300 | water; water level 4, every other element level 1 | 10 |
-  | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 150 | 400 | ice; ice level 6, every other element level 1 | 12 |
+  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 800 | steam; steam level 3, every other element level 1 | 9 |
+  | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 30 | 300 | water; water level 4, every other element level 1 | 10 |
+  | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
 - The NPCs of the mountains, Stonecrown and Frostpeak (see Zones), live only there. They are meant for players with an average
   level of 40 to 55 in every element:
 
   | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
   |---|---|---|---|---|---|---|---|---|---|---|
-  | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 80 | 300 | earth; earth level 40, every other element level 1 | 46 |
-  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 140 | 450 | steam; steam level 44, every other element level 1 | 50 |
-  | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 150 | 450 | ice; ice level 48, every other element level 1 | 54 |
-  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 150 | 350 | steam; steam level 52, every other element level 1 | 58 |
-  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 120 | 300 | nature; nature level 56, every other element level 1 | 62 |
+  | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 35 | 300 | earth; earth level 40, every other element level 1 | 46 |
+  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | steam; steam level 44, every other element level 1 | 50 |
+  | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 200 | 450 | ice; ice level 48, every other element level 1 | 54 |
+  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | steam; steam level 52, every other element level 1 | 58 |
+  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 56, every other element level 1 | 62 |
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 200 | 800 | fire; fire level 78, every other element level 1 | 84 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire; fire level 78, every other element level 1 | 84 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
@@ -738,6 +737,10 @@
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
+- Passive NPCs: some animals leave players alone. Their aggro range is so small that they only attack who (almost) touches
+  them, or who hurts them: Crab, Crow, Turtle, Mountain Goat, Swamp Toad and Mammoth (and the babies of the Crab and the Crow). The Sea Lion guards
+  only the ground close around it (60). Hunters (Wolf, Snow Fox, Snow Leopard, Shark, Frog, Harpy, Yeti) and the guards of the altars
+  (Water Spirit, Hydra, Granite Golem) notice players from further away than the default, and the Dragon from 400.
 - Bosses: the Dragon, the Tide Warden (see Forty Paces) and the Eldergrove Ancient (see The Eldergrove Ancient). They always give full XP (no repeat XP, see Experience and
   levels), and have their own group on the leaderboard.
 
@@ -760,11 +763,6 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   he fills: nobody gets past him. He cannot leave the ground of the corridor and his niche, so he cannot be lured away. At home he stands
   beside the corridor and leaves it free. A player who wears the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them,
   he does not hit them, and they walk through each other, so a friend gets past him also while he chases somebody else.
-- Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
-  within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
-  several). This keeps happening while the player stays within 200 units, so Crows that gave up
-  are called again. A Crow that is already chasing a player keeps chasing that one. Crows have a
-  leash range of 800 so the nest can call them from that far. A nest is drawn as a brown ring. There can be several nests.
 - Gollum and Lava Gollum: they swing slowly but hard: one hit of their attack (60 and 70) every 3 seconds instead of one a
   second, the first one as soon as they can reach their target. The time since the last hit keeps counting when the fight
   stops, so stepping away and back neither avoids a hit nor causes an extra one.
@@ -776,13 +774,13 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   damage). A new hit restarts the second; freezes do not stack. A frozen ball is drawn with a
   light blue ring around it.
 - Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
-  its aggro range of 30), every Mammoth within 400 units of it (center to center) that is not
+  its aggro range of 30) or because a player hurt it, every Mammoth within 400 units of it (center to center) that is not
   chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.
 - Water Spirit: steals life: it heals by 50% of the damage it actually deals (not above its max
   health). Like XP, only damage actually dealt counts (see Experience and levels).
 - Shark: bloodlust: it deals 50% more damage to a player whose health is below half their max
   health. This multiplies with the elemental bonus.
-- Mosquito: a swarm, like the Mammoth herd: when a Mosquito gets aggro on a player by itself, every
+- Mosquito: a swarm, like the Mammoth herd: when a Mosquito gets aggro on a player by itself or because a player hurt it, every
   Mosquito within 300 units of it that is not chasing anyone gets aggro on that player too.
   Mosquitoes called this way do not call others in turn.
 - Leech: steals life like the Water Spirit, but heals by 100% of the damage it actually deals.
@@ -794,7 +792,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Bog Troll: regenerates at all times. While its regeneration delay has not passed (so also while
   fighting), it regenerates 3% of its max health per second (37.2); after the delay its normal 5%
   applies. A player who deals less than 37.2 damage per second cannot kill it.
-- Mountain Goat: a herd like the Mammoths: a Mountain Goat that gets aggro by itself calls the
+- Mountain Goat: a herd like the Mammoths: a Mountain Goat that gets aggro by itself or because a player hurt it calls the
   Mountain Goats within 150 units. They live in pairs.
 - Snow Leopard: bloodlust like the Shark (50% more damage below half health).
 - Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.

@@ -79,4 +79,18 @@ describe("World: Mammoth herd", () => {
     expect(isChasing(w, chained, CENTER + 31 + 390 + 390)).toBe(false);
   });
 
+  it("a Mammoth that is shot from outside its aggro range calls the herd around it, but not further", () => {
+    const w = world();
+    w.setStyle("a", "ranged");
+    const first = w.spawnNpcAt(MAMMOTH, CENTER + 200, CENTER);
+    const herd = w.spawnNpcAt(MAMMOTH, CENTER + 400, CENTER);
+    const outside = w.spawnNpcAt(MAMMOTH, CENTER - 210, CENTER); // 410 from the first, 610 from the called one
+    w.tick(500);
+    expect(isChasing(w, first, CENTER + 200)).toBe(false); // too far away to notice the player
+    w.aim("a", { x: CENTER + 200, y: CENTER });
+    for (let i = 0; i < 20; i++) w.tick(50);
+    expect(isChasing(w, first, CENTER + 200)).toBe(true);
+    expect(isChasing(w, herd, CENTER + 400)).toBe(true);
+    expect(isChasing(w, outside, CENTER - 210)).toBe(false);
+  });
 });

@@ -41,10 +41,8 @@ export interface NpcBrain {
   fullAttackOnEach?: boolean;
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
-  /** When it gets aggro by itself, the NPCs of its type within this range join in (undefined: no herd). */
+  /** When it gets aggro by itself or because a player hurt it, the NPCs of its type within this range join in (undefined: no herd). */
   herdRange?: number;
-  /** Does a crow nest call this NPC? */
-  answersNest: boolean;
   /** A player carrying this item is its friend: no aggro, no fight (undefined: nobody). */
   spares?: ItemType;
   /** Where the NPC spawned, and returns to. */
@@ -153,7 +151,7 @@ const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "answersNest" | "race" | "spares" | "style" | "shootingRangeFactor">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "race" | "spares" | "style" | "shootingRangeFactor">,
   x: number,
   y: number,
   map: GameMap,
@@ -174,7 +172,6 @@ export function createNpcBrain(
     lifeStealPercent: type.lifeStealPercent,
     bloodlust: type.bloodlust,
     herdRange: type.herdRange,
-    answersNest: type.answersNest ?? false,
     spares: type.spares,
     homeX: x,
     homeY: y,
