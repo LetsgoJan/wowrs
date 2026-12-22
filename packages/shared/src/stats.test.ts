@@ -103,13 +103,13 @@ describe("stats", () => {
     }
   });
 
-  it("leash ranges: Crows 800, Wolves 400, the others the default of 300", () => {
+  it("leash ranges: Crows the default of 300, Wolves 400", () => {
     const leash = Object.fromEntries(ELSEWHERE.map((t) => [t.name, t.leashRange]));
     expect(leash).toEqual({
       Goblin: 300,
       Frog: 300,
       Ent: 300,
-      Crow: 800,
+      Crow: 300,
       Wolf: 400,
       Gollum: 300,
       "Lava Gollum": 300,
@@ -131,7 +131,7 @@ describe("stats", () => {
       Hydra: 300,
       "Baby Goblin": 300,
       "Baby Mosquito": 400,
-      "Baby Crow": 800,
+      "Baby Crow": 300,
       "Baby Crab": 300,
       "Baby Snow Fox": 400,
     });

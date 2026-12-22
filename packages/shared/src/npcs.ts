@@ -151,7 +151,7 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     stats: npcStats(345, 18, xpWithLevel("steam", 22)),
     speed: 200,
     aggroRange: 30,
-    leashRange: 800,
+    leashRange: DEFAULT_NPC_LEASH_RANGE,
     spawnMarker: "crowSpawn",
   },
   {

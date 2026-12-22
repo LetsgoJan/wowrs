@@ -656,7 +656,7 @@
 | Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
 | Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 25, every other element level 1 | 31 |
 | Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
-| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 800 | steam; steam level 22, every other element level 1 | 28 |
+| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | steam; steam level 22, every other element level 1 | 28 |
 | Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice; ice level 27, every other element level 1 | 33 |
 | Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
 | Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
@@ -702,7 +702,7 @@
   |---|---|---|---|---|---|---|---|---|---|---|
   | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
   | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 800 | steam; steam level 3, every other element level 1 | 9 |
+  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 300 | steam; steam level 3, every other element level 1 | 9 |
   | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 30 | 300 | water; water level 4, every other element level 1 | 10 |
   | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
