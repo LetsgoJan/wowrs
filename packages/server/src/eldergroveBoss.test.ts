@@ -4,7 +4,7 @@ import {
   allStyles, blockedForPlayers, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
-import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
+import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, ENT_ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";
 import { World } from "./world";
 
@@ -94,6 +94,20 @@ describe("the Ancient Ents", () => {
           if (Math.hypot(dx, dy) <= 20) expect(terrainAt(MAPS.town, Math.floor(e.x / TILE_SIZE) + dx, Math.floor(e.y / TILE_SIZE) + dy)).not.toBe("ground");
         }
       }
+    }
+  });
+
+  it("change to another element every 7 seconds", () => {
+    const { named, run } = setup();
+    let before = named(ANCIENT_ENT).map((e) => e.element);
+    expect(before).toEqual(["nature", "nature", "nature"]);
+    for (let i = 0; i < 5; i++) {
+      run(ENT_ELEMENT_MS - TICK_MS);
+      expect(named(ANCIENT_ENT).map((e) => e.element)).toEqual(before);
+      run(TICK_MS);
+      const after = named(ANCIENT_ENT).map((e) => e.element);
+      after.forEach((element, ent) => expect(element).not.toBe(before[ent]));
+      before = after;
     }
   });
 

@@ -1,6 +1,7 @@
 import {
   type GameMap,
   ALDOUS,
+  ANCIENT_ENT,
   ANCIENT_TREE,
   BALL_RADIUS,
   BULLET_RADIUS,
@@ -37,6 +38,7 @@ import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 import { drawAncientBoss, isAncientBoss } from "./ancientBoss";
 import { drawAncientTree } from "./ancientTree";
+import { drawSymbolStone } from "./altars";
 import { drawNpc } from "./npcSprites";
 import { drawSpeechBubble } from "./speechBubbles";
 import { PetFollower } from "./petMotion";
@@ -222,6 +224,8 @@ export function render(
       }
       ctx.fillStyle = style.fill;
       ctx.fillText(label, p.x, labelY);
+      // Its element keeps changing: a symbol above its name shows it better than the color alone.
+      if (p.name === ANCIENT_ENT) drawSymbolStone(ctx, p.element, p.x, labelY - 34, 13);
     });
 
     drawHealthBar(ctx, p, healthBarAlpha(p.id));

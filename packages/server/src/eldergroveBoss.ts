@@ -45,6 +45,8 @@ export const WAKE_MS = 10_000;
 /** From its defeat until the tree sleeps in the grove again, with three new Ancient Ents. */
 export const RETURN_MS = 5 * 60_000;
 export const ENT_COUNT = 3;
+/** Every Ancient Ent changes to a random other element this often. */
+export const ENT_ELEMENT_MS = 7000;
 
 /** Its health per phase; that of the second phase is that of its branches together. */
 export const BRANCH_COUNT = 5;
@@ -123,6 +125,7 @@ export class EldergroveBoss implements Quest {
   private stage: "asleep" | "waking" | "awake" | "gone" = "gone";
   private stageMs = 0;
   private ents = new Set<string>();
+  private entMs = 0;
   private treeId: string | null = null;
   private bossId: string | null = null;
   /** The phase that was started: the ball is ahead of it when its health bar was just empty. */
@@ -148,6 +151,7 @@ export class EldergroveBoss implements Quest {
   /** The tree sleeps in the grove, and three Ancient Ents stand somewhere in the forest. */
   spawnNpcs(): void {
     this.stage = "asleep";
+    this.entMs = 0;
     this.treeId = this.world.spawnFriendly(ANCIENT_TREE, GROVE.x, GROVE.y);
     this.world.ball(this.treeId)!.radius = ANCIENT_RADIUS;
     for (const { x, y } of chooseEntPlaces(MAPS.town, ENT_COUNT, this.world.random)) this.ents.add(this.world.callNpc(ENT_TYPE, x, y));
@@ -159,6 +163,7 @@ export class EldergroveBoss implements Quest {
 
   tick(dtMs: number): void {
     this.stageMs += dtMs;
+    this.changeEntElements(dtMs);
     if (this.stage === "waking" && this.stageMs >= WAKE_MS) this.wake();
     else if (this.stage === "gone" && this.bossId !== null && this.stageMs >= RETURN_MS) {
       this.bossId = null;
@@ -186,6 +191,20 @@ export class EldergroveBoss implements Quest {
   private setStage(stage: EldergroveBoss["stage"]): void {
     this.stage = stage;
     this.stageMs = 0;
+  }
+
+  private changeEntElements(dtMs: number): void {
+    this.entMs += dtMs;
+    if (this.entMs < ENT_ELEMENT_MS) return;
+    this.entMs = 0;
+    for (const id of this.ents) {
+      const ent = this.world.ball(id);
+      if (ent) ent.element = this.otherElement(ent.element);
+    }
+  }
+
+  private otherElement(element: Element): Element {
+    return this.pick(ELEMENTS.filter((e) => e !== element));
   }
 
   private entDefeated(): void {
@@ -256,7 +275,7 @@ export class EldergroveBoss implements Quest {
 
   private changeElement(boss: Ball): void {
     this.previousElement = boss.element;
-    boss.element = this.pick(ELEMENTS.filter((e) => e !== boss.element));
+    boss.element = this.otherElement(boss.element);
     for (const { id } of this.branches) {
       const branch = this.world.ball(id);
       if (branch) branch.element = boss.element;
