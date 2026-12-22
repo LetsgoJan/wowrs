@@ -20,6 +20,8 @@ import {
   MAX_NAME_LENGTH,
   MAX_PIN_LENGTH,
   MIN_PIN_LENGTH,
+  MELEE_INTERVAL_MS,
+  MELEE_RANGE,
   NPC_RESPAWN_MS,
   NPC_TYPES,
   PLAYER_BASE_ATTACK,
@@ -79,7 +81,7 @@ export type SummaryPicture = "fight" | "jobs" | "scroll" | "altar" | "quest" | "
 
 /** The game in a few steps, from left to right. */
 export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; text: string }[] = [
-  { picture: "fight", title: "Touch = fight", text: "Damage is XP for your active element" },
+  { picture: "fight", title: "Click = attack", text: "Damage is XP for your active element" },
   { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
   { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
   { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
@@ -138,7 +140,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["Space", "Drink a health potion from your inventory"],
   ["1 - 7", "Switch to that element, if its spell is not locked. In a conversation: choose an answer"],
   ["Shift + 1, 2, 3", "Fight in melee, ranged or magic"],
-  ["Hold the left mouse button", "In ranged or magic: shoot towards the mouse"],
+  ["Left mouse button", "Attack towards the mouse: swing your sword in melee, shoot in ranged or magic. Hold it to go on"],
   ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
   ["T", "Teleport to the other land, near a Wizard"],
   ["B", "Recall to the town"],
@@ -236,10 +238,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Fighting",
     blocks: [
-      "Touch a creature to fight it. The fight goes on as long as you touch, and stops when you walk away or one of you dies. There is no attack key.",
-      "Both of you lose health all the time: 10 attack is 10 damage per second. Some creatures hit now and then instead, with one big hit.",
-      "When you fight several creatures at once your attack is split between them, but each of them attacks you at full strength. So fight them one at a time.",
-      "Other players who fight the same creature share its attack with you. Each of you gets XP for your own damage.",
+      "Click with the left mouse button to attack in the direction of the mouse. Hold it to go on attacking. Touching a creature does nothing.",
+      "10 attack is 10 damage per second. Most creatures attack as often as you do; some hit less often, with one big hit.",
+      "Several creatures at once each attack you at full strength, so fight them one at a time when you can.",
+      "Players can fight the same creature together. Each of you gets XP for your own damage.",
       "A creature starts to chase you when you come near, and gives up when you are far enough away. Most can only walk on their own kind of ground, so a road or the edge of a forest can stop them.",
       `A dead creature comes back after ${seconds(NPC_RESPAWN_MS)}, at its own spot.`,
       "The label above a creature has the color of its element, with its level.",
@@ -261,10 +263,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     title: "Combat styles",
     blocks: [
       "You fight in one of three combat styles: melee, ranged or magic. Switch with Shift + 1, 2 and 3, or click the sword, bow or staff above the spells.",
-      "Melee: touch a creature to fight it, as above.",
-      `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
+      `Melee: click to swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far), each with your full attack. Swinging does not slow you down.`,
+      `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second to one creature; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
       `Melee does +${Math.round((STYLE_BONUS - 1) * 100)}% damage to ranged, ranged to magic, and magic to melee. This comes on top of the elements. Every creature fights in a style too: those of ranged and magic shoot at you from a distance.`,
-      "A creature you hurt from a distance comes after you.",
+      "A creature you hurt comes after you.",
     ],
   },
   {
@@ -376,7 +378,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       `The great tree in the middle of Eldergrove sleeps as long as three Ancient Ents live, each somewhere in the forest. Defeat all three, and ${seconds(10_000)} later it wakes up. Come with a group: it is the strongest creature there is.`,
       "In its middle glows an element, that changes every seven seconds. Only the element with +50% against that one hurts it, and only from inside the open place.",
-      "First it walks around: use ranged, and stay out of the ring where the ground shakes. Then break its five branches with magic. At last it burns and stands still: step aside for its fire, and strike its blinking red spot in melee.",
+      "First it walks around: use ranged, and stay out of the ring where the ground shakes. Then break its five branches with magic. At last it burns and stands still: step aside for its fire, and strike its blinking red spot in melee: your swing has to touch it.",
       "When nobody is left in the open place it heals, and the fight starts from the beginning.",
     ],
   },

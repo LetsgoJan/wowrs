@@ -255,7 +255,7 @@
   - Players walk through a gate; NPCs (also the sea monsters) and all projectiles (of players and of NPCs) do not.
     A gate is its own terrain in the opening between the two towers, drawn as a threshold of heavy planks, with its two
     doors swung outward flat against the towers and a faint glimmer across the opening.
-  - A player in the town (inside the wall, or on a gate) never hurts an NPC outside it: not by touching it, and not with a
+  - A player in the town (inside the wall, or on a gate) never hurts an NPC outside it: not with a swing, and not with a
     projectile (also not one shot from outside before it came in). The NPC still fights back. Outside the town players
     fight as usual.
   Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
@@ -586,7 +586,7 @@
 - The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
   Its label shows its total level. The fight is in the grove: the light grass (430 units around the middle) and 50 units more, so that nobody steps out of it by accident.
 - The element in its middle changes every 7 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
-  style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: now); the previous one still counts for 0.2 seconds.
+  style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: of the swing); the previous one still counts for 0.2 seconds.
 - Every phase has its own combat style, the only one that hurts it, and its own health bar:
 
   | Phase | Style | Health | It moves | The ground shakes | Creatures: 1 per player every |
@@ -602,7 +602,7 @@
 - Phase 3: every second it shoots a magic bullet at every player in the grove: 400 damage, speed 300, no range limit. It starts at the far side of the tree and
   flies over it. It turns towards its player by at most 0.9 radians per second, so it cannot make sharp turns: who stands still is hit, who steps aside is missed. It ends
   when it hits a player or something that stops projectiles, such as the forest.
-- The weak spot: one spot on its edge blinks red. Melee only hurts it within 28 units of that spot. After 4 seconds another spot blinks, at least a quarter turn further.
+- The weak spot: one spot on its edge blinks red. Melee only hurts it with a swing that touches that spot (radius 16), wherever the player stands. Melee deals 3 times the damage to it. After 4 seconds another spot blinks, at least a quarter turn further.
 - The damage of the shaking and the bullets is always the same: elements, styles and armour do not change it.
 - Creatures: Goblins, Crows, Crabs and Frogs, as strong as always, come on random places in the grove, at most 8 per player at the same time. They chase whoever is in
   the grove, also who stands still, and never leave it. They do not respawn, and are gone when the fight ends.
@@ -691,7 +691,7 @@
   to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
   and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same. The five NPCs of the
   hearts of the biomes were made later, in line with the others.
-- Fire Imp: each hit (it fights continuously) sets the target burning: 5 damage per second for 3 seconds. Fire
+- Fire Imp: each hit sets the target burning: 5 damage per second for 3 seconds. Fire
   Elemental: one hit every 2 seconds, that burns 10 per second for 4 seconds. Magma Golem: one hit every 3 seconds,
   that burns 8 per second for 4 seconds. Granite Golem: one hit every 3 seconds. Burns work like those of the Lava
   Gollum (see NPC specials).
@@ -759,22 +759,20 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   faster than a player (300) and chases every player within 200 units, so he meets them in the corridor, which
   he fills: nobody gets past him. He cannot leave the ground of the corridor and his niche, so he cannot be lured away. At home he stands
   beside the corridor and leaves it free. A player who wears the Giant's Ring (see Frelyord) is his friend: he never gets aggro on them,
-  touching him starts no fight, and they walk through each other, so a friend gets past him also while he chases somebody else.
+  he does not hit them, and they walk through each other, so a friend gets past him also while he chases somebody else.
 - Crow nest: when a player comes within 200 units of a crow nest (center to center), every Crow
   within 700 units of that nest gets aggro on that player (the one nearest to the nest if there are
   several). This keeps happening while the player stays within 200 units, so Crows that gave up
   are called again. A Crow that is already chasing a player keeps chasing that one. Crows have a
   leash range of 800 so the nest can call them from that far. A nest is drawn as a brown ring. There can be several nests.
-- Gollum and Lava Gollum: they do not deal their damage continuously but in hits: one hit of their
-  attack (60 and 70) every 3 seconds while fighting, the first one as soon as they start fighting.
-  The time since the last hit keeps counting when the fight stops, so stepping away and back
-  neither avoids a hit nor causes an extra one. A hit is split over their opponents like any attack,
-  with the elemental bonus per target.
+- Gollum and Lava Gollum: they swing slowly but hard: one hit of their attack (60 and 70) every 3 seconds instead of one a
+  second, the first one as soon as they can reach their target. The time since the last hit keeps counting when the fight
+  stops, so stepping away and back neither avoids a hit nor causes an extra one.
 - Lava Gollum: each hit also sets the target burning: 7 damage per second for 4 seconds, also after
   the fight ends. A new hit restarts the 4 seconds; burns do not stack. Burning is damage like any
   other (it restarts the regeneration delay).
-- Yeti: hits like the Gollums: one hit of 80 every 3 seconds while fighting. Each hit also freezes
-  the target for 1 second: it cannot move and deals no damage (it still fights, so it still takes
+- Yeti: hits like the Gollums: one hit of 80 every 3 seconds. Each hit also freezes
+  the target for 1 second: it cannot move and cannot attack (it still takes
   damage). A new hit restarts the second; freezes do not stack. A frozen ball is drawn with a
   light blue ring around it.
 - Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
@@ -801,14 +799,13 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Snow Leopard: bloodlust like the Shark (50% more damage below half health).
 - Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.
 - Mountain Troll: regenerates at all times like the Bog Troll, but 1% of its max health per second (20).
-- Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds while fighting.
+- Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds.
 - Dragon: ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
   at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
   (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
   stands 460 units from its target; its leash range (800) is long enough for that. It leaves a Fire Talisman 1 in 200 times (see
   Inventory and coins).
-- Hydra: many heads. It does not split its attack over its opponents (see Combat): every player
-  fighting it takes its full attack (50 per second), with the elemental bonus per target.
+- Hydra: many heads. Its swing is no fan but goes all around it: everybody within its reach takes its full attack.
 
 ### NPC behaviour
 - Home: the spawn position. An NPC at home stands still.
@@ -817,12 +814,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   and keeps chasing that player even when another one comes closer.
 - A player that stands completely still (velocity 0) does not make an NPC start chasing it: it is not in anyone's
   aggro range until it moves (against training while away from the keyboard). A chase or a fight that has started goes on
-  when the player stands still, and a player that walks into an NPC fights it as usual. The sea monsters of the attack on
+  when the player stands still. A player that hits an NPC is chased by it, also when the player stands still. The sea monsters of the attack on
   the village (see Forty Paces) are an exception: they also come for a player that stands still.
-- An NPC that respawns on top of a player (they touch) does not fight that player while it stands still on it: else a
-  player could stand on a spawn while away from the keyboard and farm every new NPC there. Once that player moves (or holds a
-  movement key) or no longer touches it, they fight as usual. The sea monsters of the attack on the village are an exception here too.
-- It stops when it touches the player; then they fight (see Combat).
+- It stops when it touches the player. It attacks as soon as it can reach the player (see Combat styles).
 - Leash: when the chased player is further away from the NPC than its leash range (or died or left),
   the NPC runs back to its home in a straight line.
 - An NPC that is stuck on its way home (behind terrain or another ball: it comes no closer to home for 1 second) is gone,
@@ -841,7 +835,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   damage (a hit, or a projectile that hits), shooting (a ranged or magic NPC shoots only with a clear shot, so a shot
   that misses was dodged: that is a good player, not cheese) or moving 30 units from where they started ends them.
   Every hostile NPC does this, also the sea monsters and the Tide Warden.
-- An evading NPC goes home and cannot be hurt: projectiles fly through it, touching it is no fight, and burning and
+- An evading NPC goes home and cannot be hurt: projectiles fly through it, swings do nothing, and burning and
   poison on it are gone. It chases nobody until it is home, also not who comes within its aggro range. Who fought it gets
   no kill and no XP for it later (it forgets who fought it). Everybody sees a blue circle around it.
 - Home again, it has full health, and can be fought as usual. An evading NPC that is stuck on its way home (it comes
@@ -880,7 +874,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   also after dying (see Characters and saving).
 - The Wizard: a friendly NPC that stands in the center of the wizard spawn tile (see Map; in
   Frelyord 4 tiles above the player spawn). Every wizard spawn tile gets one.
-  It does nothing: it does not move, cannot be fought (touching it starts no fight) and has no
+  It does nothing: it does not move, cannot be fought and has no
   level. It blocks movement like any NPC (radius 10). While a player is within 50 units of it
   (center to center), all their spells are unlocked for as long as they stay there; walking away
   locks the spells they did not unlock at an altar again (the active element stays active).
@@ -1036,7 +1030,7 @@ combat style. Armour does nothing yet; it is only displayed.
   level 99, but the level stays 99.
 - XP is earned in combat by players only (NPCs never gain XP): 1 XP per point of damage dealt,
   to the player's active element in its active combat style only.
-  Damage is continuous, so XP is too (it does not have to be a whole number).
+  Damage does not have to be a whole number, so XP does not either.
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
 - Repeat XP (against killing the same NPCs over and over, or hurting them and letting them reset): a player gets only
@@ -1083,15 +1077,13 @@ combat style. Armour does nothing yet; it is only displayed.
 
 ## Combat
 - Players cannot move through NPCs or altars (see Collisions).
-- A player and an NPC that touch each other are fighting. The fight lasts as long as they
-  touch; it ends when the player moves away or one of them dies.
-- While fighting, both lose health continuously at the speed of the opponent's attack:
-  10 attack = 10 damage per second.
-- Someone fighting several opponents splits their attack equally among them (except the Hydra)
-  (e.g. 10 attack against 2 Goblins = 5 damage per second to each).
+- Players and NPCs hurt each other with attacks: swings (melee) and projectiles (ranged and magic); see Combat styles.
+  Touching each other does no damage.
+- An attack of 10 is 10 damage per second: a swing deals it once a second, projectiles deal the part of it for the time
+  between two shots.
 - Elemental damage bonus: the attacker's active element against the target's active element
   increases the damage by 50%, 25% or 0%. This applies to players and NPCs alike, and per target
-  when the attack is split. XP follows the damage actually dealt, so a bonus also gives more XP.
+  when a swing hits several. XP follows the damage actually dealt, so a bonus also gives more XP.
 
   | Element | +50% damage against | +25% damage against |
   |---|---|---|
@@ -1109,19 +1101,25 @@ combat style. Armour does nothing yet; it is only displayed.
   (fire melee against ice ranged: 1.5 x 1.3 = 1.95 times the damage), for players and NPCs alike.
 - Armour (the stat) does nothing yet. Elemental armour (see Equipment) takes 1% per worn piece off the damage from an
   opponent of its element, after the elemental bonus.
-- Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while fighting.
+- Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while being hit.
 - A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
-- Players pass through each other and do not fight each other (for now).
-- Fighting balls shake by at most 1 unit. The shaking is visual only and does not change their actual position.
+- Players pass through each other and do not fight each other, except in the arena (see Arena).
 
 ## Combat styles
 - Every player fights in one of three combat styles: melee, ranged or magic. Shift + 1 chooses melee, Shift + 2 ranged,
   Shift + 3 magic (not on the elements). Its level per element is its own (see Stats). The style is saved with the
   character.
-- Melee: fighting by touching, as described under Combat.
+- Melee: a click with the left mouse button on the game (not on a window or a button) is a swing with a sword in the
+  direction of the mouse pointer. While the button is held, the player keeps swinging every second.
+  - At most 1 swing a second; a click before that does nothing (holding the button swings as soon as it can again).
+  - A swing hits everybody in a small fan: 45 degrees wide, up to 40 units from the middle of the player. Who is in it
+    with any part of its ball is hit, and each of them takes the full attack. Terrain and obstacles that stop
+    projectiles stop a swing too.
+  - Swinging does not slow the player down.
+  - An NPC that is hit fights the player like one hit by a projectile (see below).
+  - Swinging stops a recall and the unlocking at an altar, and is not possible when shooting is not (see below), or while frozen.
 - Ranged and magic: while the left mouse button is held down on the game (not on a window or a button), the player
-  shoots projectiles at the mouse pointer. A player with ranged or magic that touches an NPC deals no damage by
-  touching; the NPC still fights it as usual.
+  shoots projectiles at the mouse pointer. Melee NPCs fight a player with ranged or magic as usual.
   - Ranged: small, quick projectiles (radius 3, speed 700), 4 a second, that fly to 260 units from the middle of the
     shooter.
   - Magic: large, slow projectiles (radius 9, speed 300), 1 a second, that fly to 220 units from the middle of the
@@ -1138,20 +1136,25 @@ combat style. Armour does nothing yet; it is only displayed.
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.
   - An NPC hit by a projectile of a player is in a fight with that player: it chases it, also from outside its aggro
     range, and counts the player as one who fought it (kills, XP, drops). The same goes for an NPC that a player
-    damages by touching it (also when the player stands still), when the NPC is not chasing anyone yet. The ranges are within every leash range, so
+    hits with a swing, when the NPC is not chasing anyone yet. The ranges are within every leash range, so
     an NPC can always come for who shoots at it.
   - Shooting stops a recall and the unlocking at an altar, like walking. It is not possible during the black screen
     of a private battle, with the free camera, or while dead.
-- NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs fight by touching, as before.
+- NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs run at their target and swing at it
+  as soon as it is in reach: once a second with their attack, or every few seconds with their full hit (Gollums, Yetis, ...).
+  Their swing is the same fan, and reaches 30 units beyond their edge, like that of a player. It hits every player in it.
+  What happens on a hit (burning, freezing, life steal, bloodlust) happens for each player it hits.
   Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 230, magic 200, middle to middle), stand
   still there and shoot at the place where the target is (it can step aside). Only with a clear shot: when their projectile,
   as wide as it is, would reach the target without terrain or an obstacle stopping it. Without one (the target stands just
   behind a corner) they do not shoot and keep coming closer until they have one: ranged 4 projectiles a second, magic 1,
   of the same size and speed as those of players. An NPC that hits every few seconds (Gollums, Yetis, ...) shoots one
   projectile per hit with its full attack instead. What happens on a hit happens when its projectile hits (burning,
-  freezing, poison, life steal, bloodlust). A ranged or magic NPC that is touched by its target does not fight by
-  touching either: it keeps shooting. The Hydra (that hits everybody around it) is melee; the Dragon shoots at each
+  freezing, poison, life steal, bloodlust). A ranged or magic NPC that is touched by its target
+  keeps shooting. The Hydra (that swings all around) is melee; the Dragon shoots at each
   player that fights it (see NPC specials).
+- Everybody sees the swings: a fan that lights up in the color of the element, with a sweep through it (for players of a sword). Who swings
+  looks in that direction.
 - Everybody sees the projectiles: ranged as a small streak in the color of its element, magic as a large glowing ball
   in the color of its element.
 
@@ -1428,7 +1431,7 @@ combat style. Armour does nothing yet; it is only displayed.
 - NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
 - Shift + 1, 2, 3: switch combat style to melee, ranged, magic (see Combat styles).
-- Hold the left mouse button on the game: shoot at the mouse pointer, with ranged or magic.
+- Left mouse button on the game: a swing at the mouse pointer with melee, a shot with ranged or magic; hold it to go on.
 - Click (left mouse button) on an elemental spell or the recall spell at the bottom of the screen: the same as its
   key. The mouse pointer turns into a hand over them. The open shop and inventory screen lie over the spells.
 - Movement runs in fixed steps of 1/60 s, with the same code on the client and the server. Every
@@ -1447,7 +1450,8 @@ combat style. Armour does nothing yet; it is only displayed.
   by the even rhythm of their own steps, not by when those steps reached the server; so an uneven connection of
   one player does not make it move in jerks for the others.
 - Your own character faces the direction of the movement keys pressed last (also when standing
-  still), not the direction it was drawn moving in. Other characters face the way they last moved.
+  still), not the direction it was drawn moving in. Other characters face the way they last moved. During a swing everybody faces
+  its direction.
 
 ## Inspect mode
 Hold I to inspect. Inspect mode is meant to be extended with more features later.
@@ -1554,12 +1558,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - Projectiles do not pass its wall. Around it lies a strip of grass inside the wall of the town, so players can walk around it
   and look over the wall. "Arena" stands above it.
 - Fighting other players (PvP): players hurt each other only when both are in the arena. Everywhere else they walk through each other
-  without a fight, as always. In the arena they also walk through each other, but touching is fighting.
+  without a fight, as always. In the arena they also walk through each other.
   - Melee, ranged and magic all work, with the same bonuses as against monsters: elements, combat styles, talismans
-    and elemental armour. A melee player that touches several players splits its attack over them.
+    and elemental armour. A swing hits every player in it.
   - Everybody fights with its own levels.
-  - A player that comes in cannot be hurt for 3 seconds, or until it attacks: it shoots, or with melee walks into another
-    player. Until then it has a shield of light around it, and it hurts nobody.
+  - A player that comes in cannot be hurt for 3 seconds, or until it attacks (a shot or a swing).
+    Until then it has a shield of light around it.
   - After a hit of another player, nobody can leave for 5 seconds: the back door, recalling and the Driftmoor Shell do
     not work ("You cannot leave the arena within 5 seconds after a hit.").
   - Dying there costs nothing. The player respawns in the barracks, by the front door, with full health. It does not count
@@ -1860,7 +1864,7 @@ The attack on the village:
   invisible wall, for the player and for the monsters. Within 80 units of it the part next to the player shows as a haze of blue, waving water,
   stronger when the player is nearer.
 - The first time the people that walked home with the player are there too. They run at the nearest monster of the first wave (70 health, attack
-  6, speed 190; a monster hits everybody of them that touches it with its full attack) and are dead within about 5 seconds; who still lives when the
+  6, speed 190). Who is against a monster swings at it every second, and the monster hits each of them back with its full attack. They are dead within about 5 seconds; who still lives when the
   Tide Warden comes drowns. They do about a tenth of the damage that the first wave can take. Maud does not fight: she runs into her
   house and bolts the door. When the battle is fought again, or the Warden is summoned, the player is alone.
 - First wave: a Deep Crawler, a Tide Brute and 2 Drowned Sailors come out of the shallow water by the pier. When they are beaten it is
@@ -1891,8 +1895,8 @@ The attack on the village:
   from about level 35): using the terrain to fight the monsters one by one, and health potions, are part of the fight. One
   player who does both well (an inventory full of potions, a rest after each monster of the first wave and after each shield,
   every monster of the first wave in its own combat style, nature in melee against the Warden and steam with ranged against
-  his sailors, shooting the nearest through the shielded Warden) just wins with level 36 in every element, with no potion
-  left, and loses at level 35. (With melee only, before the combat styles, this was level 40 and 39.)
+  his sailors, shooting the nearest through the shielded Warden) just wins with level 37 in every element, with no potion
+  left, and loses at level 36. (With melee only, before the combat styles, this was level 40 and 39.)
 
 - The Driftmoor Shell: clicking it starts a recall (see Elemental spells) that ends on the pier of the fishing village, next to the
   lantern where the Warden can be summoned, instead of in the town. It works from every map, and is not used up. Who finished the quest and lost it can buy a new one from the Wizard for 500 coins.

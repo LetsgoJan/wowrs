@@ -18,6 +18,8 @@ describe("the sea monsters", () => {
       progress: { styleXp: allStyles(perElement(xpForLevel(60))), unlockedSpells: [], element: "water", mapId: "town", position: { x: tileCenter(874), y: tileCenter(970) }, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false },
     });
     for (let t = 0; t < 1000; t += 50) world.tick(50);
-    expect(world.snapshot().find((b) => b.id === id)!.inCombat).toBe(true);
+    const [npc, me] = [id, "a"].map((i) => world.snapshot().find((b) => b.id === i)!);
+    expect(me.health).toBeLessThan(me.maxHealth); // it got there
+    expect(npc.x).toBeGreaterThan(tileCenter(868));
   });
 });

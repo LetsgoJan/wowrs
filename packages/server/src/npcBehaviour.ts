@@ -23,10 +23,8 @@ export interface NpcBrain {
   leashRange: number;
   /** The player this NPC has aggro on moves this percentage slower (0: no slow). */
   aggroSlowPercent: number;
-  /** Hits instead of continuous damage: one hit every this many ms (undefined: continuous). */
+  /** One heavy hit every this many ms, instead of the usual pace of its style (undefined: the usual pace). */
   hitIntervalMs?: number;
-  /** Time since the last hit; it keeps counting when not fighting. */
-  msSinceHit: number;
   /** Each hit sets the target burning like this (undefined: no burn). */
   burn?: { damagePerSecond: number; durationMs: number };
   /** More damage against targets with low health (undefined: no bloodlust). */
@@ -39,7 +37,7 @@ export interface NpcBrain {
   msSincePoison: number;
   /** Regenerates this percentage per second at all times (undefined: only normal regeneration). */
   constantRegenPercent?: number;
-  /** Every opponent gets its full attack instead of a share (undefined/false: split). */
+  /** It attacks everybody around it: a swing goes all around, and a projectile goes to each who fights it. */
   fullAttackOnEach?: boolean;
   /** Each hit freezes the target for this many ms (undefined: no freeze). */
   freezeMs?: number;
@@ -81,7 +79,7 @@ export interface NpcBrain {
   targetId: string | null;
   /** Its combat style: ranged and magic NPCs stand still at their shooting distance and shoot (see shootingNpcs in World). */
   style: CombatStyle;
-  /** Ranged and magic: the time until it can shoot again (ms). */
+  /** The time until it can shoot or swing again (ms). */
   msUntilShot: number;
 }
 
@@ -166,8 +164,6 @@ export function createNpcBrain(
     leashRange: type.leashRange,
     aggroSlowPercent: type.aggroSlowPercent ?? 0,
     hitIntervalMs: type.hitIntervalMs,
-    // Ready to hit as soon as it starts fighting.
-    msSinceHit: type.hitIntervalMs ?? 0,
     burn: type.burn,
     freezeMs: type.freezeMs,
     poison: type.poison,

@@ -68,6 +68,8 @@ export interface QuestWorld {
   showShot(shot: Omit<ProjectileShot, "id">): number;
   /** A projectile of showShot hit a ball there. */
   endShot(end: ProjectileEnd & { x: number; y: number }): void;
+  /** Lets everybody see this ball swing at a point; it does no damage by itself. */
+  showSwing(id: string, at: { x: number; y: number }): void;
   /** Where this NPC respawns, the same for every NPC that comes back there; null for one that does not respawn. */
   spawnOf(id: string): string | null;
   /** Takes an NPC out of the world. */

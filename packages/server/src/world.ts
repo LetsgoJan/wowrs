@@ -1,5 +1,5 @@
 import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
-import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type Projectile, type ProjectileHit } from "./shooting";
+import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
   keepInside,
@@ -72,6 +72,7 @@ import {
   type Element,
   type GameMap,
   type MapId,
+  type MeleeSwing,
   type MoveInput,
   type NameResult,
   type NpcType,
@@ -81,9 +82,10 @@ import {
   type QuestView,
   moveItem,
 } from "@wowrs/shared";
-import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
+import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball, type WardedHit } from "./ball";
+import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
-import { addPoisonStack, armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, fight, foughtBy, hurtByRival, poisonDamage, talismanMultiplier, thaw, touching, typeMultiplier } from "./combat";
+import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, foughtBy, hitEffects, hurtByRival, poisonDamage, talismanMultiplier, thaw, typeMultiplier } from "./combat";
 import { callCrows } from "./crowNest";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
@@ -168,6 +170,8 @@ export class World {
   private nests: { x: number; y: number }[];
   private fireSpitters: FireSpitters;
   private projectiles = new Projectiles();
+  /** The swings of melee since the last takeSwings. */
+  private swings: MeleeSwing[] = [];
   /** The altars: round stones nothing can move through. */
   private altars: { x: number; y: number; radius: number; element: Element }[];
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
@@ -224,6 +228,10 @@ export class World {
       damage: (id, amount) => this.damage(id, amount),
       walk: (id, to, distance) => this.walk(id, to, distance),
       time: () => this.timeMs,
+      showSwing: (id, at) => {
+        const ball = this.balls.get(id);
+        if (ball) this.swings.push(swingAt(ball, at.x, at.y, this.timeMs));
+      },
       showShot: (shot) => this.projectiles.show(shot),
       endShot: (end) => this.projectiles.showEnd(end),
       spawnOf: (id) => this.spawnKey(id),
@@ -737,11 +745,7 @@ export class World {
     if (due.length === 0) return;
     this.respawns = this.respawns.filter((r) => r.atMs > this.timeMs);
     for (const r of due) {
-      const npc = this.balls.get(this.spawnNpcAt(r.type, r.x, r.y))!;
-      // On top of a player that stands there: no fight with it until it moves (against farming while away).
-      if (npc.brain?.chasesStillPlayers) continue;
-      const under = [...this.balls.values()].filter((b) => !b.isNpc && touching(b, npc));
-      if (under.length > 0) npc.spawnedOn = new Set(under.map((b) => b.id));
+      this.spawnNpcAt(r.type, r.x, r.y);
     }
   }
 
@@ -820,39 +824,100 @@ export class World {
     updatePlayerStats(ball); // attack follows the active style
   }
 
-  /** A player holds the mouse button down to shoot at this point (with ranged or magic), or lets it go (null). */
+  /** A player holds the mouse button down to shoot or swing at this point, or lets it go (null). */
   aim(id: string, at: { x: number; y: number } | null): void {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return;
-    if (at) ball.aim = { x: at.x, y: at.y };
-    else delete ball.aim;
+    if (!at) {
+      delete ball.aim;
+      return;
+    }
+    if (!ball.aim) ball.clicked = { x: at.x, y: at.y };
+    ball.aim = { x: at.x, y: at.y };
   }
 
   /** Is this player shooting now: holding the mouse button with ranged or magic, and able to? */
   private isShooting(player: Ball): boolean {
-    return player.aim !== undefined && shoots(player.style) && !player.crossing && !player.watching && player.frozenMs === undefined;
+    return player.aim !== undefined && shoots(player.style) && this.canAttack(player);
   }
 
-  /** Players that shoot fire their projectiles of this tick; shooting stops a recall and unlocking a spell. */
-  private shootPlayers(players: readonly Ball[], dtMs: number): void {
+  /** Can this player swing or shoot now? Not during the black screen of a private battle, with the free camera, or while frozen. */
+  private canAttack(player: Ball): boolean {
+    return !player.crossing && !player.watching && player.frozenMs === undefined;
+  }
+
+  /**
+   * Players that hold the mouse button shoot their projectiles of this tick, or swing with melee (`swings` gets those);
+   * attacking stops a recall and unlocking a spell.
+   */
+  private attackPlayers(players: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>, swings: MeleeSwing[]): void {
     for (const p of players) {
-      p.msUntilShot = (p.msUntilShot ?? 0) - dtMs;
-      if (!this.isShooting(p) || !shoots(p.style)) {
-        p.msUntilShot = Math.max(0, p.msUntilShot);
-        continue;
-      }
-      const style = p.style;
-      const damage = shotDamage(p.attack, style) * talismanMultiplier(p);
-      while (p.msUntilShot <= 0) {
-        // The shots of one tick leave at the moments they are due, from where the player is now.
-        const at = this.timeMs + dtMs + p.msUntilShot;
-        this.projectiles.fire(p, style, p.aim!.x, p.aim!.y, Math.max(this.timeMs, at), damage, this.map, this.obstacles);
-        p.msUntilShot += shotIntervalMs(style);
-        endProtection(p);
+      const { style, clicked } = p;
+      delete p.clicked;
+      if (!shoots(style)) {
+        p.msUntilShot = Math.max(0, (p.msUntilShot ?? 0) - dtMs);
+        const at = p.aim ?? clicked;
+        if (!at || !this.canAttack(p) || frozen.has(p.id)) continue;
+        if (p.msUntilShot === 0) {
+          swings.push(swingAt(p, at.x, at.y, this.timeMs));
+          p.msUntilShot = swingIntervalMs(p);
+          endProtection(p);
+        }
+      } else {
+        p.msUntilShot = (p.msUntilShot ?? 0) - dtMs;
+        if (!this.isShooting(p)) {
+          p.msUntilShot = Math.max(0, p.msUntilShot);
+          continue;
+        }
+        const damage = shotDamage(p.attack, style) * talismanMultiplier(p);
+        while (p.msUntilShot <= 0) {
+          // The shots of one tick leave at the moments they are due, from where the player is now.
+          const at = this.timeMs + dtMs + p.msUntilShot;
+          this.projectiles.fire(p, style, p.aim!.x, p.aim!.y, Math.max(this.timeMs, at), damage, this.map, this.obstacles);
+          p.msUntilShot += shotIntervalMs(style);
+          endProtection(p);
+        }
       }
       delete p.recalling;
       this.stopUnlocking(p);
     }
+  }
+
+  /** Melee NPCs swing at the player they chase as soon as they can hit it, every second or every hit interval. */
+  private swingNpcs(npcs: readonly Ball[], targets: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>, swings: MeleeSwing[]): void {
+    for (const npc of npcs) {
+      const brain = npc.brain;
+      if (!brain || shoots(brain.style)) continue;
+      brain.msUntilShot = Math.max(0, brain.msUntilShot - dtMs);
+      brain.msSincePoison += dtMs;
+      if (brain.mode !== "chasing" || frozen.has(npc.id) || brain.msUntilShot > 0) continue;
+      const target = targets.find((p) => p.id === brain.targetId);
+      if (!target || !this.mayHurt(npc, true, target)) continue;
+      const swing = swingAt(npc, target.x, target.y, this.timeMs);
+      if (!this.reaches(swing, npc, target)) continue;
+      swings.push(swing);
+      brain.msUntilShot = swingIntervalMs(npc);
+    }
+  }
+
+  /** Does this swing of this ball hit this target? */
+  private reaches(swing: MeleeSwing, attacker: Ball, target: Ball): boolean {
+    return swingHits(swing, target, this.map, obstaclesNear(attacker, swing.range, this.obstacles));
+  }
+
+  /** The swings of this tick: everybody in the fan that the attacker can hurt takes its full attack (into `damage`). */
+  private resolveSwings(swings: readonly MeleeSwing[], all: readonly Ball[], damage: Map<string, number>): void {
+    for (const swing of swings) {
+      const attacker = this.balls.get(swing.id);
+      if (!attacker) continue;
+      for (const target of all) {
+        // Most balls are far away.
+        if (Math.abs(target.x - swing.x) > swing.range + target.radius || !this.mayHurt(attacker, attacker.isNpc, target) || !this.reaches(swing, attacker, target)) continue;
+        const hit = { style: "melee", element: swing.element, from: swing, swing } as const;
+        this.land(attacker, attacker.isNpc, target, hit, attacker.attack * talismanMultiplier(attacker), damage);
+      }
+    }
+    this.swings.push(...swings);
   }
 
   /**
@@ -904,57 +969,47 @@ export class World {
   }
 
   /**
-   * May this projectile hit this ball? A player's an NPC that can be fought by it, or another player in the arena; an
-   * NPC's a player that is there.
+   * May an attack of this ball hit this one? A player's an NPC that can be fought by it, or another player in the arena;
+   * an NPC's a player that is there and is not its friend. The attacker can be gone already (its projectile still flies).
    * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
    */
-  private canHit(projectile: Projectile, target: Ball): boolean {
+  private mayHurt(attacker: Ball | undefined, byNpc: boolean, target: Ball): boolean {
     if (target.watching || target.crossing || target.shielded || target.evading || target.ward?.untouchable) return false;
-    if (projectile.byNpc) return !target.isNpc;
-    const shooter = this.balls.get(projectile.shooterId);
-    if (!target.isNpc) return shooter !== undefined && rivals(this.mapId, shooter, target);
-    return target.isNpc && !target.friendly && (!shooter || (!spares(target.brain, shooter) && !this.hiddenFrom(shooter.id).has(target.id)));
+    if (byNpc) return !target.isNpc && !spares(attacker?.brain, target);
+    if (!target.isNpc) return attacker !== undefined && rivals(this.mapId, attacker, target);
+    return !target.friendly && (!attacker || (!spares(target.brain, attacker) && !this.hiddenFrom(attacker.id).has(target.id)));
+  }
+
+  /** The projectiles that hit this tick (their damage goes into `damage`). */
+  private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
+    for (const { projectile, target } of hits) {
+      const { style, element, firedAt } = projectile.shot;
+      this.land(this.balls.get(projectile.shooterId), projectile.byNpc, target, { style, element, from: projectile.from, firedAt }, projectile.damage, damage);
+    }
   }
 
   /**
-   * The projectiles that hit this tick: their damage (with the elemental bonus, the combat style bonus and armour) goes
-   * into `damage`. A player gets XP for what it really deals, in the element and style of the projectile, and the NPC
-   * it hits fights it (and comes for it). An NPC's projectile does what a hit of that NPC does.
+   * One hit, of a projectile or a swing: its damage (with the elemental bonus, the combat style bonus and armour) goes
+   * into `damage`. A player gets XP for what it really deals, in the element and style of the hit, and the NPC
+   * it hits fights it (and comes for it). A hit of an NPC can also burn, freeze, poison and heal it.
    */
-  private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
-    for (const { projectile, target } of hits) {
-      if (target.shielded || target.evading || target.ward?.untouchable || !this.balls.has(target.id)) continue;
-      const { shot } = projectile;
-      const shooter = this.balls.get(projectile.shooterId);
-      if (shooter && this.safeFromPlayer(shooter, target)) continue; // shot from outside, but the shooter is in the town now
-      const amount =
-        projectile.damage *
-        typeMultiplier({ style: shot.style, element: shot.element, from: projectile.from, firedAt: shot.firedAt }, target) *
-        armourMultiplier(target, shot.element) *
-        (shooter ? bloodlustMultiplier(shooter, target) * debugMultiplier(shooter) : 1);
-      const before = damage.get(target.id) ?? 0;
-      const dealt = Math.max(0, Math.min(amount, target.health - before));
-      damage.set(target.id, before + amount);
-      if (!shooter) continue;
-      if (projectile.byNpc) {
-        const brain = shooter.brain;
-        if (brain?.burn) target.burn = { damagePerSecond: brain.burn.damagePerSecond, msLeft: brain.burn.durationMs };
-        if (brain?.freezeMs) target.frozenMs = brain.freezeMs;
-        if (brain?.poison && brain.msSincePoison >= brain.poison.intervalMs) {
-          addPoisonStack(target, brain.poison);
-          brain.msSincePoison = 0;
-        }
-        if (brain?.lifeStealPercent) shooter.health = Math.min(shooter.maxHealth, shooter.health + (dealt * brain.lifeStealPercent) / 100);
-        if (brain && dealt > 0) brain.dealt = true;
-        continue;
-      }
-      if (!target.isNpc) {
-        if (dealt > 0) hurtByRival(target, shooter);
-        continue;
-      }
-      addXp(shooter, shot.element, dealt > 0 ? dealt * this.xpFactor(shooter, target) : 0, shot.style);
-      if (dealt > 0) foughtBy(target, shooter);
+  private land(attacker: Ball | undefined, byNpc: boolean, target: Ball, hit: WardedHit, base: number, damage: Map<string, number>): void {
+    if (target.shielded || target.evading || target.ward?.untouchable || !this.balls.has(target.id)) return;
+    if (attacker && this.safeFromPlayer(attacker, target)) return; // the attacker is in the town (now)
+    const amount = base * typeMultiplier(hit, target) * armourMultiplier(target, hit.element) * (attacker ? bloodlustMultiplier(attacker, target) * debugMultiplier(attacker) : 1);
+    if (amount === 0) return;
+    const before = damage.get(target.id) ?? 0;
+    const dealt = Math.max(0, Math.min(amount, target.health - before));
+    damage.set(target.id, before + amount);
+    if (!attacker) return;
+    if (byNpc) return hitEffects(attacker, target, dealt);
+    if (!target.isNpc) {
+      if (dealt > 0) hurtByRival(target, attacker);
+      return;
     }
+    if (dealt === 0) return;
+    addXp(attacker, hit.element, dealt * this.xpFactor(attacker, target), hit.style);
+    foughtBy(target, attacker);
   }
 
   /**
@@ -1162,6 +1217,13 @@ export class World {
     return deaths;
   }
 
+  /** Swings of melee since the previous call. */
+  takeSwings(): MeleeSwing[] {
+    const swings = this.swings;
+    this.swings = [];
+    return swings;
+  }
+
   /** Players in Frelyord explore what is around them (see World map in docs/DESIGN.md); not in a copy of it. */
   private explore(players: readonly Ball[]): void {
     if (this.map !== FRELYORD_MAP) return;
@@ -1227,25 +1289,16 @@ export class World {
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
-    // An NPC that spawned on a player fights it once it moves or no longer touches it.
-    for (const npc of npcs) {
-      if (!npc.spawnedOn) continue;
-      for (const id of npc.spawnedOn) {
-        const player = this.balls.get(id);
-        const moves = player && (!standsStill(player) || Object.values(player.input).some(Boolean));
-        if (!player || moves || !touching(player, npc)) npc.spawnedOn.delete(id);
-      }
-      if (npc.spawnedOn.size === 0) delete npc.spawnedOn;
-    }
-    // Ranged and magic shoot.
-    this.shootPlayers(players, dtMs);
-    tickArena(players, this.mapId, dtMs);
+    // Ranged and magic shoot, melee swings.
+    const swings: MeleeSwing[] = [];
+    this.attackPlayers(players, dtMs, frozen, swings);
+    tickArena(players, dtMs);
+    this.swingNpcs(npcs, targets, dtMs, frozen, swings);
     this.shootNpcs(npcs, targets, dtMs, frozen);
-    // All damage of this tick (combat, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
-    const harmless = (attacker: Ball, target: Ball) => this.safeFromPlayer(attacker, target);
-    const xpFactor = (player: Ball, npc: Ball) => this.xpFactor(player, npc);
-    const damage = addDamage(fight(all.filter((b) => !b.watching), dtMs, frozen, harmless, xpFactor, (a, b) => rivals(this.mapId, a, b)), floorDamage(targets, this.map, dtMs));
-    this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.canHit(p, b)), damage);
+    // All damage of this tick (swings, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
+    const damage = floorDamage(targets, this.map, dtMs);
+    this.resolveSwings(swings, all, damage);
+    this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.mayHurt(this.balls.get(p.shooterId), p.byNpc, b)), damage);
     addDamage(damage, burnDamage(all, dtMs));
     addDamage(damage, poisonDamage(all, dtMs));
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
@@ -1306,14 +1359,14 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.inCombat} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, spawnedOn: _spawnedOn, aim: _aim, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, aim: _aim, clicked: _clicked, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

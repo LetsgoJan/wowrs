@@ -29,6 +29,12 @@ export const FIRE_PHASE = 2;
 /** How far from the middle of the tree the shaking ground hurts, per phase (0: it does not shake). */
 export const SHAKE_RANGES: readonly number[] = [200, 100, 0];
 
+/** The weak spot of the last phase: a circle on the edge of the tree, at the angle `angle`. A swing has to touch it. */
+export const WEAK_SPOT_RADIUS = 16;
+export function weakSpotCircle(tree: { x: number; y: number; radius: number }, angle: number): { x: number; y: number; radius: number } {
+  return { x: tree.x + Math.cos(angle) * tree.radius * 0.9, y: tree.y + Math.sin(angle) * tree.radius * 0.9, radius: WEAK_SPOT_RADIUS };
+}
+
 /** Is this place in the arena of the grove (measured to the middle of a ball)? */
 export function inGrove(at: { x: number; y: number }): boolean {
   return Math.hypot(at.x - GROVE.x, at.y - GROVE.y) <= GROVE_ARENA.radius;

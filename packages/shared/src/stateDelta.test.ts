@@ -7,7 +7,7 @@ import { NO_WORK } from "./jobs";
 function ball(id: string, more: Partial<BallState> = {}): BallState {
   const stats = cloneStats(DEFAULT_PLAYER_STATS);
   return {
-    ...stats, id, name: id, x: 1, y: 2, radius: 10, element: "fire", style: "melee", isNpc: false, health: 100, inCombat: false, friendly: false,
+    ...stats, id, name: id, x: 1, y: 2, radius: 10, element: "fire", style: "melee", isNpc: false, health: 100, friendly: false,
     elementLevels: elementLevels(stats.elementXp), totalLevel: 7, frozen: false, availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...more,
   };
 }

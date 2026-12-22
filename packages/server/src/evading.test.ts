@@ -3,7 +3,7 @@ import { TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { CHEESE_DISTANCE, CHEESE_MS, watchCheese } from "./npcBehaviour";
 import { GOBLIN, mapFromRows, openMap, testNpc } from "./testBalls";
-import { CENTER, EARTH_RANDOM, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
+import { CENTER, attack, EARTH_RANDOM, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
 
 const MAP = openMap(50);
@@ -120,7 +120,7 @@ describe("World: evading", () => {
 
   it("a player that fights an NPC that deals damage never makes it evade", () => {
     const world = worldWithEarthPlayer();
-    walking(world);
+    attack(world, CENTER + 18);
     const npc = world.spawnNpcAt({ ...GOBLIN, speed: 0, stats: { ...GOBLIN.stats, maxHealth: 100_000, attack: 1 } }, CENTER + 18, CENTER);
     ticks(world, 2 * CHEESE_MS);
     expect(health(world, npc)).toBeLessThan(100_000);

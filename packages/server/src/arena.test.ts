@@ -53,6 +53,8 @@ function fighting(style: CombatStyle = "melee") {
   const ball = game.worlds.town.takePlayer("b")!;
   ball.x = ARENA.x + 15;
   game.worlds.town.putPlayer(ball);
+  game.aim("a", { x: ARENA.x + 15, y: ARENA.y });
+  game.aim("b", { x: ARENA.x, y: ARENA.y });
   return game;
 }
 
@@ -72,13 +74,12 @@ describe("the back door of the barracks", () => {
 });
 
 describe("fighting in the arena", () => {
-  it("players that touch hurt each other with melee, without XP", () => {
+  it("players hurt each other with melee, without XP", () => {
     const game = fighting();
     const xp = see(game, "a").elementXp.earth;
     run(game, 500);
     for (const id of ["a", "b"]) {
       expect(see(game, id).health).toBeLessThan(see(game, id).maxHealth);
-      expect(see(game, id).inCombat).toBe(true);
       expect(see(game, id).elementXp.earth).toBe(xp);
     }
   });
@@ -95,12 +96,13 @@ describe("fighting in the arena", () => {
     expect(see(game, "a").elementXp.earth).toBe(xp);
   });
 
-  it("outside the arena players do not hurt each other, not by touching and not with projectiles", () => {
+  it("outside the arena players do not hurt each other, not with melee and not with projectiles", () => {
     const game = setup();
     const place = { mapId: "town" as const, x: 7090, y: 5820 }; // on the grass north of it
     add(game, "a", place);
     add(game, "b", { ...place, x: place.x + 15 });
     game.setStyle("b", "ranged");
+    game.aim("a", { x: place.x + 15, y: place.y });
     game.aim("b", { x: place.x, y: place.y });
     run(game, 1500);
     for (const id of ["a", "b"]) expect(see(game, id).health).toBe(see(game, id).maxHealth);
@@ -119,17 +121,18 @@ describe("fighting in the arena", () => {
 });
 
 describe("coming into the arena", () => {
-  it("nothing hurts a player for 3 seconds, and it hurts nobody", () => {
+  it("nothing hurts a player for 3 seconds", () => {
     const game = setup("a", "b");
     inside(game, { b: [0, 0] });
     const ball = game.worlds.barracks.takePlayer("a")!;
     game.worlds.town.putPlayerOnSpawn(ball, { x: ARENA.x + 15, y: ARENA.y });
+    game.aim("b", { x: ARENA.x + 15, y: ARENA.y });
     run(game, ARENA_SAFE_MS - 500);
     expect(see(game, "a").shielded).toBe(true);
-    for (const id of ["a", "b"]) expect(see(game, id).health).toBe(see(game, id).maxHealth);
-    run(game, 1000);
+    expect(see(game, "a").health).toBe(see(game, "a").maxHealth);
+    run(game, 1500);
     expect(see(game, "a").shielded).toBeUndefined();
-    for (const id of ["a", "b"]) expect(see(game, id).health).toBeLessThan(see(game, id).maxHealth);
+    expect(see(game, "a").health).toBeLessThan(see(game, "a").maxHealth);
   });
 
   it("shooting ends the protection", () => {
@@ -143,13 +146,17 @@ describe("coming into the arena", () => {
     expect(see(game, "a").shielded).toBeUndefined();
   });
 
-  it("walking into another player with melee ends it, being walked into does not", () => {
+  it("a swing with melee ends it; walking into another player, or being hit at, does not", () => {
     const game = setup("a", "b");
     for (const [id, dx] of [["a", 0], ["b", 10]] as const) {
       game.worlds.town.putPlayerOnSpawn(game.worlds.barracks.takePlayer(id)!, { x: ARENA.x + dx, y: ARENA.y });
     }
     game.setInput("a", { ...NO_INPUT, right: true }, 1);
     game.tick(TICK_MS);
+    expect(see(game, "a").shielded).toBe(true);
+    game.aim("a", { x: ARENA.x + 100, y: ARENA.y });
+    game.tick(TICK_MS);
+    expect(see(game, "b").health).toBe(see(game, "b").maxHealth);
     expect(see(game, "a").shielded).toBeUndefined();
     expect(see(game, "b").shielded).toBe(true);
   });

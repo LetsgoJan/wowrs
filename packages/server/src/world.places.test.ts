@@ -156,10 +156,10 @@ describe("World: elemental spells", () => {
     world.addPlayer("a", "Alice");
     const wizardId = world.spawnWizards()[0];
     holdKeys(world, "a", { ...NO_INPUT, up: true }); // walk into the Wizard
+    world.aim("a", { x: tileCenter(5), y: tileCenter(6) }); // and swing at him
     for (let i = 0; i < 20; i++) world.tick(50);
     const [player, wizard] = [world.snapshot().find((b) => b.id === "a")!, world.snapshot().find((b) => b.id === wizardId)!];
-    expect(player.inCombat).toBe(false);
-    expect(wizard.inCombat).toBe(false);
+    expect(wizard.health).toBe(wizard.maxHealth);
     expect(player.health).toBe(player.maxHealth);
     expect(wizard.y).toBe(tileCenter(6));
     expect(player.y).toBeCloseTo(wizard.y + 2 * BALL_RADIUS); // blocked by it

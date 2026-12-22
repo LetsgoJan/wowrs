@@ -4,7 +4,7 @@ import type { Ball } from "./ball";
 import { CHEESE_MS } from "./npcBehaviour";
 import { RepeatXp } from "./repeatXp";
 import { GOBLIN } from "./testBalls";
-import { CENTER, worldWithEarthPlayer } from "./testWorld";
+import { CENTER, attack, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
 
 const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
@@ -30,6 +30,7 @@ const gained = (world: World, ms: number) => {
 /** An earth player "a" in the center, with a repeat XP clock the test controls. */
 function setup() {
   const world = worldWithEarthPlayer();
+  attack(world, CENTER + TOUCH);
   const clock = { ms: 0 };
   world.repeatXp = new RepeatXp(() => clock.ms);
   return { world, clock };
@@ -40,7 +41,7 @@ describe("World: repeat XP", () => {
     const { world, clock } = setup();
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth); // dead: all its health is XP
-    // Away while it respawns (else it would respawn on top of the player), then back to it.
+    // Away while it respawns , then back to it.
     moveTo(world, CENTER - 1000);
     ticks(world, NPC_RESPAWN_MS);
     moveTo(world, CENTER);
@@ -84,6 +85,7 @@ describe("World: repeat XP", () => {
     moveTo(world, CENTER - 1000);
     const b = balls(world).get("b")!;
     b.x = CENTER;
+    world.aim("b", { x: CENTER + TOUCH, y: CENTER });
     const before = b.elementXp[b.element];
     ticks(world, 1000);
     expect(b.elementXp[b.element] - before).toBeGreaterThan(0);

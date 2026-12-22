@@ -57,6 +57,15 @@ describe("state messages", () => {
     expect(msg.projectileEnds).toEqual([{ id: 3, time: 20 }]);
   });
 
+  it("have the swings of the balls in view", () => {
+    const { state } = stateWith([[0, 0], [OUTSIDE, 0]]);
+    const [near, far] = state.balls.filter((b) => b.x === 0 || b.x === OUTSIDE);
+    const swing = { element: "fire" as const, y: 0, angle: 1.23456, range: 40, at: 10 };
+    const swings = [{ ...swing, id: near.id, x: 0 }, { ...swing, id: far.id, x: OUTSIDE }];
+    const msg = read(new StateMessages({ ...state, swings }).messageFor(new SentState(), { x: 0, y: 0 }, VIEW));
+    expect(msg.swings).toEqual([{ ...swing, id: near.id, x: 0, angle: 1.235 }]);
+  });
+
   it("have the bullets that can fly into view", () => {
     const shot = (id: number, x: number): BulletShot => ({ id, x, y: 0, dx: -1, dy: 0, firedAt: 10 });
     const { state } = stateWith([], [shot(1, INSIDE + BULLET_RANGE), shot(2, OUTSIDE + BULLET_RANGE)]);

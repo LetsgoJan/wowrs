@@ -9,7 +9,7 @@ import {
   xpForLevel,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, testWorld, pos, chooseSpell, hp, withoutRepeatXp } from "./testWorld";
+import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, attack, walking, testWorld, pos, chooseSpell, hp, withoutRepeatXp } from "./testWorld";
 import { GOBLIN } from "./testBalls";
 import { World } from "./world";
 
@@ -70,77 +70,32 @@ describe("World: combat", () => {
     expect(pos(world).y).toBeLessThan(CENTER - 20);
   });
 
-  it("touching balls are in combat, others are not", () => {
+  it("both lose health by the other's swings (10 attack = 10 damage a second)", () => {
     const { world, npc } = playerAndGoblin(0);
-    world.spawnNpcAt(GOBLIN, 100, 100);
-    world.tick(50);
-    const states = world.snapshot();
-    expect(states.filter((p) => p.inCombat).map((p) => p.id).sort()).toEqual(["a", npc].sort());
-  });
-
-  it("both lose health at the speed of the other's attack (10 attack = 10 dps)", () => {
-    const { world, npc } = playerAndGoblin(0);
-    world.tick(1000);
-    expect(hp(world)).toBeCloseTo(FULL - GOBLIN.stats.attack); // Goblin attack 5
-    expect(ball(world, npc)!.health).toBeCloseTo(50 - DEFAULT_PLAYER_STATS.attack); // player attack 10
-  });
-
-  it("damage is gradual over ticks", () => {
-    const { world, npc } = playerAndGoblin(0);
-    for (let i = 0; i < 10; i++) world.tick(50);
-    expect(hp(world)).toBeCloseTo(FULL - 2.5);
-    expect(ball(world, npc)!.health).toBeCloseTo(45);
-  });
-
-  it("splits attack equally among several opponents", () => {
-    const world = worldWithEarthPlayer();
-    const right = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
-    const left = world.spawnNpcAt(GOBLIN, CENTER - TOUCH, CENTER);
-    world.tick(1000);
-    expect(ball(world, right)!.health).toBeCloseTo(45); // 10 attack / 2 = 5 each
-    expect(ball(world, left)!.health).toBeCloseTo(45);
-    expect(hp(world)).toBeCloseTo(FULL - 10); // 5 from each Goblin
-  });
-
-  it("an NPC fighting two players splits its attack between them", () => {
-    const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice");
-    world.addPlayer("b", "Bob");
-    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER); // both players are in the center
-    world.tick(1000);
-    expect(hp(world, "a")).toBeCloseTo(FULL - 2.5);
-    expect(hp(world, "b")).toBeCloseTo(FULL - 2.5);
+    attack(world, CENTER + TOUCH);
+    for (let i = 0; i < 40; i++) world.tick(50); // 2 swings each
+    expect(hp(world)).toBeCloseTo(FULL - 2 * GOBLIN.stats.attack); // Goblin attack 5
+    expect(ball(world, npc)!.health).toBeCloseTo(50 - 2 * DEFAULT_PLAYER_STATS.attack); // player attack 10
   });
 
   it("the fight ends when the player gets away (players are faster than Goblins)", () => {
-    const { world, npc } = playerAndGoblin(0);
-    world.tick(1000);
+    const { world } = playerAndGoblin(0);
+    attack(world, CENTER + TOUCH);
+    world.tick(50);
     holdKeys(world, "a", { ...NO_INPUT, left: true });
     // The Goblin keeps up while the player speeds up; at full speed the player gets away.
     for (let i = 0; i < 60; i++) world.tick(50);
-    expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
-    const healthAfter = ball(world, npc)!.health;
+    const healthAfter = hp(world);
     for (let i = 0; i < 20; i++) world.tick(50); // the Goblin follows, but cannot catch up
-    expect(ball(world, npc)!.health).toBeGreaterThanOrEqual(healthAfter); // no damage (it may heal)
-    expect(world.snapshot().some((p) => p.inCombat)).toBe(false);
+    expect(hp(world)).toBeGreaterThanOrEqual(healthAfter); // no damage (it may heal)
   });
 
-  it("the fight continues while standing still against the NPC", () => {
-    const { world, npc } = playerAndGoblin(30);
-    holdKeys(world, "a", { ...NO_INPUT, right: true });
-    for (let i = 0; i < 10; i++) world.tick(50);
-    holdKeys(world, "a", NO_INPUT);
-    for (let i = 0; i < 20; i++) world.tick(50);
-    expect(ball(world, npc)!.inCombat).toBe(true);
-  });
-
-  it("an NPC dies and is removed; the player is no longer in combat", () => {
+  it("an NPC dies and is removed", () => {
     const { world, npc } = playerAndGoblin(0);
-    for (let i = 0; i < 5 * 20; i++) world.tick(50); // 50 health / 10 dps = 5 s
+    attack(world, CENTER + TOUCH);
+    for (let i = 0; i < 4 * 20 + 1; i++) world.tick(50); // 50 health / 10 per swing: the fifth swing, after 4 s
     expect(world.hasBall(npc)).toBe(false);
     expect(world.takeDeaths()).toEqual([npc]);
-    world.tick(50);
-    expect(ball(world, "a")!.inCombat).toBe(false);
   });
 
   it("a player can die in combat", () => {
@@ -148,6 +103,7 @@ describe("World: combat", () => {
     world.addPlayer("a", "Alice");
     world.damage("a", DEFAULT_PLAYER_STATS.maxHealth - 5);
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    attack(world, CENTER + TOUCH);
     world.tick(1000); // Goblin deals 5 damage
     expect(world.takeDeaths()).toEqual(["a"]);
   });
@@ -163,8 +119,9 @@ describe("World: combat", () => {
 
     const fighting = playerAndGoblin(0);
     fighting.world.damage("a", 30);
+    walking(fighting.world);
     for (let i = 0; i < 100; i++) fighting.world.tick(50);
-    expect(hp(fighting.world)).toBeCloseTo(FULL - 30 - 5 * 5); // only combat damage, no regen
+    expect(hp(fighting.world)).toBeCloseTo(FULL - 30 - 5 * 5); // only the damage of 5 swings, no regen
   });
 });
 
@@ -175,11 +132,12 @@ describe("World: experience", () => {
     return world.snapshot().find((p) => p.id === id)!;
   }
 
-  /** Earth player "a" touching a Goblin. */
+  /** Earth player "a" swinging at a Goblin. */
   function fight() {
     const world = testWorld(EARTH_RANDOM);
     world.addPlayer("a", "Alice");
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    attack(world, CENTER + TOUCH);
     return { world, npc };
   }
 
@@ -204,21 +162,20 @@ describe("World: experience", () => {
 
   it("only counts damage actually dealt, not overkill", () => {
     const { world, npc } = fight();
-    for (let i = 0; i < 98; i++) world.tick(50); // 4.9 s: Goblin at 1 health
-    world.tick(1000); // 10 damage would be dealt, only 1 health left
+    world.damage(npc, 45);
+    world.tick(1000); // 10 damage would be dealt, only 5 health left
     expect(world.takeDeaths()).toEqual([npc]);
-    expect(ball(world, "a").elementXp.earth).toBeCloseTo(50); // Goblin had 50 health
+    expect(ball(world, "a").elementXp.earth).toBeCloseTo(5);
   });
 
-  it("splits overkill XP proportionally between attackers", () => {
+  it("attackers together never get XP for more than the health there was", () => {
     const world = testWorld(EARTH_RANDOM);
-    world.addPlayer("a", "Alice");
-    // Earth melee level 21: attack 9 + 0.6 x 21 + 0.2 x 1 + 0.2 x 1 = 22.
-    world.addPlayer("b", "Bob", { stats: { ...DEFAULT_PLAYER_STATS, elementXp: { ...perElement(0), earth: xpForLevel(21) } } });
-    world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
-    world.tick(5000); // 160 damage incoming, Goblin has 50
-    expect(ball(world, "a").elementXp.earth).toBeCloseTo((50 * 10) / 32);
-    expect(ball(world, "b").elementXp.earth - xpForLevel(21)).toBeCloseTo((50 * 22) / 32);
+    for (const [id, name] of [["a", "Alice"], ["b", "Bob"]]) world.addPlayer(id, name);
+    const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    world.damage(npc, 35);
+    for (const id of ["a", "b"]) attack(world, CENTER + TOUCH, CENTER, id);
+    world.tick(50); // 20 damage incoming, Goblin has 15
+    expect(ball(world, "a").elementXp.earth + ball(world, "b").elementXp.earth).toBeCloseTo(15);
   });
 
   it("NPCs do not gain XP", () => {
@@ -233,6 +190,7 @@ describe("World: experience", () => {
     world.addPlayer("a", "Alice");
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
+    attack(world, CENTER + TOUCH);
     for (let i = 0; i < 9; i++) world.tick(1000); // 90 XP, level 2 starts at 83
     const a = ball(world, "a");
     expect(a.elementXp.earth).toBeGreaterThanOrEqual(xpForLevel(2));
@@ -247,6 +205,7 @@ describe("World: experience", () => {
     world.damage("a", 30);
     const tough = { ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000, attack: 0 } };
     world.spawnNpcAt(tough, CENTER + TOUCH, CENTER);
+    attack(world, CENTER + TOUCH);
     return world;
   }
 
@@ -295,6 +254,7 @@ describe("World: elemental damage bonus", () => {
     world.addPlayer("a", "Alice");
     chooseSpell(world, "a", element);
     const npc = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    attack(world, CENTER + TOUCH);
     world.tick(1000);
     const states = world.snapshot();
     return {
@@ -323,16 +283,17 @@ describe("World: elemental damage bonus", () => {
     expect(fightAs("fire").player.health).toBeCloseTo(FULL - 5);
   });
 
-  it("applies the bonus per target when the attack is split", () => {
+  it("applies the bonus per target of one swing", () => {
     const world = testWorld(fixedRandom(0));
     world.addPlayer("a", "Alice");
     chooseSpell(world, "a", "ice");
-    const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
-    const fireGoblin = world.spawnNpcAt({ ...GOBLIN, element: "fire" }, CENTER - TOUCH, CENTER);
-    world.tick(1000);
+    const earthGoblin = world.spawnNpcAt(GOBLIN, CENTER + 35, CENTER - 9);
+    const fireGoblin = world.spawnNpcAt({ ...GOBLIN, element: "fire" }, CENTER + 35, CENTER + 9);
+    attack(world, CENTER + 35);
+    world.tick(50);
     const health = (id: string) => world.snapshot().find((p) => p.id === id)!.health;
-    expect(health(earthGoblin)).toBeCloseTo(50 - 5 * 1.5); // ice vs earth: +50%
-    expect(health(fireGoblin)).toBeCloseTo(50 - 5); // ice vs fire: no bonus
+    expect(health(earthGoblin)).toBeCloseTo(50 - 15); // ice vs earth: +50%
+    expect(health(fireGoblin)).toBeCloseTo(50 - 10); // ice vs fire: no bonus
   });
 });
 

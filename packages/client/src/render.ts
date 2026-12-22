@@ -27,7 +27,6 @@ import { bankTooltip, drawBank } from "./bankScreen";
 import { drawStore } from "./storeScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
-import { shakeOffset } from "./shake";
 import { drawZoneTitle } from "./zoneTitle";
 import { drawStatsPanel } from "./statsPanel";
 import { drawBattleWall } from "./battleWall";
@@ -43,6 +42,7 @@ import { PetFollower } from "./petMotion";
 import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
+import { drawSwing, type VisibleSwing } from "./swings";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -96,6 +96,8 @@ export interface OwnOverlay {
   /** The global chat: its box, and whether the line to type in is open. */
   /** The projectiles of ranged and magic flying now. */
   projectiles?: readonly VisibleProjectile[];
+  /** The swings of melee going on now, by ball id. */
+  swings?: ReadonlyMap<string, VisibleSwing>;
   /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
   unlocking?: (element: Element) => UnlockPhase | null;
   /** When (timeMs) the own job started (see restartsClock), for minigames the client animates itself (the woodcutting ring). */
@@ -110,7 +112,6 @@ const pets = new PetFollower();
 /**
  * Draws the world with the camera centered on the own player.
  * `healthBarAlpha` gives per ball how visible the health bar is (0..1).
- * Balls that are fighting shake (visual only).
  */
 export function render(
   canvas: HTMLCanvasElement,
@@ -172,13 +173,13 @@ export function render(
   pets.keepOnly(withPet.map((p) => p.id));
   for (const p of withPet) drawPet(ctx, p.pet!, pets.update(p.id, p.x, p.y, timeMs));
   for (const p of balls) {
-    const shake = p.inCombat ? shakeOffset(p.id, timeMs) : { x: 0, y: 0 };
+    const swing = own.swings?.get(p.id);
     const tracked = facing.update(p.id, p.x, p.y);
     // The own character faces the way its keys point, so a correction from the server that
     // moves it back a little does not turn it around.
-    const angle = p.id === myId && myFacing !== null ? myFacing : tracked;
-    const x = p.x + shake.x;
-    const y = p.y + shake.y;
+    // Who swings looks where it swings.
+    const angle = swing && !swing.swing.round ? swing.swing.angle : p.id === myId && myFacing !== null ? myFacing : tracked;
+    const { x, y } = p;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
     else if (p.name === ANCIENT_TREE) drawAncientTree(ctx, p.x, p.y, p.radius);
     else if (isAncientBoss(p)) drawAncientBoss(ctx, p, balls, timeMs);
@@ -202,7 +203,7 @@ export function render(
     if (p.frozen) {
       // Frozen (hit by a Yeti): a light blue ring around the ball.
       ctx.beginPath();
-      ctx.arc(p.x + shake.x, p.y + shake.y, p.radius + FROZEN_RING_GAP, 0, Math.PI * 2);
+      ctx.arc(x, y, p.radius + FROZEN_RING_GAP, 0, Math.PI * 2);
       ctx.lineWidth = 3;
       ctx.strokeStyle = FROZEN_RING_COLOR;
       ctx.stroke();
@@ -248,7 +249,11 @@ export function render(
     atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups));
   }
 
-  // Projectiles of ranged and magic, and fire bullets, fly over everything in the world.
+  // Swings of melee, projectiles of ranged and magic, and fire bullets, go over everything in the world.
+  for (const b of balls) {
+    const swing = own.swings?.get(b.id);
+    if (swing) drawSwing(ctx, b, swing);
+  }
   if (own.projectiles) drawProjectiles(ctx, own.projectiles);
   for (const b of bullets) {
     ctx.beginPath();

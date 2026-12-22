@@ -5,6 +5,7 @@ import {
   LANDING_PLACES,
   MAUD,
   MAUD_DOOR,
+  MELEE_INTERVAL_MS,
   MOVE_SPEED,
   TIDE_BRUTE,
   TIDE_WARDEN,
@@ -46,7 +47,7 @@ function seaMonster(name: string, radius: number, maxHealth: number, attack: num
   };
 }
 
-/** His attack (per second) and how much slower the player he chases walks, per phase. */
+/** His attack (per swing) and how much slower the player he chases walks, per phase. */
 export const WARDEN_PHASES = [
   { attack: 65, aggroSlowPercent: 0 },
   { attack: 95, aggroSlowPercent: 0 },
@@ -74,7 +75,7 @@ export const FIRST_WAVE = [CRAWLER_TYPE, SAILOR_TYPE, BRUTE_TYPE, SAILOR_TYPE] a
 /** The quiet between the first wave and the Tide Warden (ms). */
 export const QUIET_MS = 12_000;
 
-/** The people of the village are no fighters: their health, attack (per second) and speed. */
+/** The people of the village are no fighters: their health, attack (per swing) and speed. */
 export const VILLAGER = { health: 70, attack: 6, speed: 190 } as const;
 
 /** Where the sailors come out of the sea when he puts up his shield: one on each side of the pier. */
@@ -87,6 +88,8 @@ export class VillageAttack implements Quest {
   private wardenId: string | null = null;
   /** The people of the village that still fight. */
   private villagers: string[] = [];
+  /** The time until each of them swings again (ms); the monster it fights strikes back at the same moment. */
+  private untilSwing = new Map<string, number>();
   /** Maud, until she is in her house. */
   private maudId: string | null = null;
   /** The phase he fights in: an index in WARDEN_PHASES. Behind his shield his ball is in the next one already. */
@@ -168,7 +171,7 @@ export class VillageAttack implements Quest {
     this.tell("Maud runs into her house. You hear the bolt.");
   }
 
-  /** Everybody of the village runs at the nearest monster. Who touches it fights, and every monster hits all of them. */
+  /** Everybody of the village runs at the nearest monster. Who is against it swings every second, and every monster strikes back at all of them. */
   private tickVillagers(dtMs: number): void {
     if (this.villagers.length === 0) return;
     const monsters = this.monsters.flatMap((id) => this.world.ball(id) ?? []);
@@ -181,8 +184,13 @@ export class VillageAttack implements Quest {
         this.world.walk(id, nearest, (VILLAGER.speed * dtMs) / 1000);
         continue;
       }
-      this.world.damage(nearest.id, (VILLAGER.attack * dtMs) / 1000);
-      this.world.damage(id, (nearest.attack * dtMs) / 1000);
+      const left = (this.untilSwing.get(id) ?? MELEE_INTERVAL_MS) - dtMs;
+      this.untilSwing.set(id, left > 0 ? left : MELEE_INTERVAL_MS);
+      if (left > 0) continue;
+      this.world.showSwing(id, nearest);
+      if (nearest.style === "melee") this.world.showSwing(nearest.id, villager);
+      this.world.damage(nearest.id, VILLAGER.attack);
+      this.world.damage(id, nearest.attack);
     }
     this.villagers = this.villagers.filter((id) => this.world.ball(id) !== undefined);
     if (this.villagers.length === 0) this.tell("Nobody of the village is standing any more.");

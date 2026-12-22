@@ -91,3 +91,9 @@ export function withoutRepeatXp(world: World): World {
   world.repeatXp.mark = () => {};
   return world;
 }
+
+/** A player holds the mouse button on this point (with melee: it swings there every second), and counts as walking, so that NPCs near it fight back. */
+export function attack(world: World, x: number, y = CENTER, id = "a"): void {
+  walking(world, id);
+  world.aim(id, { x, y });
+}

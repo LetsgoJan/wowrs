@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, FIRE_PHASE, SHAKE_RANGES, type BallState } from "@wowrs/shared";
+import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, FIRE_PHASE, SHAKE_RANGES, type BallState, weakSpotCircle } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
 import { drawAncientTree } from "./ancientTree";
 
@@ -63,10 +63,9 @@ export function drawAncientBoss(ctx: CanvasRenderingContext2D, boss: BallState, 
   ring(ctx, x, y, 22, 4, "#fff");
   ring(ctx, x, y, 25, 2, "#1b1b1b");
   if (boss.weakSpot !== undefined) {
-    const spotX = x + Math.cos(boss.weakSpot) * radius * 0.9;
-    const spotY = y + Math.sin(boss.weakSpot) * radius * 0.9;
-    disc(ctx, spotX, spotY, 16, weakSpotLit(timeMs) ? "#ff1744" : "#6d0010");
-    ring(ctx, spotX, spotY, 16, 3, weakSpotLit(timeMs) ? "#fff" : "#2b0006");
+    const spot = weakSpotCircle(boss, boss.weakSpot);
+    disc(ctx, spot.x, spot.y, spot.radius, weakSpotLit(timeMs) ? "#ff1744" : "#6d0010");
+    ring(ctx, spot.x, spot.y, spot.radius, 3, weakSpotLit(timeMs) ? "#fff" : "#2b0006");
   }
   ctx.restore();
 }

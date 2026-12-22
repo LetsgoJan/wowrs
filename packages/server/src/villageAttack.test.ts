@@ -65,7 +65,7 @@ describe("the attack on the village", () => {
     expect([inBattle(game), p.state()!.attacked, p.inventory()[0]]).toEqual([true, true, null]);
     expect(balls(game).map((b) => b.name).sort()).toEqual(["Player a", ...FIRST_WAVE.map((t) => t.name), ...Object.keys(HOMECOMING_SPOTS)].sort());
     run(game, 4000);
-    expect(monsters(game).some((b) => b.inCombat)).toBe(true); // they reach the player
+    expect(monsters(game).some((b) => b.health < b.maxHealth)).toBe(true); // the village fights them
   });
 
   it("the first time the village fights along, but they soon die, and Maud runs into her house", () => {
@@ -203,8 +203,10 @@ describe("the attack on the village", () => {
     expect(monsters(game)).toEqual([]);
     run(game, 400);
     expect(monsters(game).map((b) => b.name)).toEqual([TIDE_WARDEN]);
+    game.worldOf("a")!.heal("a");
+    const { health } = balls(game).find((b) => b.id === "a")!;
     run(game, 6000);
-    expect(warden(game)!.inCombat).toBe(true);
+    expect(balls(game).find((b) => b.id === "a")?.health ?? 0).toBeLessThan(health); // he reaches the player
   });
 
   it("he has three phases: his shield holds as long as his sailors are there", () => {
@@ -438,7 +440,7 @@ function playWell(level: number): { won: boolean; potions: number } {
     const me = world.snapshot().find((b) => b.id === "a");
     const sailors = world.snapshot().filter((b) => b.name === DROWNED_SAILOR);
     const nearest = me && sailors.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0];
-    aimAt(world, shielded ? nearest : undefined);
+    aimAt(world, shielded ? nearest : boss);
     drink(world, 0.8);
     world.tick(50);
   }
@@ -447,12 +449,12 @@ function playWell(level: number): { won: boolean; potions: number } {
 
 describe("the balance of the attack, for who fights the monsters one by one and has an inventory full of health potions", () => {
   // With melee only this was level 40; shooting the sailors through the shielded Warden, one at a time, makes it easier.
-  it("at an average level of 36 it is just possible: every potion is needed", () => {
-    expect(playWell(36)).toEqual({ won: true, potions: 0 });
+  it("at an average level of 37 it is just possible: every potion is needed", () => {
+    expect(playWell(37)).toEqual({ won: true, potions: 0 });
   }, 30_000);
 
-  it("is too much at level 20, 30 and 35", () => {
-    for (const level of [20, 30, 35]) expect(playWell(level).won).toBe(false);
+  it("is too much at level 20, 30 and 36", () => {
+    for (const level of [20, 30, 36]) expect(playWell(level).won).toBe(false);
   }, 30_000);
 
   it("leaves room at level 50", () => {

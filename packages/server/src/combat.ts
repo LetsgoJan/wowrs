@@ -1,121 +1,12 @@
-import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, shoots, styleDamageMultiplier, type Element } from "@wowrs/shared";
-import { addXp, type Ball, type WardedHit } from "./ball";
-import { spares, type NpcBrain } from "./npcBehaviour";
+import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, styleDamageMultiplier, type Element } from "@wowrs/shared";
+import { type Ball, type WardedHit } from "./ball";
+import { spares } from "./npcBehaviour";
 
-/** Do these two balls touch (and so fight)? */
+/** Do these two balls touch? */
 export function touching(a: Ball, b: Ball): boolean {
   const reach = a.radius + b.radius + COMBAT_CONTACT_TOLERANCE;
   // Most balls are far apart: Math.hypot is slow.
   return Math.abs(a.x - b.x) <= reach && Math.abs(a.y - b.y) <= reach && Math.hypot(a.x - b.x, a.y - b.y) <= reach;
-}
-
-/**
- * One tick of combat. Every player and NPC that touch are fighting. Both take damage
- * at the speed of the other's attack; someone with several opponents splits their
- * attack equally. The attacker's element can add a damage bonus against the target's
- * element.
- *
- * Some NPCs (Gollums) hit instead: one hit of their full attack (split over their opponents)
- * every hitIntervalMs while fighting, the first one as soon as they start fighting. A hit can
- * also set the target burning (Lava Gollums; see burnDamage) or freeze it (Yetis; see thaw).
- * Balls in `frozen` still fight (they take damage) but deal none.
- *
- * Some NPCs (Sharks) deal more damage to targets with low health (bloodlust), judged by the
- * target's health at the start of the tick.
- *
- * A player that wears a talisman deals more damage with its element.
- *
- * Combat styles: melee deals 30% more to ranged, ranged to magic, magic to melee. Ranged and magic deal no damage by
- * touching (they shoot; see shooting.ts), but whoever touches them still fights them.
- *
- * Some NPCs (Water Spirits) heal by a percentage of the damage they actually deal (life steal).
- *
- * Sets `inCombat`, starts burns, gives players XP and heals life stealers, but does not apply the damage: it returns
- * the total damage per ball id, so the caller can apply all of it at the same time. An attacker deals nothing to a
- * target that `harmless` names (a player in the town to an NPC outside it); the target still fights back. A player
- * gets `xpFactor` times the XP for the damage it deals to an NPC (less from an NPC it fought recently, see repeatXp.ts).
- * Players only fight each other where `rivals` says so (in the arena), and get no XP for it.
- */
-export function fight(
-  balls: readonly Ball[],
-  dtMs: number,
-  frozen: ReadonlySet<string> = new Set(),
-  harmless: (attacker: Ball, target: Ball) => boolean = () => false,
-  xpFactor: (player: Ball, npc: Ball) => number = () => 1,
-  rivals: (a: Ball, b: Ball) => boolean = () => false,
-): Map<string, number> {
-  const opponents = new Map<string, Ball[]>();
-  const addOpponent = (a: Ball, b: Ball) => {
-    const list = opponents.get(a.id);
-    if (list) list.push(b);
-    else opponents.set(a.id, [b]);
-  };
-  const npcs = balls.filter((b) => b.isNpc && !b.friendly); // friendly NPCs (the Wizard) cannot be fought
-  for (const p of balls) {
-    if (p.isNpc) continue;
-    for (const npc of npcs) {
-      if (touching(p, npc) && !spares(npc.brain, p) && !npc.spawnedOn?.has(p.id) && !npc.evading) {
-        addOpponent(p, npc);
-        addOpponent(npc, p);
-      }
-    }
-  }
-
-  const players = balls.filter((b) => !b.isNpc);
-  players.forEach((a, i) => {
-    for (const b of players.slice(i + 1)) {
-      if (!touching(a, b) || !rivals(a, b)) continue;
-      addOpponent(a, b);
-      addOpponent(b, a);
-    }
-  });
-
-  const hits: { attacker: Ball; target: Ball; amount: number }[] = [];
-  const damageTaken = new Map<string, number>();
-  for (const p of balls) {
-    const list = opponents.get(p.id) ?? [];
-    p.inCombat = list.length > 0;
-    // Someone with several opponents splits their attack, except NPCs with many heads (Hydras).
-    const share = attackThisTick(p, list.length > 0, dtMs) / (p.brain?.fullAttackOnEach ? 1 : list.length);
-    if (p.brain?.poison && !shoots(p.style)) poisonOpponents(p.brain, list, dtMs);
-    if (frozen.has(p.id)) continue;
-    if (!(share > 0)) continue;
-    for (const target of list) {
-      if (target.shielded || target.ward?.untouchable || harmless(p, target)) continue; // the Tide Warden behind his shield of water
-      const amount =
-        share *
-        typeMultiplier({ style: p.style, element: p.element, from: p }, target) *
-        bloodlustMultiplier(p, target) *
-        talismanMultiplier(p) *
-        debugMultiplier(p) *
-        armourMultiplier(target, p.element);
-      if (amount === 0) continue;
-      hits.push({ attacker: p, target, amount });
-      damageTaken.set(target.id, (damageTaken.get(target.id) ?? 0) + amount);
-      const burn = p.brain?.burn;
-      if (burn) target.burn = { damagePerSecond: burn.damagePerSecond, msLeft: burn.durationMs };
-      const freezeMs = p.brain?.freezeMs;
-      if (freezeMs) target.frozenMs = freezeMs;
-    }
-  }
-
-  // Damage actually dealt: if more damage comes in than the target has health left, every
-  // attacker gets a proportional share of the health that was really taken.
-  // XP (players only): 1 per point of it, to the active element. Life steal heals by a part of it.
-  for (const { attacker, target, amount } of hits) {
-    const incoming = damageTaken.get(target.id)!;
-    const dealt = amount * Math.min(1, target.health / incoming);
-    if (!attacker.isNpc && !target.isNpc) {
-      if (dealt > 0) hurtByRival(target, attacker);
-    } else if (!attacker.isNpc) {
-      addXp(attacker, attacker.element, dealt > 0 ? dealt * xpFactor(attacker, target) : 0);
-      if (dealt > 0) foughtBy(target, attacker);
-    } else if (dealt > 0 && attacker.brain) attacker.brain.dealt = true;
-    const lifeSteal = attacker.brain?.lifeStealPercent;
-    if (lifeSteal) attacker.health = Math.min(attacker.maxHealth, attacker.health + (dealt * lifeSteal) / 100);
-  }
-
-  return damageTaken;
 }
 
 /** The bonuses of the element and the combat style of an attack, or what the ward of the target makes of them. */
@@ -161,31 +52,18 @@ export function bloodlustMultiplier(attacker: Ball, target: Ball): number {
   return 1 + lust.bonusPercent / 100;
 }
 
-/**
- * The attack a ball deals this tick (before splitting and bonuses): continuous damage, or for
- * hitting NPCs their full attack when a hit lands this tick and otherwise 0. The time since
- * the last hit keeps counting while not fighting.
- */
-function attackThisTick(ball: Ball, fighting: boolean, dtMs: number): number {
-  if (shoots(ball.style)) return 0; // ranged and magic shoot instead
-  const brain = ball.brain;
-  if (brain?.hitIntervalMs === undefined) return fighting ? ball.attack * (dtMs / 1000) : 0;
-  brain.msSinceHit += dtMs;
-  if (!fighting || brain.msSinceHit < brain.hitIntervalMs) return 0;
-  brain.msSinceHit = 0;
-  return ball.attack;
-}
-
-/**
- * Swamp Toads: counts the time since the last stack of poison and, when it is time and the
- * toad is fighting, gives every opponent a new stack.
- */
-function poisonOpponents(brain: NpcBrain, opponents: readonly Ball[], dtMs: number): void {
-  const poison = brain.poison!;
-  brain.msSincePoison += dtMs;
-  if (opponents.length === 0 || brain.msSincePoison < poison.intervalMs) return;
-  brain.msSincePoison = 0;
-  for (const target of opponents) addPoisonStack(target, poison);
+/** What a hit of this NPC does to its target besides the damage: burning, freezing, poison; and it heals by what it dealt. */
+export function hitEffects(npc: Ball, target: Ball, dealt: number): void {
+  const brain = npc.brain;
+  if (!brain) return;
+  if (brain.burn) target.burn = { damagePerSecond: brain.burn.damagePerSecond, msLeft: brain.burn.durationMs };
+  if (brain.freezeMs) target.frozenMs = brain.freezeMs;
+  if (brain.poison && brain.msSincePoison >= brain.poison.intervalMs) {
+    addPoisonStack(target, brain.poison);
+    brain.msSincePoison = 0;
+  }
+  if (brain.lifeStealPercent) npc.health = Math.min(npc.maxHealth, npc.health + (dealt * brain.lifeStealPercent) / 100);
+  if (dealt > 0) brain.dealt = true;
 }
 
 /** Adds a stack of poison; at the maximum it replaces the stack closest to running out. */

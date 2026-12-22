@@ -4,7 +4,7 @@ import { SnapshotBuffer } from "./interpolation";
 
 /** An NPC: it moves by the time of the server. */
 function ball(id: string, x: number, y: number, extra: Partial<BallState> = {}): BallState {
-  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, radius: 10, element: "fire", style: "melee", isNpc: true, health: 100, elementLevels: perElement(1), totalLevel: 7, inCombat: false, frozen: false, friendly: false, availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...extra };
+  return { ...DEFAULT_PLAYER_STATS, id, name: id, x, y, radius: 10, element: "fire", style: "melee", isNpc: true, health: 100, elementLevels: perElement(1), totalLevel: 7, frozen: false, friendly: false, availableSpells: [], inputSeq: 0, vx: 0, vy: 0, speedFactor: 1, ...extra };
 }
 
 describe("SnapshotBuffer", () => {

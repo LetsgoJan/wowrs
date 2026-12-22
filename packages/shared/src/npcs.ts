@@ -35,7 +35,7 @@ export interface NpcType {
    */
   aggroSlowPercent?: number;
   /**
-   * Special: this NPC does not deal its damage continuously but in hits, one every this many
+   * Special: this NPC attacks slowly but hard: one hit of its full attack every this many
    * milliseconds while fighting; its attack is then the damage per hit.
    */
   hitIntervalMs?: number;
@@ -59,7 +59,7 @@ export interface NpcType {
    * fighting and during the regeneration delay (after the delay its normal regeneration applies).
    */
   constantRegenPercent?: number;
-  /** Special: it does not split its attack over its opponents: every opponent gets the full attack. */
+  /** Special: it attacks everybody around it: a swing goes all around, and a projectile goes to each who fights it. */
   fullAttackOnEach?: boolean;
   /** Special: each hit freezes the target for this long: it cannot move or attack. */
   freezeMs?: number;
@@ -72,7 +72,7 @@ export interface NpcType {
   answersNest?: boolean;
   /** Special: a player carrying this item is its friend: it never gets aggro on them, and touching it starts no fight. */
   spares?: ItemType;
-  /** How it fights: by touching (melee, the default), or by shooting (ranged, magic). See Combat styles. */
+  /** How it fights: with swings (melee, the default), or by shooting (ranged, magic). See Combat styles. */
   style?: CombatStyle;
   /** Special (ranged and magic): its projectiles fly this many times as far, and it shoots from this many times as far. */
   shootingRangeFactor?: number;

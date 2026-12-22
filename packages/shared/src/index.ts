@@ -22,6 +22,7 @@ export * from "./stateDelta";
 export * from "./stats";
 export * from "./combatStyles";
 export * from "./projectiles";
+export * from "./melee";
 export * from "./maps";
 export * from "./zones";
 export * from "./frelyordLayout";

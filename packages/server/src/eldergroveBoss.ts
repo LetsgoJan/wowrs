@@ -28,6 +28,8 @@ import {
   type CombatStyle,
   type Element,
   type ProjectileShot,
+  swingTouches,
+  weakSpotCircle,
 } from "@wowrs/shared";
 import type { Ball, Ward, WardedHit } from "./ball";
 import { touching } from "./combat";
@@ -83,8 +85,8 @@ const BULLET = PROJECTILES.magic;
 
 /** A weak spot is there this long; then another one starts to blink. */
 export const WEAK_SPOT_MS = 4000;
-/** A player hits it from this close to it (its middle to that of the spot). */
-export const WEAK_SPOT_REACH = 28;
+/** Melee deals this many times the damage to it. */
+export const MELEE_DAMAGE_FACTOR = 3;
 
 /** One creature per player this often, per phase, and at most this many per player at the same time. */
 export const HELPER_MS: readonly number[] = [20_000, 15_000, 10_000];
@@ -216,7 +218,7 @@ export class EldergroveBoss implements Quest {
     delete boss.brain; // it does not chase anybody
     boss.lastPhase = FIRE_PHASE;
     boss.shakes = 0;
-    boss.ward = { factor: (hit) => (this.hurts(hit) ? STRONG_DAMAGE_MULTIPLIER : 0) };
+    boss.ward = { factor: (hit) => (this.hurts(hit) ? STRONG_DAMAGE_MULTIPLIER * (hit.style === "melee" ? MELEE_DAMAGE_FACTOR : 1) : 0) };
     this.startPhase(boss, TRUNK_PHASE);
     this.changeElement(boss);
     this.tellForest("The great tree of Eldergrove has woken up!");
@@ -244,15 +246,12 @@ export class EldergroveBoss implements Quest {
     const element = this.boss()?.element;
     // The element at the moment of the shot, not when it hits.
     const right = at >= this.elementSince ? strong === element || (at < this.elementSince + ELEMENT_GRACE_MS && strong === this.previousElement) : strong === this.previousElement;
-    return right && (this.phase !== FIRE_PHASE || this.atWeakSpot(hit.from));
+    return right && (this.phase !== FIRE_PHASE || this.hitsWeakSpot(hit));
   }
 
-  private atWeakSpot(from: { x: number; y: number }): boolean {
+  private hitsWeakSpot(hit: WardedHit): boolean {
     const boss = this.boss();
-    if (boss?.weakSpot === undefined) return false;
-    const x = boss.x + Math.cos(boss.weakSpot) * boss.radius;
-    const y = boss.y + Math.sin(boss.weakSpot) * boss.radius;
-    return Math.hypot(from.x - x, from.y - y) <= WEAK_SPOT_REACH;
+    return boss?.weakSpot !== undefined && hit.swing !== undefined && swingTouches(hit.swing, weakSpotCircle(boss, boss.weakSpot));
   }
 
   private changeElement(boss: Ball): void {

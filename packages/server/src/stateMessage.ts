@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type MapId, type MeleeSwing, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
 import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */
@@ -14,6 +14,8 @@ export interface MapState {
   /** Projectiles of ranged and magic shot this tick, and those that hit a ball (nothing: none). */
   projectiles?: ProjectileShot[];
   projectileEnds?: PlacedEnd[];
+  /** Swings of melee this tick (nothing: none). */
+  swings?: MeleeSwing[];
   work: WorkState;
   /** Only there in a private battle. */
   private?: true;
@@ -55,6 +57,11 @@ export function projectileForSending(shot: ProjectileShot): ProjectileShot {
   return { ...shot, x: round(shot.x, 2), y: round(shot.y, 2), dx: round(shot.dx, 4), dy: round(shot.dy, 4), firedAt: round(shot.firedAt, 1), reach: round(shot.reach, 2) };
 }
 
+/** A swing as it is sent: its place and range to 1/100, its angle to 1/1000. */
+export function swingForSending(swing: MeleeSwing): MeleeSwing {
+  return { ...swing, x: round(swing.x, 2), y: round(swing.y, 2), angle: round(swing.angle, 3), range: round(swing.range, 2), at: round(swing.at, 1) };
+}
+
 const WORK_KINDS: readonly WorkKind[] = ["bubbles", "stumps", "rocks"];
 
 /** What a player was sent before: its next state message has only what is different (see stateDelta.ts). */
@@ -87,6 +94,7 @@ export class StateMessages {
   private hits: BulletHit[];
   private projectiles: ProjectileShot[];
   private projectileEnds: PlacedEnd[];
+  private swings: MeleeSwing[];
   private time: number;
 
   constructor(private state: MapState) {
@@ -98,6 +106,7 @@ export class StateMessages {
     this.hits = state.hits.map((h) => ({ ...h, time: round(h.time, 1) }));
     this.projectiles = (state.projectiles ?? []).map(projectileForSending);
     this.projectileEnds = state.projectileEnds ?? [];
+    this.swings = (state.swings ?? []).map(swingForSending);
     this.time = round(state.time, 1);
   }
 
@@ -135,9 +144,10 @@ export class StateMessages {
     const projectilesNear = this.projectiles.filter((s) => inView(center, view, s, VIEW_MARGIN + s.reach));
     // Only the ends of projectiles near: those of the others mean nothing to this player.
     const endsNear: ProjectileEnd[] = projectileEnds.filter((e) => inView(center, view, e, VIEW_MARGIN)).map((e) => ({ id: e.id, time: round(e.time, 1) }));
+    const swingsNear = this.swings.filter((s) => near.has(s.id));
     const work = this.workFor(sent, center, view);
     sent.balls = near;
-    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && projectilesNear.length === 0 && endsNear.length === 0 && work === null) return null;
+    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && projectilesNear.length === 0 && endsNear.length === 0 && swingsNear.length === 0 && work === null) return null;
     const head = {
       type: "state",
       mapId,
@@ -147,6 +157,7 @@ export class StateMessages {
       ...(shotsNear.length > 0 ? { shots: shotsNear } : {}),
       ...(endsNear.length > 0 ? { projectileEnds: endsNear } : {}),
       ...(projectilesNear.length > 0 ? { projectiles: projectilesNear } : {}),
+      ...(swingsNear.length > 0 ? { swings: swingsNear } : {}),
       ...(whole.length > 0 ? { balls: whole } : {}),
       ...(gone.length > 0 ? { gone } : {}),
     } satisfies Extract<ServerMessage, { type: "state" }>;

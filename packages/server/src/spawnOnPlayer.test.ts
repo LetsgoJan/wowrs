@@ -21,17 +21,13 @@ describe("World: an NPC that respawns on top of a player", () => {
     expect(hp(world, goblin)).toBe(GOBLIN.stats.maxHealth);
   });
 
-  it("fights it as usual once the player moves or holds a movement key", () => {
+  it("fights it as usual once the player moves", () => {
     const { world, goblin } = goblinBackOnPlayer(CENTER + 10);
-    holdKeys(world, "a", { ...NO_INPUT, right: true });
+    holdKeys(world, "a", { ...NO_INPUT, left: true });
     world.tick(50);
     holdKeys(world, "a", NO_INPUT);
     for (let i = 0; i < 20; i++) world.tick(50);
-    expect(world.hasBall(goblin) ? hp(world, goblin) : 0).toBeLessThan(GOBLIN.stats.maxHealth);
-  });
-
-  it("is not something the clients are told", () => {
-    const { world, goblin } = goblinBackOnPlayer();
-    expect(world.snapshot().find((b) => b.id === goblin)).not.toHaveProperty("spawnedOn");
+    expect(world.hasBall(goblin)).toBe(true);
+    expect(hp(world)).toBeLessThan(FULL);
   });
 });

@@ -78,10 +78,7 @@ export const ALTAR_UNLOCK_MS = 1300;
 /** A dead NPC comes back on its spawn position after this long. */
 export const NPC_RESPAWN_MS = 15000;
 
-/**
- * Two balls count as touching (and fight) when their distance is at most
- * the sum of their radii plus this tolerance, so a player standing against an NPC keeps fighting.
- */
+/** Two balls count as touching when their distance is at most the sum of their radii plus this tolerance. */
 export const COMBAT_CONTACT_TOLERANCE = 0.5;
 
 /** Coins the debug button gives. */

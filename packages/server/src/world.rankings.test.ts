@@ -10,6 +10,7 @@ describe("World: what is counted for the rankings", () => {
     const world = worldWithEarthPlayer();
     world.addPlayer("b", "Bob", { progress: { ...parseProgress("{}", "fire"), position: { x: CENTER - 600, y: CENTER } } });
     const goblin = world.spawnNpcAt(GOBLIN, CENTER + BALL_RADIUS + GOBLIN.radius, CENTER);
+    world.aim("a", { x: CENTER + 20, y: CENTER });
     for (let i = 0; i < 100 && world.hasBall(goblin); i++) world.tick(50);
     expect(world.hasBall(goblin)).toBe(false);
     expect(world.progress("a")!.counts).toEqual({ kills: 1, "kill:Goblin": 1 });
@@ -20,6 +21,7 @@ describe("World: what is counted for the rankings", () => {
   it("beating the Tide Warden counts as a kill of his own kind", () => {
     const world = worldWithEarthPlayer();
     const warden = world.spawnNpcAt({ ...WARDEN_TYPE, spawnMarker: "goblinSpawn" }, CENTER + BALL_RADIUS + WARDEN_TYPE.radius, CENTER);
+    world.aim("a", { x: CENTER + 20, y: CENTER });
     world.damage(warden, WARDEN_TYPE.stats.maxHealth - 1);
     for (let i = 0; i < 100 && world.hasBall(warden); i++) world.tick(50);
     expect(world.hasBall(warden)).toBe(false);

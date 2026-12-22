@@ -151,7 +151,7 @@ describe("handleMessage", () => {
   });
 
   it("switches dealing 10 times more damage on and off with debugStrong in development only", () => {
-    /** The damage of one melee tick, or of one arrow, on a Goblin. */
+    /** The damage of one swing, or of one arrow, on a Goblin. */
     const deal = (style: "melee" | "ranged", options: { debug: boolean }, times: number) => {
       const game = new Game(() => 0, { frelyord: openMap(50), town: openMap(50) }); // always the same element
       game.addPlayer("a", "Alice");
@@ -159,10 +159,10 @@ describe("handleMessage", () => {
       for (let i = 0; i < times; i++) handleMessage(game, "a", { type: "debugStrong" }, options);
       const world = game.worldOf("a")!;
       const { x, y, radius } = me(game);
-      const id = world.spawnNpcAt(GOBLIN, x + radius + GOBLIN.radius + (style === "melee" ? 0 : 30), y);
+      const id = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, maxHealth: 1000 } }, x + radius + GOBLIN.radius + (style === "melee" ? 0 : 30), y);
       const health = () => world.snapshot().find((b) => b.id === id)!.health;
       const before = health();
-      if (style === "ranged") handleMessage(game, "a", { type: "shoot", at: { x: x + 100, y } }, PROD);
+      handleMessage(game, "a", { type: "shoot", at: { x: x + 100, y } }, PROD);
       for (let i = 0; i < 40 && health() === before; i++) world.tick(50);
       return before - health();
     };

@@ -1,6 +1,7 @@
 import { isElement, type Element } from "./elements";
 import type { JoinError } from "./characters";
 import type { BulletHit, BulletShot } from "./bullets";
+import type { MeleeSwing } from "./melee";
 import type { ProjectileEnd, ProjectileShot } from "./projectiles";
 import type { PerElement, Stats } from "./stats";
 import { isCombatStyle, type CombatStyle, type StyleXp } from "./combatStyles";
@@ -66,8 +67,6 @@ export interface BallState extends Stats {
   elementLevels: PerElement;
   /** Sum of all levels (computed by the server); for players of all 21. */
   totalLevel: number;
-  /** Is this ball fighting right now? */
-  inCombat: boolean;
   /** Is this ball frozen (hit by a Yeti: it cannot move or attack)? */
   frozen: boolean;
   /** Only while this player is doing a recall: how far it is, from 0 to 1 (it turns white). */
@@ -133,7 +132,7 @@ export type ClientMessage =
   | { type: "setElement"; element: Element }
   /** Fight in another combat style. */
   | { type: "setStyle"; style: CombatStyle }
-  /** Shoot at this point of the world while the mouse button is held (ranged and magic); null: stop shooting. */
+  /** Attack at this point of the world while the mouse button is held: shoot (ranged and magic) or swing (melee); null: stop. */
   | { type: "shoot"; at: { x: number; y: number } | null }
   /** Take the pet of this element (it must be unlocked), or put the pet away (null). */
   | { type: "choosePet"; pet: Element | null }
@@ -225,7 +224,7 @@ export type ServerMessage =
    * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
    * that would be empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; work?: WorkChange; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; work?: WorkChange; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

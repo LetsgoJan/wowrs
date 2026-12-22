@@ -15,8 +15,8 @@ export const AIM_SEND_MS = 50;
 export const AIM_MIN_MOVE = 3;
 
 /**
- * Shooting with ranged and magic (see Combat styles in docs/DESIGN.md): while the left mouse button is held on the game,
- * the server is told where the mouse points in the world; it decides the shots. Logic only.
+ * Attacking (see Combat styles in docs/DESIGN.md), shooting with ranged and magic and swinging with melee: while the left mouse button is held on the game,
+ * the server is told where the mouse points in the world; it decides the shots and swings. Logic only.
  */
 export class Aiming {
   private held = false;

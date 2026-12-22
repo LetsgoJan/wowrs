@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_ARENA, MAPS, TICK_MS, TILE_SIZE,
-  allStyles, blockedForPlayers, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
+  STRONG_DAMAGE_MULTIPLIER, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
@@ -269,6 +269,26 @@ describe("the third phase", () => {
     expect(hurt("melee", 0)).toBeGreaterThan(0);
     expect(hurt("melee", 1)).toBe(0);
     expect(hurt("ranged", 0)).toBe(0);
+  });
+
+  it("a swing hurts it 3 times as much, from wherever it touches the weak spot, and not when it misses the spot", () => {
+    /** The damage of one swing from `away` units off the edge, `aside` radians from the weak spot, aimed at the spot or away from it. */
+    const swing = (away: number, aside: number, aimAtSpot: boolean) => {
+      const { world, p, boss, strong } = inPhase(2);
+      world.setStyle("a", "melee");
+      world.setElement("a", strong());
+      const b = boss();
+      const angle = b.weakSpot! + aside;
+      Object.assign(p, { x: b.x + Math.cos(angle) * (b.radius + away), y: b.y + Math.sin(angle) * (b.radius + away) });
+      const spot = weakSpotCircle(b, b.weakSpot!);
+      world.aim("a", aimAtSpot ? spot : { x: b.x + Math.cos(angle + 0.6) * b.radius, y: b.y + Math.sin(angle + 0.6) * b.radius });
+      world.tick(TICK_MS);
+      return (b.health - boss().health) / p.attack;
+    };
+    expect(swing(BALL_RADIUS, 0, true)).toBeCloseTo(STRONG_DAMAGE_MULTIPLIER * 3);
+    expect(swing(BALL_RADIUS, 0.5, true)).toBeCloseTo(STRONG_DAMAGE_MULTIPLIER * 3); // beside the spot, 40 units away
+    expect(swing(BALL_RADIUS, 0.5, false)).toBe(0);
+    expect(swing(60, 0, true)).toBe(0); // out of reach
   });
 
   it("shoots a bullet at every player every second; they follow, hit for 400, and end at the trees", () => {

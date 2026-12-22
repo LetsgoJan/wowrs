@@ -66,9 +66,10 @@ describe("World: shooting with ranged and magic", () => {
     expect(world.takeProjectileEvents().projectiles).toEqual([]);
   });
 
-  it("a ranged or magic player deals no damage by touching, but the NPC still fights it", () => {
+  it("a melee NPC fights a ranged or magic player that does not shoot", () => {
     const world = worldWithEarthPlayer();
     world.setStyle("a", "magic");
+    walking(world);
     const npc = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, regenPercent: 0 } }, CENTER + 18, CENTER);
     ticks(world, 1000);
     expect(health(world, npc)).toBe(GOBLIN.stats.maxHealth);
@@ -271,7 +272,7 @@ describe("World: NPCs that shoot", () => {
     });
   });
 
-  it("touched by their target, they keep shooting and do not fight by touching", () => {
+  it("touched by their target, they keep shooting", () => {
     const world = worldWithEarthPlayer();
     walking(world);
     world.spawnNpcAt({ ...RANGED_GOBLIN, stats: { ...RANGED_GOBLIN.stats, attack: 8 } }, CENTER + 18, CENTER);

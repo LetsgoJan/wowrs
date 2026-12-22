@@ -146,8 +146,8 @@ describe("World: NPC behaviour", () => {
     expect(npcPos(world, npc).x).toBeCloseTo(CENTER + 85);
     world.tick(1000);
     expect(npcPos(world, npc).x).toBeCloseTo(CENTER + TOUCH);
-    world.tick(50);
-    expect(world.snapshot().every((p) => p.inCombat)).toBe(true);
+    world.tick(1000);
+    expect(hp(world)).toBeLessThan(FULL);
   });
 
   it("an NPC returns home when the player gets more than 300 units away", () => {
@@ -287,7 +287,8 @@ describe("World: Yeti freeze", () => {
   it("a player hit by a Yeti cannot move or attack for 1 second", () => {
     const world = worldWithPlayerInCenter();
     chooseSpell(world, "a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
-    const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
+    const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // in reach: hit right away
+    walking(world);
     world.tick(50);
     const yetiHealth = hp(world, yeti);
     holdKeys(world, "a", { ...NO_INPUT, left: true });

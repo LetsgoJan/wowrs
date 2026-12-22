@@ -63,7 +63,7 @@ describe("the Giant", () => {
     const health = hp(w);
     const giantHealth = w.snapshot().find((b) => b.id === giant)!.health;
     run(w, 2000);
-    expect([hp(w), w.snapshot().find((b) => b.id === giant)!.health, w.snapshot().find((b) => b.id === "a")!.inCombat]).toEqual([health, giantHealth, false]);
+    expect([hp(w), w.snapshot().find((b) => b.id === giant)!.health]).toEqual([health, giantHealth]);
   });
 });
 
@@ -121,10 +121,12 @@ describe("the pass of the Giant, on the real map", () => {
           let left = Infinity;
           for (let t = 0; t < 6000 && w.hasBall("a"); t += 50) {
             w.heal("a"); // also who does not die from him cannot pass
+            const health = hp(w);
             holdKeys(w, "a", keys(...way(t)));
             w.tick(50);
-            if (!w.hasBall("a")) break;
-            hit ||= w.snapshot().find((b) => b.id === "a")!.inCombat;
+            hit ||= !w.hasBall("a");
+            if (hit && !w.hasBall("a")) break;
+            hit ||= hp(w) < health;
             left = Math.min(left, (to - pos(w).x) * forward);
           }
           expect(left).toBeGreaterThan(60);
@@ -175,7 +177,8 @@ describe("the Giant's Ring", () => {
   /** The players near the center defeat a Baby Giant. */
   function defeatBabyGiant(w: World, babyGiant: NpcType = type("Baby Giant")) {
     const id = w.spawnNpcAt({ ...babyGiant, stats: { ...babyGiant.stats, maxHealth: 1, attack: 0 } }, CENTER + 15, CENTER);
-    for (let i = 0; i < 20 && w.hasBall(id); i++) w.tick(50);
+    w.aim("a", { x: CENTER + 15, y: CENTER });
+    for (let i = 0; i < 40 && w.hasBall(id); i++) w.tick(50);
     expect(w.hasBall(id)).toBe(false);
   }
 

@@ -201,7 +201,8 @@ describe("World: movement steps", () => {
   function frozenWorld(): World {
     const world = worldWithPlayerInCenter();
     chooseSpell(world, "a", "ice");
-    world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // touching: hit right away
+    world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // in reach: hit right away
+    walking(world);
     world.tick(50);
     return world;
   }

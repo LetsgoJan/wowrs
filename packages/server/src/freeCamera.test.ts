@@ -4,12 +4,13 @@ import { emptyInventory, perElement, worldSize, xpForLevel, type MapId } from "@
 import { Game } from "./game";
 import { GOBLIN, openMap } from "./testBalls";
 import { BALL_RADIUS } from "@wowrs/shared";
-import { CENTER, FULL, hp, pos, worldWithEarthPlayer, worldWithPlayerInCenter } from "./testWorld";
+import { CENTER, FULL, hp, pos, walking, worldWithEarthPlayer, worldWithPlayerInCenter } from "./testWorld";
 
 describe("World: a developer with its free camera on", () => {
   function withGoblinNear(watching: boolean) {
     const world = worldWithEarthPlayer();
     if (watching) world.setWatching("a", true);
+    walking(world);
     const goblin = world.spawnNpcAt(GOBLIN, CENTER + BALL_RADIUS + GOBLIN.radius, CENTER);
     for (let i = 0; i < 4; i++) world.tick(50);
     return { world, goblin };

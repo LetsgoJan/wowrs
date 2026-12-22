@@ -17,7 +17,6 @@ function ball(extra: Partial<BallState> = {}): BallState {
     health: 100,
     elementLevels: perElement(1),
     totalLevel: 7,
-    inCombat: false,
     frozen: false,
     friendly: false,
     availableSpells: [],

@@ -1,3 +1,4 @@
+import { drawSwing } from "./swings";
 import { ELEMENT_COLORS, NPC_TYPES, WIZARD_NAME, elementMatchups, type Element } from "@wowrs/shared";
 import { drawAltar, drawSymbolStone } from "./altars";
 import { PLAYER_OUTLINE, drawFigure } from "./figure";
@@ -68,6 +69,8 @@ const SUMMARY: Record<SummaryPicture, (ctx: Ctx) => void> = {
   fight: (ctx) => {
     player(ctx, -15, 0, 0, "fire");
     drawNpc(ctx, "Goblin", 15, 0, Math.PI, 14);
+    const swing = { id: "", element: "fire", x: 0, y: 0, angle: 0, range: 34, at: 0 } as const;
+    drawSwing(ctx, { x: -15, y: 0, radius: 10, isNpc: false }, { swing, progress: 0.5 });
   },
   jobs: (ctx) => {
     drawItem(ctx, "fish", -22, -6, 30);

@@ -20,7 +20,6 @@ function ball(id: string, changes: Partial<BallState> = {}): BallState {
     elementXp: { ...LEVELS },
     elementLevels: { ...LEVELS },
     totalLevel: 7,
-    inCombat: false,
     frozen: false,
     friendly: false,
     availableSpells: [],

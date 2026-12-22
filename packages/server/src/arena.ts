@@ -1,6 +1,5 @@
 import { ARENA_SAFE_MS, ARENA_STAY_MS, inArena, type MapId } from "@wowrs/shared";
 import type { Ball } from "./ball";
-import { touching } from "./combat";
 
 /** The arena (see Arena in docs/DESIGN.md): the only place where players can hurt each other. */
 
@@ -32,17 +31,12 @@ export function mustStay(ball: Ball, mapId: MapId): boolean {
   return ball.rival !== undefined && ball.rival.msAgo < ARENA_STAY_MS && inArena(mapId, ball.x, ball.y);
 }
 
-/** Before the fights of a tick: time goes on, and who walks into another player with melee attacks it. */
-export function tickArena(players: readonly Ball[], mapId: MapId, dtMs: number): void {
+/** Time goes on for who was hit in the arena or just came in. */
+export function tickArena(players: readonly Ball[], dtMs: number): void {
   for (const p of players) {
     if (p.rival) p.rival.msAgo += dtMs;
     if (p.arenaSafeMs === undefined) continue;
     p.arenaSafeMs -= dtMs;
-    const { up, down, left, right } = p.input;
-    const attacks =
-      p.style === "melee" &&
-      (up || down || left || right) &&
-      players.some((o) => o !== p && !o.watching && inArena(mapId, o.x, o.y) && touching(p, o));
-    if (p.arenaSafeMs <= 0 || attacks) endProtection(p);
+    if (p.arenaSafeMs <= 0) endProtection(p);
   }
 }

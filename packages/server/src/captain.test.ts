@@ -79,16 +79,17 @@ describe("the Captain", () => {
 });
 
 describe("the kills of a bounty", () => {
-  /** An open map with players that each have this bounty, all touching one weak Harpy. */
+  /** An open map with players that each have this bounty, all attacking one weak Harpy. */
   function hunt(bounties: Record<string, Bounty>) {
     const world = new World(() => 0, openMap(100));
-    const weak = { ...HARPY, stats: { ...HARPY.stats, maxHealth: 1, attack: 0 } };
+    const weak = { ...HARPY, stats: { ...HARPY.stats, maxHealth: 20, attack: 0 } }; // more than one swing
     let i = 0;
     for (const [id, bounty] of Object.entries(bounties)) {
       world.addPlayer(id, `Player ${id}`, { progress: { ...parseProgress("{}", "fire"), mapId: "frelyord", position: { x: 500 + (i++ === 0 ? -1 : 1) * (HARPY.radius + BALL_RADIUS), y: 500 }, bounty } });
     }
     world.spawnNpcAt(weak, 500, 500);
-    for (let t = 0; t < 1000; t += TICK_MS) world.tick(TICK_MS);
+    for (const id of Object.keys(bounties)) world.aim(id, { x: 500, y: 500 });
+    for (let t = 0; t < 2500; t += TICK_MS) world.tick(TICK_MS);
     expect(world.snapshot().some((b) => b.isNpc)).toBe(false);
     return world;
   }

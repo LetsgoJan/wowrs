@@ -28,6 +28,7 @@ import {
   type Element,
   type Equipment,
   type Inventory,
+  type MeleeSwing,
   type MoveInput,
   type Stats, type Counts } from "@wowrs/shared";
 
@@ -39,6 +40,8 @@ export interface WardedHit {
   from: { x: number; y: number };
   /** Server time of the shot; undefined for melee (now). */
   firedAt?: number;
+  /** Only for melee: the swing. */
+  swing?: MeleeSwing;
 }
 
 /** What makes a ball harder to hurt than others (see eldergroveBoss.ts). */
@@ -116,13 +119,13 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   debugFast?: boolean;
   /** Debug: deals DEBUG_STRONG_FACTOR times more damage. */
   debugStrong?: boolean;
-  /** Only for NPCs: the players it respawned on top of; it does not fight them while they stand still on it. */
-  spawnedOn?: Set<string>;
   /** Only for players: what is counted for the rankings (kills, jobs, deaths, coins earned; see Leaderboard in docs/DESIGN.md). */
   counts?: Counts;
-  /** Only for players with ranged or magic that hold the mouse button: where they shoot at. */
+  /** Only for players that hold the mouse button: where they shoot or swing at. */
   aim?: { x: number; y: number };
-  /** Only for players: the time until they can shoot again (ms). */
+  /** Only for players: where they pressed the mouse button since the last tick, so that a quick click is a swing too. */
+  clicked?: { x: number; y: number };
+  /** Only for players: the time until they can shoot or swing again (ms). */
   msUntilShot?: number;
   /** Only for a developer with its free camera on: it stands still, nothing can hurt it and NPCs leave it alone. */
   watching?: boolean;
@@ -151,7 +154,6 @@ export function createBall(
     ...cloneStats(stats),
     ...(isNpc ? {} : { styleXp: emptyStyleXp() }),
     health: stats.maxHealth,
-    inCombat: false,
     friendly: false,
     unlockedSpells: new Set(),
     inputSeq: 0,

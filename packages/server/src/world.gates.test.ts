@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TICK_MS, tileCenter, walledTiles, type NpcType } from "@wowrs/shared";
 import { GOBLIN, mapFromRows } from "./testBalls";
-import { EARTH_RANDOM, FULL, hp, testWorld, walking } from "./testWorld";
+import { EARTH_RANDOM, attack, FULL, hp, testWorld, walking } from "./testWorld";
 import type { World } from "./world";
 
 /**
@@ -84,11 +84,11 @@ describe("World: the gates of the town", () => {
     expect(hp(world)).toBe(FULL);
   });
 
-  it("a player in the town never hurts an NPC outside: not by touching it from the gate", () => {
+  it("a player in the town never hurts an NPC outside: not with a swing from the gate", () => {
     const world = town();
     // On the gate, touching a Goblin just outside it.
     moveTo(world, GATE_X, GATE_Y);
-    walking(world);
+    attack(world, GATE_X + 15, GATE_Y);
     const npc = world.spawnNpcAt({ ...DUMMY, stats: { ...DUMMY.stats, attack: 10 } }, GATE_X + 15, GATE_Y);
     ticks(world, 1000);
     expect(health(world, npc)).toBe(10_000);
@@ -111,7 +111,7 @@ describe("World: the gates of the town", () => {
   it("outside the town players fight as usual", () => {
     const world = town();
     moveTo(world, tileCenter(15), GATE_Y);
-    walking(world);
+    attack(world, tileCenter(15) + 15, GATE_Y);
     const npc = world.spawnNpcAt(DUMMY, tileCenter(15) + 15, GATE_Y);
     ticks(world, 1000);
     expect(health(world, npc)).toBeLessThan(10_000);
