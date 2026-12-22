@@ -1572,7 +1572,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   open field of sand without obstacles, closed by a wooden wall (2 tiles thick) without a gate. The south side lies
   against the north wall of the barracks. The back door of the barracks is the only way in and out.
 - Projectiles do not pass its wall. Around it lies a strip of grass inside the wall of the town, so players can walk around it
-  and look over the wall. "Arena" stands above it.
+  and look over the wall. It has no name above it.
 - Fighting other players (PvP): players hurt each other only when both are in the arena. Everywhere else they walk through each other
   without a fight, as always. In the arena they also walk through each other.
   - Melee, ranged and magic all work, with the same bonuses as against monsters: elements, combat styles, talismans

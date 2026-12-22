@@ -8,7 +8,6 @@ import { boardObstacles, mapBoards } from "./board";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { INTERIOR_IDS, INTERIORS, TOWN_MAP } from "./maps";
 import { DOOR_RADIUS } from "./interiors";
-import { ARENA } from "./arena";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -88,7 +87,6 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
     const { label, outside } = INTERIORS[id];
     if (map === TOWN_MAP && label) labels.push({ text: label, x: outside.x, y: outside.y - DOOR_RADIUS - 14 });
   }
-  if (map === TOWN_MAP) labels.push({ text: "Arena", x: ARENA.x, y: ARENA.y - (ARENA.radius * Math.sqrt(3)) / 2 - 14 });
   for (const l of mapLandmarks(map)) if (l.label) labels.push({ text: l.label, x: l.x, y: l.y - l.radius - 14 });
   return labels;
 }
