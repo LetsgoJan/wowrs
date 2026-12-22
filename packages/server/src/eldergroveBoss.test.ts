@@ -4,7 +4,7 @@ import {
   allStyles, blockedForPlayers, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
-import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, ENT_ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
+import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";
 import { World } from "./world";
 
@@ -97,20 +97,6 @@ describe("the Ancient Ents", () => {
     }
   });
 
-  it("change to another element every 7 seconds", () => {
-    const { named, run } = setup();
-    let before = named(ANCIENT_ENT).map((e) => e.element);
-    expect(before).toEqual(["nature", "nature", "nature"]);
-    for (let i = 0; i < 5; i++) {
-      run(ENT_ELEMENT_MS - TICK_MS);
-      expect(named(ANCIENT_ENT).map((e) => e.element)).toEqual(before);
-      run(TICK_MS);
-      const after = named(ANCIENT_ENT).map((e) => e.element);
-      after.forEach((element, ent) => expect(element).not.toBe(before[ent]));
-      before = after;
-    }
-  });
-
   it("do not respawn; 10 seconds after the last one the tree wakes up", () => {
     const { world, named, run, join, boss, events } = setup();
     join("a", 500);
@@ -176,19 +162,19 @@ describe("the first phase", () => {
     expect(dealt("ranged", strong, 400)).toBe(0); // from outside
   });
 
-  it("changes its element every 3 seconds", () => {
+  it("changes its element every 7 seconds", () => {
     const { boss, run, alive } = inPhase(0);
     const changes: number[] = [];
     let last = boss().element;
     let ms = 0;
-    run(12_000, () => {
+    run(4 * ELEMENT_MS, () => {
       alive();
       if (boss().element !== last) changes.push(ms);
       last = boss().element;
       ms += TICK_MS;
     });
     expect(changes).toHaveLength(4);
-    expect(changes[2] - changes[1]).toBe(ELEMENT_MS);
+    expect(changes[2] - changes[1]).toBe(7000);
   });
 
   it("shakes the ground every second: 1000 damage within 200 units, in the second phase 100", () => {

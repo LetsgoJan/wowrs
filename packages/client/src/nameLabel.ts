@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, ANCIENT_ENT, ELDERGROVE_ANCIENT, ELEMENT_COLORS, levelForXp, type BallState } from "@wowrs/shared";
+import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, levelForXp, type BallState } from "@wowrs/shared";
 
 /**
  * Text above a ball: its name and the level it fights with, e.g. "Goblin (1)": for a player the level of its active
@@ -9,8 +9,6 @@ export function nameLabel(ball: Pick<BallState, "name" | "element" | "elementLev
   if (ball.friendly) return ball.name;
   // The element of the Eldergrove Ancient keeps changing: its total level.
   if (ball.name === ELDERGROVE_ANCIENT) return `${ball.name} (${ball.totalLevel})`;
-  // So does that of an Ancient Ent: always the level of its strongest element.
-  if (ball.name === ANCIENT_ENT) return `${ball.name} (${Math.max(...Object.values(ball.elementLevels))})`;
   if (ball.name === ANCIENT_BRANCH) return "";
   const level = ball.styleXp ? levelForXp(ball.styleXp[ball.style][ball.element]) : ball.elementLevels[ball.element];
   return `${ball.name} (${level})`;

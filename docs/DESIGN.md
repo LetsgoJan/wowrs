@@ -581,12 +581,11 @@
 ### The Eldergrove Ancient
 - A boss for a group, in the open world: everybody can join. The ancient tree sleeps as long as three Ancient Ents live. They are as strong as an Elder Ent
   (3,000 health, level 62) and stand on random places in the forest: at least 1,200 units from the grove and 1,000 from each other, with room
-  around them, and so far from the main path that who walks there is outside their aggro range. Every 7 seconds each of them changes to a random other
-  element (it begins with nature), with the usual bonuses in attack and defence. A symbol above its name shows the element; its label keeps showing level 56. They do not respawn. Everybody in Eldergrove is
+  around them, and so far from the main path that who walks there is outside their aggro range. They do not respawn. Everybody in Eldergrove is
   told when one falls. 10 seconds after the last one the tree wakes up.
 - The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
   Its label shows its total level. The fight is in the grove: the light grass (430 units around the middle) and 50 units more, so that nobody steps out of it by accident.
-- The element in its middle changes every 3 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
+- The element in its middle changes every 7 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
   style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: now); the previous one still counts for 0.2 seconds.
 - Every phase has its own combat style, the only one that hurts it, and its own health bar:
 
