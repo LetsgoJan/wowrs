@@ -19,6 +19,8 @@ export interface MapPlayersReply {
   players: MapPlayer[];
   /** In Frelyord, sorted by name. */
   frelyord: MapPlayer[];
+  /** Only for developers: where the living Ancient Ents are, on the map of the town. */
+  ents?: { x: number; y: number }[];
   /** What the player itself explored of Frelyord, as exploredToText makes it (see explored.ts). */
   explored: string;
 }

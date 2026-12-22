@@ -1324,6 +1324,8 @@ combat style. Armour does nothing yet; it is only displayed.
   window is open (once a second).
 - Developers (see Admin) also see all other players, as blue dots with their name (friends stay green), and those in
   Frelyord in the same line. This works on the real server too.
+- Developers also see the living Ancient Ents (see The Eldergrove Ancient) on the Driftmoor tab, as orange dots with their name. The server sends
+  their places to nobody else.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
 - Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
 - The map does not give away the stone circle, the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:

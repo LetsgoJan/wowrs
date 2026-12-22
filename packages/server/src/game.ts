@@ -1,4 +1,5 @@
 import {
+  ANCIENT_ENT,
   BATTLE_MAP,
   MAPS,
   MAP_IDS,
@@ -72,6 +73,11 @@ export class Game {
         .filter((b) => !b.isNpc)
         .map((b) => ({ name: b.name, mapId, x: b.x, y: b.y })),
     );
+  }
+
+  /** Where the living Ancient Ents are in Eldergrove (see The Eldergrove Ancient in docs/DESIGN.md). */
+  ancientEnts(): { x: number; y: number }[] {
+    return this.worlds.town.snapshot().filter((b) => b.isNpc && b.name === ANCIENT_ENT).map(({ x, y }) => ({ x, y }));
   }
 
   /**

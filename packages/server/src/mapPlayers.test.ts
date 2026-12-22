@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { allStyles } from "@wowrs/shared";
-import { INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { ANCIENT_ENT, INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@wowrs/shared";
 import { Game } from "./game";
 import { mapPlayersFor } from "./mapPlayers";
 import { openMap } from "./testBalls";
@@ -32,6 +32,24 @@ describe("players on the world map", () => {
     const reply = mapPlayersFor("Alice", true, PLAYERS, new Set(["Dave"]), "");
     expect(reply.players.map((p) => [p.name, p.friend])).toEqual([["Bob", false], ["Dave", true]]);
     expect(reply.frelyord.map((p) => [p.name, p.friend])).toEqual([["Carol", false], ["Eve", false]]);
+  });
+});
+
+describe("the Ancient Ents on the world map", () => {
+  it("are only for developers", () => {
+    const ents = [{ x: 1, y: 2 }];
+    expect(mapPlayersFor("Alice", true, PLAYERS, new Set(), "", ents).ents).toEqual(ents);
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Dave"]), "", ents)).not.toHaveProperty("ents");
+  });
+
+  it("are where they stand in the forest, and gone when defeated", () => {
+    const game = new Game(Math.random, { frelyord: openMap(30) });
+    const { town } = game.worlds;
+    const standing = () => town.snapshot().filter((b) => b.name === ANCIENT_ENT);
+    expect(game.ancientEnts()).toEqual(standing().map(({ x, y }) => ({ x, y })));
+    expect(game.ancientEnts()).toHaveLength(3);
+    town.damage(standing()[0].id, 1e6);
+    expect(game.ancientEnts()).toHaveLength(2);
   });
 });
 

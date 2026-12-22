@@ -309,6 +309,11 @@ export function playerDots(reply: MapPlayersReply | null, tab: MapTab = "town"):
   return players.map((p) => ({ name: p.name, at: mapPoint(tabMap(tab), p.x, p.y), friend: p.friend }));
 }
 
+/** Where the Ancient Ents are on the map of the town: the server only tells developers. */
+export function entDots(reply: MapPlayersReply | null, tab: MapTab = "town"): MapPoint[] {
+  return tab === "town" ? (reply?.ents ?? []).map((e) => mapPoint(TOWN_MAP, e.x, e.y)) : [];
+}
+
 /** The line below the map of a tab with who is in Frelyord; empty when nobody is, and on the tab of Frelyord. */
 export function frelyordText(reply: MapPlayersReply | null, tab: MapTab = "town"): string {
   if (tab === "frelyord") return "";

@@ -1,6 +1,6 @@
-import { FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView } from "@wowrs/shared";
+import { ANCIENT_ENT, FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView } from "@wowrs/shared";
 import { element } from "./dom";
-import { MAP_TABS, frelyordText, pinPoint, playerDots, questMarks, tabFor, whereText, type MapTab, type Whereabouts } from "./worldMap";
+import { MAP_TABS, entDots, frelyordText, pinPoint, playerDots, questMarks, tabFor, whereText, type MapTab, type Whereabouts } from "./worldMap";
 import { drawWorldMap } from "./worldMapDrawing";
 
 /** While the window is open, where the friends are (and what the player explored) is asked this often (ms). */
@@ -91,7 +91,7 @@ export class WorldMapWindow {
     }
   }
 
-  /** Where the friends are (for a developer: everybody) and what the player explored, from the server; null: nobody (yet). */
+  /** Where the friends are (for a developer: everybody, and the Ancient Ents) and what the player explored, from the server; null: nobody (yet). */
   showPlayers(reply: MapPlayersReply | null): void {
     this.reply = reply;
     if (reply && reply.explored !== this.exploredText) {
@@ -99,9 +99,13 @@ export class WorldMapWindow {
       this.explored = exploredFromText(reply.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
       if (this.tab === "frelyord") this.draw();
     }
+    const dots = [
+      ...entDots(reply, this.tab).map((at) => ({ name: ANCIENT_ENT, at, kind: "ent" })),
+      ...playerDots(reply, this.tab).map(({ name, at, friend }) => ({ name, at, kind: friend ? "friend" : "other" })),
+    ];
     this.players.replaceChildren(
-      ...playerDots(reply, this.tab).map(({ name, at, friend }) => {
-        const dot = element("span", `world-map-player ${friend ? "friend" : "other"}`);
+      ...dots.map(({ name, at, kind }) => {
+        const dot = element("span", `world-map-player ${kind}`);
         dot.style.left = `${at.x * 100}%`;
         dot.style.top = `${at.y * 100}%`;
         dot.append(element("span", "world-map-player-name", name));

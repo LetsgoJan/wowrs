@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
 import { BANK_HOUSE, KITCHEN, SMITHY } from "@wowrs/shared";
-import { LANDS, exploredAt, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
+import { LANDS, exploredAt, entDots, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
 
@@ -126,6 +126,13 @@ describe("other players on the map", () => {
       { name: "Dave", at: mapPoint(TOWN_MAP, 100, 200), friend: false },
     ]);
     expect(playerDots(null)).toEqual([]);
+  });
+
+  it("the Ancient Ents, when the server sends them, are on the map of the town only", () => {
+    const ents = [{ x: 100, y: 200 }];
+    expect(entDots({ ...reply, ents })).toEqual([mapPoint(TOWN_MAP, 100, 200)]);
+    expect(entDots({ ...reply, ents }, "frelyord")).toEqual([]);
+    expect(entDots(reply)).toEqual([]);
   });
 
   it("in Frelyord are named in a line below the map, which is empty when nobody is there", () => {

@@ -961,6 +961,11 @@ a.plank.icon {
   background: #1e88e5;
 }
 
+.world-map-player.ent {
+  border-color: #3e1a00;
+  background: #ff9800;
+}
+
 .world-map-player-name {
   position: absolute;
   left: 12px;
