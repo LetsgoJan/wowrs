@@ -15,6 +15,8 @@ import {
   CHAT_MAX_LENGTH,
   BATTLE_MAP,
   isUsable,
+  moveItem,
+  type ItemType,
   notForSale,
   type JobView,
   type QuestView,
@@ -31,6 +33,7 @@ import { ViewZoom } from "./viewZoom";
 import { spellAt, styleButtonAt } from "./elementBar";
 import { restartsClock } from "./jobViews/common";
 import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from "./inventoryScreen";
+import { InventoryDrag } from "./inventoryDrag";
 import { PotionCooldown } from "./potionCooldown";
 import { ScreenFade } from "./screenFade";
 import { CoinPopups, Notice } from "./jobFeedback";
@@ -179,6 +182,7 @@ const bullets = new BulletView();
 const projectiles = new ProjectileView();
 const aiming = new Aiming();
 const inventoryScreen = new InventoryScreen();
+const inventoryDrag = new InventoryDrag();
 const potionCooldown = new PotionCooldown();
 const notice = new Notice();
 const screenFade = new ScreenFade();
@@ -402,6 +406,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   stopShooting();
   inspect.reset();
   inventoryScreen.reset();
+  inventoryDrag.cancel();
   potionCooldown.clear();
   screenFade.clear();
   notice.clear();
@@ -725,6 +730,7 @@ const releaseKeys = listenToKeyboard({
 let mouse: { x: number; y: number } | null = null;
 canvas.addEventListener("mousemove", (e) => {
   mouse = { x: e.offsetX, y: e.offsetY };
+  inventoryDrag.move(mouse);
 });
 canvas.addEventListener("mouseleave", () => {
   mouse = null;
@@ -766,8 +772,12 @@ function stopShooting(): void {
 }
 window.addEventListener("mouseup", (e) => {
   if (e.button === 0) stopShooting();
+  releaseItem(e.button, e.target === canvas ? { x: e.offsetX, y: e.offsetY } : null);
 });
-window.addEventListener("blur", stopShooting);
+window.addEventListener("blur", () => {
+  stopShooting();
+  inventoryDrag.cancel();
+});
 
 /** The spell at a point of the screen that a click casts, or null. */
 function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
@@ -775,8 +785,8 @@ function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
   return spellAt(canvas.clientWidth, canvas.clientHeight, x, y);
 }
 
-// A click on a spell does the same as its key. A click on a shop article buys one; a click on an inventory slot uses its
-// item or puts it on, Shift + click drops it; a click on a worn item takes it off.
+// A click on a spell does the same as its key. A click on a shop article buys one; a press on an inventory slot starts a
+// click or a drag (see releaseItem), Shift + click drops its item; a click on a worn item takes it off.
 canvas.addEventListener("mousedown", (e) => {
   if (!possessions || fallen) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
@@ -829,22 +839,44 @@ canvas.addEventListener("mousedown", (e) => {
   const slot = slotAt(w, h, e.offsetX, e.offsetY);
   const item = slot === null ? null : possessions.inventory[slot];
   if (slot === null || !item) return;
-  if (store.open && !e.shiftKey) {
-    // With the store open a click sells the item (the server says so when it does not buy it).
-    send({ type: "storeSell", slot });
-    return;
-  }
-  if (ownBank && !e.shiftKey) {
-    // With the bank open a click puts the item into the bank (the server says so when it cannot).
-    send({ type: "bankDeposit", slot });
-  } else if (e.shiftKey) {
+  if (e.shiftKey) {
     send({ type: "dropItem", slot });
     droppedItem = true;
     sounds.add({ sound: "thud" });
-  } else if (isUsable(item)) {
-    send({ type: "useItem", slot });
+  } else {
+    // What it does is decided when the button is let go: a click, or dragging the item to another slot.
+    inventoryDrag.press(slot, item, { x: e.offsetX, y: e.offsetY }, e.button);
   }
 });
+
+/** Lets go of an item in the inventory, at this point of the game (null: outside it): a click on it, or it was dragged to another slot. */
+function releaseItem(button: number, at: { x: number; y: number } | null): void {
+  if (!possessions || fallen || !inventoryScreen.open || inventoryScreen.view !== "inventory") {
+    inventoryDrag.cancel();
+    return;
+  }
+  if (at) inventoryDrag.move(at);
+  const over = at ? slotAt(canvas.clientWidth, canvas.clientHeight, at.x, at.y) : null;
+  const result = inventoryDrag.release(possessions.inventory, over, button);
+  if (!result) return;
+  if (result.type === "click") {
+    clickItem(result.slot, possessions.inventory[result.slot]);
+    return;
+  }
+  // Shown right away; the server does the same and sends its inventory.
+  const inventory = [...possessions.inventory];
+  if (!moveItem(inventory, result.from, result.to)) return;
+  possessions = { ...possessions, inventory };
+  send({ type: "moveItem", from: result.from, to: result.to });
+}
+
+/** A click on an item in the inventory (without Shift). */
+function clickItem(slot: number, item: ItemType | null): void {
+  // With the store open it sells the item, with the bank open it goes into the bank (the server says so when it cannot).
+  if (store.open) send({ type: "storeSell", slot });
+  else if (openBank()) send({ type: "bankDeposit", slot });
+  else if (item && isUsable(item)) send({ type: "useItem", slot });
+}
 
 /** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
@@ -888,10 +920,12 @@ function frame() {
     }
     healthBars.update(now, balls);
     const me = balls.find((p) => p.id === myId) ?? fallen;
+    if (fallen) inventoryDrag.cancel();
+    const dragged = possessions && inventoryScreen.open && inventoryScreen.view === "inventory" ? inventoryDrag.dragged(possessions.inventory) : null;
     const onTab = mouse && inventoryScreen.open && !fallen && tabAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y);
     const onButton = mouse && (onTab || clickableSpell(mouse.x, mouse.y) || (!coveredByPanel(mouse.x, mouse.y) && styleButtonAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y)));
     const aimsHere = mouse && me && me.style !== "melee" && !coveredByPanel(mouse.x, mouse.y);
-    canvas.style.cursor = onButton ? "pointer" : aimsHere ? "crosshair" : "";
+    canvas.style.cursor = dragged ? "grabbing" : onButton ? "pointer" : aimsHere ? "crosshair" : "";
     // Sounds are heard around the own ball, which is the middle of the screen.
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
@@ -919,7 +953,7 @@ function frame() {
       {
         inventory:
           inventoryScreen.open && possessions
-            ? { view: inventoryScreen.view, possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null }
+            ? { view: inventoryScreen.view, possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged }
             : null,
         projectiles: flying,
         potionCooldown: potionCooldown.visible(now),
@@ -935,7 +969,8 @@ function frame() {
         shop: shop.open ? possessions : null,
         bank: openBank(),
         store: store.open,
-        mouse,
+        // No tooltip while dragging an item.
+        mouse: dragged ? null : mouse,
         fallen,
         camera: freeCamera.position,
         unlocking: (element) => spellUnlocks.phase(element, now),

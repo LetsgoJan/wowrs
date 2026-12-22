@@ -189,6 +189,11 @@ export class Game {
     this.worldOf(id)?.dropItem(id, slot);
   }
 
+  /** Moves an item of a player's inventory to another slot. */
+  moveItem(id: string, from: number, to: number): void {
+    this.worldOf(id)?.moveItem(id, from, to);
+  }
+
   /** A player chooses an answer in its dialog, or closes it (null). */
   answer(id: string, option: number | null): void {
     this.worldOf(id)?.answer(id, option);

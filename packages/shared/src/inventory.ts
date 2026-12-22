@@ -139,6 +139,15 @@ export function replaceItem(inventory: Inventory, from: ItemType, to: ItemType):
   return true;
 }
 
+/** Moves the item in a slot to another slot; an item that is there comes in its place. False when there is nothing to move. */
+export function moveItem(inventory: Inventory, from: number, to: number): boolean {
+  const item = inventory[from];
+  if (!item || from === to || inventory[to] === undefined) return false;
+  inventory[from] = inventory[to];
+  inventory[to] = item;
+  return true;
+}
+
 /** Reads an inventory defensively: unknown items become empty slots; always INVENTORY_SLOTS long. */
 export function parseInventory(value: unknown): Inventory {
   const raw = Array.isArray(value) ? value : [];

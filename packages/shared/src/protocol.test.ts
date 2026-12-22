@@ -118,6 +118,14 @@ describe("job messages", () => {
     for (const slot of ["-1", "28", "1.5", '"3"']) expect(parseClientMessage(`{"type":"dropItem","slot":${slot}}`)).toBeNull();
   });
 
+  it("parses moving an item between two inventory slots", () => {
+    expect(parseClientMessage('{"type":"moveItem","from":0,"to":27}')).toEqual({ type: "moveItem", from: 0, to: 27 });
+    for (const slot of ["-1", "28", "1.5", '"3"', "null"]) {
+      expect(parseClientMessage(`{"type":"moveItem","from":${slot},"to":1}`)).toBeNull();
+      expect(parseClientMessage(`{"type":"moveItem","from":1,"to":${slot}}`)).toBeNull();
+    }
+  });
+
   it("parses creating an account, playing as a guest and saving a guest", () => {
     for (const type of ["register", "claim"]) expect(parseClientMessage(`{"type":"${type}","name":"Al","pin":"1234"}`)).toEqual({ type, name: "Al", pin: "1234" });
     expect(parseClientMessage(`{"type":"guest","token":null}`)).toEqual({ type: "guest", token: null });

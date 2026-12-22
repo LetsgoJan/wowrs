@@ -1356,6 +1356,7 @@ combat style. Armour does nothing yet; it is only displayed.
 - Click on a worn item in the equipment: take it off.
 - E near the dev board: open its window; E or Escape closes it (see Dev board).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
+- Drag an item in the inventory: move it to another slot (see Inventory and coins).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
 - Q: open or close the quest log (see Quests).
@@ -1413,6 +1414,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   without Shift uses its item, if it can be used (health potion, teleport scroll). Hovering over
   an item with the mouse shows a tooltip with its name, and for an item that can be used what a
   click does: "Health potion: click to drink", "Teleport scroll: click to use". Every item is drawn in its slot as a small picture made of simple shapes.
+- Dragging an item (pressing the mouse button on it and moving the mouse at least 8 pixels) takes it along with the mouse; the
+  slot under it lights up. Letting go over another slot moves the item there; an item that is there comes in its place.
+  Letting go anywhere else, or on its own slot, changes nothing. So a click on an item counts when the button is let go. It
+  works the same with the shop, the bank or the General Store open. The order is saved with the character.
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
   bonus. Its only source is the Tide Warden (see Quests): 1 in 200 every time he is beaten. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".

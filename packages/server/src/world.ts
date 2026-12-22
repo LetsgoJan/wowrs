@@ -75,6 +75,7 @@ import {
   type PlayerBaseStats,
   type DialogView,
   type QuestView,
+  moveItem,
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
@@ -447,6 +448,12 @@ export class World {
   dropItem(id: string, slot: number): void {
     const ball = this.balls.get(id);
     if (ball && !ball.isNpc) dropItem(ball, slot);
+  }
+
+  /** Moves an item of a player's inventory to another slot; an item that is there comes in its place. */
+  moveItem(id: string, from: number, to: number): void {
+    const inventory = this.balls.get(id)?.inventory;
+    if (inventory) moveItem(inventory, from, to);
   }
 
   /** A player buys one of an article in the Wizard's shop (only near a Wizard). */

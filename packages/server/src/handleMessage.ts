@@ -94,6 +94,9 @@ export function handleMessage(
     case "dropItem":
       world.dropItem(id, msg.slot);
       break;
+    case "moveItem":
+      world.moveItem(id, msg.from, msg.to);
+      break;
     case "debugLevel":
       if (options.debug) world.changeLevel(id, msg.change);
       break;

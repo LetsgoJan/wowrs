@@ -143,6 +143,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["B", "Recall to the town"],
   ["Tab", "Open or close the inventory, with your equipment and skills"],
   ["Click", "On an item: use it or put it on. On a spell at the bottom of the screen: the same as its key"],
+  ["Drag an item", "Move it to another slot of your inventory"],
   ["Shift + click", "Drop an item. It is gone for good"],
   ["Mouse wheel", "Zoom in and out. Not inside a house"],
   ["Q", "Quest log"],
@@ -337,7 +338,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
-      "Click an item to use it. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
+      "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
       "The buttons below your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
     ],
   },

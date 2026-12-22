@@ -151,6 +151,8 @@ export type ClientMessage =
   | { type: "jobKey"; pressed: boolean }
   /** Drop (throw away) the item in this inventory slot (Shift + click). */
   | { type: "dropItem"; slot: number }
+  /** Move the item in an inventory slot to another slot (dragged there); an item that is there comes in its place. */
+  | { type: "moveItem"; from: number; to: number }
   /** A message for the global chat (the server cleans it up and adds the sender). */
   | { type: "chat"; text: string }
   /** Buy one of this article in the Wizard's shop. */
@@ -262,6 +264,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isInventorySlot(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < INVENTORY_SLOTS;
+}
+
 function safeJson(raw: string): unknown {
   try {
     return JSON.parse(raw);
@@ -364,6 +370,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }
         : null;
+    case "moveItem":
+      return isInventorySlot(msg.from) && isInventorySlot(msg.to) ? { type: "moveItem", from: msg.from, to: msg.to } : null;
     case "mapPlayers":
       return { type: "mapPlayers" };
     case "drinkPotion":

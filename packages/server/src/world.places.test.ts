@@ -201,6 +201,22 @@ describe("World: dropping items", () => {
   });
 });
 
+describe("World: moving items in the inventory", () => {
+  it("moves an item to another slot and swaps two items; an unknown player changes nothing", () => {
+    const world = testWorld();
+    world.addPlayer("a", "Alice");
+    const ball = world.takePlayer("a")!;
+    ball.inventory![0] = "log";
+    ball.inventory![1] = "fish";
+    world.putPlayerOnSpawn(ball);
+    world.moveItem("a", 0, 2);
+    expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, "fish", "log"]);
+    world.moveItem("a", 1, 2);
+    world.moveItem("b", 0, 1);
+    expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, "log", "fish"]);
+  });
+});
+
 describe("World: player info for the chat", () => {
   it("gives the name and active element of a player, and nothing for NPCs or unknown ids", () => {
     const world = testWorld();

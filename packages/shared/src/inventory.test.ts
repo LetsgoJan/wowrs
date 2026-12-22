@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { INVENTORY_COLUMNS, INVENTORY_SLOTS, addItem, countItem, emptyInventory, fillWithItem, freeSlots, parseCoins, parseInventory, removeAllOf, removeItem, replaceItem } from "./inventory";
+import { INVENTORY_COLUMNS, INVENTORY_SLOTS, addItem, countItem, emptyInventory, fillWithItem, freeSlots, moveItem, parseCoins, parseInventory, removeAllOf, removeItem, replaceItem } from "./inventory";
 
 describe("inventory", () => {
   it("has 28 slots in 4 columns of 7 rows", () => {
@@ -67,6 +67,24 @@ describe("inventory items", () => {
     inv[8] = "fish";
     expect(removeAllOf(inv, "fish")).toBe(2);
     expect(countItem(inv, "fish")).toBe(0);
+  });
+
+  it("moves an item to an empty slot, and swaps it with an item that is there", () => {
+    const inventory = emptyInventory();
+    inventory[0] = "log";
+    inventory[1] = "fish";
+    expect(moveItem(inventory, 0, 27)).toBe(true);
+    expect([inventory[0], inventory[1], inventory[27]]).toEqual([null, "fish", "log"]);
+    expect(moveItem(inventory, 1, 27)).toBe(true);
+    expect([inventory[1], inventory[27]]).toEqual(["log", "fish"]);
+  });
+
+  it("moves nothing from an empty slot, to the same slot or outside the inventory", () => {
+    const inventory = emptyInventory();
+    inventory[0] = "log";
+    const before = [...inventory];
+    for (const [from, to] of [[5, 0], [0, 0], [0, 28], [0, -1], [28, 0]]) expect(moveItem(inventory, from, to)).toBe(false);
+    expect(inventory).toEqual(before);
   });
 
   it("keeps known items when reading a saved inventory", () => {
