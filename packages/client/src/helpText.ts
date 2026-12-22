@@ -144,6 +144,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["Tab", "Open or close the inventory, with your equipment and skills"],
   ["Click", "On an item: use it or put it on. On a spell at the bottom of the screen: the same as its key"],
   ["Shift + click", "Drop an item. It is gone for good"],
+  ["Mouse wheel", "Zoom in and out. Not inside a house"],
   ["Q", "Quest log"],
   ["I (hold)", "See all your stats, levels and XP"],
   ["Enter", "Type a chat message, and send it"],

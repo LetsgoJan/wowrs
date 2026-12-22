@@ -3,8 +3,12 @@
 ## World and view
 - Top-down camera, like agar.io.
 - The camera always follows the player.
+- The mouse wheel zooms the camera: up zooms in to at most 2 times, down zooms out again, never further than the
+  normal view (1 time). Five notches go all the way, and the view glides to the new zoom. A player starts at the
+  normal view; the zoom stays the same between the big maps until the page is reloaded.
 - Inside a house (see Insides of houses) the camera zooms in 2 times: the world is drawn twice as big, so a player
-  sees a part half as wide and half as high. The texts above the balls (names, what E does, speech, coins) and the
+  sees a part half as wide and half as high. The mouse wheel does nothing there; outside again the player has the zoom
+  from before. However far the camera is zoomed in, the texts above the balls (names, what E does, speech, coins) and the
   interface keep their normal size.
 - Every character is a ball. A player has a radius of 10; every NPC type has its own radius (see NPCs),
   small for small creatures and large for large ones. Two balls touch when the distance between their
@@ -1357,6 +1361,7 @@ combat style. Armour does nothing yet; it is only displayed.
 - Q: open or close the quest log (see Quests).
 - 1 to 9 in a dialog: choose an answer. E goes on when there is only one answer, Escape closes the dialog.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
+- Mouse wheel over the game: zoom in and out, not inside a house (see World and view).
 - Mouse wheel over the chat: read back older lines. Click on its bar: collapse or expand it.
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it

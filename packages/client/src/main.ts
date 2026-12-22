@@ -27,7 +27,7 @@ import {
 } from "@wowrs/shared";
 import { Aiming, screenToWorld } from "./aiming";
 import { ProjectileView } from "./projectiles";
-import { viewZoom } from "./viewZoom";
+import { ViewZoom } from "./viewZoom";
 import { spellAt, styleButtonAt } from "./elementBar";
 import { restartsClock } from "./jobViews/common";
 import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from "./inventoryScreen";
@@ -158,6 +158,8 @@ let socket: WebSocket | null = null;
 let myId: string | null = null;
 /** The map the player is on (from the server's state). */
 let mapId: MapId | null = null;
+/** How far the camera is zoomed in, with the mouse wheel. */
+const viewZoom = new ViewZoom();
 /** Is the own player in a private battle? */
 let inPrivate = false;
 /** Predicts the own ball, so moving responds right away (new for every connection). */
@@ -727,6 +729,12 @@ canvas.addEventListener("mousemove", (e) => {
 canvas.addEventListener("mouseleave", () => {
   mouse = null;
 });
+// The wheel over the game zooms; over the chat and the windows it scrolls those. With Ctrl it is the browser's own zoom.
+canvas.addEventListener("wheel", (e) => {
+  if (e.ctrlKey || !mapId) return;
+  e.preventDefault();
+  viewZoom.wheel(MAPS[mapId], e.deltaY, e.deltaMode);
+}, { passive: false });
 
 /** Is the open shop, bank or inventory screen at this point of the screen? They lie over the spells and the chat. */
 function coveredByPanel(x: number, y: number): boolean {
@@ -748,7 +756,7 @@ function chatCovered(): boolean {
 function worldPoint(x: number, y: number, now: number): { x: number; y: number } | null {
   const me = predictor.position(now);
   if (!me || !mapId) return null;
-  return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom(MAPS[mapId]));
+  return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom.on(MAPS[mapId]));
 }
 
 /** Lets go of the mouse button for shooting, if it was held. */
@@ -857,6 +865,7 @@ function frame() {
   chatPanel.show(myId !== null, chatCovered());
   if (myId && mapId) {
     const now = performance.now();
+    viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
     if (fallen) stepBatcher.clear();
     else for (const msg of stepBatcher.add(predictor.update(now), now)) send(msg);
@@ -897,6 +906,7 @@ function frame() {
     render(
       canvas,
       MAPS[mapId],
+      viewZoom.on(MAPS[mapId]),
       balls,
       bulletPositions,
       myId,

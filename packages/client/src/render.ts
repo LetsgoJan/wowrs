@@ -1,4 +1,3 @@
-import { viewZoom } from "./viewZoom";
 import {
   type GameMap,
   ALDOUS,
@@ -111,6 +110,8 @@ export function render(
   canvas: HTMLCanvasElement,
   /** The map the player is on. */
   map: GameMap,
+  /** How many times bigger the world is drawn (see ViewZoom). */
+  zoom: number,
   balls: BallState[],
   bullets: readonly { x: number; y: number }[],
   myId: string | null,
@@ -142,8 +143,7 @@ export function render(
   const world = worldSize(map);
   const camX = own.camera ? own.camera.x : me ? me.x : world.width / 2;
   const camY = own.camera ? own.camera.y : me ? me.y : world.height / 2;
-  // Inside a house the camera zooms in: the world on screen is smaller.
-  const zoom = viewZoom(map);
+  // Zoomed in, the part of the world on screen is smaller.
   ctx.translate(width / 2, height / 2);
   ctx.scale(zoom, zoom);
   ctx.translate(-camX, -camY);
@@ -301,7 +301,7 @@ function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: numbe
 }
 
 /**
- * Draws texts above a ball (names, hints, speech, coins) at their normal size when the camera zooms in (see viewZoom):
+ * Draws texts above a ball (names, hints, speech, coins) at their normal size when the camera zooms in (see ViewZoom):
  * `draw` draws in world coordinates around the top of the ball (x, y), with its distances to it in pixels.
  */
 function atNormalSize(ctx: CanvasRenderingContext2D, x: number, y: number, zoom: number, draw: () => void): void {
