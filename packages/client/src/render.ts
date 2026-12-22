@@ -17,7 +17,8 @@ import {
 } from "@wowrs/shared";
 import { drawInventory, type Bag } from "./inventoryScreen";
 import type { VisibleCooldown } from "./potionCooldown";
-import { drawCoinPopups, drawNotice, type VisibleCoinPopup } from "./jobFeedback";
+import { drawPopups, type VisibleDamage, type VisibleHitPopup } from "./hitPopups";
+import { drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
 import { drawCarriedBody, drawQuestPlaces, drawShield } from "./questPlaces";
 import { drawElementBar, drawRecallSpell, drawStyleButtons } from "./elementBar";
@@ -71,6 +72,10 @@ export interface OwnOverlay {
   /** A job message above the elemental spells. */
   notice?: { text: string; alpha: number } | null;
   coinPopups?: readonly VisibleCoinPopup[];
+  /** The damage that balls just took. */
+  damage?: readonly VisibleDamage[];
+  /** The XP the own player just earned. */
+  xpPopup?: VisibleHitPopup | null;
   /** What everybody sees of the jobs on this map (bubble spots, ...). */
   work?: WorkState | null;
   /** The minigame of the job the own player is doing. */
@@ -235,18 +240,15 @@ export function render(
   if (me) atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawActionHints(ctx, me.x, me.y - me.radius, hints));
 
   // What job NPCs say and what players write in the chat, above their name.
+  let ownBubble = 0;
   for (const s of own.speech ?? []) {
     const npc = balls.find((b) => b.id === s.npcId);
     if (npc) {
-      atNormalSize(ctx, npc.x, npc.y - npc.radius, zoom, () =>
-        drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text),
-      );
+      atNormalSize(ctx, npc.x, npc.y - npc.radius, zoom, () => {
+        const height = drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text);
+        if (npc.id === myId) ownBubble = height;
+      });
     }
-  }
-
-  // "+45 coins" after a job rises above the own ball.
-  if (me && coinPopups.length > 0) {
-    atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawCoinPopups(ctx, me.x, me.y - me.radius - gapAboveBall(hints.length), coinPopups));
   }
 
   // Swings of melee, projectiles of ranged and magic, and fire bullets, go over everything in the world.
@@ -264,6 +266,10 @@ export function render(
     ctx.strokeStyle = BULLET_EDGE_COLOR;
     ctx.stroke();
   }
+
+  // Damage on the balls; "+12" XP and "+45 coins" above the own name, and above the hints and speech bubble there.
+  const above = me && { x: me.x * zoom, top: (me.y - me.radius) * zoom - gapAboveBall(hints.length) - ownBubble, xp: own.xpPopup ?? null, coins: coinPopups };
+  drawPopups(ctx, zoom, own.damage ?? [], above || null);
 
   if (me && own.wall) drawBattleWall(ctx, me, own.wall, timeMs);
 

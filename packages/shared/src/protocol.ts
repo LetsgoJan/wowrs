@@ -188,6 +188,15 @@ export type ClientMessage =
   | { type: "camera"; x: number; y: number };
 
 // ---- server -> client ----
+/** Health the ball `id` lost at server time `at` (ms), when it was in (x, y): shown as "-12" on it. */
+export interface DamageDone {
+  id: string;
+  x: number;
+  y: number;
+  amount: number;
+  at: number;
+}
+
 export type ServerMessage =
   /** The free camera is on or off now (also when it turned off by itself). */
   | { type: "freeCamera"; on: boolean }
@@ -224,7 +233,7 @@ export type ServerMessage =
    * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
    * that would be empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; work?: WorkChange; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: true }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

@@ -67,6 +67,7 @@ import {
   type BallState,
   type Bounty,
   type BulletHit,
+  type DamageDone,
   type BulletShot,
   type Circle,
   type Element,
@@ -89,6 +90,7 @@ import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, fou
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
 import { callHerd } from "./herd";
+import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
 import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
@@ -169,6 +171,7 @@ export class World {
   private projectiles = new Projectiles();
   /** The swings of melee since the last takeSwings. */
   private swings: MeleeSwing[] = [];
+  private damageLog = new DamageLog();
   /** The altars: round stones nothing can move through. */
   private altars: { x: number; y: number; radius: number; element: Element }[];
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
@@ -1142,11 +1145,14 @@ export class World {
    * Deals damage. At 0 health the ball dies and is removed from the world;
    * a dead NPC respawns after NPC_RESPAWN_MS. An NPC with phases left goes on to the next one
    * instead, with full health and behind its shield. Nothing hurts who is behind a shield.
+   * `overTime`: all of it is damage over time (burning, ...), not a hit.
    */
-  damage(id: string, amount: number): void {
+  damage(id: string, amount: number, overTime = false): void {
     const ball = this.balls.get(id);
     if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.evading || ball.ward?.untouchable || ball.watching) return;
-    ball.health = Math.max(0, ball.health - amount);
+    const lost = Math.min(ball.health, amount);
+    ball.health -= lost;
+    this.damageLog.add(ball, lost, overTime, this.timeMs);
     if (ball.brain) ball.brain.hurt = true;
     ball.msSinceDamage = 0;
     delete ball.recalling;
@@ -1219,6 +1225,11 @@ export class World {
     return swings;
   }
 
+  /** The damage to show to the players, since the previous call. */
+  takeDamage(): DamageDone[] {
+    return this.damageLog.take();
+  }
+
   /** Players in Frelyord explore what is around them (see World map in docs/DESIGN.md); not in a copy of it. */
   private explore(players: readonly Ball[]): void {
     if (this.map !== FRELYORD_MAP) return;
@@ -1289,14 +1300,17 @@ export class World {
     this.swingNpcs(npcs, targets, dtMs, frozen, swings);
     this.shootNpcs(npcs, targets, dtMs, frozen);
     // All damage of this tick (swings, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
-    const damage = floorDamage(targets, this.map, dtMs);
+    const damage = new Map<string, number>();
     this.resolveSwings(swings, all, damage);
     this.resolveHits(this.projectiles.tick(this.timeMs, this.timeMs + dtMs, all, (p, b) => this.mayHurt(this.balls.get(p.shooterId), p.byNpc, b)), damage);
-    addDamage(damage, burnDamage(all, dtMs));
-    addDamage(damage, poisonDamage(all, dtMs));
     addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
+    const overTime = floorDamage(targets, this.map, dtMs);
+    addDamage(overTime, burnDamage(all, dtMs));
+    addDamage(overTime, poisonDamage(all, dtMs));
+    addDamage(damage, overTime);
     this.timeMs += dtMs;
-    for (const [id, amount] of damage) this.damage(id, amount);
+    for (const [id, amount] of damage) this.damage(id, amount, overTime.get(id) === amount);
+    this.damageLog.tick(this.timeMs, dtMs, (id) => this.balls.has(id));
     // An NPC that is cheesed (it takes damage, but deals none and hardly moves) goes home and cannot be hurt.
     for (const npc of npcs) {
       if (!npc.brain || !this.balls.has(npc.id) || !watchCheese(npc, npc.brain, dtMs)) continue;

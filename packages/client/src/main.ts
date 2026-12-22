@@ -39,6 +39,7 @@ import { InventoryScreen, equipmentSlotAt, insideInventory, slotAt, tabAt } from
 import { InventoryDrag } from "./inventoryDrag";
 import { PotionCooldown } from "./potionCooldown";
 import { ScreenFade } from "./screenFade";
+import { DamagePopups, XpPopup } from "./hitPopups";
 import { CoinPopups, Notice } from "./jobFeedback";
 import { SpeechBubbles } from "./speechBubbles";
 import { Synth } from "./audio/synth";
@@ -192,6 +193,8 @@ const potionCooldown = new PotionCooldown();
 const notice = new Notice();
 const screenFade = new ScreenFade();
 const coinPopups = new CoinPopups();
+const damagePopups = new DamagePopups();
+const xpPopup = new XpPopup();
 const speech = new SpeechBubbles();
 /** The own coins and inventory (from the server; null until it told us). */
 let possessions: PlayerPossessions | null = null;
@@ -414,6 +417,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bullets.clear();
   projectiles.clear();
   swings.clear();
+  damagePopups.clear();
   stopShooting();
   inspect.reset();
   inventoryScreen.reset();
@@ -422,6 +426,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   screenFade.clear();
   notice.clear();
   coinPopups.clear();
+  xpPopup.clear();
   speech.clear();
   chatBox.clear();
   chatPanel.showLines();
@@ -645,6 +650,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         bullets.clear();
   projectiles.clear();
   swings.clear();
+  damagePopups.clear();
   stopShooting();
         predictor.changeMap(MAPS[mapId]);
       } else if (inPrivate !== (msg.private ?? false)) {
@@ -657,6 +663,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         bullets.clear();
   projectiles.clear();
   swings.clear();
+  damagePopups.clear();
   stopShooting();
       }
       inPrivate = msg.private ?? false;
@@ -672,6 +679,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       bullets.receive(msg.time, msg.shots, msg.hits);
       projectiles.receive(msg.time, msg.projectiles, msg.projectileEnds);
       swings.receive(now, msg.swings);
+      damagePopups.receive(msg.damage);
       spellUnlocks.serverState(me, now);
       for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
       sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
@@ -948,6 +956,7 @@ function frame() {
     if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
       xpBars.update(now, me.elementXp);
+      xpPopup.update(now, me.elementXp);
       if (me.styleXp) levelUps.update(now, styleLevels(me.styleXp));
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
       worldMap.update({ mapId, x: me.x, y: me.y }, quests);
@@ -982,6 +991,8 @@ function frame() {
         black: screenFade.alpha(now),
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
+        damage: damagePopups.visible(shownTime, balls),
+        xpPopup: xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
         hints: freeCamera.on || shop.open || bank.open || store.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),

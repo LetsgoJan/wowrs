@@ -66,6 +66,18 @@ describe("state messages", () => {
     expect(msg.swings).toEqual([{ ...swing, id: near.id, x: 0, angle: 1.235 }]);
   });
 
+  it("have the damage to the balls in view, and to one that died of it", () => {
+    const { state } = stateWith([[0, 0], [10, 0], [OUTSIDE, 0]]);
+    const at = (x: number) => state.balls.find((b) => b.x === x)!.id;
+    const [near, dying, far] = [at(0), at(10), at(OUTSIDE)];
+    const sent = new SentState();
+    new StateMessages(state).messageFor(sent, { x: 0, y: 0 }, VIEW);
+    const damage = [near, dying, far].map((id) => ({ id, x: 0, y: 0, amount: 1.23456, at: 10 }));
+    const after = { ...state, balls: state.balls.filter((b) => b.id !== dying), damage };
+    const msg = read(new StateMessages(after).messageFor(sent, { x: 0, y: 0 }, VIEW));
+    expect(msg.damage).toEqual([near, dying].map((id) => ({ id, x: 0, y: 0, amount: 1.23, at: 10 })));
+  });
+
   it("have the bullets that can fly into view", () => {
     const shot = (id: number, x: number): BulletShot => ({ id, x, y: 0, dx: -1, dy: 0, firedAt: 10 });
     const { state } = stateWith([], [shot(1, INSIDE + BULLET_RANGE), shot(2, OUTSIDE + BULLET_RANGE)]);

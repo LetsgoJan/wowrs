@@ -8,7 +8,6 @@ const NOTICE_FADE_MS = 500;
 /** How far "+45 coins" rises above the ball while it fades (pixels). */
 export const COIN_POPUP_RISE = 30;
 const NOTICE_FONT = "bold 18px system-ui, sans-serif";
-const COIN_FONT = "bold 15px system-ui, sans-serif";
 const NOTICE_COLOR = "#ffffff";
 export const COIN_COLOR = "#f5c542";
 
@@ -76,23 +75,5 @@ export function drawNotice(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.strokeText(notice.text, width / 2, y);
   ctx.fillStyle = NOTICE_COLOR;
   ctx.fillText(notice.text, width / 2, y);
-  ctx.restore();
-}
-
-/** Draws the coin popups above a ball at (x, top), in world coordinates. */
-export function drawCoinPopups(ctx: CanvasRenderingContext2D, x: number, top: number, popups: readonly VisibleCoinPopup[]): void {
-  ctx.save();
-  ctx.font = COIN_FONT;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.lineWidth = 3;
-  ctx.lineJoin = "round";
-  for (const p of popups) {
-    ctx.globalAlpha = p.alpha;
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
-    ctx.strokeText(p.text, x, top - p.rise);
-    ctx.fillStyle = COIN_COLOR;
-    ctx.fillText(p.text, x, top - p.rise);
-  }
   ctx.restore();
 }

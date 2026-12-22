@@ -1217,6 +1217,15 @@ combat style. Armour does nothing yet; it is only displayed.
   (e.g. 37/91 at 120 XP, since level 2 starts at 83 and level 3 at 174). At level 99 the
   bar is full and shows "MAX". The bar stays visible for 3 seconds after the last XP gain,
   then fades out in 0.5 seconds. Room for it is always reserved below the balls.
+- Damage popups: who loses health shows how much for 0.8 seconds, as "-12" in red (with a black outline) on its ball: NPCs
+  and players alike, for everybody who sees them. All damage in the same tick is one number, and only health that was
+  really lost counts. Damage over time (burning, poison, the super hot floor) is added up, and shown once a second,
+  together with the next hit, or when it stops. The popup of a ball that died stays where it was.
+- XP popup: XP the player earns (in combat, with jobs, ...) shows for 0.8 seconds as "+12" in purple above its own name
+  (above the hints and its speech bubble, when it has those). Only the player itself sees it.
+- New damage on the same ball replaces its popup right away, also when that is not gone yet; so does new XP. Numbers are
+  whole; less than 1 has one decimal. Popups never overlap: damage on balls close together
+  moves up or down to the closest free place, and coin popups move up.
 - Level up popup: when one of the player's levels goes up, a large text appears a bit
   above the center of the screen, e.g. "Fire ranged level 15!", in the color of that element
   (with a black outline for readability). It slowly rises 60 pixels over 2 seconds, stays
@@ -1660,7 +1669,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 288 | 58 |
   | steam | Brewing | 10 | the brewery (a house in the town) | about 12 s | 456 | 91 |
 
-- A success shows the XP like XP from combat (the XP bar of that element). Handing in items
+- A success shows the XP like XP from combat (the XP bar of that element and the XP popup). Handing in items
   shows a short "+45 coins" text in gold above the player's ball that rises and fades in 1.5
   seconds.
 - Job items: every job gives its own item, one per successful attempt. Gathering jobs need a free

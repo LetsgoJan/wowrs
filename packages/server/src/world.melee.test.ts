@@ -138,6 +138,17 @@ describe("World: melee swings of players", () => {
     expect(world.takeSwings()).toEqual([{ id: "a", element: "earth", x: CENTER, y: CENTER, angle: Math.PI / 2, range: MELEE_RANGE, at: 0 }]);
     expect(world.takeSwings()).toEqual([]);
   });
+
+  it("tells the clients the damage it did: only the health that was left", () => {
+    const world = worldWithEarthPlayer();
+    const npc = world.spawnNpcAt({ ...DUMMY, element: "earth", stats: { ...DUMMY.stats, maxHealth: 13 } }, CENTER + 30, CENTER);
+    world.aim("a", { x: CENTER + 30, y: CENTER });
+    for (let t = 0; t <= 1000; t += TICK_MS) world.tick(TICK_MS);
+    const damage = world.takeDamage();
+    expect(damage.map((d) => [d.id, d.at])).toEqual([[npc, TICK_MS], [npc, 1000 + TICK_MS]]);
+    expect(damage[0].amount).toBeCloseTo(10);
+    expect(damage[1].amount).toBeCloseTo(3);
+  });
 });
 
 describe("World: melee swings of NPCs", () => {

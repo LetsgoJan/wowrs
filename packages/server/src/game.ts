@@ -403,7 +403,7 @@ export class Game {
 }
 
 function takeState(world: World): MapState {
-  return { mapId: world.mapId, time: world.time, balls: world.places(), stateOf: (id) => world.stateOf(id), ...world.takeBulletEvents(), ...world.takeProjectileEvents(), swings: world.takeSwings(), work: world.workState() };
+  return { mapId: world.mapId, time: world.time, balls: world.places(), stateOf: (id) => world.stateOf(id), ...world.takeBulletEvents(), ...world.takeProjectileEvents(), swings: world.takeSwings(), damage: world.takeDamage(), work: world.workState() };
 }
 
 /** Moves a player to another copy of its map, with what it still has to be told. */

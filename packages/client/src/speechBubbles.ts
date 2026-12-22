@@ -46,8 +46,8 @@ const LINE_HEIGHT = 15;
 const TAIL = 8;
 const FONT = "12px system-ui, sans-serif";
 
-/** Draws a speech bubble whose tail points down at (x, y). Expects world coordinates. */
-export function drawSpeechBubble(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): void {
+/** Draws a speech bubble whose tail points down at (x, y), and returns how high it is. Expects world coordinates. */
+export function drawSpeechBubble(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): number {
   ctx.save();
   ctx.font = FONT;
   const lines = wrapText(text, MAX_WIDTH, (s) => ctx.measureText(s).width);
@@ -72,4 +72,5 @@ export function drawSpeechBubble(ctx: CanvasRenderingContext2D, x: number, y: nu
   ctx.textBaseline = "top";
   lines.forEach((l, i) => ctx.fillText(l, x, top + PADDING + i * LINE_HEIGHT));
   ctx.restore();
+  return height + TAIL;
 }
