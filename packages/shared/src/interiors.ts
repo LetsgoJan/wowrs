@@ -21,6 +21,8 @@ export interface InteriorPlan {
   /** A tile of the house on the town map. */
   houseTileX: number;
   houseTileY: number;
+  /** The side (outward) of its second door, when it has one: the back door. The house has one door on every other side it has a door. */
+  backDoor?: { dx: number; dy: number };
   /** What stands inside (markers), on the tiles of the inside; the player spawn is added next to the door. */
   places: readonly InteriorPlace[];
   /** The furniture and decoration, on the tiles of the inside. */
@@ -42,6 +44,8 @@ export interface Interior {
   /** The door on the town map, and inside. */
   outside: DoorSide;
   inside: DoorSide;
+  /** Its back door, when it has one. */
+  back?: { outside: DoorSide; inside: DoorSide };
 }
 
 /** A door is round for E (like a job object): its tiles are 3 high or wide. */
@@ -77,11 +81,12 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
   for (const t of tiles) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (at(t.x + dx, t.y + dy) === "door") doorTiles.push({ ...t, dx, dy });
   }
-  if (doorTiles.length === 0) throw new Error("buildInterior: the house has no door");
-  const { dx, dy } = doorTiles[0];
+  const isBack = (t: { dx: number; dy: number }) => t.dx === plan.backDoor?.dx && t.dy === plan.backDoor?.dy;
+  const frontTiles = doorTiles.filter((t) => !isBack(t));
+  const backTiles = doorTiles.filter(isBack);
+  if (frontTiles.length === 0) throw new Error("buildInterior: the house has no door");
+  if (plan.backDoor && backTiles.length === 0) throw new Error("buildInterior: the house has no back door");
   const middle = (values: number[]) => (Math.min(...values) + Math.max(...values) + 1) / 2;
-  const insideX = middle(doorTiles.map((t) => t.x));
-  const insideY = middle(doorTiles.map((t) => t.y));
   const isDoor = (x: number, y: number) => doorTiles.some((t) => t.x === x && t.y === y);
 
   // Inside: the edge of the house is a wall (the door where the door is), the rest floor; beyond the house wall.
@@ -94,16 +99,25 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
   }
   const units = (tile: number, origin: number) => (tile - origin) * TILE_SIZE;
   // The middle of the door (units) on the town map, and inside (where the map starts at the house).
-  const outside: DoorSide = {
-    x: (insideX + dx) * TILE_SIZE,
-    y: (insideY + dy) * TILE_SIZE,
-    arrive: { x: (insideX + dx * (1 + ARRIVE_TILES)) * TILE_SIZE, y: (insideY + dy * (1 + ARRIVE_TILES)) * TILE_SIZE },
+  const sides = (door: typeof doorTiles): { outside: DoorSide; inside: DoorSide } => {
+    const { dx, dy } = door[0];
+    const insideX = middle(door.map((t) => t.x));
+    const insideY = middle(door.map((t) => t.y));
+    return {
+      outside: {
+        x: (insideX + dx) * TILE_SIZE,
+        y: (insideY + dy) * TILE_SIZE,
+        arrive: { x: (insideX + dx * (1 + ARRIVE_TILES)) * TILE_SIZE, y: (insideY + dy * (1 + ARRIVE_TILES)) * TILE_SIZE },
+      },
+      inside: {
+        x: units(insideX, left),
+        y: units(insideY, top),
+        arrive: { x: units(insideX - dx * ARRIVE_TILES, left), y: units(insideY - dy * ARRIVE_TILES, top) },
+      },
+    };
   };
-  const inside: DoorSide = {
-    x: units(insideX, left),
-    y: units(insideY, top),
-    arrive: { x: units(insideX - dx * ARRIVE_TILES, left), y: units(insideY - dy * ARRIVE_TILES, top) },
-  };
+  const { outside, inside } = sides(frontTiles);
+  const back = plan.backDoor ? sides(backTiles) : undefined;
   const markers: MapMarker[] = [
     ...plan.places.map((p) => ({ type: p.type, tileX: p.tileX, tileY: p.tileY })),
     { type: "playerSpawn", tileX: Math.floor(inside.arrive.x / TILE_SIZE), tileY: Math.floor(inside.arrive.y / TILE_SIZE) },
@@ -122,12 +136,14 @@ export function buildInterior(town: GameMap, plan: InteriorPlan): Interior {
     if (t !== "floorboards") throw new Error(`buildInterior: ${m.type} is not on the floor`);
   }
   // A door is never in a corner: inside, the player arrives with floor all around it.
-  const ax = Math.floor(inside.arrive.x / TILE_SIZE);
-  const ay = Math.floor(inside.arrive.y / TILE_SIZE);
-  for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    if (terrain[(ay + ey) * width + ax + ex] !== "floorboards") throw new Error("buildInterior: the door is too close to a corner");
+  for (const { arrive } of back ? [inside, back.inside] : [inside]) {
+    const ax = Math.floor(arrive.x / TILE_SIZE);
+    const ay = Math.floor(arrive.y / TILE_SIZE);
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (terrain[(ay + ey) * width + ax + ex] !== "floorboards") throw new Error("buildInterior: the door is too close to a corner");
+    }
   }
-  return { map: { width, height, terrain, markers }, label: plan.label, furniture: plan.furniture, outside, inside };
+  return { map: { width, height, terrain, markers }, label: plan.label, furniture: plan.furniture, outside, inside, ...(back ? { back } : {}) };
 }
 
 /** Furniture `type` from tile (tileX, tileY), `width` x `height` tiles. */
@@ -236,12 +252,14 @@ export const STORE_PLAN: InteriorPlan = {
 
 /**
  * The barracks, an L: the guardroom in the south wing with the front door, the Captain (no marker, see CAPTAIN_PLACE)
- * and the dormitory in the north wing.
+ * and the dormitory in the north wing, with the back door to the arena between them.
  */
 export const BARRACKS_PLAN: InteriorPlan = {
   label: "Barracks",
   houseTileX: 696,
   houseTileY: 623,
+  // To the arena (see arena.ts).
+  backDoor: { dx: 0, dy: -1 },
   places: [],
   furniture: [
     // The guardroom.

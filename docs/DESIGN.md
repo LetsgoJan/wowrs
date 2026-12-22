@@ -245,7 +245,7 @@
   Stonecrown and Frostpeak (see Zones). The beach of the town goes on to the north and then bends to the east,
   where the sea leaves the map.
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
-  outline of about 170 tiles across. Inside are about 16 big houses (roughly 12 to 30 tiles per
+  outline of about 170 tiles across, with a bend outward around the arena in the north-west. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
   corners and a house around a courtyard), with free space around every house.
 - Streets: two long streets (about 7 tiles wide) cross the whole town, west-east and north-south, and
@@ -295,7 +295,8 @@
   Store): "General Store" above its door, and the Shopkeeper inside (see Insides of houses). Its door is on the north side
   of its north wing.
 - The big L-shaped house in the north-west of the town (from tile (696, 623)) is the barracks (see Barracks): "Barracks"
-  above its door on the south side, and the Captain inside (see Insides of houses).
+  above its door on the south side, and the Captain inside (see Insides of houses). A back door in its north wall leads to
+  the arena (see Arena), a hexagon of sand with its own wall, inside the wall of the town.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
   brewery (brewing kettle). The furnace of the smithy and the fireplace of the kitchen stand inside them (see Insides of
   houses); the door of the kitchen is in the middle of its east side; the big brewing kettle stands free in the yard just south of the brewery, so a ball
@@ -388,6 +389,8 @@
   - The dormitory: seven beds, three against the north wall (16-17, 19-20 and 22-23, 1-3) and four against the south
     wall (13-14, 16-17, 19-20 and 22-23, 12-14), with two straw dummies between them (16-17, 7-8) and (20-21, 7-8). The
     dummies are only decoration.
+  - The back door (12-14, 0), in the middle of the north wall, leads to the arena ("Press E to enter the arena"); from the arena
+    it leads back in ("Press E to leave the arena"). It works like the other doors, except right after a hit (see Arena).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.
@@ -1483,6 +1486,13 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 ## Barracks
 - The barracks are a house in the starter town (see Starter town). The Captain, a friendly person (radius 10) in a steel
   breastplate and a helmet with a red plume, stands behind a desk (see Insides of houses) and talks like the Banker (E: "Press E to talk").
+
+## Arena
+- The arena is on the map of the town, behind the barracks. It is a regular hexagon of 44 x 38 tiles with its wall: an
+  open field of sand without obstacles, closed by a wooden wall (2 tiles thick) without a gate. The south side lies
+  against the north wall of the barracks. The back door of the barracks is the only way in and out.
+- Projectiles do not pass its wall. Around it lies a strip of grass inside the wall of the town, so players can walk around it
+  and look over the wall. "Arena" stands above it.
 
 ## General Store
 - The General Store is a house in the starter town (see Starter town). The Shopkeeper, a friendly person (radius 10) in a

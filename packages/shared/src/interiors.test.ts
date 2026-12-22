@@ -153,8 +153,10 @@ describe("the houses with an inside", () => {
   it("are the smithy, the kitchen, the bank, the General Store and the barracks, each with a door both ways", () => {
     expect(INTERIOR_IDS).toEqual(["smithy", "kitchen", "bank", "store", "barracks"]);
     for (const id of INTERIOR_IDS) {
-      expect(DOORS.filter((d) => d.from === "town" && d.to === id)).toHaveLength(1);
-      expect(DOORS.filter((d) => d.from === id && d.to === "town")).toHaveLength(1);
+      // The barracks also have a back door, to the arena (see arena.test.ts).
+      const doors = id === "barracks" ? 2 : 1;
+      expect(DOORS.filter((d) => d.from === "town" && d.to === id)).toHaveLength(doors);
+      expect(DOORS.filter((d) => d.from === id && d.to === "town")).toHaveLength(doors);
     }
   });
 

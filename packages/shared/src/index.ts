@@ -43,6 +43,7 @@ export * from "./friends";
 export * from "./pets";
 export * from "./interiors";
 export * from "./barracks";
+export * from "./arena";
 export * from "./furniture";
 export * from "./mapPlayers";
 export * from "./explored";

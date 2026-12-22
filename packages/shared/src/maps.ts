@@ -59,12 +59,18 @@ export interface Door {
   hint: string;
 }
 
-/** The doors between maps: those of the houses with an inside, from the town into them and back. */
+/** The doors between maps: those of the houses with an inside, from the town into them and back; the back door of the barracks goes to the arena. */
 export const DOORS: readonly Door[] = INTERIOR_IDS.flatMap((id): Door[] => {
-  const { outside, inside } = INTERIORS[id];
+  const { outside, inside, back } = INTERIORS[id];
   return [
     { from: "town", x: outside.x, y: outside.y, to: id, arrive: inside.arrive, hint: "Press E to enter" },
     { from: id, x: inside.x, y: inside.y, to: "town", arrive: outside.arrive, hint: "Press E to leave" },
+    ...(back
+      ? [
+          { from: id, x: back.inside.x, y: back.inside.y, to: "town" as const, arrive: back.outside.arrive, hint: "Press E to enter the arena" },
+          { from: "town" as const, x: back.outside.x, y: back.outside.y, to: id, arrive: back.inside.arrive, hint: "Press E to leave the arena" },
+        ]
+      : []),
   ];
 });
 
