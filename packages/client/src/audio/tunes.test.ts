@@ -50,9 +50,9 @@ describe.each(tunes)("the tune of %s", (_, tune) => {
   });
 });
 
-describe("the tunes of the battle", () => {
+describe("the tunes of the battles", () => {
   it("go on without a silence, with the drum in every bar; that of the Tide Warden is the fastest of all", () => {
-    for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) {
+    for (const tune of [TUNES.seaAttack, TUNES.tideWarden, TUNES.ancient]) {
       expect(tune.pause).toBe(0);
       expect(tune.sections.every((s) => s.drum)).toBe(true);
     }
@@ -74,5 +74,6 @@ describe("the instruments", () => {
     expect(of(TUNES.stonecrown)).toEqual(["drone", "drum", "flute", "horn", "lute"]);
     expect(of(TUNES.frostpeak)).toContain("bells");
     for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) expect(of(tune)).toEqual(["bells", "drone", "drum", "fiddle", "horn", "lute"]);
+    expect(of(TUNES.ancient)).toEqual(["bells", "drone", "drum", "fiddle", "harp", "horn", "lute"]);
   });
 });

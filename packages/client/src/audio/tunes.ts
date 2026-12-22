@@ -1,5 +1,5 @@
 /**
- * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, and two for the battle with the sea, written down as chords and a
+ * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, two for the battle with the sea and one for the Eldergrove Ancient, written down as chords and a
  * melody per bar. A lute plays the chords note by note, a flute the melody, over a soft drone. Outside
  * the town other instruments take turns with them; the lute is in every tune.
  */
@@ -59,6 +59,7 @@ const CHORDS: Record<string, string[]> = {
   D: ["D3", "A3", "D4", "F#4", "A4"],
   A: ["A2", "E3", "A3", "C#4", "E4"],
   Bm: ["B2", "F#3", "B3", "D4", "F#4"],
+  B: ["B2", "F#3", "B3", "D#4", "F#4"],
   "F#m": ["F#2", "C#3", "F#3", "A3", "C#4"],
   Gm: ["G2", "D3", "G3", "Bb3", "D4"],
   Bb: ["Bb2", "F3", "Bb3", "D4", "F4"],
@@ -163,6 +164,17 @@ const WARDEN_C: Section = {
   melody: "A4:1 D5:1 F5:2 | A5:1.5 G5:.5 F5:2 | Bb5:1 A5:1 G5:2 | F5:1 D5:1 Bb4:2 | G5:1.5 F5:.5 Eb5:2 | D5:1 Eb5:1 G5:2 | E5:1 C#5:1 A4:2 | D5:4",
 };
 const WARDEN_LUTE: Section = { chords: "Dm Dm Eb Dm Gm Dm A A" };
+
+// The Eldergrove Ancient: the tune of its forest woken up in anger. It begins with the same notes, but on heavy drums, and darker: a low second and a sharp seventh.
+const ANCIENT_A: Section = {
+  chords: "Em Em C B Em Am F B",
+  melody: "E5:3 F#5:1 G5:2 | F#5:2 E5:1 B4:3 | C5:2 E5:1 G5:3 | F#5:2 D#5:1 B4:3 | E5:2 G5:1 B5:3 | A5:2 G5:1 E5:3 | F5:3 E5:1 C5:2 | B4:6",
+};
+const ANCIENT_B: Section = {
+  chords: "C D Em Em Am Em F B",
+  melody: "G5:3 E5:1 G5:2 | A5:3 F#5:1 D5:2 | B5:2 A5:1 G5:3 | E5:6 | C5:1 E5:1 A5:1 G5:3 | B4:1 E5:1 G5:1 F#5:3 | F5:2 E5:1 C5:3 | D#5:3 F#5:3",
+};
+const ANCIENT_LUTE: Section = { chords: "Em Em F Em C Am B B" };
 
 export const TUNES = {
   town: {
@@ -292,6 +304,27 @@ export const TUNES = {
       { ...WARDEN_C, lead: "horn", drum: true },
       { ...WARDEN_B, lead: "horn", drum: true },
       { ...WARDEN_C, lead: "fiddle", drum: true },
+    ],
+    pause: 0,
+  },
+  ancient: {
+    beats: 6,
+    beat: 0.42,
+    drone: ["E2", "B2"],
+    patterns: [
+      [0, 1, 2, 0, 1, 2, 0, 1, 3, 2, 1, 2],
+      [0, 0, 1, 0, 2, 1, 0, 3, 2, 1, 2, 1],
+    ],
+    // Heavy steps, with roots that creak in between.
+    drum: [1.2, null, 0.4, 0.5, null, 0.4, 1, null, 0.4, 0.6, 0.5, 0.6],
+    // It wakes up under bells; then the horn and the fiddle take turns, once over the harp of the forest.
+    sections: [
+      { chords: "Em Em F B", melody: "E4:6 | E4:6 | F4:6 | B4:6", lead: "bells", drum: true },
+      { ...ANCIENT_A, lead: "horn", drum: true },
+      { ...ANCIENT_B, lead: "fiddle", plucked: "harp", drum: true },
+      { ...ANCIENT_LUTE, drum: true },
+      { ...ANCIENT_A, lead: "fiddle", drum: true },
+      { ...ANCIENT_B, lead: "horn", drum: true },
     ],
     pause: 0,
   },

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
+import { GROVE, GROVE_ARENA, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
@@ -60,10 +60,36 @@ describe("changing the tune", () => {
   it("the Tide Warden keeps his tune until the player leaves the battle", () => {
     const part = new BattlePart();
     const parts = ([[false, []], [true, ["Tide Brute"]], [true, ["Tide Warden"]], [true, []], [false, []], [true, []]] as const).map(([inBattle, names]) => {
-      part.update(inBattle, names.map((name) => ({ name })));
+      part.update(inBattle, names.map((name) => ({ name })), { x: 0, y: 0 });
       return part.current;
     });
     expect(parts).toEqual([null, "sea", "warden", "warden", null, "sea"]);
+  });
+
+  it("the Eldergrove Ancient has its tune for who is in the grove while it is awake", () => {
+    const part = new BattlePart();
+    const at = (names: string[], me: { x: number; y: number } | null) => {
+      part.update(false, names.map((name) => ({ name })), me);
+      return part.current;
+    };
+    const edge = GROVE.x + GROVE_ARENA.radius;
+    expect(at(["Eldergrove Ancient"], { x: edge - 1, y: GROVE.y })).toBe("ancient");
+    expect(at(["Eldergrove Ancient"], { x: edge + 1, y: GROVE.y })).toBeNull();
+    expect(at(["Ancient Tree"], GROVE)).toBeNull(); // asleep
+    expect(at(["Eldergrove Ancient"], null)).toBeNull();
+  });
+
+  it("changes right away when the fight with the Eldergrove Ancient begins, and a while after it is over", () => {
+    const choice = new TuneChoice();
+    const fight = { ...forest, battle: "ancient" } as const;
+    expect(choice.update(0, forest)).toBe("eldergrove");
+    expect(choice.update(250, fight)).toBe("ancient");
+    expect(choice.update(1000, forest)).toBe("ancient");
+    expect(choice.update(3000, fight)).toBe("ancient"); // back in time
+    expect(choice.update(6000, forest)).toBe("ancient");
+    expect(choice.update(6000 + ZONE_TUNE_AFTER_MS, forest)).toBe("eldergrove");
+    expect(choice.update(11_000, fight)).toBe("ancient"); // again right away
+    expect(choice.update(11_250, { mapId: "frelyord", zone: null })).toBe("frelyord");
   });
 
   it("changes right away on another map", () => {

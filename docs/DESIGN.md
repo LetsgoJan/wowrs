@@ -1367,6 +1367,10 @@ combat style. Armour does nothing yet; it is only displayed.
   a horn and bells, and from when the Tide Warden comes until the player leaves the battle a fast, heavy one (about 1.5 minutes) where the
   horn and the fiddle take turns over a drum that does not stop. They fade over right away and start again without a silence.
 
+  The Eldergrove Ancient has a tune of its own too (about 2 minutes), for every player in its grove while it is awake: it begins with the notes of the tune of
+  Eldergrove, but dark and heavy, with a drum that does not stop, bells, a horn, a fiddle and the harp of the forest. It starts right away, repeats
+  without a silence, and goes back to the tune of the zone 4 seconds after the player left the grove or the tree is defeated.
+
   A tune starts again after 8 seconds of silence. Going to the other map fades over to its tune right away;
   walking into another zone (or out of one) does so after 4 seconds there, so the music does not keep
   changing along a border.

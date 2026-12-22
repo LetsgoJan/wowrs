@@ -670,9 +670,9 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   stopShooting();
       }
       inPrivate = msg.private ?? false;
-      battlePart.update(inPrivate, msg.balls);
-      snapshots.push(msg.time, msg.balls, now);
       const me = msg.balls.find((b) => b.id === myId);
+      battlePart.update(inPrivate, msg.balls, mapId === "town" ? (me ?? fallen) : null);
+      snapshots.push(msg.time, msg.balls, now);
       if (me) predictor.serverState(me, msg.balls, now, possessions?.equipment);
       if (me) {
         const levels = styleLevels(me.styleXp ?? emptyStyleXp());
