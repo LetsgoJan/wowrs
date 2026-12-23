@@ -37,8 +37,8 @@ describe("statsPanel", () => {
     expect(healthText(ball({ health: 62.4 }))).toBe("63/100");
   });
 
-  it("compact: shows only armour and attack below the health bar", () => {
-    expect(statLines(ball(), false).map((l) => l.text)).toEqual(["Armour: 0", "Attack: 10"]);
+  it("compact: shows only the attack below the health bar", () => {
+    expect(statLines(ball(), false).map((l) => l.text)).toEqual(["Attack: 10"]);
   });
 
   it("shows the bounty of the Captain, and where to go when it is done", () => {
@@ -48,9 +48,9 @@ describe("statsPanel", () => {
 
   it("expanded (inspect mode): shows all lines in the right order and colors, without the levels of the elements", () => {
     const lines = statLines(ball({ style: "ranged", attack: 10.6 }), true);
-    expect(lines.map((l) => l.text)).toEqual(["+5 HP/s", "Armour: 0", "Attack: 10.6", "Style: ranged", "Total level: 7"]);
+    expect(lines.map((l) => l.text)).toEqual(["+5 HP/s", "Attack: 10.6", "Style: ranged", "Total level: 7"]);
     expect(lines[0].color).toBe("#66bb6a");
-    expect(lines[4].color).toBe("#ffffff");
+    expect(lines[3].color).toBe("#ffffff");
   });
 
   it("shows regen in exact HP/s, depending on max health", () => {

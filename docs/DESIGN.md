@@ -1094,7 +1094,7 @@ Player stats:
 - The XP that characters had before there were combat styles became the XP of their melee (per element).
 
 NPC stats are fixed per type and listed under NPCs: one element with a level (the other elements level 1), and a
-combat style. Armour does nothing yet; it is only displayed.
+combat style. Armour does nothing yet and is not shown.
 
 ## Experience and levels
 - Every element has its own XP in every combat style (21 in all). A level follows from its XP with the RuneScape formula:
@@ -1290,13 +1290,12 @@ combat style. Armour does nothing yet; it is only displayed.
 - Recall spell: right of the 7th elemental spell, a small grey-blue ball (radius 18) with a "B" in it, with the
   same borders; its white border is wider during a recall.
 - Stats panel: top left, on a dark semi-transparent background. Normally it is compact and shows
-  only lines 1, 3 and 4. In inspect mode it expands to all lines. From top to bottom:
+  only lines 1 and 3. In inspect mode it expands to all lines. From top to bottom:
   1. Health bar with the exact value inside in black, e.g. "50/100" (current rounded up).
   2. Health regen in green, in exact HP per second (e.g. "+2.5 HP/s").
-  3. Armour in blue.
-  4. Attack in red.
-  5. The combat style, e.g. "Style: ranged".
-  6. Total level in white.
+  3. Attack in red.
+  4. The combat style, e.g. "Style: ranged".
+  5. Total level in white.
   The levels of the elements are not in it: those are below the elemental spells (see Inspect mode) and in the inventory screen.
 - XP bar: when the player gains XP in an element, a purple progress bar appears below that
   element's ball in the elemental spells, with the current level of that element in the style that got it above it

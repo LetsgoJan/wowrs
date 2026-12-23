@@ -10,7 +10,6 @@ const FONT = "bold 16px system-ui, sans-serif";
 const COLORS = {
   background: "rgba(0, 0, 0, 0.6)",
   regen: "#66bb6a", // green
-  armour: "#42a5f5", // blue
   attack: "#ef5350", // red
   level: "#ffffff", // white
   bounty: "#ffd54f", // gold
@@ -32,15 +31,13 @@ export function healthText(p: BallState): string {
 
 /**
  * The lines below the health bar, top to bottom.
- * Compact: armour and attack only. Expanded (inspect mode): all stats; the levels of the elements are below their spells.
+ * Compact: attack only. Expanded (inspect mode): all stats; the levels of the elements are below their spells.
  */
 export function statLines(p: BallState, expanded: boolean): StatLine[] {
-  const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
   const attack = { text: `Attack: ${formatNumber(p.attack)}`, color: COLORS.attack };
-  if (!expanded) return [armour, attack];
+  if (!expanded) return [attack];
   return [
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
-    armour,
     attack,
     { text: `Style: ${p.style}`, color: COLORS.level },
     { text: `Total level: ${p.totalLevel}`, color: COLORS.level },
