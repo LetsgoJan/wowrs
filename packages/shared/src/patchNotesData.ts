@@ -74,5 +74,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.14",
     "date": "2026-12-23",
     "text": "- Damage popups show diagonally above the right end of the health bar; the XP popup is a bit higher\n- How to play: the summary only shows the damage bonuses, with the combat triangle, and where to go, up to the final boss\n- The keys are bindings that the browser remembers; melee, ranged and magic are on Z, X and C\n- Settings: a tab to choose every key; the game names the keys the player chose\n- Arena: swings reach twice as far, and nobody heals (no regeneration, no health potions)\n- Chat: news when a player dies, that can be turned off in the chat settings\n- The spell buttons are 20% smaller; the combat style buttons are a column left of them\n- Inspect mode: the stats panel no longer lists the levels of the elements"
+  },
+  {
+    "version": "0.0.15",
+    "date": "2026-12-23",
+    "text": "- The settings window is twice as wide\n- Arena board in the barracks: free for all, duels and ranked matches, with a match history\n- The Water Talisman drops 1 in 80 times (was 200), the Nature Talisman 1 in 5 (was 80)\n- The spell buttons are lower, exactly next to the button for ranged\n- Items stack in the bank without a limit, and can be dragged in it and to and from the inventory\n- A kill that counts for your bounty ends the 50% XP of repeat kills, for all creatures\n- The 50% XP of repeat kills lasts 2 minutes (was 5)\n- A sword swing does less to each target the more it hits: 85% for two, 70% for three, 60% for four or more"
   }
 ];
