@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 data
+# Exported pictures and pages, only for on this computer
+exports
