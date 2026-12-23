@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, isGuestName, styleTotalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS, isGuestName, styleTotalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
 import type { RankedCharacter } from "./leaderboard";
 import type { BoardMember } from "./board";
 import { PinAttempts } from "./pinAttempts";
@@ -37,6 +37,8 @@ export class Characters {
   private dead = new Map<string, PlayerDeath>();
   /** PIN checks per IP address, to limit guessing. */
   private attempts = new PinAttempts();
+  /** New accounts and guests per IP address, so nobody can fill the database. */
+  private created = new PinAttempts(MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS);
   /** The dev board knows accounts by their name too: told when one is saved (with its total level) and when it gets another name. */
   onSaved: (name: string, totalLevel: number) => void = () => {};
   onRenamed: (name: string, newName: string) => void = () => {};
@@ -92,12 +94,13 @@ export class Characters {
     return { type: "joined", id, name };
   }
 
-  /** Creates the account `rawName` with this PIN and joins connection `id` as its new character. */
-  async register(id: string, rawName: string, pin: string): Promise<ServerMessage | null> {
+  /** Creates the account `rawName` with this PIN and joins connection `id` (from IP address `ip`) as its new character. */
+  async register(id: string, rawName: string, pin: string, ip: string): Promise<ServerMessage | null> {
     if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const checked = this.checkNewAccount(rawName, pin);
     if ("error" in checked) return refuse(checked.error);
     const { name } = checked;
+    if (this.created.start(ip, this.now()) === false) return refuse("too-many-characters");
 
     const hashed = await this.whileHere(id, () => this.pins.hash(pin));
     if (!hashed.here) return null;
@@ -112,10 +115,10 @@ export class Characters {
   }
 
   /**
-   * Joins connection `id` as the guest this token belongs to, or as a new guest with a random name
+   * Joins connection `id` (from IP address `ip`) as the guest this token belongs to, or as a new guest with a random name
    * when there is none (no token, or the guest was removed or became an account).
    */
-  async guest(id: string, token: string | null): Promise<ServerMessage | null> {
+  async guest(id: string, token: string | null, ip: string): Promise<ServerMessage | null> {
     if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const stored = token ? this.store.loadGuest(hashToken(token)) : undefined;
     if (token && stored) {
@@ -126,6 +129,7 @@ export class Characters {
       this.startPlayTime(id, stored.name);
       return { type: "joined", id, name: stored.name, guest: { token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
     }
+    if (this.created.start(ip, this.now()) === false) return refuse("too-many-characters");
     const name = this.freeGuestName();
     const newToken = randomBytes(32).toString("hex");
     const added = this.world.addPlayer(id, name, { newcomer: true });

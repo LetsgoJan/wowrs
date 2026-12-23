@@ -53,9 +53,13 @@ export const GUEST_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 export const MIN_PIN_LENGTH = 4;
 export const MAX_PIN_LENGTH = 20;
 
-/** At most this many wrong PINs per name within PIN_ATTEMPT_WINDOW_MS. */
+/** At most this many wrong PINs per IP address within PIN_ATTEMPT_WINDOW_MS. */
 export const MAX_WRONG_PINS = 10;
 export const PIN_ATTEMPT_WINDOW_MS = 5 * 60 * 1000;
+
+/** At most this many new characters (accounts and guests) per IP address within NEW_CHARACTER_WINDOW_MS. */
+export const MAX_NEW_CHARACTERS = 20;
+export const NEW_CHARACTER_WINDOW_MS = 60 * 60 * 1000;
 
 /** Every player in the world is saved this often. */
 export const SAVE_INTERVAL_MS = 30000;

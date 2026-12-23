@@ -1026,6 +1026,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   "Too many wrong PINs. Try again later.", also with the right PIN, until the oldest of those wrong
   PINs is more than 5 minutes ago. The right PIN does not count, and creating an account and playing
   as a guest are still possible.
+- At most 20 new characters (accounts and new guests together) per IP address in an hour. More are refused with
+  "Too many new characters. Try again later.". Logging in, going on as the same guest and making an account of a guest
+  are always possible.
 - When the character is already in the world, logging in is refused with
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the

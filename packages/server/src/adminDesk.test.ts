@@ -54,7 +54,7 @@ async function setup() {
     onItems: (items) => events.items.push(...items),
     log: (line) => events.log.push(line),
   });
-  await characters.register("dev", "Dev", "dev-pin");
+  await characters.register("dev", "Dev", "dev-pin", IP);
   /** What the admin is answered. */
   const ask = async (msg: AdminRequest) => {
     replies.length = 0;
@@ -68,7 +68,7 @@ async function setup() {
 describe("the admin window", () => {
   it("is only for developers, after their PIN", async () => {
     const { characters, desk, ask, events } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     const replies: AdminReply[] = [];
     const other = new AdminDesk((desk as unknown as { tables: AdminTables }).tables, characters, FAKE_PINS, {
       send: (_, reply) => replies.push(reply),
@@ -106,7 +106,7 @@ describe("the admin window", () => {
 
   it("never shows the hash of a PIN or of a guest's token", async () => {
     const { characters, ask } = await setup();
-    await characters.guest("g", null);
+    await characters.guest("g", null, IP);
     const name = characters.connectionOf("Dev") && (await ask({ type: "adminList", table: "characters", search: "guest", page: 0 }));
     const key = (name as Extract<AdminReply, { type: "adminRows" }>).rows[0].key;
     for (const k of [key, "Dev"]) {
@@ -117,7 +117,7 @@ describe("the admin window", () => {
 
   it("changes a character that is offline, and checks every value", async () => {
     const { characters, store, ask, events } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     characters.leave("bob");
     const save = (values: Record<string, string>) => ask({ type: "adminSave", table: "characters", key: "Bob", values });
     expect(await save({ coins: "500", xp_melee_ice: String(xpForLevel(10)), unlocked_spells: "ice, fire", inventory: '["fish", null, "log"]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
@@ -158,7 +158,7 @@ describe("the admin window", () => {
 
   it("moves a character to another map, on its player spawn unless a place is given", async () => {
     const { characters, store, ask } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     characters.leave("bob");
     await ask({ type: "adminSave", table: "characters", key: "Bob", values: { map: "frelyord" } });
     expect(store.load("Bob")!.progress).toMatchObject({ mapId: "frelyord", position: null });
@@ -168,7 +168,7 @@ describe("the admin window", () => {
 
   it("a player in the game goes on with the change right away, and is not undone by the next save", async () => {
     const { world, characters, store, ask, events } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     world.setInput("bob", { up: false, down: false, left: false, right: true }, 5);
     world.tick(50);
     const seq = world.worlds.town.snapshot().find((b) => b.id === "bob")!.inputSeq;
@@ -186,7 +186,7 @@ describe("the admin window", () => {
   it("shows the total play time of a character, over all visits and names", async () => {
     const { world, characters, ask } = await setup();
     const playTime = async (key: string) => ((await ask({ type: "adminOpen", table: "characters", key })) as Extract<AdminReply, { type: "adminRow" }>).values.total_play_ms;
-    const guest = (await characters.guest("bob", null)) as { name: string };
+    const guest = (await characters.guest("bob", null, IP)) as { name: string };
     characters.tick(1000);
     expect(await playTime(guest.name)).toBe("1000"); // up to now, not up to the last save
     characters.tick(1000);
@@ -213,11 +213,11 @@ describe("the admin window", () => {
 
   it("gives an account a new PIN, but not a guest", async () => {
     const { characters, store, ask } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     expect(await ask({ type: "adminSave", table: "characters", key: "Bob", values: { pin: "12" } })).toEqual({ type: "adminError", text: "A PIN must be at least 4 characters." });
     await ask({ type: "adminSave", table: "characters", key: "Bob", values: { pin: "5678" } });
     expect(store.load("Bob")!.pinHash).toBe("fake$5678");
-    const guest = await characters.guest("g", null);
+    const guest = await characters.guest("g", null, IP);
     const name = (guest as { name: string }).name;
     expect(await ask({ type: "adminSave", table: "characters", key: name, values: { pin: "5678" } })).toMatchObject({ type: "adminError" });
     expect(await ask({ type: "adminSave", table: "characters", key: name, values: { name: "Gary" } })).toMatchObject({ type: "adminError" });
@@ -234,7 +234,7 @@ describe("the admin window", () => {
 
   it("deletes a character, also one in the game, but never a developer", async () => {
     const { world, characters, store, ask, events } = await setup();
-    await characters.register("bob", "Bob", "1234");
+    await characters.register("bob", "Bob", "1234", IP);
     expect(await ask({ type: "adminDelete", table: "characters", key: "Bob" })).toEqual({ type: "adminDeleted", table: "characters" });
     expect([store.load("Bob"), world.hasBall("bob"), events.deleted]).toEqual([undefined, false, ["bob"]]);
     characters.leave("bob"); // the connection closes: nothing is saved again
@@ -245,7 +245,7 @@ describe("the admin window", () => {
 
   it("a new name takes the posts, comments and votes along", async () => {
     const { characters, board, ask } = await setup();
-    await characters.register("bob", "Alice", "1234");
+    await characters.register("bob", "Alice", "1234", IP);
     characters.leave("bob");
     const item = (board.post(ALICE, "community", "Boats", "") as Extract<BoardReply, { type: "boardDone" }>).item;
     board.comment(ALICE, item, "Yes");
@@ -258,7 +258,7 @@ describe("the admin window", () => {
 
   it("changes, creates and deletes rows of the dev board, and who looks at a post sees it", async () => {
     const { characters, board, ask, events } = await setup();
-    await characters.register("bob", "Alice", "1234");
+    await characters.register("bob", "Alice", "1234", IP);
     const item = (board.post(ALICE, "community", "Boats", "") as Extract<BoardReply, { type: "boardDone" }>).item;
     const seen: BoardReply[] = [];
     const boardDesk = new BoardDesk(board, () => ALICE, (_, reply) => seen.push(reply));

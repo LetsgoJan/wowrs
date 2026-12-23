@@ -233,8 +233,8 @@ wss.on("connection", (socket, req) => {
         msg.type === "login"
           ? characters.login(id, msg.name, msg.pin, ip)
           : msg.type === "register"
-            ? characters.register(id, msg.name, msg.pin)
-            : characters.guest(id, msg.token);
+            ? characters.register(id, msg.name, msg.pin, ip)
+            : characters.guest(id, msg.token, ip);
       joining
         .then((reply) => {
           if (reply) send(socket, reply.type === "joined" ? { ...reply, debug: options.debug || adminDesk.adminOf(id) !== null, admin: adminDesk.adminOf(id) !== null } : reply);
