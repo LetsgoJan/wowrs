@@ -12,6 +12,7 @@ import { Friends } from "./friends";
 import { FriendsDesk } from "./friendsDesk";
 import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
+import { ArenaStore } from "./arenaStore";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
@@ -54,7 +55,13 @@ const board = new Board(resolve(DATA_DIR, "characters.db"), devAccounts);
 for (const version of board.addPatchNotes(PATCH_NOTES)) console.log(`patch notes ${version} are on the news board`);
 characters.devAccounts = new Set(devAccounts);
 characters.onSaved = (name, totalLevel) => board.setLevel(name, totalLevel);
-characters.onRenamed = (name, newName) => board.rename(name, newName);
+/** The match history of the arena. */
+const arenaStore = new ArenaStore(resolve(DATA_DIR, "characters.db"));
+characters.onRenamed = (name, newName) => {
+  board.rename(name, newName);
+  arenaStore.rename(name, newName);
+};
+characters.onClaimed = (guest, newName) => arenaStore.rename(guest, newName);
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
@@ -268,6 +275,15 @@ wss.on("connection", (socket, req) => {
       world.moveCamera(id, msg.x, msg.y);
       return;
     }
+    if (msg.type === "arenaAsk") {
+      if (!world.hasBall(id)) return;
+      try {
+        send(socket, { type: "arenaInfo", settings: world.arena.settings, inside: world.arena.inside(), record: world.arenaRecord(id), ...arenaStore.page(msg.page) });
+      } catch (err) {
+        console.log(`the match history failed: ${String(err)}`);
+      }
+      return;
+    }
     if (msg.type === "leaderboard") {
       send(socket, leaderboardReply(msg.ranking, leaderboard.get(msg.ranking), msg.page, characters.characterOf(id)));
       return;
@@ -334,6 +350,22 @@ wss.on("connection", (socket, req) => {
   });
 });
 
+/** Tells the players how their matches in the arena ended, and saves them (the winner may have won coins). */
+function finishMatches(): void {
+  for (const { match, players } of world.arena.takeFinished()) {
+    for (const { id, text } of players) {
+      const socket = sockets.get(id);
+      if (socket) send(socket, { type: "questNews", text });
+    }
+    try {
+      arenaStore.add(match);
+      characters.saveAll(players.map((p) => p.id));
+    } catch (err) {
+      console.log(`saving a match failed: ${String(err)}`);
+    }
+  }
+}
+
 let last = performance.now();
 setInterval(() => {
   const now = performance.now();
@@ -357,6 +389,8 @@ setInterval(() => {
   } catch (err) {
     console.log(`saving deaths failed: ${String(err)}`);
   }
+
+  finishMatches();
 
   // A free camera whose player went to another map, died or left is off (see Free camera in docs/DESIGN.md).
   for (const id of world.endLostCameras()) {
@@ -424,8 +458,10 @@ setInterval(removeOldGuests, GUEST_CLEANUP_INTERVAL_MS);
 function shutdown(signal: string): void {
   console.log(`${signal}: saving characters and stopping`);
   try {
+    finishMatches();
     characters.saveAll(sockets.keys());
     characters.saveDeaths(sockets);
+    arenaStore.close();
     store.close();
     board.close();
     friends.close();

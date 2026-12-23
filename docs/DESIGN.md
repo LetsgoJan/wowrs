@@ -388,8 +388,10 @@
   - The dormitory: seven beds, three against the north wall (16-17, 19-20 and 22-23, 1-3) and four against the south
     wall (13-14, 16-17, 19-20 and 22-23, 12-14), with two straw dummies between them (16-17, 7-8) and (20-21, 7-8). The
     dummies are only decoration.
+  - The arena board (9-11, 1; flat) hangs on the north wall, left of the back door, with "Arena settings" above it (see Arena).
   - The back door (12-14, 0), in the middle of the north wall, leads to the arena ("Press E to enter the arena"); from the arena
-    it leads back in ("Press E to leave the arena"). It works like the other doors, except right after a hit (see Arena).
+    it leads back in ("Press E to leave the arena"). It works like the other doors, except right after a hit and
+    for duels and ranked matches (see Arena).
 - An inside is a map like the others: players inside see each other, and a player that leaves the game inside comes
   back inside. Recalling, dying and the Driftmoor Shell bring a player to the town as usual. The map of the world
   shows a player inside a house at its door. Inside, the tune is that of the town.
@@ -960,7 +962,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   "This character is already in the game.".
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
-  health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, its bounty (see Bounties), and what it explored of Frelyord.
+  health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, its bounty (see Bounties), its arena rating, and what it explored of Frelyord.
 - A character joining again gets back exactly what was saved. Max health and attack follow from
   the levels as usual. When the saved position is no longer valid (outside the map or on blocking
   terrain, e.g. after the map changed), the character starts on the player spawn of that map.
@@ -1561,7 +1563,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 ## Barracks
 - The barracks are a house in the starter town (see Starter town). The Captain, a friendly person (radius 10) in a steel
   breastplate and a helmet with a red plume, stands behind a desk (see Insides of houses) and talks like the Banker (E: "Press E to talk").
-  He gives bounties. A back door leads to the arena (see Arena).
+  He gives bounties. A back door leads to the arena, and a board next to it has the settings of the arena (see Arena).
 
 ### Bounties
 - A bounty is to defeat 10 different NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
@@ -1595,7 +1597,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   - The fan of a swing is twice as big as elsewhere: it reaches 80 units instead of 40, and is as many degrees wide.
   - Nobody heals: health does not regenerate, and health potions do not work ("Health potions do not work in the arena."; the potion
     is kept). Outside the arena health regenerates again as usual.
-  - Everybody fights with its own levels.
+  - Everybody fights with its own levels, or with balanced levels (see Arena settings).
   - A player that comes in cannot be hurt for 3 seconds, or until it attacks (a shot or a swing).
     Until then it has a shield of light around it.
   - After a hit of another player, nobody can leave for 5 seconds: the back door, recalling and the Driftmoor Shell do
@@ -1604,6 +1606,50 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
     as a death for the leaderboard.
   - Defeating a player gives no XP, coins or items, and no kill for the leaderboard. Who hit last is told "You defeated <name>!".
   - Who leaves the game in the arena comes back in the barracks, by the front door, with the health it had.
+
+### Arena settings
+- The arena board hangs in the barracks next to the back door ("Press E to open the arena settings"). Its window has two
+  tabs: Settings (with the own arena rating) and Match history. E, Escape, its cross or walking away (more than 60 units) closes it.
+- There is one arena, so the settings are the same for everybody. Any player at the board can change them, but only
+  while the arena is empty. After a change the back door stays closed for 2 seconds, so nobody walks into a stake it
+  did not see. When the server starts they are free for all with own levels.
+- Three modes:
+  - Free for all: everybody can walk in.
+  - Duel: one against one, for a stake of 0 (the default) to 1,000,000 coins each.
+  - Ranked: one against one, always with balanced levels and without a stake, for arena rating. Not for guests.
+- Two settings for the levels: own levels, or balanced levels. With balanced levels all 21 levels of everybody count as 50
+  in the arena (max health 1815, attack 59), everybody can switch to all seven elements, and talismans and elemental
+  armour do nothing. A player keeps the same part of its health on the way in and out, and has its own levels again outside.
+- The hint at the back door tells the mode, the stake and balanced levels: "Press E to enter a duel (stake 100 coins, balanced levels)".
+
+### Duels and ranked matches
+- Only the first two players can come in ("The arena is full: two players are fighting."). A duel needs the coins for the stake.
+- The first one waits; it has not paid yet and can leave. When the second one comes in both pay the stake, get full
+  health and stand opposite each other, 240 units apart. They cannot move, attack or be hurt during a countdown of 5 seconds.
+- From then on nobody can leave: not by the door, recalling or the Driftmoor Shell. There is no time limit.
+- Who dies or leaves the game loses. The winner gets both stakes, and is back in the barracks at the back door with full
+  health; the arena is free for the next match. When both die in the same tick it is a draw: both get their stake back.
+- When the server stops during a match it does not count, and both keep their stake. The same when a developer changes
+  the character of one of them in the admin window. The debug features for damage, speed and healing do nothing in a match.
+- Won coins do not count as Coins earned in the leaderboard.
+
+### Arena rating
+- A rating as in chess (Elo). Everybody starts at 1000. The expected score against an opponent is
+  1 / (1 + 10 ^ ((its rating - own rating) / 400)); the rating changes by K x (score - expected score), rounded, where
+  the score is 1 for winning, 0.5 for a draw and 0 for losing. Winning gives at least 1 and losing costs at least 1; it
+  never goes below 0.
+- The first 5 ranked matches are placement matches, with K = 60; after those K = 32.
+- After the placement matches a player has a league, as in StarCraft 2: Bronze (from 0), Silver (900), Gold (1050),
+  Platinum (1200), Diamond (1400) and Master (1600).
+- There is no matchmaking: a player fights whoever comes in. There is no limit on ranked matches against the same player.
+- The board shows the own league, rating, and matches won, lost and drawn. The leaderboard has the ranking Arena rating
+  (Overall), with everybody that played its placement matches. It is saved with the character.
+
+### Match history
+- Every duel and ranked match that was fought to the end, of all players, the newest first, 10 per page: when, the mode with
+  the stake, both players (in ranked matches with their new rating and the change), the winner and how long the fight took
+  (without the countdown). The own matches stand out. They are kept for good and follow a character that gets another name.
+- A free for all has no matches, so it is not in it.
 
 ## General Store
 - The General Store is a house in the starter town (see Starter town). The Shopkeeper, a friendly person (radius 10) in a
@@ -2017,7 +2063,7 @@ The attack on the village:
 ## Leaderboard
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
   chosen one. It opens on Total level.
-  - Overall: Total level, Play time, and the XP of every element ("Fire XP", ...: its three combat styles together).
+  - Overall: Total level, Play time, Arena rating (see Arena rating), and the XP of every element ("Fire XP", ...: its three combat styles together).
   - Kills: All kills, and one for every kind of NPC that is not a boss ("Goblins", "Baby Giants", ...). The sea
     monsters other than the Tide Warden only count in All kills.
   - Bosses: All bosses (the kills of every boss together, also those from before this group came), then one for

@@ -82,6 +82,8 @@ import { DialogPanel, QuestLog } from "./questPanels";
 import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
 import { AdminWindow } from "./adminWindow";
+import { ArenaWindow } from "./arenaWindow";
+import { nearArenaBoard } from "./arenaText";
 import { LeaderboardWindow } from "./leaderboardWindow";
 import { FriendsWindow } from "./friendsWindow";
 import { PetsWindow } from "./petsWindow";
@@ -284,6 +286,13 @@ const board = new BoardWindow({
   onFocus: () => releaseKeys(),
 });
 
+// The arena board in the barracks: opened by the server (E at the board); E, Escape, its cross or walking away closes it.
+const arena = new ArenaWindow({
+  send: (message) => send(message),
+  onClick: () => synth.play(SOUNDS.uiClick),
+  onFocus: () => releaseKeys(),
+});
+
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
 const respawnButton = document.querySelector<HTMLButtonElement>("#respawn")!;
@@ -300,6 +309,7 @@ function showDeath(): void {
   bank.open = false;
   store.open = false;
   board.close();
+  arena.close();
   dialog.show(null);
   ownJob = null;
   actionHint = null;
@@ -438,6 +448,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bank.reset();
   store.reset();
   board.reset();
+  arena.close();
   admin.reset();
   friends.reset();
   dialog.show(null);
@@ -611,6 +622,13 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       bank.open = true;
       inventoryScreen.openInventory();
       sounds.add({ sound: "uiClick" });
+    } else if (msg.type === "arenaBoard") {
+      menu.close();
+      if (questLog.isOpen()) questLog.toggle();
+      arena.open();
+      sounds.add({ sound: "uiClick" });
+    } else if (msg.type === "arenaInfo") {
+      arena.receive(msg, lastBalls?.find((b) => b.id === myId)?.name ?? null);
     } else if (msg.type === "store") {
       store.open = true;
       inventoryScreen.openInventory();
@@ -714,6 +732,11 @@ const releaseKeys = listenToKeyboard({
     // E closes the dev board or the open shop instead of acting in the game.
     if (pressed && board.isOpen()) {
       board.close();
+      sounds.add({ sound: "uiClick" });
+      return;
+    }
+    if (pressed && arena.isOpen()) {
+      arena.close();
       sounds.add({ sound: "uiClick" });
       return;
     }
@@ -969,6 +992,7 @@ function frame() {
       if (shop.open && !nearWizard(me, balls)) closeShop();
       if (bank.open && !nearBanker(me, balls)) closeBank();
       if (store.open && !nearShopkeeper(me, balls)) closeStore();
+      if (arena.isOpen() && !nearArenaBoard(mapId, me)) arena.close();
     }
     render(
       canvas,
@@ -1000,7 +1024,7 @@ function frame() {
         damage: damagePopups.visible(shownTime, balls),
         xpPopup: xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || shop.open || bank.open || store.open || board.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || shop.open || bank.open || store.open || board.isOpen() || arena.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         shop: shop.open ? possessions : null,
         bank: openBank(),

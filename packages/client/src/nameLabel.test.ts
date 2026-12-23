@@ -14,6 +14,8 @@ describe("nameLabel", () => {
     const levels = { ...perElement(1), fire: 12, ice: 3 };
     expect(nameLabel({ name: "Alice", element: "fire", elementLevels: levels, friendly: false, style: "melee" })).toBe("Alice (12)");
     expect(nameLabel({ name: "Alice", element: "ice", elementLevels: levels, friendly: false, style: "melee" })).toBe("Alice (3)");
+    // With balanced levels in the arena everybody fights with the same one.
+    expect(nameLabel({ name: "Alice", element: "ice", elementLevels: levels, friendly: false, style: "melee", balanced: true })).toBe("Alice (50)");
   });
 
   it("for a player: the level of the active element in the active combat style", () => {

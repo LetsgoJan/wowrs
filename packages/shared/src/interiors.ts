@@ -270,6 +270,8 @@ export const BARRACKS_PLAN: InteriorPlan = {
     // The Captain's corner.
     piece("wallMap", 3, 1, 6, 1),
     piece("desk", 4, 4, 4, 2),
+    // The board with the settings of the arena, next to the back door (see ARENA_BOARD_PLACE).
+    piece("arenaBoard", 9, 1, 3, 1),
     // The dormitory: beds along both walls, straw dummies between them.
     ...[16, 19, 22].map((x) => piece("bed", x, 1, 2, 3)),
     ...[13, 16, 19, 22].map((x) => piece("bed", x, 12, 2, 3)),

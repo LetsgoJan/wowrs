@@ -20,6 +20,7 @@ import { BANK_MAX_SLOTS } from "./bank";
 import type { LeaderboardRow } from "./leaderboard";
 import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
+import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaMatches";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 import type { TutorialState } from "./tutorial";
 
@@ -85,6 +86,8 @@ export interface BallState extends Stats {
   shakes?: number;
   /** Only for a player with a pet (see pets.ts): the element of its pet. */
   pet?: Element;
+  /** Only for a player in the arena with balanced levels: it fights with BALANCED_LEVEL in everything (styleXp stays its own). */
+  balanced?: boolean;
   /** A friendly NPC (the Wizard): it cannot be fought. */
   friendly: boolean;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
@@ -178,6 +181,10 @@ export type ClientMessage =
   | { type: "storeSellAll" }
   /** A page of the leaderboard (0 is the first), also from the title screen. */
   | { type: "leaderboard"; page: number; ranking: string }
+  /** What the arena board shows, with this page of the match history (0 is the newest). */
+  | { type: "arenaAsk"; page: number }
+  /** Near the arena board: other settings for the arena. */
+  | { type: "arenaSet"; settings: ArenaSettings }
   /** Where the friends are (for a developer: everybody), for the world map. */
   | { type: "mapPlayers" }
   /** Space: drink a health potion from the inventory, if there is one. */
@@ -258,6 +265,10 @@ export type ServerMessage =
   | { type: "bank" }
   /** Only to the player itself: the Shopkeeper opens the store. */
   | { type: "store" }
+  /** Only to the player itself: E at the arena board opens its window. */
+  | { type: "arenaBoard" }
+  /** What the arena board shows. */
+  | ({ type: "arenaInfo" } & ArenaInfo)
   /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
   | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
@@ -389,6 +400,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         : null;
     case "moveItem":
       return isInventorySlot(msg.from) && isInventorySlot(msg.to) ? { type: "moveItem", from: msg.from, to: msg.to } : null;
+    case "arenaAsk":
+      return Number.isInteger(msg.page) && (msg.page as number) >= 0 && (msg.page as number) <= 1_000_000 ? { type: "arenaAsk", page: msg.page as number } : null;
+    case "arenaSet": {
+      const settings = parseArenaSettings(msg.settings);
+      return settings && { type: "arenaSet", settings };
+    }
     case "mapPlayers":
       return { type: "mapPlayers" };
     case "drinkPotion":
@@ -433,6 +450,8 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "shop" ||
     msg.type === "bank" ||
     msg.type === "store" ||
+    msg.type === "arenaBoard" ||
+    msg.type === "arenaInfo" ||
     msg.type === "leaderboard" ||
     msg.type === "mapPlayers" ||
     (msg.type === "freeCamera" && typeof msg.on === "boolean") ||

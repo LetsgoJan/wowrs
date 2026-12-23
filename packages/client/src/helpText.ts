@@ -408,7 +408,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Other players",
     blocks: [
-      `Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing, and winning gives nothing but honor. In the arena a sword reaches ${ARENA_SWING_FACTOR} times as far, and nobody heals: no health potions and no regeneration. You can fight the same creature together.`,
+      `Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing. The board next to that door sets what is fought there: a free for all, a duel between two players (for coins, if you like) or a ranked match for arena rating, with your own levels or with balanced levels, the same for everybody. It also shows the match history. In the arena a sword reaches ${ARENA_SWING_FACTOR} times as far, and nobody heals: no health potions and no regeneration. You can fight the same creature together.`,
       `Chat with {chat}: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
       `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,
     ],

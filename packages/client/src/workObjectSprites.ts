@@ -1,4 +1,4 @@
-import { crackAngle, mapPlaceLabels, type CrackSide, type GameMap, type WorkObject, type WorkState } from "@wowrs/shared";
+import { crackAngle, mapPlaceLabels, type CrackSide, type GameMap, type PlaceLabel, type WorkObject, type WorkState } from "@wowrs/shared";
 import { hash2 } from "./grassTexture";
 
 /**
@@ -258,8 +258,8 @@ export function drawWorkObject(ctx: CanvasRenderingContext2D, o: WorkObject, loo
   ctx.restore();
 }
 
-const LABEL_FONT = "italic bold 15px Georgia, serif";
-const labelCache = new WeakMap<GameMap, { text: string; x: number; y: number }[]>();
+const LABEL_SIZE = 15;
+const labelCache = new WeakMap<GameMap, PlaceLabel[]>();
 
 /** Draws the names of the places of the jobs, in world coordinates. */
 export function drawPlaceLabels(ctx: CanvasRenderingContext2D, map: GameMap): void {
@@ -269,12 +269,13 @@ export function drawPlaceLabels(ctx: CanvasRenderingContext2D, map: GameMap): vo
     labelCache.set(map, labels);
   }
   ctx.save();
-  ctx.font = LABEL_FONT;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
-  ctx.lineWidth = 4;
   for (const l of labels) {
+    const size = l.size ?? LABEL_SIZE;
+    ctx.font = `italic bold ${size}px Georgia, serif`;
+    ctx.lineWidth = (4 * size) / LABEL_SIZE;
     ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
     ctx.strokeText(l.text, l.x, l.y);
     ctx.fillStyle = "#fff3d6";

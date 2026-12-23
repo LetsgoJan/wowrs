@@ -40,6 +40,9 @@ export function handleMessage(
     case "storeSellAll":
       world.sell(id, { type: "all" });
       break;
+    case "arenaSet":
+      world.setArena(id, msg.settings);
+      break;
     case "bankWithdraw":
       world.bank(id, { type: "withdraw", slot: msg.slot });
       break;

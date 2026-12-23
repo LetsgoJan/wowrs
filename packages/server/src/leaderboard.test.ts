@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { meleeOnly } from "@wowrs/shared";
+import { ARENA_RATING, meleeOnly } from "@wowrs/shared";
 import { LEADERBOARD_PAGE_SIZE, rankCharacters, xpForLevel, type PerElement } from "@wowrs/shared";
 import { STEP, startFortyPaces } from "./fortyPacesState";
 import { LEADERBOARD_CACHE_MS, LeaderboardCache, leaderboardReply, rank } from "./leaderboard";
@@ -124,4 +124,10 @@ describe("the leaderboard", () => {
     const characters = new Characters(new Game(() => 0.5, { frelyord: openMap(30), town: openMap(20) }), store);
     expect(characters.leaderboard([]).map((c) => [c.name, c.playedMs])).toEqual([["Old", 4000]]);
   });
+});
+
+it("ranks by arena rating only who has played its placement matches", () => {
+  const of = (name: string, rating: number, wins: number) => ({ name, progress: { ...fakeProgress(), arena: { rating, wins, losses: 0, draws: 0 } }, playedMs: 0 });
+  const rows = rank([of("Al", 1100, 5), of("Bo", 1200, 4), of("Cy", 1150, 9), { name: "Di", progress: fakeProgress(), playedMs: 0 }], ARENA_RATING);
+  expect(rows).toEqual([{ rank: 1, name: "Cy", value: 1150 }, { rank: 2, name: "Al", value: 1100 }]);
 });

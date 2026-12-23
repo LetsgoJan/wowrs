@@ -4,6 +4,12 @@ import {
   MAPS,
   MAP_IDS,
   STARTER_MAP,
+  ARENA_BOARD_PLACE,
+  ARENA_BOARD_RANGE,
+  isGuestName,
+  newArenaRecord,
+  type ArenaRecord,
+  type ArenaSettings,
   inArena,
   otherMap,
   validateName,
@@ -13,12 +19,14 @@ import {
   type ItemType,
   type EquipmentSlot,
   SHOP_NOTICES,
+  type Door,
   type GameMap,
   type MapId,
   type MoveInput,
   type NameResult,
   type PlayerPossessions,
 } from "@wowrs/shared";
+import { ArenaHall } from "./arenaHall";
 import type { SavedProgress } from "./progress";
 import type { Viewer } from "./quests";
 import type { MapState } from "./stateMessage";
@@ -37,6 +45,8 @@ export class Game {
   readonly worlds: Record<MapId, World>;
   /** Repeat XP (see repeatXp.ts), the same on every map. */
   readonly repeatXp = new RepeatXp();
+  /** The settings of the arena, and the duel or ranked match that is going on. */
+  readonly arena: ArenaHall;
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the sea has come. */
   private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
   private random: Random;
@@ -54,6 +64,8 @@ export class Game {
       world.spawnJobNpcs();
       world.spawnQuestNpcs();
     }
+    this.arena = new ArenaHall(this.worlds.town, this.worlds.barracks);
+    this.worlds.barracks.doorHint = (door) => (toArena(door) ? this.arena.doorHint() : door.hint);
   }
 
   /** The World a player is in, or undefined. */
@@ -87,7 +99,7 @@ export class Game {
   setFreeCamera(id: string, on: boolean): boolean {
     const mapId = MAP_IDS.find((m) => this.worlds[m].hasBall(id));
     const ball = mapId && this.worlds[mapId].places().find((b) => b.id === id);
-    if (!on || !mapId || !ball) {
+    if (!on || !mapId || !ball || this.arena.isFighting(id)) {
       this.stopFreeCamera(id);
       return false;
     }
@@ -111,9 +123,9 @@ export class Game {
     return camera ? { x: camera.x, y: camera.y } : null;
   }
 
-  /** Turns off the free cameras of players that are no longer on their map (another map, dead, gone); their ids. */
+  /** Turns off the free cameras of players that are no longer on their map (another map, dead, gone) or that fight a match; their ids. */
   endLostCameras(): string[] {
-    const lost = [...this.cameras].filter(([id, camera]) => !this.worlds[camera.mapId].hasBall(id)).map(([id]) => id);
+    const lost = [...this.cameras].filter(([id, camera]) => !this.worlds[camera.mapId].hasBall(id) || this.arena.isFighting(id)).map(([id]) => id);
     for (const id of lost) this.stopFreeCamera(id);
     return lost;
   }
@@ -157,12 +169,19 @@ export class Game {
     this.worldOf(id)?.renamePlayer(id, name);
   }
 
+  /** A player is about to leave the game: a match it is in is lost. To call before it is saved. */
+  forfeit(id: string): void {
+    this.arena.forfeit(id);
+  }
+
   removePlayer(id: string): void {
+    this.forfeit(id);
     this.worldOf(id)?.removePlayer(id);
   }
 
   /** A player goes on with other progress and maybe another name, as if it just joined (what it was doing stops). */
   replacePlayer(id: string, name: string, progress: SavedProgress): void {
+    this.arena.cancel(id);
     const from = this.worldOf(id);
     const before = from?.takePlayer(id);
     if (!from || !before) return;
@@ -191,8 +210,30 @@ export class Game {
     world.jobKey(id, pressed);
     const door = world.takeDoorPass(id);
     if (!door) return;
+    const intoArena = toArena(door);
+    const refused = intoArena ? this.arena.refuses(world.player(id)!) : null;
+    if (refused) {
+      world.tell(id, refused);
+      return;
+    }
     const ball = world.takePlayer(id)!;
     this.worlds[door.to].putPlayerOnSpawn(ball, door.arrive);
+    if (intoArena) this.arena.entered(ball);
+  }
+
+  /** A player at the arena board chooses other settings for the arena. */
+  setArena(id: string, settings: ArenaSettings): void {
+    const { barracks } = this.worlds;
+    const ball = barracks.player(id);
+    if (!ball || Math.hypot(ball.x - ARENA_BOARD_PLACE.x, ball.y - ARENA_BOARD_PLACE.y) > ARENA_BOARD_RANGE) return;
+    const refused = this.arena.change(settings);
+    if (refused) barracks.tell(id, refused);
+  }
+
+  /** The ranked matches of a player; null for a guest, that cannot play them. */
+  arenaRecord(id: string): ArenaRecord | null {
+    const ball = this.worldOf(id)?.player(id);
+    return ball && !isGuestName(ball.name) ? (ball.arena ?? newArenaRecord()) : null;
   }
 
   /** Drops the item in a slot of a player's inventory. */
@@ -335,6 +376,7 @@ export class Game {
     this.updateBattles();
     const worlds = this.allWorlds();
     for (const world of worlds) world.tick(dtMs);
+    this.arena.tick(dtMs);
     for (const world of worlds) {
       for (const ball of world.takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
     }
@@ -400,6 +442,11 @@ export class Game {
   takeBattleStates(): Map<string, MapState> {
     return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world }]) => [id, { ...takeState(world), private: true }]));
   }
+}
+
+/** Is this the door from the barracks to the arena? */
+function toArena(door: Door): boolean {
+  return inArena(door.to, door.arrive.x, door.arrive.y);
 }
 
 function takeState(world: World): MapState {

@@ -1,5 +1,5 @@
-import { ARENA_SAFE_MS, ARENA_STAY_MS, inArena, type MapId } from "@wowrs/shared";
-import type { Ball } from "./ball";
+import { ARENA_COUNTDOWN_MS, ARENA_SAFE_MS, ARENA_STAY_MS, inArena, type MapId } from "@wowrs/shared";
+import { setBalanced, type Ball } from "./ball";
 
 /** The arena (see Arena in docs/DESIGN.md): the only place where players can hurt each other. */
 
@@ -14,8 +14,21 @@ export function rivals(mapId: MapId, a: Ball, b: Ball): boolean {
 export function arriveInArena(ball: Ball, mapId: MapId): void {
   delete ball.rival;
   endProtection(ball);
-  if (!inArena(mapId, ball.x, ball.y)) return;
+  if (!inArena(mapId, ball.x, ball.y)) {
+    setBalanced(ball, false);
+    delete ball.fighting;
+    delete ball.stake;
+    return;
+  }
   ball.arenaSafeMs = ARENA_SAFE_MS;
+  ball.shielded = true;
+}
+
+/** A duel or ranked match begins for this player: it stands still, and nothing hurts it, until the countdown is over. */
+export function startCountdown(ball: Ball): void {
+  ball.fighting = true;
+  ball.countdown = true;
+  ball.arenaSafeMs = ARENA_COUNTDOWN_MS;
   ball.shielded = true;
 }
 
@@ -23,6 +36,7 @@ export function arriveInArena(ball: Ball, mapId: MapId): void {
 export function endProtection(ball: Ball): void {
   if (ball.arenaSafeMs === undefined) return;
   delete ball.arenaSafeMs;
+  delete ball.countdown;
   delete ball.shielded;
 }
 

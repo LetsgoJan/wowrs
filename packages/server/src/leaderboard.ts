@@ -1,4 +1,5 @@
 import {
+  ARENA_RATING,
   BOSSES,
   BOSS_KILLS,
   ELEMENTS,
@@ -8,6 +9,7 @@ import {
   TOTAL_LEVEL,
   leaderboardPages,
   rankBy,
+  isPlaced,
   killCounter,
   rankCharacters,
   xpPerElement,
@@ -37,6 +39,7 @@ export function questsDone(progress: SavedProgress): number {
 /** The number a character is ranked by in a ranking (not the total level). */
 function valueOf(c: RankedCharacter, ranking: string): number {
   if (ranking === PLAY_TIME) return c.playedMs;
+  if (ranking === ARENA_RATING) return c.progress.arena && isPlaced(c.progress.arena) ? c.progress.arena.rating : 0;
   if (ranking === QUESTS_DONE) return questsDone(c.progress);
   if (ranking === BOSS_KILLS) return BOSSES.reduce((sum, boss) => sum + (c.progress.counts?.[killCounter(boss)] ?? 0), 0);
   const element = ELEMENTS.find((e) => ranking === `xp:${e}`);

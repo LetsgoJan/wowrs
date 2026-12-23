@@ -33,18 +33,18 @@ export function foughtBy(npc: Ball, player: Ball): boolean {
 
 /** 1, or more for a player with the debug feature for more damage switched on. */
 export function debugMultiplier(attacker: Ball): number {
-  return attacker.debugStrong ? DEBUG_STRONG_FACTOR : 1;
+  return attacker.debugStrong && !attacker.fighting ? DEBUG_STRONG_FACTOR : 1;
 }
 
-/** 1, or more for a player that wears the talisman of the element it fights with. */
+/** 1, or more for a player that wears the talisman of the element it fights with. With balanced levels it does nothing. */
 export function talismanMultiplier(attacker: Ball): number {
   const amulet = attacker.equipment?.amulet;
-  return amulet && TALISMANS[amulet] === attacker.element ? 1 + TALISMAN_PERCENT / 100 : 1;
+  return amulet && !attacker.balanced && TALISMANS[amulet] === attacker.element ? 1 + TALISMAN_PERCENT / 100 : 1;
 }
 
-/** 1, or less for a target that wears elemental armour of the element of the attack. */
+/** 1, or less for a target that wears elemental armour of the element of the attack. With balanced levels it does nothing. */
 export function armourMultiplier(target: Ball, element: Element): number {
-  return target.equipment ? 1 - armourDefencePercent(Object.values(target.equipment), element) / 100 : 1;
+  return target.equipment && !target.balanced ? 1 - armourDefencePercent(Object.values(target.equipment), element) / 100 : 1;
 }
 
 /** 1, or more when the attacker has bloodlust and the target's health is low enough. */

@@ -78,6 +78,8 @@ export type JobEvent =
   | { type: "bank" }
   /** The Shopkeeper: open the store. */
   | { type: "store" }
+  /** E at the arena board: open its window. */
+  | { type: "arenaBoard" }
   /** E at a board: open its window. */
   | { type: "board"; board: BoardKind };
 

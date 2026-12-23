@@ -40,6 +40,8 @@ export class Characters {
   /** The dev board knows accounts by their name too: told when one is saved (with its total level) and when it gets another name. */
   onSaved: (name: string, totalLevel: number) => void = () => {};
   onRenamed: (name: string, newName: string) => void = () => {};
+  /** A guest became the account `newName`. */
+  onClaimed: (guest: string, newName: string) => void = () => {};
   /** The accounts of the developers: they keep their name, or somebody else could take it and be a developer. */
   devAccounts: ReadonlySet<string> = new Set();
 
@@ -169,6 +171,7 @@ export class Characters {
     this.guests.delete(id);
     this.rename(id, name);
     this.saveAll([id]);
+    this.onClaimed(guest.name, name);
     return { type: "claimed", name };
   }
 
@@ -257,6 +260,7 @@ export class Characters {
   leave(id: string): void {
     this.busy.delete(id);
     this.dead.delete(id);
+    this.world.forfeit(id);
     this.saveAll([id]);
     this.guests.delete(id);
     this.playTimes.delete(id);

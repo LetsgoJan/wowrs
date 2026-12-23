@@ -36,6 +36,8 @@ export interface RankingInfo {
 export const TOTAL_LEVEL = "totalLevel";
 export const PLAY_TIME = "playTime";
 export const QUESTS_DONE = "quests";
+/** The arena rating, of who has played its placement matches (see Arena in docs/DESIGN.md). */
+export const ARENA_RATING = "arenaRating";
 export const xpRanking = (element: Element): string => `xp:${element}`;
 
 const JOB_TITLES: Record<JobId, string> = {
@@ -63,6 +65,7 @@ export const KILLABLE_NPCS: readonly string[] = [...new Set([...NPC_TYPES.map((t
 export const RANKINGS: readonly RankingInfo[] = [
   { id: TOTAL_LEVEL, group: "Overall", title: "Total level" },
   { id: PLAY_TIME, group: "Overall", title: "Play time", time: true },
+  { id: ARENA_RATING, group: "Overall", title: "Arena rating" },
   ...ELEMENTS.map((e): RankingInfo => ({ id: xpRanking(e), group: "Overall", title: `${e.charAt(0).toUpperCase()}${e.slice(1)} XP` })),
   { id: KILLS, group: "Kills", title: "All kills" },
   ...KILLABLE_NPCS.filter((name) => !isBoss(name)).map((name): RankingInfo => ({ id: killCounter(name), group: "Kills", title: plural(name) })),

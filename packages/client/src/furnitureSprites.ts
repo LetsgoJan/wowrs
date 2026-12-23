@@ -350,6 +350,19 @@ export const FURNITURE_DRAWINGS: Record<FurnitureType, (s: Shapes, w: number, h:
     s.line([cx - 0.12, cy - 0.12, cx + 0.12, cy + 0.12], 0.06, "#a4282c");
     s.line([cx + 0.12, cy - 0.12, cx - 0.12, cy + 0.12], 0.06, "#a4282c");
   },
+  arenaBoard: (s, w, h) => {
+    // A wooden board on the wall: a sheet with the settings, two crossed swords, and a sheet with the matches.
+    rect(s, 0, 0, w, h, WOOD_DARK);
+    rect(s, 0.1, 0.1, w - 0.2, h - 0.2, WOOD_LIGHT);
+    for (const x of [0.2, w - 0.95]) {
+      rect(s, x, 0.17, 0.75, h - 0.34, "#f4ecd8");
+      for (const y of [0.35, 0.5, 0.65]) s.line([x + 0.12, y, x + 0.63, y], 0.05, "#8a7a5a");
+    }
+    for (const side of [-1, 1]) {
+      s.line([w / 2 - side * 0.32, 0.2, w / 2 + side * 0.32, h - 0.2], 0.09, IRON_LIGHT);
+      s.line([w / 2 + side * 0.12, h - 0.25, w / 2 + side * 0.36, h - 0.42], 0.07, GOLD_DARK);
+    }
+  },
 };
 
 /** Draws the furniture of this map (none outside the houses), in world coordinates. */

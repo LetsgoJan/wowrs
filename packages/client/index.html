@@ -117,6 +117,44 @@
       </form>
     </section>
 
+    <section id="arena" class="panel window" role="dialog" aria-label="Arena" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Arena</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-arena-tab="settings" aria-selected="true">Settings</button>
+        <button type="button" role="tab" data-arena-tab="history" aria-selected="false">Match history</button>
+      </div>
+      <div data-arena-panel="settings">
+        <h3>Mode</h3>
+        <div id="arena-modes" class="arena-choices"></div>
+        <p id="arena-about"></p>
+        <form id="arena-stake-row" hidden>
+          <label for="arena-stake">Stake for each player (coins)</label>
+          <input id="arena-stake" inputmode="numeric" autocomplete="off" maxlength="7" />
+          <button type="submit" class="plank small">Set</button>
+        </form>
+        <h3>Levels</h3>
+        <div id="arena-levels" class="arena-choices"></div>
+        <p id="arena-inside" class="note"></p>
+        <h3>Your arena rating</h3>
+        <p><b id="arena-league"></b></p>
+        <p id="arena-record"></p>
+      </div>
+      <div data-arena-panel="history" hidden>
+          <table>
+            <thead>
+              <tr><th>When</th><th>Match</th><th>Player 1</th><th>Player 2</th><th>Winner</th><th>Duration</th></tr>
+            </thead>
+            <tbody id="arena-matches"></tbody>
+          </table>
+        <div class="leaderboard-pages">
+          <button type="button" class="plank small" id="arena-previous">Previous</button>
+          <span id="arena-page"></span>
+          <button type="button" class="plank small" id="arena-next">Next</button>
+        </div>
+      </div>
+    </section>
+
     <section id="death" aria-label="You died" hidden>
       <h2>You died.</h2>
       <button type="button" class="plank" id="respawn">Respawn</button>

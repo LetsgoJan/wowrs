@@ -2,6 +2,8 @@ import type { NpcBrain } from "./npcBehaviour";
 import type { QuestStates } from "./quests";
 import type { TutorialState } from "@wowrs/shared";
 import {
+  BALANCED_LEVEL,
+  BALANCED_TOTAL_LEVEL,
   BALL_RADIUS,
   REGEN_DELAY_MS,
   NO_INPUT,
@@ -10,6 +12,7 @@ import {
   cloneStyleXp,
   elementLevels,
   emptyStyleXp,
+  perElement,
   petUnlocked,
   playerAttack,
   playerMaxHealth,
@@ -18,6 +21,7 @@ import {
   styleTotalLevel,
   totalLevel,
   xpPerElement,
+  type ArenaRecord,
   type BallState,
   type Bounty,
   type Explored,
@@ -72,6 +76,14 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   arenaSafeMs?: number;
   /** Only for players: the last player that hurt it in the arena, and how long ago (ms). */
   rival?: { id: string; msAgo: number };
+  /** Only for players in a duel or ranked match (from its countdown on): it cannot leave. */
+  fighting?: boolean;
+  /** Only for players during the countdown of a match: it stands still and cannot attack. */
+  countdown?: boolean;
+  /** Only for players in a duel: the coins it put in. They are not in its coins, but are saved with them. */
+  stake?: number;
+  /** Only for players: its ranked matches in the arena. */
+  arena?: ArenaRecord;
   /** Only for NPCs: the players that damaged it. */
   foughtBy?: Set<string>;
   /**
@@ -179,11 +191,13 @@ export function addXp(ball: Ball, element: Element, amount: number, style: Comba
 
 /** The level of every element: for a player the best of its three combat styles. */
 export function levelsOf(ball: Ball): PerElement {
+  if (ball.balanced) return perElement(BALANCED_LEVEL);
   return ball.styleXp ? bestElementLevels(ball.styleXp) : elementLevels(ball.elementXp);
 }
 
 /** The total level: for a player of all 21 levels. */
 export function totalLevelOf(ball: Ball): number {
+  if (ball.balanced) return BALANCED_TOTAL_LEVEL;
   return ball.styleXp ? styleTotalLevel(ball.styleXp) : totalLevel(elementLevels(ball.elementXp));
 }
 
@@ -192,15 +206,32 @@ export function totalLevelOf(ball: Ball): number {
  * element + 20% of each of its other two styles). When max health goes up, current health goes up by the same amount; when it
  * goes down, current health is only lowered if it is above the new max.
  * A pet whose element is no longer at PET_LEVEL in all three styles is gone (only the debug key lowers levels).
+ * With balanced levels (in the arena) all its levels count as BALANCED_LEVEL.
  * Does nothing for NPCs: their stats are fixed per type.
  */
 export function updatePlayerStats(ball: Ball): void {
   if (ball.isNpc) return;
   const xp = (ball.styleXp ??= emptyStyleXp());
-  const maxHealth = playerMaxHealth(styleTotalLevel(xp));
+  const maxHealth = playerMaxHealth(ball.balanced ? BALANCED_TOTAL_LEVEL : styleTotalLevel(xp));
   if (maxHealth > ball.maxHealth) ball.health += maxHealth - ball.maxHealth;
   else ball.health = Math.min(ball.health, maxHealth);
   ball.maxHealth = maxHealth;
-  ball.attack = playerAttack(styleAttackLevel(styleLevels(xp), ball.element, ball.style));
+  ball.attack = playerAttack(ball.balanced ? BALANCED_LEVEL : styleAttackLevel(styleLevels(xp), ball.element, ball.style));
   if (ball.pet && !petUnlocked(styleLevels(xp), ball.pet)) delete ball.pet;
+}
+
+/** A player gets balanced levels (in the arena), or its own ones back. It keeps the same part of its health. */
+export function setBalanced(ball: Ball, on: boolean): void {
+  if ((ball.balanced ?? false) === on) return;
+  const part = ball.health / ball.maxHealth;
+  if (on) ball.balanced = true;
+  else delete ball.balanced;
+  updatePlayerStats(ball);
+  ball.health = part * ball.maxHealth;
+}
+
+/** The health of a player as it is with its own levels: what is saved. */
+export function ownHealth(ball: Ball): number {
+  if (!ball.balanced) return ball.health;
+  return (ball.health / ball.maxHealth) * playerMaxHealth(styleTotalLevel(ball.styleXp ?? emptyStyleXp()));
 }

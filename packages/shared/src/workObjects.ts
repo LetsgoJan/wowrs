@@ -8,6 +8,7 @@ import { boardObstacles, mapBoards } from "./board";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { INTERIOR_IDS, INTERIORS, TOWN_MAP } from "./maps";
 import { DOOR_RADIUS } from "./interiors";
+import { ARENA_BOARD_LABEL, ARENA_BOARD_PLACE } from "./arenaMatches";
 
 /**
  * The objects of the jobs on a map (see Jobs in docs/DESIGN.md): each stands on its marker tile,
@@ -60,10 +61,18 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
   ];
 }
 
+/** A name on the map. `size`: the height of its letters (units), when it is not the usual one: inside a house there is less room. */
+export interface PlaceLabel {
+  text: string;
+  x: number;
+  y: number;
+  size?: number;
+}
+
 /** Names of places shown on the map: above the doors of the houses with an inside and the work spot of the brewery, and in the middle of the areas of the jobs. */
-export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: number }[] {
+export function mapPlaceLabels(map: GameMap): PlaceLabel[] {
   const objects = mapWorkObjects(map);
-  const labels = objects.flatMap((o) => {
+  const labels = objects.flatMap((o): PlaceLabel[] => {
     const label = WORK_OBJECTS[o.type].label;
     return label ? [{ text: label, x: o.x, y: o.y - o.radius - 14 }] : [];
   });
@@ -82,6 +91,7 @@ export function mapPlaceLabels(map: GameMap): { text: string; x: number; y: numb
     });
   }
   for (const b of mapBoards(map)) labels.push({ text: b.label, x: b.x, y: b.y - b.radius - 14 });
+  if (map === INTERIORS.barracks.map) labels.push({ text: ARENA_BOARD_LABEL, x: ARENA_BOARD_PLACE.x, y: ARENA_BOARD_PLACE.y - ARENA_BOARD_PLACE.radius, size: 5.5 });
   // The houses with an inside: above their door.
   for (const id of INTERIOR_IDS) {
     const { label, outside } = INTERIORS[id];

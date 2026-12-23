@@ -52,6 +52,7 @@ import {
   ARENA_STAY_NOTICE,
   DOORS,
   inArena,
+  ARENA_NOTICES,
   ARENA_POTION_NOTICE,
   ARENA_SWING_FACTOR,
   DOOR_RADIUS,
@@ -85,7 +86,7 @@ import {
   type QuestView,
   moveItem,
 } from "@wowrs/shared";
-import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats, type Ball, type WardedHit } from "./ball";
+import { addXp, createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball, type WardedHit } from "./ball";
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, foughtBy, hitEffects, hurtByRival, poisonDamage, talismanMultiplier, thaw, typeMultiplier } from "./combat";
@@ -200,6 +201,9 @@ export class World {
   /** Players that went through a door with E, until Game takes them through (see takeDoorPass). */
   private doorPasses = new Map<string, Door>();
 
+  /** What a door says to a player; Game changes it for the door to the arena. */
+  doorHint: (door: Door) => string = (door) => door.hint;
+
   /** See stateOf. */
   private npcStates = new WeakMap<Ball, { version: string; state: BallState }>();
 
@@ -245,15 +249,19 @@ export class World {
   private doorActions(player: Ball): KeyAction[] {
     return DOORS.filter((door) => door.from === this.mapId).map((door) => ({
       distance: distanceToSpot(player, { x: door.x, y: door.y, radius: DOOR_RADIUS }),
-      hint: door.hint,
+      hint: this.doorHint(door),
       act: () => {
         if (this.mayLeave(player)) this.doorPasses.set(player.id, door);
       },
     }));
   }
 
-  /** Can this player leave where it is? Not right after a hit in the arena: then it is told so. */
+  /** Can this player leave where it is? Not during a match or right after a hit in the arena: then it is told so. */
   private mayLeave(player: Ball): boolean {
+    if (player.fighting) {
+      this.tell(player.id, ARENA_NOTICES.fighting);
+      return false;
+    }
     if (!mustStay(player, this.mapId)) return true;
     this.jobs.tell(player.id, { type: "notice", text: ARENA_STAY_NOTICE });
     return false;
@@ -292,6 +300,22 @@ export class World {
   isNearWizard(id: string): boolean {
     const ball = this.balls.get(id);
     return !!ball && !ball.isNpc && this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
+  }
+
+  /** The ball of a player in this world. */
+  player(id: string): Ball | undefined {
+    const ball = this.balls.get(id);
+    return ball?.isNpc ? undefined : ball;
+  }
+
+  /** The players in the arena, when this is the map it is on. */
+  playersInArena(): Ball[] {
+    return [...this.balls.values()].filter((b) => !b.isNpc && inArena(this.mapId, b.x, b.y));
+  }
+
+  /** The death of a player that was not taken yet (see takePlayerDeaths): what is saved of it can still change. */
+  deathOf(id: string): PlayerDeath | undefined {
+    return this.playerDeaths.filter((d) => d.id === id).at(-1);
   }
 
   /** Takes a player out of this world as it is (to teleport it), or undefined. */
@@ -401,6 +425,7 @@ export class World {
     ball.counts = { ...progress?.counts };
     ball.tutorial = structuredClone(progress?.tutorial ?? {});
     if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
+    if (progress?.arena) ball.arena = { ...progress.arena };
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
     ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
     this.balls.set(id, ball);
@@ -428,8 +453,9 @@ export class World {
       element: ball.element,
       mapId: this.mapId,
       position: { x: ball.x, y: ball.y },
-      health: ball.health,
-      coins: ball.coins ?? 0,
+      health: ownHealth(ball),
+      // A stake is only lost when the match is over: when the server stops before that, it is still there.
+      coins: (ball.coins ?? 0) + (ball.stake ?? 0),
       inventory: [...(ball.inventory ?? emptyInventory())],
       teleportUnlocked: ball.teleportUnlocked ?? false,
       scrollBought: ball.scrollBought ?? false,
@@ -441,6 +467,7 @@ export class World {
       ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
       ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
       ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
+      ...(ball.arena ? { arena: { ...ball.arena } } : {}),
     };
   }
 
@@ -680,6 +707,7 @@ export class World {
   /** The elemental spells a player can switch to now. Empty for NPCs. */
   private availableSpells(ball: Ball): Element[] {
     if (ball.isNpc) return [];
+    if (ball.balanced) return [...ELEMENTS];
     if (this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE)) return [...ELEMENTS];
     return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
   }
@@ -814,9 +842,9 @@ export class World {
 
   /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs, snow and shooting, debug fast; 0 while frozen. */
   private speedFactor(player: Ball, npcs: readonly Ball[]): number {
-    if (player.frozenMs !== undefined || player.crossing) return 0;
+    if (player.frozenMs !== undefined || player.crossing || player.countdown) return 0;
     const shooting = this.isShooting(player) ? 1 - SHOOTING_SLOW_PERCENT / 100 : 1;
-    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * shooting * (player.debugFast ? DEBUG_FAST_FACTOR : 1);
+    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * shooting * (player.debugFast && !player.fighting ? DEBUG_FAST_FACTOR : 1);
   }
 
   /** A player fights in another combat style. */
@@ -844,9 +872,9 @@ export class World {
     return player.aim !== undefined && shoots(player.style) && this.canAttack(player);
   }
 
-  /** Can this player swing or shoot now? Not during the black screen of a private battle, with the free camera, or while frozen. */
+  /** Can this player swing or shoot now? Not during the black screen of a private battle or the countdown of a match, with the free camera, or while frozen. */
   private canAttack(player: Ball): boolean {
-    return !player.crossing && !player.watching && player.frozenMs === undefined;
+    return !player.crossing && !player.countdown && !player.watching && player.frozenMs === undefined;
   }
 
   /**
@@ -1058,7 +1086,7 @@ export class World {
   /** Debug: heals a player to max health. */
   heal(id: string): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
+    if (!ball || ball.isNpc || ball.fighting) return;
     ball.health = ball.maxHealth;
   }
 
@@ -1379,7 +1407,7 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, aim: _aim, clicked: _clicked, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
+    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, fighting: _fighting, countdown: _countdown, stake: _stake, arena: _arena, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, aim: _aim, clicked: _clicked, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
     return {
       ...ball,
       availableSpells: this.availableSpells(full),

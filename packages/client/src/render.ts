@@ -2,8 +2,10 @@ import {
   type GameMap,
   ALDOUS,
   ANCIENT_TREE,
+  BALANCED_XP,
   BULLET_RADIUS,
   ELEMENT_COLORS,
+  perElement,
   worldSize,
   type Element,
   type BallState, type Bounds,
@@ -283,7 +285,8 @@ export function render(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
-  const styleXp = me?.styleXp ? me.styleXp[me.style] : (me?.elementXp ?? null);
+  // With balanced levels (in the arena) the spells show those.
+  const styleXp = me?.balanced ? perElement(BALANCED_XP) : me?.styleXp ? me.styleXp[me.style] : (me?.elementXp ?? null);
   const styleLabel = me ? me.style.charAt(0).toUpperCase() + me.style.slice(1) : "Level";
   drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
   drawRecallSpell(ctx, width, height, me?.recall !== undefined);
