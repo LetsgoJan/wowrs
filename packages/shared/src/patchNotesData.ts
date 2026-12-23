@@ -69,5 +69,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.13",
     "date": "2026-12-23",
     "text": "- Melee: swings of a sword instead of damage by touching\n- NPCs: passive animals, hunters that notice you sooner, no crow nests; a hurt herd animal calls its herd\n- Popups for damage on who takes it, and for XP above the own name\n- Chat settings: hide who joins and leaves, apart for players and guests\n- Crow and Baby Crow: leash range 300 instead of 800, now that no nest calls them\n- The Eldergrove Ancient has its own boss music, for who is in its grove while it is awake\n- Steam is called air everywhere; characters saved with steam keep it as air\n- The arena has no name above it in the world anymore\n- Name labels never cover each other"
+  },
+  {
+    "version": "0.0.14",
+    "date": "2026-12-23",
+    "text": "- Damage popups show diagonally above the right end of the health bar; the XP popup is a bit higher\n- How to play: the summary only shows the damage bonuses, with the combat triangle, and where to go, up to the final boss\n- The keys are bindings that the browser remembers; melee, ranged and magic are on Z, X and C\n- Settings: a tab to choose every key; the game names the keys the player chose\n- Arena: swings reach twice as far, and nobody heals (no regeneration, no health potions)\n- Chat: news when a player dies, that can be turned off in the chat settings\n- The spell buttons are 20% smaller; the combat style buttons are a column left of them\n- Inspect mode: the stats panel no longer lists the levels of the elements"
   }
 ];
