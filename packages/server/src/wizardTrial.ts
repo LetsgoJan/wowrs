@@ -18,10 +18,12 @@ import { say, type QuestWorld } from "./quests";
 
 /** How long the Wizard fights in one combat style (ms). */
 export const STYLE_MS = 6000;
+/** The player begins this far north of the Wizard (units): further than anyone can shoot. */
+export const TRIAL_DISTANCE = 350;
 /** He gives this many times the XP of another NPC. */
 export const TRIAL_XP = 3;
 
-/** Level 10 (in fire, the number in his label). The level is only an indication. He is a real test for a new character: who stands still loses, who keeps walking around him while shooting can win. */
+/** Level 10 (in fire, the number in his label). The level is only an indication. He is a real test for a new character: who stands still loses, who dodges his projectiles, and runs from him while he fights in melee, can win. */
 export const TRIAL_WIZARD: CalledNpcType = {
   name: WIZARD_NAME,
   radius: NEWCOMER_WIZARD_PLACE.radius,
@@ -55,6 +57,8 @@ export class WizardTrial implements Battle {
   }
 
   prepare(): void {
+    const player = this.world.ball(this.playerId);
+    if (player) Object.assign(player, { x: NEWCOMER_WIZARD_PLACE.x, y: NEWCOMER_WIZARD_PLACE.y - TRIAL_DISTANCE });
     this.wizardId = this.world.spawnFriendly(WIZARD_NAME, NEWCOMER_WIZARD_PLACE.x, NEWCOMER_WIZARD_PLACE.y);
   }
 

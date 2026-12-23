@@ -5,6 +5,7 @@ import {
   NEWCOMER_RECALL_NOTICE,
   NEWCOMER_WIZARD_PLACE,
   NO_INPUT,
+  PROJECTILES,
   RECALL_MS,
   SCREEN_FADE_MS,
   STARTER_ELEMENT,
@@ -23,7 +24,7 @@ import {
 import { Game } from "./game";
 import { parseProgress, type SavedProgress } from "./progress";
 import { holdKeys } from "./testKeys";
-import { STYLE_MS, WizardTrial } from "./wizardTrial";
+import { STYLE_MS, TRIAL_DISTANCE, WizardTrial } from "./wizardTrial";
 import { World } from "./world";
 
 const newGame = () => new Game(() => 0.5);
@@ -149,6 +150,20 @@ describe("the battle with the Wizard", () => {
     expect(opponent(game)!.elementLevels.fire).toBe(10);
   });
 
+  it("begins with the player further from the Wizard than anyone can shoot", () => {
+    const game = newcomer(nextTo(NEWCOMER_WIZARD_PLACE));
+    press(game);
+    game.answer("a", 0);
+    game.answer("a", 0);
+    let ticks = 0;
+    while (!(inBattle(game) && opponent(game)) && ticks++ < 200) game.tick(50);
+    const wizard = opponent(game)!;
+    const distance = Math.hypot(wizard.x - ball(game).x, wizard.y - ball(game).y);
+    // He may have made his first step already.
+    expect(distance).toBeGreaterThan(TRIAL_DISTANCE - 20);
+    expect(TRIAL_DISTANCE).toBeGreaterThan(Math.max(PROJECTILES.ranged.range, PROJECTILES.magic.range));
+  });
+
   it("he changes his combat style every 6 seconds, and goes round all three", () => {
     const game = startFight();
     const seen: CombatStyle[] = [opponent(game)!.style];
@@ -209,11 +224,34 @@ describe("the battle with the Wizard", () => {
     expect(opponent(game)).toBeDefined();
   });
 
+  /** Which way it is walking around him: it turns around at the edge of the clearing. */
+  let turn = 1;
   /**
-   * A new character fights the Wizard: it does nothing, only attacks (in melee it walks up to him), or walks circles around him while it attacks. All fights are in one world without
+   * How a player dodges: sideways at a distance of 200, so the projectiles miss; and while he fights in melee, away from him in
+   * a big circle through the clearing, with only a shot every 2.5 seconds (shooting makes slow, but keeps him from regenerating).
+   */
+  function dodge(p: { x: number; y: number }, wizard: { x: number; y: number; style: CombatStyle }, t: number) {
+    const dx = p.x - wizard.x;
+    const dy = p.y - wizard.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    // From the middle of the clearing.
+    const cx = p.x - NEWCOMER_WIZARD_PLACE.x;
+    const cy = p.y - (NEWCOMER_WIZARD_PLACE.y - 60);
+    const out = Math.hypot(cx, cy) || 1;
+    const flee = wizard.style === "melee" && distance < 200;
+    if (!flee && out > 280 && (cy * dx - cx * dy) * turn > 0) turn = -turn;
+    const way = flee
+      ? { x: dx / distance + (-cy + (cx * (250 - out)) / 100) / out, y: dy / distance + (cx + (cy * (250 - out)) / 100) / out }
+      : { x: (-dy * turn + (dx * (200 - distance)) / 60) / distance, y: (dx * turn + (dy * (200 - distance)) / 60) / distance };
+    const length = Math.hypot(way.x, way.y) || 1;
+    return { to: { x: way.x / length, y: way.y / length }, attacks: !flee || t % 2500 < 100 };
+  }
+
+  /**
+   * A new character fights the Wizard: it does nothing, only attacks (in melee it walks up to him), or dodges (see dodge). All fights are in one world without
    * other NPCs (making a whole game for each takes long). Returns whether the player won.
    */
-  function fights(list: readonly { element: Element; style: CombatStyle; way: "nothing" | "attack" | "circle" }[]): boolean[] {
+  function fights(list: readonly { element: Element; style: CombatStyle; way: "nothing" | "attack" | "dodge" }[]): boolean[] {
     let trial!: WizardTrial;
     const world = new World(() => 0.5, STARTING_ZONE_MAP, "town", (quests) => [(trial = new WizardTrial(quests, "a"))]);
     return list.map(({ element, style, way }) => {
@@ -221,18 +259,18 @@ describe("the battle with the Wizard", () => {
       const p = world.player("a")!;
       p.element = element;
       world.setStyle("a", style);
-      Object.assign(p, nextTo(NEWCOMER_WIZARD_PLACE));
+      trial.prepare();
       trial.start();
       for (let t = 0; t < 60_000 && world.hasBall("a") && p.tutorial?.newcomer === "trial"; t += 50) {
         const wizard = world.snapshot().find((b) => b.name === WIZARD_NAME)!;
-        if (way !== "nothing") world.aim("a", { x: wizard.x, y: wizard.y });
         const dx = p.x - wizard.x;
         const dy = p.y - wizard.y;
         const distance = Math.hypot(dx, dy);
-        // Where to: to him, or around him at a distance of 170 (as a direction of about length 1).
         let to = { x: 0, y: 0 };
-        if (way === "circle") to = { x: (-dy + (dx * (170 - distance)) / 60) / distance, y: (dx + (dy * (170 - distance)) / 60) / distance };
+        let attacks = way !== "nothing";
+        if (way === "dodge") ({ to, attacks } = dodge(p, wizard, t));
         else if (way === "attack" && style === "melee" && distance > 45) to = { x: -dx / distance, y: -dy / distance };
+        world.aim("a", attacks ? { x: wizard.x, y: wizard.y } : null);
         holdKeys(world, "a", { left: to.x < -0.38, right: to.x > 0.38, up: to.y < -0.38, down: to.y > 0.38 });
         world.tick(50);
       }
@@ -252,11 +290,11 @@ describe("the battle with the Wizard", () => {
     expect(list.filter((_, i) => won[i])).toEqual([]);
   });
 
-  it("can be won by a new character that walks circles around him while it shoots", () => {
+  it("can be won by a new character that dodges", () => {
     expect(
       fights([
-        { element: STARTER_ELEMENT, style: "ranged", way: "circle" },
-        { element: STARTER_ELEMENT, style: "magic", way: "circle" },
+        { element: STARTER_ELEMENT, style: "ranged", way: "dodge" },
+        { element: STARTER_ELEMENT, style: "magic", way: "dodge" },
       ]),
     ).toEqual([true, true]);
   });
