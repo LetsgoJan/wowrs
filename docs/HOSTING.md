@@ -15,7 +15,8 @@ Characters (name, hashed PIN and progress), the last chat lines and the dev boar
 folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
 where the volume `wowrs_data` is mounted, so it survives deploys and restarts.
 The server saves everyone every 30 seconds, on disconnect and when it is stopped (Fly sends SIGINT
-on a deploy; `fly logs` then shows "SIGINT: saving characters and stopping").
+on a deploy; `fly logs` then shows "SIGINT: saving characters and stopping"). After an unexpected error
+it saves everyone too and stops with exit code 1 ("unexpected error" in the log), so Fly starts it again.
 
 A volume lives on one physical host. Fly makes a daily snapshot of it and keeps it for 5 days:
 `fly volumes list` shows the volume, `fly volumes snapshots list <volume id>` its snapshots.

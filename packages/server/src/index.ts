@@ -4,7 +4,8 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
+import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
+import { attemptAll } from "./attemptAll";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
@@ -188,6 +189,15 @@ wss.on("connection", (socket, req) => {
   socket.on("message", (data) => {
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
+    // What goes wrong with one message must not stop the game for everyone.
+    try {
+      receive(msg);
+    } catch (err) {
+      console.log(`a ${msg.type} message failed: ${describeError(err)}`);
+    }
+  });
+
+  function receive(msg: ClientMessage): void {
     if (msg.type === "claim") {
       characters
         .claim(id, msg.name, msg.pin)
@@ -320,7 +330,7 @@ wss.on("connection", (socket, req) => {
     // Developers have the debug features on every server.
     const reply = handleMessage(world, id, msg, { debug: options.debug || adminDesk.adminOf(id) !== null });
     if (reply) send(socket, reply);
-  });
+  }
 
   // A bad frame from a client (too large, malformed) emits an error; without a handler it crashes the server.
   // ws closes the socket itself, so the "close" handler below still cleans up.
@@ -454,25 +464,27 @@ function removeOldGuests(): void {
 removeOldGuests();
 setInterval(removeOldGuests, GUEST_CLEANUP_INTERVAL_MS);
 
-/** Fly.io stops the server with SIGINT on a deploy; save everyone first. */
-function shutdown(signal: string): void {
-  console.log(`${signal}: saving characters and stopping`);
-  try {
-    finishMatches();
-    characters.saveAll(sockets.keys());
-    characters.saveDeaths(sockets);
-    arenaStore.close();
-    store.close();
-    board.close();
-    friends.close();
-    adminTables.close();
-    chatStore.close();
-  } finally {
-    process.exit(0);
-  }
+function describeError(err: unknown): string {
+  return err instanceof Error ? (err.stack ?? String(err)) : String(err);
 }
-process.once("SIGINT", () => shutdown("SIGINT"));
-process.once("SIGTERM", () => shutdown("SIGTERM"));
+
+/** Saves everyone and stops the server. */
+function shutdown(reason: string, exitCode: number): void {
+  console.log(`${reason}: saving characters and stopping`);
+  const steps = [
+    finishMatches,
+    () => characters.saveAll(sockets.keys()),
+    () => characters.saveDeaths(sockets),
+    ...[arenaStore, store, board, friends, adminTables, chatStore].map((db) => () => db.close()),
+  ];
+  attemptAll(steps, (line) => console.log(line));
+  process.exit(exitCode);
+}
+// Fly.io stops the server with SIGINT on a deploy.
+process.once("SIGINT", () => shutdown("SIGINT", 0));
+process.once("SIGTERM", () => shutdown("SIGTERM", 0));
+// After an error in the game itself its state cannot be trusted: save, stop, and Fly.io starts the server again.
+process.once("uncaughtException", (err) => shutdown(`unexpected error: ${describeError(err)}`, 1));
 
 httpServer.listen(port, () => {
   const debug = options.debug ? " (debug features enabled)" : "";
