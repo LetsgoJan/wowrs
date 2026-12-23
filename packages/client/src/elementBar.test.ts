@@ -119,6 +119,7 @@ describe("the buttons of the combat styles", () => {
       expect(b.x + STYLE_RADIUS).toBeLessThan(first.x - ELEMENT_BAR_RADIUS);
       expect(b.y + STYLE_RADIUS).toBeLessThan(900);
     }
+    expect(buttons[1].y).toBe(first.y); // ranged is exactly next to the spells
     expect(buttons[1].y - buttons[0].y).toBeGreaterThan(2 * STYLE_RADIUS);
     expect(buttons[2].y - buttons[1].y).toBeGreaterThan(2 * STYLE_RADIUS);
     expect(spellButtonsLeft(1600)).toBeLessThan(buttons[0].x - STYLE_RADIUS);

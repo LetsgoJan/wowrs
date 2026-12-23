@@ -7,7 +7,7 @@ import { xpBarText } from "./xpBar";
 
 export const ELEMENT_BAR_RADIUS = 40;
 const GAP = 10;
-const MARGIN_BOTTOM = 16;
+const MARGIN_BOTTOM = 4;
 const BORDER = 3;
 const ACTIVE_BORDER = 7;
 const OUTLINE = 1.5;
@@ -16,7 +16,7 @@ const OUTLINE = 1.5;
 export const XP_BAR_WIDTH = ELEMENT_BAR_RADIUS * 2;
 export const XP_BAR_HEIGHT = 16;
 const LEVEL_TEXT_HEIGHT = 16;
-const XP_GAP = 4;
+const XP_GAP = 2;
 const XP_COLORS = { fill: "#ab47bc", background: "#e0e0e0", text: "#000" };
 
 export interface ElementSlot {
@@ -54,8 +54,8 @@ export function recallSpellPosition(screenWidth: number, screenHeight: number): 
 }
 
 /**
- * The buttons of the combat styles: a column of three small balls left of the elemental spells, as high as those with
- * their XP bars, with their keys left of them.
+ * The buttons of the combat styles: a column of three small balls left of the elemental spells, with the middle one
+ * (ranged) exactly next to them, and with their keys left of them.
  */
 export const STYLE_RADIUS = 18;
 const STYLE_GAP = 8;
@@ -69,8 +69,8 @@ const STYLE_COLOR = "#455a64";
 export function styleButtonPositions(screenWidth: number, screenHeight: number): { style: CombatStyle; x: number; y: number }[] {
   const first = elementBarLayout(screenWidth, screenHeight)[0];
   const x = first.x - ELEMENT_BAR_RADIUS - STYLE_MARGIN - STYLE_RADIUS;
-  const top = first.y - ELEMENT_BAR_RADIUS + STYLE_RADIUS;
-  return COMBAT_STYLES.map((style, i) => ({ style, x, y: top + i * (STYLE_RADIUS * 2 + STYLE_GAP) }));
+  const middle = (COMBAT_STYLES.length - 1) / 2;
+  return COMBAT_STYLES.map((style, i) => ({ style, x, y: first.y + (i - middle) * (STYLE_RADIUS * 2 + STYLE_GAP) }));
 }
 
 /** Where all the buttons at the bottom of the screen begin on the left, with the keys of the combat styles. */
