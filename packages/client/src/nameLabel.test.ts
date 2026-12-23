@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENT_COLORS, perElement, xpForLevel } from "@wowrs/shared";
-import { LABEL_BORDER_COLOR, nameLabel, nameLabelStyle } from "./nameLabel";
+import { LABEL_BORDER_COLOR, nameLabel, nameLabelStyle, shortLabel } from "./nameLabel";
 
 describe("nameLabel", () => {
   it("shows the name with the level of the active element", () => {
@@ -25,14 +25,20 @@ describe("nameLabel", () => {
   });
 });
 
+describe("shortLabel", () => {
+  it("is only the level, or nothing without one", () => {
+    expect(["Baby Crow (3)", "Alice (12)", "Wizard"].map(shortLabel)).toEqual(["(3)", "(12)", null]);
+  });
+});
+
 describe("nameLabelStyle", () => {
   it("draws an NPC's label in the color of its element with a dark border", () => {
     expect(nameLabelStyle({ isNpc: true, element: "lava", friendly: false })).toEqual({ fill: ELEMENT_COLORS.lava, border: LABEL_BORDER_COLOR });
     expect(nameLabelStyle({ isNpc: true, element: "ice", friendly: false }).fill).toBe(ELEMENT_COLORS.ice);
   });
 
-  it("draws a player's label black without a border", () => {
-    expect(nameLabelStyle({ isNpc: false, element: "lava", friendly: false })).toEqual({ fill: "#000", border: null });
+  it("draws a player's label white with the dark border", () => {
+    expect(nameLabelStyle({ isNpc: false, element: "lava", friendly: false })).toEqual({ fill: "#fff", border: LABEL_BORDER_COLOR });
   });
 });
 

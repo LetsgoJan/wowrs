@@ -33,7 +33,8 @@ import { drawStatsPanel } from "./statsPanel";
 import { drawBattleWall } from "./battleWall";
 import { drawTerrain } from "./terrain";
 import { drawFountainWater } from "./landmarkSprites";
-import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle } from "./nameLabel";
+import { drawLabels } from "./labels";
+import type { Obstacle } from "./labelLayout";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
 import { drawAncientBoss, isAncientBoss } from "./ancientBoss";
 import { drawAncientTree } from "./ancientTree";
@@ -170,8 +171,6 @@ export function render(
 
   // Players: a simple figure seen from above in the color of their element. NPCs: drawn as what
   // they are (see npcSprites). Both face the way they last moved.
-  ctx.font = "20px system-ui, sans-serif";
-  ctx.textAlign = "center";
   facing.keepOnly(balls.map((p) => p.id));
   // Pets float behind their players, under every character.
   const withPet = balls.filter((p) => p.pet && !p.isNpc);
@@ -214,30 +213,35 @@ export function render(
       ctx.stroke();
     }
 
-    if (p.name === ANCIENT_TREE) continue; // scenery: no name and no health
-
-    const label = nameLabel(p);
-    const style = nameLabelStyle(p);
-    atNormalSize(ctx, p.x, p.y - p.radius, zoom, () => {
-      const labelY = p.y - p.radius - 8;
-      if (style.border) {
-        ctx.lineWidth = LABEL_BORDER_WIDTH;
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = style.border;
-        ctx.strokeText(label, p.x, labelY);
-      }
-      ctx.fillStyle = style.fill;
-      ctx.fillText(label, p.x, labelY);
-    });
-
-    drawHealthBar(ctx, p, healthBarAlpha(p.id));
   }
+
+  // Over all characters: their health bars, and then their names, that keep out of the way of the bars and texts.
+  const named = balls.filter((p) => p.name !== ANCIENT_TREE); // scenery: no name and no health
+  const inTheWay: Obstacle[] = [];
+  const fighting = new Set<string>();
+  for (const p of named) {
+    const alpha = healthBarAlpha(p.id);
+    if (alpha <= 0) continue;
+    fighting.add(p.id);
+    const bar = drawHealthBar(ctx, p, alpha);
+    inTheWay.push({ id: p.id, left: bar.x * zoom, right: (bar.x + bar.width) * zoom, top: bar.y * zoom, bottom: (bar.y + HEALTHBAR_HEIGHT) * zoom });
+  }
+  /** A text above a ball, from `gap` pixels above its edge. */
+  const textAbove = (b: BallState, gap: number, width: number, height: number) => {
+    const bottom = (b.y - b.radius) * zoom - gap;
+    inTheWay.push({ id: b.id, left: b.x * zoom - width / 2, right: b.x * zoom + width / 2, top: bottom - height, bottom });
+  };
 
   if (me && job) drawOwnJob(ctx, job, me, timeMs, jobStartedAt);
 
   // What E and T do here, above the own name; other texts above the own ball go above it.
   const hints = own.hints ?? [];
-  if (me) atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => drawActionHints(ctx, me.x, me.y - me.radius, hints));
+  if (me && hints.length > 0) {
+    atNormalSize(ctx, me.x, me.y - me.radius, zoom, () => {
+      const width = drawActionHints(ctx, me.x, me.y - me.radius, hints);
+      textAbove(me, gapAboveBall(0), width, gapAboveBall(hints.length) - gapAboveBall(0));
+    });
+  }
 
   // What job NPCs say and what players write in the chat, above their name.
   let ownBubble = 0;
@@ -245,11 +249,16 @@ export function render(
     const npc = balls.find((b) => b.id === s.npcId);
     if (npc) {
       atNormalSize(ctx, npc.x, npc.y - npc.radius, zoom, () => {
-        const height = drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gapAboveBall(npc.id === myId ? hints.length : 0), s.text);
+        const gap = gapAboveBall(npc.id === myId ? hints.length : 0);
+        const { width, height } = drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gap, s.text);
+        textAbove(npc, gap, width, height);
         if (npc.id === myId) ownBubble = height;
       });
     }
   }
+
+  const pointer = own.mouse ? { x: camX + (own.mouse.x - width / 2) / zoom, y: camY + (own.mouse.y - height / 2) / zoom } : null;
+  drawLabels(ctx, { zoom, timeMs, balls: named, myId, middle: { x: camX, y: camY }, pointer, fighting, obstacles: inTheWay });
 
   // Swings of melee, projectiles of ranged and magic, and fire bullets, go over everything in the world.
   for (const b of balls) {
@@ -303,9 +312,8 @@ export function render(
   if (notice) drawNotice(ctx, width, height, notice);
 }
 
-/** Health bar below the ball: red = lost, green = remaining. */
-function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: number): void {
-  if (alpha <= 0) return;
+/** Health bar below the ball: red = lost, green = remaining. Returns where it is. */
+function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: number): { x: number; y: number; width: number } {
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
   // A big boss has a wider one.
   const width = Math.max(HEALTHBAR_WIDTH, p.radius * 1.6);
@@ -321,6 +329,7 @@ function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: numbe
   ctx.lineWidth = 1;
   ctx.strokeRect(x, y, width, HEALTHBAR_HEIGHT);
   ctx.restore();
+  return { x, y, width };
 }
 
 /**

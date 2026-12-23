@@ -20,14 +20,16 @@ export function gapAboveBall(hints: number): number {
   return hints > 0 ? HINT_GAP + hints * HEIGHT + (hints - 1) * STACK_GAP + 4 : NAME_GAP;
 }
 
-/** Draws the hints above the name of a ball whose upper edge is at (x, top), the first one lowest. Expects world coordinates. */
-export function drawActionHints(ctx: CanvasRenderingContext2D, x: number, top: number, hints: readonly ActionHint[]): void {
+/** Draws the hints above the name of a ball whose upper edge is at (x, top), the first one lowest, and returns how wide they are. Expects world coordinates. */
+export function drawActionHints(ctx: CanvasRenderingContext2D, x: number, top: number, hints: readonly ActionHint[]): number {
+  let widest = 0;
   ctx.save();
   ctx.font = FONT;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   hints.forEach(({ text, locked }, i) => {
     const width = ctx.measureText(text).width + PADDING * 2;
+    widest = Math.max(widest, width);
     const boxTop = top - HINT_GAP - HEIGHT - i * (HEIGHT + STACK_GAP);
     ctx.beginPath();
     ctx.roundRect(x - width / 2, boxTop, width, HEIGHT, 6);
@@ -37,4 +39,5 @@ export function drawActionHints(ctx: CanvasRenderingContext2D, x: number, top: n
     ctx.fillText(text, x, boxTop + HEIGHT / 2 + 1);
   });
   ctx.restore();
+  return widest;
 }

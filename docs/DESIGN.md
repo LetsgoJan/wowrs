@@ -1160,9 +1160,17 @@ combat style. Armour does nothing yet; it is only displayed.
 ## Interface
 - Name label: above every ball (player and NPC), its name followed by the level of its active
   element in parentheses, e.g. "Goblin (1)" or "Alice (12)"; for a player the level of that element in its active
-  combat style. A player's label is black. An NPC's label is
-  in the color of its element (that is how its element shows), with a dark border so it can be read
-  on any terrain.
+  combat style. A player's label is white. An NPC's label is
+  in the color of its element (that is how its element shows). All have a dark border, so they can be read
+  on any terrain. The text is 16 pixels, at any zoom.
+  - Labels are drawn over all balls and never cover each other. They also keep clear of health bars, speech bubbles
+    and action hints. One that would cover something moves up to the first free place, at most two rows; a thin
+    line then points to its ball.
+  - Who gets a place first: the player itself (always at its usual place), who the mouse points at, who is in a fight
+    (its health bar shows), other players, friendly NPCs, other NPCs; the closest first.
+  - Without room for the name only the level shows, "(1)"; without room for that, nothing until there is. Pointing at a
+    ball with the mouse always shows its whole label.
+  - A label keeps its place as long as that is free, and glides to a new one. Popups (damage, XP) are drawn over the labels.
 - Action hint: when E does something where the player stands, a small tooltip above the player's own
   name tells what (only that player sees it): white text on a dark semi-transparent background. It
   names what E acts on, the nearest one when there are several:

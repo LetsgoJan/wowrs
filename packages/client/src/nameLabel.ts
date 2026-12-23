@@ -14,16 +14,20 @@ export function nameLabel(ball: Pick<BallState, "name" | "element" | "elementLev
   return `${ball.name} (${level})`;
 }
 
-/** Width of the dark border around the text of an NPC's label, so it can be read on any terrain. */
+/** What is left of a label when there is no room for the name: the level, "(1)"; null when it has none. */
+export function shortLabel(label: string): string | null {
+  return /\(\d+\)$/.exec(label)?.[0] ?? null;
+}
+
+/** Width of the dark border around the text of a label, so it can be read on any terrain. */
 export const LABEL_BORDER_WIDTH = 4;
 export const LABEL_BORDER_COLOR = "#000";
 
 /**
  * How the label is drawn: an NPC's label is in the color of its element (that is how its element
- * shows) with a dark border; a player's label is black without a border (its figure already
- * shows its element). A friendly NPC (the Wizard) has no element: its label is white with the border.
+ * shows); a player's label is white (its figure already shows its element), and so is that of a
+ * friendly NPC (the Wizard), that has no element. All have a dark border.
  */
-export function nameLabelStyle(ball: Pick<BallState, "isNpc" | "element" | "friendly">): { fill: string; border: string | null } {
-  if (ball.friendly) return { fill: "#fff", border: LABEL_BORDER_COLOR };
-  return ball.isNpc ? { fill: ELEMENT_COLORS[ball.element], border: LABEL_BORDER_COLOR } : { fill: "#000", border: null };
+export function nameLabelStyle(ball: Pick<BallState, "isNpc" | "element" | "friendly">): { fill: string; border: string } {
+  return { fill: ball.isNpc && !ball.friendly ? ELEMENT_COLORS[ball.element] : "#fff", border: LABEL_BORDER_COLOR };
 }
