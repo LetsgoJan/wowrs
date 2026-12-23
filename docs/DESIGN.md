@@ -893,8 +893,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
    starting zone are done with it.
 
 ### The starting zone
-- A clearing in the forest on the Driftmoor Coast, closed by forest except for one road. The road begins at the newcomer spawn and passes the Wizard;
-  in the clearing are a pond, ten small groups of trees and a small house next to the spawn (only decoration: nobody can enter it). A new character has two first steps:
+- A clearing in the forest on the Driftmoor Coast, closed by forest except for one road. The road begins at the door of a small house and passes the newcomer spawn and the Wizard;
+  in the clearing are a pond, ten small groups of trees and a small house north of the spawn (only decoration: nobody can enter it). A new character has two first steps:
   it defeats the Wizard here, and then talks to the Wizard in Driftmoor. The task list shows them (see Tutorial tasks).
 - Until both are done:
   - who dies comes back on the newcomer spawn, not in the town;
