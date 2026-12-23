@@ -95,7 +95,9 @@ export interface OwnOverlay {
   dragged?: DraggedItem | null;
   /** Whether the General Store window is open: a click on armour in the inventory sells it. */
   store?: boolean;
-  /** The edges of the private battle the player is in, or null. */
+  /** The elemental spells and the recall spell do not show: the player does not have them yet (its first steps). */
+  noSpells?: boolean;
+  /** The edges that the player cannot leave (of a private battle, or of the starting zone), or null. */
   wall?: Bounds | null;
   /** How black the screen is (into and out of a private battle): 0 to 1. */
   black?: number;
@@ -291,8 +293,8 @@ export function render(
   // With balanced levels (in the arena) the spells show those.
   const styleXp = me?.balanced ? perElement(BALANCED_XP) : me?.styleXp ? me.styleXp[me.style] : (me?.elementXp ?? null);
   const styleLabel = me ? me.style.charAt(0).toUpperCase() + me.style.slice(1) : "Level";
-  drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
-  drawRecallSpell(ctx, width, height, me?.recall !== undefined);
+  if (!own.noSpells) drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
+  if (!own.noSpells) drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   drawStyleButtons(ctx, width, height, me ? me.style : null);
   if (me) drawStatsPanel(ctx, me, inspecting, own.bounty);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);

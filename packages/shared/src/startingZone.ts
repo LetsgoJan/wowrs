@@ -1,0 +1,48 @@
+import { TILE_SIZE } from "./constants";
+import type { Element } from "./elements";
+import { playerSpawnPoint, tileCenter, type Bounds, type GameMap, type Marker } from "./map";
+import { TOWN_MAP } from "./maps";
+import type { NewcomerStep } from "./tutorial";
+
+/**
+ * The starting zone (see Start of the game in docs/DESIGN.md): a clearing in the forest south-west of Driftmoor where
+ * new characters begin. A wall that nobody sees closes its only way out until the player defeated the Wizard there.
+ */
+
+/** Around the clearing; only its south side is not in the forest: the wall across the road (tiles 470-689, 780-951), near enough to the Wizard to see him call. */
+export const STARTING_ZONE: Bounds = { left: 470 * TILE_SIZE, top: 780 * TILE_SIZE, right: 690 * TILE_SIZE, bottom: 952 * TILE_SIZE };
+
+/** The map of the town as it is for a player that cannot leave the starting zone, also in its private battle with the Wizard. */
+export const STARTING_ZONE_MAP: GameMap = { ...TOWN_MAP, bounds: STARTING_ZONE };
+
+/** The map a player walks on: a map with the wall of the starting zone, as long as it did not defeat the Wizard. */
+export function mapForNewcomer(map: GameMap, step: NewcomerStep | undefined): GameMap {
+  return map === TOWN_MAP && step === "trial" ? STARTING_ZONE_MAP : map;
+}
+
+function markerPlace(map: GameMap, type: Marker): { x: number; y: number } | null {
+  const marker = map.markers.find((m) => m.type === type);
+  return marker ? { x: tileCenter(marker.tileX), y: tileCenter(marker.tileY) } : null;
+}
+
+/** Where a player appears on a map: a new character in its first steps in the starting zone, if the map has one. */
+export function spawnPointFor(map: GameMap, step: NewcomerStep | undefined): { x: number; y: number } {
+  return (step && markerPlace(map, "newcomerSpawn")) || playerSpawnPoint(map);
+}
+
+/** Where the Wizard of the starting zone stands. */
+export const NEWCOMER_WIZARD_PLACE = { ...markerPlace(TOWN_MAP, "newcomerWizardSpawn")!, radius: 10 };
+/** Where the Wizard of Driftmoor stands. */
+export const TOWN_WIZARD_PLACE = { ...markerPlace(TOWN_MAP, "wizardSpawn")!, radius: 10 };
+
+/** The element of the Wizard in the battle. */
+export const TRIAL_ELEMENT: Element = "fire";
+/** A wall that nobody sees shows from this distance between the player and the wall (units). */
+export const WALL_SIGHT = 80;
+/** What the Wizard calls when a player comes near the wall. */
+export const STAY_SPEECH = "Sorry, can't let you leave yet. Talk to me first!";
+/** What a player in its first steps is told when it wants to recall. */
+export const NEWCOMER_RECALL_NOTICE = "You can recall once you talked to the Wizard in Driftmoor.";
+
+/** The map that a private battle is on: there are two, and only the player in it sees it. */
+export type PrivateBattle = "village" | "trial";

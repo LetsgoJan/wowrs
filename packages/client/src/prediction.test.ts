@@ -72,6 +72,18 @@ describe("Predictor", () => {
     expect(p.update(100)).toEqual([]);
   });
 
+  it("goes on right away when a wall comes, without a new server state, and does not walk through it", () => {
+    const p = started();
+    p.changeWall({ ...MAP, bounds: { left: 0, top: 0, right: START + 50, bottom: 1000 } });
+    expect(p.position(0)).toEqual({ x: START, y: START });
+    p.setKeys(RIGHT);
+    for (let t = 50; t <= 1000; t += 50) p.update(t);
+    expect(p.position(1000)!.x).toBeCloseTo(START + 40);
+    p.changeWall(MAP);
+    for (let t = 1050; t <= 2000; t += 50) p.update(t);
+    expect(p.position(2000)!.x).toBeGreaterThan(START + 100);
+  });
+
   it("makes one numbered step per MOVE_STEP_MS with the keys held, and moves right away", () => {
     const p = started();
     p.setKeys(RIGHT);

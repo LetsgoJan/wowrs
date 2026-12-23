@@ -72,14 +72,14 @@ describe("the rough map", () => {
     expect(landAt(rough, 427, 860)).toBe("road");
   });
 
-  it("does not give away the dragon's nest, the stone circle, the outpost and the wreck", () => {
+  it("does not give away the dragon's nest, the outpost and the wreck", () => {
     const around = (x: number, y: number, r: number) => {
       const lands = new Set<string | null>();
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) lands.add(landAt(rough, x + dx, y + dy));
       return lands;
     };
     expect([...around(862, 84, 35)]).toEqual(["snow"]);
-    expect([...around(587, 960, 12)]).toEqual(["forest"]);
+    expect(around(588, 960, 6)).toContain("road"); // the way out of the starting zone
     for (const built of ["house", "pier", "road", "stone"]) {
       expect(around(868, 1190, 45)).not.toContain(built);
       expect(around(592, 1070, 15)).not.toContain(built === "road" || built === "stone" ? "none" : built);

@@ -1,9 +1,18 @@
 import { JOB_IDS, type JobId } from "./jobs";
 import { JOB_NPCS } from "./jobStations";
 
-/** The tutorial task list "Explore the world" (see Tutorial tasks in docs/DESIGN.md). */
+/** The tutorial task lists "Prove yourself" and "Explore the world" (see Tutorial tasks in docs/DESIGN.md). */
 
 export const TUTORIAL_TITLE = "Explore the world";
+/** The title of the task list of a player that is still in its first steps (see NewcomerStep). */
+export const NEWCOMER_TITLE = "Prove yourself";
+
+/**
+ * The first steps of a new character (see Start of the game in docs/DESIGN.md): "trial" until it defeated the Wizard
+ * of the starting zone, then "road" until it talked to the Wizard in Driftmoor.
+ */
+export type NewcomerStep = "trial" | "road";
+const NEWCOMER_STEPS: readonly unknown[] = ["trial", "road"] satisfies NewcomerStep[];
 /** How many items of its job a task asks to make, and then to hand in. */
 export const TUTORIAL_GOAL = 5;
 
@@ -15,8 +24,11 @@ export interface TutorialJobProgress {
   handedIn: number;
 }
 
-/** Per job how far the player is; a job that is missing: its NPC was not found (talked to) yet. */
-export type TutorialState = Partial<Record<JobId, TutorialJobProgress>>;
+/**
+ * Per job how far the player is; a job that is missing: its NPC was not found (talked to) yet.
+ * `newcomer`: it is still in its first steps; missing: those are done (also for characters from before there were any).
+ */
+export type TutorialState = Partial<Record<JobId, TutorialJobProgress>> & { newcomer?: NewcomerStep };
 
 /** What a task asks once its NPC was found: the verb and the items, e.g. "Catch" and "fish". */
 const TASK_WORDS: Record<JobId, { verb: string; items: string }> = {
@@ -32,9 +44,13 @@ const TASK_WORDS: Record<JobId, { verb: string; items: string }> = {
 /** The task after the 7 tasks of the jobs. */
 export const FIRST_QUEST_TASK = "Start your first quest";
 
-/** One line of the task list: the task of a job, or "quest" (FIRST_QUEST_TASK). */
+/** The tasks of the first steps. */
+export const DEFEAT_WIZARD_TASK = "Defeat the Wizard";
+export const FIND_WIZARD_TASK = "Talk to the Wizard in Driftmoor";
+
+/** One line of the task list: the task of a job, one of the first steps, or "quest" (FIRST_QUEST_TASK). */
 export interface TutorialTask {
-  id: JobId | "quest";
+  id: JobId | NewcomerStep | "quest";
   text: string;
   done: boolean;
 }
@@ -56,13 +72,25 @@ export function tutorialHandedIn(state: TutorialState, job: JobId, count: number
   if (progress && count > 0) progress.handedIn = Math.min(TUTORIAL_GOAL, progress.handedIn + count);
 }
 
+/** The title of the task list now. */
+export function tutorialTitle(state: TutorialState): string {
+  return state.newcomer ? NEWCOMER_TITLE : TUTORIAL_TITLE;
+}
+
 /**
- * The tasks now. First the 7 tasks of the jobs, in their order: "Find the Fisher" until its NPC was
+ * The tasks now. In the first steps of a new character only those of the Wizard. After that, first the 7 tasks of the jobs, in their order: "Find the Fisher" until its NPC was
  * found, then "Catch 5 fish (2/5)" until 5 were made, then "Hand in 5 fish (1/5)" until 5 were handed
  * in; then it is done. Once all 7 are done, they make way for one task: FIRST_QUEST_TASK. A player
  * that has a quest (`questStarted`) has no tasks at all (the list is gone), also when the 7 are not done.
  */
 export function tutorialTasks(state: TutorialState, questStarted: boolean): TutorialTask[] {
+  if (state.newcomer === "trial") return [{ id: "trial", text: DEFEAT_WIZARD_TASK, done: false }];
+  if (state.newcomer === "road") {
+    return [
+      { id: "trial", text: DEFEAT_WIZARD_TASK, done: true },
+      { id: "road", text: FIND_WIZARD_TASK, done: false },
+    ];
+  }
   if (questStarted) return [];
   const jobTasks = JOB_IDS.map((job): TutorialTask => {
     const progress = state[job];
@@ -82,6 +110,7 @@ export function parseTutorial(value: unknown): TutorialState {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
   const raw = value as Record<string, unknown>;
   const state: TutorialState = {};
+  if (NEWCOMER_STEPS.includes(raw.newcomer)) state.newcomer = raw.newcomer as NewcomerStep;
   const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(TUTORIAL_GOAL, Math.floor(n))) : 0);
   for (const job of JOB_IDS) {
     const progress = raw[job];

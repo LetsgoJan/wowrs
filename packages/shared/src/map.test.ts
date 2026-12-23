@@ -97,6 +97,8 @@ describe("map legend", () => {
       fireSpitter: "#f1e311",
       playerSpawn: "#e879d6",
       wizardSpawn: "#6a1b9a",
+      newcomerSpawn: "#d65fc4",
+      newcomerWizardSpawn: "#7b2fb0",
       choppableTree: "#2e7d32",
       oreRock: "#8c6239",
       iceSpot: "#66d9ff",

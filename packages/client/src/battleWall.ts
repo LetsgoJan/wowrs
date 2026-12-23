@@ -1,12 +1,10 @@
-import type { Bounds } from "@wowrs/shared";
+import { WALL_SIGHT, type Bounds } from "@wowrs/shared";
 
 /**
- * The wall around a private battle (see Forty Paces in docs/DESIGN.md). Nobody sees it, until the player comes near: then the
+ * The wall around a private battle (see Forty Paces in docs/DESIGN.md), and around the starting zone (see Start of the game). Nobody sees it, until the player comes near: then the
  * part next to the player shows as a haze of blue, waving water.
  */
 
-/** The wall shows from this distance between the player and the wall (units). */
-export const WALL_SIGHT = 80;
 /** How far along the wall it shows, to both sides of the player. */
 const WALL_REACH = 130;
 const PIECE = 5;

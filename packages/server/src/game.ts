@@ -1,6 +1,8 @@
 import {
   ANCIENT_ENT,
   BATTLE_MAP,
+  STARTING_ZONE_MAP,
+  type PrivateBattle,
   MAPS,
   MAP_IDS,
   STARTER_MAP,
@@ -30,15 +32,17 @@ import { ArenaHall } from "./arenaHall";
 import type { SavedProgress } from "./progress";
 import type { Viewer } from "./quests";
 import type { MapState } from "./stateMessage";
+import type { Battle } from "./battle";
 import { VillageAttack } from "./villageAttack";
+import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
 import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
  * player is on, passes player actions to that World, and moves players between maps when they
- * teleport at a Wizard or recall. A player that fights the sea in the fishing village does that in a
- * private copy of the town map (see Forty Paces in docs/DESIGN.md).
+ * teleport at a Wizard or recall. A player that fights the sea in the fishing village, or the Wizard of the
+ * starting zone, does that in a private copy of the town map (see Forty Paces and Start of the game in docs/DESIGN.md).
  */
 export class Game {
   /** The maps all players share. */
@@ -47,8 +51,8 @@ export class Game {
   readonly repeatXp = new RepeatXp();
   /** The settings of the arena, and the duel or ranked match that is going on. */
   readonly arena: ArenaHall;
-  /** The private battles, by the id of the player in it. `started`: the player sees everything, and the sea has come. */
-  private battles = new Map<string, { world: World; attack: VillageAttack; started: boolean }>();
+  /** The private battles, by the id of the player in it. `started`: the player sees everything, and the fight has begun. */
+  private battles = new Map<string, { world: World; kind: PrivateBattle; battle: Battle; started: boolean }>();
   private random: Random;
   /** The free cameras of developers (see Free camera in docs/DESIGN.md): on which map, and where. */
   private cameras = new Map<string, { mapId: MapId; x: number; y: number }>();
@@ -383,33 +387,39 @@ export class Game {
     for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) this.startBattle(id, this.worlds[m]);
   }
 
-  /** A player goes on, at the same place, in its own copy of the village, that it cannot walk out of: only it and the sea monsters are there. */
+  /**
+   * A player goes on, at the same place, in its own copy of the village, or of the starting zone when it did not defeat the
+   * Wizard there yet. It cannot walk out of it: only it and who it fights are there.
+   */
   private startBattle(id: string, from: World): void {
-    let attack!: VillageAttack;
-    const world = new World(this.random, BATTLE_MAP, from.mapId, (questWorld) => [(attack = new VillageAttack(questWorld, id))]);
+    const kind: PrivateBattle = from.player(id)?.tutorial?.newcomer === "trial" ? "trial" : "village";
+    let battle!: Battle;
+    const world = new World(this.random, kind === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP, from.mapId, (questWorld) => [
+      (battle = kind === "trial" ? new WizardTrial(questWorld, id) : new VillageAttack(questWorld, id)),
+    ]);
     world.repeatXp = this.repeatXp;
     movePlayer(id, from, world);
-    attack.prepare();
-    this.battles.set(id, { world, attack, started: false });
+    battle.prepare();
+    this.battles.set(id, { world, kind, battle, started: false });
   }
 
   /**
-   * The sea comes when its player sees everything. Players whose battle is over go back to the shared map, again with a
+   * The fight begins when its player sees everything. Players whose battle is over go back to the shared map, again with a
    * black screen in between. Battles that their player left (dead, recalled, disconnected) are gone.
    */
   private updateBattles(): void {
-    for (const [id, battle] of this.battles) {
-      const { world, attack } = battle;
+    for (const [id, going] of this.battles) {
+      const { world, battle } = going;
       if (!world.hasBall(id)) {
         this.battles.delete(id);
-      } else if (!battle.started) {
+      } else if (!going.started) {
         if (world.isCrossing(id)) continue;
-        battle.started = true;
-        attack.start();
+        going.started = true;
+        battle.start();
       } else if (world.crossed().includes(id)) {
         movePlayer(id, world, this.worlds[world.mapId]);
         this.battles.delete(id);
-      } else if (!attack.isOn()) {
+      } else if (!battle.isOn()) {
         world.startCrossing(id);
       }
     }
@@ -440,7 +450,7 @@ export class Game {
 
   /** The same for the private battles, by the id of the player in it. */
   takeBattleStates(): Map<string, MapState> {
-    return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world }]) => [id, { ...takeState(world), private: true }]));
+    return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world, kind }]) => [id, { ...takeState(world), private: kind }]));
   }
 }
 

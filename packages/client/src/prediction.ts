@@ -90,6 +90,14 @@ export class Predictor {
     this.offset = { x: 0, y: 0 };
   }
 
+  /**
+   * The same map gets a wall, or loses it (the starting zone): the ball stays where it is. It must not wait for a new
+   * state, as the server only sends one when something changed.
+   */
+  changeWall(map: GameMap): void {
+    this.map = map;
+  }
+
   /** The movement keys held now. */
   setKeys(keys: MoveInput): void {
     this.keys = { ...keys };

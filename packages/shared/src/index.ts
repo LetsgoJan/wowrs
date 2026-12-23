@@ -24,6 +24,7 @@ export * from "./combatStyles";
 export * from "./projectiles";
 export * from "./melee";
 export * from "./maps";
+export * from "./startingZone";
 export * from "./zones";
 export * from "./frelyordLayout";
 export * from "./view";

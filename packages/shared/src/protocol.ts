@@ -22,6 +22,7 @@ import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
 import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaMatches";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
+import type { PrivateBattle } from "./startingZone";
 import type { TutorialState } from "./tutorial";
 
 /** State of the movement keys. */
@@ -235,7 +236,7 @@ export type ServerMessage =
    * The map of the player after a tick: which map, its server time (ms), the balls near the player's
    * screen (see view.ts), and the
    * fire bullets fired near it and the bullets that hit something during this tick (clients draw the
-   * bullets themselves). `private`: a battle in a copy of the map (BATTLE_MAP), for this player alone.
+   * bullets themselves). `private`: a battle in a copy of the map (BATTLE_MAP or STARTING_ZONE_MAP), for this player alone.
    * It has only what is different from the previous state message to this player (see stateDelta.ts):
    * `balls` are those that came near, `changed` what changed on the others, `gone` the ids of those that
    * are not near any more, and `work` is there when it changed.
@@ -244,7 +245,7 @@ export type ServerMessage =
    * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
    * that would be empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: true }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */

@@ -51,13 +51,14 @@ const FROSTPEAK_TOWN: readonly Point[] = [
 /** Eldergrove and the land of the town, from north to south: around the woodcutter's clearing, with two strips towards the town. */
 const ELDERGROVE_TOWN: readonly Point[] = [
   [600, 548], [612, 572], [640, 582], [652, 598], [640, 612], [612, 636], [590, 636], [584, 622], [540, 622], [508, 632],
-  [494, 650], [482, 682], [486, 712], [498, 745], [490, 772], [500, 792], [545, 803], [590, 797], [618, 788], [648, 780],
+  [494, 650], [482, 682], [486, 712], [498, 745], [490, 772], [500, 786], [545, 787], [590, 786], [618, 784], [648, 780],
   [660, 792], [648, 808],
 ];
 
 /** Eldergrove and the Driftmoor Coast, from north to south, ending in the sea. */
 const ELDERGROVE_DRIFTMOOR: readonly Point[] = [
-  [648, 808], [628, 820], [606, 836], [596, 852], [560, 872], [530, 888], [498, 900], [484, 925], [488, 965], [498, 1000],
+  // Around the starting zone, which is all on the side of the coast.
+  [648, 808], [628, 802], [600, 791], [545, 791], [500, 796], [480, 815], [474, 835], [474, 862], [498, 890], [498, 900], [484, 925], [488, 965], [498, 1000],
   [490, 1030], [476, 1052], [480, 1090], [494, 1115], [490, 1140], [482, 1165], [490, 1200], [490, 1250],
 ];
 

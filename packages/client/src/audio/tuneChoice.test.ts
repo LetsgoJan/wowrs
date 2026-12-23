@@ -60,16 +60,22 @@ describe("changing the tune", () => {
   it("the Tide Warden keeps his tune until the player leaves the battle", () => {
     const part = new BattlePart();
     const parts = ([[false, []], [true, ["Tide Brute"]], [true, ["Tide Warden"]], [true, []], [false, []], [true, []]] as const).map(([inBattle, names]) => {
-      part.update(inBattle, names.map((name) => ({ name })), { x: 0, y: 0 });
+      part.update(inBattle ? "village" : null, names.map((name) => ({ name })), { x: 0, y: 0 });
       return part.current;
     });
     expect(parts).toEqual([null, "sea", "warden", "warden", null, "sea"]);
   });
 
+  it("the Wizard of the starting zone has the tune of a boss", () => {
+    const part = new BattlePart();
+    part.update("trial", [{ name: "Wizard" }], { x: 0, y: 0 });
+    expect(tuneOf({ mapId: "town", zone: "Driftmoor Coast", battle: part.current })).toBe("tideWarden");
+  });
+
   it("the Eldergrove Ancient has its tune for who is in the grove while it is awake", () => {
     const part = new BattlePart();
     const at = (names: string[], me: { x: number; y: number } | null) => {
-      part.update(false, names.map((name) => ({ name })), me);
+      part.update(null, names.map((name) => ({ name })), me);
       return part.current;
     };
     const edge = GROVE.x + GROVE_ARENA.radius;

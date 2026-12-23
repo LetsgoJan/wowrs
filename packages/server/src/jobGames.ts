@@ -143,7 +143,8 @@ export class JobSystems {
     for (const board of this.boards) {
       options.push({ distance: distanceToSpot(player, board), hint: board.hint, act: () => this.jobs.tell(player.id, { type: "board", board: board.kind }) });
     }
-    for (const wizard of this.wizards) {
+    // In its first steps a player has no shop yet: the Wizard only talks (see Newcomers).
+    for (const wizard of player.tutorial?.newcomer ? [] : this.wizards) {
       if (Math.hypot(player.x - wizard.x, player.y - wizard.y) > WIZARD_RANGE) continue;
       options.push({
         distance: Math.min(distanceToSpot(player, wizard), JOB_START_RANGE),

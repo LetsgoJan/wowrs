@@ -11,6 +11,7 @@ import { ArmourDrops } from "./armourDrops";
 import { DragonTalisman } from "./dragonTalisman";
 import { EldergroveBoss } from "./eldergroveBoss";
 import { GiantsRing } from "./giantsRing";
+import { Newcomers } from "./newcomers";
 import type { KeyAction } from "./jobGames";
 import { distanceToSpot, type JobEvent } from "./jobs";
 
@@ -55,6 +56,8 @@ export interface QuestWorld {
   callNpc(type: CalledNpcType, x: number, y: number): string;
   /** The screen of the player gets black, and it goes on in a private copy of the village, where the sea attacks (see VillageAttack). */
   enterBattle(id: string): void;
+  /** Opens a dialog for a player, that closes when it walks away from the place. */
+  openDialog(id: string, dialog: Dialog, place: QuestPlace): void;
   /** Is this player in a dialog? */
   talking(id: string): boolean;
   /** The ball with this id, while it is in the world. */
@@ -94,7 +97,7 @@ export interface Quest {
 }
 
 /** Who looks at the world: a player, also a dead one. */
-export type Viewer = Pick<Ball, "id" | "x" | "y" | "quests">;
+export type Viewer = Pick<Ball, "id" | "x" | "y" | "quests" | "tutorial">;
 
 /** A page with only a button to go on (to the next page) or to close it. */
 export function say(speaker: string, text: string, button = "Goodbye", next?: DialogOption["choose"]): Dialog {
@@ -127,7 +130,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new FortyPaces(world), new EldergroveBoss(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {
@@ -181,7 +184,8 @@ export class Quests {
     }
   }
 
-  private open(player: Ball, dialog: Dialog | null, place: QuestPlace): void {
+  /** Opens a dialog for a player, or closes the one it is in (null). */
+  open(player: Ball, dialog: Dialog | null, place: QuestPlace): void {
     if (dialog) this.dialogs.set(player.id, { dialog, place });
     else this.dialogs.delete(player.id);
   }

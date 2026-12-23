@@ -91,6 +91,7 @@ describe("characters", () => {
   it("saves on leaving, and a returning character continues where it was", async () => {
     const { world, store, characters } = setup();
     await characters.register("a", "Alice", "1234");
+    delete world.worldOf("a")!.player("a")!.tutorial!.newcomer; // it has its elemental spells
     world.unlockSpell("a", "ice");
     world.setElement("a", "ice");
     world.damage("a", 30);
@@ -135,6 +136,7 @@ describe("characters", () => {
       teleportUnlocked: false,
       scrollBought: false,
       counts: { deaths: 1 },
+      tutorial: { newcomer: "trial" },
     });
     await characters.login("a", "Alice", "1234", IP);
     const back = world.progress("a")!;
@@ -151,7 +153,7 @@ describe("characters", () => {
     const xp = world.progress("a")!.styleXp.melee;
     world.damage("a", 10_000);
     characters.saveDeaths(new Set(["a"]));
-    expect(characters.diedAt("a")).toEqual({ mapId: "town", ...SPAWN });
+    expect(characters.diedAt("a")).toEqual({ mapId: "town", ...SPAWN, tutorial: { newcomer: "trial" } });
     expect(characters.playerInfo("a")!.name).toBe("Alice");
 
     expect(characters.respawn("a")).toEqual({ type: "respawned" });

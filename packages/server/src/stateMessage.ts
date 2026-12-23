@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type PrivateBattle, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
 import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */
@@ -20,7 +20,7 @@ export interface MapState {
   damage?: DamageDone[];
   work: WorkState;
   /** Only there in a private battle. */
-  private?: true;
+  private?: PrivateBattle;
 }
 
 /** Rounds to this many decimals. */
@@ -158,7 +158,7 @@ export class StateMessages {
       type: "state",
       mapId,
       time,
-      ...(this.state.private ? { private: true as const } : {}),
+      ...(this.state.private ? { private: this.state.private } : {}),
       ...(hits.length > 0 ? { hits } : {}),
       ...(shotsNear.length > 0 ? { shots: shotsNear } : {}),
       ...(endsNear.length > 0 ? { projectileEnds: endsNear } : {}),

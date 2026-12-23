@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { JOB_IDS } from "./jobs";
-import { TUTORIAL_GOAL, parseTutorial, tutorialHandedIn, tutorialMade, tutorialTalked, tutorialTasks, type TutorialState } from "./tutorial";
+import { TUTORIAL_GOAL, tutorialTitle, parseTutorial, tutorialHandedIn, tutorialMade, tutorialTalked, tutorialTasks, type TutorialState } from "./tutorial";
+
+describe("the first steps of a new character", () => {
+  it("are to defeat the Wizard and to find him in Driftmoor, before the other tasks", () => {
+    expect(tutorialTitle({ newcomer: "trial" })).toBe("Prove yourself");
+    expect(tutorialTasks({ newcomer: "trial" }, false)).toEqual([{ id: "trial", text: "Defeat the Wizard", done: false }]);
+    // Also for who already talked to a job NPC, or started a quest on the way.
+    const road: TutorialState = { newcomer: "road" };
+    tutorialTalked(road, "fishing");
+    expect(tutorialTasks(road, true).map((t) => [t.text, t.done])).toEqual([["Defeat the Wizard", true], ["Talk to the Wizard in Driftmoor", false]]);
+    expect(tutorialTitle({})).toBe("Explore the world");
+  });
+
+  it("are saved; anything else is not a step", () => {
+    expect(parseTutorial({ newcomer: "road" })).toEqual({ newcomer: "road" });
+    expect(parseTutorial({ newcomer: "x" })).toEqual({});
+  });
+});
 
 describe("tutorial tasks", () => {
   it("start with finding the 7 job NPCs, in the order of the jobs", () => {

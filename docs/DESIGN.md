@@ -94,6 +94,8 @@
   | #f1e311 | fire spitter (see Hazards) | as the terrain around it (an active volcano) |
   | #e879d6 | player spawn | yes |
   | #6a1b9a | wizard spawn (see Elemental spells) | yes (the Wizard stands on it) |
+  | #d65fc4 | newcomer spawn (see The starting zone) | yes |
+  | #7b2fb0 | newcomer wizard spawn (see The starting zone) | yes (the Wizard of the starting zone stands on it) |
   | #a0522d | house | no |
   | #5d3a1a | wooden wall | no |
   | #c19a6b | pier | yes |
@@ -211,7 +213,8 @@
   round grey stone seen from above (lit from the upper left, with a shadow to the lower right), with the symbol
   of its element in the middle: fire a flame, lava a glowing pool of molten rock, earth a mountain,
   nature a leaf, ice a snowflake, water a drop, air three white rising plumes.
-- Every map built from an image has exactly one player spawn and exactly one wizard spawn. The inside of a house
+- Every map built from an image has exactly one player spawn and exactly one wizard spawn; the map of the town also has
+  one newcomer spawn and one newcomer wizard spawn (see The starting zone). The inside of a house
   (see Insides of houses) has a player spawn and no Wizard.
 - Houses, doors, the wooden wall, the pier and ships (used in the starter town) are drawn flat, seen
   from above. Every house (a group of connected house tiles) gets its own roof, chosen from the
@@ -438,9 +441,10 @@
     The sandbank is the only way to it;
   - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
   - two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
-  - the stone circle: nine standing stones around a stone floor in a clearing in the forest, at the
-    end of a path.
-- NPCs (56 in all). Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+  - the starting zone: a clearing in the forest in the north-west, where new characters begin (see The starting zone). A
+    road leads from it to the coast road.
+- NPCs (71 in all). In the starting zone: 6 Baby Goblins, 5 Baby Mosquitoes and 4 Baby Crows, away from where new characters
+  begin, from the Wizard and from the way between them. Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
   Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
   Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape, the rocks and the beach in the west.
   They live away from the roads: a player on the coast road, the beach to the west or the cape does not come
@@ -453,9 +457,8 @@
   dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
   the west it is dark grass; in between they run into each other.
 - There are two roads in: the west road of the town, past the woodcutter, and the beach of the
-  Driftmoor Coast, where a road goes into the forest. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: two
-  to the grass around the town, north and south of the woodcutter's clearing, and from the southern one a
-  branch to the Driftmoor Coast. Two more passages go to the Driftmoor Coast further south. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
+  Driftmoor Coast, where a road goes into the forest. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: one
+  to the grass around the town, north of the woodcutter's clearing, and two to the south of the Driftmoor Coast. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
   the forest. Narrower paths of ground lead from the loop to the places and to the beach.
 - Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island and the rocks in the sea cannot be reached.
@@ -862,9 +865,34 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
    account (not after logging in), the menu (see Menu) is folded out then, everything else is dark, and a big arrow points
    at the i (how to play). Nothing else works, also not the keys, until the player clicked the i. The browser
    remembers that, so it comes only once (and never when the browser blocks storage).
-3. A new character starts with a random element, always in the starter town on its player spawn
-   (see Map), in the center of that tile. All their elemental spells are locked (see Elemental spells), but they appear next
-   to the Wizard. An existing character continues where it was saved (see Characters and saving).
+3. A new character (a guest or an account) starts with a random element in the starting zone, on the newcomer spawn (see Map), in the
+   center of that tile. An existing character continues where it was saved (see Characters and saving); characters from before there was a
+   starting zone are done with it.
+
+### The starting zone
+- A clearing in the forest on the Driftmoor Coast, closed by forest except for one road. A new character has two first steps:
+  it defeats the Wizard here, and then talks to the Wizard in Driftmoor. The task list shows them (see Tutorial tasks).
+- Until both are done:
+  - who dies comes back on the newcomer spawn, not in the town;
+  - the elemental spells and the recall spell do not show and do not work, also not near a Wizard. Trying to recall
+    says "You can recall once you talked to the Wizard in Driftmoor.";
+  - the Wizards have no shop and no teleport for the player: E talks.
+- The wall: until the Wizard is defeated, nobody can walk past a wall across the road, just south of him. Nobody sees it, until the player comes within
+  80 units: then it shows as the wall of a private battle (see Forty Paces). At that moment the Wizard calls (a speech
+  bubble): "Sorry, can't let you leave yet. Talk to me first!", once every time the player comes near.
+- The Wizard of the starting zone looks like every Wizard. E talks to him: he welcomes the player, and does not let it go before it
+  proved itself by defeating him. The player accepts the fight, or not yet.
+- The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
+  back with a black screen, as in Forty Paces.
+  - The Wizard is level 10 in fire, with 120 max health, 4 attack, speed 150 and no armour. He chases the player through the whole clearing.
+  - Every 3 seconds he goes on to the next combat style: melee, ranged, magic, and again.
+  - A new character of any element can beat him in any combat style by just attacking all the time; who does nothing loses (tests play this out).
+  - Lost (the player dies): it starts again on the newcomer spawn and can try again as often as it wants.
+  - Won: the player has full health, and the Wizard tells it to follow the road to Driftmoor and to talk to him again there. When
+    that talk is closed the player goes back.
+- From then on the Wizard of the starting zone is gone for that player, and so is the wall. It can walk in and out as it likes.
+- The first talk with the Wizard in Driftmoor explains that he can change its element, and what the altars are for. During that talk its elemental spells
+  and the recall spell appear. From then on it comes back in the town when it dies, the Wizard has his shop, and the tasks "Explore the world" begin.
 
 ## Elemental spells
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
@@ -893,7 +921,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   message), or "Click the teleport scroll in your inventory first." when they have one. Characters that were in Frelyord when teleporting became locked got it unlocked for
   free, so nobody was stuck there. There is no cooldown. Health, XP, spells and the active element stay as they are. NPCs that had aggro on
   the player lose it (as when the player left).
-- Recall: a spell every player always has, on every map, on key B. The player stands still for 3 seconds and
+- Recall: a spell every player has, on every map, on key B (a new character only after its first steps, see The starting zone). The player stands still for 3 seconds and
   slowly turns white (everybody sees it). Completely white, they are teleported to the player spawn of the
   starter town, also from the town itself. Walking (holding a movement key) or taking any damage stops
   it: the player has its own colors again and has to start over. Pressing B again during a recall does
@@ -1324,7 +1352,10 @@ combat style. Armour does nothing yet; it is only displayed.
 
 ### Tutorial tasks
 - Right below the menu (below the "Save progress" button of guests, when it is there) a task list in the style of the
-  chat box, only in the game. Its title is "Explore the world" with how many tasks are done, e.g. "Explore the world (2/7)".
+  chat box, only in the game.
+- A new character first has the list "Prove yourself" (see The starting zone), with the task "Defeat the Wizard" (0/1). After that
+  it is done, and "Talk to the Wizard in Driftmoor" comes below it (1/2). Talking to job NPCs on the way already counts for the next list.
+- After that talk the title is "Explore the world" with how many tasks are done, e.g. "Explore the world (2/7)".
 - It has 7 tasks, one per job in the order of the Jobs table. Each starts as "Find the <job NPC>" ("Find the Fisher",
   "Find the Smith", ...). Talking to that NPC (E) changes it into making 5 items of its job: "Catch 5 fish",
   "Chop 5 logs", "Mine 5 copper ore", "Smelt 5 iron bars", "Cook 5 meat", "Saw 5 ice blocks", "Brew 5 barrels of ale",
@@ -1368,7 +1399,7 @@ combat style. Armour does nothing yet; it is only displayed.
   their places to nobody else.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
 - Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
-- The map does not give away the stone circle, the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
+- The map does not give away the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
   it shows the land around them instead.
 
 ## Audio
@@ -1388,7 +1419,7 @@ combat style. Armour does nothing yet; it is only displayed.
   - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp.
 
   The private battle in the fishing village (see Quests) has two tunes of its own: for the sea monsters a slow, threatening one with a drum,
-  a horn and bells, and from when the Tide Warden comes until the player leaves the battle a fast, heavy one (about 1.5 minutes) where the
+  a horn and bells, and from when the Tide Warden comes until the player leaves the battle (and in the battle with the Wizard of the starting zone) a fast, heavy one (about 1.5 minutes) where the
   horn and the fiddle take turns over a drum that does not stop. They fade over right away and start again without a silence.
 
   The Eldergrove Ancient has a tune of its own too (about 2 minutes), for every player in its grove while it is awake: it begins with the notes of the tune of

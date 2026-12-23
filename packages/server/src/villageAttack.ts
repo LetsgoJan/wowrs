@@ -21,7 +21,8 @@ import {
 import type { Ball } from "./ball";
 import { touching } from "./combat";
 import { STEP } from "./fortyPacesState";
-import type { Quest, QuestWorld } from "./quests";
+import type { Battle } from "./battle";
+import type { QuestWorld } from "./quests";
 
 /**
  * The attack on the fishing village in "Forty Paces" (see Quests in docs/DESIGN.md). First the sea
@@ -82,7 +83,7 @@ export const VILLAGER = { health: 70, attack: 6, speed: 190 } as const;
 /** Where the sailors come out of the sea when he puts up his shield: one on each side of the pier. */
 const SAILOR_PLACES = LANDING_PLACES.slice(0, 2);
 
-export class VillageAttack implements Quest {
+export class VillageAttack implements Battle {
   private stage: "none" | "wave" | "quiet" | "warden" = "none";
   /** The monsters that are there now, without the Tide Warden. */
   private monsters: string[] = [];

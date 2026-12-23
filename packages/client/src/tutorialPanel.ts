@@ -1,4 +1,4 @@
-import { TUTORIAL_TITLE, tutorialTasks, type TutorialState } from "@wowrs/shared";
+import { tutorialTasks, tutorialTitle, type TutorialState } from "@wowrs/shared";
 
 const COLLAPSED_KEY = "wowrs-tutorial-collapsed";
 
@@ -7,7 +7,7 @@ type TutorialStorage = Pick<Storage, "getItem" | "setItem">;
 /** The title of the task list with how many of its tasks are done, e.g. "Explore the world (2/7)". */
 export function tutorialHeading(state: TutorialState, questStarted: boolean): string {
   const tasks = tutorialTasks(state, questStarted);
-  return `${TUTORIAL_TITLE} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
+  return `${tutorialTitle(state)} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
 }
 
 /** Whether the task list is collapsed, as the browser remembers it (not collapsed when it cannot). */

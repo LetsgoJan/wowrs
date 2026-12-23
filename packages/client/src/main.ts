@@ -14,6 +14,11 @@ import {
   type BallState,
   CHAT_MAX_LENGTH,
   BATTLE_MAP,
+  STARTING_ZONE_MAP,
+  mapForNewcomer,
+  type GameMap,
+  type NewcomerStep,
+  type PrivateBattle,
   isUsable,
   moveItem,
   type ItemType,
@@ -171,8 +176,17 @@ let myId: string | null = null;
 let mapId: MapId | null = null;
 /** How far the camera is zoomed in, with the mouse wheel. */
 const viewZoom = new ViewZoom();
-/** Is the own player in a private battle? */
-let inPrivate = false;
+/** The private battle the own player is in, or null. */
+let inPrivate: PrivateBattle | null = null;
+/** The first steps a new character is in (see Start of the game in docs/DESIGN.md); undefined once they are done. */
+let newcomer: NewcomerStep | undefined;
+
+/** The map the own player walks on, with a wall around what it cannot leave: a private battle, or the starting zone. */
+function walkingMap(): GameMap | null {
+  if (inPrivate) return inPrivate === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
+  return mapId && mapForNewcomer(MAPS[mapId], newcomer);
+}
+
 /** Predicts the own ball, so moving responds right away (new for every connection). */
 let predictor = new Predictor();
 // The free camera of a developer (see Free camera in docs/DESIGN.md): while it is on, the movement keys move it.
@@ -469,6 +483,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   hideDeath();
   guestPanel.reset();
   tutorialPanel.reset();
+  newcomer = undefined;
   accountTab.show(null);
   menu.allowDebug(false);
   menu.allowAdmin(false);
@@ -598,6 +613,10 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       sounds.add({ sound: "chime" });
     } else if (msg.type === "tutorial") {
       tutorialPanel.update(msg.tutorial);
+      const before = walkingMap();
+      newcomer = msg.tutorial.newcomer;
+      const after = walkingMap();
+      if (after && after !== before) predictor.changeWall(after); // the wall of the starting zone is there, or gone
     } else if (msg.type === "quests") {
       quests = msg.quests;
       tutorialPanel.setQuestStarted(quests.length > 0);
@@ -674,11 +693,13 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   swings.clear();
   damagePopups.clear();
   stopShooting();
-        predictor.changeMap(MAPS[mapId]);
-      } else if (inPrivate !== (msg.private ?? false)) {
+        inPrivate = msg.private ?? null;
+        predictor.changeMap(walkingMap()!);
+      } else if (inPrivate !== (msg.private ?? null)) {
         // Into or out of a private battle: the same place, but other balls, another clock and a wall around it.
         screenFade.arrive(now);
-        predictor.changeMap(msg.private ? BATTLE_MAP : MAPS[mapId]);
+        inPrivate = msg.private ?? null;
+        predictor.changeMap(walkingMap()!);
         lastBalls = null;
         bulletSounds.clear();
         snapshots.clear();
@@ -688,7 +709,6 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   damagePopups.clear();
   stopShooting();
       }
-      inPrivate = msg.private ?? false;
       const me = msg.balls.find((b) => b.id === myId);
       battlePart.update(inPrivate, msg.balls, mapId === "town" ? (me ?? fallen) : null);
       snapshots.push(msg.time, msg.balls, now);
@@ -836,7 +856,7 @@ window.addEventListener("blur", () => {
 
 /** The spell at a point of the screen that a click casts, or null. */
 function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
-  if (!possessions || fallen || coveredByPanel(x, y)) return null;
+  if (!possessions || fallen || newcomer || coveredByPanel(x, y)) return null;
   return spellAt(canvas.clientWidth, canvas.clientHeight, x, y);
 }
 
@@ -967,7 +987,7 @@ function clickItem(slot: number, item: ItemType | null): void {
 /** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   const hints: ActionHint[] = actionHint ? [{ text: keys.text(actionHint) }] : [];
-  if (nearWizard(me, balls) && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !possessions?.teleportUnlocked });
+  if (nearWizard(me, balls) && !newcomer && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !possessions?.teleportUnlocked });
   return hints;
 }
 
@@ -1049,7 +1069,8 @@ function frame() {
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
         quest: quests.find((q) => q.id === "fortyPaces") ?? null,
-        wall: inPrivate ? BATTLE_MAP.bounds : null,
+        wall: walkingMap()?.bounds ?? null,
+        noSpells: newcomer !== undefined,
         black: screenFade.alpha(now),
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),

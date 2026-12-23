@@ -103,7 +103,7 @@ export class Characters {
     if (!hashed.here) return null;
     // Someone else may have created this name in the meantime.
     if (this.store.load(name)) return refuse("taken");
-    const added = this.world.addPlayer(id, name);
+    const added = this.world.addPlayer(id, name, { newcomer: true });
     if (!added.ok) return refuse(added.error);
     this.store.create(name, hashed.result, this.world.progress(id)!);
     this.guests.delete(id);
@@ -128,7 +128,7 @@ export class Characters {
     }
     const name = this.freeGuestName();
     const newToken = randomBytes(32).toString("hex");
-    const added = this.world.addPlayer(id, name);
+    const added = this.world.addPlayer(id, name, { newcomer: true });
     if (!added.ok) return refuse(added.error);
     this.store.createGuest(name, hashToken(newToken), this.world.progress(id)!);
     this.guests.set(id, { name, playedMs: 0 });
@@ -146,9 +146,9 @@ export class Characters {
   }
 
   /** What a dead player still looks at: where it died. */
-  diedAt(id: string): { mapId: MapId; x: number; y: number; quests: SavedProgress["quests"] } | undefined {
+  diedAt(id: string): { mapId: MapId; x: number; y: number; quests: SavedProgress["quests"]; tutorial: SavedProgress["tutorial"] } | undefined {
     const death = this.dead.get(id);
-    return death && { mapId: death.mapId, x: death.x, y: death.y, quests: death.progress.quests };
+    return death && { mapId: death.mapId, x: death.x, y: death.y, quests: death.progress.quests, tutorial: death.progress.tutorial };
   }
 
   /** The name and element of a player, dead or alive (for the chat). */

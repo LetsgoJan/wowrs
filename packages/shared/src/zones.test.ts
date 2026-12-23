@@ -96,7 +96,7 @@ describe("the town map", () => {
     }
     const reached = (x: number, y: number) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => seen[(y + dy) * width + x + dx] === 1);
     for (const m of markers.filter((m) => !isBlocked(TOWN_MAP, m.tileX, m.tileY))) expect([m.type, m.tileX, m.tileY, reached(m.tileX, m.tileY)]).toEqual([m.type, m.tileX, m.tileY, true]);
-    // The ancient tree, the lake and its island, the lumber camp, the ruin, the swamp, the stone circle, the lamps on the cape, the beach of the wreck, the mine and the glacier.
+    // The ancient tree, the lake and its island, the lumber camp, the ruin, the swamp, the way out of the starting zone, the lamps on the cape, the beach of the wreck, the mine and the glacier.
     for (const [x, y] of [[300, 830], [308, 622], [334, 586], [438, 590], [52, 656], [71, 918], [588, 960], [711, 1192], [581, 1066], [52, 309], [148, 112]]) {
       expect([x, y, reached(x, y)]).toEqual([x, y, true]);
     }
@@ -177,17 +177,21 @@ describe("the Driftmoor Coast", () => {
   const canReach = (x: number, y: number) => reach[tileAt(EAST + x, y)] === 1;
   const spawns = spawnsOf("Driftmoor Coast").map((m) => ({ ...m, tileX: m.tileX - EAST, tileY: m.tileY - NORTH }));
 
-  it("can be walked from the town to the cape, the village, the beach of the wreck, the western lamps, the stone circle, the island and the beach", () => {
+  it("can be walked from the town to the cape, the village, the beach of the wreck, the western lamps, the starting zone, the island and the beach", () => {
     for (const [x, y] of [[221, 792], [366, 570], [91, 666], [7, 680], [98, 560], [334, 756], [400, 430], [276, 440]]) {
       expect([x, y, canReach(x, y)]).toEqual([x, y, true]);
     }
   });
 
-  it("has only NPCs, each where players can reach it: weak ones near the town, stronger ones to the west and on the far beaches", () => {
-    expect(spawns.length).toBe(56);
+  it("has only NPCs, each where players can reach it: weak ones near the town and in the starting zone, stronger ones to the west and on the far beaches", () => {
+    expect(spawns.length).toBe(56 + 15);
     for (const m of spawns) {
       const type = NPC_TYPES.find((t) => t.spawnMarker === m.type)!;
       expect(canReach(m.tileX, m.tileY)).toBe(true);
+      if (m.tileX < 200 && m.tileY < 567) {
+        expect(type.name).toMatch(/^Baby /); // the starting zone (see startingZone.test.ts)
+        continue;
+      }
       if (type.name.startsWith("Baby ")) expect([m.tileX > 250, m.tileY < 640]).toEqual([true, true]);
       else expect(m.tileX < 255 || m.tileY > 655).toBe(true);
     }
@@ -228,9 +232,7 @@ const ELDERGROVE_WAYS: [number, number][] = [
   [483, 692], // the west road of the town
   [479, 1080], // the beach
   [650, 605], // the narrow passages to the town ...
-  [654, 789],
-  [594, 852], // ... and to the Driftmoor Coast
-  [485, 918],
+  [485, 918], // ... and to the Driftmoor Coast
   [477, 1047],
   ...ELDERGROVE_PASSES,
 ];
@@ -251,7 +253,7 @@ describe("Eldergrove", () => {
     expect(zoneOf(557, 715)).toBeUndefined(); // the woodcutter's clearing
     expect(zoneOf(470, 1085)).toBe("Eldergrove"); // the beach
     expect(zoneOf(490, 1075)).toBe("Driftmoor Coast");
-    expect([zoneOf(560, 609), zoneOf(560, 811)]).toEqual(["Eldergrove", "Eldergrove"]); // its strips towards the town
+    expect([zoneOf(560, 609), zoneOf(560, 811)]).toEqual(["Eldergrove", "Driftmoor Coast"]); // its strip towards the town, and the starting zone
   });
 
   it("can be walked to the ancient tree, the lake and its island, the lumber camp, the ruin, the swamp and the beach", () => {

@@ -74,8 +74,6 @@ const WEIGHT: Partial<Record<Land, number>> = { road: 2.4, sea: 1.5, stone: 1.5,
 
 /** Places of the quest, and the nest of the dragon, that the map does not give away (tiles): everything in `hide` within `radius` of the line becomes the land around it. */
 const SECRETS: readonly { from: readonly [number, number]; to: readonly [number, number]; radius: number; hide: readonly Land[]; as: Land }[] = [
-  // The stone circle, and the path to it.
-  { from: [587, 960], to: [626, 1050], radius: 19, hide: ["road", "stone", "meadow", "grass"], as: "forest" },
   // The pirate outpost, with its pier and ship.
   { from: [822, 1165], to: [895, 1190], radius: 32, hide: ["road", "stone", "meadow", "house"], as: "grass" },
   { from: [880, 1190], to: [945, 1195], radius: 14, hide: ["pier"], as: "sea" },

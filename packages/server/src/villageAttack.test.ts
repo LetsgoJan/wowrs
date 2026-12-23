@@ -138,7 +138,7 @@ describe("the attack on the village", () => {
     comeHome(game);
     expect(inBattle(game, "b")).toBe(false);
     expect([monsters(game, "b"), balls(game, "b").some((x) => x.id === "a")]).toEqual([[], false]);
-    expect([...game.takeBattleStates()].map(([id, s]) => [id, s.private, s.mapId])).toEqual([["a", true, "town"]]);
+    expect([...game.takeBattleStates()].map(([id, s]) => [id, s.private, s.mapId])).toEqual([["a", "village", "town"]]);
     comeHome(game, "c");
     expect(game.worldOf("c")).not.toBe(game.worldOf("a"));
     kill(game, monsters(game, "c"), "c");

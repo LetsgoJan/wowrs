@@ -2,6 +2,9 @@ import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, wa
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
+  NEWCOMER_RECALL_NOTICE,
+  mapForNewcomer,
+  spawnPointFor,
   keepInside,
   BANKER_PLACE,
   BANK_RANGE,
@@ -110,6 +113,8 @@ export interface AddPlayerOptions {
   stats?: PlayerBaseStats;
   /** Saved progress of an existing character; without it the player is a new character. */
   progress?: SavedProgress;
+  /** A new character that begins in the starting zone (see Start of the game in docs/DESIGN.md). */
+  newcomer?: boolean;
 }
 
 /** What a player does with its bank (see World.bank). */
@@ -234,6 +239,10 @@ export class World {
       spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
       callNpc: (type, x, y) => this.callNpc(type, x, y),
       enterBattle: (id) => this.startCrossing(id),
+      openDialog: (id, dialog, place) => {
+        const player = this.player(id);
+        if (player) this.quests.open(player, dialog, place);
+      },
       talking: (id) => this.quests.dialogOf(id) !== null,
       ball: (id) => this.balls.get(id),
       damage: (id, amount) => this.damage(id, amount),
@@ -305,10 +314,10 @@ export class World {
     return [...this.balls.values()].filter((p) => !p.isNpc).map((p) => p.name);
   }
 
-  /** Is this player within WIZARD_RANGE of a Wizard (where it can switch spells and teleport)? */
+  /** Is this player within WIZARD_RANGE of a Wizard (where it can switch spells and teleport)? Not in its first steps: then he only talks. */
   isNearWizard(id: string): boolean {
     const ball = this.balls.get(id);
-    return !!ball && !ball.isNpc && this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
+    return !!ball && !ball.isNpc && !ball.tutorial?.newcomer && this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
   }
 
   /** The ball of a player in this world. */
@@ -377,6 +386,10 @@ export class World {
   startRecall(id: string, to?: { x: number; y: number }): void {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc || ball.recalling || ball.crossing || !this.mayLeave(ball)) return;
+    if (ball.tutorial?.newcomer) {
+      this.tell(id, NEWCOMER_RECALL_NOTICE);
+      return;
+    }
     ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq, ...(to ? { to } : {}) };
   }
 
@@ -411,12 +424,13 @@ export class World {
     if (!result.ok) return result;
 
     const { progress } = options;
+    const tutorial: TutorialState = progress ? structuredClone(progress.tutorial ?? {}) : options.newcomer ? { newcomer: "trial" } : {};
     const stats = { ...DEFAULT_PLAYER_STATS, ...options.stats };
 
     const spawn =
       progress?.position && this.isValidPlayerPosition(progress.position.x, progress.position.y)
         ? progress.position
-        : playerSpawnPoint(this.map);
+        : spawnPointFor(this.map, tutorial.newcomer);
     const element = progress?.element ?? this.randomElement();
     const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
     setStyleXp(ball, progress ? progress.styleXp : meleeOnly(stats.elementXp));
@@ -432,7 +446,7 @@ export class World {
     if (progress?.pet) ball.pet = progress.pet;
     if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
     ball.counts = { ...progress?.counts };
-    ball.tutorial = structuredClone(progress?.tutorial ?? {});
+    ball.tutorial = tutorial;
     if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
     if (progress?.arena) ball.arena = { ...progress.arena };
     updatePlayerStats(ball); // also takes away a pet that is not unlocked
@@ -716,7 +730,7 @@ export class World {
   private availableSpells(ball: Ball): Element[] {
     if (ball.isNpc) return [];
     if (ball.balanced) return [...ELEMENTS];
-    if (this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE)) return [...ELEMENTS];
+    if (this.isNearWizard(ball.id)) return [...ELEMENTS];
     return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
   }
 
@@ -835,10 +849,11 @@ export class World {
       p.stepBudget = Math.max(0, p.stepBudget - count);
       const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
       const hidden = this.hiddenFrom(p.id);
+      const map = mapForNewcomer(this.map, p.tutorial?.newcomer);
       const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
       const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => blocksWay(npc) && !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
       for (const step of steps.splice(0, count)) {
-        stepPlayer(p, step.input, obstacles, this.map, factor);
+        stepPlayer(p, step.input, obstacles, map, factor);
         this.work.moved(p, step.input);
         p.input = step.input;
         p.inputSeq = step.seq;
@@ -1063,11 +1078,11 @@ export class World {
   /**
    * Switches the active element (elemental spell) of a player, but only to a spell that is
    * available: unlocked at its altar, or any while near the Wizard. Trying a locked one tells the
-   * player SPELL_LOCKED_NOTICE.
+   * player SPELL_LOCKED_NOTICE. In its first steps a player has no elemental spells yet.
    */
   setElement(id: string, element: Element): void {
     const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || element === ball.element) return;
+    if (!ball || ball.isNpc || ball.tutorial?.newcomer || element === ball.element) return;
     if (!this.availableSpells(ball).includes(element)) {
       this.tell(id, SPELL_LOCKED_NOTICE);
       return;
@@ -1426,7 +1441,7 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.style} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
