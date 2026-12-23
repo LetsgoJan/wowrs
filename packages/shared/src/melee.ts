@@ -12,6 +12,13 @@ export const MELEE_RANGE = 40;
 export const MELEE_ANGLE = Math.PI / 4;
 /** The time between two swings (ms); NPCs that hit every few seconds have their own. */
 export const MELEE_INTERVAL_MS = 1000;
+/** The damage (%) that a swing of a player does to each target when it hits one, two, three, or four or more. */
+export const SWING_PERCENTS = [100, 85, 70, 60] as const;
+
+/** The factor of the damage that a swing of a player does to each of the targets it hits. */
+export function swingFactor(targets: number): number {
+  return SWING_PERCENTS[Math.min(Math.max(targets, 1), SWING_PERCENTS.length) - 1] / 100;
+}
 
 /** How far a swing of a ball of this size reaches from its middle: as far beyond its edge as that of a player. */
 export function meleeRange(radius: number): number {

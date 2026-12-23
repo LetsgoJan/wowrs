@@ -292,8 +292,8 @@ describe("World: elemental damage bonus", () => {
     attack(world, CENTER + 35);
     world.tick(50);
     const health = (id: string) => world.snapshot().find((p) => p.id === id)!.health;
-    expect(health(earthGoblin)).toBeCloseTo(50 - 15); // ice vs earth: +50%
-    expect(health(fireGoblin)).toBeCloseTo(50 - 10); // ice vs fire: no bonus
+    expect(health(earthGoblin)).toBeCloseTo(50 - 15 * 0.85); // ice vs earth: +50%; 85% each for two targets
+    expect(health(fireGoblin)).toBeCloseTo(50 - 10 * 0.85); // ice vs fire: no bonus
   });
 });
 

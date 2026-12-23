@@ -43,6 +43,7 @@ import {
   playerMaxHealth,
   ACTIVE_STYLE_WEIGHT,
   ARENA_SWING_FACTOR,
+  SWING_PERCENTS,
   HEALTH_LEVELS_PER_STEP,
   OTHER_STYLE_WEIGHT,
   START_TOTAL_LEVEL,
@@ -251,7 +252,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     title: "Combat styles",
     blocks: [
       "You fight in one of three combat styles: melee, ranged or magic. Switch with {melee}, {ranged} and {magic}, or click the sword, bow or staff left of the spells.",
-      `Melee: click to swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far), each with your full attack. Swinging does not slow you down.`,
+      `Melee: click to swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far): one with your full attack, two with ${SWING_PERCENTS[1]}% each, three with ${SWING_PERCENTS[2]}% and four or more with ${SWING_PERCENTS[3]}%. Swinging does not slow you down.`,
       `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second to one creature; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
       `Melee does +${Math.round((STYLE_BONUS - 1) * 100)}% damage to ranged, ranged to magic, and magic to melee. This comes on top of the elements. Every creature fights in a style too: those of ranged and magic shoot at you from a distance.`,
       "A creature you hurt comes after you.",

@@ -1115,8 +1115,10 @@ combat style. Armour does nothing yet; it is only displayed.
   direction of the mouse pointer. While the button is held, the player keeps swinging every second.
   - At most 1 swing a second; a click before that does nothing (holding the button swings as soon as it can again).
   - A swing hits everybody in a small fan: 45 degrees wide, up to 40 units from the middle of the player. Who is in it
-    with any part of its ball is hit, and each of them takes the full attack. Terrain and obstacles that stop
-    projectiles stop a swing too.
+    with any part of its ball is hit. Terrain and obstacles that stop projectiles stop a swing too.
+  - The more targets a swing of a player hits, the less it does to each of them: one takes the full attack, two take 85%
+    each, three 70%, and four or more 60%. Who it does not hurt (friendly, shielded, evading, ...) does not count. The
+    same goes for players in the arena.
   - Swinging does not slow the player down.
   - An NPC that is hit fights the player like one hit by a projectile (see below).
   - Swinging stops a recall and the unlocking at an altar, and is not possible when shooting is not (see below), or while frozen.
@@ -1144,7 +1146,8 @@ combat style. Armour does nothing yet; it is only displayed.
     of a private battle, with the free camera, or while dead.
 - NPCs: every kind of NPC has a combat style (see the table under NPCs). Melee NPCs run at their target and swing at it
   as soon as it is in reach: once a second with their attack, or every few seconds with their full hit (Gollums, Yetis, ...).
-  Their swing is the same fan, and reaches 30 units beyond their edge, like that of a player. It hits every player in it.
+  Their swing is the same fan, and reaches 30 units beyond their edge, like that of a player. It hits every player in it with
+  its full attack, however many there are.
   What happens on a hit (burning, freezing, life steal, bloodlust) happens for each player it hits.
   Ranged and magic NPCs chase their target until it is within their shooting distance (ranged 230, magic 200, middle to middle), stand
   still there and shoot at the place where the target is (it can step aside). Only with a clear shot: when their projectile,

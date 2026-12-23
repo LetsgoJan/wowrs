@@ -55,6 +55,7 @@ import {
   ARENA_NOTICES,
   ARENA_POTION_NOTICE,
   ARENA_SWING_FACTOR,
+  swingFactor,
   DOOR_RADIUS,
   type Door,
   levelForXp,
@@ -943,17 +944,25 @@ export class World {
     return swingHits(swing, target, this.map, obstaclesNear(attacker, swing.range, this.obstacles));
   }
 
-  /** The swings of this tick: everybody in the fan that the attacker can hurt takes its full attack (into `damage`). */
+  /**
+   * The swings of this tick: everybody in the fan that the attacker can hurt takes its attack (into `damage`): in full
+   * from an NPC, and less from a player the more targets the swing hits (see swingFactor). Who takes no damage does not count.
+   */
   private resolveSwings(swings: readonly MeleeSwing[], all: readonly Ball[], damage: Map<string, number>): void {
     for (const swing of swings) {
       const attacker = this.balls.get(swing.id);
       if (!attacker) continue;
-      for (const target of all) {
-        // Most balls are far away.
-        if (Math.abs(target.x - swing.x) > swing.range + target.radius || !this.mayHurt(attacker, attacker.isNpc, target) || !this.reaches(swing, attacker, target)) continue;
-        const hit = { style: "melee", element: swing.element, from: swing, swing } as const;
-        this.land(attacker, attacker.isNpc, target, hit, attacker.attack * talismanMultiplier(attacker), damage);
-      }
+      const hit = { style: "melee", element: swing.element, from: swing, swing } as const;
+      const targets = all.filter(
+        (target) =>
+          Math.abs(target.x - swing.x) <= swing.range + target.radius && // most balls are far away
+          this.mayHurt(attacker, attacker.isNpc, target) &&
+          !this.safeFromPlayer(attacker, target) &&
+          this.reaches(swing, attacker, target) &&
+          typeMultiplier(hit, target) > 0,
+      );
+      const base = attacker.attack * talismanMultiplier(attacker) * (attacker.isNpc ? 1 : swingFactor(targets.length));
+      for (const target of targets) this.land(attacker, attacker.isNpc, target, hit, base, damage);
     }
     this.swings.push(...swings);
   }

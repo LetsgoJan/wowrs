@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MELEE_RANGE, meleeRange, swingTouches } from "./melee";
+import { MELEE_RANGE, meleeRange, swingFactor, swingTouches } from "./melee";
 
 const swing = { x: 0, y: 0, angle: 0, range: MELEE_RANGE };
 /** A circle of radius 5 at this distance, this many degrees from the direction of the swing. */
@@ -35,4 +35,8 @@ describe("swingTouches", () => {
   it("everybody reaches as far beyond its edge as a player", () => {
     expect([meleeRange(10), meleeRange(26), meleeRange(6)]).toEqual([40, 56, 36]);
   });
+});
+
+it("a swing does less to each target the more it hits: 100%, 85%, 70%, and 60% from four", () => {
+  expect([1, 2, 3, 4, 5, 20].map(swingFactor)).toEqual([1, 0.85, 0.7, 0.6, 0.6, 0.6]);
 });

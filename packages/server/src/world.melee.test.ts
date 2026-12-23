@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BALL_RADIUS, MELEE_RANGE, TICK_MS, tileCenter, type Element, type Equipment, type NpcType } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, testNpcType } from "./testBalls";
 import { CENTER, EARTH_RANDOM, FULL, chooseSpell, hp, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
+import type { Ball } from "./ball";
 import type { World } from "./world";
 
 /** A Goblin that stands still and does nothing back, with lots of health. */
@@ -65,12 +66,30 @@ describe("World: melee swings of players", () => {
     expect([hit(-20, 0), hit(0, 20), hit(0, -20)]).toEqual([false, false, false]);
   });
 
-  it("everybody in the fan takes the full attack", () => {
+  /** What every NPC takes of one swing to the right, with NPCs at these places (from the player). */
+  const swing = (places: [dx: number, dy: number, type?: NpcType][], prepare: (world: World, ids: string[]) => void = () => {}) => {
     const world = worldWithEarthPlayer();
-    const ids = [-9, 9].map((dy) => world.spawnNpcAt(DUMMY, CENTER + 35, CENTER + dy));
+    const ids = places.map(([dx, dy, type = DUMMY]) => world.spawnNpcAt(type, CENTER + dx, CENTER + dy));
+    prepare(world, ids);
     world.aim("a", { x: CENTER + 35, y: CENTER });
     world.tick(TICK_MS);
-    for (const id of ids) expect(taken(world, id)).toBeCloseTo(10);
+    return ids.map((id) => Math.round(taken(world, id) * 100) / 100);
+  };
+
+  it("does less to everybody in the fan the more it hits: 85% each for two, 70% for three, 60% for four or more", () => {
+    expect(swing([[30, 0]])).toEqual([10]);
+    expect(swing([[35, -9], [35, 9]])).toEqual([8.5, 8.5]);
+    expect(swing([[35, -9], [35, 9], [30, 0]])).toEqual([7, 7, 7]);
+    expect(swing([[35, -9], [35, 9], [30, 0], [35, 0]])).toEqual([6, 6, 6, 6]);
+    expect(swing([[35, -9], [35, 9], [30, 0], [35, 0], [25, 0]])).toEqual([6, 6, 6, 6, 6]);
+  });
+
+  it("who it does not hurt does not count: outside the fan, a friendly one or one that cannot be hurt now", () => {
+    expect(swing([[30, 0], [-30, 0], [0, 40]])).toEqual([10, 0, 0]);
+    const balls = (world: World) => (world as unknown as { balls: Map<string, Ball> }).balls;
+    expect(swing([[30, 0], [35, 5]], (world, ids) => void (balls(world).get(ids[1])!.friendly = true))).toEqual([10, 0]);
+    expect(swing([[30, 0], [35, 5]], (world, ids) => void (balls(world).get(ids[1])!.shielded = true))).toEqual([10, 0]);
+    expect(swing([[30, 0], [35, 5]], (world, ids) => void (balls(world).get(ids[1])!.ward = { factor: () => 0 }))).toEqual([10, 0]);
   });
 
   it("touching does no damage, to nobody", () => {
