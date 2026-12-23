@@ -719,7 +719,7 @@
   | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air; air level 52, every other element level 1 | 58 |
   | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 56, every other element level 1 | 62 |
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); fire and lava level 78, every other element level 1 | 161 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); level 78 in both, every other element level 1 | 84 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
@@ -731,6 +731,9 @@
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
+- The level of an NPC, the number in its label, is only an indication of roughly how strong it is. Its health and damage do
+  not follow from it: those are set per type. An NPC that switches element (the Dragon) has the same level in each of
+  them, so that the number stays the same; that does not make it stronger, so it counts once in its total level.
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.

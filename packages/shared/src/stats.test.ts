@@ -320,7 +320,7 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
       ["Dragon", "fire", 78, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2, switchesElement: { elements: ["fire", "lava"], everyMs: 3000 } }],
     ]);
-    // As strong in both of its elements.
+    // The number in its label stays the same when it switches (the level is only an indication of its strength).
     expect(elementLevels(NPC_TYPES.find((t) => t.name === "Dragon")!.stats.elementXp).lava).toBe(78);
   });
 });
