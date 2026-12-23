@@ -268,6 +268,16 @@ describe("an account with another name", () => {
     expect(open(board, id).item).toMatchObject({ ownVote: 0, canDelete: false }); // somebody else with the old name
     expect(board.comment(anna, id, "Again").type).toBe("boardError");
   });
+
+  it("replaces a vote that a deleted account with that name left", () => {
+    const { board } = setup();
+    const id = post(board);
+    const anna = { ...ALICE, name: "Anna" };
+    board.vote(anna, id, -1);
+    board.vote(ALICE, id, 1);
+    board.rename("Alice", "Anna");
+    expect(open(board, id, anna).item).toMatchObject({ ownVote: 1, score: 100 });
+  });
 });
 
 it("E at the board in the town opens it", () => {

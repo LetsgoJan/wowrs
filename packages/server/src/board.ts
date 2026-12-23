@@ -265,13 +265,13 @@ export class Board {
     this.db.prepare("UPDATE board_votes SET weight = ? WHERE voter = ? AND weight <> ?").run(totalLevel, name, totalLevel);
   }
 
-  /** An account has another name: what it wrote and voted goes along. */
+  /** An account has another name: what it wrote and voted goes along. A vote left by a deleted account with that name makes way. */
   rename(name: string, newName: string): void {
     this.db.exec("BEGIN");
     try {
       this.db.prepare("UPDATE board_items SET author = ? WHERE author = ?").run(newName, name);
       this.db.prepare("UPDATE board_comments SET author = ? WHERE author = ?").run(newName, name);
-      this.db.prepare("UPDATE board_votes SET voter = ? WHERE voter = ?").run(newName, name);
+      this.db.prepare("UPDATE OR REPLACE board_votes SET voter = ? WHERE voter = ?").run(newName, name);
       this.db.exec("COMMIT");
     } catch (err) {
       this.db.exec("ROLLBACK");
