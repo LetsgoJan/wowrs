@@ -2,7 +2,6 @@ import {
   type GameMap,
   ALDOUS,
   ANCIENT_TREE,
-  BALL_RADIUS,
   BULLET_RADIUS,
   ELEMENT_COLORS,
   worldSize,
@@ -17,6 +16,7 @@ import {
 } from "@wowrs/shared";
 import { drawInventory, type Bag } from "./inventoryScreen";
 import type { VisibleCooldown } from "./potionCooldown";
+import { HEALTHBAR_HEIGHT, healthBarPlace } from "./healthBar";
 import { drawPopups, type VisibleDamage, type VisibleHitPopup } from "./hitPopups";
 import { drawNotice, type VisibleCoinPopup } from "./jobFeedback";
 import { drawOwnJob, drawWork } from "./jobViews";
@@ -46,12 +46,9 @@ import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
 import { drawSwing, type VisibleSwing } from "./swings";
 
-const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 /** A frozen ball gets a light blue ring this far outside its edge. */
 const FROZEN_RING_COLOR = "#9be7ff";
 const FROZEN_RING_GAP = 4;
-const HEALTHBAR_HEIGHT = 5;
-const HEALTHBAR_GAP = 6;
 
 /** Fire bullets: a yellow core with an orange edge. */
 const BULLET_COLOR = "#fff176";
@@ -276,7 +273,7 @@ export function render(
     ctx.stroke();
   }
 
-  // Damage on the balls; "+12" XP and "+45 coins" above the own name, and above the hints and speech bubble there.
+  // Damage at the health bars; "+12" XP and "+45 coins" above the own name, and above the hints and speech bubble there.
   const above = me && { x: me.x * zoom, top: (me.y - me.radius) * zoom - gapAboveBall(hints.length) - ownBubble, xp: own.xpPopup ?? null, coins: coinPopups };
   drawPopups(ctx, zoom, own.damage ?? [], above || null);
 
@@ -315,10 +312,7 @@ export function render(
 /** Health bar below the ball: red = lost, green = remaining. Returns where it is. */
 function drawHealthBar(ctx: CanvasRenderingContext2D, p: BallState, alpha: number): { x: number; y: number; width: number } {
   const fraction = Math.max(0, Math.min(1, p.health / p.maxHealth));
-  // A big boss has a wider one.
-  const width = Math.max(HEALTHBAR_WIDTH, p.radius * 1.6);
-  const x = p.x - width / 2;
-  const y = p.y + p.radius + HEALTHBAR_GAP;
+  const { x, y, width } = healthBarPlace(p);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#d32f2f";

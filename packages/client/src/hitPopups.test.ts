@@ -1,6 +1,7 @@
 import { perElement } from "@wowrs/shared";
 import { describe, expect, it } from "vitest";
-import { DamagePopups, HIT_POPUP_MS, XpPopup, popupNumber, withoutOverlap } from "./hitPopups";
+import { healthBarPlace } from "./healthBar";
+import { DamagePopups, HIT_POPUP_MS, XpPopup, damagePlace, popupNumber, withoutOverlap } from "./hitPopups";
 
 const hit = { id: "a", x: 1, y: 2, amount: 12.4, at: 100 };
 
@@ -15,10 +16,17 @@ describe("DamagePopups", () => {
     const popups = new DamagePopups();
     popups.receive([hit]);
     expect(popups.visible(99, [])).toEqual([]);
-    expect(popups.visible(100, [{ id: "a", x: 5, y: 6 }])).toEqual([{ text: "-12", alpha: 1, x: 5, y: 6 }]);
+    expect(popups.visible(100, [{ id: "a", x: 5, y: 6, radius: 40 }])).toEqual([{ text: "-12", alpha: 1, x: 5, y: 6, radius: 40 }]);
     // The ball died: it stays where the ball was.
-    expect(popups.visible(200, [])).toEqual([{ text: "-12", alpha: 1, x: 5, y: 6 }]);
+    expect(popups.visible(200, [])).toEqual([{ text: "-12", alpha: 1, x: 5, y: 6, radius: 40 }]);
     expect(popups.visible(100 + HIT_POPUP_MS, [])).toEqual([]);
+  });
+
+  it("knows the size of a ball that is gone when the hit that killed it shows", () => {
+    const popups = new DamagePopups();
+    popups.receive([hit]);
+    popups.visible(99, [{ id: "a", x: 1, y: 2, radius: 40 }]);
+    expect(popups.visible(100, [])[0].radius).toBe(40);
   });
 
   it("replaces the popup of a ball by its next hit, not that of another ball", () => {
@@ -27,6 +35,18 @@ describe("DamagePopups", () => {
     expect(popups.visible(200, []).map((p) => p.text)).toEqual(["-12", "-12"]);
     expect(popups.visible(300, []).map((p) => p.text)).toEqual(["-7", "-12"]);
     expect(popups.visible(300 + HIT_POPUP_MS - 1, []).map((p) => p.text)).toEqual(["-7"]);
+  });
+});
+
+describe("damagePlace", () => {
+  it("is diagonally above the right end of the health bar, as far in pixels at every zoom", () => {
+    const ball = { x: 100, y: 50, radius: 60 };
+    const bar = healthBarPlace(ball);
+    for (const zoom of [1, 2]) {
+      const { x, y } = damagePlace(ball, zoom);
+      expect(x - (bar.x + bar.width) * zoom).toBe(10);
+      expect(bar.y * zoom - y).toBe(12);
+    }
   });
 });
 

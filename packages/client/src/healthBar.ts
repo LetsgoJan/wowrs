@@ -1,4 +1,14 @@
-import { HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@wowrs/shared";
+import { BALL_RADIUS, HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@wowrs/shared";
+
+const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
+export const HEALTHBAR_HEIGHT = 5;
+const HEALTHBAR_GAP = 6;
+
+/** Where the health bar of a ball is, below it (world coordinates). A big boss has a wider one. */
+export function healthBarPlace(ball: Pick<BallState, "x" | "y" | "radius">): { x: number; y: number; width: number } {
+  const width = Math.max(HEALTHBAR_WIDTH, ball.radius * 1.6);
+  return { x: ball.x - width / 2, y: ball.y + ball.radius + HEALTHBAR_GAP, width };
+}
 
 /**
  * Tracks per ball since when its health has been at max, and derives
