@@ -43,6 +43,12 @@ describe("armour drops", () => {
     expect(told).toEqual([{ id: "b", event: { type: "questNews", text: "The Shark dropped Water Boots." } }]);
   });
 
+  it("give every fighter the same chance", () => {
+    const players = [fighter("a"), fighter("b"), fighter("c"), fighter("d")];
+    for (let i = 0; i < 40; i++) defeat([0, 0, (i + 0.5) / 40], players);
+    expect(players.map((p) => armour(p).length)).toEqual([10, 10, 10, 10]);
+  });
+
   it("go into the bank when the inventory is full; without room they are lost", () => {
     const a = fighter("a", full(), emptyInventory());
     defeat([0, 0, 0], [a]);

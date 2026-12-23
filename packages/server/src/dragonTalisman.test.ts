@@ -49,6 +49,12 @@ describe("the Fire Talisman of the Dragon", () => {
     expect(last.map(has)).toEqual([0, 0, 1]);
   });
 
+  it("gives every fighter the same chance", () => {
+    const players = [fighter("a"), fighter("b"), fighter("c"), fighter("d")];
+    for (let i = 0; i < 40; i++) defeat([0, (i + 0.5) / 40], players);
+    expect(players.map(has)).toEqual([10, 10, 10, 10]);
+  });
+
   it("goes into the bank when the inventory is full, and is lost without room in either", () => {
     const banked = fighter("a", full(), emptyInventory());
     defeat([0, 0], [banked]);
