@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RepeatLimit, SoundPlayer, placement, type ScreenView } from "./player";
+import { MAX_SOUND_WAIT_MS, RepeatLimit, SoundPlayer, placement, type ScreenView } from "./player";
 import { SOUNDS } from "./sounds";
 
 const VIEW: ScreenView = { x: 1000, y: 500, width: 800, height: 600 };
@@ -40,7 +40,7 @@ describe("quickly repeating sounds", () => {
 describe("the sound player", () => {
   it("plays queued sounds placed on the screen at the next flush, and skips those off the screen", () => {
     const played: [unknown, number, number][] = [];
-    const player = new SoundPlayer({ play: (recipe, gain, pan) => played.push([recipe, gain, pan]) });
+    const player = new SoundPlayer({ play: (recipe, gain, pan) => played.push([recipe, gain, pan]) }, () => 0);
     player.add({ sound: "coins" }, { sound: "hit", x: 1400, y: 500, source: "a" }, { sound: "hit", x: 5000, y: 500 });
     expect(played).toEqual([]);
     player.flush(VIEW, 0);
@@ -50,5 +50,17 @@ describe("the sound player", () => {
     ]);
     player.flush(VIEW, 10);
     expect(played).toHaveLength(2);
+  });
+
+  it("skips what waited too long, as in a tab in the background", () => {
+    const played: unknown[] = [];
+    let now = 0;
+    const player = new SoundPlayer({ play: (recipe) => played.push(recipe) }, () => now);
+    for (; now < 60_000; now += 100) player.add({ sound: "pop" });
+    player.flush(VIEW, now + MAX_SOUND_WAIT_MS);
+    expect(played).toEqual([]);
+    player.add({ sound: "coins" });
+    player.flush(VIEW, now + 16);
+    expect(played).toEqual([SOUNDS.coins]);
   });
 });

@@ -48,26 +48,38 @@ export class RepeatLimit {
   }
 }
 
+/**
+ * A sound that waited longer than this for its frame is not played any more (ms). A tab in the background has no
+ * frames, while the game goes on: without this everything would sound at once when the player comes back.
+ */
+export const MAX_SOUND_WAIT_MS = 500;
+
 /** Plays sound events: placed on the screen and limited in how fast they repeat. */
 export class SoundPlayer {
-  private queue: SoundEvent[] = [];
+  private queue: { event: SoundEvent; at: number }[] = [];
   private limit = new RepeatLimit();
 
   private synth: { play(recipe: SoundRecipe, gain: number, pan: number): void };
+  /** The time now (ms), on the same clock as `flush`; injectable for tests. */
+  private now: () => number;
 
-  constructor(synth: { play(recipe: SoundRecipe, gain: number, pan: number): void }) {
+  constructor(synth: { play(recipe: SoundRecipe, gain: number, pan: number): void }, now: () => number = () => performance.now()) {
     this.synth = synth;
+    this.now = now;
   }
 
   /** Queues sounds; they play at the next `flush`, when the screen is known. */
   add(...events: SoundEvent[]): void {
-    this.queue.push(...events);
+    const at = this.now();
+    this.queue = this.queue.filter((q) => at - q.at <= MAX_SOUND_WAIT_MS);
+    this.queue.push(...events.map((event) => ({ event, at })));
   }
 
   flush(view: ScreenView, timeMs: number): void {
-    const events = this.queue;
+    const queue = this.queue;
     this.queue = [];
-    for (const event of events) {
+    for (const { event, at } of queue) {
+      if (timeMs - at > MAX_SOUND_WAIT_MS) continue;
       const where = placement(event, view);
       if (!where || !this.limit.allow(event, timeMs)) continue;
       this.synth.play(SOUNDS[event.sound], where.gain, where.pan);

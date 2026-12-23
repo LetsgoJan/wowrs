@@ -1442,6 +1442,7 @@ combat style. Armour does nothing yet; it is only displayed.
 - Every sound, also the music, is made in code (tones, noise and how loud they are
   over time), there are no sound files. Sound starts with the first click or key on the title screen (browsers only play
   sound after a click).
+- A sound that could not play within half a second (the tab was in the background) is skipped.
 - There are two kinds of sound, each with its own volume in the settings (see Menu): music and sound
   effects. All other sounds below are sound effects.
 - Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
