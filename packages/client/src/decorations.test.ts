@@ -5,6 +5,8 @@ import {
   LOW_DECORATIONS,
   LOW_MARGIN_TILES,
   MARKER_SPACE,
+  OVERHANGING,
+  OVERHANG_TILES,
   TREE_DECORATIONS,
   TREE_MARGIN_TILES,
   decorationsNear,
@@ -45,6 +47,20 @@ describe.each(["town", "frelyord"] as const)("the decoration of %s", (id) => {
       return false;
     });
     expect(wrong).toEqual([]);
+  });
+
+  it("does not lie under the tree crowns and boulders that hang over an edge", () => {
+    const under = maps[id].filter((d) => {
+      if (isTree(d)) return false;
+      for (let dy = -OVERHANG_TILES; dy <= OVERHANG_TILES; dy++) {
+        for (let dx = -OVERHANG_TILES; dx <= OVERHANG_TILES; dx++) {
+          const terrain = terrainAt(map, Math.floor(d.x / TILE_SIZE) + dx, Math.floor(d.y / TILE_SIZE) + dy);
+          if (terrain && OVERHANGING.has(terrain)) return true;
+        }
+      }
+      return false;
+    });
+    expect(under).toEqual([]);
   });
 
   it("keeps spawns, altars and work places free", () => {

@@ -72,6 +72,9 @@ const LONE_TREE_CHANCE = 0.06;
 /** This many tiles around a decoration have its own terrain. */
 export const LOW_MARGIN_TILES = 1;
 export const TREE_MARGIN_TILES = 2;
+/** Tree crowns and boulders at the edge of these hang over the terrain next to it: low decoration stays this many tiles away. */
+export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "rock", "snowyMountain", "inactiveVolcano", "activeVolcano"]);
+export const OVERHANG_TILES = 3;
 /** Shallow water with dark grass within this many tiles is a marsh: it has lily pads. */
 const MARSH_TILES = 6;
 
@@ -120,12 +123,18 @@ function surroundedBy(map: GameMap, tileX: number, tileY: number, reach: number,
   return true;
 }
 
-function inMarsh(map: GameMap, tileX: number, tileY: number): boolean {
-  for (let dy = -MARSH_TILES; dy <= MARSH_TILES; dy++) {
-    for (let dx = -MARSH_TILES; dx <= MARSH_TILES; dx++) if (terrainAt(map, tileX + dx, tileY + dy) === "darkGrass") return true;
+/** Is one of these terrains within `reach` tiles of a tile (diagonally too)? */
+function isNear(map: GameMap, tileX: number, tileY: number, reach: number, terrains: ReadonlySet<Terrain>): boolean {
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      const terrain = terrainAt(map, tileX + dx, tileY + dy);
+      if (terrain && terrains.has(terrain)) return true;
+    }
   }
   return false;
 }
+
+const MARSH_PLANTS: ReadonlySet<Terrain> = new Set<Terrain>(["darkGrass"]);
 
 /** The decoration of a cell, if it has one. `free`: the circles to keep free that can reach this cell. */
 function decorationAt(map: GameMap, cellX: number, cellY: number, free: readonly Circle[]): Decoration | null {
@@ -144,9 +153,10 @@ function decorationAt(map: GameMap, cellX: number, cellY: number, free: readonly
   const chance = !tree ? kind.chance * (0.4 + 1.2 * group) : group > 0.5 ? kind.chance : LONE_TREE_CHANCE;
   if (r(3) >= chance) return null;
   if (!surroundedBy(map, tileX, tileY, tree ? TREE_MARGIN_TILES : LOW_MARGIN_TILES, terrain)) return null;
+  if (!tree && isNear(map, tileX, tileY, OVERHANG_TILES, OVERHANGING)) return null;
   if (free.some((c) => Math.hypot(c.x - x, c.y - y) < c.radius)) return null;
 
-  const type = terrain === "shallowWater" && inMarsh(map, tileX, tileY) ? "lilyPads" : kind.types[Math.floor(r(4) * kind.types.length)];
+  const type = terrain === "shallowWater" && isNear(map, tileX, tileY, MARSH_TILES, MARSH_PLANTS) ? "lilyPads" : kind.types[Math.floor(r(4) * kind.types.length)];
   return { type, x, y, scale: tree ? 0.8 + r(5) * 0.5 : 0.85 + r(5) * 0.35, look: r(6), mirrored: r(7) < 0.5 };
 }
 

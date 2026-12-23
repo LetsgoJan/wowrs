@@ -1,5 +1,6 @@
 import { ALTAR_ELEMENTS, drawAltar } from "./altars";
 import { SAND_COLOR, SHALLOW_WATER_COLOR, sandPainter, shallowWaterPainter } from "./beachTexture";
+import { drawDecorations } from "./decorationSprites";
 import { drawTrees, forestFloorPainter } from "./forestTexture";
 import { drawGrassBorders, drawGrassTufts, grassPainter } from "./grassTexture";
 import { drawRockDetails, drawRockRelief, rockPainter } from "./rockTexture";
@@ -218,7 +219,9 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")!.putImageData(new ImageData(pixels, width, height), 0, 0);
+  const ctx = canvas.getContext("2d")!;
+  ctx.putImageData(new ImageData(pixels, width, height), 0, 0);
+  drawDecorations(ctx, map, cx * CHUNK_SIZE, cy * CHUNK_SIZE, width, height);
   return canvas;
 }
 

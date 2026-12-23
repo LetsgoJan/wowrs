@@ -240,6 +240,29 @@
   lighter deck; on the middle tile of every ship (a group of ship tiles) a round mast with a white
   sail seen from above.
 
+### Decoration
+- Both big maps have some simple decoration, only to look at: it blocks nothing, does nothing and cannot be used. It is
+  derived from the position (packages/client/src/decorations.ts), so it is the same for everyone.
+- Low decoration lies where one can walk; characters walk over it. It is about as big as a player at most, in muted
+  colors and without outlines, so it does not look like a character or an obstacle:
+
+  | Terrain | Decoration |
+  |---|---|
+  | grass, light grass | flowers (white, yellow or blue), low shrubs, stones |
+  | dark grass | ferns, mushrooms, mossy stones |
+  | ground | pebbles, dry grass |
+  | sand | beach grass, starfish, driftwood, pebbles |
+  | shallow water | seaweed; lily pads within 6 tiles of dark grass |
+  | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
+  | stone | moss, stones |
+  | hot floor, super hot floor | basalt shards |
+
+- Trees only stand where nobody can walk, at least 2 tiles from the edge, mostly in groups: pines on rock, snowy pines on
+  snowy mountains and dead trees on inactive volcanoes. They look different from the choppable trees (see Jobs).
+- At most one decoration per 4 x 4 tiles. It stays off the edges between terrains, 3 tiles from forest, rock, mountains and
+  volcanoes (whose crowns and boulders hang over their edge), and away from spawns, altars, work places and everything else
+  that stands on the map.
+
 ## Starter town
 - The starter town is called Driftmoor. It is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
   town and everything that belongs to it (described here) lie in 490 x 420 tiles on the right, from tile
