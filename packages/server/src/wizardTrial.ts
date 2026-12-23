@@ -21,12 +21,12 @@ export const STYLE_MS = 6000;
 /** He gives this many times the XP of another NPC. */
 export const TRIAL_XP = 3;
 
-/** Level 10 (in fire, the number in his label). His health and attack are low for it, as the level is only an indication: a new character can win, whatever its element is. */
+/** Level 10 (in fire, the number in his label). The level is only an indication. He is a real test for a new character: who stands still loses, who keeps walking around him while shooting can win. */
 export const TRIAL_WIZARD: CalledNpcType = {
   name: WIZARD_NAME,
   radius: NEWCOMER_WIZARD_PLACE.radius,
   element: TRIAL_ELEMENT,
-  stats: { maxHealth: 120, regenPercent: 5, armour: 0, attack: 4, elementXp: { ...perElement(0), [TRIAL_ELEMENT]: xpForLevel(10) } },
+  stats: { maxHealth: 600, regenPercent: 5, armour: 0, attack: 8, elementXp: { ...perElement(0), [TRIAL_ELEMENT]: xpForLevel(10) } },
   speed: 150,
   // The whole clearing: there is no running away from him.
   aggroRange: 3000,

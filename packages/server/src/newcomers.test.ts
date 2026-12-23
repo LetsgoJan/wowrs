@@ -7,6 +7,7 @@ import {
   NO_INPUT,
   RECALL_MS,
   SCREEN_FADE_MS,
+  STARTER_ELEMENT,
   STARTING_ZONE,
   STARTING_ZONE_MAP,
   STAY_SPEECH,
@@ -209,13 +210,13 @@ describe("the battle with the Wizard", () => {
   });
 
   /**
-   * A new character fights the Wizard: from where it stands, or in melee walking up to him. All fights are in one world without
+   * A new character fights the Wizard: it does nothing, only attacks (in melee it walks up to him), or walks circles around him while it attacks. All fights are in one world without
    * other NPCs (making a whole game for each takes long). Returns whether the player won.
    */
-  function fights(list: readonly { element: Element; style: CombatStyle; attacks: boolean }[]): boolean[] {
+  function fights(list: readonly { element: Element; style: CombatStyle; way: "nothing" | "attack" | "circle" }[]): boolean[] {
     let trial!: WizardTrial;
     const world = new World(() => 0.5, STARTING_ZONE_MAP, "town", (quests) => [(trial = new WizardTrial(quests, "a"))]);
-    return list.map(({ element, style, attacks }) => {
+    return list.map(({ element, style, way }) => {
       world.addPlayer("a", "Alice", { newcomer: true });
       const p = world.player("a")!;
       p.element = element;
@@ -224,9 +225,15 @@ describe("the battle with the Wizard", () => {
       trial.start();
       for (let t = 0; t < 60_000 && world.hasBall("a") && p.tutorial?.newcomer === "trial"; t += 50) {
         const wizard = world.snapshot().find((b) => b.name === WIZARD_NAME)!;
-        const far = style === "melee" && attacks && Math.hypot(wizard.x - p.x, wizard.y - p.y) > 45;
-        if (attacks) world.aim("a", { x: wizard.x, y: wizard.y });
-        holdKeys(world, "a", { left: far && wizard.x < p.x - 5, right: far && wizard.x > p.x + 5, up: far && wizard.y < p.y - 5, down: far && wizard.y > p.y + 5 });
+        if (way !== "nothing") world.aim("a", { x: wizard.x, y: wizard.y });
+        const dx = p.x - wizard.x;
+        const dy = p.y - wizard.y;
+        const distance = Math.hypot(dx, dy);
+        // Where to: to him, or around him at a distance of 170 (as a direction of about length 1).
+        let to = { x: 0, y: 0 };
+        if (way === "circle") to = { x: (-dy + (dx * (170 - distance)) / 60) / distance, y: (dx + (dy * (170 - distance)) / 60) / distance };
+        else if (way === "attack" && style === "melee" && distance > 45) to = { x: -dx / distance, y: -dy / distance };
+        holdKeys(world, "a", { left: to.x < -0.38, right: to.x > 0.38, up: to.y < -0.38, down: to.y > 0.38 });
         world.tick(50);
       }
       const won = world.hasBall("a") && p.tutorial?.newcomer === "road";
@@ -239,14 +246,23 @@ describe("the battle with the Wizard", () => {
     });
   }
 
-  it("can be won by every new character that keeps attacking, whatever its element and style", () => {
-    const list = ELEMENTS.flatMap((element) => COMBAT_STYLES.map((style) => ({ element, style, attacks: true })));
+  it("is lost by who only attacks, whatever its element and style", () => {
+    const list = ELEMENTS.flatMap((element) => COMBAT_STYLES.map((style) => ({ element, style, way: "attack" as const })));
     const won = fights(list);
-    expect(list.filter((_, i) => !won[i])).toEqual([]);
+    expect(list.filter((_, i) => won[i])).toEqual([]);
+  });
+
+  it("can be won by a new character that walks circles around him while it shoots", () => {
+    expect(
+      fights([
+        { element: STARTER_ELEMENT, style: "ranged", way: "circle" },
+        { element: STARTER_ELEMENT, style: "magic", way: "circle" },
+      ]),
+    ).toEqual([true, true]);
   });
 
   it("is lost by who does nothing", () => {
-    expect(fights([{ element: "water", style: "melee", attacks: false }])).toEqual([false]);
+    expect(fights([{ element: "water", style: "melee", way: "nothing" }])).toEqual([false]);
   });
 });
 

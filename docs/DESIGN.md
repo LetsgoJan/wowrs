@@ -908,10 +908,11 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   proved itself by defeating him. The player accepts the fight, or not yet.
 - The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
   back with a black screen, as in Forty Paces.
-  - The Wizard is level 10 in fire, with 120 max health, 4 attack, speed 150 and no armour. He chases the player through the whole clearing.
+  - The Wizard is level 10 in fire, with 600 max health, 8 attack, speed 150 and no armour. He chases the player through the whole clearing.
   - Every 6 seconds he goes on to the next combat style: melee, ranged, magic, and again.
   - Damage to him gives 3 times the usual XP.
-  - A new character of any element can beat him in any combat style by just attacking all the time; who does nothing loses (tests play this out).
+  - A new character that only attacks, without dodging, loses in every element and combat style. It can win with ranged or magic by walking
+    circles around him while it shoots, so his projectiles miss (tests play this out with earth, the element every new character has).
   - Lost (the player dies): it starts again on the newcomer spawn and can try again as often as it wants.
   - Won: the player has full health, and the Wizard tells it to follow the road to Driftmoor and to talk to him again there. When
     that talk is closed the player goes back.
