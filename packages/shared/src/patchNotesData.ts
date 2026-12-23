@@ -64,5 +64,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.12",
     "date": "2026-12-22",
     "text": "- Eldergrove Ancient: the creatures in the fight come half as often"
+  },
+  {
+    "version": "0.0.13",
+    "date": "2026-12-23",
+    "text": "- Melee: swings of a sword instead of damage by touching\n- NPCs: passive animals, hunters that notice you sooner, no crow nests; a hurt herd animal calls its herd\n- Popups for damage on who takes it, and for XP above the own name\n- Chat settings: hide who joins and leaves, apart for players and guests\n- Crow and Baby Crow: leash range 300 instead of 800, now that no nest calls them\n- The Eldergrove Ancient has its own boss music, for who is in its grove while it is awake\n- Steam is called air everywhere; characters saved with steam keep it as air\n- The arena has no name above it in the world anymore\n- Name labels never cover each other"
   }
 ];
