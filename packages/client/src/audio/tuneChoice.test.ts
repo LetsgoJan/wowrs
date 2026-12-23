@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GROVE, GROVE_ARENA, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
+import { GROVE, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
@@ -78,9 +78,8 @@ describe("changing the tune", () => {
       part.update(null, names.map((name) => ({ name })), me);
       return part.current;
     };
-    const edge = GROVE.x + GROVE_ARENA.radius;
-    expect(at(["Eldergrove Ancient"], { x: edge - 1, y: GROVE.y })).toBe("ancient");
-    expect(at(["Eldergrove Ancient"], { x: edge + 1, y: GROVE.y })).toBeNull();
+    expect(at(["Eldergrove Ancient"], { x: GROVE.x + GROVE.radius, y: GROVE.y })).toBe("ancient");
+    expect(at(["Eldergrove Ancient"], { x: GROVE.x + GROVE.radius + 100, y: GROVE.y })).toBeNull();
     expect(at(["Ancient Tree"], GROVE)).toBeNull(); // asleep
     expect(at(["Eldergrove Ancient"], null)).toBeNull();
   });

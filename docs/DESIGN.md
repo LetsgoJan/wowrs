@@ -463,8 +463,8 @@
 - Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
   goes on from the beach of the Driftmoor Coast. A small island and the rocks in the sea cannot be reached.
 - Places:
-  - the ancient tree: one giant tree (radius 70) in the middle of the grove, a round open place of light grass with a radius
-    of 43 tiles, at the heart of the loop. It can wake up (see The Eldergrove Ancient);
+  - the ancient tree: one giant tree (radius 70) in the middle of the grove, an open place of light grass with a
+    natural shape (43 to 55 tiles from the tree to its edge), at the heart of the loop. It can wake up (see The Eldergrove Ancient);
   - the forest lake, in the north, with a small island that can be reached through a ford of
     shallow water;
   - the abandoned lumber camp: three huts around a bare yard, in the north-east;
@@ -588,7 +588,7 @@
   around them, and so far from the main path that who walks there is outside their aggro range. They do not respawn. Everybody in Eldergrove is
   told when one falls. 10 seconds after the last one the tree wakes up.
 - The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
-  Its label shows its total level. The fight is in the grove: the light grass (430 units around the middle) and 50 units more, so that nobody steps out of it by accident.
+  Its label shows its total level. The fight is in the grove: the light grass, in the shape it has on the map, and 50 units more on every side, so that nobody steps out of it by accident.
 - The element in its middle changes every 7 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
   style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: of the swing); the previous one still counts for 0.2 seconds.
 - Every phase has its own combat style, the only one that hurts it, and its own health bar:

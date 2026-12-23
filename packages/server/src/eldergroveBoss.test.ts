@@ -1,12 +1,19 @@
 import { describe, it, expect } from "vitest";
 import {
-  ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_ARENA, MAPS, TICK_MS, TILE_SIZE,
+  ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
   STRONG_DAMAGE_MULTIPLIER, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";
 import { World } from "./world";
+
+/** How far the arena goes to the east from the middle, over the path. */
+const EAST = (() => {
+  let away = GROVE.radius;
+  while (inGrove({ x: GROVE.x + away + 1, y: GROVE.y })) away++;
+  return away;
+})();
 
 /** Random numbers that are the same every time. */
 function seeded(seed = 1) {
@@ -80,6 +87,25 @@ describe("the grove", () => {
   });
 });
 
+describe("the arena", () => {
+  it("is all light grass of the grove and a bit more, but not much more", () => {
+    // Nothing else around the grove is light grass, so every light tile here is part of it.
+    const light: { x: number; y: number }[] = [];
+    for (let y = 740; y <= 920; y++) for (let x = 180; x <= 360; x++) if (terrainAt(MAPS.town, x, y) === "lightGrass") light.push({ x: (x + 0.5) * TILE_SIZE, y: (y + 0.5) * TILE_SIZE });
+    expect(light.length).toBeGreaterThan(5000);
+    const directions = Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2);
+    const from = (at: { x: number; y: number }, away: number) => directions.map((a) => ({ x: at.x + Math.cos(a) * away, y: at.y + Math.sin(a) * away }));
+    for (const at of light) if (!from(at, GROVE_MARGIN).every(inGrove)) expect(at).toBe("at least the margin inside the arena");
+    for (let y = 7400; y <= 9200; y += 20) {
+      for (let x = 1800; x <= 3600; x += 20) {
+        if (Math.hypot(x - GROVE.x, y - GROVE.y) <= GROVE.radius || !inGrove({ x, y })) continue;
+        const near = light.some((l) => Math.hypot(l.x - x, l.y - y) <= GROVE_MARGIN + TILE_SIZE);
+        if (!near) expect({ x, y }).toBe("near the light grass");
+      }
+    }
+  });
+});
+
 describe("the Ancient Ents", () => {
   it("are three, on random places in Eldergrove away from the main path, each other and the grove", () => {
     expect(entPlaces(MAPS.town).length).toBeGreaterThan(500);
@@ -147,7 +173,7 @@ describe("the first phase", () => {
       run(1500, () => {
         alive();
         const b = boss();
-        Object.assign(p, dx > 300 ? { x: GROVE.x + GROVE_ARENA.radius + 5, y: GROVE.y } : { x: b.x + dx, y: b.y });
+        Object.assign(p, dx > 300 ? { x: GROVE.x + EAST + 5, y: GROVE.y } : { x: b.x + dx, y: b.y });
         if (dx > 300) Object.assign(ball(b.id), { x: GROVE.x + WALK_RADIUS, y: GROVE.y });
         world.aim("a", b);
       });
@@ -335,9 +361,9 @@ describe("the creatures that help", () => {
     run(MAX_HELPERS_PER_PLAYER * HELPER_MS[0], () => {
       alive();
       heal(ball("b"));
-      p.x = GROVE.x + GROVE_ARENA.radius - 5; // at the edge
+      p.x = GROVE.x + EAST - 5; // at the edge
     });
-    for (const b of world.snapshot()) if (ids.has(b.id)) expect(Math.hypot(b.x - GROVE.x, b.y - GROVE.y) + b.radius).toBeLessThanOrEqual(GROVE_ARENA.radius + 0.001);
+    for (const b of world.snapshot()) if (ids.has(b.id)) expect(inGrove(b)).toBe(true);
     expect(helpers().length).toBe(MAX_HELPERS_PER_PLAYER * 2);
   });
 
@@ -345,8 +371,8 @@ describe("the creatures that help", () => {
     const { world, run, join, alive, ball } = inPhase(0);
     run(HELPER_MS[0] + 200, alive);
     const helper = world.snapshot().find((b) => b.isNpc && b.name !== ELDERGROVE_ANCIENT && inGrove(b))!;
-    const place = { x: GROVE.x + GROVE_ARENA.radius - 20, y: GROVE.y }; // on the path to the east
-    const out = join("b", GROVE_ARENA.radius + 5);
+    const place = { x: GROVE.x + EAST - 20, y: GROVE.y }; // on the path to the east
+    const out = join("b", EAST + 5);
     const shoot = (x: number) => {
       const before = ball(helper.id).health;
       run(1000, () => {
@@ -358,8 +384,8 @@ describe("the creatures that help", () => {
       });
       return before - ball(helper.id).health;
     };
-    expect(shoot(GROVE.x + GROVE_ARENA.radius + 5)).toBe(0);
-    expect(shoot(GROVE.x + GROVE_ARENA.radius - 80)).toBeGreaterThan(0);
+    expect(shoot(GROVE.x + EAST + 5)).toBe(0);
+    expect(shoot(GROVE.x + EAST - 80)).toBeGreaterThan(0);
   });
 });
 
@@ -376,7 +402,7 @@ describe("the end of the fight", () => {
 
   it("nobody left: it goes back to the middle, immune, and begins again from the first phase, awake", () => {
     const { world, named, p, boss, run } = inPhase(1);
-    p.x = GROVE.x + GROVE_ARENA.radius + 20;
+    p.x = GROVE.x + EAST + 20;
     run(TICK_MS);
     expect(boss()).toMatchObject({ phase: 0, health: PHASE_HEALTH[0], evading: true });
     expect(named(ANCIENT_BRANCH)).toHaveLength(0);

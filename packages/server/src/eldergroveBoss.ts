@@ -9,7 +9,6 @@ import {
   ELEMENT_ADVANTAGES,
   FIRE_PHASE,
   GROVE,
-  GROVE_ARENA,
   MAPS,
   NPC_TYPES,
   PROJECTILES,
@@ -94,8 +93,8 @@ export const MAX_HELPERS_PER_PLAYER = 8;
 const HELPERS: readonly CalledNpcType[] = ["Goblin", "Crow", "Crab", "Frog"].map((name) => ({
   ...NPC_TYPES.find((t) => t.name === name)!,
   // They come for whoever is in the grove.
-  aggroRange: GROVE_ARENA.radius * 2,
-  leashRange: GROVE_ARENA.radius * 2,
+  aggroRange: GROVE.radius * 3,
+  leashRange: GROVE.radius * 3,
 }));
 
 const CENTER = { x: GROVE.x, y: GROVE.y };
@@ -278,7 +277,7 @@ export class EldergroveBoss implements Quest {
     this.elementMs += dtMs;
     if (this.elementMs >= ELEMENT_MS) this.changeElement(boss);
     if (boss.evading) return this.walkHome(boss, dtMs);
-    const players = this.world.playersNear(CENTER, GROVE_ARENA.radius).filter((p) => !p.crossing);
+    const players = this.playersInGrove().filter((p) => !p.crossing);
     if (players.length === 0) {
       if (this.fighting) this.reset(boss);
       return;
@@ -454,7 +453,7 @@ export class EldergroveBoss implements Quest {
       const { x, y } = this.helperPlace(boss, players);
       const id = this.world.callNpc(this.pick(HELPERS), x, y);
       const npc = this.world.ball(id)!;
-      npc.brain!.within = GROVE_ARENA;
+      npc.brain!.within = inGrove;
       npc.brain!.chasesStillPlayers = true;
       npc.ward = GROVE_WARD;
       this.helpers.push(id);
@@ -480,7 +479,11 @@ export class EldergroveBoss implements Quest {
   }
 
   private tellGrove(text: string): void {
-    for (const p of this.world.playersNear(CENTER, GROVE_ARENA.radius)) this.world.tell(p.id, { type: "questNews", text });
+    for (const p of this.playersInGrove()) this.world.tell(p.id, { type: "questNews", text });
+  }
+
+  private playersInGrove(): Ball[] {
+    return this.world.playersNear(CENTER, Infinity).filter(inGrove);
   }
 
   private pick<T>(from: readonly T[]): T {
