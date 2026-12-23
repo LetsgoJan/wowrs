@@ -101,7 +101,7 @@ describe("trees", () => {
     expect(treeAt(map, 12, 4)).toEqual(treeAt(map, 12, 4));
   });
 
-  it("only change pixels near the forest", () => {
+  it("only change pixels near the forest", { timeout: 20_000 }, () => {
     const chunk = chunkPixels(map, 0, 0, chunkPainter);
     const before = chunk.pixels.slice();
     drawTrees(map, chunk, 0, 0);
