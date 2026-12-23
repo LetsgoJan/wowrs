@@ -347,6 +347,8 @@ setInterval(() => {
   for (const id of world.takeDeaths()) {
     const socket = sockets.get(id);
     if (socket) send(socket, { type: "died" });
+    const died = chat.died(id);
+    if (died) sendChat(died);
     // After a respawn it is told everything again.
     forgetSent(id);
   }

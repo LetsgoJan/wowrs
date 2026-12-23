@@ -76,20 +76,34 @@ describe("chat box", () => {
     const [alice, guest, hello] = [system("Alice joined the game."), system("Guest 4821 left the game."), message("hello")];
     chat.history([alice, guest, hello]);
     expect(chat.lines).toEqual([alice, guest, hello]);
-    chat.setJoinLeave("guest", false);
+    chat.setNews("guest", false);
     expect(chat.lines).toEqual([alice, hello]);
-    chat.setJoinLeave("player", false);
+    chat.setNews("player", false);
     expect(chat.lines).toEqual([hello]);
     const later = new ChatBox(() => storage);
-    expect([later.showsJoinLeave("player"), later.showsJoinLeave("guest")]).toEqual([false, false]);
+    expect([later.showsNews("player"), later.showsNews("guest")]).toEqual([false, false]);
     // They were kept.
-    chat.setJoinLeave("guest", true);
+    chat.setNews("guest", true);
     expect(chat.lines).toEqual([guest, hello]);
+  });
+
+  it("hides who died, apart from who joined and left, and remembers that", () => {
+    const storage = fakeStorage();
+    const chat = new ChatBox(() => storage);
+    const [joined, died] = [system("Guest 4821 joined the game."), system("Guest 4821 died.")];
+    chat.history([joined, died]);
+    expect(chat.lines).toEqual([joined, died]);
+    chat.setNews("death", false);
+    expect(chat.lines).toEqual([joined]);
+    expect(new ChatBox(() => storage).showsNews("death")).toBe(false);
+    chat.setNews("death", true);
+    chat.setNews("guest", false);
+    expect(chat.lines).toEqual([died]);
   });
 
   it("counts only lines that showed as gone", () => {
     const chat = new ChatBox(fakeStorage);
-    chat.setJoinLeave("guest", false);
+    chat.setNews("guest", false);
     chat.history([system("Guest 1234 joined the game."), ...Array.from({ length: CHAT_HISTORY - 1 }, () => message("x"))]);
     expect(chat.add(message("new"))).toBe(0);
     expect(chat.add(message("new"))).toBe(1);

@@ -1,4 +1,4 @@
-import { CHAT_HISTORY, CHAT_INTERVAL_MS, CHAT_TOO_FAST, cleanChatText, type ChatLine, type Element } from "@wowrs/shared";
+import { CHAT_HISTORY, CHAT_INTERVAL_MS, CHAT_TOO_FAST, cleanChatText, deathLine, type ChatLine, type Element } from "@wowrs/shared";
 import type { ChatStore } from "./chatStore";
 
 /**
@@ -34,6 +34,12 @@ export class Chat {
     this.members.delete(id);
     this.lastSent.delete(id);
     return name === undefined ? null : this.add({ kind: "system", text: `${name} left the game.` });
+  }
+
+  /** A player died: the line that tells it, or null when it is not in the game. */
+  died(id: string): ChatLine | null {
+    const name = this.members.get(id);
+    return name === undefined ? null : this.add(deathLine(name));
   }
 
   /** A guest chose a name: its leaving will be told with that name. */

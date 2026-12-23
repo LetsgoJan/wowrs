@@ -1243,8 +1243,9 @@ combat style. Armour does nothing yet; it is only displayed.
 - Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
   about 380 pixels wide, in the same style as the stats panel. It shows 8 lines, the
   newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
-  name bold in the color of the sender's active element when it was sent. Messages that a player
-  joined or left the game ("Alice joined the game.", "Alice left the game.") are yellow.
+  name bold in the color of the sender's active element when it was sent. News that a player
+  joined, left the game or died ("Alice joined the game.", "Alice left the game.", "Alice died.") is yellow. Every death of a
+  player is told, also in the arena; not those of NPCs.
   - Enter opens a line to type in at the bottom of the chat box; Enter sends the message, Escape
     closes the line without sending. An empty message is not sent. While typing, keys do nothing
     in the game (moving, E, Tab, the spell keys, ...); the ball stops as when the keys are released.
@@ -1253,7 +1254,7 @@ combat style. Armour does nothing yet; it is only displayed.
     Sending faster shows "You are sending messages too fast." for 3 seconds (like a job message)
     and the message is not sent. The server adds the sender's name, so nobody can write as someone else.
   - The server saves the last 100 lines in the database (older ones are removed) and sends them to a
-    player that joins, also after a restart. The lines that a player joined or left are saved too
+    player that joins, also after a restart. The lines that a player joined, left or died are saved too
     and count towards the 100.
   - The mouse wheel over the chat box scrolls up to read back those 100 lines (a thin scroll bar on the right
     shows where you are, and can be dragged). While reading back, a new message does not move the lines; scrolling
@@ -1262,12 +1263,12 @@ combat style. Armour does nothing yet; it is only displayed.
     text on a web page. The chat box lies over the game, so a click on it does nothing in the game. A screen of the
     game that lies over it (the shop, the bank, the inventory) hides it, except while typing.
   - A bar "Chat" on top of the box collapses it with a click, and expands it again. Collapsed only the
-    bar is left, at the bottom, with how many messages of players came in since ("Chat (3 new)"; joined
-    and left lines do not count). Enter expands the chat to type. The browser remembers whether it is
+    bar is left, at the bottom, with how many messages of players came in since ("Chat (3 new)"; news
+    does not count). Enter expands the chat to type. The browser remembers whether it is
     collapsed. The bar also works while the player is dead.
-  - A small gear next to the arrow in the bar opens the window "Chat settings" (a second click closes it), with two check
-    marks: show a message when players join or leave, and when guests join or leave (who has a guest name; a guest that
-    chose a name counts as a player). Both are on at first, and the browser remembers them. Lines that are turned off
+  - A small gear next to the arrow in the bar opens the window "Chat settings" (a second click closes it), with three check
+    marks: show a message when players join or leave, when guests join or leave, and when somebody dies (a guest is who has a guest name; a guest that
+    chose a name counts as a player). All are on at first, and the browser remembers them. Lines that are turned off
     are only hidden: they are back when the check mark is, and still count towards the 100.
   - A chat message also shows above the sender's ball for 6 seconds, as a speech bubble like those
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.

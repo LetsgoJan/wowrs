@@ -27,6 +27,15 @@ describe("chat", () => {
     expect(c.leave("b")?.text).toBe("Bobby left the game.");
   });
 
+  it("tells that a player died, and saves it like the other lines", () => {
+    const { c } = chat();
+    c.join("a", "Alice");
+    const line = { kind: "system", text: "Alice died." };
+    expect(c.died("a")).toEqual(line);
+    expect(c.died("never-joined")).toBeNull();
+    expect(c.join("b", "Bob").history).toContainEqual(line);
+  });
+
   it("a message gets the sender's name and element, trimmed and cut off", () => {
     const { c } = chat();
     c.join("a", "Alice");

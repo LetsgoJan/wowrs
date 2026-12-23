@@ -1,5 +1,5 @@
-import type { ChatLine } from "@wowrs/shared";
-import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox, type JoinLeaveKind } from "./chatBox";
+import type { ChatLine, ChatNewsKind } from "@wowrs/shared";
+import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox } from "./chatBox";
 
 /**
  * The chat box on the page (see Interface in docs/DESIGN.md): its lines are text, so they can be selected with the mouse
@@ -28,11 +28,11 @@ export class ChatPanel {
       onSettings();
       if (e.detail > 0) gear.blur();
     });
-    for (const input of document.querySelectorAll<HTMLInputElement>("#chat-settings [data-join-leave]")) {
-      const kind = input.dataset.joinLeave as JoinLeaveKind;
-      input.checked = box.showsJoinLeave(kind);
+    for (const input of document.querySelectorAll<HTMLInputElement>("#chat-settings [data-news]")) {
+      const kind = input.dataset.news as ChatNewsKind;
+      input.checked = box.showsNews(kind);
       input.addEventListener("change", () => {
-        box.setJoinLeave(kind, input.checked);
+        box.setNews(kind, input.checked);
         this.showLines();
         // Clicked with the mouse: the keyboard goes back to the game.
         if (!input.matches(":focus-visible")) input.blur();

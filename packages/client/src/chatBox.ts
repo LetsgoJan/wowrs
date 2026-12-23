@@ -1,4 +1,4 @@
-import { CHAT_HISTORY, ELEMENT_COLORS, joinLeaveKind, type ChatLine } from "@wowrs/shared";
+import { CHAT_HISTORY, ELEMENT_COLORS, chatNewsKind, type ChatLine, type ChatNewsKind } from "@wowrs/shared";
 import { ELEMENT_BAR_RADIUS } from "./elementBar";
 
 /**
@@ -20,9 +20,8 @@ const ELEMENT_BAR_WIDTH = 7 * ELEMENT_BAR_RADIUS * 2 + 6 * 12;
 
 const COLLAPSED_KEY = "wowrs-chat-collapsed";
 
-/** Whose joining and leaving the chat can show: that of players with an account, and that of guests. */
-export type JoinLeaveKind = "player" | "guest";
-const JOIN_LEAVE_KEYS: Record<JoinLeaveKind, string> = { player: "wowrs-chat-players-join", guest: "wowrs-chat-guests-join" };
+/** Where the browser remembers whether the chat shows each kind of news. */
+const NEWS_KEYS: Record<ChatNewsKind, string> = { player: "wowrs-chat-players-join", guest: "wowrs-chat-guests-join", death: "wowrs-chat-deaths" };
 
 type ChatStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -31,15 +30,16 @@ export class ChatBox {
   collapsed: boolean;
   /** Messages of players that came in while the box was collapsed. */
   unread = 0;
-  /** The chat settings: whether lines that somebody joined or left show (remembered in the browser). */
-  private joinLeave: Record<JoinLeaveKind, boolean>;
+  /** The chat settings: whether each kind of news shows (remembered in the browser). */
+  private news: Record<ChatNewsKind, boolean>;
   private storage: () => ChatStorage;
   private kept: ChatLine[] = [];
 
   constructor(storage: () => ChatStorage) {
     this.storage = storage;
     this.collapsed = load(storage, COLLAPSED_KEY, false);
-    this.joinLeave = { player: load(storage, JOIN_LEAVE_KEYS.player, true), guest: load(storage, JOIN_LEAVE_KEYS.guest, true) };
+    const shown = (kind: ChatNewsKind) => load(storage, NEWS_KEYS[kind], true);
+    this.news = { player: shown("player"), guest: shown("guest"), death: shown("death") };
   }
 
   /** Those of the last CHAT_HISTORY lines that show, the oldest first. */
@@ -49,17 +49,17 @@ export class ChatBox {
 
   /** Does this line show, by the chat settings? Lines that do not are kept: they are back when the setting is. */
   shows(line: ChatLine): boolean {
-    const kind = joinLeaveKind(line);
-    return kind === null || this.joinLeave[kind];
+    const kind = chatNewsKind(line);
+    return kind === null || this.news[kind];
   }
 
-  showsJoinLeave(kind: JoinLeaveKind): boolean {
-    return this.joinLeave[kind];
+  showsNews(kind: ChatNewsKind): boolean {
+    return this.news[kind];
   }
 
-  setJoinLeave(kind: JoinLeaveKind, show: boolean): void {
-    this.joinLeave[kind] = show;
-    save(this.storage, JOIN_LEAVE_KEYS[kind], show);
+  setNews(kind: ChatNewsKind, show: boolean): void {
+    this.news[kind] = show;
+    save(this.storage, NEWS_KEYS[kind], show);
   }
 
   /** The lines sent when joining: they are not new. */
@@ -116,7 +116,7 @@ export function chatLayout(screenWidth: number, screenHeight: number): { left: n
   return { left: MARGIN, width, bottom: screenHeight - MARGIN };
 }
 
-/** How a line looks: a message starts with "Name:" in bold, in the color of the sender's element; join and leave lines are yellow. */
+/** How a line looks: a message starts with "Name:" in bold, in the color of the sender's element; news (who joined, left or died) is yellow. */
 export function chatLineParts(line: ChatLine): { name?: { text: string; color: string }; text: string; color: string } {
   if (line.kind === "system") return { text: line.text, color: SYSTEM_COLOR };
   return { name: { text: `${line.name}:`, color: ELEMENT_COLORS[line.element] }, text: ` ${line.text}`, color: TEXT_COLOR };

@@ -11,7 +11,7 @@ export const CHAT_INTERVAL_MS = 1000;
 export const CHAT_HISTORY = 100;
 export const CHAT_TOO_FAST = "You are sending messages too fast.";
 
-/** One line of the chat: a message of a player, or that a player joined or left the game. */
+/** One line of the chat: a message of a player, or the news that a player joined, left the game or died. */
 export type ChatLine =
   | { kind: "player"; senderId: string; name: string; element: Element; text: string }
   | { kind: "system"; text: string };
@@ -24,10 +24,23 @@ export function isChatLine(value: unknown): value is ChatLine {
   return line.kind === "system" || (line.kind === "player" && typeof line.senderId === "string" && typeof line.name === "string" && isElement(line.element));
 }
 
-/** Who a line that somebody joined or left is about: a guest (it has a guest name) or a player with an account; null for a message. */
-export function joinLeaveKind(line: ChatLine): "guest" | "player" | null {
+/**
+ * The kinds of news in the chat, that a player can turn off: a player with an account, or a guest (it has a guest name),
+ * joined or left; somebody died.
+ */
+export type ChatNewsKind = "player" | "guest" | "death";
+
+/** Which news a line is; null for a message. */
+export function chatNewsKind(line: ChatLine): ChatNewsKind | null {
   if (line.kind !== "system") return null;
+  if (line.text.endsWith(DIED)) return "death";
   return isGuestName(line.text.replace(/ (joined|left) the game\.$/, "")) ? "guest" : "player";
+}
+
+const DIED = " died.";
+/** The news that a player died. */
+export function deathLine(name: string): ChatLine {
+  return { kind: "system", text: `${name}${DIED}` };
 }
 
 /** The text of a message as the server takes it: trimmed and cut off at CHAT_MAX_LENGTH; empty when nothing is left. */
