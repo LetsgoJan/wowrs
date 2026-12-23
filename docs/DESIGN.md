@@ -1105,8 +1105,8 @@ combat style. Armour does nothing yet; it is only displayed.
 - Players pass through each other and do not fight each other, except in the arena (see Arena).
 
 ## Combat styles
-- Every player fights in one of three combat styles: melee, ranged or magic. Shift + 1 chooses melee, Shift + 2 ranged,
-  Shift + 3 magic (not on the elements). Its level per element is its own (see Stats). The style is saved with the
+- Every player fights in one of three combat styles: melee, ranged or magic. Z chooses melee, X ranged, C magic
+  (other keys can be chosen, see Controls). Its level per element is its own (see Stats). The style is saved with the
   character.
 - Melee: a click with the left mouse button on the game (not on a window or a button) is a swing with a sword in the
   direction of the mouse pointer. While the button is held, the player keeps swinging every second.
@@ -1192,14 +1192,14 @@ combat style. Armour does nothing yet; it is only displayed.
   Coin popups and speech bubbles above the player's own ball go above the hints.
 - Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
   with a radius of 50, in the color of their element. Inside each ball, from top to bottom: the
-  symbol of its element (the same as on its altar) on a small round grey stone, and its key number.
+  symbol of its element (the same as on its altar) on a small round grey stone, and its key.
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
-  spells) is drawn darker, with a small yellow padlock in the ball above the key number.
+  spells) is drawn darker, with a small yellow padlock in the ball above the key.
 - Combat style: in a row just above the left end of the elemental spells three small round buttons, a sword (melee),
-  a bow (ranged) and a staff (magic), with "Shift 1", "Shift 2" and "Shift 3" above them; the active one has a wide
+  a bow (ranged) and a staff (magic), with their keys (Z, X and C) above them; the active one has a wide
   white border. A click on one is the same as its keys.
-- Matchups: in every elemental spell but the active one, small, right of the lock and the key number and halfway
+- Matchups: in every elemental spell but the active one, small, right of the lock and the key and halfway
   between them in height, stands how the active element
   does against it: green "+50%" or "+25%" when the active element deals that much more damage to it, red "+50%"
   or "+25%" when it deals that much more damage to the active element. They change when switching element.
@@ -1286,10 +1286,14 @@ combat style. Armour does nothing yet; it is only displayed.
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
-- Settings has three tabs:
+- Settings has four tabs:
   - Sound: a slider from 0% to 100% for the volume of the music and the sound effects
     (see Audio). They work right away, start at 40% (music) and 60% (sound effects) and are remembered by the browser (not by the
     account). Letting go of the sound effects slider plays a sound to hear how loud it is.
+  - Keys: every action with its key (see Controls). Click a key and press the new one; Escape or a click elsewhere cancels. If another
+    action had that key, the two swap, so every action always has a key and no key does two things. A button sets all keys back.
+    The keys of the debug features are only shown where the Debug tab is. The browser remembers the keys (not the account).
+    Escape, Shift, Ctrl, Alt, the F keys and the arrows cannot be chosen.
   - Account: a guest can choose a name and a PIN here at any time, with the same rules as in the panel
     that asks for it (see Guests). An account can change its name and its PIN here (see Characters
     and saving). On the title screen it only says to log in first.
@@ -1424,6 +1428,10 @@ combat style. Armour does nothing yet; it is only displayed.
   an ore rock mined (it becomes empty): a crumble of stones.
 
 ## Controls
+- The keys below are the defaults: the player can choose others in the settings (see Menu). Fixed are Escape, the mouse, Shift + click,
+  the arrow keys, and the digits that choose an answer in a dialog. Everywhere the game names a key (hints, what people say,
+  the spells, the help) it names the key the player chose. This file names the defaults.
+- A key together with Ctrl, Alt or the Windows key does nothing in the game: that is for the browser.
 - Move with W, A, S, D, or with the arrow keys (the same; they can be mixed).
 - Space: drink a health potion from the inventory (the first one), the same as clicking it; nothing without one.
 - T near a Wizard: teleport to the other map, once unlocked (see Elemental spells).
@@ -1453,7 +1461,7 @@ combat style. Armour does nothing yet; it is only displayed.
   slides on.
 - NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
-- Shift + 1, 2, 3: switch combat style to melee, ranged, magic (see Combat styles).
+- Z, X, C: switch combat style to melee, ranged, magic (see Combat styles).
 - Left mouse button on the game: a swing at the mouse pointer with melee, a shot with ranged or magic; hold it to go on.
 - Click (left mouse button) on an elemental spell or the recall spell at the bottom of the screen: the same as its
   key. The mouse pointer turns into a hand over them. The open shop and inventory screen lie over the spells.

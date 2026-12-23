@@ -842,6 +842,67 @@ a.plank.icon {
   color: #a5d66f;
 }
 
+/* The keys: every action with its key as a button. */
+#keys {
+  padding: 0 4px 4px;
+}
+
+#keys h3 {
+  margin: 10px 0 4px;
+}
+
+/* Stays in sight above the list: it tells to press a key, and which keys swapped. */
+.keys-message {
+  position: sticky;
+  top: -1px;
+  min-height: 2.6em;
+  margin: 0;
+  padding: 4px 0;
+  background: #1a1310;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.key-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+}
+
+.key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.key {
+  flex: none;
+  min-width: 38px;
+  padding: 3px 8px 4px;
+  border: 1px solid #a8946a;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: #33271d;
+  color: #fff4d8;
+  font: bold 14px/1.3 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.key:hover,
+.key:focus-visible,
+.key.waiting {
+  border-color: var(--gold);
+  background: #5a4026;
+}
+
+#keys > .plank {
+  display: block;
+  margin: 14px auto 4px;
+}
+
 #debug-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -1,4 +1,5 @@
 import { ARMOUR_SELL_PRICE, ITEMS, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
+import { keys } from "./keyBindings";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { wrapText } from "./speechBubbles";
@@ -24,7 +25,7 @@ interface Point {
  * General Store open (`selling`) a click on armour in the inventory sells it.
  */
 export function tooltipAt(width: number, height: number, mouse: Point, shopOpen: boolean, bag: Bag | null, selling = false): string | null {
-  if (shopOpen && insideShop(width, height, mouse.x, mouse.y)) return articleAt(width, height, mouse.x, mouse.y)?.description ?? null;
+  if (shopOpen && insideShop(width, height, mouse.x, mouse.y)) return keys.text(articleAt(width, height, mouse.x, mouse.y)?.description ?? "") || null;
   if (!bag) return null;
   const at = [width, height, mouse.x, mouse.y] as const;
   const tab = tabAt(...at);

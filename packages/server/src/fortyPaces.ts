@@ -78,14 +78,14 @@ export class FortyPaces implements Quest {
       ...people.map(({ name, spot, place }) => ({ place, hint: TALK_HINT, act: () => this.talk(player, s, name, spot) })),
       ...lampActions(s),
       ...(s ? this.stepActions(player, s) : []),
-      { place: ALDOUS_DOOR, hint: "Press E to knock", act: () => knock(s) },
+      { place: ALDOUS_DOOR, hint: "Press {action} to knock", act: () => knock(s) },
     ];
   }
 
   /** What a player can do at this step, besides talking. */
   private stepActions(player: Ball, s: FortyPacesState): QuestAction[] {
     const maudInside = s.step === STEP.confession || (s.step === STEP.haul && s.attacked);
-    return [...(maudInside ? [{ place: MAUD_DOOR, hint: "Press E to knock", act: () => this.atMaudsHouse(player, s) }] : []), ...this.placesOfStep(player, s)];
+    return [...(maudInside ? [{ place: MAUD_DOOR, hint: "Press {action} to knock", act: () => this.atMaudsHouse(player, s) }] : []), ...this.placesOfStep(player, s)];
   }
 
   private placesOfStep(player: Ball, s: FortyPacesState): QuestAction[] {
@@ -93,17 +93,17 @@ export class FortyPaces implements Quest {
       case STEP.search:
       case STEP.letter:
         return [
-          { place: HOLD_PLACE, hint: "Press E to search the ship", act: searchShip },
-          { place: BODY_PLACE, hint: "Press E to look", act: () => this.findLetter(player, s) },
+          { place: HOLD_PLACE, hint: "Press {action} to search the ship", act: searchShip },
+          { place: BODY_PLACE, hint: "Press {action} to look", act: () => this.findLetter(player, s) },
         ];
       case STEP.wreck:
       case STEP.haul:
         return [
-          ...(s.attacked ? [] : [{ place: CART_PLACE, hint: "Press E to look in the cart", act: lookInCart }]),
-          ...(countItem(inventoryOf(player), "salvage") > 0 ? [] : [{ place: HOLD_PLACE, hint: "Press E to climb into the hold", act: () => this.enterHold(player, s) }]),
+          ...(s.attacked ? [] : [{ place: CART_PLACE, hint: "Press {action} to look in the cart", act: lookInCart }]),
+          ...(countItem(inventoryOf(player), "salvage") > 0 ? [] : [{ place: HOLD_PLACE, hint: "Press {action} to climb into the hold", act: () => this.enterHold(player, s) }]),
         ];
       case STEP.done:
-        return [{ place: SUMMON_PLACE, hint: "Press E to summon the Warden", act: () => this.summon(player) }];
+        return [{ place: SUMMON_PLACE, hint: "Press {action} to summon the Warden", act: () => this.summon(player) }];
       default:
         return [];
     }
@@ -354,7 +354,7 @@ function aldousAsks(player: Ball): Dialog {
           text: "I'll look.",
           choose: () => {
             (player.quests ??= {}).fortyPaces ??= startFortyPaces();
-            return say(ALDOUS, "The shipwreck lies on the beach, to the west of the cape. (Press Q to open your quest log.)", "Go");
+            return say(ALDOUS, "The shipwreck lies on the beach, to the west of the cape. (Press {questLog} to open your quest log.)", "Go");
           },
         },
         { text: "Not tonight." },
@@ -391,7 +391,7 @@ function knock(s: FortyPacesState | undefined): Dialog {
 /** What E does at the lamps on the cape. */
 function lampActions(s: FortyPacesState | undefined): QuestAction[] {
   const act = () => (s && s.step >= STEP.confession ? lettersAtLamps() : s?.step === STEP.haul ? lampsAlone() : lampsInOrder());
-  return [{ place: LOW_LAMP, hint: "Press E to look at the lamps", act }];
+  return [{ place: LOW_LAMP, hint: "Press {action} to look at the lamps", act }];
 }
 
 function lampsInOrder(): Dialog {

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { SHOP_ARTICLES, allStyles, emptyInventory, perElement, xpForLevel, type Equipment, type Inventory } from "@wowrs/shared";
 import { inventoryLayout, type BagView } from "./inventoryScreen";
 import { tooltipAt, tooltipPosition } from "./itemTooltip";
+import { keys } from "./keyBindings";
 import { shopLayout } from "./shopScreen";
 
 const [W, H] = [1000, 800];
@@ -15,7 +16,7 @@ const inside = (r: { x: number; y: number }) => ({ x: r.x + 5, y: r.y + 5 });
 describe("the item tooltip", () => {
   it("describes the shop article under the mouse, only while the shop is open", () => {
     const { panel, rows } = shopLayout(W, H);
-    rows.forEach((r, i) => expect(tooltipAt(W, H, inside(r), true, null)).toBe(SHOP_ARTICLES[i].description));
+    rows.forEach((r, i) => expect(tooltipAt(W, H, inside(r), true, null)).toBe(keys.text(SHOP_ARTICLES[i].description)));
     expect(tooltipAt(W, H, inside(panel), true, null)).toBeNull(); // the title
     expect(tooltipAt(W, H, inside(rows[0]), false, null)).toBeNull();
   });

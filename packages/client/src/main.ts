@@ -207,7 +207,7 @@ let quests: QuestView[] = [];
 /** When (performance.now()) the own job started. */
 let ownJobStartedAt = 0;
 let work: WorkState | null = null;
-/** What E does here (from the server), e.g. "Press E to talk", or null. */
+/** What the action key does here (from the server), e.g. "Press {action} to talk", or null. */
 let actionHint: string | null = null;
 
 // Sound effects (see Audio in docs/DESIGN.md), found by comparing each new state with the last one.
@@ -580,7 +580,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (msg.type === "potionCooldown") {
       potionCooldown.start(msg.ms, performance.now());
     } else if (msg.type === "speech") {
-      speech.show(msg.npcId, msg.text, performance.now());
+      speech.show(msg.npcId, keys.text(msg.text), performance.now());
       sounds.add({ sound: "murmur" });
     } else if (msg.type === "questNews") {
       notice.show(msg.text, performance.now());
@@ -912,8 +912,8 @@ function clickItem(slot: number, item: ItemType | null): void {
 
 /** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
-  const hints: ActionHint[] = actionHint ? [{ text: actionHint }] : [];
-  if (nearWizard(me, balls) && !dialog.isOpen()) hints.push({ text: TELEPORT_HINT, locked: !possessions?.teleportUnlocked });
+  const hints: ActionHint[] = actionHint ? [{ text: keys.text(actionHint) }] : [];
+  if (nearWizard(me, balls) && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !possessions?.teleportUnlocked });
   return hints;
 }
 

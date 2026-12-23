@@ -58,7 +58,8 @@ import {
 } from "@wowrs/shared";
 
 /**
- * What the help window tells (see Menu in docs/DESIGN.md): the summary, with the damage bonuses and where to go, and the topics with every detail. Numbers come from the game rules.
+ * What the help window tells (see Menu in docs/DESIGN.md): the summary, with the damage bonuses and where
+ * to go, and the topics with every detail. Numbers come from the game rules. A {name} in a text is a key (see keyBindings.ts).
  */
 
 const number = (n: number) => n.toLocaleString("en-US");
@@ -122,22 +123,23 @@ const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { e
 const names = (elements: readonly Element[]) => elements.map(capital).join(", ");
 
 const KEYS: readonly (readonly [string, string])[] = [
-  ["W A S D or arrows", "Walk. Two keys together: diagonal"],
-  ["Space", "Drink a health potion from your inventory"],
-  ["1 - 7", "Switch to that element, if its spell is not locked. In a conversation: choose an answer"],
-  ["Shift + 1, 2, 3", "Fight in melee, ranged or magic"],
+  ["{up} {left} {down} {right} or arrows", "Walk. Two keys together: diagonal"],
+  ["{drinkPotion}", "Drink a health potion from your inventory"],
+  ["{fire} {lava} {earth} {nature} {ice} {water} {air}", "Switch to that element, if its spell is not locked"],
+  ["1 - 9", "In a conversation: choose an answer"],
+  ["{melee}, {ranged}, {magic}", "Fight in melee, ranged or magic"],
   ["Left mouse button", "Attack towards the mouse: swing your sword in melee, shoot in ranged or magic. Hold it to go on"],
-  ["E", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
-  ["T", "Teleport to the other land, near a Wizard"],
-  ["B", "Recall to the town"],
-  ["Tab", "Open or close the inventory, with your equipment and skills"],
+  ["{action}", "Do what the text above your name says: talk, shop, work, search, hand in. Goes on in a conversation"],
+  ["{teleport}", "Teleport to the other land, near a Wizard"],
+  ["{recall}", "Recall to the town"],
+  ["{inventory}", "Open or close the inventory, with your equipment and skills"],
   ["Click", "On an item: use it or put it on. On a spell at the bottom of the screen: the same as its key"],
   ["Drag an item", "Move it to another slot of your inventory"],
   ["Shift + click", "Drop an item. It is gone for good"],
   ["Mouse wheel", "Zoom in and out. Not inside a house"],
-  ["Q", "Quest log"],
-  ["I (hold)", "See all your stats, levels and XP"],
-  ["Enter", "Type a chat message, and send it"],
+  ["{questLog}", "Quest log"],
+  ["{inspect} (hold)", "See all your stats, levels and XP"],
+  ["{chat}", "Type a chat message. Enter sends it"],
   ["Escape", "Close what is open"],
 ];
 
@@ -219,7 +221,7 @@ const JOB_PLACES: Record<(typeof JOB_IDS)[number], string> = {
 };
 
 export const HELP_TOPICS: readonly HelpTopic[] = [
-  { title: "Keys", blocks: [{ table: { head: ["Key", "What it does"], rows: KEYS } }] },
+  { title: "Keys", blocks: ["You can choose other keys in the settings, under Keys.", { table: { head: ["Key", "What it does"], rows: KEYS } }] },
   {
     title: "Fighting",
     blocks: [
@@ -247,7 +249,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Combat styles",
     blocks: [
-      "You fight in one of three combat styles: melee, ranged or magic. Switch with Shift + 1, 2 and 3, or click the sword, bow or staff above the spells.",
+      "You fight in one of three combat styles: melee, ranged or magic. Switch with {melee}, {ranged} and {magic}, or click the sword, bow or staff above the spells.",
       `Melee: click to swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far), each with your full attack. Swinging does not slow you down.`,
       `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second to one creature; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
       `Melee does +${Math.round((STYLE_BONUS - 1) * 100)}% damage to ranged, ranged to magic, and magic to melee. This comes on top of the elements. Every creature fights in a style too: those of ranged and magic shoot at you from a distance.`,
@@ -262,7 +264,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every ${HEALTH_LEVELS_PER_STEP} levels of all ${START_TOTAL_LEVEL} together. A new player has ${playerMaxHealth(START_TOTAL_LEVEL)}.`,
       "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
       "The level of an element is the best of its three combat styles. When this help speaks of an average level, it is the average of your seven elements.",
-      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold I to see them all.",
+      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold {inspect} to see them all.",
     ],
   },
   {
@@ -287,7 +289,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "The Wizard and travelling",
     blocks: [
-      "There is a Wizard in the middle of the town, and one in Frelyord. Press E near one to open his shop:",
+      "There is a Wizard in the middle of the town, and one in Frelyord. Press {action} near one to open his shop:",
       {
         table: {
           head: ["Article", "Coins", "What it does"],
@@ -298,8 +300,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           ],
         },
       },
-      "Click the scroll in your inventory once, and you can teleport for good: press T near a Wizard to travel between the town and Frelyord, for free.",
-      `Recall: press B anywhere and stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
+      "Click the scroll in your inventory once, and you can teleport for good: press {teleport} near a Wizard to travel between the town and Frelyord, for free.",
+      `Recall: press {recall} anywhere and stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
     ],
   },
   {
@@ -316,7 +318,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         },
       },
       "Each success gives the XP right away, and an item. Hand in the items for coins next to the one who runs the job.",
-      "For smelting, cooking and brewing you first take raw material, with E. It is free, and it fills every empty slot. If you fail, it is lost.",
+      "For smelting, cooking and brewing you first take raw material, with {action}. It is free, and it fills every empty slot. If you fail, it is lost.",
       { heading: "How each job works" },
       { table: { head: ["Who", "How"], rows: JOB_IDS.map((id) => [JOB_NPCS[id].name, JOB_NPCS[id].speech]) } },
     ],
@@ -378,8 +380,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Quests",
     blocks: [
-      "A quest is a story. The quest log (Q) keeps what you saw and heard, but not what it means or what to do next: that is up to you. Read what people say, and look around.",
-      "Press E at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
+      "A quest is a story. The quest log ({questLog}) keeps what you saw and heard, but not what it means or what to do next: that is up to you. Read what people say, and look around.",
+      "Press {action} at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
       "The story is your own. How far you are decides who and what you see: somebody who talks to you may be nowhere to be seen for a friend.",
       "Forty Paces begins on the cape of the Driftmoor Coast, after a storm. Follow the south road out of the town. Come with an average level of 35 or more: nobody can help you in the last fight.",
     ],
@@ -387,7 +389,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "The dev board",
     blocks: [
-      "On the square of the town, a few steps west of where you start. Press E to read it. There you vote on what comes into the game and what should change, and talk about it.",
+      "On the square of the town, a few steps west of where you start. Press {action} to read it. There you vote on what comes into the game and what should change, and talk about it.",
       "Under Dev the developers post, under Community everybody with an account does. Click a post to read all of it and its comments.",
       "Under Implemented is what came into the game, and when. You cannot vote on it any more, but you can comment.",
       "Your vote counts for your total level, also the votes you gave before you levelled up. Click the same arrow again to take your vote back.",
@@ -397,7 +399,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "The news board",
     blocks: [
-      "On the square of the town, a few steps east of where you start, across the fountain from the dev board. Press E to read it.",
+      "On the square of the town, a few steps east of where you start, across the fountain from the dev board. Press {action} to read it.",
       "Under Announcements the developers tell what is going on. Under Patch notes is what changed with every update of the game.",
       "Click a post to read all of it. Everybody with an account can comment under it.",
     ],
@@ -406,7 +408,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     title: "Other players",
     blocks: [
       "Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing, and winning gives nothing but honor. You can fight the same creature together.",
-      `Chat with Enter: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
+      `Chat with {chat}: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
       `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,
     ],
   },

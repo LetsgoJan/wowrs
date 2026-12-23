@@ -425,7 +425,7 @@ describe("Forty Paces: Maud", () => {
   const confessing = (world: World, inventory = emptyInventory()) => {
     const p = questPlayer(world, nearMaud, { state: at(STEP.confession), inventory, coins: 10 });
     expect(seen(world, VILLAGE_PLACE)).toEqual([]); // she is in her house
-    expect(p.hint()).toBe("Press E to knock");
+    expect(p.hint()).toBe("Press {action} to knock");
     p.act();
     const told = p.read();
     for (const part of ["Forty paces", "no post", "They didn't know", "What did Joren say"]) expect(told).toContain(part);
@@ -560,7 +560,7 @@ describe("the Driftmoor Shell", () => {
       const me = game.worldOf("a")!.snapshot().find((b) => b.id === "a")!;
       expect({ x: me.x, y: me.y }).toEqual(SHELL_PLACE);
       expect(game.possessions("a")!.inventory[0]).toBe("driftmoorShell");
-      expect(game.ownState("a")!.hint).toBe("Press E to summon the Warden");
+      expect(game.ownState("a")!.hint).toBe("Press {action} to summon the Warden");
     }
   });
 });

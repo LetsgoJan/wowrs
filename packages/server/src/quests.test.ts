@@ -12,7 +12,7 @@ const nearAldous = beside(ALDOUS_CAPE_SPOT, 30, 0);
 describe("dialogs of quests", () => {
   it("E opens one, the hint is gone while it is open, and E does not start it again", () => {
     const p = questPlayer(questWorld(), nearAldous);
-    expect(p.hint()).toBe("Press E to talk");
+    expect(p.hint()).toBe("Press {action} to talk");
     p.act();
     expect(p.dialog()!.speaker).toBe(ALDOUS);
     expect(p.hint()).toBeNull();

@@ -1,4 +1,5 @@
 import type { DialogView, QuestView } from "@wowrs/shared";
+import { keys } from "./keyBindings";
 
 /** The conversation a player is in, and the quest log (see Quests in docs/DESIGN.md). */
 
@@ -48,12 +49,12 @@ export class DialogPanel {
     this.root.hidden = view === null;
     if (!view) return;
     this.root.querySelector("h2")!.textContent = view.speaker;
-    this.root.querySelector("p")!.textContent = view.text;
+    this.root.querySelector("p")!.textContent = keys.text(view.text);
     const buttons = view.options.map((text, i) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "answer";
-      button.textContent = view.options.length === 1 ? `${text} (E)` : `${i + 1}. ${text}`;
+      button.textContent = view.options.length === 1 ? `${text} (${keys.label("action")})` : `${i + 1}. ${text}`;
       button.addEventListener("click", () => this.choose(i));
       return button;
     });
@@ -68,7 +69,7 @@ export class DialogPanel {
     return true;
   }
 
-  /** E: goes on when there is only one answer. */
+  /** The action key: goes on when there is only one answer. */
   goOn(): void {
     if (this.view?.options.length === 1) this.choose(0);
   }

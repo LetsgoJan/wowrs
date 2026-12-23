@@ -58,9 +58,9 @@ describe("supply and deposit objects", () => {
 
 describe("hints", () => {
   it("tell what E does at a work spot, a supply object and a deposit object", () => {
-    expect(jobHint("woodcutting")).toBe("Press E to chop trees");
-    expect(stationHint(STATIONS.maltSacks)).toBe("Press E to take malt");
-    expect(stationHint(STATIONS.woodpile)).toBe("Press E to hand in logs");
+    expect(jobHint("woodcutting")).toBe("Press {action} to chop trees");
+    expect(stationHint(STATIONS.maltSacks)).toBe("Press {action} to take malt");
+    expect(stationHint(STATIONS.woodpile)).toBe("Press {action} to hand in logs");
   });
 });
 

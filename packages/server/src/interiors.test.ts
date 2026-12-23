@@ -29,7 +29,7 @@ const me = (game: Game) => game.worlds[game.mapOf("a")!].snapshot().find((b) => 
 describe("the door of the smithy", () => {
   it("E at the door in the town goes into the smithy, just inside the door", () => {
     const game = gameWithPlayerAt("town", SMITHY.outside.arrive);
-    expect(game.ownState("a")!.hint).toBe("Press E to enter");
+    expect(game.ownState("a")!.hint).toBe("Press {action} to enter");
     game.jobKey("a", true);
     expect(game.mapOf("a")).toBe("smithy");
     expect([me(game).x, me(game).y, me(game).vx, me(game).vy]).toEqual([SMITHY.inside.arrive.x, SMITHY.inside.arrive.y, 0, 0]);
@@ -37,7 +37,7 @@ describe("the door of the smithy", () => {
 
   it("E at the door inside goes back into the town, in front of the door", () => {
     const game = gameWithPlayerAt("smithy", SMITHY.inside.arrive);
-    expect(game.ownState("a")!.hint).toBe("Press E to leave");
+    expect(game.ownState("a")!.hint).toBe("Press {action} to leave");
     game.jobKey("a", true);
     expect(game.mapOf("a")).toBe("town");
     expect([me(game).x, me(game).y]).toEqual([SMITHY.outside.arrive.x, SMITHY.outside.arrive.y]);
@@ -71,12 +71,12 @@ describe("the doors of the kitchen and the bank", () => {
     it(`E at the door of the ${id} goes in, and E at the door inside goes out again`, () => {
       const { outside, inside } = INTERIORS[id];
       const game = gameWithPlayerAt("town", outside.arrive);
-      expect(game.ownState("a")!.hint).toBe("Press E to enter");
+      expect(game.ownState("a")!.hint).toBe("Press {action} to enter");
       game.jobKey("a", true);
       game.jobKey("a", false);
       expect(game.mapOf("a")).toBe(id);
       expect([me(game).x, me(game).y]).toEqual([inside.arrive.x, inside.arrive.y]);
-      expect(game.ownState("a")!.hint).toBe("Press E to leave");
+      expect(game.ownState("a")!.hint).toBe("Press {action} to leave");
       game.jobKey("a", true);
       expect(game.mapOf("a")).toBe("town");
       expect([me(game).x, me(game).y]).toEqual([outside.arrive.x, outside.arrive.y]);
@@ -106,7 +106,7 @@ describe("the counter of the bank", () => {
   it("a player in front of it can talk to the Banker behind it, and cannot walk through it", () => {
     const front = { x: BANKER_PLACE.x, y: BANKER_PLACE.y - 45 };
     const game = gameWithPlayerAt("bank", front);
-    expect(game.ownState("a")!.hint).toBe("Press E to talk");
+    expect(game.ownState("a")!.hint).toBe("Press {action} to talk");
     // Walking down for a second stops against the counter.
     const perTick = Math.round(TICK_MS / MOVE_STEP_MS);
     for (let tick = 0; tick < 20; tick++) {

@@ -78,21 +78,21 @@ export function nothingToHandIn(job: JobId): string {
   return `You have no ${ITEMS[JOB_ITEMS[job].item].plural}.`;
 }
 
-/** The hints above the own name: what E does here (see Interface in docs/DESIGN.md). */
-export const TALK_HINT = "Press E to talk";
-export const SHOP_HINT = "Press E to shop";
+/** The hints above the own name: what the action key does here (see Interface in docs/DESIGN.md). The client fills in the {keys}. */
+export const TALK_HINT = "Press {action} to talk";
+export const SHOP_HINT = "Press {action} to shop";
 /** Near a Wizard: what T does. */
-export const TELEPORT_HINT = "Press T to teleport";
+export const TELEPORT_HINT = "Press {teleport} to teleport";
 
 /** The hint at the work spot of a job: "Press E to fish". */
 export function jobHint(job: JobId): string {
-  return `Press E to ${JOBS[job].verb}`;
+  return `Press {action} to ${JOBS[job].verb}`;
 }
 
 /** The hint at a supply object ("Press E to take malt") or deposit object ("Press E to hand in logs"). */
 export function stationHint(station: Pick<Station, "job" | "kind">): string {
   const { item, raw } = JOB_ITEMS[station.job];
-  return station.kind === "supply" && raw ? `Press E to take ${ITEMS[raw].plural}` : `Press E to hand in ${ITEMS[item].plural}`;
+  return station.kind === "supply" && raw ? `Press {action} to take ${ITEMS[raw].plural}` : `Press {action} to hand in ${ITEMS[item].plural}`;
 }
 
 /** The job NPCs: their names, the marker of the tile they stand on and what they say (see Jobs in docs/DESIGN.md). */
@@ -101,13 +101,13 @@ export const JOB_NPCS: Record<JobId, { name: string; marker: Marker; speech: str
     name: "Fisher",
     marker: "fisherSpawn",
     speech:
-      "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins. They have bad luck with ships, down in the village on the coast. Good people, though. There is always soup.",
+      "Stand on the pier near bubbles in the water and press {action} to cast. When the bobber dips under, press {action} to catch the fish. Bring your fish to my basket for coins. They have bad luck with ships, down in the village on the coast. Good people, though. There is always soup.",
   },
   woodcutting: {
     name: "Woodcutter",
     marker: "woodcutterSpawn",
     speech:
-      "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins.",
+      "Touch a tree and press {action} to start chopping. Press {action} when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins.",
   },
   mining: {
     name: "Miner",
@@ -118,23 +118,23 @@ export const JOB_NPCS: Record<JobId, { name: string; marker: Marker; speech: str
     name: "Smith",
     marker: "smithSpawn",
     speech:
-      "Take iron ore from the crate. At the furnace, hold E to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins.",
+      "Take iron ore from the crate. At the furnace, hold {action} to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins.",
   },
   cooking: {
     name: "Cook",
     marker: "cookSpawn",
-    speech: "Take raw meat from the barrel. Press E at the fire, then E again when the meat is golden brown. Put the cooked meat on my table for coins.",
+    speech: "Take raw meat from the barrel. Press {action} at the fire, then {action} again when the meat is golden brown. Put the cooked meat on my table for coins.",
   },
   iceSawing: {
     name: "Ice Sawyer",
     marker: "iceSawyerSpawn",
-    speech: "Press E at a saw mark on the ice and follow the dotted line to its end within 12 seconds. Load your ice blocks on my sled for coins.",
+    speech: "Press {action} at a saw mark on the ice and follow the dotted line to its end within 12 seconds. Load your ice blocks on my sled for coins.",
   },
   brewing: {
     name: "Brewer",
     marker: "brewerSpawn",
     speech:
-      "Take malt from the sacks. Press E at the kettle, then release each whistling valve with E before the gauge is full. Load your barrels of ale on my cart for coins.",
+      "Take malt from the sacks. Press {action} at the kettle, then release each whistling valve with {action} before the gauge is full. Load your barrels of ale on my cart for coins.",
   },
 };
 

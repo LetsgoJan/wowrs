@@ -14,7 +14,7 @@ export class Captain implements Quest {
   }
 
   actions(player: Ball): QuestAction[] {
-    return [{ place: CAPTAIN_PLACE, hint: "Press E to talk", act: () => this.talk(player) }];
+    return [{ place: CAPTAIN_PLACE, hint: "Press {action} to talk", act: () => this.talk(player) }];
   }
 
   defeated(): void {}

@@ -50,9 +50,9 @@ describe("the arena", () => {
   it("is only reached through the back door in the middle of the north wall of the barracks", () => {
     expect([12, 13, 14].map((x) => terrainAt(BARRACKS_MAP, x, 0))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
     const into = DOORS.filter((d) => inArena(d.to, d.arrive.x, d.arrive.y));
-    expect(into).toEqual([{ from: "barracks", ...BARRACKS.back!.inside, to: "town", arrive: BARRACKS.back!.outside.arrive, hint: "Press E to enter the arena" }]);
+    expect(into).toEqual([{ from: "barracks", ...BARRACKS.back!.inside, to: "town", arrive: BARRACKS.back!.outside.arrive, hint: "Press {action} to enter the arena" }]);
     const out = DOORS.filter((d) => inArena(d.from, d.x, d.y));
-    expect(out).toEqual([{ from: "town", ...BARRACKS.back!.outside, to: "barracks", arrive: BARRACKS.back!.inside.arrive, hint: "Press E to leave the arena" }]);
+    expect(out).toEqual([{ from: "town", ...BARRACKS.back!.outside, to: "barracks", arrive: BARRACKS.back!.inside.arrive, hint: "Press {action} to leave the arena" }]);
     expect(BARRACKS.back!.inside.arrive).toEqual({ x: tileCenter(13), y: tileCenter(2) });
   });
 

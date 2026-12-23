@@ -61,12 +61,12 @@ function fighting(style: CombatStyle = "melee") {
 describe("the back door of the barracks", () => {
   it("E at it goes into the arena, and E there goes back in", () => {
     const game = setup("a");
-    expect(game.ownState("a")!.hint).toBe("Press E to enter the arena");
+    expect(game.ownState("a")!.hint).toBe("Press {action} to enter the arena");
     game.jobKey("a", true);
     expect(game.mapOf("a")).toBe("town");
     expect(inArena("town", see(game, "a").x, see(game, "a").y)).toBe(true);
     game.jobKey("a", false);
-    expect(game.ownState("a")!.hint).toBe("Press E to leave the arena");
+    expect(game.ownState("a")!.hint).toBe("Press {action} to leave the arena");
     game.jobKey("a", true);
     expect(game.mapOf("a")).toBe("barracks");
     expect(see(game, "a").shielded).toBeUndefined();

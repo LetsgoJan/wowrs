@@ -1,6 +1,8 @@
 import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@wowrs/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
 import { HelpWindow } from "./helpWindow";
+import { keys, type KeyAction } from "./keyBindings";
+import { KeysTab } from "./keysTab";
 
 /**
  * The menu in the top right corner (see Menu in docs/DESIGN.md): the button with three lines folds
@@ -8,18 +10,18 @@ import { HelpWindow } from "./helpWindow";
  */
 
 type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties" | "chatSettings";
-type TabName = "sound" | "account" | "debug";
+type TabName = "sound" | "keys" | "account" | "debug";
 
-/** The debug features, each with the key that does the same (if there is one). */
-export const DEBUG_BUTTONS: readonly { text: string; key?: string; message: ClientMessage }[] = [
+/** The debug features, each with the action of the key that does the same (if there is one). */
+export const DEBUG_BUTTONS: readonly { text: string; key?: KeyAction; message: ClientMessage }[] = [
   { text: `Get ${DEBUG_COINS.toLocaleString("en-US")} coins`, message: { type: "debugCoins" } },
   { text: "Unlock all spells", message: { type: "debugSpells" } },
-  { text: "Walk fast on/off", key: "F", message: { type: "debugFast" } },
+  { text: "Walk fast on/off", key: "debugFast", message: { type: "debugFast" } },
   { text: `${DEBUG_STRONG_FACTOR}x damage on/off`, message: { type: "debugStrong" } },
-  { text: "Level up", key: "+", message: { type: "debugLevel", change: 1 } },
-  { text: "Level down", key: "-", message: { type: "debugLevel", change: -1 } },
-  { text: "Full health", key: "Y", message: { type: "debugHeal" } },
-  { text: `Take ${DEBUG_DAMAGE} damage`, key: "U", message: { type: "debugDamage" } },
+  { text: "Level up", key: "debugLevelUp", message: { type: "debugLevel", change: 1 } },
+  { text: "Level down", key: "debugLevelDown", message: { type: "debugLevel", change: -1 } },
+  { text: "Full health", key: "debugHeal", message: { type: "debugHeal" } },
+  { text: `Take ${DEBUG_DAMAGE} damage`, key: "debugDamage", message: { type: "debugDamage" } },
 ];
 
 const CHANNEL_NAMES: Record<SoundChannel, string> = { music: "Music", effects: "Sound effects" };
@@ -68,12 +70,14 @@ export class Menu {
   private freeCameraButton = this.root.querySelector<HTMLButtonElement>("#free-camera-button")!;
   private petsButton = this.root.querySelector<HTMLButtonElement>('[data-window="pets"]')!;
   private handlers: MenuHandlers;
+  private keysTab: KeysTab;
   private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
   private panels = [...this.windows.settings.querySelectorAll<HTMLElement>("[data-panel]")];
 
   constructor(volumes: Volumes, handlers: MenuHandlers) {
     this.handlers = handlers;
     fillSettings(document.querySelector("#volumes")!, volumes, handlers);
+    this.keysTab = new KeysTab(document.querySelector<HTMLElement>("#keys")!, keys); // before the Escape of the menu below
     new HelpWindow();
     fillDebug(document.querySelector("#debug-buttons")!, handlers);
 
@@ -131,6 +135,7 @@ export class Menu {
   allowDebug(allowed: boolean): void {
     const tab = this.tabs.find((t) => t.dataset.tab === "debug")!;
     tab.hidden = !allowed;
+    this.keysTab.showDebug(allowed);
     if (!allowed && tab.ariaSelected === "true") this.showTab("sound");
   }
 
@@ -212,7 +217,10 @@ function fillSettings(parent: Element, volumes: Volumes, handlers: MenuHandlers)
 
 function fillDebug(parent: Element, handlers: MenuHandlers): void {
   for (const { text, key, message } of DEBUG_BUTTONS) {
-    const button = element("button", key ? `${text} (${key})` : text, "plank small");
+    const button = element("button", "", "plank small");
+    const name = () => void (button.textContent = key ? `${text} (${keys.label(key)})` : text);
+    name();
+    keys.onChange(name);
     button.type = "button";
     button.addEventListener("click", () => handlers.onDebug(message));
     parent.append(button);

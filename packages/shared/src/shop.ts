@@ -27,7 +27,7 @@ export const SHOP_ARTICLES: readonly ShopArticle[] = [
   {
     item: "teleportScroll",
     price: 1000,
-    description: "Use it to unlock teleporting for good: press T near a Wizard to go to the other map.",
+    description: "Use it to unlock teleporting for good: press {teleport} near a Wizard to go to the other map.",
   },
   {
     item: "driftmoorShell",

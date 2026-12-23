@@ -240,7 +240,7 @@ export type ServerMessage =
   | { type: "respawned" }
   /** Only to the player itself, when they change: its coins, inventory, the job it is doing and its bounty. */
   | ({ type: "you"; job: JobView | null; bounty?: Bounty } & PlayerPossessions)
-  /** Only to the player itself, when it changes: what E does here ("Press E to talk"), or null. */
+  /** Only to the player itself, when it changes: what the action key does here ("Press {action} to talk"; the client fills in the key), or null. */
   | { type: "hint"; text: string | null }
   /** Only to the player itself: a message to show for a few seconds (e.g. why a job cannot start). */
   | { type: "notice"; text: string }

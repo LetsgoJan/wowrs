@@ -1,4 +1,5 @@
 import { button, element } from "./dom";
+import { keys } from "./keyBindings";
 import { creaturePicture, elementRows, elementWheel, iconPicture, styleTriangle } from "./helpPictures";
 import { HELP_TOPICS, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
 
@@ -26,8 +27,8 @@ function table({ head, rows }: HelpTable): HTMLElement {
       "tr",
       "",
       ...row.map((cell) => {
-        if (typeof cell === "string") return element("td", "", cell);
-        return element("td", "", element("span", "help-cell", ...(cell.icon ? [iconPicture(cell.icon)] : []), cell.text));
+        if (typeof cell === "string") return element("td", "", keys.text(cell));
+        return element("td", "", element("span", "help-cell", ...(cell.icon ? [iconPicture(cell.icon)] : []), keys.text(cell.text)));
       }),
     ),
   );
@@ -35,7 +36,7 @@ function table({ head, rows }: HelpTable): HTMLElement {
 }
 
 function block(b: HelpBlock): HTMLElement {
-  if (typeof b === "string") return element("p", "", b);
+  if (typeof b === "string") return element("p", "", keys.text(b));
   return "heading" in b ? element("h4", "", b.heading) : table(b.table);
 }
 
@@ -47,6 +48,7 @@ export class HelpWindow {
   constructor() {
     document.querySelector("#help-summary")!.append(...summary());
     this.showContents();
+    keys.onChange(() => this.showContents()); // a topic that is open names the old keys
     for (const tab of this.tabs) {
       tab.addEventListener("click", () => {
         // A click on the open tab of the details goes back to the list of topics.

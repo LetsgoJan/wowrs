@@ -27,8 +27,8 @@ const talk = (world: World) => {
 describe("the Captain", () => {
   it("stands behind the desk; E near him talks, further away it does not", () => {
     expect(setup().snapshot().find((b) => b.name === CAPTAIN)).toMatchObject({ ...{ x: CAPTAIN_PLACE.x, y: CAPTAIN_PLACE.y }, friendly: true });
-    expect(setup().ownState("a")!.hint).toBe("Press E to talk");
-    expect(setup({ away: true }).ownState("a")!.hint).not.toBe("Press E to talk");
+    expect(setup().ownState("a")!.hint).toBe("Press {action} to talk");
+    expect(setup({ away: true }).ownState("a")!.hint).not.toBe("Press {action} to talk");
   });
 
   it("gives a bounty that fits the level, and says where and for how much", () => {
