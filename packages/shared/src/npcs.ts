@@ -74,6 +74,8 @@ export interface NpcType {
   style?: CombatStyle;
   /** Special (ranged and magic): its projectiles fly this many times as far, and it shoots from this many times as far. */
   shootingRangeFactor?: number;
+  /** Special: it changes to the next of these elements (and after the last to the first) every `everyMs`, always. It starts as `element`, the first. */
+  switchesElement?: { elements: readonly Element[]; everyMs: number };
   /** The race it belongs to, with what all NPCs of that race have in common (see NPC_RACES). */
   race?: NpcRace;
   /** One NPC of this type spawns on every tile with this marker when the server starts. */
@@ -431,7 +433,8 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
     name: "Dragon",
     radius: 28,
     element: "fire",
-    stats: npcStats(9000, 120, xpWithLevel("fire", 78)),
+    stats: npcStats(9000, 120, { ...xpWithLevel("fire", 78), lava: xpForLevel(78) }),
+    switchesElement: { elements: ["fire", "lava"], everyMs: 3000 },
     speed: 140,
     aggroRange: 400,
     leashRange: 800,

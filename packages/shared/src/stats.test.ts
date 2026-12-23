@@ -12,6 +12,7 @@ import {
   playerMaxHealth,
   regenPerSecond,
   totalLevel,
+  type Element,
 } from "./index";
 
 /** Every NPC type but those of Stonecrown and of the hearts of Frelyord, which have tests of their own below. */
@@ -168,7 +169,7 @@ describe("stats", () => {
       expect(t.stats.armour).toBe(0);
       // Every other element at level 1.
       const levels = elementLevels(t.stats.elementXp);
-      for (const [e, l] of Object.entries(levels)) if (e !== t.element) expect(l).toBe(1);
+      for (const [e, l] of Object.entries(levels)) if (e !== t.element && !t.switchesElement?.elements.includes(e as Element)) expect(l).toBe(1);
     }
   });
 
@@ -317,7 +318,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       ["Storm Spirit", "air", 52, 1100, 60, 190, 200, 350, { lifeStealPercent: 25, style: "magic" }],
       ["Mountain Troll", "nature", 56, 2000, 45, 130, 150, 300, { constantRegenPercent: 1 }],
       ["Stone Golem", "earth", 60, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
-      ["Dragon", "fire", 78, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2 }],
+      ["Dragon", "fire", 78, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 10, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2, switchesElement: { elements: ["fire", "lava"], everyMs: 3000 } }],
     ]);
+    // As strong in both of its elements.
+    expect(elementLevels(NPC_TYPES.find((t) => t.name === "Dragon")!.stats.elementXp).lava).toBe(78);
   });
 });

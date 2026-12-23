@@ -97,7 +97,7 @@ import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 
-import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
+import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import { REPEAT_XP_FACTOR, RepeatXp, repeatXpNotice, type RepeatReason } from "./repeatXp";
 import type { SavedProgress } from "./progress";
@@ -1330,6 +1330,7 @@ export class World {
     this.work.tick(this.balls, dtMs);
     this.quests.tick(this.balls, dtMs);
     coolDownPotions(players, dtMs);
+    for (const npc of npcs) if (npc.brain) switchElement(npc, npc.brain, dtMs);
     // NPCs chase players in range and return home when they get too far away.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));

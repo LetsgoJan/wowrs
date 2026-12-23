@@ -719,14 +719,15 @@
   | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air; air level 52, every other element level 1 | 58 |
   | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 56, every other element level 1 | 62 |
   | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire; fire level 78, every other element level 1 | 84 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); fire and lava level 78, every other element level 1 | 161 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
   a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus (the Snow Leopard
   takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
   needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
-  52, or 5 around level 47, with the 50% bonus (water) wins.
+  52, or 5 around level 47, with the 50% bonus (water while it is
+  fire, air while it is lava) wins.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
@@ -800,7 +801,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.
 - Mountain Troll: regenerates at all times like the Bog Troll, but 1% of its max health per second (20).
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds.
-- Dragon: ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
+- Dragon: switches between fire and lava every 3 seconds, always, also when it is not fighting; it starts as fire. Its
+  label, its breath and the elemental bonuses follow its element; a projectile keeps the element it was shot with.
+  It is ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
   at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
   (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
   stands 460 units from its target; its leash range (800) is long enough for that. It leaves a Fire Talisman 1 in 200 times (see

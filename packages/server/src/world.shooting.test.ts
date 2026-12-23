@@ -256,6 +256,27 @@ describe("World: NPCs that shoot", () => {
       expect(hp(world)).toBeLessThan(FULL);
     });
 
+    it("switches between fire and lava every 3 seconds, also when it is not fighting, and its breath with it", () => {
+      const world = nest();
+      const dragon = world.spawnNpcAt({ ...still, aggroRange: 0 }, tileCenter(16), tileCenter(4));
+      const element = () => world.snapshot().find((b) => b.id === dragon)!.element;
+      const seen = [element()];
+      for (let i = 0; i < 4; i++) {
+        ticks(world, 2900);
+        seen.push(element());
+        ticks(world, 100);
+        seen.push(element());
+      }
+      expect(seen).toEqual(["fire", "fire", "lava", "lava", "fire", "fire", "lava", "lava", "fire"]);
+
+      const fighting = nest();
+      fighting.spawnNpcAt(still, tileCenter(16), tileCenter(4));
+      ticks(fighting, 2500);
+      expect(new Set(fighting.takeProjectileEvents().projectiles.map((p) => p.element))).toEqual(new Set(["fire"]));
+      ticks(fighting, 2500);
+      expect(new Set(fighting.takeProjectileEvents().projectiles.map((p) => p.element))).toEqual(new Set(["lava"]));
+    });
+
     it("shoots twice as far as other ranged NPCs, and stands twice as far from its target", () => {
       expect(DRAGON.shootingRangeFactor).toBe(2);
       const world = nest();

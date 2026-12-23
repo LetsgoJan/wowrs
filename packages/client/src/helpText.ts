@@ -165,6 +165,7 @@ function altarRows(): HelpTable["rows"] {
 export function specials(t: NpcType): string {
   const found: string[] = [];
   if (t.fullAttackOnEach) found.push("Hits everybody at full strength");
+  if (t.switchesElement) found.push(`Switches between ${t.switchesElement.elements.join(" and ")} every ${t.switchesElement.everyMs / 1000} s`);
   if (t.burn) found.push(`Burns: ${t.burn.damagePerSecond} per second for ${seconds(t.burn.durationMs)}`);
   if (t.freezeMs) found.push(`Each hit freezes you for ${t.freezeMs / 1000} s`);
   if (t.aggroSlowPercent) found.push(`You walk ${t.aggroSlowPercent}% slower when it chases you`);
@@ -359,7 +360,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     blocks: [
       "Attack is per second, unless it says otherwise. With each element stands the level.",
       ...CREATURE_PLACES.flatMap(({ place, text, types }) => [{ heading: place }, text, creatureTable(types)]),
-      `The Dragon is too strong for one player. Come with four or more, and use ${elementMatchups("fire").weakAgainst.plus50[0]}.`,
+      `The Dragon is too strong for one player. Come with four or more, and switch along with it: ${elementMatchups("fire").weakAgainst.plus50[0]} against fire, ${elementMatchups("lava").weakAgainst.plus50[0]} against lava.`,
     ],
   },
   {

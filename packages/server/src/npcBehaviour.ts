@@ -3,6 +3,7 @@ import {
   npcStyle,
   shoots,
   type CombatStyle,
+  type Element,
   wears,
   type GameMap,
   type ItemType,
@@ -50,6 +51,10 @@ export interface NpcBrain {
   homeY: number;
   /** Its projectiles fly this many times as far, and it shoots from this many times as far (undefined: 1). */
   shootingRangeFactor?: number;
+  /** It changes to the next of these elements every `everyMs` (undefined: it keeps its element). */
+  switchesElement?: { elements: readonly Element[]; everyMs: number };
+  /** Time since it last changed element (ms). */
+  msSinceElement: number;
   /** It also starts chasing players that stand completely still (the sea monsters of the village attack). */
   chasesStillPlayers?: boolean;
   /** It stays in this circle, and only chases players in it (what comes to help the Eldergrove Ancient). */
@@ -146,12 +151,22 @@ export function teleportHome(npc: Ball, brain: NpcBrain): void {
   endEvading(npc);
 }
 
+/** An NPC that switches between elements (the Dragon) takes the next one when it is time, also when it is not fighting. */
+export function switchElement(npc: Ball, brain: NpcBrain, dtMs: number): void {
+  if (!brain.switchesElement) return;
+  const { elements, everyMs } = brain.switchesElement;
+  brain.msSinceElement += dtMs;
+  if (brain.msSinceElement < everyMs) return;
+  brain.msSinceElement -= everyMs;
+  npc.element = elements[(elements.indexOf(npc.element) + 1) % elements.length];
+}
+
 /** Closer than this to home counts as home. */
 const HOME_EPSILON = 0.01;
 
 /** Brain of a new NPC of this type at (x, y): that is its home. */
 export function createNpcBrain(
-  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "race" | "spares" | "style" | "shootingRangeFactor">,
+  type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "race" | "spares" | "style" | "shootingRangeFactor" | "switchesElement">,
   x: number,
   y: number,
   map: GameMap,
@@ -176,6 +191,8 @@ export function createNpcBrain(
     homeX: x,
     homeY: y,
     shootingRangeFactor: type.shootingRangeFactor,
+    switchesElement: type.switchesElement,
+    msSinceElement: 0,
     chasesStillPlayers: type.race && NPC_RACES[type.race].chasesStillPlayers,
     mode: "home",
     stuckMs: undefined,

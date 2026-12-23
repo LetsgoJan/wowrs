@@ -12,10 +12,10 @@ import { World } from "./world";
 const npcType = (name: string): NpcType => NPC_TYPES.find((t) => t.name === name)!;
 
 /** The element with the +50% bonus against this NPC. */
-const bestAgainst = (type: NpcType): Element => ELEMENTS.find((e) => elementDamageMultiplier(e, type.element) === 1.5)!;
+const bestAgainst = ({ element }: { element: Element }): Element => ELEMENTS.find((e) => elementDamageMultiplier(e, element) === 1.5)!;
 
-/** Fights `name` and returns who won, how long it took and the part of its health the player lost. */
-function fight(name: string, level: number, element: Element, players = 1) {
+/** Fights `name` (with "best": always the element with the +50% bonus, also when the NPC switches) and returns who won, how long it took and the part of its health the player lost. */
+function fight(name: string, level: number, element: Element | "best", players = 1) {
   const type = npcType(name);
   const world = new World(Math.random, TEST_MAP);
   const near = type.radius + 10;
@@ -27,7 +27,7 @@ function fight(name: string, level: number, element: Element, players = 1) {
         styleXp: allStyles(perElement(xpForLevel(level))),
         style: npcStyle(type),
         unlockedSpells: [...ELEMENTS],
-        element,
+        element: element === "best" ? bestAgainst(type) : element,
         mapId: "frelyord",
         position: { x: CENTER + Math.cos(angle) * near, y: CENTER + Math.sin(angle) * near },
         health: null,
@@ -43,6 +43,10 @@ function fight(name: string, level: number, element: Element, players = 1) {
   let lost = 0;
   let ms = 0;
   while (world.hasBall(npc) && ids.some((id) => world.hasBall(id)) && ms < 300_000) {
+    if (element === "best") {
+      const now = bestAgainst(world.snapshot().find((b) => b.id === npc)!);
+      for (const id of ids) world.setElement(id, now);
+    }
     world.tick(TICK_MS);
     ms += TICK_MS;
     for (const b of world.snapshot()) if (b.id === "p0") lost = 1 - b.health / b.maxHealth;
@@ -77,10 +81,10 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
     for (const name of MOUNTAIN_NPCS.filter((n) => n !== "Mountain Goat")) expect([name, fight(name, 25, npcType(name).element).won]).toEqual([name, false]);
   });
 
-  it("the Dragon is for a group: one player loses, four with the right element win", () => {
-    expect(fight("Dragon", 55, "water").won).toBe(false);
-    expect(fight("Dragon", 50, "water", 2).won).toBe(false);
-    const group = fight("Dragon", 52, "water", 4);
+  it("the Dragon is for a group: one player loses, four that switch to the right element win", () => {
+    expect(fight("Dragon", 55, "best").won).toBe(false);
+    expect(fight("Dragon", 50, "best", 2).won).toBe(false);
+    const group = fight("Dragon", 52, "best", 4);
     expect([group.won, group.alive]).toEqual([true, 4]);
   });
 });

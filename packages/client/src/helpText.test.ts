@@ -46,7 +46,7 @@ describe("the topics", () => {
     const special = (name: string) => specials(NPC_TYPES.find((t) => t.name === name)!);
     expect(special("Goblin")).toBe("");
     expect(special("Yeti")).toContain("freezes you for 1 s");
-    expect(special("Dragon")).toMatch(/everybody.*Burns/);
+    expect(special("Dragon")).toMatch(/everybody.*Switches between fire and lava every 3 s.*Burns/);
   });
 
   it("name directions as on the screen, where down is south", () => {
