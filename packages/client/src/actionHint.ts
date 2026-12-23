@@ -1,4 +1,4 @@
-/** The tooltips above the own name that tell what E and T do here (see Action hint in docs/DESIGN.md). */
+/** The tooltips above the own name that tell what E and T do here (see Interface in docs/DESIGN.md). */
 
 export interface ActionHint {
   text: string;

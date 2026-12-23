@@ -11,8 +11,8 @@ one machine running. Every deploy restarts the server, which also resets the wor
 (the NPCs); the characters are kept (see below).
 
 ## Character database
-Characters (name, hashed PIN and progress), the last chat lines and the dev board are kept in an SQLite file, `characters.db`, in the
-folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
+Characters (name, hashed PIN and progress), the friends and their messages, the matches of the arena, the
+last chat lines and the dev and news boards are kept in an SQLite file, `characters.db`, in the folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
 where the volume `wowrs_data` is mounted, so it survives deploys and restarts.
 The server saves everyone every 30 seconds, on disconnect and when it is stopped (Fly sends SIGINT
 on a deploy; `fly logs` then shows "SIGINT: saving characters and stopping"). After an unexpected error
@@ -85,7 +85,7 @@ the title screen checks the same before it connects. `index.html` is never cache
 - `fly volumes list`: the volume with the character database
 
 ## Files
-- `Dockerfile`: builds the client and starts the server with `npm start`
+- `Dockerfile`: builds the client and starts the server (with `node` itself, so it gets the SIGINT of a deploy)
 - `packages/shared/scripts/deploy.ts`: `npm run deploy`
 - `fly.toml`: region, port, always-on machine, connection limit, health check, machine size,
   the volume and where it is mounted

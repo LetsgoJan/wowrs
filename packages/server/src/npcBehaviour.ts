@@ -80,7 +80,7 @@ export interface NpcBrain {
   progress?: { distance: number; ms: number };
   /** The player being chased. */
   targetId: string | null;
-  /** Its combat style: ranged and magic NPCs stand still at their shooting distance and shoot (see shootingNpcs in World). */
+  /** Its combat style: ranged and magic NPCs stand still at their shooting distance and shoot (see shootNpcs in World). */
   style: CombatStyle;
   /** The time until it can shoot or swing again (ms). */
   msUntilShot: number;

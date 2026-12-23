@@ -1,5 +1,5 @@
 /**
- * Where the name labels go (see Name label in docs/DESIGN.md), so that they never cover each other: one that would moves
+ * Where the name labels go (see Interface in docs/DESIGN.md), so that they never cover each other: one that would moves
  * up, one that finds no place gets shorter, and then hides. Everything here is in pixels, with y down.
  */
 

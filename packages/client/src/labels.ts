@@ -2,7 +2,7 @@ import type { BallState } from "@wowrs/shared";
 import { LABEL_GAP, LABEL_HEIGHT, LabelLayout, type Label, type LabelRank, type Obstacle } from "./labelLayout";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle, shortLabel } from "./nameLabel";
 
-/** Draws the name labels (see Name label in docs/DESIGN.md); labelLayout.ts decides where they go. */
+/** Draws the name labels (see Interface in docs/DESIGN.md); labelLayout.ts decides where they go. */
 
 const FONT = "16px system-ui, sans-serif";
 /** The mouse points at a ball when it is this close to its edge (pixels). */

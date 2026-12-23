@@ -4,9 +4,8 @@ import { drawItem } from "./itemIcons";
 import type { Rect } from "./inventoryScreen";
 
 /**
- * The bank window (see Bank in docs/DESIGN.md): a panel on the left of the screen (the own ball in the
- * middle and the Banker stay visible) with the slots of the bank, opened by the Banker next to the inventory. Clicking a bank slot takes one of
- * its items out (with Shift as many as fit), clicking an inventory slot puts its item in, and items can be dragged within
+ * The bank window (see Bank in docs/DESIGN.md): a panel in the middle of the screen with the slots of the bank, opened by the
+ * Banker next to the inventory. Clicking a bank slot takes one of its items out (with Shift as many as fit), clicking an inventory slot puts its item in, and items can be dragged within
  * the bank and to and from the inventory (the server decides).
  */
 

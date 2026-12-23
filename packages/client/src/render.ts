@@ -104,7 +104,6 @@ export interface OwnOverlay {
   black?: number;
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
-  /** The global chat: its box, and whether the line to type in is open. */
   /** The projectiles of ranged and magic flying now. */
   projectiles?: readonly VisibleProjectile[];
   /** The swings of melee going on now, by ball id. */
@@ -186,9 +185,8 @@ export function render(
   for (const p of balls) {
     const swing = own.swings?.get(p.id);
     const tracked = facing.update(p.id, p.x, p.y);
-    // The own character faces the way its keys point, so a correction from the server that
-    // moves it back a little does not turn it around.
-    // Who swings looks where it swings.
+    // Who swings looks where it swings. The own character faces the way its keys point, so a correction from the
+    // server that moves it back a little does not turn it around.
     const angle = swing && !swing.swing.round ? swing.swing.angle : p.id === myId && myFacing !== null ? myFacing : tracked;
     const { x, y } = p;
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);

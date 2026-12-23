@@ -173,8 +173,7 @@ export type ClientMessage =
   | { type: "unequip"; slot: EquipmentSlot }
   /** The answer chosen in the open dialog (its place in the list), or null: close it. */
   | { type: "answer"; option: number | null }
-  /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. */
-  /** `to`: the bank slot it was dragged to. */
+  /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. `to`: the bank slot it was dragged to. */
   | { type: "bankDeposit"; slot: number; to?: number }
   | { type: "bankDepositAll" }
   /** Takes one item of the stack, or as many as fit (`all`); `to`: the inventory slot it was dragged to. */
@@ -239,11 +238,8 @@ export type ServerMessage =
    * bullets themselves). `private`: a battle in a copy of the map (BATTLE_MAP or STARTING_ZONE_MAP), for this player alone.
    * It has only what is different from the previous state message to this player (see stateDelta.ts):
    * `balls` are those that came near, `changed` what changed on the others, `gone` the ids of those that
-   * are not near any more, and `work` is there when it changed.
-   */
-  /**
-   * What changed near the player at a tick (see stateDelta.ts). Only sent when something did; lists
-   * that would be empty are left out.
+   * are not near any more, and `work` is there when it changed. Only sent when something changed; lists that would be
+   * empty are left out.
    */
   | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */

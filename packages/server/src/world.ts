@@ -261,7 +261,7 @@ export class World {
     this.work.extraActions = (player) => [...this.quests.actions(player), ...this.doorActions(player)];
   }
 
-  /** E at a door of this map (see Inside the smithy in docs/DESIGN.md): Game takes the player through it (see takeDoorPass). */
+  /** E at a door of this map (see Insides of houses in docs/DESIGN.md): Game takes the player through it (see takeDoorPass). */
   private doorActions(player: Ball): KeyAction[] {
     return DOORS.filter((door) => door.from === this.mapId).map((door) => ({
       distance: distanceToSpot(player, { x: door.x, y: door.y, radius: DOOR_RADIUS }),
@@ -727,7 +727,6 @@ export class World {
     return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
   }
 
-  /** Players touching an altar unlock its elemental spell. */
   /**
    * Players that stand still against the altar of a spell they have not unlocked start unlocking it; it stops when
    * they no longer touch it (walking or damage stop it elsewhere). See finishUnlocks.

@@ -1,5 +1,4 @@
-import { TILE_SIZE } from "./constants";
-import { tileCenter, type GameMap } from "./map";
+import { type GameMap } from "./map";
 
 /**
  * The furniture and decoration inside the houses (see Insides of houses in docs/DESIGN.md). A piece covers whole tiles
@@ -60,11 +59,6 @@ const FLAT: ReadonlySet<FurnitureType> = new Set<FurnitureType>(["toolRack", "ha
 export const FURNITURE: Record<FurnitureType, { blocking: boolean }> = Object.fromEntries(
   FURNITURE_TYPES.map((type) => [type, { blocking: !FLAT.has(type) }]),
 ) as Record<FurnitureType, { blocking: boolean }>;
-
-/** The middle of a piece (units). */
-export function furnitureCenter(f: Furniture): { x: number; y: number } {
-  return { x: tileCenter(f.tileX) + ((f.width - 1) * TILE_SIZE) / 2, y: tileCenter(f.tileY) + ((f.height - 1) * TILE_SIZE) / 2 };
-}
 
 /** The furniture of a map: none on maps that are not the inside of a house. Set by maps.ts (see registerFurniture). */
 const byMap = new WeakMap<GameMap, readonly Furniture[]>();

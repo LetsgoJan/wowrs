@@ -3,7 +3,7 @@ import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 
 /**
- * The Giant's Ring (see Giant's Reach in docs/DESIGN.md): the Baby Giant in the Rimefrost keeps it. Every player who
+ * The Giant's Ring (see Frelyord in docs/DESIGN.md): the Baby Giant in the Rimefrost keeps it. Every player who
  * fought a Baby Giant when it is defeated and has no ring yet gets one; the Giant spares whoever wears it.
  */
 export class GiantsRing implements Quest {

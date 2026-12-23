@@ -31,8 +31,10 @@ export interface WorkSpot {
   radius: number;
 }
 
-/** How an attempt ends: a success, a fail, or null while it goes on. */
-/** "early": over without reward, but a raw item is kept (as when it stops). */
+/**
+ * How an attempt ends: a success, a fail, or null while it goes on. "early": over without reward, but a raw item is
+ * kept (as when it stops).
+ */
 export type JobOutcome = "success" | "fail" | "early" | null;
 
 /** One attempt at a job's minigame, by one player. */
@@ -197,7 +199,7 @@ export class Jobs {
   }
 
   /**
-   * The player started touching a work spot while moving towards it (see Mining in docs/DESIGN.md):
+   * The player started touching a work spot while moving towards it (see Jobs in docs/DESIGN.md):
    * passed to the job it is doing there, or it starts the job of that spot first.
    */
   bump(player: Ball, spot: WorkSpot, angle: number): void {

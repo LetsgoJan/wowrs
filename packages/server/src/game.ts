@@ -203,7 +203,7 @@ export class Game {
     return this.worldOf(id)?.progress(id);
   }
 
-  /** The action key of jobs (E) pressed or released by a player. E at a door takes it through (see Inside the smithy). */
+  /** The action key of jobs (E) pressed or released by a player. E at a door takes it through (see Insides of houses in docs/DESIGN.md). */
   jobKey(id: string, pressed: boolean): void {
     const world = this.worldOf(id);
     if (!world) return;
@@ -251,12 +251,12 @@ export class Game {
     this.worldOf(id)?.answer(id, option);
   }
 
-  /** What only this player is told: its coins and inventory, the job it is doing, its quests and job events. */
   /** What a player explored of Frelyord, as text (null: no such player). */
   exploredOf(id: string): string | null {
     return this.worldOf(id)?.exploredOf(id) ?? null;
   }
 
+  /** What only this player is told: its coins and inventory, the job it is doing, its quests and job events. */
   ownState(id: string): OwnState | undefined {
     return this.worldOf(id)?.ownState(id);
   }
@@ -270,7 +270,6 @@ export class Game {
     return this.worldOf(id)?.playerName(id);
   }
 
-  /** A player near a Wizard goes to the other map, on its player spawn. Returns whether it did. */
   /** The name and active element of a player on any map, or undefined. */
   playerInfo(id: string): { name: string; element: Element } | undefined {
     return this.worldOf(id)?.playerInfo(id);
@@ -305,7 +304,10 @@ export class Game {
     this.worldOf(id)?.unequip(id, slot);
   }
 
-  /** Teleporting needs a Wizard nearby and teleporting unlocked (with a teleport scroll). */
+  /**
+   * A player near a Wizard goes to the other map, on its player spawn, when it unlocked teleporting (with a teleport
+   * scroll). Returns whether it did.
+   */
   teleport(id: string): boolean {
     const from = this.worldOf(id);
     if (!from || !from.isNearWizard(id)) return false;

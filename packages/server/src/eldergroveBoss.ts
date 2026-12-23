@@ -1,8 +1,10 @@
 import {
   ANCIENT_BRANCH,
+  ANCIENT_ELEMENT_MS,
   ANCIENT_ENT,
   ANCIENT_RADIUS,
   ANCIENT_TREE,
+  ANCIENT_WAKE_MS,
   BRANCH_PHASE,
   ELDERGROVE_ANCIENT,
   ELEMENTS,
@@ -43,8 +45,6 @@ import { leaveTalisman } from "./talismans";
  * on fire, its weak spots (melee). Only the element that is strong against the one it has at that moment hurts it.
  */
 
-/** From the last Ancient Ent until the tree wakes up. */
-export const WAKE_MS = 10_000;
 /** From its defeat until the tree sleeps in the grove again, with three new Ancient Ents. */
 export const RETURN_MS = 5 * 60_000;
 export const ENT_COUNT = 3;
@@ -56,8 +56,7 @@ export const PHASE_HEALTH: readonly number[] = [15_000, BRANCH_COUNT * BRANCH_HE
 /** The only combat style that hurts it, per phase. */
 export const PHASE_STYLES: readonly CombatStyle[] = ["ranged", "magic", "melee"];
 
-/** Its element changes this often. For a moment the one before still counts: what a player sees is a little behind. */
-export const ELEMENT_MS = 7000;
+/** For a moment after its element changed the one before still counts: what a player sees is a little behind. */
 export const ELEMENT_GRACE_MS = 200;
 
 export const WALK_SPEED = 150;
@@ -162,7 +161,7 @@ export class EldergroveBoss implements Quest {
 
   tick(dtMs: number): void {
     this.stageMs += dtMs;
-    if (this.stage === "waking" && this.stageMs >= WAKE_MS) this.wake();
+    if (this.stage === "waking" && this.stageMs >= ANCIENT_WAKE_MS) this.wake();
     else if (this.stage === "gone" && this.bossId !== null && this.stageMs >= RETURN_MS) {
       this.bossId = null;
       this.spawnNpcs();
@@ -276,7 +275,7 @@ export class EldergroveBoss implements Quest {
     const boss = this.boss();
     if (!boss) return;
     this.elementMs += dtMs;
-    if (this.elementMs >= ELEMENT_MS) this.changeElement(boss);
+    if (this.elementMs >= ANCIENT_ELEMENT_MS) this.changeElement(boss);
     if (boss.evading) return this.walkHome(boss, dtMs);
     const players = this.playersInGrove().filter((p) => !p.crossing);
     if (players.length === 0) {

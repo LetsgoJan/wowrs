@@ -4,7 +4,7 @@ import { tileCenter, type GameMap, type Marker } from "./map";
 
 /**
  * Elemental spells: the elements a player can switch to. Every spell starts locked; a player
- * unlocks one for good (until they die) by touching the altar of its element. Near the Wizard
+ * unlocks one for good by touching the altar of its element. Near the Wizard
  * (a friendly NPC on the wizard spawn tile, next to the player spawn) every spell is unlocked for
  * as long as they stay.
  */

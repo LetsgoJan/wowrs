@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
-  ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
+  ANCIENT_BRANCH, ANCIENT_ELEMENT_MS, ANCIENT_ENT, ANCIENT_TREE, ANCIENT_WAKE_MS, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
   STRONG_DAMAGE_MULTIPLIER, TALISMAN_DROPS, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
-import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
+import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";
 import { World } from "./world";
 
@@ -53,7 +53,7 @@ function setup(random: () => number = seeded()) {
   const boss = () => named(ELDERGROVE_ANCIENT)[0];
   const wake = () => {
     for (const ent of named(ANCIENT_ENT)) world.damage(ent.id, 1e6);
-    run(WAKE_MS);
+    run(ANCIENT_WAKE_MS);
   };
   const strong = () => ELEMENTS.find((e) => ELEMENT_ADVANTAGES[e].strong === boss().element)!;
   const events = (id: string) => world.ownState(id)!.events.flatMap((e) => ("text" in e ? [e.text] : []));
@@ -133,7 +133,7 @@ describe("the Ancient Ents", () => {
     expect(named(ANCIENT_ENT)).toHaveLength(2);
     expect(events("a").join()).toContain("2 more keep");
     for (const e of others) world.damage(e.id, 1e6);
-    run(WAKE_MS - TICK_MS);
+    run(ANCIENT_WAKE_MS - TICK_MS);
     expect(boss()).toBeUndefined();
     run(TICK_MS);
     expect(named(ANCIENT_TREE)).toHaveLength(0);
@@ -163,7 +163,7 @@ describe("the first phase", () => {
       const p = join("a", 0, 0, style);
       join("b", 0, 425); // somebody is always in the grove
       const alive = () => ["a", "b"].forEach((id) => heal(ball(id)));
-      run(ELEMENT_MS, alive);
+      run(ANCIENT_ELEMENT_MS, alive);
       // Until just after its element changed.
       const before = boss().element;
       while (boss().element === before) run(TICK_MS, alive);
@@ -193,7 +193,7 @@ describe("the first phase", () => {
     const changes: number[] = [];
     let last = boss().element;
     let ms = 0;
-    run(4 * ELEMENT_MS, () => {
+    run(4 * ANCIENT_ELEMENT_MS, () => {
       alive();
       if (boss().element !== last) changes.push(ms);
       last = boss().element;
