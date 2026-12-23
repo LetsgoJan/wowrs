@@ -856,6 +856,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   NPCs that do not respawn (of quests, like the sea monsters) instead stand still and try again every 2 seconds.
 - While running back it does not ignore players: a player within its aggro range is chased again (not while it evades,
   see Evading).
+- Home again after a fight, it forgets who fought it: they get no kill, drop, bounty or quest progress when it is
+  defeated later, unless they hit it again.
 - Running back does not heal; health only comes back through normal regeneration.
 - Like players, NPCs regenerate while moving (chasing or running back).
 - An NPC walks on every terrain a player can walk on, not only on the terrain of its spawn tile; only the gates of the

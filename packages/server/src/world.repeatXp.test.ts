@@ -57,6 +57,26 @@ describe("World: repeat XP", () => {
     expect(notices(world)).toEqual([]);
   });
 
+  it("an NPC that is home again after a fight forgets who fought it: only who kills it later gets the kill", () => {
+    const { world } = setup();
+    world.addPlayer("b", "Bob");
+    const bob = balls(world).get("b")!;
+    bob.x = CENTER - 1000;
+    const id = world.spawnNpcAt({ ...GOBLIN, stats: { ...GOBLIN.stats, attack: 1, maxHealth: 100 } }, CENTER + TOUCH, CENTER);
+    ticks(world, 1000);
+    expect(balls(world).get(id)!.foughtBy).toEqual(new Set(["a"]));
+    world.aim("a", null);
+    moveTo(world, CENTER - 1000);
+    ticks(world, 8000);
+    expect(balls(world).get(id)!.brain!.mode).toBe("home");
+    expect(balls(world).get(id)!.foughtBy).toBeUndefined();
+    bob.x = CENTER;
+    world.aim("b", { x: CENTER + TOUCH, y: CENTER });
+    ticks(world, 60_000);
+    expect(balls(world).get("b")!.counts!["kill:Goblin"]).toBeGreaterThan(0);
+    expect(balls(world).get("a")!.counts?.["kill:Goblin"]).toBeUndefined();
+  });
+
   it("after it evades (a reset), the player that fought it gets half the XP from it", () => {
     const { world } = setup();
     world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);

@@ -1157,8 +1157,9 @@ export class World {
     }
   }
 
-  /** An NPC reset (home again, evading, or stuck): who damaged it since its last reset gets less XP from it for a while. */
+  /** An NPC reset (home again, evading, or stuck): it forgets who fought it, and who damaged it since its last reset gets less XP from it for a while. */
   private resetFight(npc: Ball): void {
+    delete npc.foughtBy; // nobody gets a kill or a drop for that fight
     if (!npc.xpFighters) return;
     this.markRepeat(npc, [...npc.xpFighters.values()].map((f) => f.name), "reset");
     delete npc.xpFighters;
@@ -1388,7 +1389,6 @@ export class World {
     for (const npc of npcs) {
       if (!npc.brain || !this.balls.has(npc.id) || !watchCheese(npc, npc.brain, dtMs)) continue;
       this.resetFight(npc);
-      delete npc.foughtBy; // nobody gets a kill or XP for it
       delete npc.burn;
       delete npc.poison;
     }
