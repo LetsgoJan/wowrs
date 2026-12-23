@@ -1102,7 +1102,8 @@ combat style. Armour does nothing yet; it is only displayed.
   kill or reset starts the 2 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
   recently: you get only 50% XP from it for 1 more minute.". Only XP is halved: kills, drops and quests are not.
-  NPCs that do not respawn (of quests) and bosses (see NPCs) always give full XP. A kill that counts for its bounty (see
+  NPCs that do not respawn (of quests), bosses (see NPCs) and the baby NPCs around the starter town (not the Baby Giant) always
+  give full XP. A kill that counts for its bounty (see
   Bounties) ends it at once for all NPCs, for that player. It is kept per character (also when it leaves and comes
   back), but not when the server restarts.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health

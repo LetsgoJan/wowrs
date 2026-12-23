@@ -28,6 +28,7 @@ import {
   MELEE_INTERVAL_MS,
   MELEE_RANGE,
   NPC_RESPAWN_MS,
+  isBabyNpc,
   NPC_TYPES,
   PLAYER_BASE_ATTACK,
   PLAYER_BASE_HEALTH,
@@ -188,14 +189,13 @@ export function specials(t: NpcType): string {
 const MOUNTAIN_NPCS = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
 /** The creatures by where they live. */
 export const CREATURE_PLACES: readonly { place: string; text: string; types: readonly NpcType[] }[] = (() => {
-  const isBaby = (t: NpcType) => t.name.startsWith("Baby ") && t.name !== "Baby Giant";
   const inMountains = (t: NpcType) => MOUNTAIN_NPCS.includes(t.name);
   return [
-    { place: "Near the town", text: "Around the town, and on the near parts of the Driftmoor Coast and Eldergrove.", types: NPC_TYPES.filter(isBaby) },
+    { place: "Near the town", text: "Around the town, and on the near parts of the Driftmoor Coast and Eldergrove.", types: NPC_TYPES.filter((t) => isBabyNpc(t.name)) },
     {
       place: "Frelyord",
       text: "Some also live closer to the town: Goblins, Crabs and Crows on the Driftmoor Coast, and Goblins, Mosquitoes, Crows, Wolves and Ents in Eldergrove.",
-      types: NPC_TYPES.filter((t) => !isBaby(t) && !inMountains(t)),
+      types: NPC_TYPES.filter((t) => !isBabyNpc(t.name) && !inMountains(t)),
     },
     { place: "Stonecrown and Frostpeak", text: "The mountains in the north.", types: NPC_TYPES.filter(inMountains) },
   ].map((group) => ({ ...group, types: group.types.toSorted((a, b) => npcLevel(a) - npcLevel(b)) }));

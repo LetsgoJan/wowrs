@@ -559,6 +559,11 @@ export const NPC_TYPES: readonly NpcType[] = [
   return style ? { ...t, style } : t;
 });
 
+/** Is this one of the baby NPCs around the starter town? The Baby Giant is not: it is an NPC of Frelyord, that only has the name. */
+export function isBabyNpc(name: string): boolean {
+  return name.startsWith("Baby ") && name !== "Baby Giant";
+}
+
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();

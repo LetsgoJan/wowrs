@@ -36,6 +36,7 @@ import {
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
+  isBabyNpc,
   MAX_LEVEL,
   NPC_RESPAWN_MS,
   TILE_SIZE,
@@ -1125,11 +1126,11 @@ export class World {
 
   /**
    * The factor of the XP a player gets for damage to an NPC (see Experience and levels in docs/DESIGN.md): less when it
-   * killed one on its spawn, or one reset after a fight with it, recently (not from a boss). Decided at its first damage since the NPC
+   * killed one on its spawn, or one reset after a fight with it, recently (not from a boss or a baby NPC). Decided at its first damage since the NPC
    * last reset; then the player is told.
    */
   private xpFactor(player: Ball, npc: Ball): number {
-    if (!npc.isNpc || isBoss(npc.name)) return 1; // bosses always give full XP
+    if (!npc.isNpc || isBoss(npc.name) || isBabyNpc(npc.name)) return 1; // bosses and babies always give full XP
     const known = npc.xpFighters?.get(player.id);
     if (known) return known.factor;
     const spawn = this.spawnKey(npc.id);
