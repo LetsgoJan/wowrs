@@ -149,16 +149,16 @@ export class Game {
     return this.worldOf(id) !== undefined;
   }
 
-  /** Checks a player name against the rules and the names of the players on every map. */
-  validatePlayerName(rawName: string): NameResult {
-    return validateName(rawName, this.allWorlds().flatMap((w) => w.playerNames()));
+  /** Checks a player name against the rules and the names of the players on every map. `existing`: see validateName. */
+  validatePlayerName(rawName: string, existing = false): NameResult {
+    return validateName(rawName, this.allWorlds().flatMap((w) => w.playerNames()), existing);
   }
 
   /** Adds a player on the map of its saved progress; a new character starts in the starter town. Who left in the arena comes back in the barracks. */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
-    const name = this.validatePlayerName(rawName);
-    if (!name.ok) return name;
     const { progress } = options;
+    const name = this.validatePlayerName(rawName, progress !== undefined);
+    if (!name.ok) return name;
     if (progress?.position && inArena(progress.mapId, progress.position.x, progress.position.y)) {
       return this.worlds.barracks.addPlayer(id, name.name, { ...options, progress: { ...progress, mapId: "barracks", position: null } });
     }

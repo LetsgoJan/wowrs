@@ -12,14 +12,15 @@ export function isGuestName(name: string): boolean {
 
 /**
  * Validates a name. Leading and trailing whitespace is removed.
- * NPC names are forbidden (case-insensitive).
+ * NPC names are forbidden (case-insensitive), except for a character that exists already (`existing`):
+ * it may be older than the NPC with its name.
  * `takenNames` are the names already in use (case-sensitive).
  */
-export function validateName(raw: string, takenNames: Iterable<string>): NameResult {
+export function validateName(raw: string, takenNames: Iterable<string>, existing = false): NameResult {
   const name = raw.trim();
   if (name.length === 0) return { ok: false, error: "empty" };
   if ([...name].length > MAX_NAME_LENGTH) return { ok: false, error: "too-long" };
-  if (isNpcName(name)) return { ok: false, error: "forbidden" };
+  if (!existing && isNpcName(name)) return { ok: false, error: "forbidden" };
   for (const taken of takenNames) {
     if (taken === name) return { ok: false, error: "taken" };
   }

@@ -1000,8 +1000,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 ## Names
 - A name cannot be empty (leading and trailing whitespace does not count).
 - A name is at most 16 characters.
-- NPC names (see NPCs, the Wizard and the job NPCs) are forbidden as player names, in any capitalization
-  (so "goblin" and "GOBLIN" are not allowed either).
+- NPC names (see NPCs, the Wizard, the job NPCs, the Banker, the Shopkeeper and the Captain) are forbidden as player
+  names, in any capitalization (so "goblin" and "GOBLIN" are not allowed either). A character that already had such a
+  name before the NPC came keeps it.
 - Duplicate names are not allowed. The check is case-sensitive: "Alice" and "alice" are both allowed.
   A name belongs to the character that first used it (see Characters and saving); only one
   player at a time can be in the world with a name.

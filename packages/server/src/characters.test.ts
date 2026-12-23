@@ -261,6 +261,18 @@ describe("characters", () => {
   });
 });
 
+describe("an account with the name of an NPC, from before that was forbidden", () => {
+  it("can still log in, but nobody can make a new one", async () => {
+    const { store, characters } = setup();
+    await characters.register("a", "Alice", "1234");
+    characters.leave("a");
+    store.rename("Alice", "Banker");
+    expect(await characters.login("a", "Banker", "1234", IP)).toEqual({ type: "joined", id: "a", name: "Banker" });
+    characters.leave("a");
+    expect(await characters.register("b", "Shopkeeper", "1234")).toEqual({ type: "joinError", error: "forbidden" });
+  });
+});
+
 describe("guests", () => {
   const MINUTE = 60_000;
 

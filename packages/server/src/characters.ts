@@ -61,7 +61,7 @@ export class Characters {
    */
   async login(id: string, rawName: string, pin: string, ip: string): Promise<ServerMessage | null> {
     if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
-    const valid = this.world.validatePlayerName(rawName);
+    const valid = this.world.validatePlayerName(rawName, true);
     if (!valid.ok) return refuse(valid.error === "taken" ? "playing" : valid.error);
     const name = valid.name;
     const pinError = validatePin(pin);

@@ -2,6 +2,9 @@ import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, DEFAULT_NPC_SPEED } f
 import type { CombatStyle } from "./combatStyles";
 import type { Element } from "./elements";
 import { WIZARD_NAME } from "./spells";
+import { BANKER } from "./bank";
+import { CAPTAIN } from "./barracks";
+import { SHOPKEEPER } from "./generalStore";
 import { JOB_NPC_NAMES } from "./jobStations";
 import { xpForLevel } from "./levels";
 import type { Marker } from "./map";
@@ -567,11 +570,6 @@ export function isBabyNpc(name: string): boolean {
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();
-  return (
-    lower === WIZARD_NAME.toLowerCase() ||
-    NPC_TYPES.some((t) => t.name.toLowerCase() === lower) ||
-    JOB_NPC_NAMES.some((n) => n.toLowerCase() === lower) ||
-    QUEST_NPC_NAMES.some((n) => n.toLowerCase() === lower) ||
-    ELDERGROVE_BOSS_NAMES.some((n) => n.toLowerCase() === lower)
-  );
+  const names = [WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...NPC_TYPES.map((t) => t.name), ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ...ELDERGROVE_BOSS_NAMES];
+  return names.some((n) => n.toLowerCase() === lower);
 }

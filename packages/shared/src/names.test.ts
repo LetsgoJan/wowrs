@@ -25,10 +25,15 @@ describe("names", () => {
   });
 
   it("rejects NPC names, in any capitalization", () => {
-    for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin ", "Frog", "ENT", "Wizard", "wizard"]) {
+    for (const name of ["Goblin", "goblin", "GOBLIN", " Goblin ", "Frog", "ENT", "Wizard", "wizard", "Banker", "Shopkeeper", "captain"]) {
       expect(validateName(name, [])).toEqual({ ok: false, error: "forbidden" });
     }
     expect(validateName("Goblin2", []).ok).toBe(true);
+  });
+
+  it("lets a character that exists already keep the name of an NPC", () => {
+    expect(validateName("Banker", [], true)).toEqual({ ok: true, name: "Banker" });
+    expect(validateName("Banker", ["Banker"], true)).toEqual({ ok: false, error: "taken" });
   });
 
   it("knows the names of guests", () => {

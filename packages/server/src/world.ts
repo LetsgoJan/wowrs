@@ -295,9 +295,9 @@ export class World {
     return door;
   }
 
-  /** Checks a player name against the rules and the names of the players in the world now. */
-  validatePlayerName(rawName: string): NameResult {
-    return validateName(rawName, this.playerNames());
+  /** Checks a player name against the rules and the names of the players in the world now. `existing`: see validateName. */
+  validatePlayerName(rawName: string, existing = false): NameResult {
+    return validateName(rawName, this.playerNames(), existing);
   }
 
   /** The name and active element of a player, or undefined (e.g. for chat messages). */
@@ -418,10 +418,10 @@ export class World {
    * Max health and attack follow from the levels (see updatePlayerStats).
    */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
-    const result = this.validatePlayerName(rawName);
+    const { progress } = options;
+    const result = this.validatePlayerName(rawName, progress !== undefined);
     if (!result.ok) return result;
 
-    const { progress } = options;
     const tutorial: TutorialState = progress ? structuredClone(progress.tutorial ?? {}) : options.newcomer ? { newcomer: "trial" } : {};
     const stats = { ...DEFAULT_PLAYER_STATS, ...options.stats };
 
