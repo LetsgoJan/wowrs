@@ -337,8 +337,14 @@ describe("the first talk with the Wizard in Driftmoor", () => {
     expect(spells()).toEqual([]);
     press(game);
     expect(game.ownState("a")!.events.some((e) => e.type === "shop")).toBe(false);
+    // First the elements are explained, with pictures; only then the spells appear.
+    for (const picture of ["elementCircle", "elementRows"]) {
+      game.answer("a", 0);
+      expect(dialog(game)).toMatchObject({ picture });
+      expect([step(game), spells()]).toEqual(["road", []]);
+    }
     game.answer("a", 0);
-    expect(dialog(game)?.text).toMatch(/element/);
+    expect(dialog(game)?.text).toMatch(/altar/);
     expect(step(game)).toBeUndefined();
     expect(spells()).toEqual([...ELEMENTS]);
     game.answer("a", null);

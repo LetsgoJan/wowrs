@@ -922,8 +922,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   - Won: the player has full health, and the Wizard tells it to follow the road to Driftmoor and to talk to him again there. When
     that talk is closed the player goes back.
 - From then on the Wizard of the starting zone is gone for that player, and so is the wall. It can walk in and out as it likes.
-- The first talk with the Wizard in Driftmoor explains that he can change its element, and what the altars are for. During that talk its elemental spells
-  and the recall spell appear. From then on it comes back in the town when it dies, the Wizard has his shop, and the tasks "Explore the world" begin.
+- The first talk with the Wizard in Driftmoor first explains the elements, with two pictures: the circle with the +50% bonuses, and the rows
+  with the +25% bonuses. Only after that its elemental spells and the recall spell appear, and he explains that he can change its element and
+  what the altars are for. Who closes the talk before the spells appear can start it again. From then on it comes back in the town when it dies, the Wizard has his shop, and the tasks "Explore the world" begin.
 
 ## Elemental spells
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).

@@ -11,7 +11,6 @@ import {
   DEFAULT_REGEN_PERCENT,
   ELDERGROVE_ANCIENT,
   ELEMENTS,
-  ELEMENT_ADVANTAGES,
   GUEST_KEEP_MS,
   GUEST_PROMPT_MS,
   INVENTORY_SLOTS,
@@ -77,16 +76,6 @@ const seconds = (ms: number) => `${ms / 1000} seconds`;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const scrollPrice = shopArticle("teleportScroll")!.price;
 const potionPrice = shopArticle("healthPotion")!.price;
-
-/** The elements in a circle: each is strong against (+50% damage) the next one, and the last against the first. */
-export function elementCircle(): Element[] {
-  const circle: Element[] = [ELEMENTS[0]];
-  for (;;) {
-    const next = ELEMENT_ADVANTAGES[circle[circle.length - 1]].strong;
-    if (circle.includes(next)) return circle;
-    circle.push(next);
-  }
-}
 
 /** The combat styles in a circle: each deals more damage to the next one, and the last to the first. */
 export function styleCircle(): CombatStyle[] {

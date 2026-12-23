@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle } from "@wowrs/shared";
 import { isAncientBoss } from "./ancientBoss";
-import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, elementCircle, specials, styleCircle } from "./helpText";
+import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";
 
 describe("the summary", () => {

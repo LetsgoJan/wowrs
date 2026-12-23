@@ -1,8 +1,8 @@
-import { NPC_TYPES, STYLE_BONUS, elementMatchups } from "@wowrs/shared";
+import { NPC_TYPES, STYLE_BONUS, elementCircle, elementMatchups } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
 import { isAncientBoss } from "./ancientBoss";
 import { drawAncientTree } from "./ancientTree";
-import { elementCircle, styleCircle, type HelpIcon } from "./helpText";
+import { styleCircle, type HelpIcon } from "./helpText";
 import { drawItem } from "./itemIcons";
 import { drawNpc } from "./npcSprites";
 import { drawStyleIcon } from "./styleIcons";

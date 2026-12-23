@@ -34,6 +34,23 @@ export const ELEMENT_ADVANTAGES: Record<Element, { strong: Element; good: readon
 export const STRONG_DAMAGE_MULTIPLIER = 1.5;
 export const GOOD_DAMAGE_MULTIPLIER = 1.25;
 
+/** The elements in a circle: each is strong against (+50% damage) the next one, and the last against the first. */
+export function elementCircle(): Element[] {
+  const circle: Element[] = [ELEMENTS[0]];
+  for (;;) {
+    const next = ELEMENT_ADVANTAGES[circle[circle.length - 1]].strong;
+    if (circle.includes(next)) return circle;
+    circle.push(next);
+  }
+}
+
+const percent = (multiplier: number) => `${Math.round((multiplier - 1) * 100)}%`;
+
+/** The strong bonuses in words, for next to the picture of the circle (fire at the top, clockwise). */
+export const ELEMENT_CIRCLE_TEXT = `The elements stand in a circle. Clockwise from the top: ${elementCircle().join(", ")}. Each of them does ${percent(STRONG_DAMAGE_MULTIPLIER)} more damage to the next one.`;
+/** The good bonuses in words, for next to the picture of their rows. */
+export const ELEMENT_ROWS_TEXT = `And each does ${percent(GOOD_DAMAGE_MULTIPLIER)} more damage to the two after that. In every row, the element in the middle does more damage to the two on the right, and takes more from the two on the left.`;
+
 /** Damage multiplier of an attacker's element against a defender's element (1, 1.25 or 1.5). */
 export function elementDamageMultiplier(attacker: Element, defender: Element): number {
   const advantage = ELEMENT_ADVANTAGES[attacker];

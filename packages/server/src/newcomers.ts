@@ -1,4 +1,4 @@
-import { BALL_RADIUS, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, TRIANGLE_TEXT, WALL_SIGHT, WIZARD_NAME } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENT_CIRCLE_TEXT, ELEMENT_ROWS_TEXT, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, TRIANGLE_TEXT, WALL_SIGHT, WIZARD_NAME } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
 
@@ -59,15 +59,23 @@ export class Newcomers implements Quest {
   }
 }
 
-/** The Wizard in Driftmoor explains the elements; from then on the player has its elemental spells, and the first steps are done. */
+/** The Wizard in Driftmoor explains the elements. After that the player has its elemental spells, and the first steps are done. */
 function arrived(player: Ball): Dialog {
-  return say(WIZARD_NAME, "There you are! Welcome to Driftmoor. You fought me with the element you were born with, but there are seven of them.", "Seven?", () => {
-    delete player.tutorial?.newcomer;
-    return say(
-      WIZARD_NAME,
-      "Every element is strong against some and weak against others. Close to me you can change yours whenever you like. To change it anywhere else, find the altar of an element and unlock it there.",
-      "I will",
-      () => say(WIZARD_NAME, "Now go and explore the world! The people of Driftmoor can teach you their jobs. And should you fall, you will wake up here on the square.", "Thank you!"),
-    );
-  });
+  return say(WIZARD_NAME, "There you are! Welcome to Driftmoor. You fought me with the element you were born with, but there are seven of them.", "Seven?", () => ({
+    ...say(WIZARD_NAME, ELEMENT_CIRCLE_TEXT, "Go on", () => ({
+      ...say(WIZARD_NAME, ELEMENT_ROWS_TEXT, "I understand", () => changeElements(player)),
+      picture: "elementRows",
+    })),
+    picture: "elementCircle",
+  }));
+}
+
+function changeElements(player: Ball): Dialog {
+  delete player.tutorial?.newcomer;
+  return say(
+    WIZARD_NAME,
+    "So pick the right element for every fight. Close to me you can change yours whenever you like. To change it anywhere else, find the altar of an element and unlock it there.",
+    "I will",
+    () => say(WIZARD_NAME, "Now go and explore the world! The people of Driftmoor can teach you their jobs. And should you fall, you will wake up here on the square.", "Thank you!"),
+  );
 }

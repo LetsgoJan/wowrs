@@ -42,7 +42,7 @@ export interface QuestView {
 }
 
 /** The pictures a dialog can show: the client draws them. */
-export type DialogPicture = "combatTriangle";
+export type DialogPicture = "combatTriangle" | "elementCircle" | "elementRows";
 
 /** A conversation, or something else the player reads and answers. */
 export interface DialogView {
