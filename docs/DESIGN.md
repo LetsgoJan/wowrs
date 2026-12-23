@@ -1045,7 +1045,7 @@ Player stats:
 - **XP** and a **level** for every element in every combat style: 21 in all ("fire melee", "fire ranged",
   "fire magic", ...), each derived from its own XP (see Experience and levels).
 - **Element level**: the highest of the three levels of an element (used where a single level of an element is
-  needed: jobs, the average level of quests and zones).
+  needed: the average level of quests and zones).
 - **Total level**: the sum of all 21 levels.
 - **Max health** = 65 + 5 x total level / 3, rounded down.
 - **Attack** = 9 + 60% of the level of the active element in the active combat style + 20% of each of the two other
@@ -1766,11 +1766,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ## Jobs
 - In and around the starter town every element has a job: a work spot where a player plays a
-  short minigame. Doing a job needs that element active and at least the required level in it.
-  Otherwise trying shows a message for 3 seconds above the elemental spells, e.g.
-  "You need Water level 5 to fish." or "You need Water to fish.". With the wrong element active it always
-  also tells where to change it, also when the level is too low: "You need Water to fish. Change your element at the
-  Wizard." or "You need Water level 5 to fish. Change your element at the Wizard.".
+  short minigame. Doing a job only needs that element active: there is no level requirement.
+  Otherwise trying shows a message for 3 seconds above the elemental spells, that also tells where to change it, e.g.
+  "You need Water to fish. Change your element at the Wizard.".
 - A job is started with E near its work spot (except mining: bumping an ore rock is the action).
   It stops (an attempt in progress fails, without reward) when the player walks away from the
   work spot (more than 60 units from its edge), switches element, teleports, dies or disconnects.
@@ -1779,25 +1777,22 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   are a bit wider than they look, for the ping.
 - Every successful attempt gives a fixed amount of XP to the job's element right away, and one
   item of the job in the inventory (see Job items). Coins come later, when the items are handed
-  in at the job's deposit object: 20% of the XP for every item (rounded).
-  The XP is chosen so that playing the minigame nonstop gives about twice as much XP per second as
-  fighting nonstop at the required level without elemental bonus (attack = 9 + level XP per
-  second): XP per attempt = 2 x (9 + required level) x the time a well-played attempt takes
-  (rounded before doubling), walking and waiting included. It does not grow with the level, so a job is good right after
-  unlocking it and gets worse compared to fighting as the level rises.
+  in at the job's deposit object. The XP does not grow with the level, so a job is good at a low level and gets worse
+  compared to fighting as the level rises: at level 5 to 10 it gives about 1.6 times as much XP per second as fighting nonstop without
+  elemental bonus, when the minigame is played well and nonstop (walking and waiting included).
 
-  | Element | Job | Required level | Where | Attempt | XP | Coins per item |
-  |---|---|---|---|---|---|---|
-  | water | Fishing | 5 | the pier | about 8 s | 224 | 45 |
-  | nature | Woodcutting | 5 | the woodcutter's hut, west of the town | about 6.5 s | 182 | 36 |
-  | earth | Mining | 6 | the quarry in the mountains north of the town | about 8 s | 240 | 48 |
-  | lava | Smelting | 7 | the smithy (a house in the town) | about 6 s | 192 | 38 |
-  | fire | Cooking | 8 | the kitchen (a house in the town) | about 6 s | 204 | 41 |
-  | ice | Ice sawing | 9 | the frozen lake in the snowy mountains | about 8 s | 288 | 58 |
-  | air | Brewing | 10 | the brewery (a house in the town) | about 12 s | 456 | 91 |
+  | Element | Job | Where | Attempt | XP | Coins per item |
+  |---|---|---|---|---|---|
+  | water | Fishing | the pier | about 8 s | 179 | 23 |
+  | nature | Woodcutting | the woodcutter's hut, west of the town | about 6.5 s | 146 | 18 |
+  | earth | Mining | the quarry in the mountains north of the town | about 8 s | 192 | 24 |
+  | lava | Smelting | the smithy (a house in the town) | about 6 s | 154 | 19 |
+  | fire | Cooking | the kitchen (a house in the town) | about 6 s | 163 | 21 |
+  | ice | Ice sawing | the frozen lake in the snowy mountains | about 8 s | 230 | 29 |
+  | air | Brewing | the brewery (a house in the town) | about 12 s | 365 | 46 |
 
 - A success shows the XP like XP from combat (the XP bar of that element and the XP popup). Handing in items
-  shows a short "+45 coins" text in gold above the player's ball that rises and fades in 1.5
+  shows a short "+23 coins" text in gold above the player's ball that rises and fades in 1.5
   seconds.
 - Job items: every job gives its own item, one per successful attempt. Gathering jobs need a free
   slot: with a full inventory E does not start them and shows "Your inventory is full." for 3

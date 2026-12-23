@@ -86,7 +86,7 @@ describe("jobs", () => {
     expect(p.elementXp.water).toBe(before + JOBS.fishing.xp);
     expect(p.inventory![0]).toBe("fish");
     expect(p.coins).toBe(0);
-    expect(jobs.takeEvents("a")).toEqual([{ type: "reward", job: "fishing", xp: 224 }]);
+    expect(jobs.takeEvents("a")).toEqual([{ type: "reward", job: "fishing", xp: 179 }]);
     expect(p.counts).toEqual({ "job:fishing": 1 });
     expect(jobs.takeEvents("a")).toEqual([]);
   });
@@ -161,11 +161,10 @@ describe("jobs", () => {
     expect(jobs.takeEvents("a")).toEqual([]);
   });
 
-  it("needs the required level and the job's element active, and says why not", () => {
+  it("needs the job's element active, at any level, and says why not", () => {
     const low = setup();
-    low.jobs.key(fisher(4), true);
-    expect(low.jobs.isWorking("a")).toBe(false);
-    expect(low.jobs.takeEvents("a")).toEqual([{ type: "notice", text: "You need Water level 5 to fish." }]);
+    low.jobs.key(fisher(1), true);
+    expect(low.jobs.isWorking("a")).toBe(true);
 
     const other = setup();
     other.jobs.key(fisher(5, "fire"), true);

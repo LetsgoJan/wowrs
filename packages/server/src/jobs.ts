@@ -20,7 +20,7 @@ import {
   type JobId,
   type JobView,
 } from "@wowrs/shared";
-import { addXp, levelsOf, type Ball } from "./ball";
+import { addXp, type Ball } from "./ball";
 
 /** Jobs: work spots, the minigames being played and their rewards (see Jobs in docs/DESIGN.md). */
 
@@ -169,8 +169,7 @@ export class Jobs {
     if (this.active.has(player.id)) return false;
     const factory = this.factories[spot.job];
     if (!factory) return false;
-    const info = JOBS[spot.job];
-    const blocker = jobBlocker(spot.job, player.element, levelsOf(player)[info.element]) ?? itemBlocker(player, spot.job);
+    const blocker = jobBlocker(spot.job, player.element) ?? itemBlocker(player, spot.job);
     if (blocker) {
       this.tell(player.id, { type: "notice", text: blocker });
       return false;

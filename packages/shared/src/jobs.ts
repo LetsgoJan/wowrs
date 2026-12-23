@@ -14,33 +14,23 @@ export interface JobInfo {
   element: Element;
   /** Name of the job, e.g. "Fishing". */
   name: string;
-  /** What you do, for messages: "You need Water level 5 to fish." */
+  /** What you do, for messages: "You need Water to fish." */
   verb: string;
-  requiredLevel: number;
   /** XP per successful attempt (to the job's element). */
   xp: number;
-  /** Coins per item of the job handed in: 20% of the XP (rounded). */
+  /** Coins per item of the job handed in. */
   coins: number;
 }
 
-/**
- * XP per attempt = 2 x (9 + required level) x the time a well-played attempt takes (s): twice as
- * much XP per second as fighting at the required level (attack = 9 + level), see docs/DESIGN.md.
- * Coins per item = 20% of that XP.
- */
-function job(element: Element, name: string, verb: string, requiredLevel: number, attemptSeconds: number): JobInfo {
-  const xp = 2 * Math.round((9 + requiredLevel) * attemptSeconds);
-  return { element, name, verb, requiredLevel, xp, coins: Math.round(xp * 0.2) };
-}
-
+/** The XP and coins are set by hand, see Jobs in docs/DESIGN.md. */
 export const JOBS: Record<JobId, JobInfo> = {
-  fishing: job("water", "Fishing", "fish", 5, 8),
-  woodcutting: job("nature", "Woodcutting", "chop trees", 5, 6.5),
-  mining: job("earth", "Mining", "mine", 6, 8),
-  smelting: job("lava", "Smelting", "smelt", 7, 6),
-  cooking: job("fire", "Cooking", "cook", 8, 6),
-  iceSawing: job("ice", "Ice sawing", "saw ice", 9, 8),
-  brewing: job("air", "Brewing", "brew", 10, 12),
+  fishing: { element: "water", name: "Fishing", verb: "fish", xp: 179, coins: 23 },
+  woodcutting: { element: "nature", name: "Woodcutting", verb: "chop trees", xp: 146, coins: 18 },
+  mining: { element: "earth", name: "Mining", verb: "mine", xp: 192, coins: 24 },
+  smelting: { element: "lava", name: "Smelting", verb: "smelt", xp: 154, coins: 19 },
+  cooking: { element: "fire", name: "Cooking", verb: "cook", xp: 163, coins: 21 },
+  iceSawing: { element: "ice", name: "Ice sawing", verb: "saw ice", xp: 230, coins: 29 },
+  brewing: { element: "air", name: "Brewing", verb: "brew", xp: 365, coins: 46 },
 };
 
 /**
@@ -85,18 +75,12 @@ function capitalize(text: string): string {
 }
 
 /**
- * Why a player cannot do a job, or null when it can: it needs the job's element active and at
- * least the required level in it. It tells which element and level it needs; with the wrong element
- * active it also always tells where to change it (SPELL_LOCKED_NOTICE).
+ * Why a player cannot do a job, or null when it can: it needs the job's element active, at any level. It tells which
+ * element, and where to change it (SPELL_LOCKED_NOTICE).
  */
-export function jobBlocker(job: JobId, activeElement: Element, elementLevel: number): string | null {
-  const info = JOBS[job];
-  const element = capitalize(info.element);
-  const wrongElement = activeElement !== info.element;
-  const need =
-    elementLevel < info.requiredLevel ? `You need ${element} level ${info.requiredLevel} to ${info.verb}.` : wrongElement ? `You need ${element} to ${info.verb}.` : null;
-  if (!need) return null;
-  return wrongElement ? `${need} ${SPELL_LOCKED_NOTICE}` : need;
+export function jobBlocker(job: JobId, activeElement: Element): string | null {
+  const { element, verb } = JOBS[job];
+  return activeElement === element ? null : `You need ${capitalize(element)} to ${verb}. ${SPELL_LOCKED_NOTICE}`;
 }
 
 /** Fishing: the line is cast on the bubble spot at (x, y); `dipping` while the bobber is under. */

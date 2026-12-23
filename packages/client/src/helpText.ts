@@ -310,13 +310,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Jobs",
     blocks: [
-      "Every element has a job in or around the town: a short game of skill. You need that element active, and the level. Right after you unlock it a job gives about twice as much XP per second as fighting.",
+      "Every element has a job in or around the town: a short game of skill. You only need that element active, whatever your level is. At a low level a job gives more XP per second than fighting.",
       {
         table: {
-          head: ["Job", "Element and level", "XP", "Coins", "Where"],
+          head: ["Job", "Element", "XP", "Coins", "Where"],
           rows: JOB_IDS.map((id) => {
             const job = JOBS[id];
-            return [{ icon: { item: JOB_ITEMS[id].item }, text: job.name }, elementCell(job.element, job.requiredLevel), String(job.xp), String(job.coins), JOB_PLACES[id]];
+            return [{ icon: { item: JOB_ITEMS[id].item }, text: job.name }, elementCell(job.element), String(job.xp), String(job.coins), JOB_PLACES[id]];
           }),
         },
       },
