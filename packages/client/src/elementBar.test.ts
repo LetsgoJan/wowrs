@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, XP_BAR_HEIGHT, elementBarLayout, matchupPercent, matchupText, recallSpellPosition, spellAt, spellLocked, styleButtonAt, styleButtonPositions } from "./elementBar";
+import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, STYLE_RADIUS, XP_BAR_HEIGHT, elementBarLayout, matchupPercent, matchupText, recallSpellPosition, spellAt, spellButtonsLeft, spellLocked, styleButtonAt, styleButtonPositions } from "./elementBar";
 
 describe("the recall spell", () => {
   it("is small, right of the last elemental spell without touching it", () => {
@@ -110,13 +110,18 @@ describe("spellLocked", () => {
 });
 
 describe("the buttons of the combat styles", () => {
-  it("are just above the left end of the elemental spells, in the order melee, ranged, magic, and a click finds them", () => {
+  it("are a column left of the elemental spells, melee, ranged and magic from top to bottom, and a click finds them", () => {
     const buttons = styleButtonPositions(1600, 900);
     const first = elementBarLayout(1600, 900)[0];
     expect(buttons.map((b) => b.style)).toEqual(["melee", "ranged", "magic"]);
-    expect(buttons[0].x).toBeGreaterThanOrEqual(first.x - ELEMENT_BAR_RADIUS);
-    for (const b of buttons) expect(b.y).toBeLessThan(first.y - ELEMENT_BAR_RADIUS);
-    expect(buttons[0].x).toBeLessThan(buttons[1].x);
+    for (const b of buttons) {
+      expect(b.x).toBe(buttons[0].x);
+      expect(b.x + STYLE_RADIUS).toBeLessThan(first.x - ELEMENT_BAR_RADIUS);
+      expect(b.y + STYLE_RADIUS).toBeLessThan(900);
+    }
+    expect(buttons[1].y - buttons[0].y).toBeGreaterThan(2 * STYLE_RADIUS);
+    expect(buttons[2].y - buttons[1].y).toBeGreaterThan(2 * STYLE_RADIUS);
+    expect(spellButtonsLeft(1600)).toBeLessThan(buttons[0].x - STYLE_RADIUS);
     for (const b of buttons) expect(styleButtonAt(1600, 900, b.x, b.y)).toBe(b.style);
     expect(styleButtonAt(1600, 900, first.x, first.y)).toBeNull();
   });

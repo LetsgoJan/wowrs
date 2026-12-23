@@ -5,11 +5,11 @@ import { drawSymbolStone } from "./altars";
 import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
 import { xpBarText } from "./xpBar";
 
-export const ELEMENT_BAR_RADIUS = 50;
-const GAP = 12;
+export const ELEMENT_BAR_RADIUS = 40;
+const GAP = 10;
 const MARGIN_BOTTOM = 16;
 const BORDER = 3;
-const ACTIVE_BORDER = 9;
+const ACTIVE_BORDER = 7;
 const OUTLINE = 1.5;
 
 // XP bar below each ball, with the level above it.
@@ -45,7 +45,7 @@ export function elementBarLayout(screenWidth: number, screenHeight: number): Ele
 }
 
 /** The recall spell: a small ball right of the last elemental spell, with its key in it. */
-export const RECALL_RADIUS = 22;
+export const RECALL_RADIUS = 18;
 const RECALL_COLOR = "#78909c";
 
 export function recallSpellPosition(screenWidth: number, screenHeight: number): { x: number; y: number } {
@@ -54,18 +54,28 @@ export function recallSpellPosition(screenWidth: number, screenHeight: number): 
 }
 
 /**
- * The buttons of the combat styles: a row of three small balls just above the left end of the elemental spells (the
- * chat is left of the spells, the inventory screen right), with their keys above them.
+ * The buttons of the combat styles: a column of three small balls left of the elemental spells, as high as those with
+ * their XP bars, with their keys left of them.
  */
-export const STYLE_RADIUS = 22;
+export const STYLE_RADIUS = 18;
 const STYLE_GAP = 8;
+/** Between the column and the first spell (with its wide border). */
+const STYLE_MARGIN = 12;
+/** Room for the name of a key left of its button. */
+const STYLE_KEY_WIDTH = 30;
+const STYLE_KEY_GAP = 6;
 const STYLE_COLOR = "#455a64";
 
 export function styleButtonPositions(screenWidth: number, screenHeight: number): { style: CombatStyle; x: number; y: number }[] {
   const first = elementBarLayout(screenWidth, screenHeight)[0];
-  const left = first.x - ELEMENT_BAR_RADIUS + STYLE_RADIUS;
-  const y = first.y - ELEMENT_BAR_RADIUS - ACTIVE_BORDER - STYLE_GAP - STYLE_RADIUS;
-  return COMBAT_STYLES.map((style, i) => ({ style, x: left + i * (STYLE_RADIUS * 2 + STYLE_GAP), y }));
+  const x = first.x - ELEMENT_BAR_RADIUS - STYLE_MARGIN - STYLE_RADIUS;
+  const top = first.y - ELEMENT_BAR_RADIUS + STYLE_RADIUS;
+  return COMBAT_STYLES.map((style, i) => ({ style, x, y: top + i * (STYLE_RADIUS * 2 + STYLE_GAP) }));
+}
+
+/** Where all the buttons at the bottom of the screen begin on the left, with the keys of the combat styles. */
+export function spellButtonsLeft(screenWidth: number): number {
+  return styleButtonPositions(screenWidth, 0)[0].x - STYLE_RADIUS - STYLE_KEY_GAP - STYLE_KEY_WIDTH;
 }
 
 /** The combat style of the button under the point (x, y) of the screen, or null. */
@@ -76,18 +86,18 @@ export function styleButtonAt(screenWidth: number, screenHeight: number, x: numb
 /** Draws the buttons of the combat styles; the active one has a wide border. Expects a context in screen coordinates. */
 export function drawStyleButtons(ctx: CanvasRenderingContext2D, screenWidth: number, screenHeight: number, active: CombatStyle | null): void {
   ctx.save();
-  ctx.textAlign = "center";
+  ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   styleButtonPositions(screenWidth, screenHeight).forEach((b) => {
-    drawSpellBall(ctx, b.x, b.y, STYLE_RADIUS, STYLE_COLOR, b.style === active ? 6 : BORDER);
+    drawSpellBall(ctx, b.x, b.y, STYLE_RADIUS, STYLE_COLOR, b.style === active ? 5 : BORDER);
     drawStyleIcon(ctx, b.style, b.x, b.y, STYLE_RADIUS * 1.5);
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#000";
-    const width = STYLE_RADIUS * 2 + STYLE_GAP - 4;
-    ctx.strokeText(keys.label(b.style), b.x, b.y - STYLE_RADIUS - 12, width);
+    const right = b.x - STYLE_RADIUS - STYLE_KEY_GAP;
+    ctx.strokeText(keys.label(b.style), right, b.y, STYLE_KEY_WIDTH);
     ctx.fillStyle = "#fff";
-    ctx.fillText(keys.label(b.style), b.x, b.y - STYLE_RADIUS - 12, width);
+    ctx.fillText(keys.label(b.style), right, b.y, STYLE_KEY_WIDTH);
   });
   ctx.restore();
 }
@@ -106,7 +116,7 @@ export function drawRecallSpell(ctx: CanvasRenderingContext2D, screenWidth: numb
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  drawSpellBall(ctx, x, y, RECALL_RADIUS, RECALL_COLOR, active ? 6 : BORDER);
+  drawSpellBall(ctx, x, y, RECALL_RADIUS, RECALL_COLOR, active ? 5 : BORDER);
   drawKey(ctx, keys.label("recall"), x, y + 1, RECALL_RADIUS * 2 - 6);
   ctx.restore();
 }
@@ -143,11 +153,11 @@ function drawKey(ctx: CanvasRenderingContext2D, key: string, x: number, y: numbe
  * if the spell is locked, and its key. Offsets from the center of the ball.
  */
 export const SPELL_PARTS = {
-  symbol: { dy: -17, radius: 21 },
-  lock: { dy: 13, width: 14, height: 10, shackle: 4.5 },
-  key: { dy: 32, size: 22, longSize: 12 },
+  symbol: { dy: -13.5, radius: 17 },
+  lock: { dy: 10.5, width: 11, height: 8, shackle: 3.6 },
+  key: { dy: 26, size: 18, longSize: 11 },
   /** On the right, its height exactly halfway between the lock and the key; `width` is room for "+50%". */
-  matchup: { dx: 23, dy: 22.5, size: 11, width: 25 },
+  matchup: { dx: 18, dy: 18.25, size: 10, width: 23 },
 };
 const MATCHUP_COLORS = { strong: "#76ff5a", weak: "#ff8a80" };
 /** A locked spell is drawn darker: covered with black at this opacity. */
@@ -221,7 +231,7 @@ export function drawElementBar(
       if (!growing) drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
     }
 
-    drawKey(ctx, keys.label(slot.element), slot.x, slot.y + SPELL_PARTS.key.dy, 64);
+    drawKey(ctx, keys.label(slot.element), slot.x, slot.y + SPELL_PARTS.key.dy, 50);
     const matchup = active ? matchupPercent(active, slot.element) : 0;
     if (matchup !== 0) drawMatchup(ctx, slot, matchup);
 
@@ -324,6 +334,6 @@ function drawXpBar(ctx: CanvasRenderingContext2D, slot: ElementSlot, xp: number,
 
   ctx.font = "bold 12px system-ui, sans-serif";
   ctx.fillStyle = XP_COLORS.text;
-  ctx.fillText(xpBarText(xp), slot.x, slot.xpBarY + XP_BAR_HEIGHT / 2);
+  ctx.fillText(xpBarText(xp), slot.x, slot.xpBarY + XP_BAR_HEIGHT / 2, XP_BAR_WIDTH - 4); // narrower when there are many digits
   ctx.restore();
 }

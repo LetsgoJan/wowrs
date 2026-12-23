@@ -1,5 +1,5 @@
 import { CHAT_HISTORY, ELEMENT_COLORS, chatNewsKind, type ChatLine, type ChatNewsKind } from "@wowrs/shared";
-import { ELEMENT_BAR_RADIUS } from "./elementBar";
+import { spellButtonsLeft } from "./elementBar";
 
 /**
  * The chat box (see Interface in docs/DESIGN.md): bottom left, the last lines of the global chat with the newest at the
@@ -15,8 +15,6 @@ export const CHAT_ROWS = 8;
 export const CHAT_LINE_HEIGHT = 18;
 const SYSTEM_COLOR = "#ffd54f";
 const TEXT_COLOR = "#ffffff";
-/** The elemental spells at the bottom center are this wide (7 balls with gaps). */
-const ELEMENT_BAR_WIDTH = 7 * ELEMENT_BAR_RADIUS * 2 + 6 * 12;
 
 const COLLAPSED_KEY = "wowrs-chat-collapsed";
 
@@ -109,10 +107,9 @@ function save(storage: () => ChatStorage, key: string, value: boolean): void {
   }
 }
 
-/** Where the chat box goes: bottom left, up to 380 wide but never over the elemental spells. */
+/** Where the chat box goes: bottom left, up to 380 wide but never over the buttons of the combat styles and spells. */
 export function chatLayout(screenWidth: number, screenHeight: number): { left: number; width: number; bottom: number } {
-  const spellsLeft = (screenWidth - ELEMENT_BAR_WIDTH) / 2;
-  const width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, spellsLeft - 2 * MARGIN));
+  const width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, spellButtonsLeft(screenWidth) - 2 * MARGIN));
   return { left: MARGIN, width, bottom: screenHeight - MARGIN };
 }
 

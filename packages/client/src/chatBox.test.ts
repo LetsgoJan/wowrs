@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { CHAT_HISTORY, ELEMENT_COLORS, type ChatLine } from "@wowrs/shared";
 import { ChatBox, atBottom, chatLayout, chatLineParts, headerText } from "./chatBox";
+import { spellButtonsLeft } from "./elementBar";
 
 const system = (text: string): ChatLine => ({ kind: "system", text });
 const message = (text: string): ChatLine => ({ kind: "player", senderId: "a", name: "Bob", element: "fire", text });
@@ -11,11 +12,11 @@ function fakeStorage() {
 }
 
 describe("chat box", () => {
-  it("is bottom left, up to 380 wide, but never over the elemental spells", () => {
+  it("is bottom left, up to 380 wide, but never over the buttons of the combat styles and spells", () => {
     expect(chatLayout(1920, 1080)).toEqual({ left: 12, width: 380, bottom: 1068 });
     const small = chatLayout(1280, 800);
     expect(small.width).toBeLessThan(380);
-    expect(small.left + small.width).toBeLessThanOrEqual((1280 - 772) / 2);
+    expect(small.left + small.width).toBeLessThanOrEqual(spellButtonsLeft(1280));
     expect(chatLayout(600, 800).width).toBe(220);
   });
 

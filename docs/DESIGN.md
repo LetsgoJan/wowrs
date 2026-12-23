@@ -1191,13 +1191,13 @@ combat style. Armour does nothing yet; it is only displayed.
   as teleporting is locked (see Elemental spells).
   Coin popups and speech bubbles above the player's own ball go above the hints.
 - Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
-  with a radius of 50, in the color of their element. Inside each ball, from top to bottom: the
+  with a radius of 40, in the color of their element. Inside each ball, from top to bottom: the
   symbol of its element (the same as on its altar) on a small round grey stone, and its key.
   They have a white border; the active spell has a wider white border. A thin black outline
   surrounds the white border. A spell the player cannot switch to right now (locked, see Elemental
   spells) is drawn darker, with a small yellow padlock in the ball above the key.
-- Combat style: in a row just above the left end of the elemental spells three small round buttons, a sword (melee),
-  a bow (ranged) and a staff (magic), with their keys (Z, X and C) above them; the active one has a wide
+- Combat style: left of the elemental spells, in a column, three small round buttons (radius 18), from top to bottom a sword (melee),
+  a bow (ranged) and a staff (magic), with their keys (Z, X and C) left of them; the active one has a wide
   white border. A click on one is the same as its keys.
 - Matchups: in every elemental spell but the active one, small, right of the lock and the key and halfway
   between them in height, stands how the active element
@@ -1207,7 +1207,7 @@ combat style. Armour does nothing yet; it is only displayed.
   its size, over the other spells, as far as the unlock is; when it is stopped the lock is back at its normal size.
   When the spell is unlocked the lock bursts into pieces with a flash. Only then the spell is drawn as unlocked
   (it can be used right away). The spells the Wizard lends are unlocked without this animation.
-- Recall spell: right of the 7th elemental spell, a small grey-blue ball (radius 22) with a "B" in it, with the
+- Recall spell: right of the 7th elemental spell, a small grey-blue ball (radius 18) with a "B" in it, with the
   same borders; its white border is wider during a recall.
 - Stats panel: top left, on a dark semi-transparent background. Normally it is compact and shows
   only lines 1, 3 and 4. In inspect mode it expands to all lines. From top to bottom:
