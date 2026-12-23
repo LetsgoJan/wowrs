@@ -70,6 +70,9 @@ export function styleDamageMultiplier(attacker: CombatStyle, target: CombatStyle
   return styleBeats(attacker, target) ? STYLE_BONUS : 1;
 }
 
+/** The combat triangle in words ({...}: the keys, that the client fills in), for next to its picture. */
+export const TRIANGLE_TEXT = `Melee beats ranged, ranged beats magic, and magic beats melee. The style that beats the other does ${Math.round((STYLE_BONUS - 1) * 100)}% more damage. Switch with {melee} (melee), {ranged} (ranged) and {magic} (magic).`;
+
 /**
  * Projectiles of ranged and magic: how big and fast, how often (ms between two shots), how far from the middle of the
  * shooter they fly, and how close an NPC comes to shoot. With the radii of a projectile and a target (26 at most) a hit

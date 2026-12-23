@@ -1,4 +1,5 @@
 import type { DialogView, QuestView } from "@wowrs/shared";
+import { styleTriangle } from "./helpPictures";
 import { keys } from "./keyBindings";
 
 /** The conversation a player is in, and the quest log (see Quests in docs/DESIGN.md). */
@@ -27,6 +28,9 @@ export function questLogBlocks(quests: readonly QuestView[]): LogBlock[] {
   return blocks;
 }
 
+/** How big the picture of a dialog is (px). */
+const PICTURE_SIZE = 200;
+
 /** The panel with what somebody says and the answers to choose from. */
 export class DialogPanel {
   private root = document.querySelector<HTMLElement>("#dialog")!;
@@ -50,6 +54,7 @@ export class DialogPanel {
     if (!view) return;
     this.root.querySelector("h2")!.textContent = view.speaker;
     this.root.querySelector("p")!.textContent = keys.text(view.text);
+    this.root.querySelector(".picture")!.replaceChildren(...(view.picture === "combatTriangle" ? [styleTriangle(PICTURE_SIZE)] : []));
     const buttons = view.options.map((text, i) => {
       const button = document.createElement("button");
       button.type = "button";

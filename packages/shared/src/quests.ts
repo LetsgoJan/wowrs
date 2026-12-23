@@ -41,10 +41,15 @@ export interface QuestView {
   ending: QuestEnding | null;
 }
 
+/** The pictures a dialog can show: the client draws them. */
+export type DialogPicture = "combatTriangle";
+
 /** A conversation, or something else the player reads and answers. */
 export interface DialogView {
   speaker: string;
   text: string;
+  /** A picture below the text. */
+  picture?: DialogPicture;
   /** The answers to choose from; there is always at least one. */
   options: string[];
 }

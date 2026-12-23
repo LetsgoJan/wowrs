@@ -1,4 +1,4 @@
-import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogPicture, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { ArenaBoard } from "./arenaBoard";
 import { Banker } from "./bank";
@@ -30,6 +30,7 @@ export interface QuestStates {
 export interface Dialog {
   speaker: string;
   text: string;
+  picture?: DialogPicture;
   options: DialogOption[];
 }
 
@@ -156,8 +157,8 @@ export class Quests {
   dialogOf(id: string): DialogView | null {
     const open = this.dialogs.get(id);
     if (!open) return null;
-    const { speaker, text, options } = open.dialog;
-    return { speaker, text, options: options.map((o) => o.text) };
+    const { speaker, text, picture, options } = open.dialog;
+    return { speaker, text, ...(picture ? { picture } : {}), options: options.map((o) => o.text) };
   }
 
   /** A player chooses an answer, or closes the dialog (null). */

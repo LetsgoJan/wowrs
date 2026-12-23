@@ -5,6 +5,7 @@ import {
   NEWCOMER_RECALL_NOTICE,
   NEWCOMER_WIZARD_PLACE,
   NO_INPUT,
+  DEFAULT_REGEN_PERCENT,
   PROJECTILES,
   RECALL_MS,
   SCREEN_FADE_MS,
@@ -14,6 +15,8 @@ import {
   STAY_SPEECH,
   TOWN_MAP,
   TOWN_WIZARD_PLACE,
+  TRAINING_REGEN_FACTOR,
+  TRIANGLE_TEXT,
   WIZARD_NAME,
   playerSpawnPoint,
   spawnPointFor,
@@ -64,8 +67,7 @@ const press = (game: Game) => {
 };
 function startFight(game = newcomer(nextTo(NEWCOMER_WIZARD_PLACE))) {
   press(game);
-  game.answer("a", 0);
-  game.answer("a", 0);
+  for (let page = 0; page < 3; page++) game.answer("a", 0);
   cross(game);
   return game;
 }
@@ -139,6 +141,9 @@ describe("the battle with the Wizard", () => {
     press(game);
     expect(dialog(game)?.text).toMatch(/Fresh blood/);
     game.answer("a", 0);
+    expect(dialog(game)).toMatchObject({ picture: "combatTriangle", text: expect.stringContaining(TRIANGLE_TEXT) });
+    game.answer("a", 0);
+    expect(dialog(game)).not.toHaveProperty("picture");
     game.answer("a", 1);
     cross(game);
     expect(inBattle(game)).toBe(false);
@@ -153,8 +158,7 @@ describe("the battle with the Wizard", () => {
   it("begins with the player further from the Wizard than anyone can shoot", () => {
     const game = newcomer(nextTo(NEWCOMER_WIZARD_PLACE));
     press(game);
-    game.answer("a", 0);
-    game.answer("a", 0);
+    for (let page = 0; page < 3; page++) game.answer("a", 0);
     let ticks = 0;
     while (!(inBattle(game) && opponent(game)) && ticks++ < 200) game.tick(50);
     const wizard = opponent(game)!;
@@ -162,6 +166,27 @@ describe("the battle with the Wizard", () => {
     // He may have made his first step already.
     expect(distance).toBeGreaterThan(TRIAL_DISTANCE - 20);
     expect(TRIAL_DISTANCE).toBeGreaterThan(Math.max(PROJECTILES.ranged.range, PROJECTILES.magic.range));
+  });
+
+  it("a player regenerates 3 times as fast until it defeated him, but not at all in the battle", () => {
+    const game = newcomer();
+    /** The health it gets in a second, as a percentage of its max health. */
+    const regen = () => {
+      const p = ball(game);
+      Object.assign(p, { health: 10, msSinceDamage: 60_000 });
+      run(game, 1000);
+      return ((ball(game).health - 10) / p.maxHealth) * 100;
+    };
+    expect(TRAINING_REGEN_FACTOR).toBe(3);
+    expect(regen()).toBeCloseTo(3 * DEFAULT_REGEN_PERCENT);
+    Object.assign(ball(game), nextTo(NEWCOMER_WIZARD_PLACE));
+    startFight(game);
+    expect(regen()).toBe(0);
+    win(game);
+    game.answer("a", 0);
+    game.answer("a", 0);
+    cross(game);
+    expect(regen()).toBeCloseTo(DEFAULT_REGEN_PERCENT);
   });
 
   it("he changes his combat style every 6 seconds, and goes round all three", () => {

@@ -2,6 +2,7 @@ import { TILE_SIZE } from "./constants";
 import type { Element } from "./elements";
 import { playerSpawnPoint, tileCenter, type Bounds, type GameMap, type Marker } from "./map";
 import { TOWN_MAP } from "./maps";
+import { DEFAULT_REGEN_PERCENT } from "./stats";
 import type { NewcomerStep } from "./tutorial";
 
 /**
@@ -41,6 +42,17 @@ export const STARTER_ELEMENT: Element = "earth";
 export const TRIAL_ELEMENT: Element = "fire";
 /** A wall that nobody sees shows from this distance between the player and the wall (units). */
 export const WALL_SIGHT = 80;
+/** Until the Wizard is defeated a player regenerates this many times as fast, to train quickly. */
+export const TRAINING_REGEN_FACTOR = 3;
+
+/** The health regen (% of max health per second) of a player in its first steps on a map: none in the battle with the Wizard. */
+export function newcomerRegenPercent(map: GameMap, step: NewcomerStep): number {
+  if (step !== "trial") return DEFAULT_REGEN_PERCENT;
+  return map === STARTING_ZONE_MAP ? 0 : DEFAULT_REGEN_PERCENT * TRAINING_REGEN_FACTOR;
+}
+
+/** What a player reads when the Wizard defeated it. */
+export const TRIAL_DEATH_TEXT = "You died to the tutorial boss! Level up a bit by fighting other mobs or just play better!";
 /** What the Wizard calls when a player comes near the wall. */
 export const STAY_SPEECH = "Sorry, can't let you leave yet. Talk to me first!";
 /** What a player in its first steps is told when it wants to recall. */

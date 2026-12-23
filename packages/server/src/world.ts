@@ -4,6 +4,7 @@ import {
   SCREEN_FADE_MS,
   NEWCOMER_RECALL_NOTICE,
   mapForNewcomer,
+  newcomerRegenPercent,
   spawnPointFor,
   keepInside,
   BANKER_PLACE,
@@ -1408,6 +1409,7 @@ export class World {
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
+    for (const p of players) if (p.tutorial?.newcomer) p.regenPercent = newcomerRegenPercent(this.map, p.tutorial.newcomer);
     for (const b of this.balls.values()) regenerate(b, dtMs, b.isNpc || !inArena(this.mapId, b.x, b.y));
   }
 

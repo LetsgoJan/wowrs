@@ -383,6 +383,35 @@ body {
   text-shadow: 0 3px 4px #000, 0 0 22px #000;
 }
 
+/* Defeated by the Wizard of the starting zone: advice, and the combat triangle. */
+#trial-death {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 24px));
+  padding: 14px 22px;
+  border-radius: 8px;
+  background: rgba(20, 12, 8, 0.82);
+  color: #e6d8b8;
+  font: 17px/1.45 var(--book);
+  text-align: center;
+}
+
+#trial-death[hidden] {
+  display: none;
+}
+
+#trial-death p {
+  margin: 0;
+}
+
+#trial-death .advice {
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 20px;
+}
+
 #death button {
   pointer-events: auto;
 }
@@ -1134,6 +1163,12 @@ a.plank.icon {
   margin: 0 0 8px;
   font-size: 17px;
   line-height: 1.45;
+}
+
+#dialog .picture:not(:empty) {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 10px;
 }
 
 #dialog .close {

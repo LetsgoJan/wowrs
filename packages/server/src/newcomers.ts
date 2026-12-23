@@ -1,4 +1,4 @@
-import { BALL_RADIUS, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, WALL_SIGHT, WIZARD_NAME } from "@wowrs/shared";
+import { BALL_RADIUS, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, TRIANGLE_TEXT, WALL_SIGHT, WIZARD_NAME } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
 
@@ -31,10 +31,17 @@ export class Newcomers implements Quest {
 
   private welcome(player: Ball): Dialog {
     return say(WIZARD_NAME, "Ahh! Fresh blood. Welcome to WoWRS! A world full of wonder, but also full of danger.", "Go on", () => ({
+      ...say(WIZARD_NAME, `Before anything else, learn the combat triangle! ${TRIANGLE_TEXT}`, "Got it", () => this.challenge(player)),
+      picture: "combatTriangle",
+    }));
+  }
+
+  private challenge(player: Ball): Dialog {
+    return {
       speaker: WIZARD_NAME,
       text: "I can't let you go just yet. First prove that you can stand on your own two feet: defeat me!",
       options: [{ text: "I am ready. Fight me!", choose: () => this.world.enterBattle(player.id) }, { text: "Not yet." }],
-    }));
+    };
   }
 
   defeated(): void {}

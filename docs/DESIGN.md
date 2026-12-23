@@ -900,11 +900,14 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   - the elemental spells and the recall spell do not show and do not work, also not near a Wizard. Trying to recall
     says "You can recall once you talked to the Wizard in Driftmoor.";
   - the Wizards have no shop and no teleport for the player: E talks.
+- Until the Wizard is defeated, a player regenerates 3 times as fast (15% of max health per second), to train on the baby NPCs. In the
+  battle with him it does not regenerate at all; the Wizard does (5%).
 - The wall: until the Wizard is defeated, nobody can walk past a wall across the road south of him, where it goes in between the trees. Nobody sees it, until the player comes within
   80 units: then it shows as the wall of a private battle (see Forty Paces). At that moment the Wizard calls (a speech
   bubble): "Sorry, can't let you leave yet. Talk to me first!", once every time the player comes near. On a small screen, where he is out of view, the
   bubble stays at the top edge.
-- The Wizard of the starting zone looks like every Wizard. E talks to him: he welcomes the player, and does not let it go before it
+- The Wizard of the starting zone looks like every Wizard. E talks to him: he welcomes the player, explains the combat triangle
+  (with its picture, and the keys of the styles), and does not let the player go before it
   proved itself by defeating him. The player accepts the fight, or not yet.
 - The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
   back with a black screen, as in Forty Paces.
@@ -914,7 +917,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   - Damage to him gives 3 times the usual XP.
   - A new character that only attacks, without dodging, loses in every element and combat style. It can win with ranged or magic: walking
     sideways while he shoots, so his projectiles miss, and running from him while he fights in melee, with a shot now and then (tests play this out with earth, the element every new character has).
-  - Lost (the player dies): it starts again on the newcomer spawn and can try again as often as it wants.
+  - Lost (the player dies): below "You died." shows "You died to the tutorial boss! Level up a bit by fighting other mobs or just play better!"
+    and the combat triangle again, with its picture. It starts again on the newcomer spawn and can try again as often as it wants.
   - Won: the player has full health, and the Wizard tells it to follow the road to Driftmoor and to talk to him again there. When
     that talk is closed the player goes back.
 - From then on the Wizard of the starting zone is gone for that player, and so is the wall. It can walk in and out as it likes.
@@ -1126,7 +1130,7 @@ combat style. Armour does nothing yet; it is only displayed.
   use the chat and the menu, and nobody else can log in to their character.
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
-  the 3 seconds.
+  the 3 seconds. It is different before the Wizard of the starting zone is defeated (see The starting zone).
 - Walking makes no difference: players regenerate while walking as while standing still.
 - Health bar: below the ball. A ball that comes into view with full health has none. When health has been at max for 3 seconds, the bar fades
   out in 0.5 seconds and is then invisible. As soon as health drops below max, it is
@@ -1948,7 +1952,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   hint above the own name tells so ("Press E to knock"). Only places of the player's own step do something.
 - Dialog: a panel at the top of the screen with who speaks, the text and the answers. Click an
   answer or press its number (a number then does not switch element). With one answer E goes on.
-  Escape, the cross or walking more than 60 units away closes it; nothing is lost by that. The game goes on behind it.
+  A page can have a picture below the text. Escape, the cross or walking more than 60 units away closes it; nothing is lost by that. The game goes on behind it.
 - Quest log (Q): a window with what the player saw and heard, like a diary, and the letters
   it read. It draws no conclusions and does not tell what to do next: the player has to work that out.
   Short messages and dialogs do not spell it out either.

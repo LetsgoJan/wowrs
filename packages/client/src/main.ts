@@ -15,6 +15,8 @@ import {
   CHAT_MAX_LENGTH,
   BATTLE_MAP,
   STARTING_ZONE_MAP,
+  TRIAL_DEATH_TEXT,
+  TRIANGLE_TEXT,
   mapForNewcomer,
   type GameMap,
   type NewcomerStep,
@@ -58,6 +60,8 @@ import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
+import { element } from "./dom";
+import { styleTriangle } from "./helpPictures";
 import { keys, loadKeyboardLayout } from "./keyBindings";
 import { ChatBox } from "./chatBox";
 import { ChatPanel } from "./chatPanel";
@@ -309,6 +313,8 @@ const arena = new ArenaWindow({
 
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
+/** Who died in the battle with the Wizard of the starting zone also gets the combat triangle explained again. */
+const trialDeath = document.querySelector<HTMLElement>("#trial-death")!;
 const respawnButton = document.querySelector<HTMLButtonElement>("#respawn")!;
 respawnButton.addEventListener("click", () => {
   respawnButton.disabled = true; // until the server answers
@@ -327,6 +333,10 @@ function showDeath(): void {
   dialog.show(null);
   ownJob = null;
   actionHint = null;
+  trialDeath.hidden = inPrivate !== "trial";
+  if (!trialDeath.hidden) {
+    trialDeath.replaceChildren(element("p", "advice", TRIAL_DEATH_TEXT), styleTriangle(210), element("p", "", keys.text(TRIANGLE_TEXT)));
+  }
   respawnButton.disabled = false;
   deathScreen.hidden = false;
 }
