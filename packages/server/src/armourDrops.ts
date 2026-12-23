@@ -1,4 +1,4 @@
-import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, armourDropCount, armourItem, emptyInventory, levelForXp } from "@wowrs/shared";
+import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, addToBank, armourDropCount, armourItem, emptyInventory, levelForXp } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 
@@ -29,7 +29,7 @@ export class ArmourDrops implements Quest {
       const name = piece === "Helmet" ? `${/^[AEIOU]/.test(ITEMS[item].name) ? "an" : "a"} ${ITEMS[item].name}` : ITEMS[item].name;
       if (addItem((winner.inventory ??= emptyInventory()), item)) {
         this.world.tell(winner.id, { type: "questNews", text: `The ${npc.name} dropped ${name}.` });
-      } else if (winner.bank && addItem(winner.bank, item)) {
+      } else if (winner.bank && addToBank(winner.bank, item)) {
         this.world.tell(winner.id, { type: "questNews", text: `The ${npc.name} dropped ${name}. Your inventory is full: it is in your bank.` });
       } else {
         this.world.tell(winner.id, { type: "notice", text: `The ${npc.name} dropped ${name}, but you have no room for it.` });

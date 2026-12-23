@@ -11,6 +11,7 @@ import {
   TIDE_WARDEN,
   WARDEN_PLACE,
   addItem,
+  addToBank,
   emptyInventory,
   perElement,
   xpForLevel,
@@ -250,7 +251,7 @@ export class VillageAttack implements Quest {
     if (!player) return;
     if (addItem((player.inventory ??= emptyInventory()), "waterTalisman")) {
       this.tell("Something blue stays behind in the wet sand. You found a Water Talisman!");
-    } else if (player.bank && addItem(player.bank, "waterTalisman")) {
+    } else if (player.bank && addToBank(player.bank, "waterTalisman")) {
       this.tell("You found a Water Talisman! Your inventory is full: it is in your bank.");
     } else {
       this.tell("The Tide Warden left a Water Talisman, but you have no room for it, and the sea takes it back.");

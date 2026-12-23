@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyInventory, type Bank, type Inventory } from "@wowrs/shared";
+import { emptyBank, emptyInventory, type Bank, type Inventory } from "@wowrs/shared";
 import type { JobEvent } from "./jobs";
 import type { Ball } from "./ball";
 import { DragonTalisman, FIRE_TALISMAN_CHANCE } from "./dragonTalisman";
@@ -25,7 +25,7 @@ function fighter(id: string, inventory: Inventory = emptyInventory(), bank?: Ban
 }
 
 const full = (): Inventory => emptyInventory().map(() => "fish");
-const has = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? [])].filter((i) => i === "fireTalisman").length;
+const has = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? []).map((s) => s?.item ?? null)].filter((i) => i === "fireTalisman").length;
 
 describe("the Fire Talisman of the Dragon", () => {
   it("drops 1 in 200 times", () => {
@@ -56,9 +56,9 @@ describe("the Fire Talisman of the Dragon", () => {
   });
 
   it("goes into the bank when the inventory is full, and is lost without room in either", () => {
-    const banked = fighter("a", full(), emptyInventory());
+    const banked = fighter("a", full(), emptyBank());
     defeat([0, 0], [banked]);
-    expect([banked.inventory!.includes("fireTalisman"), banked.bank!.includes("fireTalisman")]).toEqual([false, true]);
+    expect([banked.inventory!.includes("fireTalisman"), banked.bank!.some((s) => s?.item === "fireTalisman")]).toEqual([false, true]);
     const lost = fighter("a", full());
     const told = defeat([0, 0], [lost]);
     expect(has(lost)).toBe(0);

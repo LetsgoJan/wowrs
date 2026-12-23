@@ -29,7 +29,7 @@ export function handleMessage(
       world.buy(id, msg.item);
       break;
     case "bankDeposit":
-      world.bank(id, { type: "deposit", slot: msg.slot });
+      world.bank(id, { type: "deposit", slot: msg.slot, to: msg.to });
       break;
     case "bankDepositAll":
       world.bank(id, { type: "depositAll" });
@@ -44,7 +44,10 @@ export function handleMessage(
       world.setArena(id, msg.settings);
       break;
     case "bankWithdraw":
-      world.bank(id, { type: "withdraw", slot: msg.slot });
+      world.bank(id, { type: "withdraw", slot: msg.slot, to: msg.to, all: msg.all });
+      break;
+    case "bankMove":
+      world.bank(id, { type: "move", from: msg.from, to: msg.to });
       break;
     case "useItem":
       world.useItem(id, msg.slot);

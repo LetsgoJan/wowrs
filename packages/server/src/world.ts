@@ -111,6 +111,13 @@ export interface AddPlayerOptions {
   progress?: SavedProgress;
 }
 
+/** What a player does with its bank (see World.bank). */
+export type BankAction =
+  | { type: "deposit"; slot: number; to?: number }
+  | { type: "depositAll" }
+  | { type: "withdraw"; slot: number; to?: number; all?: boolean }
+  | { type: "move"; from: number; to: number };
+
 /** A player that died, where, with the progress to save and to respawn with. */
 export interface PlayerDeath {
   id: string;
@@ -522,18 +529,17 @@ export class World {
 
   /**
    * A player with a bank account, near the Banker, puts the item of an inventory slot into its bank
-   * (`deposit`), all items (`depositAll`) or takes the item of a bank slot out (`withdraw`).
+   * (`deposit`) or all items (`depositAll`), takes items of a bank slot out (`withdraw`) or moves a stack in its bank (`move`).
    */
-  bank(id: string, action: { type: "deposit" | "withdraw"; slot: number } | { type: "depositAll" }): void {
+  bank(id: string, action: BankAction): void {
     const ball = this.balls.get(id);
     if (!ball?.bank || ball.isNpc || this.mapId !== "bank" || Math.hypot(ball.x - BANKER_PLACE.x, ball.y - BANKER_PLACE.y) > BANK_RANGE) return;
     const inventory = (ball.inventory ??= emptyInventory());
-    const notice =
-      action.type === "depositAll"
-        ? depositAll(inventory, ball.bank)
-        : action.type === "deposit"
-          ? deposit(inventory, ball.bank, action.slot)
-          : withdraw(inventory, ball.bank, action.slot);
+    let notice: string | null = null;
+    if (action.type === "depositAll") notice = depositAll(inventory, ball.bank);
+    else if (action.type === "deposit") notice = deposit(inventory, ball.bank, action.slot, action.to);
+    else if (action.type === "withdraw") notice = withdraw(inventory, ball.bank, action.slot, action);
+    else moveItem(ball.bank, action.from, action.to);
     if (notice) this.tell(id, notice);
   }
 

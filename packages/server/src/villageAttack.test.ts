@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { allStyles, npcStyle } from "@wowrs/shared";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, terrainAtPoint, xpForLevel, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
@@ -320,7 +320,7 @@ describe("the attack on the village", () => {
 
 describe("the Water Talisman", () => {
   /** Beats the Tide Warden with this luck, with these items; returns what the player has then. */
-  function loot(random: number, inventory?: Inventory, bank?: Inventory) {
+  function loot(random: number, inventory?: Inventory, bank?: Bank) {
     const player = { ...testPlayer("a", VILLAGE_PLACE.x, VILLAGE_PLACE.y), ...(inventory ? { inventory } : {}), ...(bank ? { bank } : {}) };
     let attack!: VillageAttack;
     const world = new World(() => random, MAPS.town, "town", (w) => [(attack = new VillageAttack({ ...w, ball: (id) => (id === "a" ? player : w.ball(id)) }, "a"))]);
@@ -341,8 +341,8 @@ describe("the Water Talisman", () => {
   });
 
   it("goes into the bank when the inventory is full", () => {
-    expect(loot(0, full(), emptyInventory()).bank).toContain("waterTalisman");
-    expect(loot(0, full(), full()).inventory).toEqual(full());
+    expect(loot(0, full(), emptyBank()).bank).toContainEqual({ item: "waterTalisman", count: 1 });
+    expect(loot(0, full(), emptyBank().map(() => ({ item: "fish", count: 1 }))).inventory).toEqual(full());
   });
 });
 

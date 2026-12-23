@@ -173,9 +173,13 @@ export type ClientMessage =
   /** The answer chosen in the open dialog (its place in the list), or null: close it. */
   | { type: "answer"; option: number | null }
   /** Near the Banker, with the bank open: an item from this inventory slot into the bank, all items, or one back from this bank slot. */
-  | { type: "bankDeposit"; slot: number }
+  /** `to`: the bank slot it was dragged to. */
+  | { type: "bankDeposit"; slot: number; to?: number }
   | { type: "bankDepositAll" }
-  | { type: "bankWithdraw"; slot: number }
+  /** Takes one item of the stack, or as many as fit (`all`); `to`: the inventory slot it was dragged to. */
+  | { type: "bankWithdraw"; slot: number; to?: number; all?: boolean }
+  /** Moves a stack to another slot of the bank. */
+  | { type: "bankMove"; from: number; to: number }
   /** Near the Shopkeeper, with the store open: sell the item in this inventory slot, or all armour. */
   | { type: "storeSell"; slot: number }
   | { type: "storeSellAll" }
@@ -290,6 +294,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isBankSlot(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < BANK_MAX_SLOTS;
+}
+
 function isInventorySlot(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 0 && (value as number) < INVENTORY_SLOTS;
 }
@@ -387,13 +395,17 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "bankDepositAll":
       return { type: "bankDepositAll" };
     case "bankDeposit":
-      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "bankDeposit", slot: msg.slot as number } : null;
+      return isInventorySlot(msg.slot) && (msg.to === undefined || isBankSlot(msg.to)) ? { type: "bankDeposit", slot: msg.slot, ...(msg.to === undefined ? {} : { to: msg.to }) } : null;
     case "storeSellAll":
       return { type: "storeSellAll" };
     case "storeSell":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "storeSell", slot: msg.slot as number } : null;
     case "bankWithdraw":
-      return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < BANK_MAX_SLOTS ? { type: "bankWithdraw", slot: msg.slot as number } : null;
+      return isBankSlot(msg.slot) && (msg.to === undefined || isInventorySlot(msg.to))
+        ? { type: "bankWithdraw", slot: msg.slot, ...(msg.to === undefined ? {} : { to: msg.to }), ...(msg.all === true ? { all: true } : {}) }
+        : null;
+    case "bankMove":
+      return isBankSlot(msg.from) && isBankSlot(msg.to) ? { type: "bankMove", from: msg.from, to: msg.to } : null;
     case "dropItem":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS
         ? { type: "dropItem", slot: msg.slot as number }

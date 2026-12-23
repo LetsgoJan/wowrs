@@ -91,7 +91,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("inventory", "Inventory", "json", { max: ADMIN_JSON_MAX, note: "A list of items; null is an empty slot." }),
     editable("equipment", "Equipment", "json", { max: ADMIN_JSON_MAX, note: 'What is worn, e.g. {"ring":"giantsRing"}; {}: nothing.' }),
     editable("quests", "Quests", "json", { max: ADMIN_JSON_MAX, note: "{}: no quests." }),
-    editable("bank", "Bank", "json", { max: ADMIN_JSON_MAX, note: "Empty: no account. A list of items; null is an empty slot; the slots go up to a multiple of 28 (at most 140)." }),
+    editable("bank", "Bank", "json", { max: ADMIN_JSON_MAX, note: "Empty: no account. A list of stacks like {\"item\":\"fish\",\"count\":5} (or \"fish\" for one); null is an empty slot; the slots go up to a multiple of 28 (at most 140)." }),
     editable("pet", "Pet", "choice", { options: PET_CHOICES }),
     editable("counts", "Counts", "json", { max: ADMIN_JSON_MAX, note: 'The counters of the leaderboard, e.g. {"kills":3,"kill:Goblin":3}; {}: nothing counted.' }),
     editable("tutorial", "Tutorial", "json", { max: ADMIN_JSON_MAX, note: 'Per job what was made and handed in, e.g. {"fishing":{"made":2,"handedIn":1}}; {}: nothing yet.' }),

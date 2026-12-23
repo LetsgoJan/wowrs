@@ -127,6 +127,25 @@ describe("job messages", () => {
     }
   });
 
+  it("parses moving items to, from and in the bank", () => {
+    for (const msg of [
+      { type: "bankDeposit", slot: 27 },
+      { type: "bankDeposit", slot: 0, to: 139 },
+      { type: "bankWithdraw", slot: 139 },
+      { type: "bankWithdraw", slot: 3, to: 27, all: true },
+      { type: "bankMove", from: 0, to: 139 },
+    ]) expect(parseClientMessage(JSON.stringify(msg))).toEqual(msg);
+    for (const msg of [
+      { type: "bankDeposit", slot: 28 },
+      { type: "bankDeposit", slot: 0, to: 140 },
+      { type: "bankWithdraw", slot: 140 },
+      { type: "bankWithdraw", slot: 0, to: 28 },
+      { type: "bankWithdraw", slot: 0, to: "1" },
+      { type: "bankMove", from: 0, to: 140 },
+      { type: "bankMove", from: -1, to: 1 },
+    ]) expect(parseClientMessage(JSON.stringify(msg))).toBeNull();
+  });
+
   it("parses creating an account, playing as a guest and saving a guest", () => {
     for (const type of ["register", "claim"]) expect(parseClientMessage(`{"type":"${type}","name":"Al","pin":"1234"}`)).toEqual({ type, name: "Al", pin: "1234" });
     expect(parseClientMessage(`{"type":"guest","token":null}`)).toEqual({ type: "guest", token: null });

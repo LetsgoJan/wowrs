@@ -1,11 +1,13 @@
 import { BANKER, BANK_RANGE, ITEMS, type Bank, type BallState } from "@wowrs/shared";
+import type { DraggedItem } from "./inventoryDrag";
 import { drawItem } from "./itemIcons";
 import type { Rect } from "./inventoryScreen";
 
 /**
  * The bank window (see Bank in docs/DESIGN.md): a panel on the left of the screen (the own ball in the
- * middle and the Banker stay visible) with the slots of the bank, opened by the Banker next to the inventory. Clicking a bank slot takes its item out,
- * clicking an inventory slot puts its item in (the server decides).
+ * middle and the Banker stay visible) with the slots of the bank, opened by the Banker next to the inventory. Clicking a bank slot takes one of
+ * its items out (with Shift as many as fit), clicking an inventory slot puts its item in, and items can be dragged within
+ * the bank and to and from the inventory (the server decides).
  */
 
 export const BANK_COLUMNS = 14;
@@ -22,6 +24,8 @@ const COLORS = {
   text: "#fff",
   count: "#bdbdbd",
   button: "rgba(255, 255, 255, 0.18)",
+  target: "rgba(255, 255, 255, 0.28)",
+  targetBorder: "#f5c542",
 };
 
 /** Opened by the server (talking to the Banker); E, Escape or walking away closes it. */
@@ -73,11 +77,21 @@ export function bankTarget(width: number, height: number, bank: Bank, x: number,
   return slot < 0 ? "panel" : { slot };
 }
 
-/** The tooltip over a bank slot: the name of its item. */
+/** How many items a stack has, short enough for its slot: "1234", "56K", "7M"; nothing for one. Rounded down. */
+export function stackText(count: number): string {
+  if (count <= 1) return "";
+  if (count < 10_000) return String(count);
+  if (count < 1_000_000) return `${Math.floor(count / 1000)}K`;
+  return `${Math.floor(count / 1_000_000).toLocaleString("en-US")}M`;
+}
+
+/** The tooltip over a bank slot: its item with how many there are, and what a click does. */
 export function bankTooltip(width: number, height: number, bank: Bank, x: number, y: number): string | null {
   const target = bankTarget(width, height, bank, x, y);
-  const item = target && typeof target === "object" ? bank[target.slot] : null;
-  return item ? ITEMS[item].name : null;
+  const stack = target && typeof target === "object" ? bank[target.slot] : null;
+  if (!stack) return null;
+  const { name } = ITEMS[stack.item];
+  return stack.count > 1 ? `${name} (${stack.count.toLocaleString("en-US")}): click to take one, Shift + click to take as many as fit` : `${name}: click to take it`;
 }
 
 /** Is the player within BANK_RANGE of the Banker? The bank closes when it is not. */
@@ -86,7 +100,7 @@ export function nearBanker(me: BallState, balls: readonly BallState[]): boolean 
 }
 
 /** Draws the bank. Expects a context in screen coordinates. */
-export function drawBank(ctx: CanvasRenderingContext2D, width: number, height: number, bank: Bank): void {
+export function drawBank(ctx: CanvasRenderingContext2D, width: number, height: number, bank: Bank, dragged: DraggedItem | null = null): void {
   const layout = bankLayout(width, height, bank.length);
   const { panel, depositAll } = layout;
   ctx.save();
@@ -113,12 +127,23 @@ export function drawBank(ctx: CanvasRenderingContext2D, width: number, height: n
 
   layout.slots.forEach((s, i) => {
     ctx.lineWidth = 1;
-    ctx.fillStyle = COLORS.slot;
+    const target = dragged !== null && inside(s, dragged.x, dragged.y);
+    ctx.fillStyle = target ? COLORS.target : COLORS.slot;
     ctx.fillRect(s.x, s.y, s.width, s.height);
-    ctx.strokeStyle = COLORS.slotBorder;
+    ctx.strokeStyle = target ? COLORS.targetBorder : COLORS.slotBorder;
     ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.width - 1, s.height - 1);
-    const item = bank[i];
-    if (item) drawItem(ctx, item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
+    const stack = bank[i];
+    if (!stack || (dragged?.from.in === "bank" && dragged.from.slot === i)) return;
+    drawItem(ctx, stack.item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
+    ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "bold 11px system-ui, sans-serif";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(stackText(stack.count), s.x + s.width - 3, s.y + s.height - 4);
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText(stackText(stack.count), s.x + s.width - 3, s.y + s.height - 4);
   });
   ctx.restore();
 }

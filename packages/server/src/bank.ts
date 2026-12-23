@@ -40,7 +40,7 @@ export class Banker implements Quest {
     if (!player.bank) {
       return {
         speaker: BANKER,
-        text: `Welcome to the bank. An account keeps ${BANK_SLOTS_STEP} items safe for you, whatever happens out there. Opening one costs ${BANK_OPEN_COST} coins.`,
+        text: `Welcome to the bank. An account keeps ${BANK_SLOTS_STEP} kinds of items safe for you, as many of each as you like, whatever happens out there. Opening one costs ${BANK_OPEN_COST} coins.`,
         options: [{ text: `Open an account (${BANK_OPEN_COST} coins)`, choose: () => this.open(player) }, { text: "Goodbye" }],
       };
     }

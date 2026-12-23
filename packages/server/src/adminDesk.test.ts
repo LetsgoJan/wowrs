@@ -135,7 +135,8 @@ describe("the admin window", () => {
       [{ inventory: "[" }, "Inventory: this is not valid JSON."],
       [{ inventory: '["salvage"]' }, "The inventory has an item of Forty Paces, but the character is not at the step of that item. Take it out too, or change the quest."],
       [{ quests: '{"other": {}}' }, "Quests: this is not a valid state of the quests."],
-      [{ bank: '["sword"]' }, 'Bank: "sword" is not an item.'],
+      [{ bank: '["sword"]' }, 'Bank: "sword" is not an item or a stack of items.'],
+      [{ bank: '[{"item":"fish","count":0}]' }, 'Bank: {"item":"fish","count":0} is not an item or a stack of items.'],
       [{ bank: "{}" }, "Bank: fill in nothing, or a list of at most 140 items."],
       [{ x: "5", y: "" }, "Fill in both x and y, or neither."],
       [{ map: "frelyord", x: "-5", y: "5" }, "Place x: fill in a number from 0."],
@@ -147,8 +148,9 @@ describe("the admin window", () => {
     }
     expect(store.load("Bob")!.progress).toEqual(progress); // nothing of it was saved
 
-    expect(await save({ bank: '["fish"]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
+    expect(await save({ bank: '["fish", {"item":"log","count":500}]' })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
     expect(store.load("Bob")!.progress.bank).toHaveLength(28);
+    expect(store.load("Bob")!.progress.bank!.slice(0, 2)).toEqual([{ item: "fish", count: 1 }, { item: "log", count: 500 }]);
     expect(await save({ bank: "" })).toEqual({ type: "adminSaved", table: "characters", key: "Bob" });
     expect(store.load("Bob")!.progress.bank).toBeUndefined();
   });

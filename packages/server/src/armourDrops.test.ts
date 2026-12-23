@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyInventory, xpForLevel, type Bank, type Inventory } from "@wowrs/shared";
+import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyBank, emptyInventory, xpForLevel, type Bank, type Inventory } from "@wowrs/shared";
 import { ArmourDrops } from "./armourDrops";
 import type { Ball } from "./ball";
 import type { JobEvent } from "./jobs";
@@ -24,8 +24,10 @@ function fighter(id: string, inventory: Inventory = emptyInventory(), bank?: Ban
   return p;
 }
 
-const armour = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? [])].filter((i) => i && armourOf(i));
+const armour = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? []).map((s) => s?.item ?? null)].filter((i) => i && armourOf(i));
 const full = (): Inventory => emptyInventory().map(() => "fish");
+/** Without a free slot, and without a stack of armour. */
+const fullBank = (): Bank => emptyBank().map(() => ({ item: "fish", count: 1 }));
 
 describe("armour drops", () => {
   it("drop with a chance of the level of the NPC / 500", () => {
@@ -50,10 +52,12 @@ describe("armour drops", () => {
   });
 
   it("go into the bank when the inventory is full; without room they are lost", () => {
-    const a = fighter("a", full(), emptyInventory());
+    const a = fighter("a", full(), emptyBank());
     defeat([0, 0, 0], [a]);
-    expect(a.bank![0]).toBe("earthHelmet");
-    const b = fighter("b", full(), full());
+    expect(a.bank![0]).toEqual({ item: "earthHelmet", count: 1 });
+    defeat([0, 0, 0], [a]);
+    expect(a.bank!.slice(0, 2)).toEqual([{ item: "earthHelmet", count: 2 }, null]);
+    const b = fighter("b", full(), fullBank());
     expect(defeat([0, 0, 0], [b])).toEqual([{ id: "b", event: { type: "notice", text: "The Goblin dropped an Earth Helmet, but you have no room for it." } }]);
     expect(armour(b)).toEqual([]);
   });

@@ -53,7 +53,7 @@ describe("buying in the Wizard's shop", () => {
     expect([p.coins, countItem(p.inventory!, "driftmoorShell")]).toEqual([700, 1]);
     expect(buy(p, "driftmoorShell")).toBe(SHOP_NOTICES.shellOwned);
     p.inventory![0] = null;
-    p.bank = ["driftmoorShell"];
+    p.bank = [{ item: "driftmoorShell", count: 1 }];
     expect(buy(p, "driftmoorShell")).toBe(SHOP_NOTICES.shellOwned);
     expect(p.coins).toBe(700);
   });

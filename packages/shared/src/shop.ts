@@ -1,6 +1,7 @@
 import { ARMOUR_DEFENCE_PERCENT, armourOf } from "./armour";
 import { equipmentSlotOf, type Equipment } from "./equipment";
 import type { Element } from "./elements";
+import type { Bank } from "./bank";
 import { ownsItem, type Inventory, type ItemType } from "./inventory";
 
 /** The Wizard's shop (see Elemental spells in docs/DESIGN.md). */
@@ -43,7 +44,7 @@ export function shopArticle(item: ItemType): ShopArticle | undefined {
 /** What of a player decides which articles it can buy. */
 export interface ShopCustomer {
   inventory?: Inventory;
-  bank?: (ItemType | null)[] | null;
+  bank?: Bank | null;
   equipment?: Equipment;
   teleportUnlocked?: boolean;
   scrollBought?: boolean;

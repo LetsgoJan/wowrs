@@ -1673,17 +1673,25 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   Insides of houses), talks like the people of the quests (E: "Press E to talk").
 - Without an account he offers one: "Open an account (500 coins)" costs 500 coins and gives a bank of 28 slots. Without
   the coins he says so and nothing happens.
+- Items stack in the bank: every kind of item takes one slot, however many there are (no limit). In the inventory they do not stack.
 - With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
   slots (5 times 28); at 140 that answer is gone. Without the coins he says so.
-- The bank window: in the middle of the screen, "Bank" with the number of items and slots ("3 / 28"), a "Deposit all"
-  button and the slots in rows of 14 (like the inventory: one item per slot, no stacking, a tooltip with the name). It
-  opens with the inventory screen. A click on a bank slot moves its item to the first free slot of the inventory; a
-  click on an inventory slot moves its item to the first free slot of the bank (Shift + click still drops it); "Deposit
-  all" moves every item, while there is room. "Your bank is full." / "Your inventory is full." when there
-  is no room. E, Escape or walking away from the Banker (more than 50 units) closes it.
+- The bank window: in the middle of the screen, "Bank" with the slots in use and all slots ("3 / 28"), a "Deposit all"
+  button and the slots in rows of 14, each with the picture of its item and how many there are (from 10,000 as "10K", from a
+  million as "1M"; nothing for one). The tooltip has the name, the exact number and what a click does. It opens with the
+  inventory screen. A click on a bank slot moves one of its items to the first free slot of the inventory, Shift + click as
+  many as fit; a click on an inventory slot moves its item to its stack in the bank, or to the first free slot when there is
+  none (Shift + click still drops it); "Deposit all" moves every item that there is a stack or a free slot for. "Your bank is full." / "Your inventory is full." when there
+  is no room.
+- Dragging works in the bank as in the inventory (see Inventory and coins): to another slot of the bank moves the whole stack, and a stack
+  that is there comes in its place. An item can also be dragged between the two: from the inventory to a bank slot (it
+  goes onto its stack when there is one), and from the bank to an inventory slot (one item; with Shift held as many as
+  fit). When the slot it is dragged to is taken it goes to the first free one.
+- E, Escape or walking away from the Banker (more than 50 units) closes it.
 - Every item can go into the bank. Items that do something (letters, the crate) only do it in the
   inventory. The letters and the crate of Forty Paces disappear, also from the bank, when their step of the quest is over (at the next
   time the player joins).
+- A bank that was saved before items stacked gets its stacks when the character is loaded: each at the first slot that had the item.
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
   for guests.
 

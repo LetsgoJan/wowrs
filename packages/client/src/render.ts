@@ -16,7 +16,8 @@ import {
   type QuestView,
   type WorkState,
 } from "@wowrs/shared";
-import { drawInventory, type Bag } from "./inventoryScreen";
+import { drawDragged, drawInventory, type Bag } from "./inventoryScreen";
+import type { DraggedItem } from "./inventoryDrag";
 import type { VisibleCooldown } from "./potionCooldown";
 import { HEALTHBAR_HEIGHT, healthBarPlace } from "./healthBar";
 import { drawPopups, type VisibleDamage, type VisibleHitPopup } from "./hitPopups";
@@ -90,6 +91,8 @@ export interface OwnOverlay {
   shop?: PlayerPossessions | null;
   /** The own bank, when its window is open. */
   bank?: Bank | null;
+  /** The item of the inventory or the bank that is being dragged, if any. */
+  dragged?: DraggedItem | null;
   /** Whether the General Store window is open: a click on armour in the inventory sells it. */
   store?: boolean;
   /** The edges of the private battle the player is in, or null. */
@@ -296,8 +299,9 @@ export function render(
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
-  if (own.bank) drawBank(ctx, width, height, own.bank);
+  if (own.bank) drawBank(ctx, width, height, own.bank, own.dragged);
   if (own.store) drawStore(ctx, width, height);
+  if (own.dragged) drawDragged(ctx, own.dragged);
   if (own.mouse) {
     const text =
       (own.bank && bankTooltip(width, height, own.bank, own.mouse.x, own.mouse.y)) ||

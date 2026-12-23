@@ -242,6 +242,11 @@ function drawBox(ctx: CanvasRenderingContext2D, r: Rect, fill: string, border: s
   ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
 }
 
+/** The item being dragged, at the mouse: over the inventory and the bank. */
+export function drawDragged(ctx: CanvasRenderingContext2D, dragged: DraggedItem): void {
+  drawItem(ctx, dragged.item, dragged.x, dragged.y, SLOT_SIZE * 0.75);
+}
+
 /** The worn items; an empty slot shows faintly what belongs there. */
 function drawEquipment(ctx: CanvasRenderingContext2D, layout: InventoryLayout, equipment: Equipment): void {
   layout.equipment.forEach((s, i) => {
@@ -319,10 +324,8 @@ function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, posse
     const target = dragged !== null && inside(s, dragged.x, dragged.y);
     drawBox(ctx, s, target ? COLORS.activeTab : COLORS.slot, target ? COLORS.activeBorder : COLORS.slotBorder);
     const item = possessions.inventory[i];
-    if (dragged?.slot === i) return;
+    if (dragged?.from.in === "inventory" && dragged.from.slot === i) return;
     if (item) drawItem(ctx, item, s.x + s.width / 2, s.y + s.height / 2, s.width * 0.75);
     if (item === "healthPotion" && potionCooldown) drawPotionCooldown(ctx, s, potionCooldown);
   });
-  const item = dragged && possessions.inventory[dragged.slot];
-  if (item) drawItem(ctx, item, dragged.x, dragged.y, SLOT_SIZE * 0.75);
 }

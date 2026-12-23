@@ -1,4 +1,5 @@
 import { ARMOUR_ITEMS, armourOf, type ArmourItem } from "./armour";
+import type { Bank } from "./bank";
 import type { Equipment } from "./equipment";
 
 /** The inventory and the coin pouch (see Inventory and coins in docs/DESIGN.md). */
@@ -94,8 +95,8 @@ export function countItem(inventory: Inventory, item: ItemType): number {
 }
 
 /** Does a player have this item, in its inventory, worn or in its bank? */
-export function ownsItem(item: ItemType, owner: { inventory?: Inventory; bank?: (ItemType | null)[] | null; equipment?: Equipment }): boolean {
-  return (owner.inventory?.includes(item) ?? false) || Object.values(owner.equipment ?? {}).includes(item) || (owner.bank?.includes(item) ?? false);
+export function ownsItem(item: ItemType, owner: { inventory?: Inventory; bank?: Bank | null; equipment?: Equipment }): boolean {
+  return (owner.inventory?.includes(item) ?? false) || Object.values(owner.equipment ?? {}).includes(item) || (owner.bank?.some((s) => s?.item === item) ?? false);
 }
 
 /** Puts an item in the first empty slot; false (and nothing changes) when the inventory is full. */
@@ -141,12 +142,12 @@ export function replaceItem(inventory: Inventory, from: ItemType, to: ItemType):
   return true;
 }
 
-/** Moves the item in a slot to another slot; an item that is there comes in its place. False when there is nothing to move. */
-export function moveItem(inventory: Inventory, from: number, to: number): boolean {
-  const item = inventory[from];
-  if (!item || from === to || inventory[to] === undefined) return false;
-  inventory[from] = inventory[to];
-  inventory[to] = item;
+/** Moves what is in a slot (of an inventory or a bank) to another slot; what is there comes in its place. False when there is nothing to move. */
+export function moveItem<T>(slots: (T | null)[], from: number, to: number): boolean {
+  const item = slots[from];
+  if (!item || from === to || slots[to] === undefined) return false;
+  slots[from] = slots[to];
+  slots[to] = item;
   return true;
 }
 
@@ -171,5 +172,5 @@ export interface PlayerPossessions {
   /** The teleport scroll was bought (it can be bought only once, or again after dropping it unused). */
   scrollBought: boolean;
   /** The slots of its bank account, or null without one. */
-  bank: (ItemType | null)[] | null;
+  bank: Bank | null;
 }

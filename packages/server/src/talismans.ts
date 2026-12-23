@@ -1,4 +1,4 @@
-import { ITEMS, addItem, emptyInventory, type ItemType } from "@wowrs/shared";
+import { ITEMS, addItem, addToBank, emptyInventory, type ItemType } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { QuestWorld } from "./quests";
 
@@ -19,6 +19,6 @@ export function leaveTalisman(
   }
   const tell = (text: string) => world.tell(winner.id, { type: "questNews", text });
   if (addItem((winner.inventory ??= emptyInventory()), item)) tell(`${found} You found a ${name}!`);
-  else if (winner.bank && addItem(winner.bank, item)) tell(`You found a ${name}! Your inventory is full: it is in your bank.`);
+  else if (winner.bank && addToBank(winner.bank, item)) tell(`You found a ${name}! Your inventory is full: it is in your bank.`);
   else tell(`The ${boss} left a ${name} for you, but you have no room for it, and ${lost}.`);
 }

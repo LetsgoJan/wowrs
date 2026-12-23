@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BANKER, BANK_MAX_SLOTS, emptyBank, type BallState } from "@wowrs/shared";
-import { BANK_COLUMNS, bankLayout, bankTarget, bankTooltip, nearBanker } from "./bankScreen";
+import { BANK_COLUMNS, bankLayout, bankTarget, bankTooltip, nearBanker, stackText } from "./bankScreen";
 import { inventoryLayout } from "./inventoryScreen";
 
 describe("the bank window", () => {
@@ -19,15 +19,21 @@ describe("the bank window", () => {
 
   it("knows the slot, the button or the panel under the mouse, and names the item", () => {
     const bank = emptyBank();
-    bank[15] = "fish";
+    bank[15] = { item: "fish", count: 1234 };
+    bank[16] = { item: "log", count: 1 };
     const { slots, depositAll, panel } = bankLayout(1280, 720, bank.length);
     const at = (r: { x: number; y: number }) => [r.x + 2, r.y + 2] as const;
     expect(bankTarget(1280, 720, bank, ...at(slots[15]))).toEqual({ slot: 15 });
     expect(bankTarget(1280, 720, bank, ...at(depositAll))).toBe("depositAll");
     expect(bankTarget(1280, 720, bank, ...at(panel))).toBe("panel");
     expect(bankTarget(1280, 720, bank, 0, 0)).toBeNull();
-    expect(bankTooltip(1280, 720, bank, ...at(slots[15]))).toBe("Fish");
+    expect(bankTooltip(1280, 720, bank, ...at(slots[15]))).toBe("Fish (1,234): click to take one, Shift + click to take as many as fit");
+    expect(bankTooltip(1280, 720, bank, ...at(slots[16]))).toBe("Log: click to take it");
     expect(bankTooltip(1280, 720, bank, ...at(slots[0]))).toBeNull();
+  });
+
+  it("shows how many items a stack has, short enough for a slot", () => {
+    expect([1, 2, 9999, 10_000, 56_789, 999_999, 1_000_000, 2_500_000_000].map(stackText)).toEqual(["", "2", "9999", "10K", "56K", "999K", "1M", "2,500M"]);
   });
 
   it("stays open only near the Banker", () => {

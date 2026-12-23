@@ -29,7 +29,7 @@ describe("the Wizard's shop", () => {
     for (const had of [{ scrollBought: true }, { teleportUnlocked: true }]) expect(notForSale("teleportScroll", { questDone: false, ...had })?.label).toBe("Sold");
     expect(notForSale("driftmoorShell", { questDone: true })).toBeNull();
     expect(notForSale("driftmoorShell", { questDone: false })).toEqual({ label: "Locked", notice: SHOP_NOTICES.shellLocked });
-    for (const has of [{ inventory: ["driftmoorShell" as const] }, { bank: ["driftmoorShell" as const] }]) expect(notForSale("driftmoorShell", { questDone: true, ...has })?.label).toBe("Owned");
+    for (const has of [{ inventory: ["driftmoorShell" as const] }, { bank: [{ item: "driftmoorShell" as const, count: 1 }] }]) expect(notForSale("driftmoorShell", { questDone: true, ...has })?.label).toBe("Owned");
   });
 
   it("tells what the talismans do", () => {
