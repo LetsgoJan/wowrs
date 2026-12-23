@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ARENA, ARENA_SAFE_MS, ARENA_STAY_MS, ARENA_STAY_NOTICE, BARRACKS, NO_INPUT, RECALL_MS, TICK_MS, emptyInventory, inArena, playerSpawnPoint, BARRACKS_MAP, xpForLevel, perElement, allStyles, type CombatStyle } from "@wowrs/shared";
+import { ARENA, ARENA_POTION_NOTICE, ARENA_SAFE_MS, ARENA_STAY_MS, ARENA_STAY_NOTICE, BALL_RADIUS, BARRACKS, MELEE_RANGE, REGEN_DELAY_MS, NO_INPUT, RECALL_MS, TICK_MS, emptyInventory, inArena, playerSpawnPoint, BARRACKS_MAP, xpForLevel, perElement, allStyles, type CombatStyle } from "@wowrs/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
 
@@ -117,6 +117,60 @@ describe("fighting in the arena", () => {
     game.aim("a", { x: ARENA.x, y: ARENA.y });
     run(game, 1500);
     expect(see(game, "b").health).toBe(see(game, "b").maxHealth);
+  });
+});
+
+describe("the size of a swing", () => {
+  it("is twice as big in the arena: it hits a player up to 80 units away", () => {
+    const hurt = (distance: number) => {
+      const game = setup("a", "b");
+      inside(game, { a: [0, 0], b: [distance, 0] });
+      game.aim("a", { x: ARENA.x + distance, y: ARENA.y });
+      run(game, 100);
+      return see(game, "b").health < see(game, "b").maxHealth;
+    };
+    expect([hurt(2 * MELEE_RANGE + BALL_RADIUS - 1), hurt(2 * MELEE_RANGE + BALL_RADIUS + 1)]).toEqual([true, false]);
+  });
+
+  it("is normal elsewhere", () => {
+    const game = setup();
+    add(game, "a", { mapId: "town", x: 7090, y: 5820 }); // on the grass north of it
+    game.aim("a", { x: 7105, y: 5820 });
+    game.tick(TICK_MS);
+    expect(game.worlds.town.takeSwings().map((s) => s.range)).toEqual([MELEE_RANGE]);
+  });
+});
+
+describe("healing in the arena", () => {
+  it("does not happen by itself; outside it goes on again", () => {
+    const game = setup("a");
+    inside(game, { a: [0, 0] });
+    game.damage("a", 50);
+    const { health } = see(game, "a");
+    run(game, REGEN_DELAY_MS + 2000);
+    expect(see(game, "a").health).toBe(health);
+    const ball = game.worlds.town.takePlayer("a")!;
+    game.worlds.town.putPlayerOnSpawn(ball, { x: 7090, y: 5820 });
+    run(game, REGEN_DELAY_MS + 1000);
+    expect(see(game, "a").health).toBeGreaterThan(health);
+  });
+
+  it("does not work with a health potion, which is kept", () => {
+    const game = setup("a");
+    inside(game, { a: [0, 0] });
+    const ball = game.worlds.town.takePlayer("a")!;
+    ball.inventory![0] = "healthPotion";
+    game.worlds.town.putPlayer(ball);
+    game.damage("a", 50);
+    const { health } = see(game, "a");
+    game.ownState("a");
+    game.drinkPotion("a");
+    game.useItem("a", 0);
+    expect(see(game, "a").health).toBe(health);
+    const { events } = game.ownState("a")!;
+    expect(events).toContainEqual({ type: "notice", text: ARENA_POTION_NOTICE });
+    expect(events!.some((e) => e.type === "potionCooldown")).toBe(false);
+    expect(game.worlds.town.possessions("a")!.inventory[0]).toBe("healthPotion");
   });
 });
 

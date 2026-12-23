@@ -1592,6 +1592,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   without a fight, as always. In the arena they also walk through each other.
   - Melee, ranged and magic all work, with the same bonuses as against monsters: elements, combat styles, talismans
     and elemental armour. A swing hits every player in it.
+  - The fan of a swing is twice as big as elsewhere: it reaches 80 units instead of 40, and is as many degrees wide.
+  - Nobody heals: health does not regenerate, and health potions do not work ("Health potions do not work in the arena."; the potion
+    is kept). Outside the arena health regenerates again as usual.
   - Everybody fights with its own levels.
   - A player that comes in cannot be hurt for 3 seconds, or until it attacks (a shot or a swing).
     Until then it has a shield of light around it.

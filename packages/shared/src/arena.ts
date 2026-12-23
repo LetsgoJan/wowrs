@@ -14,6 +14,10 @@ export const ARENA_SAFE_MS = 3000;
 /** After a hit of another player nobody can leave for this long. */
 export const ARENA_STAY_MS = 5000;
 export const ARENA_STAY_NOTICE = `You cannot leave the arena within ${ARENA_STAY_MS / 1000} seconds after a hit.`;
+/** A swing of a player in the arena reaches this many times as far, so its fan is this many times as big. */
+export const ARENA_SWING_FACTOR = 2;
+/** Nobody heals in the arena: no regeneration and no health potions. */
+export const ARENA_POTION_NOTICE = "Health potions do not work in the arena.";
 
 /** Is this place (units) in the arena? Its wall and the back door count too. */
 export function inArena(mapId: MapId, x: number, y: number): boolean {

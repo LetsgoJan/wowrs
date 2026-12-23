@@ -3,15 +3,15 @@ import type { Ball } from "./ball";
 
 /** Melee (see Combat styles in docs/DESIGN.md): how a ball swings, and who can be hit by it. World deals the damage. */
 
-/** A swing of this ball at the point (toX, toY), at server time `at`. An NPC with many heads (the Hydra) swings all around. */
-export function swingAt(ball: Ball, toX: number, toY: number, at: number): MeleeSwing {
+/** A swing of this ball at the point (toX, toY), at server time `at`; it reaches `rangeFactor` times as far as normal. An NPC with many heads (the Hydra) swings all around. */
+export function swingAt(ball: Ball, toX: number, toY: number, at: number, rangeFactor = 1): MeleeSwing {
   return {
     id: ball.id,
     element: ball.element,
     x: ball.x,
     y: ball.y,
     angle: Math.atan2(toY - ball.y, toX - ball.x),
-    range: meleeRange(ball.radius),
+    range: meleeRange(ball.radius) * rangeFactor,
     at,
     ...(ball.brain?.fullAttackOnEach ? { round: true as const } : {}),
   };

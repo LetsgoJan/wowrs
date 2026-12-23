@@ -52,6 +52,8 @@ import {
   ARENA_STAY_NOTICE,
   DOORS,
   inArena,
+  ARENA_POTION_NOTICE,
+  ARENA_SWING_FACTOR,
   DOOR_RADIUS,
   type Door,
   levelForXp,
@@ -532,6 +534,10 @@ export class World {
       return;
     }
     const item = ball.inventory?.[slot];
+    if (item === "healthPotion" && inArena(this.mapId, ball.x, ball.y)) {
+      this.tell(id, ARENA_POTION_NOTICE);
+      return;
+    }
     const notice = useItem(ball, slot);
     if (notice) this.tell(id, notice);
     else if (item === "healthPotion") this.jobs.tell(id, { type: "potionCooldown", ms: POTION_COOLDOWN_MS });
@@ -856,7 +862,7 @@ export class World {
         const at = p.aim ?? clicked;
         if (!at || !this.canAttack(p) || frozen.has(p.id)) continue;
         if (p.msUntilShot === 0) {
-          swings.push(swingAt(p, at.x, at.y, this.timeMs));
+          swings.push(swingAt(p, at.x, at.y, this.timeMs, inArena(this.mapId, p.x, p.y) ? ARENA_SWING_FACTOR : 1));
           p.msUntilShot = swingIntervalMs(p);
           endProtection(p);
         }
@@ -1336,7 +1342,7 @@ export class World {
     this.respawnNpcs();
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
-    for (const b of this.balls.values()) regenerate(b, dtMs);
+    for (const b of this.balls.values()) regenerate(b, dtMs, b.isNpc || !inArena(this.mapId, b.x, b.y));
   }
 
   /** Who is doing which job on this map, and their work spots. */
