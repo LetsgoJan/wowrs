@@ -31,7 +31,7 @@ describe("saved progress in the world", () => {
     expect(world.progress("a")).toEqual({
       styleXp: meleeOnly(perElement(0)),
       unlockedSpells: [],
-      element: ELEMENTS[0],
+      element: "earth",
       mapId: "frelyord",
       position: SPAWN,
       health: DEFAULT_PLAYER_STATS.maxHealth,

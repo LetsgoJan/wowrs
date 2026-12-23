@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize } from "@wowrs/shared";
+import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
 import { BoardDesk } from "./boardDesk";
@@ -44,7 +44,7 @@ const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../../
 
 /** Both maps, each with its NPCs and its Wizard. */
 const world = new Game();
-const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => world.randomElement());
+const store = new SqliteCharacterStore(resolve(DATA_DIR, "characters.db"), () => STARTER_ELEMENT);
 const characters = new Characters(world, store);
 /** After the store: the friends follow the characters in its table. */
 const friends = new Friends(resolve(DATA_DIR, "characters.db"));
@@ -126,7 +126,7 @@ const friendsDesk = new FriendsDesk(
 
 const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
   devAccounts: characters.devAccounts,
-  fallbackElement: () => world.randomElement(),
+  fallbackElement: () => STARTER_ELEMENT,
   validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
   isPlaying: (name) => characters.connectionOf(name) !== undefined,
 });

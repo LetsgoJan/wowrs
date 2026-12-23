@@ -84,6 +84,7 @@ import {
   type MoveInput,
   type NameResult,
   type NpcType,
+  STARTER_ELEMENT,
   type CalledNpcType,
   type PlayerBaseStats,
   type DialogView,
@@ -400,11 +401,6 @@ export class World {
     return done;
   }
 
-  /** A random element, for a new character. */
-  randomElement(): Element {
-    return ELEMENTS[Math.floor(this.random() * ELEMENTS.length)];
-  }
-
   /** Can a player be placed here: inside the map and not on blocking terrain? */
   isValidPlayerPosition(x: number, y: number): boolean {
     const { width, height } = worldSize(this.map);
@@ -413,7 +409,7 @@ export class World {
   }
 
   /**
-   * Adds a player. A new character gets a random element, starts on the player spawn of the map
+   * Adds a player. A new character gets STARTER_ELEMENT, starts on the player spawn of the map
    * with full health. With saved progress it gets back its XP, unlocked spells, active element,
    * position (the player spawn when that is no longer valid), health (at most its max health),
    * coins and inventory.
@@ -431,7 +427,7 @@ export class World {
       progress?.position && this.isValidPlayerPosition(progress.position.x, progress.position.y)
         ? progress.position
         : spawnPointFor(this.map, tutorial.newcomer);
-    const element = progress?.element ?? this.randomElement();
+    const element = progress?.element ?? STARTER_ELEMENT;
     const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
     setStyleXp(ball, progress ? progress.styleXp : meleeOnly(stats.elementXp));
     ball.style = progress?.style ?? "melee";
@@ -1070,7 +1066,7 @@ export class World {
       return;
     }
     if (dealt === 0) return;
-    addXp(attacker, hit.element, dealt * this.xpFactor(attacker, target), hit.style);
+    addXp(attacker, hit.element, dealt * this.xpFactor(attacker, target) * (target.xpGiven ?? 1), hit.style);
     // A herd animal that is hurt calls its herd too.
     if (foughtBy(target, attacker) && target.brain?.herdRange) callHerd([target], [...this.balls.values()]);
   }

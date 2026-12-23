@@ -154,10 +154,6 @@ export class Game {
     return validateName(rawName, this.allWorlds().flatMap((w) => w.playerNames()));
   }
 
-  randomElement(): Element {
-    return this.worlds[STARTER_MAP].randomElement();
-  }
-
   /** Adds a player on the map of its saved progress; a new character starts in the starter town. Who left in the arena comes back in the barracks. */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
     const name = this.validatePlayerName(rawName);

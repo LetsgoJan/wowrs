@@ -15,6 +15,7 @@ import {
   type JobView,
   type QuestView,
   type WorkState,
+  STAY_SPEECH,
 } from "@wowrs/shared";
 import { drawDragged, drawInventory, type Bag } from "./inventoryScreen";
 import type { DraggedItem } from "./inventoryDrag";
@@ -118,6 +119,8 @@ export interface OwnOverlay {
 const facing = new FacingTracker();
 /** Where the pets of the players are. */
 const pets = new PetFollower();
+/** The tail of the bubble of a Wizard above the screen ends this far below its top edge (px): two lines of text fit. */
+const CALL_FROM_TOP = 62;
 
 /**
  * Draws the world with the camera centered on the own player.
@@ -254,9 +257,11 @@ export function render(
     if (npc) {
       atNormalSize(ctx, npc.x, npc.y - npc.radius, zoom, () => {
         const gap = gapAboveBall(npc.id === myId ? hints.length : 0);
-        const { width, height } = drawSpeechBubble(ctx, npc.x, npc.y - npc.radius - gap, s.text);
-        textAbove(npc, gap, width, height);
-        if (npc.id === myId) ownBubble = height;
+        // Who comes near the wall of the starting zone hears the Wizard, also when he is just above a small screen.
+        const top = s.text === STAY_SPEECH ? npc.y - npc.radius + (camY - height / 2 / zoom - (npc.y - npc.radius)) * zoom + CALL_FROM_TOP : -Infinity;
+        const { width, height: bubble } = drawSpeechBubble(ctx, npc.x, Math.max(npc.y - npc.radius - gap, top), s.text);
+        textAbove(npc, gap, width, bubble);
+        if (npc.id === myId) ownBubble = bubble;
       });
     }
   }

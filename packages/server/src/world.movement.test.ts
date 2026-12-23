@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   BALL_RADIUS,
-  ELEMENTS,
   MOVE_SPEED,
   ACCELERATION_MS,
   MAX_LATE_STEPS,
@@ -12,23 +11,17 @@ import {
   TICK_MS,
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
-import { fixedRandom, WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, walking } from "./testWorld";
+import { WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, walking } from "./testWorld";
 import { testNpcType } from "./testBalls";
 import { World } from "./world";
 
 describe("World: start", () => {
-  it("adds a player with a random element, in the center", () => {
-    const world = testWorld(fixedRandom(3 / 7));
+  it("adds a player as earth, in the center", () => {
+    const world = testWorld();
     expect(world.addPlayer("a", " Alice ")).toEqual({ ok: true, name: "Alice" });
     const [p] = world.snapshot();
-    expect(p).toMatchObject({ id: "a", name: "Alice", element: ELEMENTS[3], isNpc: false });
+    expect(p).toMatchObject({ id: "a", name: "Alice", element: "earth", isNpc: false });
     expect(pos(world)).toEqual({ x: CENTER, y: CENTER });
-  });
-
-  it("gives players a valid element", () => {
-    const world = testWorld();
-    for (let i = 0; i < 100; i++) world.addPlayer(`p${i}`, `player${i}`);
-    for (const p of world.snapshot()) expect(ELEMENTS).toContain(p.element);
   });
 
   it("rejects NPC names as player names", () => {

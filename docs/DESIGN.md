@@ -865,7 +865,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
    account (not after logging in), the menu (see Menu) is folded out then, everything else is dark, and a big arrow points
    at the i (how to play). Nothing else works, also not the keys, until the player clicked the i. The browser
    remembers that, so it comes only once (and never when the browser blocks storage).
-3. A new character (a guest or an account) starts with a random element in the starting zone, on the newcomer spawn (see Map), in the
+3. A new character (a guest or an account) starts as earth in the starting zone, on the newcomer spawn (see Map), in the
    center of that tile. An existing character continues where it was saved (see Characters and saving); characters from before there was a
    starting zone are done with it.
 
@@ -877,15 +877,17 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   - the elemental spells and the recall spell do not show and do not work, also not near a Wizard. Trying to recall
     says "You can recall once you talked to the Wizard in Driftmoor.";
   - the Wizards have no shop and no teleport for the player: E talks.
-- The wall: until the Wizard is defeated, nobody can walk past a wall across the road, just south of him. Nobody sees it, until the player comes within
+- The wall: until the Wizard is defeated, nobody can walk past a wall across the road south of him, where it goes in between the trees. Nobody sees it, until the player comes within
   80 units: then it shows as the wall of a private battle (see Forty Paces). At that moment the Wizard calls (a speech
-  bubble): "Sorry, can't let you leave yet. Talk to me first!", once every time the player comes near.
+  bubble): "Sorry, can't let you leave yet. Talk to me first!", once every time the player comes near. On a small screen, where he is out of view, the
+  bubble stays at the top edge.
 - The Wizard of the starting zone looks like every Wizard. E talks to him: he welcomes the player, and does not let it go before it
   proved itself by defeating him. The player accepts the fight, or not yet.
 - The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
   back with a black screen, as in Forty Paces.
   - The Wizard is level 10 in fire, with 120 max health, 4 attack, speed 150 and no armour. He chases the player through the whole clearing.
-  - Every 3 seconds he goes on to the next combat style: melee, ranged, magic, and again.
+  - Every 6 seconds he goes on to the next combat style: melee, ranged, magic, and again.
+  - Damage to him gives 3 times the usual XP.
   - A new character of any element can beat him in any combat style by just attacking all the time; who does nothing loses (tests play this out).
   - Lost (the player dies): it starts again on the newcomer spawn and can try again as often as it wants.
   - Won: the player has full health, and the Wizard tells it to follow the road to Driftmoor and to talk to him again there. When

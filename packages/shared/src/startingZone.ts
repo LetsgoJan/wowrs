@@ -9,8 +9,8 @@ import type { NewcomerStep } from "./tutorial";
  * new characters begin. A wall that nobody sees closes its only way out until the player defeated the Wizard there.
  */
 
-/** Around the clearing; only its south side is not in the forest: the wall across the road (tiles 470-689, 780-951), near enough to the Wizard to see him call. */
-export const STARTING_ZONE: Bounds = { left: 470 * TILE_SIZE, top: 780 * TILE_SIZE, right: 690 * TILE_SIZE, bottom: 952 * TILE_SIZE };
+/** Around the clearing; only its south side is not in the forest: the wall across the road (tiles 470-689, 780-974), where the road goes in between the trees. */
+export const STARTING_ZONE: Bounds = { left: 470 * TILE_SIZE, top: 780 * TILE_SIZE, right: 690 * TILE_SIZE, bottom: 975 * TILE_SIZE };
 
 /** The map of the town as it is for a player that cannot leave the starting zone, also in its private battle with the Wizard. */
 export const STARTING_ZONE_MAP: GameMap = { ...TOWN_MAP, bounds: STARTING_ZONE };
@@ -35,6 +35,8 @@ export const NEWCOMER_WIZARD_PLACE = { ...markerPlace(TOWN_MAP, "newcomerWizardS
 /** Where the Wizard of Driftmoor stands. */
 export const TOWN_WIZARD_PLACE = { ...markerPlace(TOWN_MAP, "wizardSpawn")!, radius: 10 };
 
+/** The element every new character begins with. */
+export const STARTER_ELEMENT: Element = "earth";
 /** The element of the Wizard in the battle. */
 export const TRIAL_ELEMENT: Element = "fire";
 /** A wall that nobody sees shows from this distance between the player and the wall (units). */

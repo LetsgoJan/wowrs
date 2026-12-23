@@ -69,7 +69,7 @@ describe("World: elemental spells", () => {
   const element = (world: World, id = "a") => world.snapshot().find((b) => b.id === id)!.element;
   const other = (world: World) => ELEMENTS.find((e) => e !== element(world))!;
 
-  it("are all locked for a new player, who cannot switch to them, but keeps a random element", () => {
+  it("are all locked for a new player, who cannot switch to them, but keeps its element", () => {
     const world = testWorld(undefined, map);
     world.addPlayer("a", "Alice");
     expect(spells(world)).toEqual([]);

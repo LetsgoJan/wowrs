@@ -17,7 +17,9 @@ import { say, type QuestWorld } from "./quests";
  */
 
 /** How long the Wizard fights in one combat style (ms). */
-export const STYLE_MS = 3000;
+export const STYLE_MS = 6000;
+/** He gives this many times the XP of another NPC. */
+export const TRIAL_XP = 3;
 
 /** Level 10 (in fire, the number in his label). His health and attack are low for it, as the level is only an indication: a new character can win, whatever its element is. */
 export const TRIAL_WIZARD: CalledNpcType = {
@@ -60,8 +62,9 @@ export class WizardTrial implements Battle {
     if (this.isOn()) return;
     if (this.wizardId !== null) this.world.remove(this.wizardId);
     this.wizardId = this.world.callNpc(TRIAL_WIZARD, NEWCOMER_WIZARD_PLACE.x, NEWCOMER_WIZARD_PLACE.y);
-    const brain = this.world.ball(this.wizardId)?.brain;
-    if (brain) Object.assign(brain, { mode: "chasing", targetId: this.playerId });
+    const wizard = this.world.ball(this.wizardId);
+    if (wizard) wizard.xpGiven = TRIAL_XP;
+    if (wizard?.brain) Object.assign(wizard.brain, { mode: "chasing", targetId: this.playerId });
     this.stage = "fight";
     this.styleMs = 0;
   }

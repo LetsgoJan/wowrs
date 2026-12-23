@@ -78,13 +78,14 @@ describe("the starting zone", () => {
     const game = newcomer();
     expect(ball(game)).toMatchObject(START);
     expect(step(game)).toBe("trial");
+    expect(ball(game).element).toBe("earth");
     game.addPlayer("b", "Bob");
     expect(ball(game, "b")).toMatchObject(playerSpawnPoint(TOWN_MAP));
     expect(ball(game, "b").tutorial).toEqual({});
   });
 
   it("cannot be left before the Wizard is defeated: a wall stops the player, and he calls it back once each time", () => {
-    const game = newcomer({ x: 5750, y: STARTING_ZONE.bottom - 150 });
+    const game = newcomer({ x: 5900, y: STARTING_ZONE.bottom - 150 });
     const heard: string[] = [];
     const listen = () => heard.push(...game.ownState("a")!.events.flatMap((e) => (e.type === "speech" ? [e.text] : [])));
     game.tick(50);
@@ -103,7 +104,7 @@ describe("the starting zone", () => {
   });
 
   it("is open for who defeated the Wizard, and he is gone from there", () => {
-    const game = newcomer({ x: 5750, y: STARTING_ZONE.bottom - 50 }, (p) => (p.tutorial = { newcomer: "road" }));
+    const game = newcomer({ x: 5900, y: STARTING_ZONE.bottom - 50 }, (p) => (p.tutorial = { newcomer: "road" }));
     walkFor(game, { down: true }, 1500);
     expect(ball(game).y).toBeGreaterThan(STARTING_ZONE.bottom);
     expect(wizards(game)).toHaveLength(1);
@@ -147,16 +148,39 @@ describe("the battle with the Wizard", () => {
     expect(opponent(game)!.elementLevels.fire).toBe(10);
   });
 
-  it("he changes his combat style every 3 seconds, and goes round all three", () => {
+  it("he changes his combat style every 6 seconds, and goes round all three", () => {
     const game = startFight();
     const seen: CombatStyle[] = [opponent(game)!.style];
+    expect(STYLE_MS).toBe(6000);
     for (let i = 0; i < 3; i++) {
-      ball(game).health = ball(game).maxHealth;
-      run(game, STYLE_MS);
+      for (let t = 0; t < STYLE_MS; t += 1000) {
+        ball(game).health = ball(game).maxHealth;
+        run(game, 1000);
+      }
       seen.push(opponent(game)!.style);
     }
     expect(new Set(seen.slice(0, 3))).toEqual(new Set(COMBAT_STYLES));
     expect(seen[3]).toBe(seen[0]);
+  });
+
+  it("gives 3 times the XP of another NPC for the same damage", () => {
+    let trial!: WizardTrial;
+    const world = new World(() => 0.5, STARTING_ZONE_MAP, "town", (quests) => [(trial = new WizardTrial(quests, "a"))]);
+    world.addPlayer("a", "Alice", { newcomer: true });
+    const p = world.player("a")!;
+    Object.assign(p, nextTo(NEWCOMER_WIZARD_PLACE));
+    trial.start();
+    const xp = () => Object.values(p.elementXp).reduce((sum, v) => sum + v, 0);
+    const before = xp();
+    const wizard = () => world.snapshot().find((b) => b.name === WIZARD_NAME)!;
+    world.setStyle("a", "ranged");
+    for (let t = 0; t < 3000; t += 50) {
+      world.aim("a", wizard());
+      world.tick(50);
+    }
+    const damage = wizard().maxHealth - wizard().health;
+    expect(damage).toBeGreaterThan(0);
+    expect(xp() - before).toBeCloseTo(3 * damage);
   });
 
   it("won: he tells the way, and is gone when the player is back", () => {

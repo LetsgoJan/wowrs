@@ -84,6 +84,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   stake?: number;
   /** Only for players: its ranked matches in the arena. */
   arena?: ArenaRecord;
+  /** Only for NPCs that give more XP than others: this many times as much for the same damage (undefined: 1). */
+  xpGiven?: number;
   /** Only for NPCs: the players that damaged it. */
   foughtBy?: Set<string>;
   /**
