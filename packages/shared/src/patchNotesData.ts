@@ -94,5 +94,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.18",
     "date": "2026-12-23",
     "text": "- The Wizard of the starting zone has 600 health and 8 attack: a new character has to dodge to win"
+  },
+  {
+    "version": "0.0.19",
+    "date": "2026-12-23",
+    "text": "- The Wizard of the starting zone has 6 attack instead of 8\n- The baby NPCs around the town always give full XP, also when you kill the same one again\n- The battle with the Wizard of the starting zone begins with the player further away from him\n- The Wizard of the starting zone explains the combat triangle, also after he defeats you; until you defeat him you heal 3 times as fast, but not in the battle\n- The Wizard in Driftmoor explains the elements with pictures, before the elemental spells appear"
   }
 ];
