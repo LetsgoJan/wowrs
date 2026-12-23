@@ -173,7 +173,7 @@ function freeFloor(x: number, y: number, floor: Terrain, around = 1): boolean {
   return true;
 }
 
-let reach = new Uint8Array(0);
+let reach: Uint8Array = new Uint8Array(0);
 /** Puts a marker on a tile when it and its neighbours have the floor, and a ball can get there; returns whether it did. */
 function mark(marker: Marker, x: number, y: number, floor: Terrain, needsReach = true): boolean {
   x = Math.round(x);
@@ -591,10 +591,10 @@ const lava: Biome = {
     for (const route of lavaRoutes) stroke(LAVA, route, 3, "hotFloor");
     // Two crossings between the valleys.
     for (const d of [150, 245]) {
-      const points = [-1, -0.5, 0, 0.5, 1].map((k) => lavaRoutes[1][Math.round((d - MEADOW_RADIUS) / 3)]).map((p) => p);
+      const middle = lavaRoutes[1][Math.round((d - MEADOW_RADIUS) / 3)];
       const left = lavaRoutes[0][Math.round((d - MEADOW_RADIUS) / 3)];
       const right = lavaRoutes[2][Math.round((d - MEADOW_RADIUS) / 3)];
-      stroke(LAVA, [left, points[0], right], 2.5, "hotFloor");
+      stroke(LAVA, [left, middle, right], 2.5, "hotFloor");
     }
     for (const route of lavaRoutes) {
       for (let i = 22; i < route.length - 10; i += 24) {

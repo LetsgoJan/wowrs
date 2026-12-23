@@ -1,6 +1,5 @@
 import {
   DEFAULT_PLAYER_STATS,
-  ELEMENTS,
   regenPerSecond,
   tileCenter,
   type Element,

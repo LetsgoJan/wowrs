@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, JOBS, MINING, crackAngle, tileCenter, xpForLevel, type CrackSide, type MoveInput } from "@wowrs/shared";
+import { BALL_RADIUS, MINING, crackAngle, tileCenter, xpForLevel, type CrackSide, type MoveInput } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { angleDifference, hitsCrack } from "./mining";
 import { JobSystems } from "./jobGames";

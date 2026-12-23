@@ -3,7 +3,7 @@ import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE } from "@wowrs/shared";
 import { addPoisonStack, burnDamage, hitEffects, poisonDamage, thaw, touching } from "./combat";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
-import { openMap, testGoblin, testNpcType, testPlayer } from "./testBalls";
+import { testGoblin, testNpcType, testPlayer } from "./testBalls";
 
 const TOUCH = 2 * BALL_RADIUS;
 
@@ -25,7 +25,7 @@ describe("touching", () => {
 describe("hitEffects", () => {
   const npcOf = (type: ReturnType<typeof testNpcType>) => {
     const n = createBall("n", type.name, 500, 500, "earth", true, type.stats);
-    n.brain = createNpcBrain(type, 500, 500, openMap(100));
+    n.brain = createNpcBrain(type, 500, 500);
     return n;
   };
 

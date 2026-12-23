@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import { TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { CHEESE_DISTANCE, CHEESE_MS, watchCheese } from "./npcBehaviour";
-import { GOBLIN, mapFromRows, openMap, testNpc } from "./testBalls";
+import { GOBLIN, mapFromRows, testNpc } from "./testBalls";
 import { CENTER, attack, EARTH_RANDOM, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
-
-const MAP = openMap(50);
 
 /** Runs watchCheese for `ms`, every tick with the NPC hurt and/or dealing damage, and moving `step` units to the right. */
 function cheese(npc: Ball, ms: number, { hurt = true, dealt = false, step = 0 } = {}): boolean {
@@ -22,7 +20,7 @@ function cheese(npc: Ball, ms: number, { hurt = true, dealt = false, step = 0 } 
 
 describe("an NPC that is cheesed", () => {
   it("evades after 3 seconds of taking damage while it deals none and hardly moves", () => {
-    const npc = testNpc("n", 200, 200, MAP);
+    const npc = testNpc("n", 200, 200);
     npc.brain!.mode = "chasing";
     npc.brain!.targetId = "a";
     expect(cheese(npc, CHEESE_MS)).toBe(false);
@@ -32,18 +30,18 @@ describe("an NPC that is cheesed", () => {
   });
 
   it("does not evade when it deals damage, or moves 30 units", () => {
-    const fighting = testNpc("n", 200, 200, MAP);
+    const fighting = testNpc("n", 200, 200);
     expect(cheese(fighting, 2 * CHEESE_MS, { dealt: true })).toBe(false);
-    const walking = testNpc("n", 200, 200, MAP);
+    const walking = testNpc("n", 200, 200);
     // 30 units in less than 3 seconds.
     expect(cheese(walking, 2 * CHEESE_MS, { step: (CHEESE_DISTANCE / CHEESE_MS) * TICK_MS * 1.1 })).toBe(false);
     // Slower than that: it is cheesed.
-    const slow = testNpc("n", 200, 200, MAP);
+    const slow = testNpc("n", 200, 200);
     expect(cheese(slow, CHEESE_MS + TICK_MS, { step: (CHEESE_DISTANCE / CHEESE_MS) * TICK_MS * 0.5 })).toBe(true);
   });
 
   it("starts counting at the first damage, and dealing damage starts it all over", () => {
-    const npc = testNpc("n", 200, 200, MAP);
+    const npc = testNpc("n", 200, 200);
     expect(cheese(npc, CHEESE_MS, { hurt: false })).toBe(false); // nobody hurts it
     cheese(npc, CHEESE_MS - 500);
     cheese(npc, TICK_MS, { dealt: true });

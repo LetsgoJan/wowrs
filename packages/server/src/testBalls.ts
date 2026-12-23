@@ -1,12 +1,10 @@
 import {
   DEFAULT_PLAYER_STATS,
-  NO_INPUT,
   NPC_TYPES,
   perElement,
   parseMap,
   type Element,
   type GameMap,
-  type MoveInput,
   type NpcType,
 } from "@wowrs/shared";
 import { createBall, type Ball } from "./ball";
@@ -37,11 +35,6 @@ export function testGoblin(id: string, x: number, y: number, element: Element = 
   return createBall(id, GOBLIN.name, x, y, element, true, GOBLIN.stats);
 }
 
-export function withInput(ball: Ball, keys: Partial<MoveInput>): Ball {
-  ball.input = { ...NO_INPUT, ...keys };
-  return ball;
-}
-
 /** Map from rows of legend codes (see MAP_LEGEND), e.g. "g" = ground, "r" = rock, "P" = player spawn. */
 export function mapFromRows(rows: string[]): GameMap {
   return parseMap(rows[0].length, rows.length, rows.join(""));
@@ -56,9 +49,9 @@ export function openMap(size = 200): GameMap {
 }
 
 /** A Goblin with an NPC brain: home is where it is created. */
-export function testNpc(id: string, x: number, y: number, map: GameMap, speed = GOBLIN.speed): Ball {
+export function testNpc(id: string, x: number, y: number, speed = GOBLIN.speed): Ball {
   const npc = testGoblin(id, x, y);
-  npc.brain = createNpcBrain({ ...GOBLIN, speed }, x, y, map);
+  npc.brain = createNpcBrain({ ...GOBLIN, speed }, x, y);
   return npc;
 }
 

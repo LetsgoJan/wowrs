@@ -15,9 +15,8 @@ const TOUCH = 2 * BALL_RADIUS;
 const MAP = openMap(200); // open ground, 2000 x 2000 units
 
 describe("createNpcBrain", () => {
-  it("starts at home, on the terrain of its spawn tile", () => {
-    const map = mapFromRows(["dddd", "dddd", "aaaP"]);
-    const brain = createNpcBrain({ speed: 150, aggroRange: 100, leashRange: 300 }, tileCenter(1), tileCenter(1), map);
+  it("starts at home", () => {
+    const brain = createNpcBrain({ speed: 150, aggroRange: 100, leashRange: 300 }, tileCenter(1), tileCenter(1));
     expect(brain).toEqual({
       speed: 150,
       aggroRange: 100,
@@ -47,7 +46,7 @@ describe("blockedForNpcs", () => {
 
 describe("updateNpcTarget", () => {
   function npcAt(x = 500, y = 500) {
-    const npc = testNpc("n", x, y, MAP);
+    const npc = testNpc("n", x, y);
     return { npc, brain: npc.brain! };
   }
 
@@ -76,11 +75,11 @@ describe("updateNpcTarget", () => {
   });
 
   it("uses the aggro range of its own type", () => {
-    const npc = testNpc("n", 500, 500, MAP);
+    const npc = testNpc("n", 500, 500);
     npc.brain!.aggroRange = 200;
     updateNpcTarget(npc, npc.brain!, [testPlayer("a", 700, 500)]);
     expect(npc.brain!.mode).toBe("chasing");
-    const near = testNpc("m", 500, 500, MAP);
+    const near = testNpc("m", 500, 500);
     near.brain!.aggroRange = 200;
     updateNpcTarget(near, near.brain!, [testPlayer("a", 701, 500)]);
     expect(near.brain!.mode).toBe("home");
@@ -134,8 +133,8 @@ describe("updateNpcTarget", () => {
 });
 
 describe("moveNpc", () => {
-  function chasing(npcX: number, npcY: number, player: ReturnType<typeof testPlayer>, map = MAP, speed?: number) {
-    const npc = testNpc("n", npcX, npcY, map, speed);
+  function chasing(npcX: number, npcY: number, player: ReturnType<typeof testPlayer>, speed?: number) {
+    const npc = testNpc("n", npcX, npcY, speed);
     updateNpcTarget(npc, npc.brain!, [player]);
     return npc;
   }
@@ -150,7 +149,7 @@ describe("moveNpc", () => {
 
   it("uses its own speed", () => {
     const player = testPlayer("a", 590, 500);
-    const npc = chasing(500, 500, player, MAP, 50);
+    const npc = chasing(500, 500, player, 50);
     moveNpc(npc, npc.brain!, 1000, [player], [player], MAP);
     expect(npc.x).toBeCloseTo(550);
   });
@@ -166,7 +165,7 @@ describe("moveNpc", () => {
   it("is blocked by other NPCs and slides along them", () => {
     const player = testPlayer("a", 590, 500);
     const npc = chasing(500, 500, player);
-    const other = testNpc("o", 530, 505, MAP);
+    const other = testNpc("o", 530, 505);
     for (let i = 0; i < 20; i++) moveNpc(npc, npc.brain!, 50, [player], [player, other], MAP);
     expect(Math.hypot(npc.x - other.x, npc.y - other.y)).toBeGreaterThanOrEqual(TOUCH - 1e-9);
     expect(npc.x).toBeGreaterThan(other.x); // got around it
@@ -177,13 +176,13 @@ describe("moveNpc", () => {
     const rows = Array.from({ length: 20 }, (_, y) => "d".repeat(10) + "a".repeat(9) + (y === 19 ? "P" : "a"));
     const map = mapFromRows(rows);
     const player = testPlayer("a", 150, 100);
-    const npc = chasing(60, 100, player, map);
+    const npc = chasing(60, 100, player);
     for (let i = 0; i < 40; i++) moveNpc(npc, npc.brain!, 50, [player], [player], map);
     expect(npc.x).toBeGreaterThan(10 * TILE_SIZE);
   });
 
   it("returns home in a straight line and is then at home", () => {
-    const npc = testNpc("n", 500, 500, MAP);
+    const npc = testNpc("n", 500, 500);
     npc.x = 560;
     npc.y = 580;
     npc.brain!.mode = "returning";
@@ -197,7 +196,7 @@ describe("moveNpc", () => {
   });
 
   it("does not move at home", () => {
-    const npc = testNpc("n", 500, 500, MAP);
+    const npc = testNpc("n", 500, 500);
     moveNpc(npc, npc.brain!, 1000, [], [], MAP);
     expect(npc).toMatchObject({ x: 500, y: 500 });
   });
@@ -206,7 +205,7 @@ describe("moveNpc", () => {
 describe("playerSpeedFactor", () => {
   /** An NPC with a slow (25% by default), chasing targetId (or at home when null). */
   function slower(id: string, targetId: string | null, slowPercent = 25) {
-    const npc = testNpc(id, 500, 500, MAP);
+    const npc = testNpc(id, 500, 500);
     npc.brain!.aggroSlowPercent = slowPercent;
     if (targetId) {
       npc.brain!.mode = "chasing";
@@ -239,7 +238,7 @@ describe("playerSpeedFactor", () => {
 describe("an NPC that is stuck on its way home", () => {
   /** On its way home to the left, with a ball it cannot pass right in front of it. */
   function stuckNpc() {
-    const npc = testNpc("n", 500, 500, MAP);
+    const npc = testNpc("n", 500, 500);
     npc.x = 600;
     npc.brain!.mode = "returning";
     return { npc, brain: npc.brain!, wall: [{ x: 600 - TOUCH, y: 500, radius: BALL_RADIUS }] };

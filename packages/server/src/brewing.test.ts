@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, BREWING, JOBS, TOWN_MAP, brewingValves, mapWorkObjects, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
+import { BALL_RADIUS, BREWING, TOWN_MAP, brewingValves, mapWorkObjects, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { BrewingGame } from "./brewing";
 import { JobSystems } from "./jobGames";

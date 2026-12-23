@@ -4,7 +4,6 @@ import {
   DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NO_INPUT,
-  NPC_TYPES,
   perElement,
   xpForLevel,
 } from "@wowrs/shared";

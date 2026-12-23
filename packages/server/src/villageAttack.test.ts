@@ -7,7 +7,7 @@ import { parseProgress } from "./progress";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
 import { testPlayer } from "./testBalls";
-import { CENTER, chooseSpell, testWorld } from "./testWorld";
+import { CENTER, testWorld } from "./testWorld";
 import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 import { World } from "./world";
 

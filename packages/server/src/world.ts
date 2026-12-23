@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, elementDamageMultiplier, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleDamageMultiplier, styleLevels, terrainAtPoint, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -52,7 +52,6 @@ import {
   mapObstacles,
   stepPlayer,
   worldSize,
-  elementLevels,
   petUnlocked,
   ARENA_STAY_NOTICE,
   DOORS,
@@ -66,7 +65,6 @@ import {
   levelForXp,
   playerSpawnPoint,
   tileCenter,
-  totalLevel,
   validateName,
   xpForLevel,
   emptyInventory,
@@ -102,8 +100,7 @@ import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./are
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
-
-import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, standsStill, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
+import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import { REPEAT_XP_FACTOR, RepeatXp, repeatXpNotice, type RepeatReason } from "./repeatXp";
 import type { SavedProgress } from "./progress";
@@ -184,7 +181,6 @@ export class World {
   private deaths: string[] = [];
   private playerDeaths: PlayerDeath[] = [];
   private nextNpcId = 1;
-  private random: Random;
   readonly map: GameMap;
   private fireSpitters: FireSpitters;
   private projectiles = new Projectiles();
@@ -225,7 +221,6 @@ export class World {
 
   /** `makeQuests`: other quests than those of the map (for a private battle). */
   constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord", makeQuests?: (world: QuestWorld) => Quest[]) {
-    this.random = random;
     this.map = map;
     this.mapId = mapId;
     const spitters = map.markers
@@ -781,7 +776,7 @@ export class World {
     const id = `npc-${this.nextNpcId++}`;
     const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
     if (this.map.bounds) keepInside(npc, this.map.bounds);
-    npc.brain = createNpcBrain(type, npc.x, npc.y, this.map);
+    npc.brain = createNpcBrain(type, npc.x, npc.y);
     npc.style = npcStyle(type);
     this.balls.set(id, npc);
     return id;

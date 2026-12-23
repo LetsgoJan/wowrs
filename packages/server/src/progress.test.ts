@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { meleeOnly } from "@wowrs/shared";
-import { DEFAULT_PLAYER_STATS, ELEMENTS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@wowrs/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
 import { TOWN_LAYOUT_2_SHIFT, TOWN_LAYOUT_3_SHIFT, TOWN_LAYOUT_4_SHIFT, TOWN_LAYOUT_5_SHIFT, parseProgress, serializeProgress, type SavedProgress } from "./progress";

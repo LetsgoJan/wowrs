@@ -1,6 +1,5 @@
 import {
   ICE_SAWING,
-  TILE_SIZE,
   nearestOnPolyline,
   polylineLength,
   terrainAtPoint,

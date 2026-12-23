@@ -10,7 +10,6 @@ import {
 } from "@wowrs/shared";
 import { holdKeys } from "./testKeys";
 import { FULL, REGEN, testWorld, worldWithPlayerInCenter, hp } from "./testWorld";
-import { World } from "./world";
 
 describe("World: health", () => {
   it("starts with full health by default: 65 + 5 x total level 7 = 100", () => {

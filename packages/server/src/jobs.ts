@@ -14,7 +14,6 @@ import {
   JOB_LEAVE_RANGE,
   JOB_START_RANGE,
   jobBlocker,
-  levelForXp,
   type BoardKind,
   type Element,
   type JobId,

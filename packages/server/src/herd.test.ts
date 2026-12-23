@@ -12,7 +12,7 @@ const map = openMap(200);
 
 function mammoth(id: string, x: number, y: number) {
   const m = createBall(id, MAMMOTH.name, x, y, MAMMOTH.element, true, MAMMOTH.stats);
-  m.brain = createNpcBrain(MAMMOTH, x, y, map);
+  m.brain = createNpcBrain(MAMMOTH, x, y);
   return m;
 }
 
@@ -37,14 +37,14 @@ describe("callHerd", () => {
     chase(caller, "p");
     const busy = mammoth("m2", 600, 500);
     chase(busy, "q");
-    const goblin = testNpc("g", 550, 500, map);
+    const goblin = testNpc("g", 550, 500);
     callHerd([caller], [caller, busy, goblin]);
     expect(busy.brain!.targetId).toBe("q");
     expect(goblin.brain!.mode).toBe("home");
   });
 
   it("does nothing for callers without a herd", () => {
-    const goblin = testNpc("g", 500, 500, map);
+    const goblin = testNpc("g", 500, 500);
     chase(goblin as ReturnType<typeof mammoth>, "p");
     const m = mammoth("m", 550, 500);
     callHerd([goblin], [goblin, m]);

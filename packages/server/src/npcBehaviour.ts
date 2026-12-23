@@ -169,7 +169,6 @@ export function createNpcBrain(
   type: Pick<NpcType, "speed" | "aggroRange" | "leashRange" | "aggroSlowPercent" | "hitIntervalMs" | "burn" | "freezeMs" | "poison" | "constantRegenPercent" | "fullAttackOnEach" | "lifeStealPercent" | "bloodlust" | "herdRange" | "race" | "spares" | "style" | "shootingRangeFactor" | "switchesElement">,
   x: number,
   y: number,
-  map: GameMap,
 ): NpcBrain {
   return {
     speed: type.speed,
