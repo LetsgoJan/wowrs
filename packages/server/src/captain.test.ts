@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, type Bounty } from "@wowrs/shared";
+import type { Ball } from "./ball";
 import { openMap } from "./testBalls";
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
@@ -80,7 +81,7 @@ describe("the Captain", () => {
 
 describe("the kills of a bounty", () => {
   /** An open map with players that each have this bounty, all attacking one weak Harpy. */
-  function hunt(bounties: Record<string, Bounty>) {
+  function hunt(bounties: Record<string, Bounty>, prepare: (world: World) => void = () => {}) {
     const world = new World(() => 0, openMap(100));
     const weak = { ...HARPY, stats: { ...HARPY.stats, maxHealth: 20, attack: 0 } }; // more than one swing
     let i = 0;
@@ -88,9 +89,10 @@ describe("the kills of a bounty", () => {
       world.addPlayer(id, `Player ${id}`, { progress: { ...parseProgress("{}", "fire"), mapId: "frelyord", position: { x: 500 + (i++ === 0 ? -1 : 1) * (HARPY.radius + BALL_RADIUS), y: 500 }, bounty } });
     }
     world.spawnNpcAt(weak, 500, 500);
+    prepare(world);
     for (const id of Object.keys(bounties)) world.aim(id, { x: 500, y: 500 });
     for (let t = 0; t < 2500; t += TICK_MS) world.tick(TICK_MS);
-    expect(world.snapshot().some((b) => b.isNpc)).toBe(false);
+    expect(world.snapshot().some((b) => b.name === "Harpy")).toBe(false);
     return world;
   }
 
@@ -122,6 +124,35 @@ describe("the kills of a bounty", () => {
     expect(own.bounty!.spawns).toEqual(["frelyord:500,500"]);
     expect(own.events).toContainEqual({ type: "questNews", text: "This Harpy already counted for your bounty. Look for another one." });
     expect(hunt({ a: harpies(1) }).ownState("a")!.bounty!.spawns).toEqual(["town:0,0", "frelyord:500,500"]);
+  });
+
+  it("give full XP again from every NPC on every map, also the one just killed, only to who it counted for", () => {
+    const old = ["town:7,7", "frelyord:9,9"];
+    const world = hunt({ a: harpies(4), b: harpies(10) }, (w) => {
+      for (const spawn of old) for (const name of ["Player a", "Player b"]) w.repeatXp.mark(name, spawn, "reset");
+    });
+    const less = (name: string) => [...old, "frelyord:500,500"].map((spawn) => world.repeatXp.check(name, spawn)?.reason ?? null);
+    expect(less("Player a")).toEqual([null, null, null]);
+    expect(less("Player b")).toEqual(["reset", "reset", "killed"]); // its bounty was done already
+  });
+
+  it("do not give full XP again when the NPC already counted", () => {
+    const world = hunt({ a: { npc: "Harpy", spawns: ["frelyord:500,500"] } }, (w) => w.repeatXp.mark("Player a", "town:7,7", "killed"));
+    expect(["town:7,7", "frelyord:500,500"].map((spawn) => world.repeatXp.check("Player a", spawn)?.reason)).toEqual(["killed", "killed"]);
+  });
+
+  it("give full XP from then on from another NPC that the player is fighting at half XP", () => {
+    let other = "";
+    const factor = (w: World) => (w as unknown as { balls: Map<string, Ball> }).balls.get(other)?.xpFighters?.get("a")?.factor;
+    const world = hunt({ a: harpies(4) }, (w) => {
+      // Behind the player, and hit once before the Harpy.
+      other = w.spawnNpcAt({ ...HARPY, name: "Goblin", speed: 0, stats: { ...HARPY.stats, maxHealth: 10_000, attack: 0 } }, 440, 500);
+      w.repeatXp.mark("Player a", "frelyord:440,500", "killed");
+      w.aim("a", { x: 440, y: 500 });
+      w.tick(TICK_MS);
+      expect(factor(w)).toBe(0.5);
+    });
+    expect(factor(world)).toBe(1);
   });
 
   it("are saved with the character", () => {

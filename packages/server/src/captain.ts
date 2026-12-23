@@ -100,6 +100,7 @@ export class Bounties implements Quest {
       bounty.spawns.push(spawn);
       addXp(player, player.element, kind.xp);
       updatePlayerStats(player);
+      this.world.clearRepeatXp(player); // the kill itself was marked before this
       if (bounty.spawns.length === BOUNTY_KILLS) this.world.tell(id, { type: "questNews", text: "Your bounty is done! Collect your coins from the Captain in the barracks." });
     }
   }

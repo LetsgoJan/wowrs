@@ -245,6 +245,7 @@ export class World {
       showShot: (shot) => this.projectiles.show(shot),
       endShot: (end) => this.projectiles.showEnd(end),
       spawnOf: (id) => this.spawnKey(id),
+      clearRepeatXp: (player) => this.clearRepeatXp(player),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
@@ -1123,6 +1124,15 @@ export class World {
   private markRepeat(npc: Ball, players: readonly string[], reason: RepeatReason): void {
     const spawn = this.spawnKey(npc.id);
     if (spawn) for (const name of players) this.repeatXp.mark(name, spawn, reason);
+  }
+
+  /** A player gets full XP from every NPC again, on every map, also from those it is fighting now. */
+  private clearRepeatXp(player: Ball): void {
+    this.repeatXp.clear(player.name);
+    for (const { xpFighters } of this.balls.values()) {
+      const fighter = xpFighters?.get(player.id);
+      if (fighter) fighter.factor = 1;
+    }
   }
 
   /** An NPC reset (home again, evading, or stuck): who damaged it since its last reset gets less XP from it for a while. */

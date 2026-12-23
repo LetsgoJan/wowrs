@@ -31,6 +31,14 @@ describe("RepeatXp", () => {
     expect(r.check("Alice", "s")).toEqual({ reason: "reset", msLeft: 60_000 });
   });
 
+  it("clear: the player gets full XP everywhere again, others do not", () => {
+    const r = new RepeatXp(clock().now);
+    for (const spawn of ["frelyord:1,1", "town:2,2"]) for (const name of ["Alice", "Bob"]) r.mark(name, spawn, "killed");
+    r.clear("Alice");
+    expect(["frelyord:1,1", "town:2,2"].map((s) => r.check("Alice", s))).toEqual([null, null]);
+    expect(r.check("Bob", "town:2,2")).not.toBeNull();
+  });
+
   it("forgets what has run out, so memory does not keep growing", () => {
     const c = clock();
     const r = new RepeatXp(c.now);

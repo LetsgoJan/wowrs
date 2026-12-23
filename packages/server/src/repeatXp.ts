@@ -38,6 +38,11 @@ export class RepeatXp {
     return entry && msLeft > 0 ? { reason: entry.reason, msLeft } : null;
   }
 
+  /** The player gets full XP everywhere again. */
+  clear(player: string): void {
+    this.byPlayer.delete(player);
+  }
+
   /** How many players it remembers anything of (for the tests of forgetting). */
   get size(): number {
     return this.byPlayer.size;

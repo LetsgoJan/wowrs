@@ -1042,7 +1042,8 @@ combat style. Armour does nothing yet; it is only displayed.
   kill or reset starts the 5 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
   recently: you get only 50% XP from it for 3 more minutes.". Only XP is halved: kills, drops and quests are not.
-  NPCs that do not respawn (of quests) and bosses (see NPCs) always give full XP. It is kept per character (also when it leaves and comes
+  NPCs that do not respawn (of quests) and bosses (see NPCs) always give full XP. A kill that counts for its bounty (see
+  Bounties) ends it at once for all NPCs, for that player. It is kept per character (also when it leaves and comes
   back), but not when the server restarts.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
   goes up by the same amount (e.g. 50/100 becomes 55/105). A level up shows a popup (see Interface).
@@ -1576,6 +1577,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   that respawned does not count again, and the player is told: "This Harpy already counted for your bounty. Look for another one."
   A next bounty starts anew. After the tenth: "Your bounty is done! Collect your coins from the Captain in the barracks."
 - Every kill that counts gives extra XP at once: 50% of the health of the NPC, in the active element and combat style.
+- Every kill that counts also ends the 50% of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
+  the one it just killed, and from then on for one it is still fighting. A kill that does not count (another kind, one that already
+  counted, or after the tenth) does not.
 - The reward is 10% of the health of the 10 NPCs together, in coins: 650 for Mountain Goats, 1100 for Storm Spirits.
   Talking to the Captain pays it, and he has a new one right away.
 - "Give me something else" gives another kind for free; the kills so far are lost (he asks first when there are any).

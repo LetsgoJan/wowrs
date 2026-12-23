@@ -73,6 +73,8 @@ export interface QuestWorld {
   showSwing(id: string, at: { x: number; y: number }): void;
   /** Where this NPC respawns, the same for every NPC that comes back there; null for one that does not respawn. */
   spawnOf(id: string): string | null;
+  /** The player gets full XP from every NPC again (see Repeat XP in repeatXp.ts), also from those it is fighting now. */
+  clearRepeatXp(player: Ball): void;
   /** Takes an NPC out of the world. */
   remove(id: string): void;
   /** The players within this distance (center to center). */
