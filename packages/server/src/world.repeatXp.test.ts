@@ -37,7 +37,7 @@ function setup() {
 }
 
 describe("World: repeat XP", () => {
-  it("a player gets half the XP from the next NPC of a spawn it killed in the last 5 minutes, and is told why", () => {
+  it("a player gets half the XP from the next NPC of a spawn it killed in the last 2 minutes, and is told why", () => {
     const { world, clock } = setup();
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth); // dead: all its health is XP
@@ -47,8 +47,8 @@ describe("World: repeat XP", () => {
     moveTo(world, CENTER);
     expect(notices(world)).toEqual([]);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth / 2);
-    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 50% XP from it for 5 more minutes."]);
-    // That kill started the 5 minutes over; after them, full XP again.
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 50% XP from it for 2 more minutes."]);
+    // That kill started the 2 minutes over; after them, full XP again.
     clock.ms += REPEAT_XP_MS;
     moveTo(world, CENTER - 1000);
     ticks(world, NPC_RESPAWN_MS);
@@ -65,7 +65,7 @@ describe("World: repeat XP", () => {
     // It deals no damage and does not move: it evades, and is home (and whole) right away.
     ticks(world, CHEESE_MS);
     expect(gained(world, 1000)).toBeCloseTo(full / 2);
-    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 50% XP from it for 5 more minutes."]);
+    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 50% XP from it for 2 more minutes."]);
   });
 
   it("after it ran home without dying (leash), the player that fought it gets half the XP from it; another player full XP", () => {

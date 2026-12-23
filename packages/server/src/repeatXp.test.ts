@@ -25,9 +25,9 @@ describe("RepeatXp", () => {
     const c = clock();
     const r = new RepeatXp(c.now);
     r.mark("Alice", "s", "killed");
-    c.ms = 4 * 60_000;
+    c.ms = REPEAT_XP_MS - 60_000;
     r.mark("Alice", "s", "reset");
-    c.ms = 8 * 60_000;
+    c.ms = 2 * (REPEAT_XP_MS - 60_000);
     expect(r.check("Alice", "s")).toEqual({ reason: "reset", msLeft: 60_000 });
   });
 

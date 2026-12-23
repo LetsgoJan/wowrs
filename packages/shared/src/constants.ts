@@ -39,7 +39,7 @@ export const DEFAULT_NPC_LEASH_RANGE = 300;
  * it, within REPEAT_XP_MS (see Experience and levels in docs/DESIGN.md).
  */
 export const REPEAT_XP_PERCENT = 50;
-export const REPEAT_XP_MS = 5 * 60 * 1000;
+export const REPEAT_XP_MS = 2 * 60 * 1000;
 
 /** Maximum length of a name. */
 export const MAX_NAME_LENGTH = 16;

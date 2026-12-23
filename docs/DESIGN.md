@@ -1035,13 +1035,13 @@ combat style. Armour does nothing yet; it is only displayed.
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
 - Repeat XP (against killing the same NPCs over and over, or hurting them and letting them reset): a player gets only
-  50% of the XP from an NPC of a spawn where, in the last 5 minutes, it killed one (it was one of those that fought it),
+  50% of the XP from an NPC of a spawn where, in the last 2 minutes, it killed one (it was one of those that fought it),
   or one reset after a fight with it. A reset is an NPC that goes home without dying after the player damaged it: it
   ran back home (leash), it evaded (see Evading), or it was stuck on its way home (see NPC behaviour). "The same NPC"
   is its spawn: the NPC that respawns there counts too, an NPC of the same type on another spawn does not. Every new
-  kill or reset starts the 5 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
+  kill or reset starts the 2 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
-  recently: you get only 50% XP from it for 3 more minutes.". Only XP is halved: kills, drops and quests are not.
+  recently: you get only 50% XP from it for 1 more minute.". Only XP is halved: kills, drops and quests are not.
   NPCs that do not respawn (of quests) and bosses (see NPCs) always give full XP. A kill that counts for its bounty (see
   Bounties) ends it at once for all NPCs, for that player. It is kept per character (also when it leaves and comes
   back), but not when the server restarts.
