@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { allStyles, npcStyle } from "@wowrs/shared";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TALISMAN_DROPS, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@wowrs/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
@@ -8,7 +8,7 @@ import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
 import { testPlayer } from "./testBalls";
 import { CENTER, chooseSpell, testWorld } from "./testWorld";
-import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, TALISMAN_CHANCE, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
+import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 import { World } from "./world";
 
 const home = beside(VILLAGE_PLACE, 60, 60);
@@ -335,7 +335,7 @@ describe("the Water Talisman", () => {
   const full = () => emptyInventory().map(() => "fish" as const);
 
   it("is a drop of 1 in 80 of the Tide Warden", () => {
-    expect(TALISMAN_CHANCE).toBe(1 / 80);
+    expect(TALISMAN_DROPS.waterTalisman.chance).toBe(1 / 80);
     expect(loot(0.0124).inventory).toContain("waterTalisman");
     expect(loot(0.0126, emptyInventory()).inventory).not.toContain("waterTalisman");
   });

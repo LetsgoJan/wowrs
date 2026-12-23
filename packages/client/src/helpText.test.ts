@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, ELEMENTS, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, styleDamageMultiplier } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier } from "@wowrs/shared";
 import { isAncientBoss } from "./ancientBoss";
 import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, elementCircle, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";
@@ -39,6 +39,18 @@ describe("the topics", () => {
     expect(topic("Health and dying")).toContain("After 3 seconds without damage you get 5%");
     expect(topic("Levels and XP")).toContain("A new player has 100.");
     expect(topic("Spells and altars")).toMatch(/"Earth"},"West"/);
+  });
+
+  it("show all equipment with its drop rate, except the Giant's Ring", () => {
+    const equipment = topic("Equipment");
+    for (const item of ITEM_TYPES.filter((i) => equipmentSlotOf(i) && i !== "giantsRing")) expect(equipment, item).toContain(`{"item":"${item}"}`);
+    expect(equipment).not.toMatch(/giantsRing|Giant's Ring/);
+    expect(equipment).toContain('"+10% water damage","Tide Warden","1.25% (1 in 80)"');
+    expect(equipment).toContain('"Dragon","0.5% (1 in 200)"');
+    expect(equipment).toContain('"Eldergrove Ancient","20% (1 in 5)"');
+    for (const { name } of NPC_TYPES) expect(equipment).toContain(`"text":"${name}"`);
+    expect(equipment).toContain('"text":"Baby Goblin"},"1",{"icon":{"element":"earth"},"text":"Earth"},"0.2%"');
+    expect(equipment).toContain('"text":"Dragon"},"78",{"icon":{"element":"fire"},"text":"Fire or Lava"},"15.6%"');
   });
 
   it("have every creature once, with what is special about it", () => {

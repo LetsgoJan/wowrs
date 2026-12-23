@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   ANCIENT_BRANCH, ANCIENT_ENT, ANCIENT_TREE, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
-  STRONG_DAMAGE_MULTIPLIER, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
+  STRONG_DAMAGE_MULTIPLIER, TALISMAN_DROPS, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@wowrs/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
-import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, NATURE_TALISMAN_CHANCE, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
+import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, ELEMENT_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WAKE_MS, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";
 import { World } from "./world";
 
@@ -438,7 +438,7 @@ describe("the end of the fight", () => {
   });
 
   it("leaves at most one Nature Talisman, 1 in 5 times, for one of who fought it", () => {
-    expect(NATURE_TALISMAN_CHANCE).toBe(1 / 5);
+    expect(TALISMAN_DROPS.natureTalisman.chance).toBe(1 / 5);
     const won = (roll: number) => {
       let fixed: number | null = null;
       const random = seeded();

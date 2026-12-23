@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { emptyBank, emptyInventory, type Bank, type Inventory } from "@wowrs/shared";
+import { TALISMAN_DROPS, emptyBank, emptyInventory, type Bank, type Inventory } from "@wowrs/shared";
 import type { JobEvent } from "./jobs";
 import type { Ball } from "./ball";
-import { DragonTalisman, FIRE_TALISMAN_CHANCE } from "./dragonTalisman";
+import { DragonTalisman } from "./dragonTalisman";
 import type { QuestWorld } from "./quests";
 import { testGoblin, testPlayer } from "./testBalls";
 
@@ -29,7 +29,7 @@ const has = (p: Ball) => [...(p.inventory ?? []), ...(p.bank ?? []).map((s) => s
 
 describe("the Fire Talisman of the Dragon", () => {
   it("drops 1 in 200 times", () => {
-    expect(FIRE_TALISMAN_CHANCE).toBe(1 / 200);
+    expect(TALISMAN_DROPS.fireTalisman.chance).toBe(1 / 200);
     const [a, b] = [fighter("a"), fighter("b")];
     expect(defeat([0.005, 0], [a, b])).toEqual([]);
     expect(has(a) + has(b)).toBe(0);

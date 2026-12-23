@@ -1,4 +1,7 @@
 import {
+  ARMOUR_DEFENCE_PERCENT,
+  ARMOUR_DROP_LEVELS,
+  ARMOUR_PIECES,
   BOUNTY_KILLS,
   BULLET_DAMAGE,
   CHAT_HISTORY,
@@ -36,6 +39,10 @@ import {
   SAVE_INTERVAL_MS,
   SNOW_SLOW_PERCENT,
   SUPER_HOT_FLOOR_DAMAGE_PERCENT,
+  TALISMAN_DROPS,
+  TALISMAN_PERCENT,
+  TALISMANS,
+  armourItem,
   elementMatchups,
   levelForXp,
   mapAltars,
@@ -213,6 +220,27 @@ function creatureTable(types: readonly NpcType[]): HelpBlock {
   };
 }
 
+/** A chance as a percentage: "1.25%". */
+const percent = (chance: number) => `${Number((chance * 100).toFixed(2))}%`;
+
+/** The talismans, with the boss that leaves each and how often. */
+function talismanRows(): HelpTable["rows"] {
+  return (Object.keys(TALISMAN_DROPS) as (keyof typeof TALISMAN_DROPS)[]).map((item) => {
+    const { boss, chance } = TALISMAN_DROPS[item];
+    return [{ icon: { item }, text: ITEMS[item].name }, `+${TALISMAN_PERCENT}% ${TALISMANS[item]} damage`, boss, `${percent(chance)} (1 in ${Math.round(1 / chance)})`];
+  });
+}
+
+/** Every creature that drops armour, with the element of that armour and how often, the lowest level first. */
+function armourDropRows(): HelpTable["rows"] {
+  return NPC_TYPES.toSorted((a, b) => npcLevel(a) - npcLevel(b)).map((t) => [
+    { icon: { npc: t.name }, text: t.name },
+    String(npcLevel(t)),
+    { icon: { element: t.element }, text: (t.switchesElement?.elements ?? [t.element]).map(capital).join(" or ") },
+    percent(npcLevel(t) / ARMOUR_DROP_LEVELS),
+  ]);
+}
+
 const JOB_PLACES: Record<(typeof JOB_IDS)[number], string> = {
   fishing: "The pier, east of the town",
   woodcutting: "The woodcutter's hut, west of the town",
@@ -276,7 +304,6 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `After ${seconds(REGEN_DELAY_MS)} without damage you get ${DEFAULT_REGEN_PERCENT}% of your health back per second, also while you walk.`,
       `A health potion gives ${POTION_HEAL_PERCENT}% right away, also in a fight. You can drink one every ${seconds(POTION_COOLDOWN_MS)}.`,
       "When you die you lose nothing: you keep your levels, spells, items and coins. You start again in the town with full health.",
-      "Armour does nothing yet.",
     ],
   },
   {
@@ -334,6 +361,26 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `The Captain in the barracks, in the north-west of the town, pays you for hunting: he gives you a bounty to defeat ${BOUNTY_KILLS} different creatures of one kind in the mountains, Stonecrown and Frostpeak. Each one counts only once and gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins. How far you are stands below your health and under Bounties in the menu. You can always ask him for something else.`,
       "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
       "The buttons below your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
+    ],
+  },
+  {
+    title: "Equipment",
+    blocks: [
+      "Click a piece of equipment in your inventory to put it on. It only works while you wear it, and you need no level for it. When several players fought a creature, a drop goes to a random one of them.",
+      { heading: "Talismans" },
+      "You wear a talisman as an amulet, so only one at a time.",
+      { table: { head: ["Talisman", "Effect", "Dropped by", "Drop rate"], rows: talismanRows() } },
+      { heading: "Elemental armour" },
+      `Each piece you wear takes ${ARMOUR_DEFENCE_PERCENT}% off the damage from opponents of its element: ${ARMOUR_PIECES.length * ARMOUR_DEFENCE_PERCENT}% for a full set. You can mix the elements.`,
+      {
+        table: {
+          head: ["Element", ...ARMOUR_PIECES.map(({ piece }) => piece)],
+          rows: ELEMENTS.map((e) => [elementCell(e), ...ARMOUR_PIECES.map(({ piece }) => ({ icon: { item: armourItem(e, piece) }, text: "" }))]),
+        },
+      },
+      { heading: "Armour drop rates" },
+      `A creature drops armour of its own element. The higher its level, the more often: ${percent(1 / ARMOUR_DROP_LEVELS)} for each level. Which of the ${ARMOUR_PIECES.length} pieces it is, is random, so one certain piece is ${ARMOUR_PIECES.length} times as rare. The Dragon drops armour of the element it has when it dies.`,
+      { table: { head: ["Creature", "Level", "Armour", "Drop rate"], rows: armourDropRows() } },
     ],
   },
   {

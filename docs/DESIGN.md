@@ -1349,8 +1349,9 @@ combat style. Armour does nothing yet; it is only displayed.
     1+ around the town, 20+ the Driftmoor Coast, 30+ Frelyord, 40+ the mountains, and 60+ the final boss (the Eldergrove Ancient).
     It fits in the window without scrolling on a laptop screen.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
-    elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come
+    elements, jobs, altars, equipment and creatures); a link goes back to the list, another one to the next topic. The numbers come
     from the game rules. It does not give away the solutions of a quest.
+    The topic Equipment shows all talismans and elemental armour with their drop rates, but leaves out the Giant's Ring.
 
 ### Tutorial tasks
 - Right below the menu (below the "Save progress" button of guests, when it is there) a task list in the style of the

@@ -14,6 +14,7 @@ import {
   PROJECTILES,
   SHAKE_RANGES,
   STRONG_DAMAGE_MULTIPLIER,
+  TALISMAN_DROPS,
   TRUNK_PHASE,
   inGrove,
   perElement,
@@ -179,7 +180,7 @@ export class EldergroveBoss implements Quest {
     leaveTalisman(this.world, players, {
       boss: ELDERGROVE_ANCIENT,
       item: "natureTalisman",
-      chance: NATURE_TALISMAN_CHANCE,
+      chance: TALISMAN_DROPS.natureTalisman.chance,
       found: "A green leaf lies in the ash, untouched by the fire.",
       lost: "it withers",
     });
@@ -490,9 +491,6 @@ export class EldergroveBoss implements Quest {
     return from[Math.min(from.length - 1, Math.floor(this.world.random() * from.length))];
   }
 }
-
-/** The chance that it leaves a Nature Talisman, every time it is defeated. */
-export const NATURE_TALISMAN_CHANCE = 1 / 5;
 
 /** Nobody hurts the creatures in the grove from outside it. */
 const GROVE_WARD: Ward = { factor: (hit) => (inGrove(hit.from) ? undefined : 0) };
