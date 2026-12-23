@@ -89,5 +89,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.17",
     "date": "2026-12-23",
     "text": "- New players start as earth; the Wizard of the starting zone gives 3 times the XP and changes style every 6 seconds\n- The inventory is open when you come into the game; Tab still closes it\n- Jobs have no level requirement anymore, and give 20% less XP and 50% less coins\n- How to play: a topic Equipment with all talismans and elemental armour and their drop rates\n- Decoration: where plants, stones and trees are on the maps\n- Decoration on both maps: flowers, shrubs, stones and more to walk over, and trees on rock, mountains and volcanoes"
+  },
+  {
+    "version": "0.0.18",
+    "date": "2026-12-23",
+    "text": "- The Wizard of the starting zone has 600 health and 8 attack: a new character has to dodge to win"
   }
 ];
