@@ -33,9 +33,8 @@ describe("the spell under the mouse", () => {
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);
 
-  it("has the 7 elements in order with keys 1 to 7", () => {
+  it("has the 7 elements in order", () => {
     expect(slots.map((s) => s.element)).toEqual([...ELEMENTS]);
-    expect(slots.map((s) => s.key)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
   it("is horizontally centered", () => {

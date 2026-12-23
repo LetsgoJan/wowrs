@@ -1,4 +1,5 @@
 import { COMBAT_STYLES, ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@wowrs/shared";
+import { keys } from "./keyBindings";
 import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
 import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
@@ -20,7 +21,6 @@ const XP_COLORS = { fill: "#ab47bc", background: "#e0e0e0", text: "#000" };
 
 export interface ElementSlot {
   element: Element;
-  key: number;
   /** Center of the ball. */
   x: number;
   y: number;
@@ -41,7 +41,7 @@ export function elementBarLayout(screenWidth: number, screenHeight: number): Ele
   const xpBarY = screenHeight - MARGIN_BOTTOM - XP_BAR_HEIGHT;
   const levelY = xpBarY - XP_GAP - LEVEL_TEXT_HEIGHT / 2;
   const y = levelY - LEVEL_TEXT_HEIGHT / 2 - XP_GAP - ACTIVE_BORDER / 2 - ELEMENT_BAR_RADIUS;
-  return ELEMENTS.map((element, i) => ({ element, key: i + 1, x: left + i * step, y, levelY, xpBarY }));
+  return ELEMENTS.map((element, i) => ({ element, x: left + i * step, y, levelY, xpBarY }));
 }
 
 /** The recall spell: a small ball right of the last elemental spell, with its key in it. */
@@ -78,15 +78,16 @@ export function drawStyleButtons(ctx: CanvasRenderingContext2D, screenWidth: num
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  styleButtonPositions(screenWidth, screenHeight).forEach((b, i) => {
+  styleButtonPositions(screenWidth, screenHeight).forEach((b) => {
     drawSpellBall(ctx, b.x, b.y, STYLE_RADIUS, STYLE_COLOR, b.style === active ? 6 : BORDER);
     drawStyleIcon(ctx, b.style, b.x, b.y, STYLE_RADIUS * 1.5);
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#000";
-    ctx.strokeText(`Shift ${i + 1}`, b.x, b.y - STYLE_RADIUS - 12);
+    const width = STYLE_RADIUS * 2 + STYLE_GAP - 4;
+    ctx.strokeText(keys.label(b.style), b.x, b.y - STYLE_RADIUS - 12, width);
     ctx.fillStyle = "#fff";
-    ctx.fillText(`Shift ${i + 1}`, b.x, b.y - STYLE_RADIUS - 12);
+    ctx.fillText(keys.label(b.style), b.x, b.y - STYLE_RADIUS - 12, width);
   });
   ctx.restore();
 }
@@ -106,7 +107,7 @@ export function drawRecallSpell(ctx: CanvasRenderingContext2D, screenWidth: numb
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   drawSpellBall(ctx, x, y, RECALL_RADIUS, RECALL_COLOR, active ? 6 : BORDER);
-  drawKey(ctx, "B", x, y + 1);
+  drawKey(ctx, keys.label("recall"), x, y + 1, RECALL_RADIUS * 2 - 6);
   ctx.restore();
 }
 
@@ -127,25 +128,25 @@ function drawSpellBall(ctx: CanvasRenderingContext2D, x: number, y: number, radi
   ctx.stroke();
 }
 
-/** A key in white with a black outline: readable on every color. */
-function drawKey(ctx: CanvasRenderingContext2D, key: string, x: number, y: number): void {
-  ctx.font = `bold ${SPELL_PARTS.key.size}px system-ui, sans-serif`;
+/** A key in white with a black outline: readable on every color. A long name ("Page Up") is smaller. */
+function drawKey(ctx: CanvasRenderingContext2D, key: string, x: number, y: number, maxWidth: number): void {
+  ctx.font = `bold ${key.length > 1 ? SPELL_PARTS.key.longSize : SPELL_PARTS.key.size}px system-ui, sans-serif`;
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#000";
-  ctx.strokeText(key, x, y);
+  ctx.strokeText(key, x, y, maxWidth);
   ctx.fillStyle = "#fff";
-  ctx.fillText(key, x, y);
+  ctx.fillText(key, x, y, maxWidth);
 }
 
 /**
  * Inside each spell ball, from top to bottom: the symbol of the element on a small stone, a lock
- * if the spell is locked, and the key number. Offsets from the center of the ball.
+ * if the spell is locked, and its key. Offsets from the center of the ball.
  */
 export const SPELL_PARTS = {
   symbol: { dy: -17, radius: 21 },
   lock: { dy: 13, width: 14, height: 10, shackle: 4.5 },
-  key: { dy: 32, size: 22 },
-  /** On the right, its height exactly halfway between the lock and the key number; `width` is room for "+50%". */
+  key: { dy: 32, size: 22, longSize: 12 },
+  /** On the right, its height exactly halfway between the lock and the key; `width` is room for "+50%". */
   matchup: { dx: 23, dy: 22.5, size: 11, width: 25 },
 };
 const MATCHUP_COLORS = { strong: "#76ff5a", weak: "#ff8a80" };
@@ -220,7 +221,7 @@ export function drawElementBar(
       if (!growing) drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
     }
 
-    drawKey(ctx, String(slot.key), slot.x, slot.y + SPELL_PARTS.key.dy);
+    drawKey(ctx, keys.label(slot.element), slot.x, slot.y + SPELL_PARTS.key.dy, 64);
     const matchup = active ? matchupPercent(active, slot.element) : 0;
     if (matchup !== 0) drawMatchup(ctx, slot, matchup);
 

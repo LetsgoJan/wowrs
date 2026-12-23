@@ -1,4 +1,4 @@
-/** The 7 elements, in the order of keys 1 to 7. */
+/** The 7 elements, in the order of their keys. */
 export const ELEMENTS = ["fire", "lava", "earth", "nature", "ice", "water", "air"] as const;
 
 export type Element = (typeof ELEMENTS)[number];
@@ -15,13 +15,6 @@ export const ELEMENT_COLORS: Record<Element, string> = {
 
 export function isElement(value: unknown): value is Element {
   return typeof value === "string" && (ELEMENTS as readonly string[]).includes(value);
-}
-
-/** Key "1".."7" -> element, otherwise null. */
-export function elementForKey(key: string): Element | null {
-  const index = Number(key) - 1;
-  if (!/^[1-7]$/.test(key)) return null;
-  return ELEMENTS[index];
 }
 
 /**

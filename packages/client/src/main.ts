@@ -53,6 +53,7 @@ import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import { listenToKeyboard } from "./input";
+import { keys, loadKeyboardLayout } from "./keyBindings";
 import { ChatBox } from "./chatBox";
 import { ChatPanel } from "./chatPanel";
 import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
@@ -753,7 +754,9 @@ const releaseKeys = listenToKeyboard({
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
   onChatOpen: () => openChat(),
-}, () => myId !== null && !firstStart.isActive());
+}, keys, () => myId !== null && !firstStart.isActive());
+
+void loadKeyboardLayout();
 
 // Where the mouse is over the game, for the tooltips of items.
 let mouse: { x: number; y: number } | null = null;

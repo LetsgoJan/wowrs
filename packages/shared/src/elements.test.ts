@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   ELEMENTS,
   ELEMENT_COLORS,
-  elementForKey,
   elementDamageMultiplier,
   elementMatchups,
 } from "./index";
@@ -11,14 +10,6 @@ describe("elements", () => {
   it("has 7 elements, each with a color", () => {
     expect(ELEMENTS).toHaveLength(7);
     for (const e of ELEMENTS) expect(ELEMENT_COLORS[e]).toMatch(/^#[0-9a-f]{6}$/i);
-  });
-
-  it("maps keys 1 to 7 to the elements", () => {
-    expect(elementForKey("1")).toBe("fire");
-    expect(elementForKey("7")).toBe("air");
-    expect(elementForKey("0")).toBeNull();
-    expect(elementForKey("8")).toBeNull();
-    expect(elementForKey("w")).toBeNull();
   });
 });
 
