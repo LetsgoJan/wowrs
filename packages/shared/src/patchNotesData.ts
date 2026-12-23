@@ -99,5 +99,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.19",
     "date": "2026-12-23",
     "text": "- The Wizard of the starting zone has 6 attack instead of 8\n- The baby NPCs around the town always give full XP, also when you kill the same one again\n- The battle with the Wizard of the starting zone begins with the player further away from him\n- The Wizard of the starting zone explains the combat triangle, also after he defeats you; until you defeat him you heal 3 times as fast, but not in the battle\n- The Wizard in Driftmoor explains the elements with pictures, before the elemental spells appear"
+  },
+  {
+    "version": "0.0.20",
+    "date": "2026-12-23",
+    "text": "- The starting zone has a road from where you begin to the Wizard, a pond and some trees\n- A small house next to the spawn in the starting zone, only as decoration\n- The house in the starting zone is further north, and the road begins at its door"
   }
 ];
