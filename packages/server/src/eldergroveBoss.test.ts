@@ -411,8 +411,8 @@ describe("the end of the fight", () => {
     expect([named(ANCIENT_ENT).length, named(ANCIENT_TREE).length]).toEqual([3, 1]);
   });
 
-  it("leaves at most one Nature Talisman, 1 in 80 times, for one of who fought it", () => {
-    expect(NATURE_TALISMAN_CHANCE).toBe(1 / 80);
+  it("leaves at most one Nature Talisman, 1 in 5 times, for one of who fought it", () => {
+    expect(NATURE_TALISMAN_CHANCE).toBe(1 / 5);
     const won = (roll: number) => {
       let fixed: number | null = null;
       const random = seeded();
@@ -424,8 +424,8 @@ describe("the end of the fight", () => {
       world.damage(boss().id, 1e6);
       return ["a", "b"].flatMap((id) => ball(id).inventory!.filter((i) => i === "natureTalisman")).length;
     };
-    expect(won(0.0124)).toBe(1);
-    expect(won(0.0126)).toBe(0);
+    expect(won(0.19)).toBe(1);
+    expect(won(0.21)).toBe(0);
   });
 });
 

@@ -68,7 +68,7 @@ export const BRUTE_TYPE = seaMonster(TIDE_BRUTE, 14, 1700, 65, 60, 110);
 export const SEA_MONSTER_TYPES: readonly CalledNpcType[] = [WARDEN_TYPE, SAILOR_TYPE, WARDEN_SAILOR_TYPE, CRAWLER_TYPE, BRUTE_TYPE];
 
 /** The chance that the Tide Warden leaves a Water Talisman, every time he is beaten. */
-export const TALISMAN_CHANCE = 1 / 200;
+export const TALISMAN_CHANCE = 1 / 80;
 
 /** The first wave, one at each of LANDING_PLACES. */
 export const FIRST_WAVE = [CRAWLER_TYPE, SAILOR_TYPE, BRUTE_TYPE, SAILOR_TYPE] as const;

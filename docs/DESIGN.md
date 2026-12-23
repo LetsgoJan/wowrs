@@ -610,7 +610,7 @@
 - Attacks from outside the grove do no damage to the boss, its branches and the creatures.
 - Reset: when no player is left in the grove (dead or gone), the creatures, branches and bullets are gone and it walks back to the middle, in phase 1 with full health.
   Until it is there nothing can hurt it (the blue circle of evading). It stays awake: the fight begins again when a player is in the grove. The Ancient Ents only come back after it was defeated.
-- Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places. It leaves a Nature Talisman 1 in 80 times (see Inventory and coins).
+- Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places. It leaves a Nature Talisman 1 in 5 times (see Inventory and coins).
 - When the server restarts, it begins with the tree asleep.
 
 ## Elements (7 kinds of characters)
@@ -1507,13 +1507,13 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   Letting go anywhere else, or on its own slot, changes nothing. So a click on an item counts when the button is let go. It
   works the same with the shop, the bank or the General Store open. The order is saved with the character.
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
-  bonus. Its only source is the Tide Warden (see Quests): 1 in 200 every time he is beaten. It is
+  bonus. Its only source is the Tide Warden (see Quests): 1 in 80 every time he is beaten. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
 - Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 200
   every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
   random. That player is told so, and the others who got it. It goes into the inventory, or into the bank when that is full;
   without room in either it is lost. It is drawn as a flame in a gold disc on a cord.
-- Nature Talisman: the same for nature. Its only source is the Eldergrove Ancient: 1 in 80 every time it is defeated, one for one of
+- Nature Talisman: the same for nature. Its only source is the Eldergrove Ancient: 1 in 5 every time it is defeated, one for one of
   the players who fought it, in the same way. It is drawn as a green leaf in a wooden disc on a cord. All talismans are worn as an
   amulet, so a player wears only one of them at a time.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
@@ -1956,7 +1956,7 @@ The attack on the village:
   no damage until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
-- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 200 (see Inventory and coins).
+- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 80 (see Inventory and coins).
   It goes into the inventory, or into the bank when that is full; without room in either it is lost, and the player is told so.
 - Nobody respawns. The battle is lost when the player dies, recalls or disconnects. Who dies starts again in the town, as always. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again, with the same black screen

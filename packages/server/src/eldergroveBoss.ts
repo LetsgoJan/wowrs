@@ -489,7 +489,7 @@ export class EldergroveBoss implements Quest {
 }
 
 /** The chance that it leaves a Nature Talisman, every time it is defeated. */
-export const NATURE_TALISMAN_CHANCE = 1 / 80;
+export const NATURE_TALISMAN_CHANCE = 1 / 5;
 
 /** Nobody hurts the creatures in the grove from outside it. */
 const GROVE_WARD: Ward = { factor: (hit) => (inGrove(hit.from) ? undefined : 0) };
