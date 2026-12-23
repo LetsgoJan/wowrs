@@ -195,9 +195,9 @@ export function coinsText(coins: number): string {
   return Math.floor(coins).toLocaleString("en-US");
 }
 
-/** Opens and closes the inventory screen; it starts closed, and opens on the view it had. */
+/** Opens and closes the inventory screen; it is open when the player comes into the game, and opens on the view it had. */
 export class InventoryScreen {
-  open = false;
+  open = true;
   view: BagView = "inventory";
 
   toggle(): void {
@@ -210,8 +210,9 @@ export class InventoryScreen {
     this.view = "inventory";
   }
 
+  /** As it is when the player comes into the game. */
   reset(): void {
-    this.open = false;
+    this.open = true;
     this.view = "inventory";
   }
 }

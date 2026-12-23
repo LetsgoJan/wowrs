@@ -1567,7 +1567,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars). It opens on
   the view it had, but the shop, the bank and the General Store open it on the inventory.
 - The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
-  it the 28 slots as square boxes. It starts closed.
+  it the 28 slots as square boxes. It is open when the player comes into the game; closed with Tab it stays closed, also after dying.
 - Both are saved with the character (see Characters and saving) and kept when dying.
 - Only the player itself is told its coins and inventory (not the other players), and only when
   they change.

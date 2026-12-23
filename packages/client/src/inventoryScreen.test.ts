@@ -3,16 +3,16 @@ import { ELEMENTS, EQUIPMENT_SLOTS } from "@wowrs/shared";
 import { InventoryScreen, SLOT_SIZE, coinsText, equipmentSlotAt, insideInventory, inventoryLayout, skillAt, slotAt, tabAt, type Rect } from "./inventoryScreen";
 
 describe("inventory screen", () => {
-  it("starts closed and opens and closes with each toggle", () => {
+  it("starts open, closes and opens with each toggle, and is open again the next time in the game", () => {
     const screen = new InventoryScreen();
-    expect(screen.open).toBe(false);
-    screen.toggle();
     expect(screen.open).toBe(true);
     screen.toggle();
     expect(screen.open).toBe(false);
     screen.toggle();
+    expect(screen.open).toBe(true);
+    screen.toggle();
     screen.reset();
-    expect(screen.open).toBe(false);
+    expect(screen.open).toBe(true);
   });
 
   it("puts 28 slots in 4 columns and 7 rows, bottom right, below the coin pouch", () => {
