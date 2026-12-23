@@ -2204,7 +2204,7 @@ The attack on the village:
 - A player in the game (or dead) is saved first and goes on right away with the change, as if it just joined: what it
   was doing stops. With another name it is told so, like when it changes its name itself. A deleted player loses its
   connection.
-- A new name takes the posts, comments and votes along. A deleted character leaves its posts, comments and votes.
+- A new name takes the posts, comments, votes and matches in the arena along. A deleted character leaves its posts, comments and votes.
   Deleting a post deletes its votes and comments.
 - The accounts of developers cannot be deleted or renamed, and no account can get the name of a developer: whoever has
   that name is a developer.

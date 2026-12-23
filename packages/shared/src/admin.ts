@@ -1,5 +1,5 @@
 import { COMBAT_STYLES, type CombatStyle } from "./combatStyles";
-import { BOARD_COMMENT_MAX, BOARD_TABS, BOARD_TEXT_MAX, BOARD_TITLE_MAX } from "./board";
+import { BOARD_COMMENT_MAX, BOARD_TABS, BOARD_TEXT_MAX, BOARD_TITLE_MAX, NEWS_TEXT_MAX } from "./board";
 import { MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "./constants";
 import { FRIEND_MESSAGE_MAX } from "./friends";
 import { ELEMENTS, type Element } from "./elements";
@@ -105,7 +105,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("tab", "Tab", "choice", { options: BOARD_TABS }),
     editable("author", "Author", "text", { max: MAX_NAME_LENGTH }),
     editable("title", "Title", "text", { max: BOARD_TITLE_MAX }),
-    editable("text", "Text", "area", { max: BOARD_TEXT_MAX }),
+    editable("text", "Text", "area", { max: NEWS_TEXT_MAX, note: `At most ${BOARD_TEXT_MAX} characters on the dev and community tabs.` }),
     readOnly("implemented_at", "Implemented at", "time"),
     editable("implemented", "Implemented", "choice", { options: YES_NO, note: "Only posts of the dev and community tabs. Yes: it is in the game (from now, when it was not yet)." }),
     editable("version", "Version", "text", { max: ADMIN_VERSION_MAX, note: "Only patch notes: the version they are of. Empty: none." }),

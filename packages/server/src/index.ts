@@ -130,6 +130,7 @@ const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
   fallbackElement: () => STARTER_ELEMENT,
   validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
   isPlaying: (name) => characters.connectionOf(name) !== undefined,
+  onRenamed: (name, newName) => arenaStore.rename(name, newName),
 });
 // The leaderboard: made anew at most every few seconds, with the players in the game as they are now.
 const leaderboard = new LeaderboardCache(() => characters.leaderboard(sockets.keys()));

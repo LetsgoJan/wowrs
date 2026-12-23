@@ -8,6 +8,8 @@ import {
   BOARD_COMMENT_MAX,
   BOARD_TABS,
   BOARD_TEXT_MAX,
+  NEWS_TEXT_MAX,
+  isNewsTab,
   ELEMENTS,
   INVENTORY_SLOTS,
   JOIN_ERROR_TEXT,
@@ -101,6 +103,8 @@ export interface AdminOptions {
   /** Can a player stand here? */
   validPlace(map: MapId, x: number, y: number): boolean;
   isPlaying(name: string): boolean;
+  /** A character got another name: what is not in the tables here goes along (its matches in the arena). */
+  onRenamed(name: string, newName: string): void;
   now?: () => number;
 }
 
@@ -213,7 +217,7 @@ export class AdminTables {
 
   /** Changes the given values of a row, or makes a new row. `pinHash`: the hash of the new PIN, if there is one. */
   save(table: AdminTable, key: string | null, values: AdminValues, pinHash: string | null = null): AdminChange {
-    return this.transaction(() => {
+    const change = this.transaction((): AdminChange => {
       switch (table) {
         case "characters":
           return this.saveCharacter(key, values, pinHash);
@@ -227,6 +231,8 @@ export class AdminTables {
           return { key: this.social.save(table, key, values), items: [] };
       }
     });
+    if (table === "characters" && key !== null && change.key !== key) this.options.onRenamed(key, change.key);
+    return change;
   }
 
   /** Deletes a row; a post goes with its votes and comments. Returns the posts that look different. */
@@ -240,6 +246,8 @@ export class AdminTables {
         case "board_items": {
           const row = this.item(key);
           if (!row) return [];
+          // Deleted patch notes do not come back at the next start.
+          if (row.version !== null) this.db.prepare("INSERT OR IGNORE INTO board_deleted_versions (version) VALUES (?)").run(row.version);
           this.db.prepare("DELETE FROM board_items WHERE id = ?").run(row.id);
           this.db.prepare("DELETE FROM board_votes WHERE item_id = ?").run(row.id);
           this.db.prepare("DELETE FROM board_comments WHERE item_id = ?").run(row.id);
@@ -440,7 +448,8 @@ export class AdminTables {
     const author = this.account("Author", values.author, row?.author);
     const title = values.title === undefined && row ? row.title : cleanBoardTitle(values.title ?? "");
     if (!title) throw new AdminError("Give it a title.");
-    const text = values.text === undefined && row ? row.text : cleanBoardText(values.text ?? "", BOARD_TEXT_MAX);
+    const text = values.text === undefined && row ? row.text : cleanBoardText(values.text ?? "", NEWS_TEXT_MAX);
+    if (text !== row?.text && !isNewsTab(tab) && [...text].length > BOARD_TEXT_MAX) throw new AdminError(`Text: at most ${BOARD_TEXT_MAX} characters on this tab.`);
     const implemented = values.implemented === undefined ? (row?.implemented_at ?? null) !== null : choice("board_items", "implemented", values.implemented, YES_NO) === "yes";
     if (implemented && !IMPLEMENTABLE_TABS.includes(tab)) throw new AdminError("Implemented: only posts of the dev and community tabs can be in the game.");
     const implementedAt = implemented ? (row?.implemented_at ?? this.now()) : null;

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import { ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@wowrs/shared";
+import { ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, BOARD_TEXT_MAX, NEWS_TEXT_MAX, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@wowrs/shared";
 import { AdminError } from "./adminError";
 import { AdminTables } from "./adminTables";
 import { Board } from "./board";
@@ -29,11 +29,13 @@ function setup() {
   const board = new Board(path, ["Dev"], now);
   const friends = new Friends(path, now);
   const chat = new SqliteChatStore(path);
-  const tables = new AdminTables(path, { devAccounts: new Set(["Dev"]), fallbackElement: () => "fire", validPlace: () => true, isPlaying: () => false, now });
+  const renamed: [string, string][] = [];
+  const onRenamed = (name: string, newName: string) => renamed.push([name, newName]);
+  const tables = new AdminTables(path, { devAccounts: new Set(["Dev"]), fallbackElement: () => "fire", validPlace: () => true, isPlaying: () => false, onRenamed, now });
   const db = new DatabaseSync(path);
   open.push(store, board, friends, chat, tables, db);
   for (const name of ["Alice", "Bob", "Cy"]) store.create(name, "hash", progress());
-  return { store, friends, chat, tables, db };
+  return { store, board, friends, chat, tables, db, renamed };
 }
 
 const progress = (changes: Partial<SavedProgress> = {}): SavedProgress => ({ ...parseProgress("{}", "fire"), ...changes });
@@ -53,6 +55,15 @@ describe("the admin tables", () => {
 });
 
 describe("the admin tables: characters", () => {
+  it("tell when a character got another name, and only then", () => {
+    const { tables, renamed } = setup();
+    tables.save("characters", "Alice", { coins: "5" });
+    refused(() => tables.save("characters", "Alice", { name: "Bob" }));
+    expect(renamed).toEqual([]);
+    tables.save("characters", "Alice", { name: "Anna" });
+    expect(renamed).toEqual([["Alice", "Anna"]]);
+  });
+
   it("show and change the pet, the counters and the tutorial", () => {
     const { tables } = setup();
     expect(tables.open("characters", "Alice")).toMatchObject({ pet: "none", counts: "{}", tutorial: "{}", explored: "Nothing", reset_explored: "no" });
@@ -98,6 +109,24 @@ describe("the admin tables: characters", () => {
 });
 
 describe("the admin tables: posts", () => {
+  it("keep a long text of news whole, and refuse one that is too long for the other tabs", () => {
+    const { tables } = setup();
+    const long = "x".repeat(NEWS_TEXT_MAX);
+    const news = tables.save("board_items", null, { tab: "announcements", author: "Alice", title: "News", text: "Short" });
+    tables.save("board_items", news.key, { text: long });
+    expect(tables.open("board_items", news.key)).toMatchObject({ text: long });
+    const post = tables.save("board_items", null, { tab: "dev", author: "Alice", title: "Boats", text: "x".repeat(BOARD_TEXT_MAX) });
+    refused(() => tables.save("board_items", post.key, { text: "x".repeat(BOARD_TEXT_MAX + 1) }));
+  });
+
+  it("deleted patch notes do not come back at the next start", () => {
+    const { board, tables } = setup();
+    const notes = [{ version: "1.0.0", date: "2026-01-01", text: "- New" }];
+    expect(board.addPatchNotes(notes)).toEqual(["1.0.0"]);
+    tables.delete("board_items", tables.list("board_items", "", 0).rows[0]!.key);
+    expect(board.addPatchNotes(notes)).toEqual([]);
+  });
+
   it("show and change whether a post is implemented, and the version of patch notes", () => {
     const { tables } = setup();
     const { key } = tables.save("board_items", null, { tab: "dev", author: "Alice", title: "Boats", text: "Please", implemented: "yes" });

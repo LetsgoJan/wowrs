@@ -42,6 +42,7 @@ async function setup() {
     fallbackElement: () => "fire",
     validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
     isPlaying: (name) => characters.connectionOf(name) !== undefined,
+    onRenamed: () => {},
   });
   open.push(store, board, tables);
   const replies: AdminReply[] = [];
