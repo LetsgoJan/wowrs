@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
+import { GUEST_KEEP_MS, MAX_MESSAGE_BYTES, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
 import { attemptAll } from "./attemptAll";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
@@ -30,8 +30,6 @@ import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 const ENV_FILE = resolve(import.meta.dirname, "../../../.env");
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
-/** No client message comes near this; it stops anyone from filling memory with huge messages. */
-const MAX_MESSAGE_BYTES = 8192;
 /** How often guests that did not play for GUEST_KEEP_MS are removed. */
 const GUEST_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 /** The built client (npm run build), served when present. In development Vite serves it instead. */

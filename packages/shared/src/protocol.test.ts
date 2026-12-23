@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
+  ADMIN_FIELDS,
+  ADMIN_TABLES,
+  BOARD_TITLE_MAX,
+  MAX_MESSAGE_BYTES,
+  NEWS_TEXT_MAX,
   parseClientMessage,
   parseServerMessage,
   encodeKeys,
@@ -161,6 +166,21 @@ describe("job messages", () => {
     expect(parseServerMessage('{"type":"potionCooldown","ms":3000}')).toEqual({ type: "potionCooldown", ms: 3000 });
     expect(parseServerMessage('{"type":"potionCooldown"}')).toBeNull();
     expect(parseServerMessage('{"type":"hint","text":null}')).toEqual({ type: "hint", text: null });
+  });
+});
+
+describe("the biggest messages", () => {
+  const bytes = (msg: unknown) => new TextEncoder().encode(JSON.stringify(msg)).length;
+
+  it("the longest news fits, also with only emoji", () => {
+    expect(bytes({ type: "boardPost", tab: "announcements", title: "😀".repeat(BOARD_TITLE_MAX), text: "😀".repeat(NEWS_TEXT_MAX) })).toBeLessThan(MAX_MESSAGE_BYTES);
+  });
+
+  it("a change of every field of a row in the admin window fits, also when every character is a quote", () => {
+    for (const table of ADMIN_TABLES) {
+      const values = Object.fromEntries(ADMIN_FIELDS[table].filter((f) => f.edit).map((f) => [f.name, '"'.repeat(f.max ?? 100)]));
+      expect(bytes({ type: "adminSave", table, key: "x", values })).toBeLessThan(MAX_MESSAGE_BYTES);
+    }
   });
 });
 

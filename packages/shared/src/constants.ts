@@ -60,6 +60,12 @@ export const PIN_ATTEMPT_WINDOW_MS = 5 * 60 * 1000;
 /** Every player in the world is saved this often. */
 export const SAVE_INTERVAL_MS = 30000;
 
+/**
+ * The server closes the connection of a client that sends a bigger message (bytes), so nobody can fill its memory.
+ * The longest news and the biggest change in the admin window fit.
+ */
+export const MAX_MESSAGE_BYTES = 128 * 1024;
+
 /** Port of the game server when no PORT environment variable is set (local development). */
 export const SERVER_PORT = 2567;
 
