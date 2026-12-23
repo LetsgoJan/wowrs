@@ -79,5 +79,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.15",
     "date": "2026-12-23",
     "text": "- The settings window is twice as wide\n- Arena board in the barracks: free for all, duels and ranked matches, with a match history\n- The Water Talisman drops 1 in 80 times (was 200), the Nature Talisman 1 in 5 (was 80)\n- The spell buttons are lower, exactly next to the button for ranged\n- Items stack in the bank without a limit, and can be dragged in it and to and from the inventory\n- A kill that counts for your bounty ends the 50% XP of repeat kills, for all creatures\n- The 50% XP of repeat kills lasts 2 minutes (was 5)\n- A sword swing does less to each target the more it hits: 85% for two, 70% for three, 60% for four or more"
+  },
+  {
+    "version": "0.0.16",
+    "date": "2026-12-23",
+    "text": "- The Dragon switches between fire and lava every 3 seconds\n- New players start in a starting zone, where they first have to defeat the Wizard\n- The arena of the Eldergrove Ancient follows the shape of the light grass, 50 units larger"
   }
 ];
