@@ -1,5 +1,6 @@
 import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@wowrs/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
+import { element } from "./dom";
 import { HelpWindow } from "./helpWindow";
 import { keys, type KeyAction } from "./keyBindings";
 import { KeysTab } from "./keysTab";
@@ -182,18 +183,11 @@ export class Menu {
   }
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", className = ""): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  if (className) el.className = className;
-  return el;
-}
-
 /** One slider per kind of sound, with its name and its volume. */
 function fillSettings(parent: Element, volumes: Volumes, handlers: MenuHandlers): void {
   for (const channel of SOUND_CHANNELS) {
-    const row = element("label", "", "volume");
-    const value = element("output", `${volumes[channel]}%`);
+    const row = element("label", "volume");
+    const value = element("output", "", `${volumes[channel]}%`);
     const slider = element("input");
     slider.type = "range";
     slider.min = "0";
@@ -210,14 +204,14 @@ function fillSettings(parent: Element, volumes: Volumes, handlers: MenuHandlers)
     slider.addEventListener("change", () => handlers.onVolumeSet(channel));
     // Dragged with the mouse: the keyboard goes back to the game.
     slider.addEventListener("pointerup", () => slider.blur());
-    row.append(element("span", CHANNEL_NAMES[channel]), value, slider);
+    row.append(element("span", "", CHANNEL_NAMES[channel]), value, slider);
     parent.append(row);
   }
 }
 
 function fillDebug(parent: Element, handlers: MenuHandlers): void {
   for (const { text, key, message } of DEBUG_BUTTONS) {
-    const button = element("button", "", "plank small");
+    const button = element("button", "plank small");
     const name = () => void (button.textContent = key ? `${text} (${keys.label(key)})` : text);
     name();
     keys.onChange(name);

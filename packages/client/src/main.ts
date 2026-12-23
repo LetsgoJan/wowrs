@@ -67,9 +67,10 @@ import { ChatBox } from "./chatBox";
 import { ChatPanel } from "./chatPanel";
 import { SpellUnlocks, unlockedAtAltar } from "./spellUnlock";
 import type { ActionHint } from "./actionHint";
-import { ShopScreen, articleAt, insideShop, nearWizard } from "./shopScreen";
-import { BankScreen, bankTarget, nearBanker } from "./bankScreen";
-import { StoreScreen, nearShopkeeper, storeTarget } from "./storeScreen";
+import { articleAt, insideShop, nearWizard } from "./shopScreen";
+import { bankTarget, nearBanker } from "./bankScreen";
+import { nearShopkeeper, storeTarget } from "./storeScreen";
+import { TalkWindow } from "./talkWindow";
 import { HealthBarFader } from "./healthBar";
 import { XpBarFader } from "./xpBar";
 import { LevelUpPopups } from "./levelUpPopups";
@@ -347,7 +348,7 @@ function hideDeath(): void {
 }
 
 // The Wizard's shop: opened by the server (E at a Wizard); E, Escape or walking away closes it.
-const shop = new ShopScreen();
+const shop = new TalkWindow();
 
 function closeShop(): void {
   if (!shop.open) return;
@@ -356,7 +357,7 @@ function closeShop(): void {
 }
 
 // The bank: opened by the server (the Banker); E, Escape or walking away closes it.
-const bank = new BankScreen();
+const bank = new TalkWindow();
 
 function closeBank(): void {
   if (!bank.open) return;
@@ -365,7 +366,7 @@ function closeBank(): void {
 }
 
 // The General Store: opened by the server (the Shopkeeper); E, Escape or walking away closes it.
-const store = new StoreScreen();
+const store = new TalkWindow();
 
 function closeStore(): void {
   if (!store.open) return;
@@ -442,21 +443,28 @@ function sendView(): void {
 }
 window.addEventListener("resize", sendView);
 
+/** Forgets the balls and everything that flies, swings or pops up: others come in their place (another map, a private battle, the title screen). */
+function clearBalls(): void {
+  lastBalls = null;
+  snapshots.clear();
+  bullets.clear();
+  bulletSounds.clear();
+  projectiles.clear();
+  swings.clear();
+  damagePopups.clear();
+  stopShooting();
+}
+
 /** Back to the title screen, with a message; on the view it was on or another one. */
 function showTitle(message: string, view?: "menu" | "login"): void {
   socket = null;
   myId = null;
-  snapshots.clear();
+  clearBalls();
   healthBars.clear();
   xpBars.clear();
   levelUps.clear();
   zoneTitle.clear();
   spellUnlocks.clear();
-  bullets.clear();
-  projectiles.clear();
-  swings.clear();
-  damagePopups.clear();
-  stopShooting();
   inspect.reset();
   inventoryScreen.reset();
   inventoryDrag.cancel();
@@ -487,9 +495,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   bounties.update(null);
   actionHint = null;
   work = null;
-  lastBalls = null;
   jobRewarded = false;
-  bulletSounds.clear();
   hideDeath();
   guestPanel.reset();
   tutorialPanel.reset();
@@ -694,15 +700,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       if (msg.mapId !== mapId) {
         // Joined or teleported: start fresh on the new map.
         if (mapId !== null) sounds.add({ sound: "teleport" });
-        lastBalls = null;
-        bulletSounds.clear();
+        clearBalls();
         mapId = msg.mapId;
-        snapshots.clear();
-        bullets.clear();
-  projectiles.clear();
-  swings.clear();
-  damagePopups.clear();
-  stopShooting();
         inPrivate = msg.private ?? null;
         predictor.changeMap(walkingMap()!);
       } else if (inPrivate !== (msg.private ?? null)) {
@@ -710,14 +709,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         screenFade.arrive(now);
         inPrivate = msg.private ?? null;
         predictor.changeMap(walkingMap()!);
-        lastBalls = null;
-        bulletSounds.clear();
-        snapshots.clear();
-        bullets.clear();
-  projectiles.clear();
-  swings.clear();
-  damagePopups.clear();
-  stopShooting();
+        clearBalls();
       }
       const me = msg.balls.find((b) => b.id === myId);
       battlePart.update(inPrivate, msg.balls, mapId === "town" ? (me ?? fallen) : null);
@@ -831,7 +823,7 @@ canvas.addEventListener("wheel", (e) => {
 function coveredByPanel(x: number, y: number): boolean {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   const own = openBank();
-  return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (store.open && storeTarget(w, h, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
+  return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (store.open && storeTarget(w, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
 }
 
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
@@ -890,7 +882,7 @@ canvas.addEventListener("mousedown", (e) => {
     }
     return;
   }
-  const inStore = store.open ? storeTarget(w, h, e.offsetX, e.offsetY) : null;
+  const inStore = store.open ? storeTarget(w, e.offsetX, e.offsetY) : null;
   if (inStore) {
     if (inStore === "sellAll") send({ type: "storeSellAll" });
     return;

@@ -1,4 +1,4 @@
-import { BOUNTIES_DONE, BOUNTY_KILLS, BOUNTY_XP_PERCENT, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@wowrs/shared";
+import { BOUNTIES_DONE, BOUNTY_KILLS, BOUNTY_XP_PERCENT, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, TALK_HINT, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@wowrs/shared";
 import { addXp, updatePlayerStats, type Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 
@@ -14,7 +14,7 @@ export class Captain implements Quest {
   }
 
   actions(player: Ball): QuestAction[] {
-    return [{ place: CAPTAIN_PLACE, hint: "Press {action} to talk", act: () => this.talk(player) }];
+    return [{ place: CAPTAIN_PLACE, hint: TALK_HINT, act: () => this.talk(player) }];
   }
 
   defeated(): void {}

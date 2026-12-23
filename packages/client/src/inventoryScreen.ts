@@ -1,3 +1,4 @@
+import { insideRect, type Rect } from "./rect";
 import {
   ELEMENTS,
   ELEMENT_COLORS,
@@ -85,13 +86,6 @@ const COLORS = {
   level: "#fff",
 };
 
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export interface InventoryLayout {
   panel: Rect;
   /** The buttons of the views, in the order of BAG_VIEWS. */
@@ -164,8 +158,7 @@ export function slotAt(width: number, height: number, x: number, y: number): num
   return i < 0 ? null : i;
 }
 
-const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
-const indexAt = (rects: readonly Rect[], x: number, y: number) => rects.findIndex((r) => inside(r, x, y));
+const indexAt = (rects: readonly Rect[], x: number, y: number) => rects.findIndex((r) => insideRect(r, x, y));
 
 /** The view of which the button is under the point, or null. */
 export function tabAt(width: number, height: number, x: number, y: number): BagView | null {
@@ -180,14 +173,14 @@ export function equipmentSlotAt(width: number, height: number, x: number, y: num
 /** The skill under the point: an element in a combat style, "total", or null. */
 export function skillAt(width: number, height: number, x: number, y: number): Skill | null {
   const layout = inventoryLayout(width, height);
-  if (inside(layout.total, x, y)) return "total";
-  const cell = layout.skills.find((c) => inside(c.rect, x, y));
+  if (insideRect(layout.total, x, y)) return "total";
+  const cell = layout.skills.find((c) => insideRect(c.rect, x, y));
   return cell ? { element: cell.element, style: cell.style } : null;
 }
 
 /** Is the point (x, y) on the panel of the inventory screen? */
 export function insideInventory(width: number, height: number, x: number, y: number): boolean {
-  return inside(inventoryLayout(width, height).panel, x, y);
+  return insideRect(inventoryLayout(width, height).panel, x, y);
 }
 
 /** The number of coins as shown in the pouch, e.g. "1,234". */
@@ -322,7 +315,7 @@ function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, posse
 
   // The slots, each with the picture of its item.
   layout.slots.forEach((s, i) => {
-    const target = dragged !== null && inside(s, dragged.x, dragged.y);
+    const target = dragged !== null && insideRect(s, dragged.x, dragged.y);
     drawBox(ctx, s, target ? COLORS.activeTab : COLORS.slot, target ? COLORS.activeBorder : COLORS.slotBorder);
     const item = possessions.inventory[i];
     if (dragged?.from.in === "inventory" && dragged.from.slot === i) return;

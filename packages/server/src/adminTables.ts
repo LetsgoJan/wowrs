@@ -1,6 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import {
   ADMIN_CELL_MAX,
   ADMIN_FIELDS,
@@ -50,6 +48,7 @@ import {
   type Inventory,
   type MapId,
 } from "@wowrs/shared";
+import { openDatabase, rowId, transaction } from "./database";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 import { parseQuests } from "./quests";
 import { AdminError } from "./adminError";
@@ -138,8 +137,7 @@ export class AdminTables {
   private social: SocialTables;
 
   constructor(path: string, options: AdminOptions) {
-    mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
+    this.db = openDatabase(path);
     this.options = options;
     this.now = options.now ?? Date.now;
     this.social = new SocialTables(this.db, this.now);
@@ -215,7 +213,7 @@ export class AdminTables {
 
   /** Changes the given values of a row, or makes a new row. `pinHash`: the hash of the new PIN, if there is one. */
   save(table: AdminTable, key: string | null, values: AdminValues, pinHash: string | null = null): AdminChange {
-    const change = this.transaction((): AdminChange => {
+    const change = transaction(this.db, (): AdminChange => {
       switch (table) {
         case "characters":
           return this.saveCharacter(key, values, pinHash);
@@ -228,14 +226,14 @@ export class AdminTables {
         default:
           return { key: this.social.save(table, key, values), items: [] };
       }
-    });
+    }, "BEGIN IMMEDIATE");
     if (table === "characters" && key !== null && change.key !== key) this.options.onRenamed(key, change.key);
     return change;
   }
 
   /** Deletes a row; a post goes with its votes and comments. Returns the posts that look different. */
   delete(table: AdminTable, key: string): number[] {
-    return this.transaction(() => {
+    return transaction(this.db, () => {
       switch (table) {
         case "characters":
           if (this.options.devAccounts.has(key)) throw new AdminError("The account of a developer cannot be deleted: somebody else could take its name.");
@@ -267,23 +265,11 @@ export class AdminTables {
           this.social.delete(table, key);
           return [];
       }
-    });
+    }, "BEGIN IMMEDIATE");
   }
 
   close(): void {
     this.db.close();
-  }
-
-  private transaction<T>(work: () => T): T {
-    this.db.exec("BEGIN IMMEDIATE");
-    try {
-      const result = work();
-      this.db.exec("COMMIT");
-      return result;
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
   }
 
   private listRow(table: AdminTable, raw: unknown): { key: string; cells: (string | number)[] } {
@@ -570,11 +556,6 @@ function shorten(text: string, max: number): string {
 
 function asValues(row: object | undefined): AdminValues | null {
   return row ? Object.fromEntries(Object.entries(row).map(([name, value]) => [name, String(value)])) : null;
-}
-
-/** An id from a key; 0 (no row has it) when it is not a number. */
-function rowId(key: string): number {
-  return /^\d{1,15}$/.test(key) ? Number(key) : 0;
 }
 
 function labelOf(table: AdminTable, field: string): string {

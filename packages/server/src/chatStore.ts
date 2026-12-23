@@ -1,7 +1,6 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync, type StatementSync } from "node:sqlite";
+import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { CHAT_HISTORY, isChatLine, type ChatLine } from "@wowrs/shared";
+import { openDatabase, transaction } from "./database";
 
 /** Where the last lines of the chat are kept, so they are still there after a restart. */
 export interface ChatStore {
@@ -20,9 +19,7 @@ export class SqliteChatStore implements ChatStore {
   private prune: StatementSync;
 
   constructor(path: string) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
-    this.db.exec("PRAGMA journal_mode = WAL");
+    this.db = openDatabase(path);
     // A chat line does not wait for the disk: only when the whole computer stops, the last lines can be lost.
     // This counts for this connection only, not for the characters.
     this.db.exec("PRAGMA synchronous = NORMAL");
@@ -37,15 +34,10 @@ export class SqliteChatStore implements ChatStore {
   }
 
   add(line: ChatLine): void {
-    this.db.exec("BEGIN");
-    try {
+    transaction(this.db, () => {
       const { lastInsertRowid } = this.insert.run(JSON.stringify(line));
       this.prune.run(Number(lastInsertRowid) - CHAT_HISTORY);
-      this.db.exec("COMMIT");
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
+    });
   }
 
   close(): void {

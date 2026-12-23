@@ -1,3 +1,4 @@
+import { capitalize } from "./text";
 import { PATCH_NOTES } from "./patchNotesData";
 
 /**
@@ -53,7 +54,7 @@ export function patchNotesText(subjects: readonly string[]): string {
     .map((s) => s.trim())
     .filter((s) => s && !NOT_NEWS.test(s))
     .map((s) => s.replace(PART, ""))
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
+    .map(capitalize);
   const unique = [...new Set(lines)];
   return unique.length > 0 ? unique.map((l) => `- ${l}`).join("\n") : "- Small fixes.";
 }

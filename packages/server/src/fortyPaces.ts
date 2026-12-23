@@ -1,4 +1,4 @@
-import { COINS_EARNED, count } from "@wowrs/shared";
+import { COINS_EARNED, capitalize, count } from "@wowrs/shared";
 import {
   ALDOUS,
   ALDOUS_CAPE_SPOT,
@@ -266,7 +266,7 @@ export class FortyPaces implements Quest {
       speaker: MAUD,
       text: "(She does not run. She sits down, and pulls her apron straight.)\nWill you keep the lamps burning, afterwards? There are ships.\n(Choose the element that gets the XP.)",
       options: ELEMENTS.map((element) => ({
-        text: element.charAt(0).toUpperCase() + element.slice(1),
+        text: capitalize(element),
         choose: () => this.finish(player, s, "death", element),
       })),
     };

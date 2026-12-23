@@ -1,7 +1,6 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { ARENA_HISTORY_PAGE_SIZE, type ArenaMatch } from "@wowrs/shared";
+import { openDatabase } from "./database";
 
 /**
  * The match history of the arena (see Arena in docs/DESIGN.md): every duel and ranked match, in a table of its own in
@@ -12,9 +11,7 @@ export class ArenaStore {
   private db: DatabaseSync;
 
   constructor(path: string) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
-    this.db.exec("PRAGMA journal_mode = WAL");
+    this.db = openDatabase(path);
     this.db.exec("CREATE TABLE IF NOT EXISTS arena_matches (id INTEGER PRIMARY KEY AUTOINCREMENT, name_a TEXT NOT NULL, name_b TEXT NOT NULL, details TEXT NOT NULL)");
   }
 

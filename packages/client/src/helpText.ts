@@ -66,6 +66,7 @@ import {
   PROJECTILES,
   SHOOTING_SLOW_PERCENT,
   STYLE_BONUS,
+  capitalize,
 } from "@wowrs/shared";
 
 /**
@@ -75,7 +76,6 @@ import {
 
 const number = (n: number) => n.toLocaleString("en-US");
 const seconds = (ms: number) => `${ms / 1000} seconds`;
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const scrollPrice = shopArticle("teleportScroll")!.price;
 const potionPrice = shopArticle("healthPotion")!.price;
 
@@ -120,8 +120,8 @@ export interface HelpTopic {
   blocks: readonly HelpBlock[];
 }
 
-const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { element }, text: capital(element) + (level === undefined ? "" : ` ${level}`) });
-const names = (elements: readonly Element[]) => elements.map(capital).join(", ");
+const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { element }, text: capitalize(element) + (level === undefined ? "" : ` ${level}`) });
+const names = (elements: readonly Element[]) => elements.map(capitalize).join(", ");
 
 const KEYS: readonly (readonly [string, string])[] = [
   ["{up} {left} {down} {right} or arrows", "Walk. Two keys together: diagonal"],
@@ -156,7 +156,7 @@ function altarRows(): HelpTable["rows"] {
   const altars = mapAltars(MAPS.frelyord);
   return ELEMENTS.map((element) => {
     const altar = altars.find((a) => a.element === element)!;
-    return [elementCell(element), capital(direction(altar.x - tileCenter(spawn.tileX), altar.y - tileCenter(spawn.tileY)))];
+    return [elementCell(element), capitalize(direction(altar.x - tileCenter(spawn.tileX), altar.y - tileCenter(spawn.tileY)))];
   });
 }
 
@@ -227,7 +227,7 @@ function armourDropRows(): HelpTable["rows"] {
   return NPC_TYPES.toSorted((a, b) => npcLevel(a) - npcLevel(b)).map((t) => [
     { icon: { npc: t.name }, text: t.name },
     String(npcLevel(t)),
-    { icon: { element: t.element }, text: (t.switchesElement?.elements ?? [t.element]).map(capital).join(" or ") },
+    { icon: { element: t.element }, text: (t.switchesElement?.elements ?? [t.element]).map(capitalize).join(" or ") },
     percent(npcLevel(t) / ARMOUR_DROP_LEVELS),
   ]);
 }

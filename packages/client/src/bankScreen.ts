@@ -1,7 +1,7 @@
 import { BANKER, BANK_RANGE, ITEMS, type Bank, type BallState } from "@wowrs/shared";
 import type { DraggedItem } from "./inventoryDrag";
 import { drawItem } from "./itemIcons";
-import type { Rect } from "./inventoryScreen";
+import { insideRect, type Rect } from "./rect";
 
 /**
  * The bank window (see Bank in docs/DESIGN.md): a panel in the middle of the screen with the slots of the bank, opened by the
@@ -26,15 +26,6 @@ const COLORS = {
   target: "rgba(255, 255, 255, 0.28)",
   targetBorder: "#f5c542",
 };
-
-/** Opened by the server (talking to the Banker); E, Escape or walking away closes it. */
-export class BankScreen {
-  open = false;
-
-  reset(): void {
-    this.open = false;
-  }
-}
 
 export interface BankLayout {
   panel: Rect;
@@ -65,14 +56,12 @@ export function bankLayout(width: number, height: number, slotCount: number): Ba
   };
 }
 
-const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
-
 /** What is under the point (screen pixels): a bank slot, the "Deposit all" button, the rest of the panel, or null. */
 export function bankTarget(width: number, height: number, bank: Bank, x: number, y: number): { slot: number } | "depositAll" | "panel" | null {
   const layout = bankLayout(width, height, bank.length);
-  if (!inside(layout.panel, x, y)) return null;
-  if (inside(layout.depositAll, x, y)) return "depositAll";
-  const slot = layout.slots.findIndex((s) => inside(s, x, y));
+  if (!insideRect(layout.panel, x, y)) return null;
+  if (insideRect(layout.depositAll, x, y)) return "depositAll";
+  const slot = layout.slots.findIndex((s) => insideRect(s, x, y));
   return slot < 0 ? "panel" : { slot };
 }
 
@@ -126,7 +115,7 @@ export function drawBank(ctx: CanvasRenderingContext2D, width: number, height: n
 
   layout.slots.forEach((s, i) => {
     ctx.lineWidth = 1;
-    const target = dragged !== null && inside(s, dragged.x, dragged.y);
+    const target = dragged !== null && insideRect(s, dragged.x, dragged.y);
     ctx.fillStyle = target ? COLORS.target : COLORS.slot;
     ctx.fillRect(s.x, s.y, s.width, s.height);
     ctx.strokeStyle = target ? COLORS.targetBorder : COLORS.slotBorder;

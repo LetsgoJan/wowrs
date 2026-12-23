@@ -1,8 +1,7 @@
-import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE, TALK_HINT } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import type { Dialog, Quest, QuestAction, QuestWorld } from "./quests";
 
-const TALK_HINT = "Press {action} to talk";
 
 /**
  * The Shopkeeper of the General Store (see General Store in docs/DESIGN.md): a talk opens the store, where the player

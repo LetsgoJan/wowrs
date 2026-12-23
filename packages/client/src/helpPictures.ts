@@ -1,4 +1,4 @@
-import { NPC_TYPES, STYLE_BONUS, elementCircle, elementMatchups } from "@wowrs/shared";
+import { NPC_TYPES, STYLE_BONUS, capitalize, elementCircle, elementMatchups } from "@wowrs/shared";
 import { drawSymbolStone } from "./altars";
 import { isAncientBoss } from "./ancientBoss";
 import { drawAncientTree } from "./ancientTree";
@@ -124,7 +124,7 @@ export function styleTriangle(size: number): HTMLCanvasElement {
       ctx.font = "14px Georgia, serif";
       ctx.textAlign = i === 0 ? "left" : "center";
       const [dx, dy] = i === 0 ? [disc + 6, 0] : [0, disc + 15];
-      ctx.fillText(style.charAt(0).toUpperCase() + style.slice(1), x + dx, y + dy);
+      ctx.fillText(capitalize(style), x + dx, y + dy);
     });
     bonusText(ctx, `+${Math.round((STYLE_BONUS - 1) * 100)}%`, 10);
   });

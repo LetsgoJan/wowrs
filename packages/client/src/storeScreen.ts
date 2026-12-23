@@ -1,5 +1,5 @@
 import { ARMOUR_SELL_PRICE, SHOPKEEPER, STORE_RANGE, type BallState } from "@wowrs/shared";
-import type { Rect } from "./inventoryScreen";
+import { insideRect, type Rect } from "./rect";
 
 /**
  * The General Store window (see General Store in docs/DESIGN.md): a small panel in the middle at the top of the screen,
@@ -19,33 +19,22 @@ const COLORS = {
   button: "rgba(255, 255, 255, 0.18)",
 };
 
-/** Opened by the server (talking to the Shopkeeper); E, Escape or walking away closes it. */
-export class StoreScreen {
-  open = false;
-
-  reset(): void {
-    this.open = false;
-  }
-}
-
 export interface StoreLayout {
   panel: Rect;
   sellAll: Rect;
 }
 
-/** Where the panel and its button go on a screen of width x height. */
-export function storeLayout(width: number, _height: number): StoreLayout {
+/** Where the panel and its button go on a screen of this width. */
+export function storeLayout(width: number): StoreLayout {
   const panel = { x: Math.round((width - WIDTH) / 2), y: TOP, width: WIDTH, height: HEIGHT };
   return { panel, sellAll: { x: panel.x + (WIDTH - BUTTON.width) / 2, y: panel.y + HEIGHT - PADDING - BUTTON.height, ...BUTTON } };
 }
 
-const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
-
 /** What is under the point (screen pixels): the "Sell all armour" button, the rest of the panel, or null. */
-export function storeTarget(width: number, height: number, x: number, y: number): "sellAll" | "panel" | null {
-  const layout = storeLayout(width, height);
-  if (!inside(layout.panel, x, y)) return null;
-  return inside(layout.sellAll, x, y) ? "sellAll" : "panel";
+export function storeTarget(width: number, x: number, y: number): "sellAll" | "panel" | null {
+  const layout = storeLayout(width);
+  if (!insideRect(layout.panel, x, y)) return null;
+  return insideRect(layout.sellAll, x, y) ? "sellAll" : "panel";
 }
 
 /** Is the player within STORE_RANGE of the Shopkeeper? The store closes when it is not. */
@@ -54,8 +43,8 @@ export function nearShopkeeper(me: BallState, balls: readonly BallState[]): bool
 }
 
 /** Draws the store window. Expects a context in screen coordinates. */
-export function drawStore(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  const { panel, sellAll } = storeLayout(width, height);
+export function drawStore(ctx: CanvasRenderingContext2D, width: number): void {
+  const { panel, sellAll } = storeLayout(width);
   ctx.save();
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(panel.x, panel.y, panel.width, panel.height);

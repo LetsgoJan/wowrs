@@ -6,12 +6,12 @@ import {
   BANK_SLOTS_STEP,
   BANK_UPGRADE_COST,
   BANK_UPGRADE_TEXT,
+  TALK_HINT,
   emptyBank,
 } from "@wowrs/shared";
 import type { Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 
-const TALK_HINT = "Press {action} to talk";
 
 /**
  * The Banker in the starter town (see Bank in docs/DESIGN.md): a talk opens an account, the bank

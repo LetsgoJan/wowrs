@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ELEMENTS, EQUIPMENT_SLOTS } from "@wowrs/shared";
-import { InventoryScreen, SLOT_SIZE, coinsText, equipmentSlotAt, insideInventory, inventoryLayout, skillAt, slotAt, tabAt, type Rect } from "./inventoryScreen";
+import { InventoryScreen, SLOT_SIZE, coinsText, equipmentSlotAt, insideInventory, inventoryLayout, skillAt, slotAt, tabAt } from "./inventoryScreen";
+import type { Rect } from "./rect";
 
 describe("inventory screen", () => {
   it("starts open, closes and opens with each toggle, and is open again the next time in the game", () => {

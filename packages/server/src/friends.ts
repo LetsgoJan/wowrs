@@ -1,6 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import {
   CHAT_TOO_FAST,
   FRIEND_MESSAGE_INTERVAL_MS,
@@ -9,6 +7,7 @@ import {
   cleanFriendMessage,
   type FriendMessage,
 } from "@wowrs/shared";
+import { openDatabase, transaction } from "./database";
 
 /** The friends and requests of a player, without who is online (the server knows that). */
 export interface FriendList {
@@ -33,10 +32,8 @@ export class Friends {
   private lastSent = new Map<string, number>();
 
   constructor(path: string, now: () => number = Date.now) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.now = now;
-    this.db = new DatabaseSync(path);
-    this.db.exec("PRAGMA journal_mode = WAL");
+    this.db = openDatabase(path);
     this.db.exec(`CREATE TABLE IF NOT EXISTS friend_requests (
       sender TEXT NOT NULL,
       receiver TEXT NOT NULL,
@@ -131,7 +128,7 @@ export class Friends {
     if (!this.hasRequest(sender, name)) return { error: `${sender} did not ask you.` };
     const full = this.fullError(name, sender);
     if (full) return { error: full };
-    this.transaction(() => {
+    transaction(this.db, () => {
       this.deleteRequests(name, sender);
       this.db.prepare("INSERT OR IGNORE INTO friendships (a, b, created_at) VALUES (?, ?, ?)").run(sender, name, this.now());
     });
@@ -151,7 +148,7 @@ export class Friends {
   /** The two are not friends any more; their messages go too. False when they were not friends. */
   remove(name: string, friend: string): boolean {
     if (!this.areFriends(name, friend)) return false;
-    this.transaction(() => {
+    transaction(this.db, () => {
       this.db.prepare("DELETE FROM friendships WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)").run(name, friend, friend, name);
       this.db.prepare("DELETE FROM friend_messages WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?)").run(name, friend, friend, name);
       this.db.prepare("DELETE FROM friend_reads WHERE (reader = ? AND friend = ?) OR (reader = ? AND friend = ?)").run(name, friend, friend, name);
@@ -180,7 +177,7 @@ export class Friends {
     const last = this.lastSent.get(name);
     if (last !== undefined && now - last < FRIEND_MESSAGE_INTERVAL_MS) return { error: CHAT_TOO_FAST };
     this.lastSent.set(name, now);
-    this.transaction(() => {
+    transaction(this.db, () => {
       this.db.prepare("INSERT INTO friend_messages (sender, receiver, text, created_at) VALUES (?, ?, ?, ?)").run(name, friend, text, now);
       // Only the last ones are kept.
       this.db
@@ -221,17 +218,5 @@ export class Friends {
     if (this.friendsOf(name).length >= MAX_FRIENDS) return `You have ${MAX_FRIENDS} friends already, the most you can have.`;
     if (this.friendsOf(other).length >= MAX_FRIENDS) return `${other} has ${MAX_FRIENDS} friends already, the most anyone can have.`;
     return null;
-  }
-
-  private transaction<T>(work: () => T): T {
-    this.db.exec("BEGIN");
-    try {
-      const result = work();
-      this.db.exec("COMMIT");
-      return result;
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
   }
 }

@@ -1,6 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import {
   BOARD_COMMENTS_SHOWN,
   BOARD_COMMENT_INTERVAL_MS,
@@ -20,6 +18,7 @@ import {
   type BoardTab,
   type BoardVote,
 } from "@wowrs/shared";
+import { openDatabase, transaction } from "./database";
 
 /** A player in the game, as the board knows it. */
 export interface BoardMember {
@@ -64,11 +63,9 @@ export class Board {
   private lastComment = new Map<string, number>();
 
   constructor(path: string, devs: Iterable<string>, now: () => number = Date.now) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.devs = new Set(devs);
     this.now = now;
-    this.db = new DatabaseSync(path);
-    this.db.exec("PRAGMA journal_mode = WAL");
+    this.db = openDatabase(path);
     this.db.exec(`CREATE TABLE IF NOT EXISTS board_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       tab TEXT NOT NULL,
@@ -236,19 +233,14 @@ export class Board {
     const row = this.row(member, id);
     if (!row) return true;
     if (!this.canDelete(member, row.author)) return false;
-    this.db.exec("BEGIN");
-    try {
+    transaction(this.db, () => {
       // Deleted patch notes do not come back at the next start.
       const { version } = this.db.prepare("SELECT version FROM board_items WHERE id = ?").get(id) as { version: string | null };
       if (version !== null) this.db.prepare("INSERT OR IGNORE INTO board_deleted_versions (version) VALUES (?)").run(version);
       this.db.prepare("DELETE FROM board_items WHERE id = ?").run(id);
       this.db.prepare("DELETE FROM board_votes WHERE item_id = ?").run(id);
       this.db.prepare("DELETE FROM board_comments WHERE item_id = ?").run(id);
-      this.db.exec("COMMIT");
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
+    });
     return true;
   }
 
@@ -267,16 +259,11 @@ export class Board {
 
   /** An account has another name: what it wrote and voted goes along. A vote left by a deleted account with that name makes way. */
   rename(name: string, newName: string): void {
-    this.db.exec("BEGIN");
-    try {
+    transaction(this.db, () => {
       this.db.prepare("UPDATE board_items SET author = ? WHERE author = ?").run(newName, name);
       this.db.prepare("UPDATE board_comments SET author = ? WHERE author = ?").run(newName, name);
       this.db.prepare("UPDATE OR REPLACE board_votes SET voter = ? WHERE voter = ?").run(newName, name);
-      this.db.exec("COMMIT");
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
+    });
     const at = this.lastComment.get(name);
     this.lastComment.delete(name);
     if (at !== undefined) this.lastComment.set(newName, at);

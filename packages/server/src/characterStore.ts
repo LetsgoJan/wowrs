@@ -1,7 +1,6 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import type { Element } from "@wowrs/shared";
+import { openDatabase, transaction } from "./database";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 
 export interface StoredCharacter {
@@ -140,9 +139,7 @@ export class SqliteCharacterStore implements CharacterStore {
     private fallbackElement: () => Element,
     private now: () => number = Date.now,
   ) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
-    this.db.exec("PRAGMA journal_mode = WAL");
+    this.db = openDatabase(path);
     this.db.exec(`CREATE TABLE IF NOT EXISTS characters (
       name TEXT PRIMARY KEY,
       pin_hash TEXT NOT NULL,
@@ -189,7 +186,7 @@ export class SqliteCharacterStore implements CharacterStore {
   addPlayTime(entries: readonly { name: string; ms: number }[]): void {
     if (entries.length === 0) return;
     const update = this.db.prepare("UPDATE characters SET total_play_ms = total_play_ms + ? WHERE name = ?");
-    this.transaction(() => {
+    transaction(this.db, () => {
       for (const { name, ms } of entries) update.run(Math.round(ms), name);
     });
   }
@@ -234,20 +231,9 @@ export class SqliteCharacterStore implements CharacterStore {
     if (entries.length === 0) return;
     const update = this.db.prepare("UPDATE characters SET progress = ?, updated_at = ? WHERE name = ?");
     const now = this.now();
-    this.transaction(() => {
+    transaction(this.db, () => {
       for (const { name, progress } of entries) update.run(serializeProgress(progress), now, name);
     });
-  }
-
-  private transaction(work: () => void): void {
-    this.db.exec("BEGIN");
-    try {
-      work();
-      this.db.exec("COMMIT");
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
   }
 
   close(): void {

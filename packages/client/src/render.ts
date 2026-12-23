@@ -16,6 +16,7 @@ import {
   type QuestView,
   type WorkState,
   STAY_SPEECH,
+  capitalize,
 } from "@wowrs/shared";
 import { drawDragged, drawInventory, type Bag } from "./inventoryScreen";
 import type { DraggedItem } from "./inventoryDrag";
@@ -295,7 +296,7 @@ export function render(
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
   // With balanced levels (in the arena) the spells show those.
   const styleXp = me?.balanced ? perElement(BALANCED_XP) : me?.styleXp ? me.styleXp[me.style] : (me?.elementXp ?? null);
-  const styleLabel = me ? me.style.charAt(0).toUpperCase() + me.style.slice(1) : "Level";
+  const styleLabel = me ? capitalize(me.style) : "Level";
   if (!own.noSpells) drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
   if (!own.noSpells) drawRecallSpell(ctx, width, height, me?.recall !== undefined);
   drawStyleButtons(ctx, width, height, me ? me.style : null);
@@ -305,7 +306,7 @@ export function render(
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
   if (own.bank) drawBank(ctx, width, height, own.bank, own.dragged);
-  if (own.store) drawStore(ctx, width, height);
+  if (own.store) drawStore(ctx, width);
   if (own.dragged) drawDragged(ctx, own.dragged);
   if (own.mouse) {
     const text =

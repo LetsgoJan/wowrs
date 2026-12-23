@@ -1,4 +1,5 @@
 export * from "./constants";
+export * from "./text";
 export * from "./elements";
 export * from "./inventory";
 export * from "./equipment";

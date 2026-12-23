@@ -1,5 +1,6 @@
 import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@wowrs/shared";
 import { drawItem } from "./itemIcons";
+import { insideRect, type Rect } from "./rect";
 
 /**
  * The Wizard's shop (see Elemental spells in docs/DESIGN.md): a panel in the middle of the screen
@@ -13,17 +14,9 @@ const PADDING = 10;
 const ICON_SIZE = 32;
 const COLORS = { background: "rgba(0, 0, 0, 0.6)", row: "rgba(255, 255, 255, 0.08)", text: "#fff", price: "#ffd54f", sold: "#9e9e9e" };
 
-export class ShopScreen {
-  open = false;
-
-  reset(): void {
-    this.open = false;
-  }
-}
-
 export interface ShopLayout {
-  panel: { x: number; y: number; width: number; height: number };
-  rows: { x: number; y: number; width: number; height: number }[];
+  panel: Rect;
+  rows: Rect[];
 }
 
 export function shopLayout(width: number, height: number): ShopLayout {
@@ -40,14 +33,13 @@ export function shopLayout(width: number, height: number): ShopLayout {
 
 /** The article under the point (screen pixels), or null. */
 export function articleAt(width: number, height: number, x: number, y: number): ShopArticle | null {
-  const i = shopLayout(width, height).rows.findIndex((r) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+  const i = shopLayout(width, height).rows.findIndex((r) => insideRect(r, x, y));
   return i < 0 ? null : SHOP_ARTICLES[i];
 }
 
 /** Is the point inside the shop panel? (Then a click does not go to the game.) */
 export function insideShop(width: number, height: number, x: number, y: number): boolean {
-  const { panel } = shopLayout(width, height);
-  return x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height;
+  return insideRect(shopLayout(width, height).panel, x, y);
 }
 
 /** Is the player within WIZARD_RANGE of a Wizard? The shop closes when it is not, and near it T teleports. */

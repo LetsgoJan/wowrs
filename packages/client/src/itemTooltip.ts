@@ -1,4 +1,4 @@
-import { ARMOUR_SELL_PRICE, ITEMS, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type Element, type EquipmentSlot, type ItemType } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, ITEMS, capitalize, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@wowrs/shared";
 import { keys } from "./keyBindings";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
@@ -41,7 +41,7 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
     const slot = equipmentSlotAt(...at);
     if (!slot) return null;
     const worn = bag.possessions.equipment[slot];
-    return worn ? itemText(worn, "Click to take off") : capital(slot);
+    return worn ? itemText(worn, "Click to take off") : capitalize(slot);
   }
   const slot = slotAt(...at);
   const item = slot === null ? null : bag.possessions.inventory[slot];
@@ -50,7 +50,6 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   return itemText(item, useHint(item));
 }
 
-const capital = (text: Element | EquipmentSlot) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Health potion: click to drink", "Water Talisman: 10% more water damage while you wear it. Click to wear". */
 function itemText(item: ItemType, click: string | null): string {

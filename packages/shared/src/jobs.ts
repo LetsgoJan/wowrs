@@ -1,3 +1,4 @@
+import { capitalize } from "./text";
 import { BALL_RADIUS } from "./constants";
 import { type Element } from "./elements";
 import { type GameMap } from "./map";
@@ -69,10 +70,6 @@ export const JOB_LEAVE_RANGE = 60;
 export const JOB_NOTICE_MS = 3000;
 /** How long the "+45 coins" text after a success rises and fades (ms). */
 export const COIN_POPUP_MS = 1500;
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 /**
  * Why a player cannot do a job, or null when it can: it needs the job's element active, at any level. It tells which

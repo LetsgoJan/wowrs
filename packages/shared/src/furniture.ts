@@ -1,4 +1,4 @@
-import { type GameMap } from "./map";
+import type { GameMap } from "./map";
 
 /**
  * The furniture and decoration inside the houses (see Insides of houses in docs/DESIGN.md). A piece covers whole tiles

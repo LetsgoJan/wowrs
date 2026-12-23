@@ -8,6 +8,7 @@ import {
   type CombatStyle,
   type Element,
   type StyleLevels,
+  capitalize,
 } from "@wowrs/shared";
 
 interface Popup {
@@ -24,10 +25,6 @@ export interface VisiblePopup {
   alpha: number;
   /** How far the text has risen, in pixels. */
   rise: number;
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**

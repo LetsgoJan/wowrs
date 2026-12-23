@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { CHAT_MAX_LENGTH, FRIEND_MESSAGE_MAX, isChatLine, type AdminTable, type AdminValues, type ChatLine } from "@wowrs/shared";
+import { rowId } from "./database";
 import { AdminError } from "./adminError";
 
 /** The tables of the admin window that are not of the characters or the posts, votes and comments of the dev board. */
@@ -276,11 +277,6 @@ function cleanText(raw: string, max: number): string {
 function split(key: string): [string, string] {
   const slash = key.indexOf("/");
   return slash < 0 ? [key, ""] : [key.slice(0, slash), key.slice(slash + 1)];
-}
-
-/** An id from a key; 0 (no row has it) when it is not a number. */
-function rowId(key: string): number {
-  return /^\d{1,15}$/.test(key) ? Number(key) : 0;
 }
 
 function values(row: unknown): AdminValues | null {
