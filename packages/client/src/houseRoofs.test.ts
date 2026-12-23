@@ -167,7 +167,7 @@ describe("entrances", () => {
 
   it("gives every door in the starter town an entrance on its house", () => {
     const { roofs } = housePlan(TOWN_MAP);
-    const doorGroups = 30; // 16 town houses, the back door of the barracks, the woodcutter's hut, 5 houses in the fishing village, 4 huts of the pirates and 3 huts in the lumber camp
+    const doorGroups = 31; // 16 town houses, the back door of the barracks, the woodcutter's hut, 5 houses in the fishing village, 4 huts of the pirates, 3 huts in the lumber camp and the house in the starting zone
     expect(roofs.reduce((n, r) => n + r.entrances.length, 0)).toBe(doorGroups);
     expect(roofs.every((r) => r.shape === "hip" || r.shape === "gable")).toBe(true);
   });
