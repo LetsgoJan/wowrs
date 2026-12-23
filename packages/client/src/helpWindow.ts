@@ -1,37 +1,22 @@
 import { button, element } from "./dom";
-import { creaturePicture, elementRows, elementWheel, iconPicture, summaryPicture } from "./helpPictures";
-import { HELP_TOPICS, SUMMARY_FACTS, SUMMARY_KEYS, SUMMARY_LOOP, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
+import { creaturePicture, elementRows, elementWheel, iconPicture, styleTriangle } from "./helpPictures";
+import { HELP_TOPICS, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
 
 /**
- * The help window (see Menu in docs/DESIGN.md), with two tabs: the summary shows the game at one glance, and
- * the details start with a list of topics. A click on a topic shows it, with a button to go back.
+ * The help window (see Menu in docs/DESIGN.md), with two tabs: the summary shows the damage bonuses and where
+ * to go, and the details start with a list of topics. A click on a topic shows it, with a button to go back.
  */
 
-/** "Shift + click" as keys of a keyboard. */
-function keycaps(keys: string): HTMLElement {
-  const parts = keys.split(" + ").flatMap((key, i) => (i > 0 ? [" + ", element("kbd", "", key)] : [element("kbd", "", key)]));
-  return element("dt", "", ...parts);
-}
-
 function summary(): HTMLElement[] {
-  const loop = element(
-    "ol",
-    "help-loop",
-    ...SUMMARY_LOOP.map(({ picture, title, text }) => element("li", "", summaryPicture(picture, 84, 60), element("b", "", title), element("span", "", text))),
-  );
-  const keys = element("dl", "help-keys", ...SUMMARY_KEYS.flatMap(({ keys, does }) => [keycaps(keys), element("dd", "", does)]));
   const places = element(
     "ol",
     "help-places",
     ...SUMMARY_PLACES.map(({ level, place, npc }) => element("li", "", creaturePicture(npc, 40, 2), element("div", "", element("b", "", level), element("span", "", place)))),
   );
-  const facts = element("ul", "help-facts", ...SUMMARY_FACTS.map(({ picture, text }) => element("li", "", summaryPicture(picture, 30, 30), text)));
   return [
-    loop,
-    element("div", "help-middle", elementWheel(190), elementRows(190, 214), keys),
+    element("div", "help-bonuses", elementWheel(210), elementRows(190, 214), styleTriangle(210)),
     element("h3", "", "Where to go, by average level"),
     places,
-    facts,
   ];
 }
 

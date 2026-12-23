@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, elementDamageMultiplier } from "@wowrs/shared";
-import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_FACTS, SUMMARY_KEYS, SUMMARY_LOOP, SUMMARY_PLACES, direction, elementCircle, specials } from "./helpText";
+import { COMBAT_STYLES, ELEMENTS, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, styleDamageMultiplier } from "@wowrs/shared";
+import { isAncientBoss } from "./ancientBoss";
+import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, elementCircle, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";
 
 describe("the summary", () => {
@@ -10,13 +11,15 @@ describe("the summary", () => {
     circle.forEach((e, i) => expect(elementDamageMultiplier(e, circle[(i + 1) % circle.length])).toBe(STRONG_DAMAGE_MULTIPLIER));
   });
 
-  it("has little text, the numbers of the game rules and creatures that exist", () => {
-    const texts = [...SUMMARY_LOOP.map((s) => `${s.title} ${s.text}`), ...SUMMARY_KEYS.map((k) => k.does), ...SUMMARY_FACTS.map((f) => f.text), ...SUMMARY_PLACES.map((p) => p.place)].join(" ");
-    expect(texts.split(" ").length).toBeLessThan(110);
-    expect(texts).toContain("1,000 coins");
-    expect(texts).toContain("from level 5");
-    expect(texts).not.toMatch(/undefined|NaN/);
-    for (const { npc } of SUMMARY_PLACES) expect(npcDrawing(npc)).toBeDefined();
+  it("shows all combat styles in a circle in which each deals more damage to the next", () => {
+    const circle = styleCircle();
+    expect([...circle].sort()).toEqual([...COMBAT_STYLES].sort());
+    circle.forEach((s, i) => expect(styleDamageMultiplier(s, circle[(i + 1) % circle.length])).toBe(STYLE_BONUS));
+  });
+
+  it("tells where to go from which level, up to the final boss, with creatures that exist", () => {
+    expect(SUMMARY_PLACES.map((p) => `${p.level} ${p.place}`)).toEqual(["1+ Around the town", "20+ Driftmoor Coast", "30+ Frelyord", "40+ The mountains", "60+ Final boss"]);
+    for (const { npc } of SUMMARY_PLACES) expect(isAncientBoss({ name: npc }) || npcDrawing(npc) !== undefined).toBe(true);
   });
 });
 

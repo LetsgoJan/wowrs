@@ -617,72 +617,19 @@ a.plank.icon {
   list-style: none;
 }
 
-#help kbd {
-  display: inline-block;
-  padding: 1px 8px 2px;
-  border: 1px solid #a8946a;
-  border-bottom-width: 3px;
-  border-radius: 5px;
-  background: #33271d;
-  color: #fff4d8;
-  font: bold 14px/1.3 system-ui, sans-serif;
-}
-
-/* The summary: the steps of the game with arrows between them. */
-.help-loop {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 22px;
-}
-
-.help-loop li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 13px;
-  line-height: 1.25;
-  text-align: center;
-}
-
-.help-loop li + li::before {
-  content: "\25B6";
-  position: absolute;
-  top: 20px;
-  left: -19px;
-  color: var(--gold);
-  font-size: 17px;
-}
-
-.help-loop b,
 .help-places b {
   color: var(--gold);
   font: 400 20px/1.2 var(--medieval);
   letter-spacing: 0.03em;
 }
 
-.help-middle {
+/* The summary: the bonuses of the elements and the combat styles, next to each other. */
+.help-bonuses {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
   gap: 20px;
-  margin: 12px 0 4px;
-}
-
-.help-keys {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  align-items: center;
-  gap: 6px 14px;
-  font-size: 15px;
-}
-
-.help-keys dt {
-  text-align: right;
-}
-
-.help-keys dd {
-  margin: 0;
+  margin: 12px 0;
 }
 
 #help-summary h3 {
@@ -692,10 +639,10 @@ a.plank.icon {
 
 .help-places {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
-/* From green (easy) to red. */
+/* From green (easy) to red, and purple for the final boss. */
 .help-places li {
   display: flex;
   align-items: center;
@@ -722,24 +669,13 @@ a.plank.icon {
   --danger: #b3261e;
 }
 
+.help-places li:nth-child(5) {
+  --danger: #8e3bb0;
+}
+
 .help-places b,
 .help-places span {
   display: block;
-}
-
-#help .help-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 2px 14px;
-  margin-top: 10px;
-}
-
-.help-facts li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 1.2;
 }
 
 #help canvas {
@@ -747,16 +683,11 @@ a.plank.icon {
 }
 
 @media (max-width: 620px) {
-  .help-loop,
   .help-places {
     grid-template-columns: 1fr 1fr;
   }
 
-  .help-loop li + li::before {
-    content: none;
-  }
-
-  .help-middle {
+  .help-bonuses {
     flex-direction: column;
   }
 }

@@ -1297,11 +1297,10 @@ combat style. Armour does nothing yet; it is only displayed.
     up or down, full health and take 20 damage. This tab is only there in the game, and not when the
     server runs with NODE_ENV=production (the debug features do not work there).
 - How to play has two tabs:
-  - Summary (opens first): the game at one glance, for players who know games. Mostly pictures, with as little text as possible, and
-    only what is not obvious: the steps of the game (fighting, jobs, the teleport scroll, the altars, and the quest as the goal, with where it begins),
-    the circle of elements in which each is strong against the next (+50%), next to it a row for every element with the two
-    that deal +25% to it and the two it deals +25% to, the keys that the screen does not show by itself (not Enter: that is obvious),
-    where to go at which average level, and some facts (dying costs nothing, healing, the Wizard).
+  - Summary (opens first): mostly pictures, with as little text as possible, and only this: the circle of elements in which each
+    is strong against the next (+50%), next to it a row for every element with the two that deal +25% to it and the two it
+    deals +25% to, the combat triangle in which each style deals +30% to the next, and where to go at which average level:
+    1+ around the town, 20+ the Driftmoor Coast, 30+ Frelyord, 40+ the mountains, and 60+ the final boss (the Eldergrove Ancient).
     It fits in the window without scrolling on a laptop screen.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars and creatures); a link goes back to the list, another one to the next topic. The numbers come

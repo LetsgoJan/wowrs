@@ -4,7 +4,9 @@ import {
   CHAT_HISTORY,
   CHAT_INTERVAL_MS,
   CHAT_MAX_LENGTH,
+  COMBAT_STYLES,
   DEFAULT_REGEN_PERCENT,
+  ELDERGROVE_ANCIENT,
   ELEMENTS,
   ELEMENT_ADVANTAGES,
   GUEST_KEEP_MS,
@@ -44,7 +46,9 @@ import {
   OTHER_STYLE_WEIGHT,
   START_TOTAL_LEVEL,
   shopArticle,
+  styleBeats,
   tileCenter,
+  type CombatStyle,
   type Element,
   type ItemType,
   type NpcType,
@@ -54,8 +58,7 @@ import {
 } from "@wowrs/shared";
 
 /**
- * What the help window tells (see Menu in docs/DESIGN.md): the summary, for who knows games and only wants what is
- * not obvious, and the topics with every detail. Numbers come from the game rules.
+ * What the help window tells (see Menu in docs/DESIGN.md): the summary, with the damage bonuses and where to go, and the topics with every detail. Numbers come from the game rules.
  */
 
 const number = (n: number) => n.toLocaleString("en-US");
@@ -74,42 +77,25 @@ export function elementCircle(): Element[] {
   }
 }
 
+/** The combat styles in a circle: each deals more damage to the next one, and the last to the first. */
+export function styleCircle(): CombatStyle[] {
+  const circle: CombatStyle[] = [COMBAT_STYLES[0]];
+  for (;;) {
+    const next = COMBAT_STYLES.find((s) => styleBeats(circle[circle.length - 1], s))!;
+    if (circle.includes(next)) return circle;
+    circle.push(next);
+  }
+}
+
 /* ---- The summary ---- */
-
-/** The pictures of the summary (drawn in helpPictures.ts). */
-export type SummaryPicture = "fight" | "jobs" | "scroll" | "altar" | "quest" | "heart" | "wizard" | "death";
-
-/** The game in a few steps, from left to right. */
-export const SUMMARY_LOOP: readonly { picture: SummaryPicture; title: string; text: string }[] = [
-  { picture: "fight", title: "Click = attack", text: "Damage is XP for your active element" },
-  { picture: "jobs", title: "Jobs", text: `XP and coins, from level ${Math.min(...JOB_IDS.map((j) => JOBS[j].requiredLevel))}` },
-  { picture: "scroll", title: `${number(scrollPrice)} coins`, text: "Scroll to the land of Frelyord" },
-  { picture: "altar", title: "7 altars", text: "Each unlocks a spell for good" },
-  { picture: "quest", title: "The quest", text: "Level 40+: the cape on the coast in the south" },
-];
-
-/** The keys that the screen does not show by itself. */
-export const SUMMARY_KEYS: readonly { keys: string; does: string }[] = [
-  { keys: "Tab", does: "Inventory" },
-  { keys: "Q", does: "Quest log" },
-  { keys: "I", does: "Hold: all stats" },
-  { keys: "B", does: `Home: stand still ${RECALL_MS / 1000} s` },
-  { keys: "Shift + click", does: "Drop an item" },
-  { keys: "Shift + 1, 2, 3", does: "Melee, ranged, magic" },
-];
 
 /** Where to be at which average level, with a creature that lives there. */
 export const SUMMARY_PLACES: readonly { level: string; place: string; npc: string }[] = [
   { level: "1+", place: "Around the town", npc: "Baby Goblin" },
   { level: "20+", place: "Driftmoor Coast", npc: "Crab" },
-  { level: "25+", place: "Frelyord", npc: "Wolf" },
+  { level: "30+", place: "Frelyord", npc: "Wolf" },
   { level: "40+", place: "The mountains", npc: "Stone Golem" },
-];
-
-export const SUMMARY_FACTS: readonly { picture: SummaryPicture; text: string }[] = [
-  { picture: "death", text: "Dying costs nothing" },
-  { picture: "heart", text: `${REGEN_DELAY_MS / 1000} s without damage: you heal` },
-  { picture: "wizard", text: "Near the Wizard every spell works" },
+  { level: "60+", place: "Final boss", npc: ELDERGROVE_ANCIENT },
 ];
 
 /* ---- The topics ---- */
@@ -358,7 +344,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
             ["Eldergrove", "1 to 35", "West of the town. A forest like a maze, harder the further west you go. On the main path you are safe"],
             ["Stonecrown", "40 to 55", "North of the town. Valleys between the rocks. On the roads you are not safe"],
             ["Frostpeak", "40 to 55", "North of Stonecrown. Snow, a glacier, a fortress, and the nest of the Dragon"],
-            ["Frelyord", "25 to 60", "The other land, with the seven altars. Each lies deep inside a land of its own: a maze of forest, a swamp, burning fields, volcanoes that fire, canyons with a Giant, snowy passes and islands. The closer to an altar, the stronger the creatures"],
+            ["Frelyord", "30 to 60", "The other land, with the seven altars. Each lies deep inside a land of its own: a maze of forest, a swamp, burning fields, volcanoes that fire, canyons with a Giant, snowy passes and islands. The closer to an altar, the stronger the creatures"],
           ],
         },
       },
