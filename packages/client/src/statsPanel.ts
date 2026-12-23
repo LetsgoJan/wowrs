@@ -1,4 +1,4 @@
-import { BOUNTY_KILLS, plural, type Bounty, ELEMENTS, ELEMENT_COLORS, regenPerSecond, styleLevels, type BallState } from "@wowrs/shared";
+import { BOUNTY_KILLS, plural, type Bounty, regenPerSecond, type BallState } from "@wowrs/shared";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -25,10 +25,6 @@ function formatNumber(value: number): string {
   return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /** Text inside the health bar, e.g. "50/100". Rounded up: alive is never "0". */
 export function healthText(p: BallState): string {
   return `${Math.ceil(p.health)}/${p.maxHealth}`;
@@ -36,20 +32,16 @@ export function healthText(p: BallState): string {
 
 /**
  * The lines below the health bar, top to bottom.
- * Compact: armour and attack only. Expanded (inspect mode): all stats, with the level of every element.
+ * Compact: armour and attack only. Expanded (inspect mode): all stats; the levels of the elements are below their spells.
  */
 export function statLines(p: BallState, expanded: boolean): StatLine[] {
   const armour = { text: `Armour: ${p.armour}`, color: COLORS.armour };
   const attack = { text: `Attack: ${formatNumber(p.attack)}`, color: COLORS.attack };
   if (!expanded) return [armour, attack];
-  const levels = p.styleXp ? styleLevels(p.styleXp) : null;
-  const elementText = (e: (typeof ELEMENTS)[number]) =>
-    levels ? `${capitalize(e)} (melee ${levels.melee[e]}, ranged ${levels.ranged[e]}, magic ${levels.magic[e]})` : `${capitalize(e)} (${p.elementLevels[e]})`;
   return [
     { text: `+${formatNumber(regenPerSecond(p))} HP/s`, color: COLORS.regen },
     armour,
     attack,
-    ...ELEMENTS.map((e) => ({ text: `${elementText(e)}${e === p.element ? " - active" : ""}`, color: ELEMENT_COLORS[e] })),
     { text: `Style: ${p.style}`, color: COLORS.level },
     { text: `Total level: ${p.totalLevel}`, color: COLORS.level },
   ];

@@ -139,7 +139,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["Shift + click", "Drop an item. It is gone for good"],
   ["Mouse wheel", "Zoom in and out. Not inside a house"],
   ["{questLog}", "Quest log"],
-  ["{inspect} (hold)", "See all your stats, levels and XP"],
+  ["{inspect} (hold)", "See all your stats, and the level and XP of every element in your combat style"],
   ["{chat}", "Type a chat message. Enter sends it"],
   ["Escape", "Close what is open"],
 ];
@@ -265,7 +265,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every ${HEALTH_LEVELS_PER_STEP} levels of all ${START_TOTAL_LEVEL} together. A new player has ${playerMaxHealth(START_TOTAL_LEVEL)}.`,
       "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
       "The level of an element is the best of its three combat styles. When this help speaks of an average level, it is the average of your seven elements.",
-      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold {inspect} to see them all.",
+      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold {inspect} to see those of your combat style. The skills in your inventory show them all.",
     ],
   },
   {

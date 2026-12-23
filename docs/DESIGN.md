@@ -1215,10 +1215,9 @@ combat style. Armour does nothing yet; it is only displayed.
   2. Health regen in green, in exact HP per second (e.g. "+2.5 HP/s").
   3. Armour in blue.
   4. Attack in red.
-  5. Every element with its three levels, each on its own line in the element's color, in the order of the elemental
-     spells, e.g. "Water (melee 5, ranged 1, magic 3)". The active one has " - active" behind it.
-  6. The combat style, e.g. "Style: ranged".
-  7. Total level in white.
+  5. The combat style, e.g. "Style: ranged".
+  6. Total level in white.
+  The levels of the elements are not in it: those are below the elemental spells (see Inspect mode) and in the inventory screen.
 - XP bar: when the player gains XP in an element, a purple progress bar appears below that
   element's ball in the elemental spells, with the current level of that element in the style that got it above it
   (e.g. "Ranged 5"). The bar shows progress within the current level, not total XP: the
