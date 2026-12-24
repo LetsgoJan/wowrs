@@ -53,6 +53,8 @@ export class Game {
   readonly arena: ArenaHall;
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the fight has begun. */
   private battles = new Map<string, { world: World; kind: PrivateBattle; battle: Battle; started: boolean }>();
+  /** Who died in a private battle that is gone already, until it is taken (see takeDeaths and takePlayerDeaths). */
+  private battleDeaths: { ids: string[]; players: PlayerDeath[] } = { ids: [], players: [] };
   private random: Random;
   /** The free cameras of developers (see Free camera in docs/DESIGN.md): on which map, and where. */
   private cameras = new Map<string, { mapId: MapId; x: number; y: number }>();
@@ -409,6 +411,9 @@ export class Game {
     for (const [id, going] of this.battles) {
       const { world, battle } = going;
       if (!world.hasBall(id)) {
+        // It can have died since the last tick (the debug damage): its death must not be gone with the battle.
+        this.battleDeaths.ids.push(...world.takeDeaths());
+        this.battleDeaths.players.push(...world.takePlayerDeaths());
         this.battles.delete(id);
       } else if (!going.started) {
         if (world.isCrossing(id)) continue;
@@ -424,11 +429,11 @@ export class Game {
   }
 
   takeDeaths(): string[] {
-    return this.allWorlds().flatMap((w) => w.takeDeaths());
+    return [...this.battleDeaths.ids.splice(0), ...this.allWorlds().flatMap((w) => w.takeDeaths())];
   }
 
   takePlayerDeaths(): PlayerDeath[] {
-    return this.allWorlds().flatMap((w) => w.takePlayerDeaths());
+    return [...this.battleDeaths.players.splice(0), ...this.allWorlds().flatMap((w) => w.takePlayerDeaths())];
   }
 
   /** The ids of the NPCs that are not there for a player (see World.hiddenFrom). */

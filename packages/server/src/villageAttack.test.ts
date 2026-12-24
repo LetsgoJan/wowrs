@@ -281,6 +281,17 @@ describe("the attack on the village", () => {
     expect(monsters(game)).toHaveLength(FIRST_WAVE.length);
   });
 
+  it("still tells who died between two ticks (by the debug damage), when the battle is gone already", () => {
+    const game = newGame();
+    comeHome(game);
+    game.damage("a", 1e6);
+    game.tick(50);
+    expect(game.takeBattleStates().size).toBe(0);
+    expect(game.takeDeaths()).toEqual(["a"]);
+    expect(game.takePlayerDeaths().map((d) => d.id)).toEqual(["a"]);
+    expect([game.takeDeaths(), game.takePlayerDeaths()]).toEqual([[], []]);
+  });
+
   it("is over for a player that dies, recalls or disconnects", () => {
     const game = newGame();
     comeHome(game);
