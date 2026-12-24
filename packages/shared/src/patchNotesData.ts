@@ -104,5 +104,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.20",
     "date": "2026-12-23",
     "text": "- The starting zone has a road from where you begin to the Wizard, a pond and some trees\n- A small house next to the spawn in the starting zone, only as decoration\n- The house in the starting zone is further north, and the road begins at its door"
+  },
+  {
+    "version": "0.0.21",
+    "date": "2026-12-24",
+    "text": "- A new name takes the place of a vote that a deleted account with that name left\n- The server survives an error in one message, and saves everyone before it stops on any other error\n- The admin window: deleted patch notes stay away, long news stays whole, and a new name takes the arena matches along\n- Nobody can take the name of the Banker, the Shopkeeper or the Captain any more\n- Coming back to the tab no longer plays all the sounds you missed at once\n- Long news with many special characters no longer breaks the connection\n- At most 20 new characters per hour from one address\n- An NPC that is home again after a fight forgets who fought it: only who fights it after that gets the kill and the drop\n- The stats panel no longer shows armour, which did nothing\n- The game loads faster: its files are sent compressed, about a third of the size"
   }
 ];
