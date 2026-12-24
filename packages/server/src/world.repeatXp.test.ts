@@ -132,7 +132,7 @@ describe("World: repeat XP", () => {
   it("an NPC that does not respawn (of a quest) always gives full XP", () => {
     const { world } = setup();
     const id = world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);
-    (world as unknown as { npcSpawns: Map<string, unknown> }).npcSpawns.delete(id);
+    (world as unknown as { npcs: { spawns: Map<string, unknown> } }).npcs.spawns.delete(id);
     const full = gained(world, 1000);
     ticks(world, CHEESE_MS); // it evades
     expect(gained(world, 1000)).toBeCloseTo(full);

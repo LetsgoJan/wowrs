@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, killCounter, meleeOnly, npcStyle, shoots, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { ANCIENT_BRANCH, DEATHS, blocksWay, KILLABLE_NPCS, isBoss, clearShot, walledTiles, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, KILLS, PROJECTILES, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, killCounter, meleeOnly, shoots, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type PlacedEnd, type ProjectileHit } from "./shooting";
 import {
   SCREEN_FADE_MS,
@@ -6,14 +6,9 @@ import {
   mapForNewcomer,
   newcomerRegenPercent,
   spawnPointFor,
-  keepInside,
   type EquipmentSlot,
   type ItemType,
   COMBAT_CONTACT_TOLERANCE,
-  WIZARD_NAME,
-  JOBS,
-  JOB_NPCS,
-  mapJobNpcs,
   WIZARD_RANGE,
   touchesAltar,
   DEBUG_FAST_FACTOR,
@@ -29,7 +24,6 @@ import {
   NPC_TYPES,
   isBabyNpc,
   MAX_LEVEL,
-  NPC_RESPAWN_MS,
   TILE_SIZE,
   FRELYORD_MAP,
   STARTER_MAP,
@@ -72,7 +66,6 @@ import {
   type NameResult,
   type NpcType,
   STARTER_ELEMENT,
-  type CalledNpcType,
   type PlayerBaseStats,
   type DialogView,
   type QuestView,
@@ -80,6 +73,7 @@ import {
 import { addXp, createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball, type WardedHit } from "./ball";
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { coolDownPotions } from "./shop";
+import { NpcSpawns } from "./npcSpawns";
 import { PlayerItems, type BankAction, type SellAction } from "./playerItems";
 import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, foughtBy, hitEffects, hurtByRival, poisonDamage, talismanMultiplier, thaw, typeMultiplier } from "./combat";
 import { FireSpitters } from "./fireSpitters";
@@ -87,7 +81,7 @@ import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./are
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
-import { createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, spares, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
+import { gaveUp, moveNpc, playerSpeedFactor, spares, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import { REPEAT_XP_FACTOR, RepeatXp, repeatXpNotice, type RepeatReason } from "./repeatXp";
 import type { SavedProgress } from "./progress";
@@ -145,12 +139,6 @@ export interface OwnState {
 /** Returns a number in [0, 1). Injectable so tests are deterministic. */
 export type Random = () => number;
 
-/** Where an NPC was spawned, and as what. */
-interface NpcSpawn {
-  type: NpcType;
-  x: number;
-  y: number;
-}
 
 /**
  * All balls in the game. Owns adding, removing and spawning; the rules per
@@ -160,7 +148,6 @@ export class World {
   private balls = new Map<string, Ball>();
   private deaths: string[] = [];
   private playerDeaths: PlayerDeath[] = [];
-  private nextNpcId = 1;
   readonly map: GameMap;
   private fireSpitters: FireSpitters;
   private projectiles = new Projectiles();
@@ -173,14 +160,9 @@ export class World {
   private obstacles: { x: number; y: number; radius: number }[];
   /** The town within its wall and its gates, per tile (null: this map has no town). */
   private walled: Uint8Array | null;
-  /** The Wizards, once spawned (they never die). */
-  private wizards: Ball[] = [];
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
-  /** Type and spawn position of every living NPC (not the Wizards), so it can respawn after dying. */
-  private npcSpawns = new Map<string, NpcSpawn>();
-  /** Dead NPCs waiting to respawn, with the server time at which they come back. */
-  private respawns: (NpcSpawn & { atMs: number })[] = [];
+  private npcs: NpcSpawns;
 
   /** Which map of the game this world is. */
   readonly mapId: MapId;
@@ -212,11 +194,12 @@ export class World {
     this.obstacles = mapObstacles(map);
     this.walled = walledTiles(map);
     this.work = new JobSystems(map, random);
+    this.npcs = new NpcSpawns(this.balls, map, mapId, this.work);
     const questWorld: QuestWorld = {
       random,
       tell: (id, event) => this.jobs.tell(id, event),
-      spawnFriendly: (name, x, y) => this.spawnFriendly(name, x, y),
-      callNpc: (type, x, y) => this.callNpc(type, x, y),
+      spawnFriendly: (name, x, y) => this.npcs.spawnFriendly(name, x, y),
+      callNpc: (type, x, y) => this.npcs.callNpc(type, x, y),
       enterBattle: (id) => this.startCrossing(id),
       openDialog: (id, dialog, place) => {
         const player = this.player(id);
@@ -233,7 +216,7 @@ export class World {
       },
       showShot: (shot) => this.projectiles.show(shot),
       endShot: (end) => this.projectiles.showEnd(end),
-      spawnOf: (id) => this.spawnKey(id),
+      spawnOf: (id) => this.npcs.spawnKey(id),
       clearRepeatXp: (player) => this.clearRepeatXp(player),
       remove: (id) => void this.balls.delete(id),
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
@@ -296,7 +279,7 @@ export class World {
   /** Is this player within WIZARD_RANGE of a Wizard (where it can switch spells and teleport)? Not in its first steps: then he only talks. */
   isNearWizard(id: string): boolean {
     const ball = this.balls.get(id);
-    return !!ball && !ball.isNpc && !ball.tutorial?.newcomer && this.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
+    return !!ball && !ball.isNpc && !ball.tutorial?.newcomer && this.npcs.wizards.some((w) => Math.hypot(ball.x - w.x, ball.y - w.y) <= WIZARD_RANGE);
   }
 
   /** The ball of a player in this world. */
@@ -576,11 +559,7 @@ export class World {
 
   /** Spawns one NPC of every type on each of its spawn tiles, in the center of the tile. */
   spawnNpcs(types: readonly NpcType[] = NPC_TYPES): void {
-    for (const type of types) {
-      for (const m of this.map.markers) {
-        if (m.type === type.spawnMarker) this.spawnNpcAt(type, tileCenter(m.tileX), tileCenter(m.tileY));
-      }
-    }
+    this.npcs.spawnNpcs(types);
   }
 
   /**
@@ -589,19 +568,7 @@ export class World {
    * elemental spell is unlocked.
    */
   spawnWizards(): string[] {
-    const ids: string[] = [];
-    for (const m of this.map.markers) {
-      if (m.type !== "wizardSpawn") continue;
-      const id = `npc-${this.nextNpcId++}`;
-      // Its element and stats play no role: it never fights.
-      const wizard = createBall(id, WIZARD_NAME, tileCenter(m.tileX), tileCenter(m.tileY), "nature", true, DEFAULT_PLAYER_STATS);
-      wizard.friendly = true;
-      this.balls.set(id, wizard);
-      this.wizards.push(wizard);
-      this.work.addWizard({ x: wizard.x, y: wizard.y, radius: wizard.radius });
-      ids.push(id);
-    }
-    return ids;
+    return this.npcs.spawnWizards();
   }
 
   /**
@@ -610,15 +577,7 @@ export class World {
    * fought; E near it makes it explain its job.
    */
   spawnJobNpcs(): string[] {
-    return mapJobNpcs(this.map).map(({ job, x, y }) => {
-      const id = `npc-${this.nextNpcId++}`;
-      // Its element and stats play no role: it never fights.
-      const npc = createBall(id, JOB_NPCS[job].name, x, y, JOBS[job].element, true, DEFAULT_PLAYER_STATS);
-      npc.friendly = true;
-      this.balls.set(id, npc);
-      this.work.addJobNpc({ id, job, x, y, radius: npc.radius });
-      return id;
-    });
+    return this.npcs.spawnJobNpcs();
   }
 
   /** The ids of the NPCs that are not there for a player: its quest is at another point of the story. */
@@ -635,15 +594,6 @@ export class World {
   /** Spawns the people of the quests on this map. Like the job NPCs they are friendly. */
   spawnQuestNpcs(): void {
     this.quests.spawnNpcs();
-  }
-
-  /** Spawns a friendly NPC: it does nothing and cannot be fought. Its element and stats play no role. */
-  private spawnFriendly(name: string, x: number, y: number): string {
-    const id = `npc-${this.nextNpcId++}`;
-    const npc = createBall(id, name, x, y, "nature", true, DEFAULT_PLAYER_STATS);
-    npc.friendly = true;
-    this.balls.set(id, npc);
-    return id;
   }
 
   /** Moves a ball at most this far towards a point, until it is there. Other balls and blocking terrain are in its way. */
@@ -703,33 +653,7 @@ export class World {
 
   /** Spawns one NPC at the given position and returns its id. */
   spawnNpcAt(type: NpcType, x: number, y: number): string {
-    const id = this.callNpc(type, x, y);
-    this.npcSpawns.set(id, { type, x, y });
-    return id;
-  }
-
-  /** Spawns an NPC that does not respawn after it died (for a quest), and returns its id. */
-  private callNpc(type: CalledNpcType, x: number, y: number): string {
-    const id = `npc-${this.nextNpcId++}`;
-    const npc = createBall(id, type.name, x, y, type.element, true, type.stats, type.radius);
-    if (this.map.bounds) keepInside(npc, this.map.bounds);
-    npc.brain = createNpcBrain(type, npc.x, npc.y);
-    npc.style = npcStyle(type);
-    this.balls.set(id, npc);
-    return id;
-  }
-
-  /**
-   * Brings back the dead NPCs whose respawn time has come: as a new NPC of the same type on the
-   * same spawn position, with full health, at home.
-   */
-  private respawnNpcs(): void {
-    const due = this.respawns.filter((r) => r.atMs <= this.timeMs);
-    if (due.length === 0) return;
-    this.respawns = this.respawns.filter((r) => r.atMs > this.timeMs);
-    for (const r of due) {
-      this.spawnNpcAt(r.type, r.x, r.y);
-    }
+    return this.npcs.spawnNpcAt(type, x, y);
   }
 
   removePlayer(id: string): void {
@@ -1051,12 +975,6 @@ export class World {
     ball.health = ball.maxHealth;
   }
 
-  /** Where this NPC respawns, as a key for repeat XP and bounties; null for an NPC that does not respawn (of a quest). */
-  private spawnKey(npcId: string): string | null {
-    const spawn = this.npcSpawns.get(npcId);
-    return spawn ? `${this.mapId}:${spawn.x},${spawn.y}` : null;
-  }
-
   /**
    * The factor of the XP a player gets for damage to an NPC (see Experience and levels in docs/DESIGN.md): less when it
    * killed one on its spawn, or one reset after a fight with it, recently (not from a boss or a baby NPC). Decided at its first damage since the NPC
@@ -1066,7 +984,7 @@ export class World {
     if (!npc.isNpc || isBoss(npc.name) || isBabyNpc(npc.name)) return 1; // bosses and babies always give full XP
     const known = npc.xpFighters?.get(player.id);
     if (known) return known.factor;
-    const spawn = this.spawnKey(npc.id);
+    const spawn = this.npcs.spawnKey(npc.id);
     const repeat = spawn ? this.repeatXp.check(player.name, spawn) : null;
     const factor = repeat ? REPEAT_XP_FACTOR : 1;
     (npc.xpFighters ??= new Map()).set(player.id, { name: player.name, factor });
@@ -1076,7 +994,7 @@ export class World {
 
   /** These players (by name) get less XP from this NPC's spawn for a while. */
   private markRepeat(npc: Ball, players: readonly string[], reason: RepeatReason): void {
-    const spawn = this.spawnKey(npc.id);
+    const spawn = this.npcs.spawnKey(npc.id);
     if (spawn) for (const name of players) this.repeatXp.mark(name, spawn, reason);
   }
 
@@ -1185,20 +1103,8 @@ export class World {
       this.balls.delete(id);
       this.deaths.push(id);
       if (ball.isNpc) this.quests.defeated(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p) ?? []));
-      const spawn = this.npcSpawns.get(id);
-      if (spawn) {
-        this.npcSpawns.delete(id);
-        this.respawns.push({ ...spawn, atMs: this.timeMs + NPC_RESPAWN_MS });
-      }
+      this.npcs.died(id, this.timeMs);
     }
-  }
-
-  /** Takes an NPC away without a fight or a kill; it is back at its spawn, as a new NPC, at the next respawn. */
-  private despawnNpc(id: string): void {
-    const spawn = this.npcSpawns.get(id);
-    if (!spawn || !this.balls.delete(id)) return;
-    this.npcSpawns.delete(id);
-    this.respawns.push({ ...spawn, atMs: this.timeMs });
   }
 
   /** Server time: the sum of all ticks so far (ms). */
@@ -1295,7 +1201,7 @@ export class World {
       if (returning && (brain.mode as NpcBrain["mode"]) === "home") this.resetFight(npc); // moveNpc changed the mode
       // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.
       if (gaveUp(brain) && npc.evading) teleportHome(npc, brain);
-      else if (gaveUp(brain) && this.npcSpawns.has(npc.id)) stuck.push(npc);
+      else if (gaveUp(brain) && this.npcs.respawns(npc.id)) stuck.push(npc);
     }
     // Players touching an altar unlock its elemental spell.
     this.unlockAtAltars(players);
@@ -1335,10 +1241,10 @@ export class World {
     for (const npc of stuck) {
       if (!this.balls.has(npc.id)) continue;
       this.resetFight(npc);
-      this.despawnNpc(npc.id);
+      this.npcs.despawnNpc(npc.id, this.timeMs);
     }
     // Dead NPCs whose time has come are back from the end of this tick.
-    this.respawnNpcs();
+    this.npcs.respawnNpcs(this.timeMs);
     // XP from combat can raise levels, and so max health and attack.
     for (const b of this.balls.values()) updatePlayerStats(b);
     for (const p of players) if (p.tutorial?.newcomer) p.regenPercent = newcomerRegenPercent(this.map, p.tutorial.newcomer);
