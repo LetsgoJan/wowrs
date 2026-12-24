@@ -36,11 +36,14 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - shared/frelyordMapData.ts, shared/townMapData.ts: generated from the map images; never edit or read them
   (map.ts parses them).
 - server/index.ts: the WebSocket server; game.ts: both maps and moving between them;
-  world.ts: one map's balls (rules per tick in movement, combat, regeneration, ...);
+  world.ts: one map's balls and the order of a tick (the rules are in attacks, fightCredit, npcSpawns, playerItems,
+  npcBehaviour, regeneration, ...);
   handleMessage.ts: what a client message does.
 - server tests share setup from testBalls.ts, testKeys.ts and testWorld.ts (the World tests,
   split by topic into world.<topic>.test.ts).
-- client/main.ts: connection and game loop; render.ts: draws a frame.
+- client/main.ts: connection, windows and game loop; session.ts: what the client knows of the game being played;
+  serverMessages.ts: what each message of the server does; mouseInput.ts: the mouse; effects.ts: what moves, fades or
+  pops up; render.ts: draws a frame.
 
 ## Recipe: adding a job
 1. shared/jobs.ts: the job's constants and its JobView (what the client sees of the minigame).

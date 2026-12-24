@@ -1,5 +1,5 @@
 import { DEATHS, blocksWay, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, meleeOnly, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
-import { type PlacedEnd,  } from "./shooting";
+import { type PlacedEnd } from "./shooting";
 import {
   SCREEN_FADE_MS,
   NEWCOMER_RECALL_NOTICE,
@@ -65,11 +65,11 @@ import {
   type DialogView,
   type QuestView,
 } from "@wowrs/shared";
-import { createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball,  } from "./ball";
+import { createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
 import { coolDownPotions } from "./shop";
 import { NpcSpawns } from "./npcSpawns";
 import { PlayerItems, type BankAction, type SellAction } from "./playerItems";
-import { burnDamage, poisonDamage, thaw,  } from "./combat";
+import { burnDamage, poisonDamage, thaw } from "./combat";
 import { Attacks } from "./attacks";
 import { obstaclesNear } from "./obstacles";
 import { FightCredit } from "./fightCredit";
@@ -80,7 +80,7 @@ import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { gaveUp, moveNpc, playerSpeedFactor, spares, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
-import { RepeatXp,  } from "./repeatXp";
+import { RepeatXp } from "./repeatXp";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
 import { JobSystems, type KeyAction } from "./jobGames";

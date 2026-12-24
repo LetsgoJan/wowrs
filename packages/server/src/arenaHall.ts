@@ -37,7 +37,7 @@ interface Fight {
 /**
  * Who may come into the arena and what they fight for (see Arena in docs/DESIGN.md): the settings of the board in the
  * barracks, and the duel or ranked match that is going on. A player that is in the arena for a match without an
- * opponent waits: nothing is paid yet, and it can leave. What fighting itself does is in arena.ts and world.ts.
+ * opponent waits: nothing is paid yet, and it can leave. What fighting itself does is in arena.ts and attacks.ts.
  */
 export class ArenaHall {
   settings: ArenaSettings = { ...DEFAULT_ARENA_SETTINGS };
