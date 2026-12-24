@@ -17,6 +17,7 @@ import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
 import { parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
 import { BANK_MAX_SLOTS } from "./bank";
+import type { TradeView } from "./trade";
 import type { LeaderboardRow } from "./leaderboard";
 import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
@@ -183,6 +184,14 @@ export type ClientMessage =
   /** Near the Shopkeeper, with the store open: sell the item in this inventory slot, or all armour. */
   | { type: "storeSell"; slot: number }
   | { type: "storeSellAll" }
+  /** Ask the nearest player to trade, or accept its request (see Trading in docs/DESIGN.md). */
+  | { type: "tradeAsk" }
+  /** In a trade: offer the item in this inventory slot, or take it back. */
+  | { type: "tradeItem"; slot: number }
+  /** In a trade: offer this many coins (in all). */
+  | { type: "tradeCoins"; coins: number }
+  | { type: "tradeAccept" }
+  | { type: "tradeCancel" }
   /** A page of the leaderboard (0 is the first), also from the title screen. */
   | { type: "leaderboard"; page: number; ranking: string }
   /** What the arena board shows, with this page of the match history (0 is the newest). */
@@ -266,6 +275,8 @@ export type ServerMessage =
   | { type: "bank" }
   /** Only to the player itself: the Shopkeeper opens the store. */
   | { type: "store" }
+  /** Only to the player itself, when it changes: the trade it is in, or null, and the name of who asks it to trade, or null. */
+  | { type: "trade"; trade: TradeView | null; asked: string | null }
   /** Only to the player itself: E at the arena board opens its window. */
   | { type: "arenaBoard" }
   /** What the arena board shows. */
@@ -409,6 +420,14 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         : null;
     case "moveItem":
       return isInventorySlot(msg.from) && isInventorySlot(msg.to) ? { type: "moveItem", from: msg.from, to: msg.to } : null;
+    case "tradeAsk":
+    case "tradeAccept":
+    case "tradeCancel":
+      return { type: msg.type };
+    case "tradeItem":
+      return isInventorySlot(msg.slot) ? { type: "tradeItem", slot: msg.slot } : null;
+    case "tradeCoins":
+      return Number.isSafeInteger(msg.coins) && (msg.coins as number) >= 0 ? { type: "tradeCoins", coins: msg.coins as number } : null;
     case "arenaAsk":
       return Number.isInteger(msg.page) && (msg.page as number) >= 0 && (msg.page as number) <= 1_000_000 ? { type: "arenaAsk", page: msg.page as number } : null;
     case "arenaSet": {
@@ -459,6 +478,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "shop" ||
     msg.type === "bank" ||
     msg.type === "store" ||
+    msg.type === "trade" ||
     msg.type === "arenaBoard" ||
     msg.type === "arenaInfo" ||
     msg.type === "leaderboard" ||

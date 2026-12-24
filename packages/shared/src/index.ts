@@ -37,6 +37,7 @@ export * from "./fishingGear";
 export * from "./board";
 export * from "./bank";
 export * from "./generalStore";
+export * from "./trade";
 export * from "./leaderboard";
 export * from "./eldergroveBoss";
 export * from "./bosses";

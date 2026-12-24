@@ -1531,6 +1531,7 @@ combat style. Armour does nothing yet and is not shown.
 - Drag an item in the inventory: move it to another slot (see Inventory and coins).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
 - Tab: open or close the inventory screen (see Inventory and coins).
+- G: ask the nearest player to trade, or accept its request (see Trading).
 - Q: open or close the quest log (see Quests).
 - 1 to 9 in a dialog: choose an answer. E goes on when there is only one answer, Escape closes the dialog.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
@@ -1782,6 +1783,28 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - A bank that was saved before items stacked gets its stacks when the character is loaded: each at the first slot that had the item.
 - The bank works only near the Banker (the server checks). It is saved with the character and kept when dying, also
   for guests.
+
+## Trading
+- Two players can trade items and coins with each other, on every map that players share. Guests too. Not in the arena, in a
+  private battle or before the Wizard of the starting zone is defeated ("You cannot trade here.").
+- G asks the nearest player within 100 units ("There is nobody close enough to trade with."). It is told "Alice wants to
+  trade. Press G to trade", and sees "Press G to trade with Alice" above its own name as long as Alice is within 100
+  units and the request lasts: 30 seconds. G then accepts it: a request is answered before a new one is made. A player
+  can ask once every 5 seconds ("You are asking to trade too fast.").
+- The trade window shows both offers: up to a whole inventory of items, and coins. Clicking an item in the inventory offers
+  it (it stays in its slot, with a golden border), clicking it again takes it back; so does clicking it in the own offer. Coins are typed.
+- The trade is done when both players clicked Accept. Every change of an offer takes back both accepts, and nobody can
+  accept for 2 seconds after it, so nobody accepts what it did not see. A gift is possible: one offer can be empty, not both.
+- It is all or nothing. When one of them has no room for what it gets, nothing is swapped, both accepts are taken back and both are
+  told who has no room. The slots of what a player gives count as room.
+- While trading a player cannot use, move, drop, wear, take off, buy, sell or bank items, and E does nothing but close the window.
+- The trade stops, without a swap, when one of them presses E or Escape or closes the window, loses health, dies, leaves the
+  map or the game, or when they are more than 150 units apart. Both are told so.
+- Not to trade ("You cannot trade that item."): the Unfinished letter and the Crate of the Grey Gull (they belong to a quest), the Driftmoor Shell
+  and the Giant's Ring (who has none gets another for free), and the teleport scroll (it is bought only once: who
+  gives it away could never unlock teleporting). Talismans and elemental armour can be traded. Worn items have to be taken off first.
+- Coins from a trade do not count as Coins earned in the leaderboard.
+- Both characters are saved together right after a trade, and the trade is written in the log of the server.
 
 ## Pets
 - A pet is a reward for the highest level: level 99 in an element in all three combat styles (melee, ranged and magic)
