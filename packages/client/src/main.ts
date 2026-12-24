@@ -4,32 +4,20 @@ import {
   MAPS,
   TELEPORT_HINT,
   placeNameAt,
-  type MapId,
   parseServerMessage,
   StateReceiver,
   isFriendReply,
   type ClientMessage,
   type MoveInput,
-  type PlayerPossessions,
   type BallState,
   CHAT_MAX_LENGTH,
-  BATTLE_MAP,
-  STARTING_ZONE_MAP,
   TRIAL_DEATH_TEXT,
   TRIANGLE_TEXT,
-  mapForNewcomer,
-  type GameMap,
-  type NewcomerStep,
-  type PrivateBattle,
   isUsable,
   moveItem,
   type ItemType,
   notForSale,
   BOUNTIES_DONE,
-  type Bounty,
-  type JobView,
-  type QuestView,
-  type WorkState,
   type BoardReply,
   type AdminReply,
   unlockedPets,
@@ -55,7 +43,6 @@ import { Soundscape } from "./audio/soundscape";
 import { BattlePart } from "./audio/tuneChoice";
 import { loadVolumes, saveVolumes } from "./audio/volumes";
 import { Menu } from "./menu";
-import type { Whereabouts } from "./worldMap";
 import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
 import { BulletSounds, ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
@@ -80,9 +67,8 @@ import { ZoneTitle } from "./zoneTitle";
 import { SnapshotBuffer } from "./interpolation";
 import { render } from "./render";
 import { BulletView } from "./bullets";
-import { Predictor } from "./prediction";
+import { Session } from "./session";
 import { FreeCamera } from "./freeCamera";
-import { StepBatcher } from "./stepBatcher";
 import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
 import { TutorialPanel } from "./tutorialPanel";
@@ -176,28 +162,13 @@ const guestPanel = new GuestPanel(claim, () => releaseKeys());
 const tutorialPanel = new TutorialPanel(() => localStorage);
 
 let socket: WebSocket | null = null;
-let myId: string | null = null;
-/** The map the player is on (from the server's state). */
-let mapId: MapId | null = null;
+/** What the client knows of the game being played. */
+const session = new Session();
 /** How far the camera is zoomed in, with the mouse wheel. */
 const viewZoom = new ViewZoom();
-/** The private battle the own player is in, or null. */
-let inPrivate: PrivateBattle | null = null;
-/** The first steps a new character is in (see Start of the game in docs/DESIGN.md); undefined once they are done. */
-let newcomer: NewcomerStep | undefined;
-
-/** The map the own player walks on, with a wall around what it cannot leave: a private battle, or the starting zone. */
-function walkingMap(): GameMap | null {
-  if (inPrivate) return inPrivate === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
-  return mapId && mapForNewcomer(MAPS[mapId], newcomer);
-}
-
-/** Predicts the own ball, so moving responds right away (new for every connection). */
-let predictor = new Predictor();
 // The free camera of a developer (see Free camera in docs/DESIGN.md): while it is on, the movement keys move it.
 const freeCamera = new FreeCamera();
 const NO_KEYS: MoveInput = { up: false, down: false, left: false, right: false };
-let stepBatcher = new StepBatcher();
 const snapshots = new SnapshotBuffer();
 const healthBars = new HealthBarFader();
 const xpBars = new XpBarFader();
@@ -218,18 +189,6 @@ const coinPopups = new CoinPopups();
 const damagePopups = new DamagePopups();
 const xpPopup = new XpPopup();
 const speech = new SpeechBubbles();
-/** The own coins and inventory (from the server; null until it told us). */
-let possessions: PlayerPossessions | null = null;
-/** The job the own player is doing (from the server), and what everybody sees of the jobs on this map. */
-let ownJob: JobView | null = null;
-let ownBounty: Bounty | null = null;
-/** The quests of the own player (from the server). */
-let quests: QuestView[] = [];
-/** When (performance.now()) the own job started. */
-let ownJobStartedAt = 0;
-let work: WorkState | null = null;
-/** What the action key does here (from the server), e.g. "Press {action} to talk", or null. */
-let actionHint: string | null = null;
 
 // Sound effects (see Audio in docs/DESIGN.md), found by comparing each new state with the last one.
 const volumes = loadVolumes(() => localStorage);
@@ -237,20 +196,13 @@ const synth = new Synth(volumes);
 const sounds = new SoundPlayer(synth);
 // Browsers only play sound after a click or a key: the first one, anywhere, starts the music.
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
-/** The own ball as it was when the player died, until it respawns: the view stays there. */
-let fallen: BallState | null = null;
 const battlePart = new BattlePart();
 /** Plays the music, by where the own ball is and its battle. */
 new Soundscape(synth, () => {
-  const me = lastBalls?.find((b) => b.id === myId) ?? fallen;
-  return me && mapId ? { mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
+  const me = session.me() ?? session.fallen;
+  return me && session.mapId ? { mapId: session.mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
 });
 const bulletSounds = new BulletSounds();
-let lastBalls: BallState[] | null = null;
-/** The server said the own job attempt succeeded (it says so just before the job ends). */
-let jobRewarded = false;
-/** A dropped item since the last "you" message (so dropping a potion makes no gulp). */
-let droppedItem = false;
 
 // The menu with the settings and the help, on the title screen and in the game.
 const menu = new Menu(volumes, {
@@ -270,9 +222,9 @@ const menu = new Menu(volumes, {
   onFocus: () => releaseKeys(),
   onAdminOpen: () => admin.opened(),
   onFreeCamera: (on) => send({ type: "freeCamera", on }),
-  onLeaderboardOpen: () => leaderboard.opened(myId !== null),
-  onMapOpen: () => worldMap.opened(whereabouts(), quests),
-  onFriendsOpen: () => friends.opened(myId !== null),
+  onLeaderboardOpen: () => leaderboard.opened(session.myId !== null),
+  onMapOpen: () => worldMap.opened(session.whereabouts(performance.now()), session.quests),
+  onFriendsOpen: () => friends.opened(session.myId !== null),
   onFriendsClose: () => friends.closed(),
 });
 // The map (in the menu).
@@ -324,15 +276,12 @@ respawnButton.addEventListener("click", () => {
 });
 
 function showDeath(): void {
-  const me = lastBalls?.find((b) => b.id === myId);
-  fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, recall: undefined } : null;
+  session.die(performance.now());
   for (const window of talkWindows) window.reset();
   board.close();
   arena.close();
   dialog.show(null);
-  ownJob = null;
-  actionHint = null;
-  trialDeath.hidden = inPrivate !== "trial";
+  trialDeath.hidden = session.inPrivate !== "trial";
   if (!trialDeath.hidden) {
     trialDeath.replaceChildren(element("p", "advice", TRIAL_DEATH_TEXT), styleTriangle(210), element("p", "", keys.text(TRIANGLE_TEXT)));
   }
@@ -341,7 +290,7 @@ function showDeath(): void {
 }
 
 function hideDeath(): void {
-  fallen = null;
+  session.fallen = null;
   deathScreen.hidden = true;
 }
 
@@ -353,7 +302,7 @@ const store = new TalkWindow(nearShopkeeper, click);
 const talkWindows = [shop, bank, store];
 
 /** The bank of the own player while its window is open, or null. */
-const openBank = () => (bank.open ? (possessions?.bank ?? null) : null);
+const openBank = () => (bank.open ? (session.possessions?.bank ?? null) : null);
 
 // Quests: the conversation the player is in (the server decides), and the quest log (Q).
 const dialog = new DialogPanel((option) => {
@@ -412,7 +361,7 @@ inspect.onExit(() => {
 });
 
 function send(msg: ClientMessage): void {
-  if (socket?.readyState === WebSocket.OPEN && myId) socket.send(JSON.stringify(msg));
+  if (socket?.readyState === WebSocket.OPEN && session.myId) socket.send(JSON.stringify(msg));
 }
 
 /** Tells the server how large the screen is: it sends only what is near it. */
@@ -423,7 +372,7 @@ window.addEventListener("resize", sendView);
 
 /** Forgets the balls and everything that flies, swings or pops up: others come in their place (another map, a private battle, the title screen). */
 function clearBalls(): void {
-  lastBalls = null;
+  session.lastBalls = null;
   snapshots.clear();
   bullets.clear();
   bulletSounds.clear();
@@ -436,7 +385,7 @@ function clearBalls(): void {
 /** Back to the title screen, with a message; on the view it was on or another one. */
 function showTitle(message: string, view?: "menu" | "login"): void {
   socket = null;
-  myId = null;
+  session.reset();
   clearBalls();
   healthBars.clear();
   xpBars.clear();
@@ -461,21 +410,12 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   friends.reset();
   dialog.show(null);
   questLog.reset();
-  quests = [];
-  droppedItem = false;
   closeChat();
-  possessions = null;
   canvas.style.cursor = "";
-  ownJob = null;
-  ownBounty = null;
   bounties.update(null);
-  actionHint = null;
-  work = null;
-  jobRewarded = false;
   hideDeath();
   guestPanel.reset();
   tutorialPanel.reset();
-  newcomer = undefined;
   accountTab.show(null);
   menu.allowDebug(false);
   menu.allowAdmin(false);
@@ -519,10 +459,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     if (!received) return;
     const msg = received.type === "state" ? states.receive(received) : received;
     if (msg.type === "joined") {
-      myId = msg.id;
-      mapId = null;
-      predictor = new Predictor(); // a new ball on the server: its steps start at 1
-      stepBatcher = new StepBatcher();
+      session.myId = msg.id;
+      session.newBall();
       if (msg.guest) {
         setGuest({ name: msg.name, token: msg.guest.token });
         if (msg.guest.prompted) guestPanel.close(); // asked before: only the button
@@ -570,26 +508,24 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (msg.type === "respawned") {
       hideDeath();
       potionCooldown.clear(); // a new ball has no cooldown
-      mapId = null; // start fresh, also on the same map
-      predictor = new Predictor(); // a new ball on the server: its steps start at 1
-      stepBatcher = new StepBatcher();
+      session.newBall();
       releaseKeys(); // a key that is still held comes back by itself
     } else if (msg.type === "you") {
       const next = { coins: msg.coins, inventory: msg.inventory, equipment: msg.equipment, teleportUnlocked: msg.teleportUnlocked, scrollBought: msg.scrollBought, bank: msg.bank };
       sounds.add(
-        ...inventorySounds(possessions?.inventory ?? null, msg.inventory),
-        ...jobSounds(ownJob, msg.job, jobRewarded),
-        ...shopSounds(possessions, next, droppedItem),
+        ...inventorySounds(session.possessions?.inventory ?? null, msg.inventory),
+        ...jobSounds(session.ownJob, msg.job, session.jobRewarded),
+        ...shopSounds(session.possessions, next, session.droppedItem),
       );
-      jobRewarded = false;
-      droppedItem = false;
-      possessions = next;
-      if (msg.job && restartsClock(ownJob, msg.job)) ownJobStartedAt = performance.now();
-      ownJob = msg.job;
-      ownBounty = msg.bounty ?? null;
-      bounties.update(ownBounty);
+      session.jobRewarded = false;
+      session.droppedItem = false;
+      session.possessions = next;
+      if (msg.job && restartsClock(session.ownJob, msg.job)) session.ownJobStartedAt = performance.now();
+      session.ownJob = msg.job;
+      session.ownBounty = msg.bounty ?? null;
+      bounties.update(session.ownBounty);
     } else if (msg.type === "hint") {
-      actionHint = msg.text;
+      session.actionHint = msg.text;
     } else if (msg.type === "notice") {
       notice.show(msg.text, performance.now());
       sounds.add({ sound: "buzz" });
@@ -605,14 +541,14 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       sounds.add({ sound: "chime" });
     } else if (msg.type === "tutorial") {
       tutorialPanel.update(msg.tutorial);
-      const before = walkingMap();
-      newcomer = msg.tutorial.newcomer;
-      const after = walkingMap();
-      if (after && after !== before) predictor.changeWall(after); // the wall of the starting zone is there, or gone
+      const before = session.walkingMap();
+      session.newcomer = msg.tutorial.newcomer;
+      const after = session.walkingMap();
+      if (after && after !== before) session.predictor.changeWall(after); // the wall of the starting zone is there, or gone
     } else if (msg.type === "quests") {
-      quests = msg.quests;
-      tutorialPanel.setQuestStarted(quests.length > 0);
-      questLog.update(quests);
+      session.quests = msg.quests;
+      tutorialPanel.setQuestStarted(session.quests.length > 0);
+      questLog.update(session.quests);
     } else if (msg.type === "dialog") {
       if (msg.dialog) sounds.add({ sound: "murmur" });
       dialog.show(msg.dialog);
@@ -627,7 +563,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       chatPanel.added(line, chatBox.add(line));
       if (line.kind === "player") {
         speech.show(line.senderId, line.text, performance.now());
-        if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
+        if (line.senderId !== session.myId) sounds.add({ sound: "chatTick" });
       }
     } else if (msg.type === "bank") {
       bank.show();
@@ -638,7 +574,7 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       arena.open();
       sounds.add({ sound: "uiClick" });
     } else if (msg.type === "arenaInfo") {
-      arena.receive(msg, lastBalls?.find((b) => b.id === myId)?.name ?? null);
+      arena.receive(msg, session.me()?.name ?? null);
     } else if (msg.type === "store") {
       store.show();
       inventoryScreen.openInventory();
@@ -648,10 +584,10 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
     } else if (msg.type === "freeCamera") {
-      const at = predictor.position(performance.now()) ?? lastBalls?.find((b) => b.id === myId);
+      const at = session.predictor.position(performance.now()) ?? session.me();
       if (msg.on && at) freeCamera.start(at.x, at.y);
       else freeCamera.stop();
-      predictor.setKeys(NO_KEYS);
+      session.predictor.setKeys(NO_KEYS);
       menu.showFreeCamera(freeCamera.on);
     } else if (msg.type === "mapPlayers") {
       worldMap.showPlayers(msg);
@@ -667,27 +603,27 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       }
       board.receive(msg);
     } else if (msg.type === "jobReward") {
-      jobRewarded = true;
+      session.jobRewarded = true;
     } else if (msg.type === "state") {
       const now = performance.now();
-      if (msg.mapId !== mapId) {
+      if (msg.mapId !== session.mapId) {
         // Joined or teleported: start fresh on the new map.
-        if (mapId !== null) sounds.add({ sound: "teleport" });
+        if (session.mapId !== null) sounds.add({ sound: "teleport" });
         clearBalls();
-        mapId = msg.mapId;
-        inPrivate = msg.private ?? null;
-        predictor.changeMap(walkingMap()!);
-      } else if (inPrivate !== (msg.private ?? null)) {
+        session.mapId = msg.mapId;
+        session.inPrivate = msg.private ?? null;
+        session.predictor.changeMap(session.walkingMap()!);
+      } else if (session.inPrivate !== (msg.private ?? null)) {
         // Into or out of a private battle: the same place, but other balls, another clock and a wall around it.
         screenFade.arrive(now);
-        inPrivate = msg.private ?? null;
-        predictor.changeMap(walkingMap()!);
+        session.inPrivate = msg.private ?? null;
+        session.predictor.changeMap(session.walkingMap()!);
         clearBalls();
       }
-      const me = msg.balls.find((b) => b.id === myId);
-      battlePart.update(inPrivate, msg.balls, mapId === "town" ? (me ?? fallen) : null);
+      const me = msg.balls.find((b) => b.id === session.myId);
+      battlePart.update(session.inPrivate, msg.balls, session.mapId === "town" ? (me ?? session.fallen) : null);
       snapshots.push(msg.time, msg.balls, now);
-      if (me) predictor.serverState(me, msg.balls, now, possessions?.equipment);
+      if (me) session.predictor.serverState(me, msg.balls, now, session.possessions?.equipment);
       if (me) {
         const levels = styleLevels(me.styleXp ?? emptyStyleXp());
         menu.allowPets(unlockedPets(levels).length > 0);
@@ -698,22 +634,22 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       swings.receive(now, msg.swings);
       damagePopups.receive(msg.damage);
       spellUnlocks.serverState(me, now);
-      for (const element of unlockedAtAltar(lastBalls, msg.balls, myId)) spellUnlocks.start(element, now);
-      sounds.add(...ballSounds(lastBalls, msg.balls, myId), ...workSounds(lastBalls ? work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
-      lastBalls = msg.balls;
-      work = msg.work;
+      for (const element of unlockedAtAltar(session.lastBalls, msg.balls, session.myId)) spellUnlocks.start(element, now);
+      sounds.add(...ballSounds(session.lastBalls, msg.balls, session.myId), ...workSounds(session.lastBalls ? session.work : null, msg.work), ...bulletSounds.receive(msg.shots, msg.hits));
+      session.lastBalls = msg.balls;
+      session.work = msg.work;
     }
   });
   ws.addEventListener("close", () => {
     if (socket !== ws) return;
-    if (myId) showTitle("Lost connection to the server.", backTo);
+    if (session.myId) showTitle("Lost connection to the server.", backTo);
     else showTitle("Cannot reach the server.");
     waitForUpdate(backTo);
   });
 }
 
 const releaseKeys = listenToKeyboard({
-  onMove: (input) => (freeCamera.on ? freeCamera.setKeys(input) : predictor.setKeys(input)),
+  onMove: (input) => (freeCamera.on ? freeCamera.setKeys(input) : session.predictor.setKeys(input)),
   onElement: (element) => send({ type: "setElement", element }),
   onStyle: (style) => send({ type: "setStyle", style }),
   onTeleport: () => send({ type: "teleport" }),
@@ -757,7 +693,7 @@ const releaseKeys = listenToKeyboard({
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
   onChatOpen: () => openChat(),
-}, keys, () => myId !== null && !firstStart.isActive());
+}, keys, () => session.myId !== null && !firstStart.isActive());
 
 void loadKeyboardLayout();
 
@@ -772,9 +708,9 @@ canvas.addEventListener("mouseleave", () => {
 });
 // The wheel over the game zooms; over the chat and the windows it scrolls those. With Ctrl it is the browser's own zoom.
 canvas.addEventListener("wheel", (e) => {
-  if (e.ctrlKey || !mapId) return;
+  if (e.ctrlKey || !session.mapId) return;
   e.preventDefault();
-  viewZoom.wheel(MAPS[mapId], e.deltaY, e.deltaMode);
+  viewZoom.wheel(MAPS[session.mapId], e.deltaY, e.deltaMode);
 }, { passive: false });
 
 /** Is the open shop, bank or inventory screen at this point of the screen? They lie over the spells and the chat. */
@@ -795,9 +731,9 @@ function chatCovered(): boolean {
 
 /** The point of the world under a point of the screen (the camera follows the own ball), or null. */
 function worldPoint(x: number, y: number, now: number): { x: number; y: number } | null {
-  const me = predictor.position(now);
-  if (!me || !mapId) return null;
-  return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom.on(MAPS[mapId]));
+  const me = session.predictor.position(now);
+  if (!me || !session.mapId) return null;
+  return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom.on(MAPS[session.mapId]));
 }
 
 /** Lets go of the mouse button for shooting or swinging, if it was held. */
@@ -816,18 +752,18 @@ window.addEventListener("blur", () => {
 
 /** The spell at a point of the screen that a click casts, or null. */
 function clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
-  if (!possessions || fallen || newcomer || coveredByPanel(x, y)) return null;
+  if (!session.possessions || session.fallen || session.newcomer || coveredByPanel(x, y)) return null;
   return spellAt(canvas.clientWidth, canvas.clientHeight, x, y);
 }
 
 // A click on a spell does the same as its key. A click on a shop article buys one; a press on an inventory or bank
 // slot starts a click or a drag (see releaseItem), Shift + click in the inventory drops its item; a click on a worn item takes it off.
 canvas.addEventListener("mousedown", (e) => {
-  if (!possessions || fallen) return;
+  if (!session.possessions || session.fallen) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   if (shop.open && insideShop(w, h, e.offsetX, e.offsetY)) {
     const article = articleAt(w, h, e.offsetX, e.offsetY);
-    if (article && !notForSale(article.item, { ...possessions, questDone: quests.some((q) => q.id === "fortyPaces" && q.done) })) send({ type: "buy", item: article.item });
+    if (article && !notForSale(article.item, { ...session.possessions, questDone: session.quests.some((q) => q.id === "fortyPaces" && q.done) })) send({ type: "buy", item: article.item });
     return;
   }
   const ownBank = openBank();
@@ -870,16 +806,16 @@ canvas.addEventListener("mousedown", (e) => {
   }
   if (inventoryScreen.view === "equipment") {
     const worn = equipmentSlotAt(w, h, e.offsetX, e.offsetY);
-    if (worn && possessions.equipment[worn]) send({ type: "unequip", slot: worn });
+    if (worn && session.possessions.equipment[worn]) send({ type: "unequip", slot: worn });
     return;
   }
   if (inventoryScreen.view !== "inventory") return;
   const slot = slotAt(w, h, e.offsetX, e.offsetY);
-  const item = slot === null ? null : possessions.inventory[slot];
+  const item = slot === null ? null : session.possessions.inventory[slot];
   if (slot === null || !item) return;
   if (e.shiftKey) {
     send({ type: "dropItem", slot });
-    droppedItem = true;
+    session.droppedItem = true;
     sounds.add({ sound: "thud" });
   } else {
     // What it does is decided when the button is let go: a click, or dragging the item to another slot.
@@ -888,7 +824,7 @@ canvas.addEventListener("mousedown", (e) => {
 });
 
 /** The slots that items can be dragged from now: the open bank, and the inventory while it shows. */
-const itemSlots = (): ItemSlots | null => (possessions ? { inventory: inventoryShown() ? possessions.inventory : [], bank: openBank() } : null);
+const itemSlots = (): ItemSlots | null => (session.possessions ? { inventory: inventoryShown() ? session.possessions.inventory : [], bank: openBank() } : null);
 const inventoryShown = () => inventoryScreen.open && inventoryScreen.view === "inventory";
 
 /** The slot of the open bank or inventory at this point of the game, or null. The bank lies on top. */
@@ -904,7 +840,7 @@ function itemPlaceAt(x: number, y: number): ItemPlace | null {
 /** Lets go of an item of the inventory or the bank, at this point of the game (null: outside it): a click on it, or it was dragged to another slot. */
 function releaseItem(button: number, at: { x: number; y: number } | null, shift: boolean): void {
   const slots = itemSlots();
-  if (!possessions || !slots || fallen) {
+  if (!session.possessions || !slots || session.fallen) {
     inventoryDrag.cancel();
     return;
   }
@@ -913,7 +849,7 @@ function releaseItem(button: number, at: { x: number; y: number } | null, shift:
   if (!result) return;
   if (result.type === "click") {
     if (result.at.in === "bank") send({ type: "bankWithdraw", slot: result.at.slot, all: shift });
-    else clickItem(result.at.slot, possessions.inventory[result.at.slot]);
+    else clickItem(result.at.slot, session.possessions.inventory[result.at.slot]);
     return;
   }
   const { from, to } = result;
@@ -924,15 +860,15 @@ function releaseItem(button: number, at: { x: number; y: number } | null, shift:
   }
   // Shown right away; the server does the same and sends its inventory and bank.
   if (from.in === "bank") {
-    const moved = [...(possessions.bank ?? [])];
+    const moved = [...(session.possessions.bank ?? [])];
     if (!moveItem(moved, from.slot, to.slot)) return;
-    possessions = { ...possessions, bank: moved };
+    session.possessions = { ...session.possessions, bank: moved };
     send({ type: "bankMove", from: from.slot, to: to.slot });
     return;
   }
-  const inventory = [...possessions.inventory];
+  const inventory = [...session.possessions.inventory];
   if (!moveItem(inventory, from.slot, to.slot)) return;
-  possessions = { ...possessions, inventory };
+  session.possessions = { ...session.possessions, inventory };
   send({ type: "moveItem", from: from.slot, to: to.slot });
 }
 
@@ -946,50 +882,44 @@ function clickItem(slot: number, item: ItemType | null): void {
 
 /** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
-  const hints: ActionHint[] = actionHint ? [{ text: keys.text(actionHint) }] : [];
-  if (nearWizard(me, balls) && !newcomer && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !possessions?.teleportUnlocked });
+  const hints: ActionHint[] = session.actionHint ? [{ text: keys.text(session.actionHint) }] : [];
+  if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
   return hints;
-}
-
-/** Where the player is (dead: where it died), or null outside the game. */
-function whereabouts(): Whereabouts | null {
-  const at = fallen ?? predictor.position(performance.now()) ?? lastBalls?.find((b) => b.id === myId);
-  return myId && mapId && at ? { mapId, x: at.x, y: at.y } : null;
 }
 
 function frame() {
   // The chat box is on the page, over the canvas: only in the game, and not under a screen of the game.
   chatPanel.place(canvas.clientWidth, canvas.clientHeight);
-  chatPanel.show(myId !== null, chatCovered());
-  if (myId && mapId) {
+  chatPanel.show(session.myId !== null, chatCovered());
+  if (session.myId && session.mapId) {
     const now = performance.now();
     viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
-    if (fallen) stepBatcher.clear();
-    else for (const msg of stepBatcher.add(predictor.update(now), now)) send(msg);
-    const cameraAt = freeCamera.update(now, MAPS[mapId]);
+    if (session.fallen) session.stepBatcher.clear();
+    else for (const msg of session.stepBatcher.add(session.predictor.update(now), now)) send(msg);
+    const cameraAt = freeCamera.update(now, MAPS[session.mapId]);
     if (cameraAt) send({ type: "camera", ...cameraAt });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
-    const predicted = predictor.position(now);
+    const predicted = session.predictor.position(now);
     const shownTime = snapshots.timeAt(now) ?? 0;
     const balls = snapshots
       .sample(shownTime)
-      .map((b) => (b.id === myId && predicted ? { ...b, ...predicted } : b));
+      .map((b) => (b.id === session.myId && predicted ? { ...b, ...predicted } : b));
     // Bullets are drawn at the same time as the balls, so a bullet reaches a player on screen.
     const bulletPositions = bullets.positions(shownTime);
     const flying = projectiles.visible(shownTime);
     // While the button is held, the server follows the mouse (also when only the camera moves).
-    if (fallen) stopShooting();
+    if (session.fallen) stopShooting();
     else if (aiming.shooting) {
       const msg = aiming.update(now, mouse ? worldPoint(mouse.x, mouse.y, now) : null);
       if (msg) send(msg);
     }
     healthBars.update(now, balls);
-    const me = balls.find((p) => p.id === myId) ?? fallen;
-    if (fallen) inventoryDrag.cancel();
+    const me = balls.find((p) => p.id === session.myId) ?? session.fallen;
+    if (session.fallen) inventoryDrag.cancel();
     const slots = itemSlots();
     const dragged = slots && inventoryDrag.dragged(slots);
-    const onTab = mouse && inventoryScreen.open && !fallen && tabAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y);
+    const onTab = mouse && inventoryScreen.open && !session.fallen && tabAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y);
     const onButton = mouse && (onTab || clickableSpell(mouse.x, mouse.y) || (!coveredByPanel(mouse.x, mouse.y) && styleButtonAt(canvas.clientWidth, canvas.clientHeight, mouse.x, mouse.y)));
     const aimsHere = mouse && me && !coveredByPanel(mouse.x, mouse.y);
     canvas.style.cursor = dragged ? "grabbing" : onButton ? "pointer" : aimsHere ? "crosshair" : "";
@@ -999,57 +929,57 @@ function frame() {
       xpBars.update(now, me.elementXp);
       xpPopup.update(now, me.elementXp);
       if (me.styleXp) levelUps.update(now, styleLevels(me.styleXp));
-      zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
-      worldMap.update({ mapId, x: me.x, y: me.y }, quests);
+      zoneTitle.update(now, placeNameAt(session.mapId, me.x, me.y));
+      worldMap.update({ mapId: session.mapId, x: me.x, y: me.y }, session.quests);
       for (const window of talkWindows) window.update(me, balls);
-      if (arena.isOpen() && !nearArenaBoard(mapId, me)) arena.close();
+      if (arena.isOpen() && !nearArenaBoard(session.mapId, me)) arena.close();
     }
     render(
       canvas,
-      MAPS[mapId],
-      viewZoom.on(MAPS[mapId]),
+      MAPS[session.mapId],
+      viewZoom.on(MAPS[session.mapId]),
       balls,
       bulletPositions,
-      myId,
+      session.myId,
       (id) => healthBars.alpha(id, now),
       (element) => xpBars.alpha(element, now),
       levelUps.visible(now),
       inspect.active,
       now,
-      predictor.facing(),
+      session.predictor.facing(),
       {
         inventory:
-          inventoryScreen.open && possessions
-            ? { view: inventoryScreen.view, possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged }
+          inventoryScreen.open && session.possessions
+            ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged }
             : null,
         projectiles: flying,
-        swings: swings.visible(now, shownTime, myId),
+        swings: swings.visible(now, shownTime, session.myId),
         potionCooldown: potionCooldown.visible(now),
         zoneTitle: zoneTitle.visible(now),
-        quest: quests.find((q) => q.id === "fortyPaces") ?? null,
-        wall: walkingMap()?.bounds ?? null,
-        noSpells: newcomer !== undefined,
+        quest: session.quests.find((q) => q.id === "fortyPaces") ?? null,
+        wall: session.walkingMap()?.bounds ?? null,
+        noSpells: session.newcomer !== undefined,
         black: screenFade.alpha(now),
         notice: notice.visible(now),
         coinPopups: coinPopups.visible(now),
         damage: damagePopups.visible(shownTime, balls),
         xpPopup: xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || !chatInput.hidden || session.fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
-        shop: shop.open ? possessions : null,
+        shop: shop.open ? session.possessions : null,
         bank: openBank(),
         dragged,
         store: store.open,
         // No tooltip while dragging an item.
         mouse: dragged ? null : mouse,
-        fallen,
+        fallen: session.fallen,
         camera: freeCamera.position,
         unlocking: (element) => spellUnlocks.phase(element, now),
-        work,
-        job: ownJob,
-        bounty: ownBounty,
-        jobStartedAt: ownJobStartedAt,
+        work: session.work,
+        job: session.ownJob,
+        bounty: session.ownBounty,
+        jobStartedAt: session.ownJobStartedAt,
       },
     );
   }
