@@ -383,8 +383,8 @@ body {
   text-shadow: 0 3px 4px #000, 0 0 22px #000;
 }
 
-/* Defeated by the Wizard of the starting zone: advice, and the combat triangle. */
-#trial-death {
+/* Advice for a new character; defeated by the Wizard of the starting zone also the combat triangle. */
+#death-advice {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -398,15 +398,15 @@ body {
   text-align: center;
 }
 
-#trial-death[hidden] {
+#death-advice[hidden] {
   display: none;
 }
 
-#trial-death p {
+#death-advice p {
   margin: 0;
 }
 
-#trial-death .advice {
+#death-advice .advice {
   margin-bottom: 8px;
   color: var(--gold);
   font-size: 20px;

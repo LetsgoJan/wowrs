@@ -53,6 +53,14 @@ export function newcomerRegenPercent(map: GameMap, step: NewcomerStep): number {
 
 /** What a player reads when the Wizard defeated it. */
 export const TRIAL_DEATH_TEXT = "You died to the tutorial boss! Level up a bit by fighting other mobs or just play better!";
+/** What a player reads when it dies on its way from the starting zone to the Wizard in Driftmoor. */
+export const ROAD_DEATH_TEXT = "Stay on the road! The road to Driftmoor is dangerous!";
+
+/** The advice below "You died." for a player at this step (`inTrial`: it died in the battle with the Wizard), or null. */
+export function deathAdvice(step: NewcomerStep | undefined, inTrial: boolean): string | null {
+  if (inTrial) return TRIAL_DEATH_TEXT;
+  return step === "road" ? ROAD_DEATH_TEXT : null;
+}
 /** What the Wizard calls when a player comes near the wall. */
 export const STAY_SPEECH = "Sorry, can't let you leave yet. Talk to me first!";
 /** What a player in its first steps is told when it wants to recall. */

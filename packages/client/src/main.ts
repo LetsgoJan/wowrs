@@ -9,7 +9,7 @@ import {
   type ClientMessage,
   type BallState,
   CHAT_MAX_LENGTH,
-  TRIAL_DEATH_TEXT,
+  deathAdvice,
   TRIANGLE_TEXT,
   BOUNTIES_DONE,
   styleLevels,
@@ -243,8 +243,8 @@ const trade = new TradeWindow({
 
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
-/** Who died in the battle with the Wizard of the starting zone also gets the combat triangle explained again. */
-const trialDeath = document.querySelector<HTMLElement>("#trial-death")!;
+/** Advice for a new character; who died in the battle with the Wizard of the starting zone also gets the combat triangle explained again. */
+const deathAdvicePanel = document.querySelector<HTMLElement>("#death-advice")!;
 const respawnButton = document.querySelector<HTMLButtonElement>("#respawn")!;
 respawnButton.addEventListener("click", () => {
   respawnButton.disabled = true; // until the server answers
@@ -259,9 +259,12 @@ function showDeath(): void {
   arena.close();
   trade.show(null, null);
   dialog.show(null);
-  trialDeath.hidden = session.inPrivate !== "trial";
-  if (!trialDeath.hidden) {
-    trialDeath.replaceChildren(element("p", "advice", TRIAL_DEATH_TEXT), styleTriangle(210), element("p", "", keys.text(TRIANGLE_TEXT)));
+  const inTrial = session.inPrivate === "trial";
+  const advice = deathAdvice(session.newcomer, inTrial);
+  deathAdvicePanel.hidden = advice === null;
+  if (advice !== null) {
+    const triangle = inTrial ? [styleTriangle(210), element("p", "", keys.text(TRIANGLE_TEXT))] : [];
+    deathAdvicePanel.replaceChildren(element("p", "advice", advice), ...triangle);
   }
   respawnButton.disabled = false;
   deathScreen.hidden = false;

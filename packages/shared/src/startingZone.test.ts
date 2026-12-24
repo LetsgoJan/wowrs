@@ -3,7 +3,7 @@ import { TILE_SIZE } from "./constants";
 import { isBlocked, playerSpawnPoint, tileCenter } from "./map";
 import { FRELYORD_MAP, TOWN_MAP } from "./maps";
 import { NPC_TYPES } from "./npcs";
-import { NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STARTING_ZONE_MAP, mapForNewcomer, spawnPointFor } from "./startingZone";
+import { NEWCOMER_WIZARD_PLACE, ROAD_DEATH_TEXT, STARTING_ZONE, STARTING_ZONE_MAP, TRIAL_DEATH_TEXT, deathAdvice, mapForNewcomer, spawnPointFor } from "./startingZone";
 import { zoneAt } from "./zones";
 
 const START = spawnPointFor(TOWN_MAP, "trial");
@@ -52,5 +52,14 @@ describe("the starting zone", () => {
     expect(mapForNewcomer(FRELYORD_MAP, "trial")).toBe(FRELYORD_MAP);
     expect(spawnPointFor(TOWN_MAP, undefined)).toEqual(playerSpawnPoint(TOWN_MAP));
     expect(spawnPointFor(FRELYORD_MAP, "road")).toEqual(playerSpawnPoint(FRELYORD_MAP));
+  });
+});
+
+describe("the advice for who died", () => {
+  it("is about the Wizard in his battle, about the road until the talk in Driftmoor, and then nothing", () => {
+    expect(deathAdvice("trial", true)).toBe(TRIAL_DEATH_TEXT);
+    expect(deathAdvice("trial", false)).toBeNull();
+    expect(deathAdvice("road", false)).toBe(ROAD_DEATH_TEXT);
+    expect(deathAdvice(undefined, false)).toBeNull();
   });
 });
