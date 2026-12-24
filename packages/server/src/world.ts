@@ -1,37 +1,29 @@
-import { DEATHS, blocksWay, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredFromText, exploredToText, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, meleeOnly, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, blocksWay, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredToText, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { type PlacedEnd } from "./shooting";
 import {
   SCREEN_FADE_MS,
   NEWCOMER_RECALL_NOTICE,
   mapForNewcomer,
   newcomerRegenPercent,
-  spawnPointFor,
   type EquipmentSlot,
   type ItemType,
-  COMBAT_CONTACT_TOLERANCE,
   WIZARD_RANGE,
-  touchesAltar,
   DEBUG_FAST_FACTOR,
   DEBUG_STRONG_FACTOR,
   RECALL_MS,
-  ALTAR_UNLOCK_MS,
   MAX_LATE_STEPS,
   MOVE_SPEED,
   MOVE_STEP_MS,
   TICK_MS,
-  DEFAULT_PLAYER_STATS,
   ELEMENTS,
   NPC_TYPES,
   MAX_LEVEL,
   FRELYORD_MAP,
   STARTER_MAP,
-  isBlockedAt,
   blockedForPlayers,
   moveBy,
-  mapAltars,
   mapObstacles,
   stepPlayer,
-  worldSize,
   petUnlocked,
   ARENA_STAY_NOTICE,
   DOORS,
@@ -44,7 +36,6 @@ import {
   tileCenter,
   validateName,
   xpForLevel,
-  emptyInventory,
   type PlayerPossessions,
   type JobView,
   type WorkState,
@@ -60,13 +51,14 @@ import {
   type MoveInput,
   type NameResult,
   type NpcType,
-  STARTER_ELEMENT,
-  type PlayerBaseStats,
   type DialogView,
   type QuestView,
 } from "@wowrs/shared";
-import { createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball } from "./ball";
+import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import { coolDownPotions } from "./shop";
+import { AltarUnlocks, isWalking } from "./altarUnlocks";
+import { ballState } from "./ballState";
+import { playerBall, canStandAt, possessionsOf, progressOf, type AddPlayerOptions } from "./playerProgress";
 import { NpcSpawns } from "./npcSpawns";
 import { PlayerItems, type BankAction, type SellAction } from "./playerItems";
 import { burnDamage, poisonDamage, thaw } from "./combat";
@@ -86,15 +78,6 @@ import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
 import { JobSystems, type KeyAction } from "./jobGames";
 import { Quests, questViews, type Quest, type QuestWorld, type Viewer } from "./quests";
 
-export interface AddPlayerOptions {
-  /** Base stats of a new character (tests use this for other XP or regen). */
-  stats?: PlayerBaseStats;
-  /** Saved progress of an existing character; without it the player is a new character. */
-  progress?: SavedProgress;
-  /** A new character that begins in the starting zone (see Start of the game in docs/DESIGN.md). */
-  newcomer?: boolean;
-}
-
 /** A player that died, where, with the progress to save and to respawn with. */
 export interface PlayerDeath {
   id: string;
@@ -103,12 +86,6 @@ export interface PlayerDeath {
   y: number;
   name: string;
   progress: SavedProgress;
-}
-
-/** A player is walking while holding any movement key, even when it does not move (e.g. against a wall). */
-function isWalking(ball: Ball): boolean {
-  const { up, down, left, right } = ball.input;
-  return up || down || left || right;
 }
 
 /** What only the player itself is told. */
@@ -129,7 +106,8 @@ export type Random = () => number;
 
 /**
  * All balls of one map. Owns adding and removing them, and the order in which everything happens in a tick. The parts
- * are in attacks.ts, fightCredit.ts, npcSpawns.ts, playerItems.ts, npcBehaviour.ts, regeneration.ts, jobGames.ts and quests.ts.
+ * are in attacks.ts, fightCredit.ts, npcSpawns.ts, playerItems.ts, npcBehaviour.ts, regeneration.ts, jobGames.ts,
+ * quests.ts, altarUnlocks.ts, playerProgress.ts and ballState.ts.
  */
 export class World {
   private balls = new Map<string, Ball>();
@@ -139,8 +117,7 @@ export class World {
   private fireSpitters: FireSpitters;
   private attacks: Attacks;
   private damageLog = new DamageLog();
-  /** The altars: round stones nothing can move through. */
-  private altars: { x: number; y: number; radius: number; element: Element }[];
+  private altarUnlocks: AltarUnlocks;
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
   private obstacles: { x: number; y: number; radius: number }[];
   /** Server time: the sum of all ticks (ms). */
@@ -174,7 +151,7 @@ export class World {
       .filter((m) => m.type === "fireSpitter")
       .map((m) => ({ x: tileCenter(m.tileX), y: tileCenter(m.tileY) }));
     this.fireSpitters = new FireSpitters(spitters, random);
-    this.altars = mapAltars(map);
+    this.altarUnlocks = new AltarUnlocks(map, this);
     this.obstacles = mapObstacles(map);
     this.attacks = new Attacks(this.balls, this, this.credit);
     this.work = new JobSystems(map, random);
@@ -353,51 +330,15 @@ export class World {
 
   /** Can a player be placed here: inside the map and not on blocking terrain? */
   isValidPlayerPosition(x: number, y: number): boolean {
-    const { width, height } = worldSize(this.map);
-    if (x < 0 || y < 0 || x >= width || y >= height) return false;
-    return !isBlockedAt(this.map, x, y);
+    return canStandAt(this.map, x, y);
   }
 
-  /**
-   * Adds a player. A new character gets STARTER_ELEMENT, starts on the player spawn of the map
-   * with full health. With saved progress it gets back its XP, unlocked spells, active element,
-   * position (the player spawn when that is no longer valid), health (at most its max health),
-   * coins and inventory.
-   * Max health and attack follow from the levels (see updatePlayerStats).
-   */
+  /** Adds a player: a new character, or one with its saved progress (see playerBall). */
   addPlayer(id: string, rawName: string, options: AddPlayerOptions = {}): NameResult {
-    const { progress } = options;
-    const result = this.validatePlayerName(rawName, progress !== undefined);
+    const result = this.validatePlayerName(rawName, options.progress !== undefined);
     if (!result.ok) return result;
 
-    const tutorial: TutorialState = progress ? structuredClone(progress.tutorial ?? {}) : options.newcomer ? { newcomer: "trial" } : {};
-    const stats = { ...DEFAULT_PLAYER_STATS, ...options.stats };
-
-    const spawn =
-      progress?.position && this.isValidPlayerPosition(progress.position.x, progress.position.y)
-        ? progress.position
-        : spawnPointFor(this.map, tutorial.newcomer);
-    const element = progress?.element ?? STARTER_ELEMENT;
-    const ball = createBall(id, result.name, spawn.x, spawn.y, element, false, stats);
-    setStyleXp(ball, progress ? progress.styleXp : meleeOnly(stats.elementXp));
-    ball.style = progress?.style ?? "melee";
-    for (const spell of progress?.unlockedSpells ?? []) ball.unlockedSpells.add(spell);
-    ball.coins = progress?.coins ?? 0;
-    ball.inventory = progress ? [...progress.inventory] : emptyInventory();
-    ball.equipment = { ...progress?.equipment };
-    ball.teleportUnlocked = progress?.teleportUnlocked ?? false;
-    ball.scrollBought = progress?.scrollBought ?? false;
-    ball.quests = structuredClone(progress?.quests ?? {});
-    if (progress?.bank) ball.bank = [...progress.bank];
-    if (progress?.pet) ball.pet = progress.pet;
-    if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
-    ball.counts = { ...progress?.counts };
-    ball.tutorial = tutorial;
-    if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
-    if (progress?.arena) ball.arena = { ...progress.arena };
-    updatePlayerStats(ball); // also takes away a pet that is not unlocked
-    ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
-    this.balls.set(id, ball);
+    this.balls.set(id, playerBall(id, result.name, this.map, options));
     return result;
   }
 
@@ -415,43 +356,14 @@ export class World {
   progress(id: string): SavedProgress | undefined {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
-    return {
-      styleXp: cloneStyleXp(ball.styleXp ?? emptyStyleXp()),
-      ...(ball.style !== "melee" ? { style: ball.style } : {}),
-      unlockedSpells: ELEMENTS.filter((e) => ball.unlockedSpells.has(e)),
-      element: ball.element,
-      mapId: this.mapId,
-      position: { x: ball.x, y: ball.y },
-      health: ownHealth(ball),
-      // A stake is only lost when the match is over: when the server stops before that, it is still there.
-      coins: (ball.coins ?? 0) + (ball.stake ?? 0),
-      inventory: [...(ball.inventory ?? emptyInventory())],
-      teleportUnlocked: ball.teleportUnlocked ?? false,
-      scrollBought: ball.scrollBought ?? false,
-      ...(ball.quests && Object.keys(ball.quests).length > 0 ? { quests: structuredClone(ball.quests) } : {}),
-      ...(ball.bank ? { bank: [...ball.bank] } : {}),
-      ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
-      ...(ball.pet ? { pet: ball.pet } : {}),
-      ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
-      ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
-      ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
-      ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
-      ...(ball.arena ? { arena: { ...ball.arena } } : {}),
-    };
+    return progressOf(ball, this.mapId);
   }
 
   /** The coins and inventory of a player (only for that player itself); undefined if there is no such player. */
   possessions(id: string): PlayerPossessions | undefined {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
-    return {
-      coins: ball.coins ?? 0,
-      inventory: [...(ball.inventory ?? emptyInventory())],
-      equipment: { ...ball.equipment },
-      teleportUnlocked: ball.teleportUnlocked ?? false,
-      scrollBought: ball.scrollBought ?? false,
-      bank: ball.bank ? [...ball.bank] : null,
-    };
+    return possessionsOf(ball);
   }
 
   /** The action key of jobs (E) pressed or released by a player. */
@@ -604,34 +516,9 @@ export class World {
     return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
   }
 
-  /**
-   * Players that stand still against the altar of a spell they have not unlocked start unlocking it; it stops when
-   * they no longer touch it (walking or damage stop it elsewhere). See finishUnlocks.
-   */
-  private unlockAtAltars(players: readonly Ball[]): void {
-    for (const p of players) {
-      const altar = this.altars.find((a) => !p.unlockedSpells.has(a.element) && touchesAltar(p.x, p.y, p.radius, a.x, a.y, COMBAT_CONTACT_TOLERANCE));
-      if (p.unlocking && p.unlocking.element !== altar?.element) this.stopUnlocking(p);
-      if (altar && !p.unlocking && !isWalking(p)) p.unlocking = { element: altar.element, ms: 0, fromSeq: p.steps?.at(-1)?.seq ?? p.inputSeq };
-    }
-  }
-
-  /** After the damage of a tick: the unlocks that were not stopped go on, and those that took long enough unlock their spell. */
-  private finishUnlocks(players: readonly Ball[], dtMs: number): void {
-    for (const p of players) {
-      if (!p.unlocking || !this.balls.has(p.id)) continue;
-      p.unlocking.ms += dtMs;
-      if (p.unlocking.ms < ALTAR_UNLOCK_MS) continue;
-      this.unlockSpell(p.id, p.unlocking.element);
-      delete p.unlocking;
-    }
-  }
-
-  /** Stops an unlock that was going on, and tells the player why it failed. */
+  /** Stops an unlock at an altar that was going on (see AltarUnlocks). */
   stopUnlocking(p: Ball): void {
-    if (!p.unlocking) return;
-    delete p.unlocking;
-    this.jobs.tell(p.id, { type: "notice", text: "Stand still at the altar, without taking damage, to unlock its spell." });
+    this.altarUnlocks.stop(p);
   }
 
   /** Unlocks an elemental spell of a player for good. */
@@ -950,7 +837,7 @@ export class World {
       else if (gaveUp(brain) && this.npcs.respawns(npc.id)) stuck.push(npc);
     }
     // Players touching an altar unlock its elemental spell.
-    this.unlockAtAltars(players);
+    this.altarUnlocks.start(players);
     // Ranged and magic shoot, melee swings.
     this.attacks.attackPlayers(players, dtMs, frozen);
     tickArena(players, dtMs);
@@ -978,7 +865,7 @@ export class World {
       p.crossing.ms += dtMs;
       if (p.crossing.phase === "in" && p.crossing.ms >= SCREEN_FADE_MS) delete p.crossing;
     }
-    this.finishUnlocks(players, dtMs);
+    this.altarUnlocks.finish(players, dtMs);
     // An NPC that is stuck on its way home is gone, and back at home right away (when it did not die this tick).
     for (const npc of stuck) {
       if (!this.balls.has(npc.id)) continue;
@@ -1027,18 +914,6 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    const { input: _input, msSinceDamage: _ms, brain: _brain, ward: _ward, lastPhase: _lastPhase, foughtBy: _foughtBy, arenaSafeMs: _safeMs, rival: _rival, fighting: _fighting, countdown: _countdown, stake: _stake, arena: _arena, burn: _burn, poison: _poison, frozenMs: _frozen, unlockedSpells: _unlocked, explored: _explored, debugFast: _fast, debugStrong: _strong, watching: _watching, crossing: _crossing, steps: _steps, stepBudget: _budget, coins: _coins, inventory: _inventory, equipment: _equipment, teleportUnlocked: _teleport, scrollBought: _scroll, quests: _quests, tutorial: _tutorial, bounty: _bounty, bank: _bank, potionCooldownMs: _potion, counts: _counts, aim: _aim, clicked: _clicked, msUntilShot: _msUntilShot, recalling, unlocking, ...ball } = full;
-    return {
-      ...ball,
-      availableSpells: this.availableSpells(full),
-      elementXp: { ...ball.elementXp },
-      ...(ball.styleXp ? { styleXp: cloneStyleXp(ball.styleXp) } : {}),
-      elementLevels: levelsOf(full),
-      totalLevel: totalLevelOf(full),
-      frozen: _frozen !== undefined,
-      ...(recalling ? { recall: Math.min(1, recalling.ms / RECALL_MS) } : {}),
-      ...(unlocking ? { unlocking: { element: unlocking.element, progress: Math.min(1, unlocking.ms / ALTAR_UNLOCK_MS) } } : {}),
-      speedFactor: full.isNpc ? 1 : this.speedFactor(full, [...this.balls.values()]),
-    };
+    return ballState(full, this.availableSpells(full), full.isNpc ? 1 : this.speedFactor(full, [...this.balls.values()]));
   }
 }

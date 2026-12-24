@@ -37,7 +37,8 @@ import { VillageAttack } from "./villageAttack";
 import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
 import { Trades } from "./trades";
-import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
+import type { AddPlayerOptions } from "./playerProgress";
+import { World, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
