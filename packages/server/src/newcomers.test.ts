@@ -253,7 +253,7 @@ describe("the battle with the Wizard", () => {
   let turn = 1;
   /**
    * How a player dodges: sideways at a distance of 200, so the projectiles miss; and while he fights in melee, away from him in
-   * a big circle through the clearing, with only a shot every 2.5 seconds (shooting makes slow, but keeps him from regenerating).
+   * a big circle through the clearing, with only a shot every 2.5 seconds (shooting makes slow).
    */
   function dodge(p: { x: number; y: number }, wizard: { x: number; y: number; style: CombatStyle }, t: number) {
     const dx = p.x - wizard.x;

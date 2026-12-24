@@ -904,7 +904,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
     says "You can recall once you talked to the Wizard in Driftmoor.";
   - the Wizards have no shop and no teleport for the player: E talks.
 - Until the Wizard is defeated, a player regenerates 3 times as fast (15% of max health per second), to train on the baby NPCs. In the
-  battle with him it does not regenerate at all; the Wizard does (5%).
+  battle with him neither the player nor the Wizard regenerates.
 - The wall: until the Wizard is defeated, nobody can walk past a wall across the road south of him, where it goes in between the trees. Nobody sees it, until the player comes within
   80 units: then it shows as the wall of a private battle (see Forty Paces). At that moment the Wizard calls (a speech
   bubble): "Sorry, can't let you leave yet. Talk to me first!", once every time the player comes near. On a small screen, where he is out of view, the
@@ -915,7 +915,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
   back with a black screen, as in Forty Paces.
   - The player begins 350 units north of the Wizard, further than anyone can shoot; it is put there while the screen is black.
-  - The Wizard is level 10 in fire, with 600 max health, 6 attack, speed 150 and no armour. He chases the player through the whole clearing.
+  - The Wizard is level 10 in fire, with 500 max health, 5 attack, speed 150, no armour and no health regeneration. He chases the player through the whole clearing.
   - Every 6 seconds he goes on to the next combat style: melee, ranged, magic, and again.
   - Damage to him gives 3 times the usual XP.
   - A new character that only attacks, without dodging, loses in every element and combat style. It can win with ranged or magic: walking
