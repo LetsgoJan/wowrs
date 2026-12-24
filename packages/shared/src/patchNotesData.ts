@@ -114,5 +114,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.22",
     "date": "2026-12-24",
     "text": "- The ground stays sharp and smooth on very large screens; the map of Frelyord forgets the previous player\n- No more thin lines in the ground, and a smoother game on screens with Windows scaling\n- A quick click shoots with ranged and magic too, like it swings with melee\n- Trading: the rules, the messages and the swap itself\n- The Discord button opens the new invite\n- Trading: two players swap items and coins, in a window that both have to accept\n- A page for itch.io that shows the live game\n- Trading: the window leaves the inventory free, also on a narrow screen"
+  },
+  {
+    "version": "0.0.23",
+    "date": "2026-12-24",
+    "text": "- Claude checks types and tests before every commit, and cannot read the generated map data\n- World is smaller: saving players, unlocking at altars and what clients see of a ball have their own files\n- World is smaller again: moving, travelling, the choices of players, their items and the debug actions are their own parts\n- The Wizard of the starting zone is easier: 500 health, 5 attack and no regeneration\n- Who dies on the way to Driftmoor is told to stay on the road\n- The free camera can watch other maps and private battles (server)\n- The free camera can watch other maps and private battles (client)\n- Developers choose in the map window what their free camera watches"
   }
 ];
