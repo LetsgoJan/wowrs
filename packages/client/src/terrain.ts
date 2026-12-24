@@ -45,6 +45,7 @@ import {
   cropPixels,
   hexToRgb,
   regionPixels,
+  chunkOnScreen,
   chunksToKeep,
   visibleChunks,
   type ChunkPixels,
@@ -253,6 +254,9 @@ export function drawTerrain(
   const chunks = chunkCache.chunks;
   let rendered = 0;
   const visible = visibleChunks(map, camX, camY, width, height);
+  const view = ctx.getTransform();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const { cx, cy } of visible) {
     const key = `${cx},${cy}`;
     let chunk = chunks.get(key);
@@ -263,8 +267,10 @@ export function drawTerrain(
     }
     chunks.delete(key); // re-insert: most recently drawn last
     chunks.set(key, chunk);
-    ctx.drawImage(chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+    const at = chunkOnScreen(view, cx, cy, chunk);
+    ctx.drawImage(chunk, at.x, at.y, at.width, at.height);
   }
+  ctx.restore();
   // The least recently drawn chunks are dropped.
   const kept = chunksToKeep(visible.length);
   while (chunks.size > kept) chunks.delete(chunks.keys().next().value!);

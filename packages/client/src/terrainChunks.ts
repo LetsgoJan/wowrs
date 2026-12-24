@@ -39,6 +39,23 @@ export function visibleChunks(
   return chunks;
 }
 
+/**
+ * Where a chunk of `size` pixels comes on the canvas (in its pixels), with this view of the world. On whole pixels, so
+ * chunks next to each other share an edge: otherwise what is under them shines through as a thin line.
+ */
+export function chunkOnScreen(
+  view: { a: number; d: number; e: number; f: number },
+  cx: number,
+  cy: number,
+  size: { width: number; height: number },
+): { x: number; y: number; width: number; height: number } {
+  const x = Math.round(view.e + cx * CHUNK_SIZE * view.a);
+  const y = Math.round(view.f + cy * CHUNK_SIZE * view.d);
+  const right = Math.round(view.e + (cx * CHUNK_SIZE + size.width) * view.a);
+  const bottom = Math.round(view.f + (cy * CHUNK_SIZE + size.height) * view.d);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 /** At least this many rendered chunks are kept, and always this many more than there are on screen. */
 const MIN_CACHED_CHUNKS = 24;
 const SPARE_CHUNKS = 12;

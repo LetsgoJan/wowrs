@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
-import { CHUNK_SIZE, CHUNK_TILES, chunkPixels, chunksToKeep, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
+import { CHUNK_SIZE, CHUNK_TILES, chunkOnScreen, chunkPixels, chunksToKeep, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
 
 /** 100 x 100 tiles of ground with the player spawn in a corner: 2 x 2 chunks, the last ones partial. */
 const map = parseMap(100, 100, "g".repeat(100 * 100 - 1) + "P");
@@ -30,6 +30,25 @@ describe("chunksToKeep", () => {
     expect(onScreen).toBeGreaterThan(24);
     expect(chunksToKeep(onScreen)).toBeGreaterThan(onScreen);
     expect(chunksToKeep(4)).toBe(24);
+  });
+});
+
+describe("chunkOnScreen", () => {
+  const size = { width: CHUNK_SIZE, height: CHUNK_SIZE };
+
+  it("puts chunks on whole pixels, against each other, at any zoom", () => {
+    for (const zoom of [1, 1.25, 1.37]) {
+      const view = { a: zoom, d: zoom, e: -101.06, f: 38.94 };
+      const at = chunkOnScreen(view, 0, 0, size);
+      const next = chunkOnScreen(view, 1, 1, size);
+      for (const n of [...Object.values(at), ...Object.values(next)]) expect(Number.isInteger(n)).toBe(true);
+      expect(next.x).toBe(at.x + at.width);
+      expect(next.y).toBe(at.y + at.height);
+    }
+  });
+
+  it("keeps the size of a chunk when not zoomed in", () => {
+    expect(chunkOnScreen({ a: 1, d: 1, e: 0.4, f: 0.6 }, 0, 0, size)).toEqual({ x: 0, y: 1, ...size });
   });
 });
 
