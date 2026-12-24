@@ -92,3 +92,9 @@ a file at the first request and then keeps it in memory.
 - `packages/shared/scripts/deploy.ts`: `npm run deploy`
 - `fly.toml`: region, port, always-on machine, connection limit, health check, machine size,
   the volume and where it is mounted
+
+## itch.io
+The page on itch.io gets `itch/index.html`, in a zip with only that file. It shows https://wowrs.fly.dev in an iframe, so
+players there always have the version of the server and a deploy needs no new upload. The server must therefore keep allowing
+other sites to show the game (no `X-Frame-Options` or `frame-ancestors` header). The browser keeps its storage apart per site:
+a guest from wowrs.fly.dev is another guest on itch.io; an account works on both.

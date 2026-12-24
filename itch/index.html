@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The page uploaded to itch.io. It shows the live game, so a deploy never needs a new upload. See docs/HOSTING.md. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WoWRS</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+      iframe { display: block; width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="https://wowrs.fly.dev/" title="WoWRS" allow="autoplay; fullscreen; clipboard-write"></iframe>
+    <script>
+      // The keys go to the game right away, without a click first.
+      const game = document.getElementById("game");
+      game.addEventListener("load", () => game.focus());
+      window.addEventListener("focus", () => game.focus());
+    </script>
+  </body>
+</html>
