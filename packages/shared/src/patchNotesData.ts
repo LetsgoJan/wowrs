@@ -109,5 +109,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.21",
     "date": "2026-12-24",
     "text": "- A new name takes the place of a vote that a deleted account with that name left\n- The server survives an error in one message, and saves everyone before it stops on any other error\n- The admin window: deleted patch notes stay away, long news stays whole, and a new name takes the arena matches along\n- Nobody can take the name of the Banker, the Shopkeeper or the Captain any more\n- Coming back to the tab no longer plays all the sounds you missed at once\n- Long news with many special characters no longer breaks the connection\n- At most 20 new characters per hour from one address\n- An NPC that is home again after a fight forgets who fought it: only who fights it after that gets the kill and the drop\n- The stats panel no longer shows armour, which did nothing\n- The game loads faster: its files are sent compressed, about a third of the size"
+  },
+  {
+    "version": "0.0.22",
+    "date": "2026-12-24",
+    "text": "- The ground stays sharp and smooth on very large screens; the map of Frelyord forgets the previous player\n- No more thin lines in the ground, and a smoother game on screens with Windows scaling\n- A quick click shoots with ranged and magic too, like it swings with melee\n- Trading: the rules, the messages and the swap itself\n- The Discord button opens the new invite\n- Trading: two players swap items and coins, in a window that both have to accept\n- A page for itch.io that shows the live game\n- Trading: the window leaves the inventory free, also on a narrow screen"
   }
 ];
