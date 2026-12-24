@@ -1713,8 +1713,10 @@ li.board-row:hover {
 
 /* ---- The window of a trade between two players ---- */
 
+/* In the middle of what the inventory (204 pixels, bottom right) leaves free: its slots are clicked while trading. */
 #trade {
-  width: min(560px, calc(100vw - 24px));
+  left: calc((100vw - 204px) / 2);
+  width: min(560px, calc(100vw - 204px - 24px));
 }
 
 .trade-offers {
