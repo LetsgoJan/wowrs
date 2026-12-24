@@ -2,7 +2,10 @@ import {
   ANCIENT_ENT,
   BATTLE_MAP,
   STARTING_ZONE_MAP,
+  type CameraView,
   type PrivateBattle,
+  type WatchTarget,
+  type WatchableBattle,
   MAPS,
   MAP_IDS,
   STARTER_MAP,
@@ -14,6 +17,7 @@ import {
   type ArenaSettings,
   inArena,
   otherMap,
+  playerSpawnPoint,
   validateName,
   worldSize,
   type CombatStyle,
@@ -41,6 +45,18 @@ import type { AddPlayerOptions } from "./playerProgress";
 import type { BankAction, SellAction } from "./playerItems";
 import { World, type OwnState, type PlayerDeath, type Random } from "./world";
 
+/** What a developer reads when the battle it wants to watch is gone. */
+export const BATTLE_OVER_NOTICE = "That battle is over.";
+
+/** A free camera: the World its player stands in, the one it watches (`battle`: the private battle of this player), and where it is there. */
+interface Camera {
+  home: World;
+  world: World;
+  battle?: { id: string; kind: PrivateBattle };
+  x: number;
+  y: number;
+}
+
 /**
  * The whole game: one World per map (Frelyord and the starter town). Knows which map every
  * player is on, passes player actions to that World, and moves players between maps when they
@@ -61,8 +77,8 @@ export class Game {
   /** Who died in a private battle that is gone already, until it is taken (see takeDeaths and takePlayerDeaths). */
   private battleDeaths: { ids: string[]; players: PlayerDeath[] } = { ids: [], players: [] };
   private random: Random;
-  /** The free cameras of developers (see Free camera in docs/DESIGN.md): on which map, and where. */
-  private cameras = new Map<string, { mapId: MapId; x: number; y: number }>();
+  /** The free cameras of developers (see Free camera in docs/DESIGN.md). */
+  private cameras = new Map<string, Camera>();
 
   /** `maps`: the maps to play on; a map that is left out (in tests) is the real one. */
   constructor(random: Random = Math.random, maps: Partial<Record<MapId, GameMap>> = MAPS) {
@@ -104,48 +120,81 @@ export class Game {
     return this.worlds.town.snapshot().filter((b) => b.isNpc && b.name === ANCIENT_ENT).map(({ x, y }) => ({ x, y }));
   }
 
+  /** The private battles that are going on, for developers to watch. */
+  watchableBattles(): WatchableBattle[] {
+    return [...this.battles].flatMap(([id, { world, kind }]) => {
+      const name = world.playerName(id);
+      return name === undefined ? [] : [{ id, name, kind }];
+    });
+  }
+
   /**
-   * A developer turns its free camera on (it starts at its ball) or off. Only on a map all players share, not in a
-   * private battle. Whether it is on now.
+   * A developer turns its free camera on or off, or lets it watch another map or a private battle (`watch`; nothing: the
+   * map of its ball). It starts at its ball, at the player in the battle, or at the player spawn of another map. Not while
+   * its own ball is in a private battle or a match. Whether it is on now.
    */
-  setFreeCamera(id: string, on: boolean): boolean {
+  setFreeCamera(id: string, on: boolean, watch?: WatchTarget): boolean {
     const mapId = MAP_IDS.find((m) => this.worlds[m].hasBall(id));
-    const ball = mapId && this.worlds[mapId].places().find((b) => b.id === id);
-    if (!on || !mapId || !ball || this.arena.isFighting(id)) {
+    if (!on || !mapId || this.arena.isFighting(id)) {
       this.stopFreeCamera(id);
       return false;
     }
-    this.cameras.set(id, { mapId, x: ball.x, y: ball.y });
-    this.worlds[mapId].setWatching(id, true);
-    return true;
+    const home = this.worlds[mapId];
+    const camera = this.cameraFor(id, home, watch ?? { mapId });
+    if (camera) {
+      this.cameras.set(id, camera);
+      home.setWatching(id, true);
+    } else {
+      home.tell(id, BATTLE_OVER_NOTICE);
+    }
+    return this.cameras.has(id);
+  }
+
+  /** A camera of this player, where it starts; null when the battle is over. */
+  private cameraFor(id: string, home: World, watch: WatchTarget): Camera | null {
+    if ("battle" in watch) {
+      const battle = this.battles.get(watch.battle);
+      const player = battle?.world.player(watch.battle);
+      return battle && player ? { home, world: battle.world, battle: { id: watch.battle, kind: battle.kind }, x: player.x, y: player.y } : null;
+    }
+    const world = this.worlds[watch.mapId];
+    const { x, y } = world === home ? home.player(id)! : playerSpawnPoint(world.map);
+    return { home, world, x, y };
   }
 
   /** Moves a free camera, but not off its map. */
   moveCamera(id: string, x: number, y: number): void {
     const camera = this.cameras.get(id);
     if (!camera) return;
-    const size = worldSize(this.worlds[camera.mapId].map);
+    const size = worldSize(camera.world.map);
     camera.x = Math.max(0, Math.min(size.width, x));
     camera.y = Math.max(0, Math.min(size.height, y));
   }
 
-  /** Where the free camera of a player is, or null when it has none. */
-  cameraOf(id: string): { x: number; y: number } | null {
+  /** What the free camera of a player watches and where it is there, or null when it has none. */
+  cameraOf(id: string): CameraView | null {
     const camera = this.cameras.get(id);
-    return camera ? { x: camera.x, y: camera.y } : null;
+    if (!camera) return null;
+    return { mapId: camera.world.mapId, ...(camera.battle ? { private: camera.battle.kind } : {}), x: camera.x, y: camera.y };
   }
 
-  /** Turns off the free cameras of players that are no longer on their map (another map, dead, gone) or that fight a match; their ids. */
+  /** The id of the player whose private battle this player watches with its free camera, or undefined. */
+  battleWatchedBy(id: string): string | undefined {
+    return this.cameras.get(id)?.battle?.id;
+  }
+
+  /**
+   * Turns off the free cameras of players that are no longer on their map (another map, dead, gone) or that fight a match,
+   * and those that watch a battle that is over; their ids.
+   */
   endLostCameras(): string[] {
-    const lost = [...this.cameras].filter(([id, camera]) => !this.worlds[camera.mapId].hasBall(id) || this.arena.isFighting(id)).map(([id]) => id);
+    const lost = [...this.cameras].filter(([id, { home, world, battle }]) => !home.hasBall(id) || this.arena.isFighting(id) || (battle && !world.hasBall(battle.id))).map(([id]) => id);
     for (const id of lost) this.stopFreeCamera(id);
     return lost;
   }
 
   private stopFreeCamera(id: string): void {
-    const camera = this.cameras.get(id);
-    this.cameras.delete(id);
-    if (camera) this.worlds[camera.mapId].setWatching(id, false);
+    if (this.cameras.delete(id)) this.worldOf(id)?.setWatching(id, false);
   }
 
   /** The map a player is on, or undefined. */
@@ -447,6 +496,10 @@ export class Game {
 
   /** The ids of the NPCs that are not there for a player (see World.hiddenFrom). */
   hiddenFrom(id: string): ReadonlySet<string> {
+    const camera = this.cameras.get(id);
+    if (camera?.battle) return camera.world.hiddenFrom(camera.battle.id); // it sees what the player in the battle sees
+    const viewer = camera && camera.home.player(id);
+    if (camera && viewer) return camera.world.hiddenFor(viewer);
     return this.worldOf(id)?.hiddenFrom(id) ?? new Set();
   }
 

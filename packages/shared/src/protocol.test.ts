@@ -12,6 +12,14 @@ import {
 } from "./index";
 
 describe("parseClientMessage", () => {
+  it("accepts what a free camera can watch, and nothing else", () => {
+    const parse = (watch: unknown) => parseClientMessage(JSON.stringify({ type: "freeCamera", on: true, watch }));
+    expect(parse(undefined)).toEqual({ type: "freeCamera", on: true });
+    expect(parse({ mapId: "bank" })).toEqual({ type: "freeCamera", on: true, watch: { mapId: "bank" } });
+    expect(parse({ battle: "7" })).toEqual({ type: "freeCamera", on: true, watch: { battle: "7" } });
+    for (const wrong of [null, "town", {}, { mapId: "moon" }, { battle: 7 }]) expect(parse(wrong)).toBeNull();
+  });
+
   it("parses valid messages", () => {
     expect(parseClientMessage('{"type":"login","name":"Alice","pin":"1234"}')).toEqual({ type: "login", name: "Alice", pin: "1234" });
     expect(parseClientMessage('{"type":"steps","seq":3,"keys":[9,9,0]}')).toEqual({ type: "steps", seq: 3, keys: [9, 9, 0] });

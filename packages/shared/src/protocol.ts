@@ -5,7 +5,7 @@ import type { MeleeSwing } from "./melee";
 import type { ProjectileEnd, ProjectileShot } from "./projectiles";
 import type { PerElement, Stats } from "./stats";
 import { isCombatStyle, type CombatStyle, type StyleXp } from "./combatStyles";
-import type { MapId } from "./maps";
+import { MAP_IDS, type MapId } from "./maps";
 import type { Bounty } from "./bounties";
 import { isEquipmentSlot, type EquipmentSlot } from "./equipment";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
@@ -202,10 +202,21 @@ export type ClientMessage =
   | { type: "mapPlayers" }
   /** Space: drink a health potion from the inventory, if there is one. */
   | { type: "drinkPotion" }
-  /** A developer turns its free camera on or off (see Free camera in docs/DESIGN.md). */
-  | { type: "freeCamera"; on: boolean }
-  /** Where the free camera is now (units on the own map). */
+  /** A developer turns its free camera on or off, or lets it watch something else (nothing: its own map; see Free camera in docs/DESIGN.md). */
+  | { type: "freeCamera"; on: boolean; watch?: WatchTarget }
+  /** Where the free camera is now (units on the map it watches). */
   | { type: "camera"; x: number; y: number };
+
+/** The map a free camera watches (`private`: a battle on a copy of it), and where it is there (units). */
+export interface CameraView {
+  mapId: MapId;
+  private?: PrivateBattle;
+  x: number;
+  y: number;
+}
+
+/** What a free camera can watch: a map all players share, or the private battle of the player with this id. */
+export type WatchTarget = { mapId: MapId } | { battle: string };
 
 // ---- server -> client ----
 /** Health the ball `id` lost at server time `at` (ms), when it was in (x, y): shown as "-12" on it. */
@@ -218,8 +229,12 @@ export interface DamageDone {
 }
 
 export type ServerMessage =
-  /** The free camera is on or off now (also when it turned off by itself). */
-  | { type: "freeCamera"; on: boolean }
+  /**
+   * The free camera is on or off now (also when it turned off by itself). On: what it watches, and where it starts. The
+   * states after this message are of that map.
+   */
+  | { type: "freeCamera"; on: false }
+  | ({ type: "freeCamera"; on: true } & CameraView)
   | BoardReply
   | AdminReply
   | FriendReply
@@ -438,13 +453,24 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "mapPlayers" };
     case "drinkPotion":
       return { type: "drinkPotion" };
-    case "freeCamera":
-      return typeof msg.on === "boolean" ? { type: "freeCamera", on: msg.on } : null;
+    case "freeCamera": {
+      if (typeof msg.on !== "boolean") return null;
+      if (msg.watch === undefined) return { type: "freeCamera", on: msg.on };
+      const watch = parseWatchTarget(msg.watch);
+      return watch && { type: "freeCamera", on: msg.on, watch };
+    }
     case "camera":
       return Number.isFinite(msg.x) && Number.isFinite(msg.y) ? { type: "camera", x: msg.x as number, y: msg.y as number } : null;
     default:
       return parseBoardRequest(msg) ?? parseAdminRequest(msg) ?? parseFriendRequest(msg);
   }
+}
+
+function parseWatchTarget(value: unknown): WatchTarget | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { mapId, battle } = value as Record<string, unknown>;
+  if (typeof battle === "string") return { battle };
+  return (MAP_IDS as readonly unknown[]).includes(mapId) ? { mapId: mapId as MapId } : null;
 }
 
 /** Parse a message from the server. Invalid -> null. */

@@ -257,13 +257,15 @@ wss.on("connection", (socket, req) => {
       const viewer = characters.playerInfo(id)?.name;
       if (viewer === undefined) return;
       const developer = adminDesk.adminOf(id) !== null;
-      send(socket, mapPlayersFor(viewer, developer, world.playerPlaces(), new Set(friends.friendsOf(viewer)), world.exploredOf(id) ?? "", developer ? world.ancientEnts() : []));
+      send(socket, mapPlayersFor(viewer, developer, world.playerPlaces(), new Set(friends.friendsOf(viewer)), world.exploredOf(id) ?? "", developer ? world.ancientEnts() : [], developer ? world.watchableBattles() : []));
       return;
     }
     if (msg.type === "freeCamera") {
       // Only for developers (see Free camera in docs/DESIGN.md).
       if (adminDesk.adminOf(id) === null) return;
-      send(socket, { type: "freeCamera", on: world.setFreeCamera(id, msg.on) });
+      world.setFreeCamera(id, msg.on, msg.watch);
+      const camera = world.cameraOf(id);
+      send(socket, camera ? { type: "freeCamera", on: true, ...camera } : { type: "freeCamera", on: false });
       return;
     }
     if (msg.type === "camera") {
@@ -400,7 +402,7 @@ setInterval(() => {
 
   finishMatches();
 
-  // A free camera whose player went to another map, died or left is off (see Free camera in docs/DESIGN.md).
+  // A free camera whose player went to another map, died or left, or whose battle is over, is off (see Free camera in docs/DESIGN.md).
   for (const id of world.endLostCameras()) {
     const socket = sockets.get(id);
     if (socket?.readyState === WebSocket.OPEN) send(socket, { type: "freeCamera", on: false });
@@ -412,11 +414,12 @@ setInterval(() => {
   for (const [id, socket] of sockets) {
     if (socket.readyState !== WebSocket.OPEN) continue;
     const died = characters.diedAt(id);
-    const mapId = world.mapOf(id) ?? died?.mapId;
-    const battle = battles.get(id);
+    const camera = world.cameraOf(id);
+    const mapId = camera?.mapId ?? world.mapOf(id) ?? died?.mapId;
+    const battle = battles.get(world.battleWatchedBy(id) ?? id);
     const state = battle ? new StateMessages(battle) : mapId && states.get(mapId);
     if (!state) continue; // not in the game yet
-    const center = (!battle && world.cameraOf(id)) || state.placeOf(id) || died;
+    const center = camera || state.placeOf(id) || died;
     if (!center) continue;
     let sent = sentStates.get(id);
     if (!sent) sentStates.set(id, (sent = new SentState()));

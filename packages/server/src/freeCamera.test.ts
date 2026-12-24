@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { allStyles } from "@wowrs/shared";
-import { emptyInventory, perElement, worldSize, xpForLevel, type MapId } from "@wowrs/shared";
-import { Game } from "./game";
+import { TOWN_MAP, emptyInventory, perElement, playerSpawnPoint, worldSize, xpForLevel, type MapId } from "@wowrs/shared";
+import { BATTLE_OVER_NOTICE, Game } from "./game";
 import { GOBLIN, openMap } from "./testBalls";
 import { BALL_RADIUS } from "@wowrs/shared";
 import { CENTER, FULL, hp, pos, walking, worldWithEarthPlayer, worldWithPlayerInCenter } from "./testWorld";
@@ -53,11 +53,11 @@ describe("Game: free cameras", () => {
     const game = gameWithAlice();
     expect(game.cameraOf("a")).toBeNull();
     expect(game.setFreeCamera("a", true)).toBe(true);
-    expect(game.cameraOf("a")).toEqual({ x: 150, y: 150 });
+    expect(game.cameraOf("a")).toEqual({ mapId: "frelyord", x: 150, y: 150 });
     game.moveCamera("a", 200, 250);
-    expect(game.cameraOf("a")).toEqual({ x: 200, y: 250 });
+    expect(game.cameraOf("a")).toEqual({ mapId: "frelyord", x: 200, y: 250 });
     game.moveCamera("a", -100, 1e9);
-    expect(game.cameraOf("a")).toEqual({ x: 0, y: worldSize(openMap(30)).height });
+    expect(game.cameraOf("a")).toEqual({ mapId: "frelyord", x: 0, y: worldSize(openMap(30)).height });
     expect(game.setFreeCamera("a", false)).toBe(false);
     expect(game.cameraOf("a")).toBeNull();
   });
@@ -82,5 +82,64 @@ describe("Game: free cameras", () => {
 
   it("cannot start for a player that is not in the game", () => {
     expect(gameWithAlice().setFreeCamera("b", true)).toBe(false);
+  });
+
+  it("watches another map from its player spawn, while the own ball stays untouchable where it is", () => {
+    const game = gameWithAlice();
+    expect(game.setFreeCamera("a", true, { mapId: "town" })).toBe(true);
+    expect(game.cameraOf("a")).toEqual({ mapId: "town", ...playerSpawnPoint(TOWN_MAP) });
+    game.moveCamera("a", 1e9, 0);
+    expect(game.cameraOf("a")).toMatchObject({ x: worldSize(TOWN_MAP).width, y: 0 });
+    game.damage("a", 50);
+    const alice = game.worlds.frelyord.player("a")!;
+    expect(alice).toMatchObject({ x: 150, y: 150, health: alice.maxHealth });
+    expect(game.endLostCameras()).toEqual([]);
+    game.setFreeCamera("a", true);
+    expect(game.cameraOf("a")).toEqual({ mapId: "frelyord", x: 150, y: 150 });
+  });
+
+  /** Bob, a new character, fights the Wizard of the starting zone in private. */
+  function withBattle() {
+    const game = gameWithAlice();
+    game.addPlayer("b", "Bob", { newcomer: true });
+    game.worldOf("b")!.startCrossing("b");
+    for (let i = 0; i < 200 && game.watchableBattles().length === 0; i++) game.tick(50);
+    return game;
+  }
+
+  it("watches a private battle from its player, who does not notice it", () => {
+    const game = withBattle();
+    expect(game.watchableBattles()).toEqual([{ id: "b", name: "Bob", kind: "trial" }]);
+    expect(game.setFreeCamera("a", true, { battle: "b" })).toBe(true);
+    const { x, y } = game.worldOf("b")!.player("b")!;
+    expect(game.cameraOf("a")).toEqual({ mapId: "town", private: "trial", x, y });
+    expect(game.battleWatchedBy("a")).toBe("b");
+    expect(game.worldOf("b")!.hasBall("a")).toBe(false);
+    expect(game.hiddenFrom("a")).toEqual(game.hiddenFrom("b"));
+    expect(game.endLostCameras()).toEqual([]);
+  });
+
+  it("turns off when the battle it watches is over", () => {
+    const game = withBattle();
+    game.setFreeCamera("a", true, { battle: "b" });
+    game.removePlayer("b");
+    expect(game.endLostCameras()).toEqual(["a"]);
+    game.damage("a", 50);
+    const alice = game.worlds.frelyord.player("a")!;
+    expect(alice.health).toBe(alice.maxHealth - 50);
+  });
+
+  it("does not turn on for a battle that is over, and stays what it was when it was on", () => {
+    const game = gameWithAlice();
+    expect(game.setFreeCamera("a", true, { battle: "b" })).toBe(false);
+    expect(game.ownState("a")!.events).toContainEqual({ type: "notice", text: BATTLE_OVER_NOTICE });
+    game.setFreeCamera("a", true, { mapId: "town" });
+    expect(game.setFreeCamera("a", true, { battle: "b" })).toBe(true);
+    expect(game.cameraOf("a")?.mapId).toBe("town");
+  });
+
+  it("cannot watch from inside an own private battle", () => {
+    const game = withBattle();
+    expect(game.setFreeCamera("b", true, { mapId: "frelyord" })).toBe(false);
   });
 });

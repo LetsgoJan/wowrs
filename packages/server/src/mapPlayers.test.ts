@@ -35,6 +35,14 @@ describe("players on the world map", () => {
   });
 });
 
+describe("the private battles to watch", () => {
+  it("are only for developers", () => {
+    const battles = [{ id: "2", name: "Zed", kind: "village" as const }, { id: "1", name: "Bob", kind: "trial" as const }];
+    expect(mapPlayersFor("Alice", true, PLAYERS, new Set(), "", [], battles).battles?.map((b) => b.name)).toEqual(["Bob", "Zed"]);
+    expect(mapPlayersFor("Alice", false, PLAYERS, new Set(["Bob"]), "", [], battles)).not.toHaveProperty("battles");
+  });
+});
+
 describe("the Ancient Ents on the world map", () => {
   it("are only for developers", () => {
     const ents = [{ x: 1, y: 2 }];
