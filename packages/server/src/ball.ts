@@ -137,7 +137,7 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   counts?: Counts;
   /** Only for players that hold the mouse button: where they shoot or swing at. */
   aim?: { x: number; y: number };
-  /** Only for players: where they pressed the mouse button since the last tick, so that a quick click is a swing too. */
+  /** Only for players: where they pressed the mouse button since the last tick, so that a quick click is a swing or a shot too. */
   clicked?: { x: number; y: number };
   /** Only for players: the time until they can shoot or swing again (ms). */
   msUntilShot?: number;

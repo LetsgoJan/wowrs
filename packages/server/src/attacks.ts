@@ -62,11 +62,12 @@ export class Attacks {
    */
   attackPlayers(players: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>): void {
     for (const p of players) {
-      const { style, clicked } = p;
+      const { style } = p;
+      // A quick click, let go again within this tick, is an attack too.
+      const at = p.aim ?? p.clicked;
       delete p.clicked;
       if (!shoots(style)) {
         p.msUntilShot = Math.max(0, (p.msUntilShot ?? 0) - dtMs);
-        const at = p.aim ?? clicked;
         if (!at || !this.canAttack(p) || frozen.has(p.id)) continue;
         if (p.msUntilShot === 0) {
           this.started.push(swingAt(p, at.x, at.y, this.world.time, inArena(this.world.mapId, p.x, p.y) ? ARENA_SWING_FACTOR : 1));
@@ -75,15 +76,15 @@ export class Attacks {
         }
       } else {
         p.msUntilShot = (p.msUntilShot ?? 0) - dtMs;
-        if (!this.isShooting(p)) {
+        if (!at || !this.canAttack(p)) {
           p.msUntilShot = Math.max(0, p.msUntilShot);
           continue;
         }
         const damage = shotDamage(p.attack, style) * talismanMultiplier(p);
         while (p.msUntilShot <= 0) {
           // The shots of one tick leave at the moments they are due, from where the player is now.
-          const at = this.world.time + dtMs + p.msUntilShot;
-          this.projectiles.fire(p, style, p.aim!.x, p.aim!.y, Math.max(this.world.time, at), damage, this.world.map, this.obstacles);
+          const due = this.world.time + dtMs + p.msUntilShot;
+          this.projectiles.fire(p, style, at.x, at.y, Math.max(this.world.time, due), damage, this.world.map, this.obstacles);
           p.msUntilShot += shotIntervalMs(style);
           endProtection(p);
         }

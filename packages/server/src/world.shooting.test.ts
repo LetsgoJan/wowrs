@@ -40,6 +40,16 @@ describe("World: shooting with ranged and magic", () => {
     expect(health(world, npc)).toBeCloseTo(10_000 - 10 * 1.3); // magic deals 30% more to melee
   });
 
+  it.each(["ranged", "magic"] as const)("%s: a quick click is one shot, also when the button is let go before the next tick", (style) => {
+    const { world, npc } = shooter(style);
+    world.aim("a", null);
+    ticks(world, 2000);
+    const one = 10_000 - health(world, npc);
+    expect(one).toBeCloseTo(style === "ranged" ? 10 / 4 : 10 * 1.3);
+    ticks(world, 1000);
+    expect(10_000 - health(world, npc)).toBeCloseTo(one);
+  });
+
   it("gives XP to the element in the style of the projectile", () => {
     const { world } = shooter("ranged");
     ticks(world, 1000);
@@ -163,6 +173,7 @@ describe("World: shooting with ranged and magic", () => {
   it("shooting stops a recall", () => {
     const { world } = shooter("ranged");
     world.aim("a", null);
+    world.tick(TICK_MS); // the click of shooter() is a shot too
     world.startRecall("a");
     world.tick(TICK_MS);
     expect(world.snapshot().find((b) => b.id === "a")!.recall).toBeGreaterThan(0);
