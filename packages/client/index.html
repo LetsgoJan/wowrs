@@ -156,6 +156,28 @@
       </div>
     </section>
 
+    <section id="trade" class="panel window" role="dialog" aria-label="Trade" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2>Trade</h2>
+      <div class="trade-offers">
+        <div class="trade-offer">
+          <h3>You offer</h3>
+          <div id="trade-mine" class="trade-items"></div>
+          <div class="trade-coins"><input id="trade-coins" aria-label="Coins you offer" inputmode="numeric" autocomplete="off" maxlength="15" /> coins</div>
+        </div>
+        <div class="trade-offer">
+          <h3 id="trade-their-name"></h3>
+          <div id="trade-theirs" class="trade-items"></div>
+          <div id="trade-their-coins" class="trade-coins"></div>
+        </div>
+      </div>
+      <p id="trade-status" class="note" role="status"></p>
+      <div class="buttons">
+        <button type="button" class="plank small" id="trade-accept">Accept</button>
+        <button type="button" class="plank small quiet" id="trade-cancel">Cancel</button>
+      </div>
+    </section>
+
     <section id="death" aria-label="You died" hidden>
       <h2>You died.</h2>
       <div id="trial-death" hidden></div>
@@ -244,7 +266,7 @@
             <circle r="1.7" fill="currentColor" />
           </svg>
         </button>
-        <a class="plank icon" href="https://discord.gg/E4HYZAS4V" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+        <a class="plank icon" href="https://discord.gg/rZuHaUaJa3" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <path d="M-6.5 -7C-3.5 -8.4 -1.5 -8 0 -7.6C1.5 -8 3.5 -8.4 6.5 -7C8.8 -3.6 9.8 0.6 9.4 5.2C7.6 6.6 5.8 7.4 4 7.8L2.8 5.6C1 6.1 -1 6.1 -2.8 5.6L-4 7.8C-5.8 7.4 -7.6 6.6 -9.4 5.2C-9.8 0.6 -8.8 -3.6 -6.5 -7Z" fill="currentColor" />
             <ellipse cx="-3.4" cy="0.6" rx="1.7" ry="2" fill="#3a2414" />

@@ -1362,7 +1362,7 @@ combat style. Armour does nothing yet and is not shown.
   A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
   two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A target opens the bounties window (see Bounties). A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
-  A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/E4HYZAS4V, in a new tab.
+  A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/rZuHaUaJa3, in a new tab.
   For a developer in the game there is another button, a database, that opens the admin window (see Admin).
   Next to it, also only for developers in the game, an eye that turns the free camera on and off (see Free camera).
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
