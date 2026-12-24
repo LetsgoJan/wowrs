@@ -208,9 +208,11 @@ export function drawRelief(map: GameMap, chunk: ChunkPixels, originX: number, or
   }
 }
 
-/** The rock casts a shadow this far to the lower right onto the terrain next to it. */
+/**
+ * The rock casts a shadow this far to the lower right onto the terrain next to it.
+ * Less than a tile: drawRockDetails relies on it.
+ */
 export const ROCK_SHADOW_OFFSET = 6;
-/** Less than a tile: drawRockDetails relies on it. */
 const ROCK_SHADOW_SHADE = 0.65;
 
 /** Cracks: at most one per cell of this size (world units), with this chance. */

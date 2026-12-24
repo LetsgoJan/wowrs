@@ -636,7 +636,7 @@ const lava: Biome = {
   },
 };
 
-/** Giant's Reach: canyons in the rock; side canyons with stony glades leave the main one and come back to it further on; one narrow pass, where the Giant stands, leads to the high plateau of the altar. */
+// Giant's Reach: canyons in the rock; side canyons with stony glades leave the main one and come back to it further on; one narrow pass, where the Giant stands, leads to the high plateau of the altar.
 /** The pass of the Giant begins here. */
 export const GIANT_PASS_DISTANCE = 228;
 const PLATEAU_DISTANCE = 276;
