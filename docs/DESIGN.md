@@ -1439,6 +1439,7 @@ combat style. Armour does nothing yet and is not shown.
   window is open (once a second).
 - Developers (see Admin) also see all other players, as blue dots with their name (friends stay green), and those in
   Frelyord in the same line. This works on the real server too.
+- Developers have a list above the map of what their free camera can watch (see Free camera).
 - Developers also see the living Ancient Ents (see The Eldergrove Ancient) on the Driftmoor tab, as orange dots with their name. The server sends
   their places to nobody else.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
@@ -2249,14 +2250,21 @@ The attack on the village:
 - For the developers (DEV_ACCOUNTS) in the game, also on the real server: the eye in the menu turns it on and off.
   The server checks that it is a developer.
 - While it is on, the movement keys move the camera instead of the own ball: fast (1500 units a second), through
-  everything, over the whole map the player is on but not off it. Inside a house the camera stays zoomed in.
+  everything, over the whole map it watches but not off it. Inside a house the camera stays zoomed in.
+- It can also watch another map or a private battle: for developers the window of the map (see World map) has a list
+  "Watch with the free camera" with every map (Driftmoor, Frelyord and the insides of the houses) and the private battles
+  that are going on, with who fights what ("Bob: the Wizard", "Ann: Forty Paces"). Choosing one turns the camera on when it was off, and closes
+  the window. The camera starts at the own ball on its own map, at the player spawn of another map, and at the player
+  in a private battle.
+- Who is in a private battle does not notice that somebody watches. The server tells only developers which battles there are.
+- It cannot be turned on while the own ball is in a private battle or a match, or dead.
 - The own ball stays where it is and does nothing: the server ignores walking, elements, spells, items, the shop, the
   bank, jobs and E. Chat and the windows of the menu still work.
 - The own ball cannot be hurt by anything and NPCs leave it alone: they do not chase it and do not fight it. Other
   players still see it standing there.
 - The server sends what is around the camera instead of around the own ball, with the same size of view.
-- It turns off with the eye again, and by itself when the player goes to another map, dies or leaves the game: the
-  camera is back on the own ball.
+- It turns off with the eye again, and by itself when the player goes to another map, dies or leaves the game, or when
+  the private battle it watches is over: the camera is back on the own ball.
 
 ## Open questions (not decided yet, do not fill in yourself)
 None now.

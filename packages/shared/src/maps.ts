@@ -43,6 +43,16 @@ export const MAPS: Record<MapId, GameMap> = {
   ...(Object.fromEntries(INTERIOR_IDS.map((id) => [id, INTERIORS[id].map])) as Record<InteriorId, GameMap>),
 };
 
+export const MAP_NAMES: Record<MapId, string> = {
+  frelyord: "Frelyord",
+  town: "Driftmoor",
+  smithy: "Smithy",
+  kitchen: "Kitchen",
+  bank: "Bank",
+  store: "General Store",
+  barracks: "Barracks",
+};
+
 /** Whether a map is the inside of a house. */
 export function isInterior(id: MapId): id is InteriorId {
   return (INTERIOR_IDS as readonly string[]).includes(id);

@@ -189,7 +189,13 @@ const menu = new Menu(volumes, {
   onFriendsClose: () => friends.closed(),
 });
 // The map (in the menu).
-const worldMap = new WorldMapWindow(() => send({ type: "mapPlayers" }));
+const worldMap = new WorldMapWindow(
+  () => send({ type: "mapPlayers" }),
+  (watch) => {
+    send({ type: "freeCamera", on: true, watch });
+    menu.close();
+  },
+);
 
 // The leaderboard (in the menu).
 const leaderboard = new LeaderboardWindow((message) => send(message));

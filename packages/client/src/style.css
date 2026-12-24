@@ -951,12 +951,40 @@ a.plank.icon {
 
 /* The map: as big as fits on the screen without scrolling (the map is 980 x 1250 tiles). */
 #world-map {
+  --around: 220px;
   width: fit-content;
+}
+
+/* For developers there is a list above the map of what the free camera can watch. */
+#world-map:has(#world-map-watch:not([hidden])) {
+  --around: 262px;
+}
+
+#world-map-watch {
+  display: block;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0 auto 10px;
+  padding: 0 8px;
+  border: 1px solid #6b5230;
+  border-radius: 3px;
+  background: #1c1209;
+  color: #fff4d8;
+  font: 16px var(--book);
+}
+
+#world-map-watch[hidden] {
+  display: none;
+}
+
+#world-map-watch:focus {
+  border-color: var(--gold);
+  outline: 1px solid var(--gold);
 }
 
 .world-map-sheet {
   position: relative;
-  width: min(calc((100vh - 220px) * 0.784), calc(100vw - 80px), 700px);
+  width: min(calc((100vh - var(--around)) * 0.784), calc(100vw - 80px), 700px);
   border: 2px solid #3b250a;
 }
 
@@ -972,7 +1000,7 @@ a.plank.icon {
 }
 
 .world-map-sheet.frelyord {
-  width: min(calc(100vh - 220px), calc(100vw - 80px), 700px);
+  width: min(calc(100vh - var(--around)), calc(100vw - 80px), 700px);
 }
 
 /* Its middle is exactly where the quest begins. */

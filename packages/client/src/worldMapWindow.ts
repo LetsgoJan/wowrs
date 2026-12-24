@@ -1,6 +1,7 @@
-import { ANCIENT_ENT, FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView } from "@wowrs/shared";
+import { ANCIENT_ENT, FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView, type WatchTarget } from "@wowrs/shared";
 import { element } from "./dom";
 import { MAP_TABS, entDots, frelyordText, pinPoint, playerDots, questMarks, tabFor, whereText, type MapTab, type Whereabouts } from "./worldMap";
+import { watchGroups } from "./watchList";
 import { drawWorldMap } from "./worldMapDrawing";
 
 /** While the window is open, where the friends are (and what the player explored) is asked this often (ms). */
@@ -34,14 +35,24 @@ export class WorldMapWindow {
   /** The quest marks on the map now (their ids, and the tab). */
   private marksShown = "";
   private marks = document.querySelector<HTMLElement>("#world-map-quests")!;
+  /** What the free camera of a developer can watch, and the list of it on the page now. */
+  private watch = document.querySelector<HTMLSelectElement>("#world-map-watch")!;
+  private watchTargets: WatchTarget[] = [];
+  private watchShown = "";
   /** When the server was last asked where the other players are. */
   private askedAt = -Infinity;
 
   /** Asks the server where the friends are (it answers with showPlayers). */
   private askPlayers: () => void;
 
-  constructor(askPlayers: () => void) {
+  /** `onWatch`: a developer chose what its free camera watches. */
+  constructor(askPlayers: () => void, onWatch: (watch: WatchTarget) => void) {
     this.askPlayers = askPlayers;
+    this.watch.addEventListener("change", () => {
+      const target = this.watchTargets[Number(this.watch.value)];
+      this.watch.value = ""; // so the same can be chosen again
+      if (target) onWatch(target);
+    });
     window.addEventListener("resize", () => this.draw());
     for (const button of this.tabButtons) {
       button.addEventListener("click", () => this.showTab(button.dataset.mapTab as MapTab));
@@ -124,6 +135,30 @@ export class WorldMapWindow {
     const text = frelyordText(reply, this.tab);
     this.frelyord.textContent = text;
     this.frelyord.hidden = text === "";
+    this.updateWatch();
+  }
+
+  /** Fills the list of what can be watched; only when it changed, since it can be open. */
+  private updateWatch(): void {
+    const groups = watchGroups(this.reply);
+    const shown = JSON.stringify(groups);
+    if (shown === this.watchShown) return;
+    this.watchShown = shown;
+    this.watch.hidden = groups === null;
+    this.watchTargets = [];
+    const first = element("option", "", "Watch with the free camera...");
+    first.value = "";
+    this.watch.replaceChildren(first);
+    for (const { title, choices } of groups ?? []) {
+      const group = element("optgroup");
+      group.label = title;
+      for (const { text, watch } of choices) {
+        const option = element("option", "", text);
+        option.value = String(this.watchTargets.push(watch) - 1);
+        group.append(option);
+      }
+      this.watch.append(group);
+    }
   }
 
   private updateMarks(quests: readonly QuestView[]): void {
