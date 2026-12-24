@@ -7,16 +7,6 @@ import {
   newcomerRegenPercent,
   spawnPointFor,
   keepInside,
-  BANKER_PLACE,
-  BANK_RANGE,
-  SHOPKEEPER_PLACE,
-  STORE_RANGE,
-  sellAllArmour,
-  sellSlot,
-  deposit,
-  depositAll,
-  withdraw,
-  unequip,
   type EquipmentSlot,
   type ItemType,
   COMBAT_CONTACT_TOLERANCE,
@@ -41,10 +31,8 @@ import {
   MAX_LEVEL,
   NPC_RESPAWN_MS,
   TILE_SIZE,
-  SHELL_PLACE,
   FRELYORD_MAP,
   STARTER_MAP,
-  POTION_COOLDOWN_MS,
   isBlockedAt,
   blockedForPlayers,
   moveBy,
@@ -57,7 +45,6 @@ import {
   DOORS,
   inArena,
   ARENA_NOTICES,
-  ARENA_POTION_NOTICE,
   ARENA_SWING_FACTOR,
   swingFactor,
   DOOR_RADIUS,
@@ -89,11 +76,11 @@ import {
   type PlayerBaseStats,
   type DialogView,
   type QuestView,
-  moveItem,
 } from "@wowrs/shared";
 import { addXp, createBall, levelsOf, ownHealth, setStyleXp, totalLevelOf, updatePlayerStats, type Ball, type WardedHit } from "./ball";
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
-import { buy, coolDownPotions, dropItem, useItem } from "./shop";
+import { coolDownPotions } from "./shop";
+import { PlayerItems, type BankAction, type SellAction } from "./playerItems";
 import { armourMultiplier, bloodlustMultiplier, burnDamage, debugMultiplier, foughtBy, hitEffects, hurtByRival, poisonDamage, talismanMultiplier, thaw, typeMultiplier } from "./combat";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, endProtection, mustStay, rivals, tickArena } from "./arena";
@@ -116,13 +103,6 @@ export interface AddPlayerOptions {
   /** A new character that begins in the starting zone (see Start of the game in docs/DESIGN.md). */
   newcomer?: boolean;
 }
-
-/** What a player does with its bank (see World.bank). */
-export type BankAction =
-  | { type: "deposit"; slot: number; to?: number }
-  | { type: "depositAll" }
-  | { type: "withdraw"; slot: number; to?: number; all?: boolean }
-  | { type: "move"; from: number; to: number };
 
 /** A player that died, where, with the progress to save and to respawn with. */
 export interface PlayerDeath {
@@ -210,6 +190,7 @@ export class World {
   private work: JobSystems;
   /** The quests with places on this map. */
   private quests: Quests;
+  private items = new PlayerItems(this);
   /** Players that went through a door with E, until Game takes them through (see takeDoorPass). */
   private doorPasses = new Map<string, Door>();
 
@@ -516,87 +497,44 @@ export class World {
     if (ball && !ball.isNpc) this.quests.answer(ball, option);
   }
 
-  /** Drops (throws away) the item in a slot of a player's inventory. */
+  /** See PlayerItems for what a player does with its items. */
   dropItem(id: string, slot: number): void {
-    const ball = this.balls.get(id);
-    if (ball && !ball.isNpc) dropItem(ball, slot);
+    this.items.dropItem(id, slot);
   }
 
-  /** Moves an item of a player's inventory to another slot; an item that is there comes in its place. */
+  /** See PlayerItems. */
   moveItem(id: string, from: number, to: number): void {
-    const inventory = this.balls.get(id)?.inventory;
-    if (inventory) moveItem(inventory, from, to);
+    this.items.moveItem(id, from, to);
   }
 
-  /** A player buys one of an article in the Wizard's shop (only near a Wizard). */
+  /** See PlayerItems. */
   buy(id: string, item: ItemType): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || !this.isNearWizard(id)) return;
-    const notice = buy(ball, item);
-    if (notice) this.tell(id, notice);
+    this.items.buy(id, item);
   }
 
-  /**
-   * A player with a bank account, near the Banker, puts the item of an inventory slot into its bank
-   * (`deposit`) or all items (`depositAll`), takes items of a bank slot out (`withdraw`) or moves a stack in its bank (`move`).
-   */
+  /** See PlayerItems. */
   bank(id: string, action: BankAction): void {
-    const ball = this.balls.get(id);
-    if (!ball?.bank || ball.isNpc || this.mapId !== "bank" || Math.hypot(ball.x - BANKER_PLACE.x, ball.y - BANKER_PLACE.y) > BANK_RANGE) return;
-    const inventory = (ball.inventory ??= emptyInventory());
-    let notice: string | null = null;
-    if (action.type === "depositAll") notice = depositAll(inventory, ball.bank);
-    else if (action.type === "deposit") notice = deposit(inventory, ball.bank, action.slot, action.to);
-    else if (action.type === "withdraw") notice = withdraw(inventory, ball.bank, action.slot, action);
-    else moveItem(ball.bank, action.from, action.to);
-    if (notice) this.tell(id, notice);
+    this.items.bank(id, action);
   }
 
-  /** A player near the Shopkeeper sells the armour in an inventory slot (`slot`), or all armour in its inventory (`all`). */
-  sell(id: string, action: { type: "slot"; slot: number } | { type: "all" }): void {
-    const ball = this.balls.get(id);
-    if (!ball?.inventory || ball.isNpc || this.mapId !== "store") return;
-    if (Math.hypot(ball.x - SHOPKEEPER_PLACE.x, ball.y - SHOPKEEPER_PLACE.y) > STORE_RANGE) return;
-    const result = action.type === "all" ? sellAllArmour(ball.inventory) : sellSlot(ball.inventory, action.slot);
-    if (!result) return;
-    if ("notice" in result) {
-      this.tell(id, result.notice);
-      return;
-    }
-    ball.coins = (ball.coins ?? 0) + result.coins;
-    this.jobs.tell(id, { type: "coins", coins: result.coins });
+  /** See PlayerItems. */
+  sell(id: string, action: SellAction): void {
+    this.items.sell(id, action);
   }
 
-  /** A player uses (clicks) the item in a slot of its inventory. */
+  /** See PlayerItems. */
   useItem(id: string, slot: number): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    if (ball.inventory?.[slot] === "driftmoorShell") {
-      this.startRecall(id, SHELL_PLACE);
-      return;
-    }
-    const item = ball.inventory?.[slot];
-    if (item === "healthPotion" && inArena(this.mapId, ball.x, ball.y)) {
-      this.tell(id, ARENA_POTION_NOTICE);
-      return;
-    }
-    const notice = useItem(ball, slot);
-    if (notice) this.tell(id, notice);
-    else if (item === "healthPotion") this.jobs.tell(id, { type: "potionCooldown", ms: POTION_COOLDOWN_MS });
+    this.items.useItem(id, slot);
   }
 
-  /** Space: the player drinks the first health potion in its inventory, like clicking it; nothing without one. */
+  /** See PlayerItems. */
   drinkPotion(id: string): void {
-    const slot = this.balls.get(id)?.inventory?.indexOf("healthPotion") ?? -1;
-    if (slot >= 0) this.useItem(id, slot);
+    this.items.drinkPotion(id);
   }
 
-  /** A player takes off what it wears in a slot: it goes into the inventory. */
+  /** See PlayerItems. */
   unequip(id: string, slot: EquipmentSlot): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    const notice = unequip((ball.inventory ??= emptyInventory()), (ball.equipment ??= {}), slot);
-    if (notice) this.tell(id, notice);
+    this.items.unequip(id, slot);
   }
 
   /** Can this player teleport at a Wizard (it unlocked teleporting)? */
