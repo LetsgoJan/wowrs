@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
@@ -18,13 +18,13 @@ import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
+import { ClientFiles } from "./clientFiles";
 import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
 import { scryptPins } from "./pins";
 import { Chat } from "./chat";
 import { SqliteChatStore } from "./chatStore";
 import { SentState, StateMessages } from "./stateMessage";
-import { contentTypeFor, resolveStaticPath } from "./staticFiles";
 
 /** Settings for this computer (not committed), e.g. DEV_ACCOUNTS; on Fly.io they are in fly.toml. */
 const ENV_FILE = resolve(import.meta.dirname, "../../../.env");
@@ -153,29 +153,13 @@ const adminDesk = new AdminDesk(adminTables, characters, scryptPins, {
   log: (line) => console.log(line),
 });
 
+const clientFiles = new ClientFiles(CLIENT_DIST);
 const httpServer = createServer((req, res) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.writeHead(405).end();
-    return;
-  }
-  const file = resolveStaticPath(CLIENT_DIST, req.url ?? "/");
-  let isFile = false;
-  try {
-    isFile = file !== null && statSync(file).isFile();
-  } catch {
-    // missing file
-  }
-  if (!file || !isFile) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not found");
-    return;
-  }
-  res.writeHead(200, {
-    "Content-Type": contentTypeFor(file),
-    // Vite puts a content hash in the names of files under assets/, so those never change.
-    "Cache-Control": req.url?.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+  clientFiles.handle(req, res).catch((err: unknown) => {
+    console.log(`sending a file failed: ${String(err)}`);
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
   });
-  if (req.method === "HEAD") res.end();
-  else createReadStream(file).pipe(res);
 });
 
 const wss = new WebSocketServer({ server: httpServer, path: WS_PATH, maxPayload: MAX_MESSAGE_BYTES, perMessageDeflate: COMPRESSION });

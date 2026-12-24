@@ -78,6 +78,9 @@ the server every 3 seconds (for at most 5 minutes) whether it is back; when it s
 hashed script in `index.html`), the page reloads itself and says "The game was updated." A page that was left on
 the title screen checks the same before it connects. `index.html` is never cached, the hashed scripts forever.
 
+The server sends the scripts, styles and the page compressed (brotli, or gzip for who does not know that). It compresses
+a file at the first request and then keeps it in memory.
+
 ## Useful commands
 - `fly logs`: the server's output (joins, connection errors)
 - `fly status`: the machine and its state

@@ -14,6 +14,11 @@ const CONTENT_TYPES: Record<string, string> = {
   ".woff": "font/woff",
 };
 
+/** Is this file text, that gets a lot smaller by compressing it? Pictures and fonts are compressed already. */
+export function isCompressible(file: string): boolean {
+  return /^(text\/|application\/json|image\/svg)/.test(contentTypeFor(file));
+}
+
 /**
  * Maps a request URL to a file inside `root`, or null if the URL would point outside it.
  * "/" and paths ending in "/" map to index.html; the query string is ignored.
