@@ -1,0 +1,160 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NO_WORK, emptyInventory, emptyStyleXp, type BallState } from "@wowrs/shared";
+import { Effects } from "./effects";
+import { receiveMessage, type GameParts, type ReceivedMessage } from "./serverMessages";
+import { Session } from "./session";
+
+const ball = (id: string, x = 0) => ({ id, name: id, x, y: 0, radius: 20, health: 100, maxHealth: 100, isNpc: false, element: "fire", style: "melee", styleXp: emptyStyleXp(), availableSpells: [], elementXp: {}, inputSeq: 0, speedFactor: 1 }) as unknown as BallState;
+
+const state = (changes: object = {}) =>
+  ({
+    type: "state",
+    mapId: "frelyord",
+    time: 1000,
+    balls: [ball("me", 50), ball("other")],
+    shots: [],
+    hits: [],
+    projectiles: [],
+    projectileEnds: [],
+    swings: [],
+    damage: [],
+    work: NO_WORK,
+    ...changes,
+  }) as unknown as Extract<ReceivedMessage, { type: "state" }>;
+
+const you = (changes: object = {}) =>
+  ({ type: "you", coins: 5, inventory: emptyInventory(), equipment: {}, teleportUnlocked: false, scrollBought: false, bank: null, job: null, ...changes }) as unknown as Extract<ReceivedMessage, { type: "you" }>;
+
+/** The parts of the client, with spies for the windows. */
+function setup() {
+  const session = new Session();
+  session.myId = "me";
+  const effects = new Effects();
+  const played: string[] = [];
+  const spy = () => vi.fn();
+  const windows = {
+    battlePart: { update: spy() },
+    freeCamera: { on: false, start: spy(), stop: spy() },
+    inventoryScreen: { openInventory: spy() },
+    shop: { show: spy() },
+    bank: { show: spy() },
+    store: { show: spy() },
+    menu: { close: spy(), showFreeCamera: spy(), allowPets: spy() },
+    questLog: { isOpen: vi.fn(() => true), toggle: spy(), update: spy() },
+    dialog: { show: spy() },
+    tutorialPanel: { update: spy(), setQuestStarted: spy() },
+    chatBox: { add: vi.fn(() => true), history: spy() },
+    chatPanel: { added: spy(), showLines: spy() },
+    board: { receive: spy() },
+    arena: { open: spy(), receive: spy() },
+    admin: { receive: spy() },
+    friends: { receive: spy() },
+    leaderboard: { receive: spy() },
+    worldMap: { showPlayers: spy() },
+    pets: { update: spy() },
+    bounties: { update: spy() },
+    clearBalls: spy(),
+    showDeath: spy(),
+    hideDeath: spy(),
+    releaseKeys: spy(),
+  };
+  const game = { session, effects, sounds: { add: (...events: { sound: string }[]) => void played.push(...events.map((e) => e.sound)) }, ...windows } as unknown as GameParts;
+  const receive = (msg: unknown, now = 0) => receiveMessage(msg as Parameters<typeof receiveMessage>[0], game, now);
+  return { session, effects, played, windows, receive };
+}
+
+describe("receiveMessage", () => {
+  let t: ReturnType<typeof setup>;
+  beforeEach(() => {
+    t = setup();
+  });
+
+  it("starts fresh on the map of the first state, without the sound of a teleport", () => {
+    t.receive(state());
+    expect(t.windows.clearBalls).toHaveBeenCalledTimes(1);
+    expect(t.session.mapId).toBe("frelyord");
+    expect(t.session.me()?.x).toBe(50);
+    expect(t.session.predictor.position(0)).toMatchObject({ x: 50, y: 0 });
+    expect(t.played).not.toContain("teleport");
+  });
+
+  it("starts fresh again on another map, with that sound", () => {
+    t.receive(state());
+    t.receive(state({ mapId: "town" }), 50);
+    expect(t.windows.clearBalls).toHaveBeenCalledTimes(2);
+    expect(t.session.mapId).toBe("town");
+    expect(t.played).toContain("teleport");
+  });
+
+  it("forgets the balls when a private battle begins and ends, on the same map", () => {
+    t.receive(state());
+    t.receive(state(), 50);
+    expect(t.windows.clearBalls).toHaveBeenCalledTimes(1);
+    t.receive(state({ private: "village" }), 100);
+    expect(t.session.inPrivate).toBe("village");
+    t.receive(state(), 150);
+    expect(t.session.inPrivate).toBeNull();
+    expect(t.windows.clearBalls).toHaveBeenCalledTimes(3);
+    expect(t.played).not.toContain("teleport");
+  });
+
+  it("keeps the possessions, and forgets the reward and the dropped item they explain", () => {
+    t.session.jobRewarded = true;
+    t.session.droppedItem = true;
+    t.receive(you());
+    expect(t.session.possessions).toMatchObject({ coins: 5, bank: null });
+    expect(t.session.jobRewarded).toBe(false);
+    expect(t.session.droppedItem).toBe(false);
+    expect(t.windows.bounties.update).toHaveBeenCalledWith(null);
+  });
+
+  it("respawns with a new ball, without a potion cooldown", () => {
+    t.receive(state());
+    const { predictor } = t.session;
+    t.receive({ type: "potionCooldown", ms: 5000 });
+    expect(t.effects.potionCooldown.visible(0)).toBeTruthy();
+    t.receive({ type: "respawned" });
+    expect(t.effects.potionCooldown.visible(0)).toBeFalsy();
+    expect(t.session.predictor).not.toBe(predictor);
+    expect(t.session.mapId).toBeNull();
+    expect(t.windows.hideDeath).toHaveBeenCalled();
+    expect(t.windows.releaseKeys).toHaveBeenCalled();
+  });
+
+  it.each(["shop", "bank", "store"] as const)("opens the %s with the inventory", (type) => {
+    t.receive({ type });
+    for (const window of ["shop", "bank", "store"] as const) expect(t.windows[window].show).toHaveBeenCalledTimes(window === type ? 1 : 0);
+    expect(t.windows.inventoryScreen.openInventory).toHaveBeenCalled();
+  });
+
+  it("ticks for the chat of others only", () => {
+    const line = { kind: "player", senderId: "other", sender: "other", text: "hi" };
+    t.receive({ type: "chat", line: { ...line, senderId: "me" } });
+    expect(t.played).toEqual([]);
+    t.receive({ type: "chat", line });
+    expect(t.played).toEqual(["chatTick"]);
+  });
+
+  it("opens the dev board in place of the menu and the quest log, but not for its other replies", () => {
+    t.receive({ type: "boardError" });
+    expect(t.windows.menu.close).not.toHaveBeenCalled();
+    t.receive({ type: "board" });
+    expect(t.windows.menu.close).toHaveBeenCalledTimes(1);
+    expect(t.windows.questLog.toggle).toHaveBeenCalledTimes(1);
+    expect(t.windows.board.receive).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the replies for the admin window to it", () => {
+    t.receive({ type: "adminTables" });
+    expect(t.windows.admin.receive).toHaveBeenCalledTimes(1);
+    expect(t.windows.board.receive).not.toHaveBeenCalled();
+  });
+
+  it("starts the free camera where the own ball is", () => {
+    t.receive(state());
+    t.receive({ type: "freeCamera", on: true });
+    expect(t.windows.freeCamera.start).toHaveBeenCalledWith(50, 0);
+    t.receive({ type: "freeCamera", on: false });
+    expect(t.windows.freeCamera.stop).toHaveBeenCalledTimes(1);
+  });
+});
