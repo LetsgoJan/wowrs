@@ -7,7 +7,7 @@ import { COMBAT_STYLES, ELEMENTS, type CombatStyle, type Element, type MoveInput
 
 type MoveAction = keyof MoveInput;
 export const DEBUG_ACTIONS = ["debugFast", "debugLevelUp", "debugLevelDown", "debugHeal", "debugDamage"] as const;
-export type KeyAction = MoveAction | "action" | "drinkPotion" | "teleport" | "recall" | "inventory" | "questLog" | "inspect" | "chat" | CombatStyle | Element | (typeof DEBUG_ACTIONS)[number];
+export type KeyAction = MoveAction | "action" | "drinkPotion" | "teleport" | "recall" | "trade" | "inventory" | "questLog" | "inspect" | "chat" | CombatStyle | Element | (typeof DEBUG_ACTIONS)[number];
 
 export const DEFAULT_KEYS: Readonly<Record<KeyAction, string>> = {
   up: "KeyW",
@@ -28,6 +28,7 @@ export const DEFAULT_KEYS: Readonly<Record<KeyAction, string>> = {
   drinkPotion: "Space",
   teleport: "KeyT",
   recall: "KeyB",
+  trade: "KeyG",
   inventory: "Tab",
   questLog: "KeyQ",
   inspect: "KeyI",

@@ -1711,6 +1711,79 @@ li.board-row:hover {
   background: rgba(240, 207, 122, 0.18);
 }
 
+/* ---- The window of a trade between two players ---- */
+
+#trade {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.trade-offers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.trade-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  border: 2px solid rgba(138, 100, 32, 0.45);
+  border-radius: 4px;
+}
+
+.trade-offer.accepted {
+  border-color: #6fbf4a;
+}
+
+.trade-offer h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.trade-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  min-height: 84px;
+}
+
+.trade-item {
+  display: block;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+button.trade-item {
+  cursor: pointer;
+}
+
+button.trade-item:hover {
+  border-color: var(--gold);
+}
+
+.trade-coins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-top: auto;
+  color: var(--gold);
+}
+
+.trade-coins input {
+  width: 130px;
+  margin-bottom: 0;
+}
+
 /* ---- The admin window: a list of rows per table, or the form of one row ---- */
 
 #admin {

@@ -18,6 +18,7 @@ export const KEY_GROUPS: readonly { title: string; debug?: boolean; actions: rea
       ["drinkPotion", "Drink a potion"],
       ["teleport", "Teleport"],
       ["recall", "Recall"],
+      ["trade", "Trade with a player"],
       ["inventory", "Inventory"],
       ["questLog", "Quest log"],
       ["inspect", "All stats (hold)"],

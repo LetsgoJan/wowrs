@@ -14,6 +14,15 @@ const bag = (view: BagView, inventory: Inventory = emptyInventory(), equipment: 
 const inside = (r: { x: number; y: number }) => ({ x: r.x + 5, y: r.y + 5 });
 
 describe("the item tooltip", () => {
+  it("tells what a click does while trading", () => {
+    const inventory = emptyInventory();
+    inventory[0] = inventory[1] = "healthPotion";
+    const { slots } = inventoryLayout(W, H);
+    const trading = { ...bag("inventory", inventory), offered: [1] };
+    expect(tooltipAt(W, H, inside(slots[0]), false, trading)).toBe("Health potion: click to offer it");
+    expect(tooltipAt(W, H, inside(slots[1]), false, trading)).toBe("Health potion: click to take it back");
+  });
+
   it("describes the shop article under the mouse, only while the shop is open", () => {
     const { panel, rows } = shopLayout(W, H);
     rows.forEach((r, i) => expect(tooltipAt(W, H, inside(r), true, null)).toBe(keys.text(SHOP_ARTICLES[i].description)));

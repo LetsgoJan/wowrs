@@ -29,7 +29,7 @@ function setup() {
   inventory[0] = "healthPotion";
   session.possessions = { coins: 0, inventory, equipment: {}, teleportUnlocked: false, scrollBought: false, bank: emptyBank() };
   const sent: ClientMessage[] = [];
-  const windows = { shop: { open: false }, bank: { open: false }, store: { open: false }, freeCamera: { on: false } };
+  const windows = { shop: { open: false }, bank: { open: false }, store: { open: false }, trade: { isOpen: () => false }, freeCamera: { on: false } };
   const inventoryScreen = new InventoryScreen();
   const mouse = new MouseInput({
     canvas: { clientWidth: W, clientHeight: H } as HTMLCanvasElement,
@@ -109,6 +109,14 @@ describe("MouseInput", () => {
     t.windows.bank.open = true;
     click(slot(0));
     expect(t.sent).toEqual([{ type: "storeSell", slot: 0 }, { type: "bankDeposit", slot: 0 }]);
+  });
+
+  it("only offers items while trading, also with Shift", () => {
+    t.inventoryScreen.openInventory();
+    t.windows.trade.isOpen = () => true;
+    click(slot(0));
+    click(slot(0), 0, true);
+    expect(t.sent).toEqual([{ type: "tradeItem", slot: 0 }, { type: "tradeItem", slot: 0 }]);
   });
 
   it("drags an item to another slot, and shows that right away", () => {

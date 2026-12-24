@@ -47,6 +47,7 @@ function setup() {
     chatPanel: { added: spy(), showLines: spy() },
     board: { receive: spy() },
     arena: { open: spy(), receive: spy() },
+    trade: { show: spy() },
     admin: { receive: spy() },
     friends: { receive: spy() },
     leaderboard: { receive: spy() },
@@ -96,6 +97,18 @@ describe("receiveMessage", () => {
     expect(t.session.inPrivate).toBeNull();
     expect(t.windows.clearBalls).toHaveBeenCalledTimes(3);
     expect(t.played).not.toContain("teleport");
+  });
+
+  it("tells once who asks to trade, and shows the trade", () => {
+    t.receive({ type: "trade", trade: null, asked: "Bob" });
+    t.receive({ type: "trade", trade: null, asked: "Bob" });
+    expect(t.session.askedToTrade).toBe("Bob");
+    expect(t.effects.notice.visible(0)?.text).toBe("Bob wants to trade. Press G to trade");
+    expect(t.played).toEqual(["chime"]);
+    const trade = { partner: "Bob" };
+    t.receive({ type: "trade", trade, asked: null });
+    expect(t.session.askedToTrade).toBeNull();
+    expect(t.windows.trade.show).toHaveBeenLastCalledWith(trade, null);
   });
 
   it("keeps the possessions, and forgets the reward and the dropped item they explain", () => {

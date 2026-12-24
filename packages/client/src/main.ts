@@ -58,6 +58,7 @@ import { ArenaWindow } from "./arenaWindow";
 import { nearArenaBoard } from "./arenaText";
 import { LeaderboardWindow } from "./leaderboardWindow";
 import { FriendsWindow } from "./friendsWindow";
+import { TradeWindow } from "./tradeWindow";
 import { PetsWindow } from "./petsWindow";
 import { BountiesWindow } from "./bountiesWindow";
 import { UPDATED_TEXT, isOutdated, noteUpdate, ownClientScript, servedClientScript, takeUpdateNote, type UpdatedView } from "./clientVersion";
@@ -223,6 +224,23 @@ const arena = new ArenaWindow({
   onFocus: () => releaseKeys(),
 });
 
+// A trade with another player: the server opens and closes it; E, Escape or its cross stops the trade.
+const trade = new TradeWindow({
+  send: (message) => send(message),
+  onOpen: () => {
+    for (const window of talkWindows) window.reset();
+    board.close();
+    arena.close();
+    menu.close();
+    if (questLog.isOpen()) questLog.toggle();
+    inventoryDrag.cancel();
+    inventoryScreen.openInventory();
+    sounds.add({ sound: "uiClick" });
+  },
+  onClick: () => synth.play(SOUNDS.uiClick),
+  onFocus: () => releaseKeys(),
+});
+
 // What shows over the game when the player died: a button to respawn.
 const deathScreen = document.querySelector<HTMLElement>("#death")!;
 /** Who died in the battle with the Wizard of the starting zone also gets the combat triangle explained again. */
@@ -239,6 +257,7 @@ function showDeath(): void {
   for (const window of talkWindows) window.reset();
   board.close();
   arena.close();
+  trade.show(null, null);
   dialog.show(null);
   trialDeath.hidden = session.inPrivate !== "trial";
   if (!trialDeath.hidden) {
@@ -347,6 +366,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   for (const window of talkWindows) window.reset();
   board.reset();
   arena.close();
+  trade.show(null, null);
   admin.reset();
   friends.reset();
   worldMap.reset();
@@ -389,6 +409,7 @@ const game: GameParts = {
   chatPanel,
   board,
   arena,
+  trade,
   admin,
   friends,
   leaderboard,
@@ -492,6 +513,7 @@ const releaseKeys = listenToKeyboard({
   onStyle: (style) => send({ type: "setStyle", style }),
   onTeleport: () => send({ type: "teleport" }),
   onRecall: () => send({ type: "recall" }),
+  onTrade: () => send({ type: "tradeAsk" }),
   onDrinkPotion: () => send({ type: "drinkPotion" }),
   onDebugDamage: () => send({ type: "debugDamage" }),
   onDebugHeal: () => send({ type: "debugHeal" }),
@@ -507,6 +529,10 @@ const releaseKeys = listenToKeyboard({
     if (pressed && arena.isOpen()) {
       arena.close();
       sounds.add({ sound: "uiClick" });
+      return;
+    }
+    if (pressed && trade.isOpen()) {
+      trade.cancel();
       return;
     }
     if (pressed && talkWindows.some((window) => window.close())) return;
@@ -535,7 +561,7 @@ const releaseKeys = listenToKeyboard({
 
 void loadKeyboardLayout();
 
-const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store });
+const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
 mouse.listen();
 
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
@@ -547,10 +573,11 @@ function chatCovered(): boolean {
   return xs.some((x) => ys.some((y) => mouse.coveredByPanel(x, y)));
 }
 
-/** What E (from the server) and T do here. T teleports near a Wizard, once that is unlocked. */
+/** What E (from the server), T and G do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   const hints: ActionHint[] = session.actionHint ? [{ text: keys.text(session.actionHint) }] : [];
   if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
+  if (session.askedToTrade !== null) hints.push({ text: `Press ${keys.label("trade")} to trade with ${session.askedToTrade}` });
   return hints;
 }
 
@@ -608,7 +635,7 @@ function frame() {
       {
         inventory:
           inventoryScreen.open && session.possessions
-            ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged }
+            ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered() }
             : null,
         projectiles: flying,
         swings: effects.swings.visible(now, shownTime, session.myId),
@@ -623,7 +650,7 @@ function frame() {
         damage: effects.damagePopups.visible(shownTime, balls),
         xpPopup: effects.xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || !chatInput.hidden || session.fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || trade.isOpen() || !chatInput.hidden || session.fallen || !me ? [] : actionHints(me, balls),
         speech: effects.speech.visible(now),
         shop: shop.open ? session.possessions : null,
         bank: mouse.openBank(),

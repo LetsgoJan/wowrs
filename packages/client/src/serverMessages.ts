@@ -31,6 +31,7 @@ import type { DialogPanel, QuestLog } from "./questPanels";
 import type { Session } from "./session";
 import { unlockedAtAltar } from "./spellUnlock";
 import type { TalkWindow } from "./talkWindow";
+import type { TradeWindow } from "./tradeWindow";
 import type { TutorialPanel } from "./tutorialPanel";
 import type { WorldMapWindow } from "./worldMapWindow";
 
@@ -62,6 +63,7 @@ export interface GameParts {
   chatPanel: Pick<ChatPanel, "added" | "showLines">;
   board: Pick<BoardWindow, "receive">;
   arena: Pick<ArenaWindow, "open" | "receive">;
+  trade: Pick<TradeWindow, "show">;
   admin: Pick<AdminWindow, "receive">;
   friends: Pick<FriendsWindow, "receive">;
   leaderboard: Pick<LeaderboardWindow, "receive">;
@@ -173,6 +175,14 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
     case "store":
       game[msg.type].show();
       game.inventoryScreen.openInventory();
+      return;
+    case "trade":
+      if (msg.asked !== null && msg.asked !== session.askedToTrade) {
+        effects.notice.show(`${msg.asked} wants to trade. Press ${keys.label("trade")} to trade`, now);
+        sounds.add({ sound: "chime" });
+      }
+      session.askedToTrade = msg.asked;
+      game.trade.show(msg.trade, session.possessions);
       return;
     case "arenaBoard":
       makeRoom(game);

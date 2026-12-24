@@ -272,9 +272,14 @@ export class World {
     return ball?.isNpc ? undefined : ball;
   }
 
+  /** The players in this world. */
+  players(): Ball[] {
+    return [...this.balls.values()].filter((b) => !b.isNpc);
+  }
+
   /** The players in the arena, when this is the map it is on. */
   playersInArena(): Ball[] {
-    return [...this.balls.values()].filter((b) => !b.isNpc && inArena(this.mapId, b.x, b.y));
+    return this.players().filter((b) => inArena(this.mapId, b.x, b.y));
   }
 
   /** The death of a player that was not taken yet (see takePlayerDeaths): what is saved of it can still change. */

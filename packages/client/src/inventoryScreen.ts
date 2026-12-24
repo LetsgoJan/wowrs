@@ -39,6 +39,8 @@ export interface Bag {
   active?: { element: Element; style: CombatStyle } | null;
   /** The item being dragged to another slot, if any. */
   dragged?: DraggedItem | null;
+  /** While trading: the slots that are offered. */
+  offered?: readonly number[] | null;
 }
 
 /** A skill: an element in a combat style, or the total level. */
@@ -222,7 +224,7 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
     drawBox(ctx, tab, active ? COLORS.activeTab : COLORS.slot, active ? COLORS.activeBorder : COLORS.slotBorder);
     drawViewIcon(ctx, BAG_VIEWS[i], tab.x + tab.width / 2, tab.y + tab.height / 2, 26);
   });
-  if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown, bag.dragged ?? null);
+  if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown, bag.dragged ?? null, bag.offered ?? []);
   else if (bag.view === "equipment") drawEquipment(ctx, layout, bag.possessions.equipment);
   else if (bag.xp) drawSkills(ctx, layout, bag.xp, bag.active ?? null);
   ctx.restore();
@@ -291,8 +293,8 @@ function drawSkills(ctx: CanvasRenderingContext2D, layout: InventoryLayout, xp: 
   ctx.fillText(`Total level ${styleTotalLevel(xp)}`, total.x + SKILL_SYMBOL_WIDTH + 6, y);
 }
 
-/** The coin pouch and the slots with their items; a dragged item is at the mouse, and the slot under it lights up. */
-function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null, dragged: DraggedItem | null): void {
+/** The coin pouch and the slots with their items; a dragged item is at the mouse, and the slot under it lights up, like the slots that are offered in a trade. */
+function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null, dragged: DraggedItem | null, offered: readonly number[]): void {
   // The coin pouch: a gold coin and the number of coins.
   const { x, y } = layout.coin;
   ctx.beginPath();
@@ -315,7 +317,7 @@ function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, posse
 
   // The slots, each with the picture of its item.
   layout.slots.forEach((s, i) => {
-    const target = dragged !== null && insideRect(s, dragged.x, dragged.y);
+    const target = offered.includes(i) || (dragged !== null && insideRect(s, dragged.x, dragged.y));
     drawBox(ctx, s, target ? COLORS.activeTab : COLORS.slot, target ? COLORS.activeBorder : COLORS.slotBorder);
     const item = possessions.inventory[i];
     if (dragged?.from.in === "inventory" && dragged.from.slot === i) return;

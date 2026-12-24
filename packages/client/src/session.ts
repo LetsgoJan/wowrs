@@ -51,6 +51,9 @@ export class Session {
   /** What the action key does here, e.g. "Press {action} to talk", or null. */
   actionHint: string | null = null;
 
+  /** The name of the player that asks this one to trade, or null. */
+  askedToTrade: string | null = null;
+
   /** Forgets everything: back on the title screen. */
   reset(): void {
     Object.assign(this, new Session());
@@ -69,6 +72,7 @@ export class Session {
     this.fallen = me ? { ...me, ...this.predictor.position(now), health: 0, recall: undefined } : null;
     this.ownJob = null;
     this.actionHint = null;
+    this.askedToTrade = null;
   }
 
   /** The own ball in the last state. */

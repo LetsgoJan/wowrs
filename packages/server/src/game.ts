@@ -36,6 +36,7 @@ import type { Battle } from "./battle";
 import { VillageAttack } from "./villageAttack";
 import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
+import { Trades } from "./trades";
 import { World, type AddPlayerOptions, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
@@ -51,6 +52,8 @@ export class Game {
   readonly repeatXp = new RepeatXp();
   /** The settings of the arena, and the duel or ranked match that is going on. */
   readonly arena: ArenaHall;
+  /** The trades between players. */
+  readonly trades: Trades;
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the fight has begun. */
   private battles = new Map<string, { world: World; kind: PrivateBattle; battle: Battle; started: boolean }>();
   /** Who died in a private battle that is gone already, until it is taken (see takeDeaths and takePlayerDeaths). */
@@ -71,6 +74,7 @@ export class Game {
       world.spawnQuestNpcs();
     }
     this.arena = new ArenaHall(this.worlds.town, this.worlds.barracks);
+    this.trades = new Trades(Object.values(this.worlds), (id, text) => this.worldOf(id)?.tell(id, text));
     this.worlds.barracks.doorHint = (door) => (toArena(door) ? this.arena.doorHint() : door.hint);
   }
 
@@ -171,9 +175,10 @@ export class Game {
     this.worldOf(id)?.renamePlayer(id, name);
   }
 
-  /** A player is about to leave the game: a match it is in is lost. To call before it is saved. */
+  /** A player is about to leave the game: a match it is in is lost, and its trade stops. To call before it is saved. */
   forfeit(id: string): void {
     this.arena.forfeit(id);
+    this.trades.cancel(id);
   }
 
   removePlayer(id: string): void {
@@ -184,6 +189,7 @@ export class Game {
   /** A player goes on with other progress and maybe another name, as if it just joined (what it was doing stops). */
   replacePlayer(id: string, name: string, progress: SavedProgress): void {
     this.arena.cancel(id);
+    this.trades.cancel(id);
     const from = this.worldOf(id);
     const before = from?.takePlayer(id);
     if (!from || !before) return;
@@ -384,6 +390,7 @@ export class Game {
     for (const world of worlds) {
       for (const ball of world.takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
     }
+    this.trades.tick(dtMs);
     for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) this.startBattle(id, this.worlds[m]);
   }
 

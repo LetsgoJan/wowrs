@@ -18,6 +18,7 @@ import type { Session } from "./session";
 import { articleAt, insideShop } from "./shopScreen";
 import { storeTarget } from "./storeScreen";
 import type { TalkWindow } from "./talkWindow";
+import type { TradeWindow } from "./tradeWindow";
 import type { ViewZoom } from "./viewZoom";
 
 interface Point {
@@ -39,6 +40,7 @@ export interface MouseParts {
   shop: Pick<TalkWindow, "open">;
   bank: Pick<TalkWindow, "open">;
   store: Pick<TalkWindow, "open">;
+  trade: Pick<TradeWindow, "isOpen">;
 }
 
 /** What the mouse does over the game: shooting, casting spells, dragging items, and the shop, bank and store. */
@@ -82,10 +84,10 @@ export class MouseInput {
 
   /**
    * A button went down on the game. On a spell it does the same as its key. On a shop article it buys one; on an inventory
-   * or bank slot it starts a click or a drag (see releaseItem), with Shift in the inventory it drops the item; on a worn item it takes it off.
+   * or bank slot it starts a click or a drag (see releaseItem), with Shift in the inventory it drops the item, and while trading it offers it; on a worn item it takes it off.
    */
   press(x: number, y: number, button: number, shift: boolean, now: number): void {
-    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, store } = this.parts;
+    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, store, trade } = this.parts;
     if (!session.possessions || session.fallen) return;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     if (shop.open && insideShop(w, h, x, y)) {
@@ -140,6 +142,12 @@ export class MouseInput {
     const slot = slotAt(w, h, x, y);
     const item = slot === null ? null : session.possessions.inventory[slot];
     if (slot === null || !item) return;
+    // While trading a click only offers the item, or takes it back.
+    if (trade.isOpen()) {
+      send({ type: "tradeItem", slot });
+      sounds.add({ sound: "uiClick" });
+      return;
+    }
     if (shift) {
       send({ type: "dropItem", slot });
       session.droppedItem = true;

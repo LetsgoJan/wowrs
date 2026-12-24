@@ -6,6 +6,22 @@ export interface HandleOptions {
   debug: boolean;
 }
 
+/** What a player cannot do while it trades: its items stay where they are (see Trading in docs/DESIGN.md). */
+const NOT_WHILE_TRADING: ReadonlySet<ClientMessage["type"]> = new Set<ClientMessage["type"]>([
+  "buy",
+  "bankDeposit",
+  "bankDepositAll",
+  "bankWithdraw",
+  "bankMove",
+  "storeSell",
+  "storeSellAll",
+  "useItem",
+  "drinkPotion",
+  "unequip",
+  "dropItem",
+  "moveItem",
+]);
+
 /**
  * Handles one message from connection `id`. Returns a direct reply for that
  * connection, or null if nothing needs to be sent back. Joining and saving a guest are not handled
@@ -20,8 +36,24 @@ export function handleMessage(
   // Everything else only counts for players that are in the world.
   if (!world.hasBall(id)) return null;
 
-  switch (msg.type) {
+  if (world.trades.isTrading(id) && (NOT_WHILE_TRADING.has(msg.type) || (msg.type === "jobKey" && msg.pressed))) return null;
 
+  switch (msg.type) {
+    case "tradeAsk":
+      world.trades.ask(id);
+      break;
+    case "tradeItem":
+      world.trades.toggleItem(id, msg.slot);
+      break;
+    case "tradeCoins":
+      world.trades.setCoins(id, msg.coins);
+      break;
+    case "tradeAccept":
+      world.trades.accept(id);
+      break;
+    case "tradeCancel":
+      world.trades.cancel(id);
+      break;
     case "steps":
       msg.keys.forEach((keys, i) => world.setInput(id, decodeKeys(keys), msg.seq + i));
       break;

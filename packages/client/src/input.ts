@@ -23,6 +23,8 @@ export interface InputHandlers {
   onJobKey(pressed: boolean): void;
   /** Drink a health potion (the server finds one in the inventory). */
   onDrinkPotion(): void;
+  /** Ask the nearest player to trade, or accept its request. */
+  onTrade(): void;
   /** Open or close the inventory screen. */
   onInventory(): void;
   /** Open or close the quest log. */
@@ -53,6 +55,7 @@ function pressOnce(action: KeyAction, handlers: InputHandlers): void {
   else if (action === "questLog") handlers.onQuestLog();
   else if (action === "teleport") handlers.onTeleport();
   else if (action === "recall") handlers.onRecall();
+  else if (action === "trade") handlers.onTrade();
   else if (action === "debugDamage") handlers.onDebugDamage();
   else if (action === "debugHeal") handlers.onDebugHeal();
   else if (action === "debugFast") handlers.onDebugFast();

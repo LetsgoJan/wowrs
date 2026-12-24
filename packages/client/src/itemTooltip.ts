@@ -2,6 +2,7 @@ import { ARMOUR_SELL_PRICE, ITEMS, capitalize, levelForXp, sellable, styleSkillN
 import { keys } from "./keyBindings";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
+import { offerHint } from "./tradeText";
 import { wrapText } from "./speechBubbles";
 import { xpBarText } from "./xpBar";
 
@@ -41,11 +42,12 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
     const slot = equipmentSlotAt(...at);
     if (!slot) return null;
     const worn = bag.possessions.equipment[slot];
-    return worn ? itemText(worn, "Click to take off") : capitalize(slot);
+    return worn ? itemText(worn, bag.offered ? null : "Click to take off") : capitalize(slot);
   }
   const slot = slotAt(...at);
   const item = slot === null ? null : bag.possessions.inventory[slot];
   if (!item) return null;
+  if (bag.offered) return itemText(item, offerHint(item, bag.offered.includes(slot!)));
   if (selling) return itemText(item, sellable(item) ? `Click to sell for ${ARMOUR_SELL_PRICE} coins` : null);
   return itemText(item, useHint(item));
 }

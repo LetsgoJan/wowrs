@@ -86,10 +86,12 @@ const sentQuests = new Map<string, string>();
 /** The last tutorial message sent to each player, so it is only sent again when it changed. */
 const sentTutorials = new Map<string, string>();
 const sentDialogs = new Map<string, string>();
+/** The last trade message sent to each player, so it is only sent again when it changed. */
+const sentTrades = new Map<string, string>();
 
 /** Forgets what a player was told, so it is told everything again. */
 function forgetSent(id: string): void {
-  for (const sent of [sentPossessions, sentHints, sentQuests, sentTutorials, sentDialogs]) sent.delete(id);
+  for (const sent of [sentPossessions, sentHints, sentQuests, sentTutorials, sentDialogs, sentTrades]) sent.delete(id);
 }
 
 /** Sends a message to a player when it is not the same as the last one in `sent`. */
@@ -313,6 +315,7 @@ wss.on("connection", (socket, req) => {
     // Developers have the debug features on every server.
     const reply = handleMessage(world, id, msg, { debug: options.debug || adminDesk.adminOf(id) !== null });
     if (reply) send(socket, reply);
+    saveTrades();
   }
 
   // A bad frame from a client (too large, malformed) emits an error; without a handler it crashes the server.
@@ -355,6 +358,18 @@ function finishMatches(): void {
       characters.saveAll(players.map((p) => p.id));
     } catch (err) {
       console.log(`saving a match failed: ${String(err)}`);
+    }
+  }
+}
+
+/** Saves both players of every trade that was just done, together: a crash cannot copy or lose what they traded. */
+function saveTrades(): void {
+  for (const { ids, log } of world.trades.takeFinished()) {
+    console.log(log);
+    try {
+      characters.saveAll(ids);
+    } catch (err) {
+      console.log(`saving a trade failed: ${String(err)}`);
     }
   }
 }
@@ -425,6 +440,7 @@ setInterval(() => {
     sendChanged(sentQuests, id, socket, { type: "quests", quests: own.quests });
     sendChanged(sentTutorials, id, socket, { type: "tutorial", tutorial: own.tutorial });
     sendChanged(sentDialogs, id, socket, { type: "dialog", dialog: own.dialog });
+    sendChanged(sentTrades, id, socket, { type: "trade", trade: world.trades.viewOf(id), asked: world.trades.askedBy(id) });
   }
 }, TICK_MS);
 
