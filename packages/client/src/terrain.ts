@@ -45,6 +45,7 @@ import {
   cropPixels,
   hexToRgb,
   regionPixels,
+  chunksToKeep,
   visibleChunks,
   type ChunkPixels,
   type TilePainter,
@@ -134,8 +135,6 @@ function terrainCanvas(map: GameMap): HTMLCanvasElement {
 
 /** At most this many new chunks are rendered per frame, so moving into new terrain does not stutter. */
 const NEW_CHUNKS_PER_FRAME = 1;
-/** At most this many rendered chunks are kept; the least recently drawn ones are dropped. */
-const MAX_CACHED_CHUNKS = 24;
 
 const grassTilePainter = grassPainter(TERRAIN_DRAW_COLORS);
 const forestTilePainter = forestFloorPainter(TERRAIN_DRAW_COLORS.forest);
@@ -253,7 +252,8 @@ export function drawTerrain(
   if (chunkCache?.map !== map) chunkCache = { map, chunks: new Map() };
   const chunks = chunkCache.chunks;
   let rendered = 0;
-  for (const { cx, cy } of visibleChunks(map, camX, camY, width, height)) {
+  const visible = visibleChunks(map, camX, camY, width, height);
+  for (const { cx, cy } of visible) {
     const key = `${cx},${cy}`;
     let chunk = chunks.get(key);
     if (!chunk) {
@@ -265,7 +265,9 @@ export function drawTerrain(
     chunks.set(key, chunk);
     ctx.drawImage(chunk, cx * CHUNK_SIZE, cy * CHUNK_SIZE);
   }
-  while (chunks.size > MAX_CACHED_CHUNKS) chunks.delete(chunks.keys().next().value!);
+  // The least recently drawn chunks are dropped.
+  const kept = chunksToKeep(visible.length);
+  while (chunks.size > kept) chunks.delete(chunks.keys().next().value!);
 
   drawTownDetails(ctx, map);
 

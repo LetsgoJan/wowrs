@@ -57,6 +57,15 @@ export class WorldMapWindow {
     void document.fonts.load('44px "Pirata One"').then(() => this.draw());
   }
 
+  /** The player left the game: forgets what it explored, so the next one does not see it. */
+  reset(): void {
+    this.exploredText = null;
+    this.explored = null;
+    this.showPlayers(null);
+    this.update(null, []);
+    this.draw();
+  }
+
   /** Shows a tab (with these whereabouts and quests, or the last ones). */
   private showTab(tab: MapTab, player = this.player, quests = this.quests): void {
     if (!MAP_TABS.includes(tab)) return;

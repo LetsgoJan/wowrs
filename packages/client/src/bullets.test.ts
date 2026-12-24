@@ -25,6 +25,12 @@ describe("BulletView", () => {
     expect(view.positions(1300)).toEqual([]);
   });
 
+  it("does not keep the hits of bullets it never saw", () => {
+    const view = new BulletView();
+    view.receive(1400, [], [{ id: 1, time: 1300 }]);
+    expect((view as unknown as { hitAt: Map<number, number> }).hitAt.size).toBe(0);
+  });
+
   it("forgets old bullets and clears", () => {
     const view = new BulletView();
     view.receive(1050, [shot], []);

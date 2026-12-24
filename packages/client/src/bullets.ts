@@ -22,6 +22,8 @@ export class BulletView {
         this.hitAt.delete(id);
       }
     }
+    // The server also sends the hits of bullets that were fired out of sight.
+    for (const id of this.hitAt.keys()) if (!this.shots.has(id)) this.hitAt.delete(id);
   }
 
   /** Positions of the bullets flying at time `t` of the server. */

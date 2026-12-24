@@ -349,6 +349,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   arena.close();
   admin.reset();
   friends.reset();
+  worldMap.reset();
   dialog.show(null);
   questLog.reset();
   closeChat();

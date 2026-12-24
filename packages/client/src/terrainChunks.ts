@@ -39,6 +39,18 @@ export function visibleChunks(
   return chunks;
 }
 
+/** At least this many rendered chunks are kept, and always this many more than there are on screen. */
+const MIN_CACHED_CHUNKS = 24;
+const SPARE_CHUNKS = 12;
+
+/**
+ * How many rendered chunks are kept with this many on screen. Always more than are on screen (a very
+ * large screen shows over 30): otherwise they push each other out and are rendered again every frame.
+ */
+export function chunksToKeep(onScreen: number): number {
+  return Math.max(MIN_CACHED_CHUNKS, onScreen + SPARE_CHUNKS);
+}
+
 /**
  * Paints one tile (TILE_SIZE x TILE_SIZE pixels) into the RGB channels of a chunk's pixels.
  * (px0, py0) is the top-left pixel of the tile inside the chunk, `chunk` the chunk being filled.

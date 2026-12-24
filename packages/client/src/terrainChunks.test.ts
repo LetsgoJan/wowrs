@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TILE_SIZE, parseMap } from "@wowrs/shared";
-import { CHUNK_SIZE, CHUNK_TILES, chunkPixels, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
+import { CHUNK_SIZE, CHUNK_TILES, chunkPixels, chunksToKeep, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
 
 /** 100 x 100 tiles of ground with the player spawn in a corner: 2 x 2 chunks, the last ones partial. */
 const map = parseMap(100, 100, "g".repeat(100 * 100 - 1) + "P");
@@ -20,6 +20,16 @@ describe("visibleChunks", () => {
   it("stays inside the map", () => {
     expect(visibleChunks(map, 0, 0, 10_000, 10_000)).toHaveLength(4);
     expect(visibleChunks(map, -5000, -5000, 100, 100)).toEqual([]);
+  });
+});
+
+describe("chunksToKeep", () => {
+  it("keeps more chunks than are on screen, also on the largest view", () => {
+    const large = parseMap(1000, 1000, "g".repeat(1000 * 1000 - 1) + "P");
+    const onScreen = visibleChunks(large, 5000, 5000, 5120, 2880).length;
+    expect(onScreen).toBeGreaterThan(24);
+    expect(chunksToKeep(onScreen)).toBeGreaterThan(onScreen);
+    expect(chunksToKeep(4)).toBe(24);
   });
 });
 
