@@ -326,9 +326,7 @@ respawnButton.addEventListener("click", () => {
 function showDeath(): void {
   const me = lastBalls?.find((b) => b.id === myId);
   fallen = me ? { ...me, ...predictor.position(performance.now()), health: 0, recall: undefined } : null;
-  shop.open = false;
-  bank.open = false;
-  store.open = false;
+  for (const window of talkWindows) window.reset();
   board.close();
   arena.close();
   dialog.show(null);
@@ -347,32 +345,12 @@ function hideDeath(): void {
   deathScreen.hidden = true;
 }
 
-// The Wizard's shop: opened by the server (E at a Wizard); E, Escape or walking away closes it.
-const shop = new TalkWindow();
-
-function closeShop(): void {
-  if (!shop.open) return;
-  shop.open = false;
-  sounds.add({ sound: "uiClick" });
-}
-
-// The bank: opened by the server (the Banker); E, Escape or walking away closes it.
-const bank = new TalkWindow();
-
-function closeBank(): void {
-  if (!bank.open) return;
-  bank.open = false;
-  sounds.add({ sound: "uiClick" });
-}
-
-// The General Store: opened by the server (the Shopkeeper); E, Escape or walking away closes it.
-const store = new TalkWindow();
-
-function closeStore(): void {
-  if (!store.open) return;
-  store.open = false;
-  sounds.add({ sound: "uiClick" });
-}
+// The windows of who the player talks to: the server opens them.
+const click = () => sounds.add({ sound: "uiClick" });
+const shop = new TalkWindow(nearWizard, click);
+const bank = new TalkWindow(nearBanker, click);
+const store = new TalkWindow(nearShopkeeper, click);
+const talkWindows = [shop, bank, store];
 
 /** The bank of the own player while its window is open, or null. */
 const openBank = () => (bank.open ? (possessions?.bank ?? null) : null);
@@ -476,9 +454,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   speech.clear();
   chatBox.clear();
   chatPanel.showLines();
-  shop.reset();
-  bank.reset();
-  store.reset();
+  for (const window of talkWindows) window.reset();
   board.reset();
   arena.close();
   admin.reset();
@@ -654,9 +630,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
         if (line.senderId !== myId) sounds.add({ sound: "chatTick" });
       }
     } else if (msg.type === "bank") {
-      bank.open = true;
+      bank.show();
       inventoryScreen.openInventory();
-      sounds.add({ sound: "uiClick" });
     } else if (msg.type === "arenaBoard") {
       menu.close();
       if (questLog.isOpen()) questLog.toggle();
@@ -665,13 +640,11 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (msg.type === "arenaInfo") {
       arena.receive(msg, lastBalls?.find((b) => b.id === myId)?.name ?? null);
     } else if (msg.type === "store") {
-      store.open = true;
+      store.show();
       inventoryScreen.openInventory();
-      sounds.add({ sound: "uiClick" });
     } else if (msg.type === "shop") {
-      shop.open = true;
+      shop.show();
       inventoryScreen.openInventory();
-      sounds.add({ sound: "uiClick" });
     } else if (isAdminReply(msg)) {
       admin.receive(msg);
     } else if (msg.type === "freeCamera") {
@@ -762,18 +735,7 @@ const releaseKeys = listenToKeyboard({
       sounds.add({ sound: "uiClick" });
       return;
     }
-    if (pressed && shop.open) {
-      closeShop();
-      return;
-    }
-    if (pressed && bank.open) {
-      closeBank();
-      return;
-    }
-    if (pressed && store.open) {
-      closeStore();
-      return;
-    }
+    if (pressed && talkWindows.some((window) => window.close())) return;
     // In a dialog E goes on when there is nothing to choose.
     if (pressed && dialog.isOpen()) {
       dialog.goOn();
@@ -784,11 +746,7 @@ const releaseKeys = listenToKeyboard({
   onEscape: () => {
     if (dialog.isOpen()) dialog.choose(null);
     else if (questLog.isOpen()) questLog.toggle();
-    else {
-      closeShop();
-      closeBank();
-      closeStore();
-    }
+    else for (const window of talkWindows) window.close();
   },
   onQuestLog: () => questLog.toggle(),
   onAnswer: (number) => dialog.isOpen() && dialog.choose(number - 1),
@@ -1043,9 +1001,7 @@ function frame() {
       if (me.styleXp) levelUps.update(now, styleLevels(me.styleXp));
       zoneTitle.update(now, placeNameAt(mapId, me.x, me.y));
       worldMap.update({ mapId, x: me.x, y: me.y }, quests);
-      if (shop.open && !nearWizard(me, balls)) closeShop();
-      if (bank.open && !nearBanker(me, balls)) closeBank();
-      if (store.open && !nearShopkeeper(me, balls)) closeStore();
+      for (const window of talkWindows) window.update(me, balls);
       if (arena.isOpen() && !nearArenaBoard(mapId, me)) arena.close();
     }
     render(
@@ -1079,7 +1035,7 @@ function frame() {
         damage: damagePopups.visible(shownTime, balls),
         xpPopup: xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || shop.open || bank.open || store.open || board.isOpen() || arena.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || !chatInput.hidden || fallen || !me ? [] : actionHints(me, balls),
         speech: speech.visible(now),
         shop: shop.open ? possessions : null,
         bank: openBank(),
