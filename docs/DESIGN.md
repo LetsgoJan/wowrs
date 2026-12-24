@@ -1047,6 +1047,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - The total play time of every character, account or guest, is saved too: the time it is in the world, over all visits
   (not while it is dead and did not respawn). It goes along with a new name, and when a guest becomes an account. Only
   admins see it (see Admin).
+- Also saved, for accounts and guests: when the character was created (for an account that began as a guest: when the
+  guest was), and the IP address it was last played from (set at every login, not at a refused one). Only the last address
+  is kept, and only admins see it (see Admin). It is empty for who did not play since this is saved.
 - Saving happens when the player disconnects, every 30 seconds for every player in the world, and
   when the server shuts down.
 - Dying: the character keeps its XP, its unlocked spells, its active element, its coins and its
@@ -2199,7 +2202,7 @@ The attack on the village:
   can only be reset to nothing). A crate of the Grey Gull needs that step of Forty Paces.
   A guest keeps its name and gets no PIN.
   A new character is an account and needs a PIN. The total play time is shown in the list and the form, in hours and
-  minutes; it cannot be changed.
+  minutes; it cannot be changed. The form also shows when it was created and its last IP address; neither can be changed.
 - Posts: also whether it is implemented (only posts of the dev and community tabs; yes keeps the time it already had,
   else from now) and the version of patch notes (only patch notes; each version once).
 - Friend requests and friendships are between two characters that exist and are not the same, once per two (in

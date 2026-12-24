@@ -55,6 +55,15 @@ describe("the admin tables", () => {
 });
 
 describe("the admin tables: characters", () => {
+  it("show when it was created and the IP address it was last played from, which cannot be changed", () => {
+    const { store, tables } = setup();
+    expect(tables.open("characters", "Alice")).toMatchObject({ created_at: "1000", last_ip: "" });
+    store.setLastIp("Alice", "203.0.113.1");
+    store.rename("Alice", "Alicia");
+    tables.save("characters", "Alicia", { last_ip: "203.0.113.9", coins: "5" });
+    expect(tables.open("characters", "Alicia")).toMatchObject({ created_at: "1000", last_ip: "203.0.113.1", coins: "5" });
+  });
+
   it("tell when a character got another name, and only then", () => {
     const { tables, renamed } = setup();
     tables.save("characters", "Alice", { coins: "5" });

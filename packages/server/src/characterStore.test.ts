@@ -122,6 +122,7 @@ describe("SQLite character store on disk", () => {
     const store = new SqliteCharacterStore(path, () => "fire");
     expect(store.load("Alice")).toEqual({ pinHash: "hash", progress: PROGRESS });
     expect(store.createGuest("Guest 1", "t1", PROGRESS)).toBe(true);
+    expect(() => store.setLastIp("Alice", "203.0.113.1")).not.toThrow();
     expect(store.removeGuests(Date.now() + 1000)).toBe(1);
     expect(store.load("Alice")).toBeDefined();
     store.close();

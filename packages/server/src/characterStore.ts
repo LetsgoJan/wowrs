@@ -34,6 +34,8 @@ export interface CharacterStore {
   /** Gives an account another name; false when that name exists (nothing changes then). Its old name is free again. */
   rename(name: string, newName: string): boolean;
   setPin(name: string, pinHash: string): void;
+  /** The IP address a character was last played from. */
+  setLastIp(name: string, ip: string): void;
   /** Every character, accounts and guests, with its progress. */
   all(): { name: string; progress: SavedProgress; playedMs: number }[];
   /** Removes the guests last saved before this time (ms); returns how many. */
@@ -47,6 +49,7 @@ interface MemoryCharacter {
   tokenHash: string | null;
   playedMs: number;
   savedAt: number;
+  lastIp?: string;
 }
 
 /** Keeps characters in memory only: for tests. */
@@ -111,6 +114,15 @@ export class MemoryCharacterStore implements CharacterStore {
     if (c && !c.tokenHash) c.pinHash = pinHash;
   }
 
+  setLastIp(name: string, ip: string): void {
+    const c = this.characters.get(name);
+    if (c) c.lastIp = ip;
+  }
+
+  lastIp(name: string): string | undefined {
+    return this.characters.get(name)?.lastIp;
+  }
+
   removeGuests(savedBefore: number): number {
     const old = [...this.characters].filter(([, c]) => c.tokenHash && c.savedAt < savedBefore);
     for (const [name] of old) this.characters.delete(name);
@@ -158,6 +170,8 @@ export class SqliteCharacterStore implements CharacterStore {
           : "ALTER TABLE characters ADD COLUMN total_play_ms INTEGER NOT NULL DEFAULT 0",
       );
     }
+    // Null: not played since the address is kept.
+    if (!columns.includes("last_ip")) this.db.exec("ALTER TABLE characters ADD COLUMN last_ip TEXT");
     this.db.exec("CREATE UNIQUE INDEX IF NOT EXISTS guest_tokens ON characters (guest_token_hash) WHERE guest_token_hash IS NOT NULL");
   }
 
@@ -213,6 +227,10 @@ export class SqliteCharacterStore implements CharacterStore {
 
   setPin(name: string, pinHash: string): void {
     this.db.prepare("UPDATE characters SET pin_hash = ? WHERE name = ? AND guest_token_hash IS NULL").run(pinHash, name);
+  }
+
+  setLastIp(name: string, ip: string): void {
+    this.db.prepare("UPDATE characters SET last_ip = ? WHERE name = ?").run(ip, name);
   }
 
   removeGuests(savedBefore: number): number {

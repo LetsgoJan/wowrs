@@ -68,6 +68,7 @@ interface CharacterRow {
   created_at: number;
   updated_at: number;
   total_play_ms: number;
+  last_ip: string | null;
   guest: number;
 }
 interface ItemRow {
@@ -112,7 +113,7 @@ export interface AdminChange {
 }
 
 /** Not the hashes of the PIN and the token: those never leave the database. */
-const CHARACTER_COLUMNS = "name, progress, created_at, updated_at, total_play_ms, guest_token_hash IS NOT NULL AS guest";
+const CHARACTER_COLUMNS = "name, progress, created_at, updated_at, total_play_ms, last_ip, guest_token_hash IS NOT NULL AS guest";
 /**
  * Where a search looks, the order of the list, and what each column of the list (see ADMIN_LIST) sorts by. The
  * characters are sorted after reading them (their level, coins and map are in their progress): no `sorts`.
@@ -176,6 +177,7 @@ export class AdminTables {
           created_at: String(row.created_at),
           updated_at: String(row.updated_at),
           total_play_ms: String(row.total_play_ms),
+          last_ip: row.last_ip ?? "",
           ...characterValues(row.name, this.progressOf(row)),
         };
       }

@@ -77,6 +77,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     readOnly("created_at", "Created", "time"),
     readOnly("updated_at", "Last saved", "time"),
     readOnly("total_play_ms", "Total play time", "duration"),
+    readOnly("last_ip", "Last IP address"),
     editable("coins", "Coins", "number"),
     editable("health", "Health", "number", { note: "Empty: full health." }),
     editable("element", "Active element", "choice", { options: ELEMENTS }),

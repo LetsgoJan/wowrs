@@ -90,7 +90,7 @@ export class Characters {
     const added = this.world.addPlayer(id, name, { progress: current.progress });
     if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
     this.guests.delete(id);
-    this.startPlayTime(id, name);
+    this.startPlaying(id, name, ip);
     return { type: "joined", id, name };
   }
 
@@ -110,7 +110,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.create(name, hashed.result, this.world.progress(id)!);
     this.guests.delete(id);
-    this.startPlayTime(id, name);
+    this.startPlaying(id, name, ip);
     return { type: "joined", id, name };
   }
 
@@ -126,7 +126,7 @@ export class Characters {
       const added = this.world.addPlayer(id, stored.name, { progress: stored.progress });
       if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
       this.guests.set(id, { name: stored.name, playedMs: stored.playedMs });
-      this.startPlayTime(id, stored.name);
+      this.startPlaying(id, stored.name, ip);
       return { type: "joined", id, name: stored.name, guest: { token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
     }
     if (this.created.start(ip, this.now()) === false) return refuse("too-many-characters");
@@ -136,7 +136,7 @@ export class Characters {
     if (!added.ok) return refuse(added.error);
     this.store.createGuest(name, hashToken(newToken), this.world.progress(id)!);
     this.guests.set(id, { name, playedMs: 0 });
-    this.startPlayTime(id, name);
+    this.startPlaying(id, name, ip);
     return { type: "joined", id, name, guest: { token: newToken, prompted: false } };
   }
 
@@ -284,8 +284,9 @@ export class Characters {
     this.savePlayTimes(connections);
   }
 
-  /** Connection `id` plays this character from now on. */
-  private startPlayTime(id: string, name: string): void {
+  /** Connection `id` (from IP address `ip`) plays this character from now on. */
+  private startPlaying(id: string, name: string, ip: string): void {
+    this.store.setLastIp(name, ip);
     this.savePlayTimes([id]); // of the character it played before
     this.playTimes.set(id, { name, unsavedMs: 0 });
   }

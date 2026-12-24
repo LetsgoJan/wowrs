@@ -37,6 +37,25 @@ describe("characters", () => {
     expect(await characters.register("b", "Alice", "9999", IP)).toEqual({ type: "joinError", error: "taken" });
   });
 
+  it("keeps the IP address a character was last played from", async () => {
+    const { store, characters } = setup();
+    await characters.register("a", "Alice", "1234", IP);
+    expect(store.lastIp("Alice")).toBe(IP);
+    characters.leave("a");
+    await characters.login("b", "Alice", "4321", "203.0.113.2"); // wrong PIN: did not log in
+    expect(store.lastIp("Alice")).toBe(IP);
+    await characters.login("b", "Alice", "1234", "203.0.113.2");
+    expect(store.lastIp("Alice")).toBe("203.0.113.2");
+
+    const joined = await characters.guest("c", null, IP);
+    if (joined?.type !== "joined") throw new Error("the guest did not join");
+    characters.leave("c");
+    await characters.guest("d", joined.guest!.token, "203.0.113.3");
+    expect(store.lastIp(joined.name)).toBe("203.0.113.3");
+    await characters.claim("d", "Bob", "1234");
+    expect(store.lastIp("Bob")).toBe("203.0.113.3");
+  });
+
   it("logging in never creates a character", async () => {
     const { world, store, characters } = setup();
     expect(await characters.login("a", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
