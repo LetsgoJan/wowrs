@@ -580,8 +580,9 @@ function frame() {
     const me = balls.find((p) => p.id === session.myId) ?? session.fallen;
     const dragged = mouse.dragged();
     canvas.style.cursor = mouse.cursor(me !== null);
-    // Sounds are heard around the own ball, which is the middle of the screen.
-    if (me) sounds.flush({ x: me.x, y: me.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
+    // Sounds are heard around the middle of the screen: the own ball, or the free camera.
+    const heardFrom = freeCamera.position ?? me;
+    if (heardFrom) sounds.flush({ x: heardFrom.x, y: heardFrom.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
     if (me) {
       effects.xpBars.update(now, me.elementXp);
       effects.xpPopup.update(now, me.elementXp);
