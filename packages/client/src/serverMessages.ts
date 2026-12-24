@@ -192,8 +192,11 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       game.arena.receive(msg, session.me()?.name ?? null);
       return;
     case "freeCamera": {
-      const at = session.predictor.position(now) ?? session.me();
-      if (msg.on && at) game.freeCamera.start(at.x, at.y);
+      const before = session.watching;
+      session.watching = msg.on && (msg.private || msg.mapId !== session.mapId) ? { mapId: msg.mapId, private: msg.private ?? null } : null;
+      // Other balls and another clock. One battle can follow on another, so also when both look the same.
+      if (before || session.watching) game.clearBalls();
+      if (msg.on) game.freeCamera.start(msg.x, msg.y);
       else game.freeCamera.stop();
       session.predictor.setKeys(NO_KEYS);
       game.menu.showFreeCamera(game.freeCamera.on);
@@ -225,7 +228,9 @@ function makeRoom({ menu, questLog, sounds }: GameParts): void {
 function receiveState(msg: FullState, game: GameParts, now: number): void {
   const { session, effects, sounds } = game;
   const inPrivate = msg.private ?? null;
-  if (msg.mapId !== session.mapId) {
+  if (session.watching) {
+    // Not where the own ball is: that stays as it was.
+  } else if (msg.mapId !== session.mapId) {
     // Joined or teleported: start fresh on the new map.
     if (session.mapId !== null) sounds.add({ sound: "teleport" });
     game.clearBalls();
@@ -240,7 +245,7 @@ function receiveState(msg: FullState, game: GameParts, now: number): void {
     game.clearBalls();
   }
   const me = msg.balls.find((b) => b.id === session.myId);
-  game.battlePart.update(inPrivate, msg.balls, session.mapId === "town" ? (me ?? session.fallen) : null);
+  game.battlePart.update(inPrivate, msg.balls, session.shownMapId === "town" ? (me ?? session.fallen) : null);
   effects.snapshots.push(msg.time, msg.balls, now);
   if (me) {
     session.predictor.serverState(me, msg.balls, now, session.possessions?.equipment);

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_WORK, emptyInventory, emptyStyleXp, type BallState } from "@wowrs/shared";
+import { NO_WORK, STARTING_ZONE_MAP, emptyInventory, emptyStyleXp, type BallState } from "@wowrs/shared";
 import { Effects } from "./effects";
 import { receiveMessage, type GameParts, type ReceivedMessage } from "./serverMessages";
 import { Session } from "./session";
@@ -163,11 +163,32 @@ describe("receiveMessage", () => {
     expect(t.windows.board.receive).not.toHaveBeenCalled();
   });
 
-  it("starts the free camera where the own ball is", () => {
+  it("starts the free camera where the server says", () => {
     t.receive(state());
-    t.receive({ type: "freeCamera", on: true });
+    t.receive({ type: "freeCamera", on: true, mapId: "frelyord", x: 50, y: 0 });
     expect(t.windows.freeCamera.start).toHaveBeenCalledWith(50, 0);
+    expect(t.session.watching).toBeNull();
+    expect(t.session.me()?.x).toBe(50);
     t.receive({ type: "freeCamera", on: false });
     expect(t.windows.freeCamera.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows what the free camera watches elsewhere, and leaves the own ball where it was", () => {
+    t.receive(state());
+    t.receive({ type: "freeCamera", on: true, mapId: "town", private: "trial", x: 7, y: 8 });
+    expect(t.windows.clearBalls).toHaveBeenCalledTimes(2);
+    t.receive(state({ mapId: "town", private: "trial", time: 5, balls: [ball("bob", 7)] }));
+    expect(t.session.lastBalls?.map((b) => b.id)).toEqual(["bob"]);
+    expect(t.session.shownMapId).toBe("town");
+    expect(t.session.shownMap()).toBe(STARTING_ZONE_MAP);
+    expect(t.session.mapId).toBe("frelyord");
+    expect(t.session.inPrivate).toBeNull();
+    expect(t.session.whereabouts(0)).toEqual({ mapId: "frelyord", x: 50, y: 0 });
+    expect(t.windows.battlePart.update).toHaveBeenLastCalledWith("trial", expect.anything(), null);
+    t.receive({ type: "freeCamera", on: false });
+    t.receive(state());
+    expect(t.session.shownMapId).toBe("frelyord");
+    expect(t.session.me()?.x).toBe(50);
+    expect(t.played).not.toContain("teleport");
   });
 });

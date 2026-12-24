@@ -18,6 +18,10 @@ import { Predictor } from "./prediction";
 import { StepBatcher } from "./stepBatcher";
 import type { Whereabouts } from "./worldMap";
 
+function battleMap(battle: PrivateBattle): GameMap {
+  return battle === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
+}
+
 /** What the client knows of the game being played: all of it from the server, but the prediction of the own ball. */
 export class Session {
   /** The id of the own ball; null outside the game (on the title screen). */
@@ -26,6 +30,8 @@ export class Session {
   mapId: MapId | null = null;
   /** The private battle the own player is in, or null. */
   inPrivate: PrivateBattle | null = null;
+  /** What the free camera watches when that is not the map of the own ball (another map, or a private battle), or null. */
+  watching: { mapId: MapId; private: PrivateBattle | null } | null = null;
   /** The first steps a new character is in (see Start of the game in docs/DESIGN.md); undefined once they are done. */
   newcomer: NewcomerStep | undefined = undefined;
   /** Predicts the own ball, so moving responds right away (new for every ball on the server). */
@@ -82,8 +88,19 @@ export class Session {
 
   /** The map the own player walks on, with a wall around what it cannot leave: a private battle, or the starting zone. */
   walkingMap(): GameMap | null {
-    if (this.inPrivate) return this.inPrivate === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
+    if (this.inPrivate) return battleMap(this.inPrivate);
     return this.mapId && mapForNewcomer(MAPS[this.mapId], this.newcomer);
+  }
+
+  /** The map on the screen: that of the own ball, or what the free camera watches. */
+  get shownMapId(): MapId | null {
+    return this.watching?.mapId ?? this.mapId;
+  }
+
+  /** The map on the screen with the wall around it (see walkingMap). */
+  shownMap(): GameMap | null {
+    if (!this.watching) return this.walkingMap();
+    return this.watching.private ? battleMap(this.watching.private) : MAPS[this.watching.mapId];
   }
 
   /** Where the player is (dead: where it died), or null outside the game. */

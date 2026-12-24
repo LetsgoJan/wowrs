@@ -23,10 +23,15 @@ export class FreeCamera {
     return this.at ? { ...this.at } : null;
   }
 
-  /** It turned on, at the own ball. */
+  /**
+   * It turned on, or watches something else, from here. It tells the server where it is right away: a place sent just
+   * before was one on the map it watched then.
+   */
   start(x: number, y: number): void {
     this.at = { x, y };
     this.lastMs = null;
+    this.sentAt = -Infinity;
+    this.unsent = true;
   }
 
   stop(): void {

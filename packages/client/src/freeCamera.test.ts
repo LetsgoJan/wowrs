@@ -24,13 +24,20 @@ describe("the free camera", () => {
   it("tells the server at most every 100 ms, and nothing when it stands still", () => {
     const camera = new FreeCamera();
     camera.start(1000, 1000);
-    camera.update(0, TOWN_MAP);
+    expect(camera.update(0, TOWN_MAP)).toEqual({ x: 1000, y: 1000 });
     camera.setKeys({ ...NONE, down: true });
-    expect(camera.update(50, TOWN_MAP)).not.toBeNull();
-    expect(camera.update(100, TOWN_MAP)).toBeNull();
-    expect(camera.update(160, TOWN_MAP)).toEqual(camera.position);
+    expect(camera.update(50, TOWN_MAP)).toBeNull();
+    expect(camera.update(110, TOWN_MAP)).toEqual(camera.position);
     camera.setKeys(NONE);
     expect(camera.update(400, TOWN_MAP)).toBeNull();
+  });
+
+  it("tells the server right away where it starts on another map", () => {
+    const camera = new FreeCamera();
+    camera.start(1000, 1000);
+    camera.update(0, TOWN_MAP);
+    camera.start(300, 400);
+    expect(camera.update(10, TOWN_MAP)).toEqual({ x: 300, y: 400 });
   });
 
   it("does not go off the map", () => {

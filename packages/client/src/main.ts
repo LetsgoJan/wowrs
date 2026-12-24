@@ -158,8 +158,9 @@ const sounds = new SoundPlayer(synth);
 // Browsers only play sound after a click or a key: the first one, anywhere, starts the music.
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
 const battlePart = new BattlePart();
-/** Plays the music, by where the own ball is and its battle. */
+/** Plays the music, by where the own ball (or the free camera on another map) is and its battle. */
 new Soundscape(synth, () => {
+  if (session.watching && freeCamera.position) return { mapId: session.watching.mapId, ...freeCamera.position, battle: battlePart.current };
   const me = session.me() ?? session.fallen;
   return me && session.mapId ? { mapId: session.mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
 });
@@ -588,13 +589,14 @@ function frame() {
   // The chat box is on the page, over the canvas: only in the game, and not under a screen of the game.
   chatPanel.place(canvas.clientWidth, canvas.clientHeight);
   chatPanel.show(session.myId !== null, chatCovered());
-  if (session.myId && session.mapId) {
+  if (session.myId && session.mapId && session.shownMapId) {
     const now = performance.now();
+    const shownMap = MAPS[session.shownMapId];
     viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
     if (session.fallen) session.stepBatcher.clear();
     else for (const msg of session.stepBatcher.add(session.predictor.update(now), now)) send(msg);
-    const cameraAt = freeCamera.update(now, MAPS[session.mapId]);
+    const cameraAt = freeCamera.update(now, shownMap);
     if (cameraAt) send({ type: "camera", ...cameraAt });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
     const predicted = session.predictor.position(now);
@@ -613,19 +615,20 @@ function frame() {
     // Sounds are heard around the middle of the screen: the own ball, or the free camera.
     const heardFrom = freeCamera.position ?? me;
     if (heardFrom) sounds.flush({ x: heardFrom.x, y: heardFrom.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
+    // Also when the free camera is far from the own ball.
+    worldMap.update(session.whereabouts(now), session.quests);
     if (me) {
       effects.xpBars.update(now, me.elementXp);
       effects.xpPopup.update(now, me.elementXp);
       if (me.styleXp) effects.levelUps.update(now, styleLevels(me.styleXp));
       effects.zoneTitle.update(now, placeNameAt(session.mapId, me.x, me.y));
-      worldMap.update({ mapId: session.mapId, x: me.x, y: me.y }, session.quests);
       for (const window of talkWindows) window.update(me, balls);
       if (arena.isOpen() && !nearArenaBoard(session.mapId, me)) arena.close();
     }
     render(
       canvas,
-      MAPS[session.mapId],
-      viewZoom.on(MAPS[session.mapId]),
+      shownMap,
+      viewZoom.on(shownMap),
       balls,
       bulletPositions,
       session.myId,
@@ -645,7 +648,7 @@ function frame() {
         potionCooldown: effects.potionCooldown.visible(now),
         zoneTitle: effects.zoneTitle.visible(now),
         quest: session.quests.find((q) => q.id === "fortyPaces") ?? null,
-        wall: session.walkingMap()?.bounds ?? null,
+        wall: session.shownMap()?.bounds ?? null,
         noSpells: session.newcomer !== undefined,
         black: effects.screenFade.alpha(now),
         notice: effects.notice.visible(now),
