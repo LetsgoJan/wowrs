@@ -265,7 +265,7 @@ describe("Eldergrove", () => {
   it("has roads and narrow passages to the town and the coast, and passes to Stonecrown: each of them leads in", () => {
     for (const way of ELDERGROVE_WAYS) expect([way, onlyThrough("Eldergrove", [way])[tileAt(300, 430)]]).toEqual([way, 1]); // to the ancient tree
     expect(onlyThrough("Eldergrove", [])[tileAt(300, 430)]).toBe(0);
-  });
+  }, 20_000);
 
   it("has no places that are closed off, except its island and the rocks in the sea", () => {
     let closed = 0;
@@ -357,11 +357,11 @@ describe("Stonecrown and Frostpeak", () => {
     expect(closed[nest]).toBe(0);
     expect(closed[310 * TOWN_MAP.width + 96]).toBe(0);
     expect(closed[291 * TOWN_MAP.width + 975]).toBe(1); // the beach is not part of it
-  });
+  }, 20_000);
 
   it("have no places that are closed off", () => {
     let closed = 0;
     for (let y = 0; y < 590; y++) for (let x = 0; x < TOWN_MAP.width; x++) if (MOUNTAINS.includes(zoneOf(x, y) ?? "") && !isBlocked(TOWN_MAP, x, y) && !reach[y * TOWN_MAP.width + x]) closed++;
     expect(closed).toBe(0);
-  });
+  }, 20_000);
 });

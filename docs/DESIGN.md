@@ -2258,9 +2258,7 @@ The attack on the village:
   camera is back on the own ball.
 
 ## Open questions (not decided yet, do not fill in yourself)
-- Tooling: install Playwright (as a devDependency, with a script that joins the game, plays a few keys
-  and takes screenshots), so Claude can check visual changes in the running game itself? Not needed
-  for now; the alternative is Claude in Chrome (the user's own browser), which needs no install.
+None now.
 
 ## To do (decided, but for later)
 - An inside for the brewery, like the smithy.

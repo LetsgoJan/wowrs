@@ -22,6 +22,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
 ## Commands
 - npm run dev:server / npm run dev:client
 - npm test / npm run typecheck
+- One test file (while working on it): npx vitest run src/<file>.test.ts, in the folder of its package. All tests take
+  about 50 seconds: run them at the end of a step.
 - npm run generate:map -w @wowrs/shared (after changing docs/frelyord.png or docs/town.png)
 - npm run generate:frelyord -w @wowrs/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
   generated, not drawn by hand: change the script, not the image), then generates the map data
@@ -66,5 +68,6 @@ Update docs/DESIGN.md when a rule changes.
 
 ## Way of working
 - For larger tasks, first make a short plan and wait for my approval.
-- Work in small steps. Typecheck and tests must pass before you are done.
+- Work in small steps. Typecheck and tests must pass before you are done (a hook also checks this before every commit).
+- Check what is visible in the game in the Claude browser (the built-in browser; servers in .claude/launch.json). No Playwright.
 - Commit after every working step with a clear message.

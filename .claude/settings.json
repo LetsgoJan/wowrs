@@ -16,15 +16,32 @@
       "Bash(git show *)",
       "Bash(git add *)",
       "Bash(git commit *)"
+    ],
+    "deny": [
+      "Read(/packages/shared/src/townMapData.ts)",
+      "Read(/packages/shared/src/frelyordMapData.ts)"
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-changes.mjs\"",
+            "timeout": 300,
+            "statusMessage": "Checking before a commit..."
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-before-stop.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-changes.mjs\"",
             "timeout": 300,
             "statusMessage": "Typecheck and tests on the changes..."
           }
