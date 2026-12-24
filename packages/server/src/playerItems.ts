@@ -21,7 +21,7 @@ import {
 import { buy, dropItem, useItem } from "./shop";
 import type { World } from "./world";
 
-/** What a player does with its bank (see World.bank). */
+/** What a player does with its bank (see PlayerItems.bank). */
 export type BankAction =
   | { type: "deposit"; slot: number; to?: number }
   | { type: "depositAll" }

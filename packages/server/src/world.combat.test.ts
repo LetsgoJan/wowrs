@@ -303,7 +303,7 @@ describe("World: debug level change", () => {
 
   it("+1 sets the active element to the start of the next level", () => {
     const world = worldWithEarthPlayer();
-    world.changeLevel("a", 1);
+    world.debug.changeLevel("a", 1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(2));
     expect(ball(world)).toMatchObject({ totalLevel: 22, maxHealth: FULL + 1, health: FULL + 1 });
     expect(ball(world).attack).toBeCloseTo(10.6);
@@ -312,8 +312,8 @@ describe("World: debug level change", () => {
 
   it("-1 sets the active element to the start of the previous level", () => {
     const world = worldWithEarthPlayer();
-    for (let i = 0; i < 5; i++) world.changeLevel("a", 1); // earth level 6
-    world.changeLevel("a", -1);
+    for (let i = 0; i < 5; i++) world.debug.changeLevel("a", 1); // earth level 6
+    world.debug.changeLevel("a", -1);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(5));
     expect(ball(world)).toMatchObject({ totalLevel: 25, maxHealth: FULL + 6 });
     expect(ball(world).attack).toBeCloseTo(12.4);
@@ -321,30 +321,30 @@ describe("World: debug level change", () => {
 
   it("stays within level 1 and 99", () => {
     const world = worldWithEarthPlayer();
-    world.changeLevel("a", -1);
+    world.debug.changeLevel("a", -1);
     expect(ball(world).elementXp.earth).toBe(0);
-    for (let i = 0; i < 120; i++) world.changeLevel("a", 1);
+    for (let i = 0; i < 120; i++) world.debug.changeLevel("a", 1);
     expect(ball(world).elementLevels.earth).toBe(99);
     expect(ball(world).elementXp.earth).toBe(xpForLevel(99));
   });
 
   it("a level down only lowers current health if it is above the new max", () => {
     const world = worldWithEarthPlayer();
-    world.changeLevel("a", 1); // full health, max + 1
-    world.changeLevel("a", -1);
+    world.debug.changeLevel("a", 1); // full health, max + 1
+    world.debug.changeLevel("a", -1);
     expect(ball(world)).toMatchObject({ health: FULL, maxHealth: FULL });
 
-    world.changeLevel("a", 1); // full health, max + 1
+    world.debug.changeLevel("a", 1); // full health, max + 1
     world.damage("a", 40); // 40 below the new max
-    world.changeLevel("a", -1);
+    world.debug.changeLevel("a", -1);
     expect(ball(world)).toMatchObject({ health: FULL + 1 - 40, maxHealth: FULL });
   });
 
   it("ignores unknown ids and NPCs", () => {
     const world = worldWithEarthPlayer();
     const npc = world.spawnNpcAt(GOBLIN, 100, 100);
-    world.changeLevel("x", 1);
-    world.changeLevel(npc, 1);
+    world.debug.changeLevel("x", 1);
+    world.debug.changeLevel(npc, 1);
     expect(world.snapshot().find((p) => p.id === npc)!.elementXp).toEqual(perElement(0));
   });
 });

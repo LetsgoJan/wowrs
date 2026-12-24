@@ -39,8 +39,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
   (map.ts parses them).
 - server/index.ts: the WebSocket server; game.ts: both maps and moving between them;
   world.ts: one map's balls and the order of a tick (the rules are in attacks, fightCredit, npcSpawns, playerItems,
-  npcBehaviour, regeneration, altarUnlocks, ...); playerProgress.ts: a player to and from what is saved;
-  ballState.ts: a ball as clients see it;
+  npcBehaviour, npcMovement, playerMovement, playerChoices, travels, altarUnlocks,
+  regeneration, ...); playerProgress.ts: a player to and from what is saved; ballState.ts: a ball as clients see it;
   handleMessage.ts: what a client message does.
 - server tests share setup from testBalls.ts, testKeys.ts and testWorld.ts (the World tests,
   split by topic into world.<topic>.test.ts).

@@ -14,17 +14,17 @@ describe("Space: drinking a health potion", () => {
 
   it("drinks the first health potion in the inventory, like clicking it", () => {
     const w = world(holding("fish", null, "healthPotion", "healthPotion"));
-    w.drinkPotion("a");
+    w.items.drinkPotion("a");
     expect(w.possessions("a")!.inventory.slice(0, 4)).toEqual(["fish", null, null, "healthPotion"]);
     expect(health(w)).toBeGreaterThan(10);
     // The next one only after the cooldown, as with a click.
-    w.drinkPotion("a");
+    w.items.drinkPotion("a");
     expect(w.possessions("a")!.inventory[3]).toBe("healthPotion");
   });
 
   it("does nothing without a health potion", () => {
     const w = world(holding("fish"));
-    w.drinkPotion("a");
+    w.items.drinkPotion("a");
     expect(w.possessions("a")!.inventory.slice(0, 2)).toEqual(["fish", null]);
     expect(health(w)).toBe(10);
   });

@@ -179,7 +179,7 @@ describe("World: melee swings of NPCs", () => {
     world.spawnNpcAt(type, x, CENTER);
     const out: [number, number][] = [];
     for (let t = 0; t < ms; t += TICK_MS) {
-      world.heal("a");
+      world.debug.heal("a");
       const before = hp(world);
       world.tick(TICK_MS);
       if (hp(world) < before) out.push([t, Math.round((before - hp(world)) * 100) / 100]);

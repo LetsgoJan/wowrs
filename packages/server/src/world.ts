@@ -1,41 +1,19 @@
-import { DEATHS, blocksWay, SPELL_LOCKED_NOTICE, type TutorialState, emptyExplored, explore, exploredToText, SHOOTING_SLOW_PERCENT, cloneStyleXp, count, emptyStyleXp, styleLevels, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, type TutorialState, emptyExplored, explore, exploredToText, count, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
 import { type PlacedEnd } from "./shooting";
 import {
-  SCREEN_FADE_MS,
-  NEWCOMER_RECALL_NOTICE,
-  mapForNewcomer,
   newcomerRegenPercent,
-  type EquipmentSlot,
-  type ItemType,
   WIZARD_RANGE,
-  DEBUG_FAST_FACTOR,
-  DEBUG_STRONG_FACTOR,
-  RECALL_MS,
-  MAX_LATE_STEPS,
-  MOVE_SPEED,
-  MOVE_STEP_MS,
-  TICK_MS,
-  ELEMENTS,
   NPC_TYPES,
-  MAX_LEVEL,
   FRELYORD_MAP,
   STARTER_MAP,
   blockedForPlayers,
   moveBy,
   mapObstacles,
-  stepPlayer,
-  petUnlocked,
-  ARENA_STAY_NOTICE,
-  DOORS,
   inArena,
-  ARENA_NOTICES,
-  DOOR_RADIUS,
   type Door,
-  levelForXp,
   playerSpawnPoint,
   tileCenter,
   validateName,
-  xpForLevel,
   type PlayerPossessions,
   type JobView,
   type WorkState,
@@ -54,28 +32,33 @@ import {
   type DialogView,
   type QuestView,
 } from "@wowrs/shared";
-import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
+import { updatePlayerStats, type Ball } from "./ball";
 import { coolDownPotions } from "./shop";
-import { AltarUnlocks, isWalking } from "./altarUnlocks";
+import { AltarUnlocks } from "./altarUnlocks";
 import { ballState } from "./ballState";
 import { playerBall, canStandAt, possessionsOf, progressOf, type AddPlayerOptions } from "./playerProgress";
+import { PlayerMovement } from "./playerMovement";
+import { PlayerChoices } from "./playerChoices";
+import { DebugActions } from "./debugActions";
+import { Travels } from "./travels";
+import { moveNpcs } from "./npcMovement";
 import { NpcSpawns } from "./npcSpawns";
-import { PlayerItems, type BankAction, type SellAction } from "./playerItems";
+import { PlayerItems } from "./playerItems";
 import { burnDamage, poisonDamage, thaw } from "./combat";
 import { Attacks } from "./attacks";
 import { obstaclesNear } from "./obstacles";
 import { FightCredit } from "./fightCredit";
 import { FireSpitters } from "./fireSpitters";
-import { arriveInArena, mustStay, tickArena } from "./arena";
+import { arriveInArena, tickArena } from "./arena";
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
-import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
-import { gaveUp, moveNpc, playerSpeedFactor, spares, switchElement, teleportHome, updateNpcTarget, watchCheese, type NpcBrain } from "./npcBehaviour";
+import { addDamage, floorDamage } from "./hazards";
+import { switchElement, updateNpcTarget, watchCheese } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import { RepeatXp } from "./repeatXp";
 import type { SavedProgress } from "./progress";
-import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
-import { JobSystems, type KeyAction } from "./jobGames";
+import { type JobEvent, type Jobs } from "./jobs";
+import { JobSystems } from "./jobGames";
 import { Quests, questViews, type Quest, type QuestWorld, type Viewer } from "./quests";
 
 /** A player that died, where, with the progress to save and to respawn with. */
@@ -107,7 +90,8 @@ export type Random = () => number;
 /**
  * All balls of one map. Owns adding and removing them, and the order in which everything happens in a tick. The parts
  * are in attacks.ts, fightCredit.ts, npcSpawns.ts, playerItems.ts, npcBehaviour.ts, regeneration.ts, jobGames.ts,
- * quests.ts, altarUnlocks.ts, playerProgress.ts and ballState.ts.
+ * quests.ts, altarUnlocks.ts, playerProgress.ts, ballState.ts, playerMovement.ts, travels.ts, playerChoices.ts, debugActions.ts and
+ * npcMovement.ts.
  */
 export class World {
   private balls = new Map<string, Ball>();
@@ -132,10 +116,13 @@ export class World {
   private work: JobSystems;
   /** The quests with places on this map. */
   private quests: Quests;
-  private items = new PlayerItems(this);
+  /** What players do with their items. */
+  readonly items = new PlayerItems(this);
+  private choices = new PlayerChoices(this.balls, this);
+  readonly debug = new DebugActions(this.balls, this);
+  private movement: PlayerMovement;
   private credit = new FightCredit(this.balls, { spawnKey: (id) => this.npcs.spawnKey(id), repeatXp: () => this.repeatXp, tell: (id, text) => this.tell(id, text) });
-  /** Players that went through a door with E, until Game takes them through (see takeDoorPass). */
-  private doorPasses = new Map<string, Door>();
+  private travels = new Travels(this.balls, this);
 
   /** What a door says to a player; Game changes it for the door to the arena. */
   doorHint: (door: Door) => string = (door) => door.hint;
@@ -155,6 +142,7 @@ export class World {
     this.obstacles = mapObstacles(map);
     this.attacks = new Attacks(this.balls, this, this.credit);
     this.work = new JobSystems(map, random);
+    this.movement = new PlayerMovement(this.balls, { map, hiddenFrom: (id) => this.hiddenFrom(id), stopUnlocking: (p) => this.stopUnlocking(p), isShooting: (p) => this.attacks.isShooting(p) }, this.work, this.obstacles);
     this.npcs = new NpcSpawns(this.balls, map, mapId, this.work);
     const questWorld: QuestWorld = {
       random,
@@ -183,36 +171,12 @@ export class World {
       playersNear: (at, range) => [...this.balls.values()].filter((b) => !b.isNpc && !b.watching && Math.hypot(b.x - at.x, b.y - at.y) <= range),
     };
     this.quests = new Quests(map, questWorld, makeQuests?.(questWorld));
-    this.work.extraActions = (player) => [...this.quests.actions(player), ...this.doorActions(player)];
+    this.work.extraActions = (player) => [...this.quests.actions(player), ...this.travels.doorActions(player)];
   }
 
-  /** E at a door of this map (see Insides of houses in docs/DESIGN.md): Game takes the player through it (see takeDoorPass). */
-  private doorActions(player: Ball): KeyAction[] {
-    return DOORS.filter((door) => door.from === this.mapId).map((door) => ({
-      distance: distanceToSpot(player, { x: door.x, y: door.y, radius: DOOR_RADIUS }),
-      hint: this.doorHint(door),
-      act: () => {
-        if (this.mayLeave(player)) this.doorPasses.set(player.id, door);
-      },
-    }));
-  }
-
-  /** Can this player leave where it is? Not during a match or right after a hit in the arena: then it is told so. */
-  private mayLeave(player: Ball): boolean {
-    if (player.fighting) {
-      this.tell(player.id, ARENA_NOTICES.fighting);
-      return false;
-    }
-    if (!mustStay(player, this.mapId)) return true;
-    this.jobs.tell(player.id, { type: "notice", text: ARENA_STAY_NOTICE });
-    return false;
-  }
-
-  /** The door a player just went through with E, if it did; it is forgotten here. */
+  /** See Travels. */
   takeDoorPass(id: string): Door | undefined {
-    const door = this.doorPasses.get(id);
-    this.doorPasses.delete(id);
-    return door;
+    return this.travels.takeDoorPass(id);
   }
 
   /** Checks a player name against the rules and the names of the players in the world now. `existing`: see validateName. */
@@ -290,42 +254,29 @@ export class World {
     this.balls.set(ball.id, ball);
   }
 
-  /** A player leaves for another copy of this map (into or out of a private battle): its screen gets black. */
+  /** See Travels. */
   startCrossing(id: string): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.crossing) return;
-    ball.crossing = { phase: "out", ms: 0 };
-    ball.vx = 0;
-    ball.vy = 0;
-    delete ball.recalling;
-    this.jobs.tell(id, { type: "fade" });
+    this.travels.startCrossing(id);
   }
 
+  /** See Travels. */
   isCrossing(id: string): boolean {
-    return this.balls.get(id)?.crossing !== undefined;
+    return this.travels.isCrossing(id);
   }
 
-  /** The players whose screen is black now: Game moves them. */
+  /** See Travels. */
   crossed(): string[] {
-    return [...this.balls.values()].filter((b) => b.crossing?.phase === "out" && b.crossing.ms >= SCREEN_FADE_MS).map((b) => b.id);
+    return this.travels.crossed();
   }
 
-  /** A player starts a recall, to a place in the starter town (otherwise its player spawn). Walking (in a movement step after this) or damage stops it. */
+  /** See Travels. */
   startRecall(id: string, to?: { x: number; y: number }): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.recalling || ball.crossing || !this.mayLeave(ball)) return;
-    if (ball.tutorial?.newcomer) {
-      this.tell(id, NEWCOMER_RECALL_NOTICE);
-      return;
-    }
-    ball.recalling = { ms: 0, fromSeq: ball.steps?.at(-1)?.seq ?? ball.inputSeq, ...(to ? { to } : {}) };
+    this.travels.startRecall(id, to);
   }
 
-  /** Takes the players whose recall is done out of this world. */
+  /** See Travels. */
   takeRecalled(): Ball[] {
-    const done = [...this.balls.values()].filter((b) => b.recalling && b.recalling.ms >= RECALL_MS);
-    for (const b of done) this.balls.delete(b.id);
-    return done;
+    return this.travels.takeRecalled();
   }
 
   /** Can a player be placed here: inside the map and not on blocking terrain? */
@@ -342,14 +293,9 @@ export class World {
     return result;
   }
 
-  /** A player that was just added goes on counting the movement steps of its ball from before. */
+  /** See PlayerMovement. */
   continueSteps(id: string, before: Ball): void {
-    const ball = this.balls.get(id);
-    if (!ball) return;
-    ball.inputSeq = before.inputSeq;
-    ball.steps = before.steps;
-    ball.stepBudget = before.stepBudget;
-    ball.input = before.input;
+    this.movement.continueSteps(id, before);
   }
 
   /** What to save of a player in the world now; undefined if there is no such player. */
@@ -379,46 +325,6 @@ export class World {
   answer(id: string, option: number | null): void {
     const ball = this.balls.get(id);
     if (ball && !ball.isNpc) this.quests.answer(ball, option);
-  }
-
-  /** See PlayerItems for what a player does with its items. */
-  dropItem(id: string, slot: number): void {
-    this.items.dropItem(id, slot);
-  }
-
-  /** See PlayerItems. */
-  moveItem(id: string, from: number, to: number): void {
-    this.items.moveItem(id, from, to);
-  }
-
-  /** See PlayerItems. */
-  buy(id: string, item: ItemType): void {
-    this.items.buy(id, item);
-  }
-
-  /** See PlayerItems. */
-  bank(id: string, action: BankAction): void {
-    this.items.bank(id, action);
-  }
-
-  /** See PlayerItems. */
-  sell(id: string, action: SellAction): void {
-    this.items.sell(id, action);
-  }
-
-  /** See PlayerItems. */
-  useItem(id: string, slot: number): void {
-    this.items.useItem(id, slot);
-  }
-
-  /** See PlayerItems. */
-  drinkPotion(id: string): void {
-    this.items.drinkPotion(id);
-  }
-
-  /** See PlayerItems. */
-  unequip(id: string, slot: EquipmentSlot): void {
-    this.items.unequip(id, slot);
   }
 
   /** Can this player teleport at a Wizard (it unlocked teleporting)? */
@@ -508,14 +414,6 @@ export class World {
     moveBy(ball, ((to.x - ball.x) / away) * step, ((to.y - ball.y) / away) * step, { map: this.map, obstacles, blocks: blockedForPlayers });
   }
 
-  /** The elemental spells a player can switch to now. Empty for NPCs. */
-  private availableSpells(ball: Ball): Element[] {
-    if (ball.isNpc) return [];
-    if (ball.balanced) return [...ELEMENTS];
-    if (this.isNearWizard(ball.id)) return [...ELEMENTS];
-    return ELEMENTS.filter((e) => ball.unlockedSpells.has(e));
-  }
-
   /** Stops an unlock at an altar that was going on (see AltarUnlocks). */
   stopUnlocking(p: Ball): void {
     this.altarUnlocks.stop(p);
@@ -547,129 +445,29 @@ export class World {
     return this.balls.has(id);
   }
 
-  /**
-   * A movement step arrived for a player: the keys held in step `seq` at the client. Steps run in
-   * order in tick (one per MOVE_STEP_MS that passes); a step with a number that already arrived is
-   * ignored. At most MAX_LATE_STEPS + one tick of steps wait; older ones are dropped.
-   */
+  /** A movement step arrived for a player (see PlayerMovement). */
   setInput(id: string, input: MoveInput, seq: number): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    const steps = (ball.steps ??= []);
-    const last = steps.at(-1)?.seq ?? ball.inputSeq;
-    if (seq <= last) return;
-    const { up, down, left, right } = input;
-    steps.push({ seq, input: { up, down, left, right } });
-    const max = MAX_LATE_STEPS + TICK_MS / MOVE_STEP_MS;
-    while (steps.length > max) ball.inputSeq = steps.shift()!.seq;
+    this.movement.setInput(id, input, seq);
   }
 
-  /**
-   * Runs the movement steps that arrived for the players, but never more than the time that has
-   * passed allows (plus MAX_LATE_STEPS that arrived late), so nobody can walk faster.
-   */
-  private runSteps(players: readonly Ball[], npcs: readonly Ball[], dtMs: number, frozen: ReadonlySet<string>): void {
-    const perTick = dtMs / MOVE_STEP_MS;
-    for (const p of players) {
-      p.stepBudget = Math.min((p.stepBudget ?? 0) + perTick, MAX_LATE_STEPS + perTick);
-      const steps = p.steps ?? [];
-      // A tiny margin against rounding: 50 / (50 / 3) is not exactly 3.
-      const count = Math.min(steps.length, Math.floor(p.stepBudget + 1e-6));
-      if (count === 0) continue;
-      p.stepBudget = Math.max(0, p.stepBudget - count);
-      const factor = frozen.has(p.id) ? 0 : this.speedFactor(p, npcs);
-      const hidden = this.hiddenFrom(p.id);
-      const map = mapForNewcomer(this.map, p.tutorial?.newcomer);
-      const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
-      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => blocksWay(npc) && !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
-      for (const step of steps.splice(0, count)) {
-        stepPlayer(p, step.input, obstacles, map, factor);
-        this.work.moved(p, step.input);
-        p.input = step.input;
-        p.inputSeq = step.seq;
-        if (p.recalling && step.seq > p.recalling.fromSeq && isWalking(p)) delete p.recalling;
-        if (p.unlocking && step.seq > p.unlocking.fromSeq && isWalking(p)) this.stopUnlocking(p);
-      }
-    }
-  }
-
-  /** How fast a player moves now, as a factor of MOVE_SPEED: slows from NPCs, snow and shooting, debug fast; 0 while frozen. */
-  private speedFactor(player: Ball, npcs: readonly Ball[]): number {
-    if (player.frozenMs !== undefined || player.crossing || player.countdown) return 0;
-    const shooting = this.attacks.isShooting(player) ? 1 - SHOOTING_SLOW_PERCENT / 100 : 1;
-    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.map) * shooting * (player.debugFast && !player.fighting ? DEBUG_FAST_FACTOR : 1);
-  }
-
-  /** A player fights in another combat style. */
+  /** See PlayerChoices. */
   setStyle(id: string, style: CombatStyle): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    ball.style = style;
-    updatePlayerStats(ball); // attack follows the active style
+    this.choices.setStyle(id, style);
   }
 
-  /** A player holds the mouse button down to shoot or swing at this point, or lets it go (null). */
+  /** See PlayerChoices. */
   aim(id: string, at: { x: number; y: number } | null): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    if (!at) {
-      delete ball.aim;
-      return;
-    }
-    if (!ball.aim) ball.clicked = { x: at.x, y: at.y };
-    ball.aim = { x: at.x, y: at.y };
+    this.choices.aim(id, at);
   }
 
-  /**
-   * Switches the active element (elemental spell) of a player, but only to a spell that is
-   * available: unlocked at its altar, or any while near the Wizard. Trying a locked one tells the
-   * player SPELL_LOCKED_NOTICE. In its first steps a player has no elemental spells yet.
-   */
+  /** See PlayerChoices. */
   setElement(id: string, element: Element): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.tutorial?.newcomer || element === ball.element) return;
-    if (!this.availableSpells(ball).includes(element)) {
-      this.tell(id, SPELL_LOCKED_NOTICE);
-      return;
-    }
-    ball.element = element;
-    updatePlayerStats(ball); // attack follows the active element
+    this.choices.setElement(id, element);
   }
 
-  /** A player takes the pet of an element, if it is unlocked, or puts its pet away (null). */
+  /** See PlayerChoices. */
   choosePet(id: string, pet: Element | null): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    if (pet === null) delete ball.pet;
-    else if (petUnlocked(styleLevels(ball.styleXp ?? emptyStyleXp()), pet)) ball.pet = pet;
-  }
-
-  /**
-   * Debug: moves the active element of a player in its active combat style one level up or down, by setting its XP
-   * to the start of that level. Stays within level 1 to MAX_LEVEL.
-   */
-  changeLevel(id: string, change: 1 | -1): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || !ball.styleXp) return;
-    const xp = cloneStyleXp(ball.styleXp);
-    const level = levelForXp(xp[ball.style][ball.element]) + change;
-    if (level < 1 || level > MAX_LEVEL) return;
-    xp[ball.style][ball.element] = xpForLevel(level);
-    setStyleXp(ball, xp);
-    updatePlayerStats(ball);
-  }
-
-  /** Debug: heals a player to max health. */
-  heal(id: string): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc || ball.fighting) return;
-    ball.health = ball.maxHealth;
-  }
-
-  /** Debug: gives a player coins. */
-  giveCoins(id: string, coins: number): void {
-    const ball = this.balls.get(id);
-    if (ball && !ball.isNpc) ball.coins = (ball.coins ?? 0) + coins;
+    this.choices.choosePet(id, pet);
   }
 
   /** A developer's free camera (see Free camera in docs/DESIGN.md): its ball stands still, cannot be hurt and is left alone. */
@@ -685,21 +483,6 @@ export class World {
     delete ball.poison;
     delete ball.recalling;
     this.stopUnlocking(ball);
-  }
-
-  /** Debug: switches walking DEBUG_FAST_FACTOR times faster on or off for a player. */
-  toggleFast(id: string): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    ball.debugFast = !ball.debugFast;
-  }
-
-  /** Debug: switches dealing DEBUG_STRONG_FACTOR times more damage on or off for a player, and tells it. */
-  toggleStrong(id: string): void {
-    const ball = this.balls.get(id);
-    if (!ball || ball.isNpc) return;
-    ball.debugStrong = !ball.debugStrong;
-    this.jobs.tell(id, { type: "questNews", text: `${DEBUG_STRONG_FACTOR}x damage: ${ball.debugStrong ? "on" : "off"}` });
   }
 
   /**
@@ -810,7 +593,7 @@ export class World {
     // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     // Frozen players run their steps with speed 0: they stand still.
-    this.runSteps(players, npcs, dtMs, frozen);
+    this.movement.runSteps(players, npcs, dtMs, frozen);
     // Jobs: minigames go on; a player who walked away, switched element or is gone stops.
     this.work.tick(this.balls, dtMs);
     this.quests.tick(this.balls, dtMs);
@@ -820,22 +603,13 @@ export class World {
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));
     callHerd(started, npcs);
-    const solid = all.filter(blocksWay);
-    const obstacles = [...solid, ...this.obstacles];
-    const stuck: Ball[] = [];
-    for (const npc of npcs) {
-      const brain = npc.brain;
-      if (!brain || brain.mode === "home") continue; // most NPCs stand still
-      // A friend of the Giant cannot hold him back either: they walk through each other.
-      const inTheWay = brain.spares ? [...solid.filter((b) => b.isNpc || !spares(brain, b)), ...this.obstacles] : obstacles;
-      const returning = brain.mode === "returning";
-      moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), this.map, (target) => this.attacks.npcClearShot(npc, target));
-      // Home again after a fight: it reset (an evading NPC already did when it started to evade).
-      if (returning && (brain.mode as NpcBrain["mode"]) === "home") this.credit.resetFight(npc); // moveNpc changed the mode
-      // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.
-      if (gaveUp(brain) && npc.evading) teleportHome(npc, brain);
-      else if (gaveUp(brain) && this.npcs.respawns(npc.id)) stuck.push(npc);
-    }
+    const stuck = moveNpcs(npcs, all, targets, dtMs, {
+      map: this.map,
+      obstacles: this.obstacles,
+      clearShot: (npc, target) => this.attacks.npcClearShot(npc, target),
+      resetFight: (npc) => this.credit.resetFight(npc),
+      respawns: (id) => this.npcs.respawns(id),
+    });
     // Players touching an altar unlock its elemental spell.
     this.altarUnlocks.start(players);
     // Ranged and magic shoot, melee swings.
@@ -859,12 +633,7 @@ export class World {
       delete npc.burn;
       delete npc.poison;
     }
-    for (const p of players) {
-      if (p.recalling) p.recalling.ms += dtMs;
-      if (!p.crossing) continue;
-      p.crossing.ms += dtMs;
-      if (p.crossing.phase === "in" && p.crossing.ms >= SCREEN_FADE_MS) delete p.crossing;
-    }
+    this.travels.tick(players, dtMs);
     this.altarUnlocks.finish(players, dtMs);
     // An NPC that is stuck on its way home is gone, and back at home right away (when it did not die this tick).
     for (const npc of stuck) {
@@ -914,6 +683,6 @@ export class World {
   }
 
   private describe(full: Ball): BallState {
-    return ballState(full, this.availableSpells(full), full.isNpc ? 1 : this.speedFactor(full, [...this.balls.values()]));
+    return ballState(full, this.choices.availableSpells(full), full.isNpc ? 1 : this.movement.speedFactor(full, [...this.balls.values()]));
   }
 }

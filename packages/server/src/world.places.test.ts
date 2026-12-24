@@ -195,8 +195,8 @@ describe("World: dropping items", () => {
     ball.inventory![0] = "log";
     ball.inventory![1] = "fish";
     world.putPlayerOnSpawn(ball);
-    world.dropItem("a", 0);
-    world.dropItem("a", 99);
+    world.items.dropItem("a", 0);
+    world.items.dropItem("a", 99);
     expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual([null, "fish"]);
   });
 });
@@ -209,10 +209,10 @@ describe("World: moving items in the inventory", () => {
     ball.inventory![0] = "log";
     ball.inventory![1] = "fish";
     world.putPlayerOnSpawn(ball);
-    world.moveItem("a", 0, 2);
+    world.items.moveItem("a", 0, 2);
     expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, "fish", "log"]);
-    world.moveItem("a", 1, 2);
-    world.moveItem("b", 0, 1);
+    world.items.moveItem("a", 1, 2);
+    world.items.moveItem("b", 0, 1);
     expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, "log", "fish"]);
   });
 });

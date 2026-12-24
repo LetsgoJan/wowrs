@@ -55,7 +55,7 @@ describe("pets", () => {
   it("is gone when the level of its element goes below 99 (debug key)", () => {
     const world = worldWithWater99();
     world.choosePet("a", "water");
-    world.changeLevel("a", -1);
+    world.debug.changeLevel("a", -1);
     expect(petOf(world)).toBeUndefined();
     expect(world.progress("a")!.pet).toBeUndefined();
   });

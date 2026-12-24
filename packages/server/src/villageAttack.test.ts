@@ -77,7 +77,7 @@ describe("the attack on the village", () => {
     expect(people()).not.toContain(MAUD);
     let ms = 3000;
     for (; ms < 30_000 && people().length > 0; ms += 50) {
-      game.worldOf("a")!.heal("a");
+      game.worldOf("a")!.debug.heal("a");
       game.tick(50);
     }
     expect(ms).toBeLessThan(10_000);
@@ -179,10 +179,10 @@ describe("the attack on the village", () => {
     for (const key of ["left", "up", "down", "right"] as const) {
       const game = newGame();
       comeHome(game);
-      game.worldOf("a")!.heal("a");
+      game.worldOf("a")!.debug.heal("a");
       holdKeys(game, "a", { ...NO_INPUT, [key]: true });
       for (let i = 0; i < 400 && game.hasBall("a"); i++) {
-        game.worldOf("a")!.heal("a");
+        game.worldOf("a")!.debug.heal("a");
         game.tick(50);
         for (const b of balls(game)) {
           expect(b.x - b.radius).toBeGreaterThanOrEqual(left - 1e-6);
@@ -203,7 +203,7 @@ describe("the attack on the village", () => {
     expect(monsters(game)).toEqual([]);
     run(game, 400);
     expect(monsters(game).map((b) => b.name)).toEqual([TIDE_WARDEN]);
-    game.worldOf("a")!.heal("a");
+    game.worldOf("a")!.debug.heal("a");
     const { health } = balls(game).find((b) => b.id === "a")!;
     run(game, 6000);
     expect(balls(game).find((b) => b.id === "a")?.health ?? 0).toBeLessThan(health); // he reaches the player
@@ -395,7 +395,7 @@ function addFighter(world: World, level: number, potions: number, x: number, y: 
 function drink(world: World, below: number) {
   const me = world.snapshot().find((b) => b.id === "a");
   const slot = world.possessions("a")?.inventory.indexOf("healthPotion") ?? -1;
-  if (me && slot >= 0 && me.health <= me.maxHealth * below) world.useItem("a", slot);
+  if (me && slot >= 0 && me.health <= me.maxHealth * below) world.items.useItem("a", slot);
 }
 
 /** Aims at a ball (holding the mouse button on it), or lets go. */

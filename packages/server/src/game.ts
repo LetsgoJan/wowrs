@@ -38,6 +38,7 @@ import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
 import { Trades } from "./trades";
 import type { AddPlayerOptions } from "./playerProgress";
+import type { BankAction, SellAction } from "./playerItems";
 import { World, type OwnState, type PlayerDeath, type Random } from "./world";
 
 /**
@@ -247,12 +248,12 @@ export class Game {
 
   /** Drops the item in a slot of a player's inventory. */
   dropItem(id: string, slot: number): void {
-    this.worldOf(id)?.dropItem(id, slot);
+    this.worldOf(id)?.items.dropItem(id, slot);
   }
 
   /** Moves an item of a player's inventory to another slot. */
   moveItem(id: string, from: number, to: number): void {
-    this.worldOf(id)?.moveItem(id, from, to);
+    this.worldOf(id)?.items.moveItem(id, from, to);
   }
 
   /** A player chooses an answer in its dialog, or closes it (null). */
@@ -286,31 +287,31 @@ export class Game {
 
   /** A player buys one of an article in the Wizard's shop. */
   buy(id: string, item: ItemType): void {
-    this.worldOf(id)?.buy(id, item);
+    this.worldOf(id)?.items.buy(id, item);
   }
 
   /** A player moves items between its inventory and its bank (near the Banker). */
-  bank(id: string, action: Parameters<World["bank"]>[1]): void {
-    this.worldOf(id)?.bank(id, action);
+  bank(id: string, action: BankAction): void {
+    this.worldOf(id)?.items.bank(id, action);
   }
 
   /** A player sells armour to the Shopkeeper (near him). */
-  sell(id: string, action: Parameters<World["sell"]>[1]): void {
-    this.worldOf(id)?.sell(id, action);
+  sell(id: string, action: SellAction): void {
+    this.worldOf(id)?.items.sell(id, action);
   }
 
   /** A player uses (clicks) the item in a slot of its inventory. */
   useItem(id: string, slot: number): void {
-    this.worldOf(id)?.useItem(id, slot);
+    this.worldOf(id)?.items.useItem(id, slot);
   }
 
   drinkPotion(id: string): void {
-    this.worldOf(id)?.drinkPotion(id);
+    this.worldOf(id)?.items.drinkPotion(id);
   }
 
   /** A player takes off what it wears in a slot. */
   unequip(id: string, slot: EquipmentSlot): void {
-    this.worldOf(id)?.unequip(id, slot);
+    this.worldOf(id)?.items.unequip(id, slot);
   }
 
   /**
@@ -360,23 +361,23 @@ export class Game {
   }
 
   heal(id: string): void {
-    this.worldOf(id)?.heal(id);
+    this.worldOf(id)?.debug.heal(id);
   }
 
   giveCoins(id: string, coins: number): void {
-    this.worldOf(id)?.giveCoins(id, coins);
+    this.worldOf(id)?.debug.giveCoins(id, coins);
   }
 
   toggleFast(id: string): void {
-    this.worldOf(id)?.toggleFast(id);
+    this.worldOf(id)?.debug.toggleFast(id);
   }
 
   toggleStrong(id: string): void {
-    this.worldOf(id)?.toggleStrong(id);
+    this.worldOf(id)?.debug.toggleStrong(id);
   }
 
   changeLevel(id: string, change: 1 | -1): void {
-    this.worldOf(id)?.changeLevel(id, change);
+    this.worldOf(id)?.debug.changeLevel(id, change);
   }
 
   unlockSpell(id: string, element: Element): void {

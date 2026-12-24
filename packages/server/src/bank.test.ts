@@ -65,22 +65,22 @@ describe("the bank", () => {
     const inventory = emptyInventory();
     inventory.splice(0, 3, "fish", "teleportScroll", "log");
     const { world } = setup(0, { inventory, bank: emptyBank() });
-    world.bank("a", { type: "deposit", slot: 0 });
-    world.bank("a", { type: "deposit", slot: 1 });
+    world.items.bank("a", { type: "deposit", slot: 0 });
+    world.items.bank("a", { type: "deposit", slot: 1 });
     expect(world.possessions("a")!.inventory.slice(0, 3)).toEqual([null, null, "log"]);
-    world.bank("a", { type: "depositAll" });
+    world.items.bank("a", { type: "depositAll" });
     expect(world.possessions("a")!.bank!.slice(0, 3)).toEqual(["fish", "teleportScroll", "log"].map(one));
-    world.bank("a", { type: "withdraw", slot: 1 });
+    world.items.bank("a", { type: "withdraw", slot: 1 });
     expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual(["teleportScroll", null]);
   });
 
   it("takes every kind of item, and every item can be dropped", () => {
     const inventory = emptyInventory().map((_, i) => ITEM_TYPES[i] ?? null);
     const { world } = setup(0, { inventory, bank: emptyBank() });
-    world.bank("a", { type: "depositAll" });
+    world.items.bank("a", { type: "depositAll" });
     expect(world.possessions("a")).toMatchObject({ inventory: emptyInventory(), bank: inventory.map((item) => item && one(item)) });
     const other = setup(0, { inventory }).world;
-    inventory.forEach((_, slot) => other.dropItem("a", slot));
+    inventory.forEach((_, slot) => other.items.dropItem("a", slot));
     expect(other.possessions("a")!.inventory).toEqual(emptyInventory());
   });
 
@@ -88,7 +88,7 @@ describe("the bank", () => {
     const inventory = emptyInventory();
     inventory[0] = "log";
     const { world } = setup(0, { inventory, bank: emptyBank().map(() => ({ item: "fish" as const, count: 1 })) });
-    world.bank("a", { type: "deposit", slot: 0 });
+    world.items.bank("a", { type: "deposit", slot: 0 });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: BANK_FULL });
     expect(world.possessions("a")!.inventory[0]).toBe("log");
   });
@@ -97,7 +97,7 @@ describe("the bank", () => {
     const inventory = emptyInventory();
     inventory[0] = "fish";
     const { world } = setup(0, { inventory, bank: emptyBank(), away: 100 });
-    world.bank("a", { type: "deposit", slot: 0 });
+    world.items.bank("a", { type: "deposit", slot: 0 });
     expect(world.possessions("a")!.inventory[0]).toBe("fish");
   });
 
@@ -120,7 +120,7 @@ describe("the bank", () => {
 
   it("stacks every kind of item in one slot, without a limit", () => {
     const { world } = setup(0, { inventory: emptyInventory().map(() => "fish"), bank: [{ item: "log", count: 7 }, { item: "fish", count: 5_000_000 }, ...emptyBank().slice(2)] });
-    world.bank("a", { type: "depositAll" });
+    world.items.bank("a", { type: "depositAll" });
     expect(world.possessions("a")!.bank!.slice(0, 3)).toEqual([{ item: "log", count: 7 }, { item: "fish", count: 5_000_028 }, null]);
   });
 
@@ -134,7 +134,7 @@ describe("the bank", () => {
     inventory.splice(0, 2, "log", "fish");
     const bank: Bank = ITEM_TYPES.filter((i) => i !== "log").slice(0, BANK_SLOTS_STEP).map((item) => ({ item, count: 1 }));
     const { world } = setup(0, { inventory, bank });
-    world.bank("a", { type: "depositAll" });
+    world.items.bank("a", { type: "depositAll" });
     expect(world.possessions("a")!.inventory.slice(0, 2)).toEqual(["log", null]);
     expect(world.possessions("a")!.bank![0]).toEqual({ item: "fish", count: 2 });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: BANK_FULL });
@@ -143,15 +143,15 @@ describe("the bank", () => {
   it("takes one item of a stack, or as many as fit", () => {
     const { world } = setup(0, { bank: [{ item: "fish", count: 40 }, { item: "log", count: 2 }, ...emptyBank().slice(2)] });
     const now = () => world.possessions("a")!;
-    world.bank("a", { type: "withdraw", slot: 0, to: 5 });
+    world.items.bank("a", { type: "withdraw", slot: 0, to: 5 });
     expect([now().inventory[5], now().inventory[0], now().bank![0]?.count]).toEqual(["fish", null, 39]);
-    world.bank("a", { type: "withdraw", slot: 0, to: 5 }); // taken: the first free one
+    world.items.bank("a", { type: "withdraw", slot: 0, to: 5 }); // taken: the first free one
     expect(now().inventory[0]).toBe("fish");
-    world.bank("a", { type: "withdraw", slot: 1, all: true });
+    world.items.bank("a", { type: "withdraw", slot: 1, all: true });
     expect([now().inventory.filter((i) => i === "log").length, now().bank![1]]).toEqual([2, null]);
-    world.bank("a", { type: "withdraw", slot: 0, all: true });
+    world.items.bank("a", { type: "withdraw", slot: 0, all: true });
     expect([now().inventory.filter((i) => i === "fish").length, now().bank![0]]).toEqual([26, { item: "fish", count: 14 }]);
-    world.bank("a", { type: "withdraw", slot: 0 });
+    world.items.bank("a", { type: "withdraw", slot: 0 });
     expect(now().bank![0]?.count).toBe(14);
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: "Your inventory is full." });
   });
@@ -160,10 +160,10 @@ describe("the bank", () => {
     const inventory = emptyInventory();
     inventory.splice(0, 4, "fish", "fish", "log", "ironBar");
     const { world } = setup(0, { inventory, bank: emptyBank() });
-    world.bank("a", { type: "deposit", slot: 0, to: 9 });
-    world.bank("a", { type: "deposit", slot: 1, to: 3 }); // there is a stack
-    world.bank("a", { type: "deposit", slot: 2, to: 9 }); // taken: the first free one
-    world.bank("a", { type: "deposit", slot: 3, to: 100 }); // not a slot of this bank
+    world.items.bank("a", { type: "deposit", slot: 0, to: 9 });
+    world.items.bank("a", { type: "deposit", slot: 1, to: 3 }); // there is a stack
+    world.items.bank("a", { type: "deposit", slot: 2, to: 9 }); // taken: the first free one
+    world.items.bank("a", { type: "deposit", slot: 3, to: 100 }); // not a slot of this bank
     const { bank } = world.possessions("a")!;
     expect([bank![9], bank![3], bank![0], bank![1]]).toEqual([{ item: "fish", count: 2 }, null, one("log"), one("ironBar")]);
     expect(bank).toHaveLength(BANK_SLOTS_STEP);
@@ -173,13 +173,13 @@ describe("the bank", () => {
     const bank = emptyBank();
     bank.splice(0, 2, { item: "fish", count: 3 }, { item: "log", count: 8 });
     const { world } = setup(0, { bank });
-    world.bank("a", { type: "move", from: 0, to: 1 });
-    world.bank("a", { type: "move", from: 1, to: 27 });
-    world.bank("a", { type: "move", from: 0, to: 28 }); // not a slot of this bank
+    world.items.bank("a", { type: "move", from: 0, to: 1 });
+    world.items.bank("a", { type: "move", from: 1, to: 27 });
+    world.items.bank("a", { type: "move", from: 0, to: 28 }); // not a slot of this bank
     const now = world.possessions("a")!.bank!;
     expect([now[0], now[1], now[27], now.length]).toEqual([{ item: "log", count: 8 }, null, { item: "fish", count: 3 }, 28]);
     const far = setup(0, { bank, away: 100 }).world;
-    far.bank("a", { type: "move", from: 0, to: 5 });
+    far.items.bank("a", { type: "move", from: 0, to: 5 });
     expect(far.possessions("a")!.bank![0]).toEqual({ item: "fish", count: 3 });
   });
 });

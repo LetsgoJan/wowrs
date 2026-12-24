@@ -31,29 +31,29 @@ describe("the General Store", () => {
 
   it("buys a piece of armour for 30 coins, with a coin popup", () => {
     const { world } = setup(withItems("fireHelmet", "fish"));
-    world.sell("a", { type: "slot", slot: 0 });
+    world.items.sell("a", { type: "slot", slot: 0 });
     expect(world.possessions("a")).toMatchObject({ coins: 5 + ARMOUR_SELL_PRICE, inventory: withItems(null, "fish") });
     expect(world.ownState("a")!.events).toContainEqual({ type: "coins", coins: ARMOUR_SELL_PRICE });
   });
 
   it("does not buy other items, and says so", () => {
     const { world } = setup(withItems("waterTalisman"));
-    world.sell("a", { type: "slot", slot: 0 });
+    world.items.sell("a", { type: "slot", slot: 0 });
     expect(world.possessions("a")).toMatchObject({ coins: 5, inventory: withItems("waterTalisman") });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: STORE_NOTICES.onlyArmour });
   });
 
   it("sells all armour in the inventory at once, not what is worn", () => {
     const { world } = setup(withItems("fireHelmet", "log", "earthBoots", "giantsRing"), { equipment: { head: "waterHelmet" } });
-    world.sell("a", { type: "all" });
+    world.items.sell("a", { type: "all" });
     expect(world.possessions("a")).toMatchObject({ coins: 5 + 2 * ARMOUR_SELL_PRICE, inventory: withItems(null, "log", null, "giantsRing"), equipment: { head: "waterHelmet" } });
-    world.sell("a", { type: "all" });
+    world.items.sell("a", { type: "all" });
     expect(world.ownState("a")!.events).toContainEqual({ type: "notice", text: STORE_NOTICES.noArmour });
   });
 
   it("works only near the Shopkeeper", () => {
     const { world } = setup(withItems("fireHelmet"), { away: 100 });
-    world.sell("a", { type: "slot", slot: 0 });
+    world.items.sell("a", { type: "slot", slot: 0 });
     expect(world.possessions("a")).toMatchObject({ coins: 5, inventory: withItems("fireHelmet") });
   });
 });

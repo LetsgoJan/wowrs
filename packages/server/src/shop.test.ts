@@ -142,36 +142,36 @@ describe("World: the Wizard's shop", () => {
 
   it("tells the player the cooldown when a potion is drunk, and not when it is refused", () => {
     const world = shopWorld(200);
-    world.buy("a", "healthPotion");
-    world.buy("a", "healthPotion");
-    world.useItem("a", 0); // at full health
+    world.items.buy("a", "healthPotion");
+    world.items.buy("a", "healthPotion");
+    world.items.useItem("a", 0); // at full health
     expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: SHOP_NOTICES.fullHealth }]);
     const ball = world.takePlayer("a")!;
     ball.health = 1;
     world.putPlayerOnSpawn(ball);
-    world.useItem("a", 0);
+    world.items.useItem("a", 0);
     expect(world.ownState("a")!.events).toEqual([{ type: "potionCooldown", ms: POTION_COOLDOWN_MS }]);
-    world.useItem("a", 1);
+    world.items.useItem("a", 1);
     expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: SHOP_NOTICES.potionCooldown }]);
   });
 
   it("buying works near a Wizard only, and tells why it did not", () => {
     const world = shopWorld(150);
-    world.buy("a", "healthPotion");
-    world.buy("a", "healthPotion");
+    world.items.buy("a", "healthPotion");
+    world.items.buy("a", "healthPotion");
     expect(world.possessions("a")!.coins).toBe(50);
     expect(world.ownState("a")!.events).toEqual([{ type: "notice", text: SHOP_NOTICES.notEnoughCoins }]);
     holdKeys(world, "a", { ...NO_INPUT, down: true });
     for (let i = 0; i < 10; i++) world.tick(50);
-    world.buy("a", "healthPotion");
+    world.items.buy("a", "healthPotion");
     expect(countItem(world.possessions("a")!.inventory, "healthPotion")).toBe(1);
   });
 
   it("using the scroll unlocks teleporting, which is saved", () => {
     const world = shopWorld(1000);
-    world.buy("a", "teleportScroll");
+    world.items.buy("a", "teleportScroll");
     const slot = world.possessions("a")!.inventory.indexOf("teleportScroll");
-    world.useItem("a", slot);
+    world.items.useItem("a", slot);
     expect(world.possessions("a")).toMatchObject({ coins: 0, teleportUnlocked: true, scrollBought: true });
     expect(world.progress("a")).toMatchObject({ teleportUnlocked: true, scrollBought: true });
     expect(world.snapshot().find((b) => b.id === "a")).not.toHaveProperty("teleportUnlocked");

@@ -120,7 +120,7 @@ describe("the pass of the Giant, on the real map", () => {
           let hit = false;
           let left = Infinity;
           for (let t = 0; t < 6000 && w.hasBall("a"); t += 50) {
-            w.heal("a"); // also who does not die from him cannot pass
+            w.debug.heal("a"); // also who does not die from him cannot pass
             const health = hp(w);
             holdKeys(w, "a", keys(...way(t)));
             w.tick(50);
@@ -145,7 +145,7 @@ describe("the pass of the Giant, on the real map", () => {
 
     const together = passWorld([{ id: "a", x: east, ring: true }, { id: "b", x: east - 80 }]);
     for (let t = 0; t < 2600; t += 50) {
-      together.heal("b");
+      together.debug.heal("b");
       if (t === 1000) holdKeys(together, "a", keys(-1, 0));
       together.tick(50);
     }
@@ -157,7 +157,7 @@ describe("the pass of the Giant, on the real map", () => {
     const w = passWorld([{ id: "a", x: homeX, y: homeY + 37, ring: true }, { id: "b", x: east }]);
     holdKeys(w, "b", keys(-1, 0));
     for (let t = 0; t < 5000 && w.hasBall("b"); t += 50) {
-      w.heal("b");
+      w.debug.heal("b");
       w.tick(50);
       if (w.hasBall("b")) expect(pos(w, "b").x).toBeGreaterThan(homeX);
     }
@@ -189,12 +189,12 @@ describe("the Giant's Ring", () => {
     expect(w.ownState("a")!.events).toContainEqual({ type: "questNews", text: "You found the Giant's Ring! Wear it, and the Giant in Giant's Reach will know it." });
     defeatBabyGiant(w);
     expect(w.possessions("a")!.inventory.filter((i) => i === "giantsRing")).toHaveLength(1);
-    w.useItem("a", w.possessions("a")!.inventory.indexOf("giantsRing"));
+    w.items.useItem("a", w.possessions("a")!.inventory.indexOf("giantsRing"));
     defeatBabyGiant(w); // no second one for who wears it
     expect(w.possessions("a")!.inventory).not.toContain("giantsRing");
-    w.unequip("a", "ring");
+    w.items.unequip("a", "ring");
     const slot = w.possessions("a")!.inventory.indexOf("giantsRing");
-    w.dropItem("a", slot);
+    w.items.dropItem("a", slot);
     expect(w.possessions("a")!.inventory[slot]).toBeNull();
     defeatBabyGiant(w);
     expect(w.possessions("a")!.inventory).toContain("giantsRing");
