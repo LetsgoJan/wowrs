@@ -119,5 +119,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.23",
     "date": "2026-12-24",
     "text": "- Claude checks types and tests before every commit, and cannot read the generated map data\n- World is smaller: saving players, unlocking at altars and what clients see of a ball have their own files\n- World is smaller again: moving, travelling, the choices of players, their items and the debug actions are their own parts\n- The Wizard of the starting zone is easier: 500 health, 5 attack and no regeneration\n- Who dies on the way to Driftmoor is told to stay on the road\n- The free camera can watch other maps and private battles (server)\n- The free camera can watch other maps and private battles (client)\n- Developers choose in the map window what their free camera watches"
+  },
+  {
+    "version": "0.0.24",
+    "date": "2026-12-25",
+    "text": "- The game is now called Prymoris"
   }
 ];
