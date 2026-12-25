@@ -124,5 +124,10 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.24",
     "date": "2026-12-25",
     "text": "- The game is now called Prymoris"
+  },
+  {
+    "version": "0.0.25",
+    "date": "2026-12-25",
+    "text": "- The game has a new address: prymoris.fly.dev"
   }
 ];
