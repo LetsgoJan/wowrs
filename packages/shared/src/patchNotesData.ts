@@ -140,5 +140,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-25",
     "title": "Play on your phone",
     "text": "You can now play Prymoris on your phone. Hold it sideways and use both thumbs.\n\nControls\n- Your left thumb walks, your right thumb attacks.\n- Tap on the right side to attack the closest enemy.\n- Zoom in and out with two fingers.\n- Buttons on the screen do what the keys do on a computer, like talking, fishing or drinking a health potion.\n\nInventory and shops\n- The inventory, the shops, the bank and all other windows fit on a small screen.\n- Hold your finger on an item to see what it does and what you can do with it.\n\nGood to know\n- Add the game to your home screen to open it like an app."
+  },
+  {
+    "version": "0.0.28",
+    "date": "2026-12-25",
+    "title": "See how far you are",
+    "text": "There is a new progression board. It shows everything there is to do in the game, and how far you are. Open it from the menu: it is the button with three dots around a middle one.\n\nThe four branches\n- Explorer: find places, meet people, unlock altars and defeat every kind of monster.\n- Disciple: raise your levels, work at your jobs and hunt monsters.\n- Collector: get high on the leaderboard, find armour and treasures, and earn coins.\n- Gladiator: fight other players in the arena.\n\nHow it works\n- Drag to look around, and zoom in to see more. On a phone you do this with your fingers.\n- Click or tap on a goal to see what to do for it.\n- In the Bestiary you see which monsters you have defeated, and which you still have to find.\n\nGood to know\n- Your levels, kills, jobs and coins from before count too.\n- Places you visit, your best places on the leaderboard and wins in free for alls count from now on."
   }
 ];
