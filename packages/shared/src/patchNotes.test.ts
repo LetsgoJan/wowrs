@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { compareVersions, gameVersion, nextVersion, patchNotesText } from "./patchNotes";
+import { PATCH_TITLE_MAX, compareVersions, gameVersion, nextVersion, parsePatchNotes, patchNoteTitle } from "./patchNotes";
+import { BOARD_TITLE_MAX, NEWS_TEXT_MAX } from "./board";
 
 describe("versions", () => {
   it("start at 0.0.1 and go up by 1 in the last number", () => {
@@ -26,24 +27,25 @@ describe("versions", () => {
   });
 });
 
-describe("the text of patch notes", () => {
-  it("is a list of the commits, without tests and design, without the part of the game, each once", () => {
-    expect(
-      patchNotesText([
-        "Design: a news board",
-        "Shared: the rankings of the leaderboard",
-        "Server tests: a death is counted",
-        "Client: the leaderboard lists every ranking",
-        "Space drinks a health potion",
-        "Space drinks a health potion",
-        "Patch notes 0.0.1",
-        "npm run deploy: patch notes",
-        "Hosting: deploy with npm run deploy",
-      ]),
-    ).toBe("- The rankings of the leaderboard\n- The leaderboard lists every ranking\n- Space drinks a health potion");
+describe("written patch notes", () => {
+  it("have a title on the first line and the text below it, with its groups", () => {
+    expect(parsePatchNotes("# Play on your phone\r\n\r\nControls\r\n- Two thumbs\r\n\r\nOther\r\n- A bag\r\n")).toEqual({
+      title: "Play on your phone",
+      text: "Controls\n- Two thumbs\n\nOther\n- A bag",
+    });
   });
 
-  it("says something when nothing is left", () => {
-    expect(patchNotesText(["Server tests: x"])).toBe("- Small fixes.");
+  it("are refused without a title or a text, or when one is too long", () => {
+    expect(() => parsePatchNotes("")).toThrow("title");
+    expect(() => parsePatchNotes("- Two thumbs")).toThrow("title");
+    expect(() => parsePatchNotes("# Title\n\n")).toThrow("no text");
+    expect(() => parsePatchNotes(`# ${"x".repeat(PATCH_TITLE_MAX + 1)}\n- Two thumbs`)).toThrow("title is longer");
+    expect(() => parsePatchNotes(`# Title\n${"x".repeat(NEWS_TEXT_MAX + 1)}`)).toThrow("text is longer");
+  });
+
+  it("have the version in front of their title on the news board, where the longest still fits", () => {
+    expect(patchNoteTitle({ version: "0.0.27", date: "", title: "Play on your phone", text: "" })).toBe("Patch 0.0.27: Play on your phone");
+    expect(patchNoteTitle({ version: "0.0.1", date: "", text: "" })).toBe("Patch 0.0.1");
+    expect(patchNoteTitle({ version: "100.100.100", date: "", title: "x".repeat(PATCH_TITLE_MAX), text: "" }).length).toBeLessThanOrEqual(BOARD_TITLE_MAX);
   });
 });

@@ -30,7 +30,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - npm run generate:icons -w @prymoris/shared: draws the icon of the game for phones (packages/client/public) in code
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
-- npm run deploy: makes the patch notes of the next version from the commits, commits and tags them, then runs
+- npm run deploy: gives the patch notes in docs/next-patch-notes.md (see Patch notes) the next version, commits and tags them, then runs
   fly deploy. Always deploy this way, never with a bare fly deploy (except to retry a failed one). See docs/HOSTING.md
 - Videos (Remotion, in video/, not an npm workspace: run npm install there once). In video/: npm run studio (preview),
   npm run render -- Title out/title.mp4, npm run typecheck
@@ -69,6 +69,17 @@ The full game rules are in docs/DESIGN.md. Do not read it whole: list its table 
 section "Open questions".
 Do not invent rules that are not in it. If something is listed as an open question, ask me.
 Update docs/DESIGN.md when a rule changes.
+
+## Patch notes
+Before every deploy, write docs/next-patch-notes.md from the commits since the last version tag, for players:
+- The first line is a title that says what the update is about ("# Play on your phone", at most 60 characters).
+- Simple, short sentences that a new player understands: what changed for them, not how it was made. Explain or avoid
+  game terms, and leave out exact numbers that do not help.
+- Only what is interesting for players. Never the admin window, developer and debug features, the server, tests,
+  documentation or refactoring. Put small commits about the same thing in one line, and leave out steps in between.
+- Not sure whether something belongs in it? Ask me, before deploying.
+- With more than about 5 lines, group them: a plain line as the heading ("Fighting"), "- " lines below it, and an empty
+  line between groups. The news board shows plain text, so no other markdown.
 
 ## Way of working
 - For larger tasks, first make a short plan and wait for my approval.

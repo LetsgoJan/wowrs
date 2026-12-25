@@ -57,16 +57,17 @@ Then open http://localhost:2567. Set `NODE_ENV=production` to turn the debug fea
    "characters database: /data/characters.db".
 
 ## Every update
-Commit everything, then run `npm run deploy`. It:
+Write the patch notes in `docs/next-patch-notes.md`: `# Title` on the first line, the text below it (how to write them:
+Patch notes in CLAUDE.md). Commit everything, then run `npm run deploy`. It:
 1. stops when tracked files have changes that are not committed (Fly uploads the files on disk, so they would go
    along without being in the patch notes);
 2. takes the next version: 1 more in the last number of the version before (the first is 0.0.1), or the one given:
    `npm run deploy -- 0.1.0`;
-3. makes the patch notes of that version from the subjects of the commits since the version before (the tag
-   `v<version>`; for 0.0.1 the tag `patch-notes-start`, the last commit deployed before there were patch notes),
-   without those that only change tests, the design, the hosting or the deploy, and writes them into
-   `packages/shared/src/patchNotesData.ts`;
-4. commits that file ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `fly deploy`.
+3. reads the patch notes from `docs/next-patch-notes.md`, and stops when they are missing or have no title, with a list
+   of the commits since the version before (the tag `v<version>`) to write them from. It also lists the commits made
+   after the patch notes were written. It moves the patch notes into `packages/shared/src/patchNotesData.ts` and
+   removes `docs/next-patch-notes.md`;
+4. commits that ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `fly deploy`.
 
 When the server starts it puts the patch notes of a new version on the news board (see News board in
 docs/DESIGN.md). A developer changes them there, in the game, not in the file: what was changed on the board stays,

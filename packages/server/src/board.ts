@@ -10,6 +10,7 @@ import {
   cleanBoardTitle,
   isNewsTab,
   type PatchNote,
+  patchNoteTitle,
   type BoardItem,
   type BoardList,
   type BoardReply,
@@ -199,7 +200,7 @@ export class Board {
     for (const note of notes) {
       if (known.get(note.version) || knownDeleted.get(note.version)) continue;
       const created = Date.parse(note.date);
-      insert.run(PATCH_NOTES_AUTHOR, `Patch ${note.version}`, cleanBoardText(note.text, NEWS_TEXT_MAX), Number.isFinite(created) ? created : this.now(), note.version);
+      insert.run(PATCH_NOTES_AUTHOR, patchNoteTitle(note), cleanBoardText(note.text, NEWS_TEXT_MAX), Number.isFinite(created) ? created : this.now(), note.version);
       added.push(note.version);
     }
     return added;

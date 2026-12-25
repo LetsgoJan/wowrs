@@ -1,19 +1,21 @@
 /**
- * `npm run deploy` (see docs/HOSTING.md): makes the patch notes of the next version from the commits since the
- * version before, commits them with a tag, and deploys to Fly. The server puts them on the news board when it starts.
+ * `npm run deploy` (see docs/HOSTING.md): gives the patch notes written in docs/next-patch-notes.md the next
+ * version, commits them with a tag, and deploys to Fly. The server puts them on the news board when it starts.
  *
  *   npm run deploy                 the next version: 1 more in the last number (the first is 0.0.1)
  *   npm run deploy -- 0.1.0        this version
  *   npm run deploy -- --no-deploy  only the patch notes, no `fly deploy`
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PATCH_NOTES, gameVersion, nextVersion, patchNotesSource, patchNotesText, type PatchNote } from "../src/patchNotes";
+import { PATCH_NOTES, gameVersion, nextVersion, parsePatchNotes, patchNoteTitle, patchNotesSource, type PatchNote } from "../src/patchNotes";
 
 /** Where the first patch notes start: the last commit that was deployed before there were patch notes. */
 const START_TAG = "patch-notes-start";
 const DATA_FILE = fileURLToPath(new URL("../src/patchNotesData.ts", import.meta.url));
+/** The patch notes of the next version, written by hand; gone after the deploy. */
+const NEXT_FILE = fileURLToPath(new URL("../../../docs/next-patch-notes.md", import.meta.url));
 
 const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8" }).trim();
 const tagOf = (version: string) => `v${version}`;
@@ -42,12 +44,24 @@ if (git("tag", "--list", tagOf(version))) fail(`The tag ${tagOf(version)} exists
 const since = last === null ? START_TAG : tagOf(last);
 if (!git("tag", "--list", since)) fail(`The tag ${since} is missing: the patch notes need to know where the version before ended.`);
 
-const subjects = git("log", "--reverse", "--no-merges", "--format=%s", `${since}..HEAD`).split("\n").filter(Boolean);
-const note: PatchNote = { version, date: new Date().toISOString().slice(0, 10), text: patchNotesText(subjects) };
-console.log(`Patch notes ${version} (${subjects.length} commits since ${since}):\n${note.text}\n`);
+const commitsSince = (from: string) => git("log", "--reverse", "--no-merges", "--format=- %s", `${from}..HEAD`);
+if (!existsSync(NEXT_FILE) || !git("ls-files", NEXT_FILE)) {
+  fail(`Write the patch notes in docs/next-patch-notes.md and commit them first (see docs/HOSTING.md). The commits since ${since}:\n${commitsSince(since)}`);
+}
+let written: ReturnType<typeof parsePatchNotes>;
+try {
+  written = parsePatchNotes(readFileSync(NEXT_FILE, "utf8"));
+} catch (err) {
+  fail(`docs/next-patch-notes.md: ${(err as Error).message}`);
+}
+const note: PatchNote = { version, date: new Date().toISOString().slice(0, 10), ...written };
+console.log(`${patchNoteTitle(note)}\n\n${note.text}\n`);
+const later = commitsSince(git("log", "-1", "--format=%H", "--", NEXT_FILE));
+if (later) console.log(`Commits after the patch notes were written, maybe not in them:\n${later}\n`);
 
 writeFileSync(DATA_FILE, patchNotesSource([...PATCH_NOTES, note]));
-git("add", DATA_FILE);
+rmSync(NEXT_FILE);
+git("add", DATA_FILE, NEXT_FILE);
 git("commit", "--quiet", "-m", `Patch notes ${version}`);
 git("tag", tagOf(version));
 console.log(`Committed and tagged ${tagOf(version)}. A developer can change the notes on the news board.`);

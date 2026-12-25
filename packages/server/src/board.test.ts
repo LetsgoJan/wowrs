@@ -227,7 +227,8 @@ describe("the news board", () => {
     expect(items.map((i) => [i.title, i.author])).toEqual([["Patch 0.0.2", PATCH_NOTES_AUTHOR], ["Patch 0.0.1", PATCH_NOTES_AUTHOR]]);
     expect(open(board, items[1].id).text).toBe("- Armour");
     board.edit(DEV, items[1].id, "Patch 0.0.1: armour", "- Elemental armour");
-    expect(board.addPatchNotes([...NOTES, { version: "0.0.3", date: "2026-12-22", text: "- More" }])).toEqual(["0.0.3"]);
+    expect(board.addPatchNotes([...NOTES, { version: "0.0.3", date: "2026-12-22", title: "More to do", text: "- More" }])).toEqual(["0.0.3"]);
+    expect(news(board, ALICE, "patchNotes").items[0].title).toBe("Patch 0.0.3: More to do");
     expect(open(board, items[1].id)).toMatchObject({ item: { title: "Patch 0.0.1: armour" }, text: "- Elemental armour" });
   });
 

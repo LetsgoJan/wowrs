@@ -2231,10 +2231,11 @@ The attack on the village:
   shows 20 posts per page: the title, who wrote it, how long ago, and the number of comments.
 - Announcements: only developers post there (a title and a text). A developer can change a post (its title and text)
   and delete it.
-- Patch notes: one post per version of the game, with the version as its title (e.g. "Patch 0.0.1") and what changed
-  as its text, by "Patch notes". Nobody posts there by hand: they are made just before every deploy (see
-  docs/HOSTING.md) from the commits since the version before, without the commits that only change tests or the
-  design. A developer can change them (title and text) and delete them; what was changed stays, also after the next
+- Patch notes: one post per version of the game, with the version and what the update is about as its title
+  (e.g. "Patch 0.0.27: Play on your phone"; the first versions have only the version) and what changed
+  as its text, by "Patch notes". Nobody posts there by hand: they are written before every deploy (see
+  docs/HOSTING.md), in simple words for new players, with only what is interesting for players, in groups when there
+  is a lot. A developer can change them (title and text) and delete them; what was changed stays, also after the next
   deploy, and deleted patch notes do not come back. The first version is 0.0.1; every deploy adds 1 to the last number, unless the developer chooses another.
 - Comments under every post of both tabs, with the rules of the dev board: everybody with an account writes (a
   guest only reads), at most 500 characters, once every 10 seconds, the oldest first (at most the last 200), and
