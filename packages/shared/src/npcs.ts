@@ -533,6 +533,79 @@ export const NPC_TYPES: readonly NpcType[] = [
   return style ? { ...t, style } : t;
 });
 
+/**
+ * NPCs that have no place on a map yet: they come with the bigger map. Until then they are in no list that players see
+ * (the help, the Bestiary, the rankings). Then they get a spawn marker and move to the types above.
+ */
+export const COMING_NPC_TYPES: readonly CalledNpcType[] = [
+  // For players in the middle of the game. All of them are faster than a player who shoots, or shoot themselves.
+  {
+    name: "Salamander",
+    radius: 13,
+    element: "fire",
+    stats: npcStats(2300, 75, 54),
+    speed: 215,
+    aggroRange: 160,
+    leashRange: 400,
+  },
+  {
+    name: "Lava Serpent",
+    radius: 14,
+    element: "lava",
+    stats: npcStats(2200, 82, 53),
+    speed: 170,
+    aggroRange: 200,
+    leashRange: 400,
+    style: "ranged",
+  },
+  {
+    name: "Cave Bear",
+    radius: 16,
+    element: "earth",
+    stats: npcStats(2400, 70, 52),
+    speed: 230,
+    aggroRange: 120,
+    leashRange: 400,
+  },
+  {
+    name: "Dire Boar",
+    radius: 12,
+    element: "nature",
+    stats: npcStats(2200, 70, 53),
+    speed: 270,
+    aggroRange: 150,
+    leashRange: 450,
+  },
+  {
+    name: "Frost Archer",
+    radius: 10,
+    element: "ice",
+    stats: npcStats(2200, 85, 55),
+    speed: 180,
+    aggroRange: 220,
+    leashRange: 400,
+    style: "ranged",
+  },
+  {
+    name: "Marsh Crocodile",
+    radius: 16,
+    element: "water",
+    stats: npcStats(2500, 80, 56),
+    speed: 240,
+    aggroRange: 120,
+    leashRange: 400,
+  },
+  {
+    name: "Griffin",
+    radius: 15,
+    element: "air",
+    stats: npcStats(2200, 70, 55),
+    speed: 290,
+    aggroRange: 180,
+    leashRange: 500,
+  },
+];
+
 /** Is this one of the baby NPCs around the starter town? The Baby Giant is not: it is an NPC of Frelyord, that only has the name. */
 export function isBabyNpc(name: string): boolean {
   return name.startsWith("Baby ") && name !== "Baby Giant";
@@ -541,6 +614,6 @@ export function isBabyNpc(name: string): boolean {
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();
-  const names = [WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...NPC_TYPES.map((t) => t.name), ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ...ELDERGROVE_BOSS_NAMES];
+  const names = [WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...NPC_TYPES.map((t) => t.name), ...COMING_NPC_TYPES.map((t) => t.name), ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ...ELDERGROVE_BOSS_NAMES];
   return names.some((n) => n.toLowerCase() === lower);
 }

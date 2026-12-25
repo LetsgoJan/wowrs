@@ -550,6 +550,97 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0, 0, 0.5, "#2e7d32");
     for (const [x, y] of [[0.3, -0.5], [-0.5, 0.3], [0.1, 0.6]]) s.circle(x, y, 0.1, "#e65100");
   },
+  // The NPCs for the middle of the game (see COMING_NPC_TYPES).
+  Salamander: (s) => {
+    // A black lizard with fiery orange spots, a thick curved-out tail and four short legs with toes.
+    s.poly([-0.4, -0.24, -1.25, 0, -0.4, 0.24], "#2b2320");
+    for (const x of [0.32, -0.38]) bothSides((side) => s.line([x, side * 0.2, x + 0.12, side * 0.62, x + 0.32, side * 0.68], 0.13, "#2b2320"));
+    s.ellipse(-0.05, 0, 0.6, 0.32, "#332a26");
+    for (const [x, y] of [[-0.42, 0], [-0.18, 0.14], [-0.18, -0.14], [0.1, 0], [-0.7, 0]]) s.circle(x, y, 0.09, "#ff7a1a");
+    s.ellipse(0.68, 0, 0.32, 0.25, "#3b302b");
+    bothSides((side) => s.circle(0.74, side * 0.17, 0.07, "#ffd23f"));
+  },
+  "Lava Serpent": (s) => {
+    // A winding snake of dark rock with a glowing stripe on its back, thinner towards its tail.
+    const body = Array.from({ length: 19 }, (_, i) => ({ x: -1.05 + i * 0.095, y: Math.sin((i / 18) * Math.PI * 3) * -0.62 * (1 - (i / 18) ** 6) }));
+    const along = (from: number, to: number) => body.slice(from, to).flatMap((p) => [p.x, p.y]);
+    s.line(along(0, 5), 0.2, "#3a2420");
+    s.line(along(3, 9), 0.31, "#3a2420");
+    s.line(along(7, 19), 0.4, "#3a2420");
+    s.line(along(1, 19), 0.11, "#ff7a00");
+    s.poly([0.6, -0.2, 0.85, -0.24, 1.15, -0.08, 1.15, 0.08, 0.85, 0.24, 0.6, 0.2], "#5d3a32");
+    bothSides((side) => s.circle(0.9, side * 0.13, 0.06, "#ffeb3b"));
+  },
+  "Cave Bear": (s) => {
+    // A massive dark brown bear with a hump, broad paws with claws and round ears.
+    bothSides((side) => {
+      s.ellipse(0.55, side * 0.58, 0.26, 0.19, "#4a3526");
+      for (const y of [0.48, 0.58, 0.68]) s.line([0.76, side * y, 0.92, side * y], 0.05, "#e8dcc4");
+      s.ellipse(-0.6, side * 0.52, 0.26, 0.2, "#4a3526");
+    });
+    s.ellipse(-0.15, 0, 0.8, 0.62, "#5c4330");
+    s.ellipse(0.05, 0, 0.42, 0.4, "#6e523c");
+    bothSides((side) => s.circle(0.52, side * 0.3, 0.13, "#4a3526"));
+    s.circle(0.65, 0, 0.34, "#5c4330");
+    s.ellipse(0.93, 0, 0.17, 0.14, "#8a6d53");
+    s.circle(1.05, 0, 0.05, "#1a1310");
+  },
+  "Dire Boar": (s) => {
+    // A dark, bristly pig with a ridge of hair on its back, a flat snout and two big tusks.
+    s.line([-0.75, 0, -1.05, 0], 0.07, "#6b4c3b");
+    bothSides((side) => {
+      s.ellipse(0.35, side * 0.42, 0.18, 0.11, "#32251e");
+      s.ellipse(-0.5, side * 0.42, 0.18, 0.11, "#32251e");
+    });
+    s.ellipse(-0.15, 0, 0.72, 0.48, "#4d3a2f");
+    for (const x of [-0.75, -0.5, -0.25, 0]) s.poly([x + 0.24, -0.1, x, 0, x + 0.24, 0.1], "#1f1713");
+    bothSides((side) => s.poly([0.35, side * 0.2, 0.3, side * 0.48, 0.55, side * 0.26], "#6b4c3b"));
+    s.ellipse(0.6, 0, 0.36, 0.28, "#5a4538");
+    s.ellipse(0.95, 0, 0.1, 0.15, "#c08a7a");
+    bothSides((side) => s.line([0.8, side * 0.2, 0.98, side * 0.36, 1.16, side * 0.3], 0.09, "#f5ecd7"));
+    bothSides((side) => s.circle(0.62, side * 0.14, 0.05, "#d32f2f"));
+  },
+  "Frost Archer": (s) => {
+    // A hooded figure in pale blue, that holds a big bow of ice with an arrow on it.
+    s.poly([-0.2, -0.6, -1, -0.35, -0.85, 0, -1, 0.35, -0.2, 0.6], "#5b87a8");
+    s.line([0.45, -1, 0.8, -0.6, 0.95, 0, 0.8, 0.6, 0.45, 1], 0.12, "#b3e5fc");
+    s.line([0.45, -1, 0.3, 0, 0.45, 1], 0.04, "#ffffff");
+    s.line([0.3, 0, 1.15, 0], 0.07, "#e1f5fe");
+    s.poly([1.05, -0.1, 1.28, 0, 1.05, 0.1], "#4fc3f7");
+    s.ellipse(-0.1, 0, 0.42, 0.72, "#7fa9c6");
+    bothSides((side) => s.circle(0.42, side * 0.18, 0.13, "#dbe9f2"));
+    s.circle(-0.05, 0, 0.42, "#46708f");
+    s.circle(0.08, 0, 0.26, "#1f3442");
+    bothSides((side) => s.circle(0.2, side * 0.1, 0.06, "#80d8ff"));
+  },
+  "Marsh Crocodile": (s) => {
+    // A long green body with rows of scales, a heavy tail and a long snout with teeth.
+    s.poly([-0.4, -0.3, -1.28, 0, -0.4, 0.3], "#4f6b3a");
+    for (const x of [0.2, -0.45]) bothSides((side) => s.line([x, side * 0.25, x + 0.05, side * 0.58, x + 0.25, side * 0.64], 0.15, "#435c31"));
+    s.ellipse(-0.15, 0, 0.6, 0.36, "#5b7a43");
+    for (const x of [-0.8, -0.55, -0.3, -0.05, 0.2]) bothSides((side) => s.circle(x, side * 0.1, 0.06, "#34491f"));
+    bothSides((side) => {
+      for (const x of [0.75, 0.92, 1.08]) s.poly([x, side * 0.12, x + 0.05, side * 0.23, x + 0.1, side * 0.12], "#fffbe6");
+    });
+    s.poly([0.35, -0.27, 0.65, -0.24, 1.2, -0.13, 1.25, 0, 1.2, 0.13, 0.65, 0.24, 0.35, 0.27], "#6b8c4f");
+    bothSides((side) => s.circle(0.55, side * 0.17, 0.09, "#f4d03f"));
+    bothSides((side) => s.circle(1.14, side * 0.06, 0.035, "#1c2610"));
+  },
+  Griffin: (s) => {
+    // The golden body and tail of a lion, with the wings and white head of an eagle.
+    s.line([-0.6, 0, -1.1, 0], 0.08, "#b5852f");
+    s.ellipse(-1.13, 0, 0.14, 0.1, "#6d4a1c");
+    bothSides((side) => {
+      s.ellipse(-0.45, side * 0.32, 0.22, 0.12, "#b5852f");
+      s.poly([0.35, side * 0.15, 0.4, side * 1.15, 0.1, side * 1.2, -0.05, side * 1.02, -0.3, side * 1, -0.35, side * 0.78, -0.55, side * 0.68, -0.25, side * 0.15], "#8a6236");
+      s.poly([0.28, side * 0.15, 0.28, side * 0.8, 0, side * 0.75, -0.2, side * 0.55, -0.15, side * 0.15], "#b98a4e");
+      s.line([0.35, side * 0.22, 0.8, side * 0.32], 0.09, "#f2b632");
+    });
+    s.ellipse(-0.15, 0, 0.6, 0.3, "#d6a546");
+    s.circle(0.5, 0, 0.3, "#f7f3e8");
+    s.poly([0.7, -0.14, 1.08, 0, 0.7, 0.14], "#f2a71b");
+    bothSides((side) => s.circle(0.6, side * 0.15, 0.05, "#1a1a1a"));
+  },
   "Ancient Ent": (s) => {
     // Like an Elder Ent, with four arms, moss of gold and a glowing heart.
     bothSides((side) => {

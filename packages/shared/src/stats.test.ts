@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS } from "./constants";
 import {
+  COMING_NPC_TYPES,
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
   MAX_LEVEL,
@@ -8,6 +9,7 @@ import {
   HEART_NPCS,
   cloneStats,
   elementLevels,
+  isNpcName,
   perElement,
   playerAttack,
   playerMaxHealth,
@@ -308,5 +310,26 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
     ]);
     // The Dragon is for a group: its level is above that of any player.
     expect(NPC_TYPES.find((t) => t.name === "Dragon")!.stats.level).toBeGreaterThan(MAX_LEVEL);
+  });
+});
+
+describe("the NPCs that come with the bigger map", () => {
+  it("have the agreed stats, and no specials", () => {
+    const rows = COMING_NPC_TYPES.map(({ stats, speed, aggroRange, leashRange, element, name, radius, ...specials }) => [
+      name, element, stats.level, radius, stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials,
+    ]);
+    expect(rows).toEqual([
+      ["Salamander", "fire", 54, 13, 2300, 75, 215, 160, 400, {}],
+      ["Lava Serpent", "lava", 53, 14, 2200, 82, 170, 200, 400, { style: "ranged" }],
+      ["Cave Bear", "earth", 52, 16, 2400, 70, 230, 120, 400, {}],
+      ["Dire Boar", "nature", 53, 12, 2200, 70, 270, 150, 450, {}],
+      ["Frost Archer", "ice", 55, 10, 2200, 85, 180, 220, 400, { style: "ranged" }],
+      ["Marsh Crocodile", "water", 56, 16, 2500, 80, 240, 120, 400, {}],
+      ["Griffin", "air", 55, 15, 2200, 70, 290, 180, 500, {}],
+    ]);
+  });
+
+  it("are in no list of players yet, but no player can take their names", () => {
+    for (const { name } of COMING_NPC_TYPES) expect([name, NPC_TYPES.some((t) => t.name === name), isNpcName(name)]).toEqual([name, false, true]);
   });
 });

@@ -677,7 +677,10 @@
   small red devil with bat wings, a thin tail and two horns. Fire Elemental: a living flame, tongues of fire behind a
   glowing core. Magma Golem: like the Stone Golem, of black rock with glowing cracks. Elder Ent: like the Ent, but
   bigger and darker, with thick branch arms and a few autumn leaves. Granite Golem: like the Stone Golem, of speckled
-  pale granite with blue eyes.
+  pale granite with blue eyes. Salamander: a black lizard with orange spots. Lava Serpent: a winding snake of dark rock
+  with a glowing stripe. Cave Bear: a massive brown bear with claws. Dire Boar: a dark, bristly pig with tusks. Frost
+  Archer: a hooded figure in pale blue with a bow of ice. Marsh Crocodile: a long green body with scales and a toothed
+  snout. Griffin: the golden body of a lion with the wings and the white head of an eagle.
 - Players and NPCs face the direction they last moved in (down before they have moved). This is
   only visual.
 
@@ -756,6 +759,23 @@
   takes most of their health without the element with the 50% bonus. The Dragon beats any single player; a group of 5 around level
   55, or 4 around level 65, with the 50% bonus (water while it is
   fire, air while it is lava) wins.
+- NPCs that come with the bigger map. They are made, but live nowhere yet, so players see them in no list (the help, the
+  Bestiary, the rankings); their names are already forbidden for players. Those for the middle of the game:
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Salamander | 13 | 2,300 | 5% | 0 | 75 | 215 | 160 | 400 | fire | 54 |
+  | Lava Serpent | 14 | 2,200 | 5% | 0 | 82 | 170 | 200 | 400 | lava | 53 |
+  | Cave Bear | 16 | 2,400 | 5% | 0 | 70 | 230 | 120 | 400 | earth | 52 |
+  | Dire Boar | 12 | 2,200 | 5% | 0 | 70 | 270 | 150 | 450 | nature | 53 |
+  | Frost Archer | 10 | 2,200 | 5% | 0 | 85 | 180 | 220 | 400 | ice | 55 |
+  | Marsh Crocodile | 16 | 2,500 | 5% | 0 | 80 | 240 | 120 | 400 | water | 56 |
+  | Griffin | 15 | 2,200 | 5% | 0 | 70 | 290 | 180 | 500 | air | 55 |
+
+  They have no specials. Balance (a test plays out these fights, with a player who plays well: the right element and combat style,
+  walking away while shooting, and stepping aside half of the time): unlike the slow golems, nobody gets away from them without
+  damage, because they are faster than a player or shoot. At their own level such a player wins and loses 40% to 80% of
+  their health; they are about as hard as a Shark.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
@@ -784,9 +804,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 
 | Style | NPCs |
 |---|---|
-| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon |
+| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon, Lava Serpent, Frost Archer |
 | magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler |
-| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute |
+| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute, Salamander, Cave Bear, Dire Boar, Marsh Crocodile, Griffin |
 
 ### NPC specials
 - Everybody sees the effects of a fight, drawn with simple shapes: flames on who burns, green bubbles around who is poisoned (more for
