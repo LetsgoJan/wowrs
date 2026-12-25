@@ -13,11 +13,17 @@ interface Point {
 export class Stick {
   readonly pointerId: number;
   readonly middle: Point;
-  private finger: Point;
+  /** When the finger landed (ms). */
+  readonly since: number;
+  /** Where the finger is now. */
+  finger: Point;
   /** Whether the finger went out of the dead zone: then it was not a tap. */
   pushed = false;
+  /** Whether it already did something. */
+  used = false;
 
-  constructor(pointerId: number, middle: Point) {
+  constructor(pointerId: number, middle: Point, since = 0) {
+    this.since = since;
     this.pointerId = pointerId;
     this.middle = middle;
     this.finger = middle;

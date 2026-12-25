@@ -664,7 +664,6 @@ const touchButtons = new TouchButtons({
   onAction: controls.onJobKey,
 });
 watchTouchMode((on) => {
-  tutorialPanel.touchModeChanged();
   menu.touchModeChanged();
   if (!on || session.myId) return;
   // The chat and the inventory begin closed: they take the room of the thumbs.

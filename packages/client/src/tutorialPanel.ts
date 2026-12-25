@@ -1,5 +1,4 @@
 import { tutorialTasks, tutorialTitle, type TutorialState } from "@prymoris/shared";
-import { touchMode } from "./touchMode";
 
 const COLLAPSED_KEY = "prymoris-tutorial-collapsed";
 
@@ -11,13 +10,12 @@ export function tutorialHeading(state: TutorialState, questStarted: boolean): st
   return `${tutorialTitle(state)} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
 }
 
-/** Whether the task list is collapsed, as the browser remembers it. Until the player chose it is not, but on a touch screen it is. */
+/** Whether the task list is collapsed, as the browser remembers it. Until the player chose it is not. */
 export function loadTutorialCollapsed(storage: () => TutorialStorage): boolean {
   try {
-    const saved = storage().getItem(COLLAPSED_KEY);
-    return saved === null ? touchMode.on : saved === "yes";
+    return storage().getItem(COLLAPSED_KEY) === "yes";
   } catch {
-    return touchMode.on; // the browser blocks storage
+    return false; // the browser blocks storage
   }
 }
 
@@ -55,12 +53,6 @@ export class TutorialPanel {
       this.header.blur();
       this.draw();
     });
-  }
-
-  /** The player began to use a touch screen, or a mouse. */
-  touchModeChanged(): void {
-    this.collapsed = loadTutorialCollapsed(this.storage);
-    this.draw();
   }
 
   /** The tasks as the server sent them. */

@@ -2317,13 +2317,20 @@ body.touch #game:not([hidden]) ~ #touch-potion {
   right: 12px;
 }
 
-/* Next to the place of the right thumb, the action at the bottom and the others above it. */
+/* Next to the potion, just above the row of spells: the action at the bottom and the others above it. */
 #touch-actions {
-  right: 190px;
-  bottom: 76px;
-  align-items: center;
+  right: 72px;
+  bottom: 66px;
+  align-items: flex-end;
   flex-direction: column-reverse !important;
   pointer-events: none;
+}
+
+/* On a wide phone it fits between the spells and the potion. */
+@media (min-width: 840px) {
+  body:not(.bag-open) #touch-actions {
+    bottom: 12px;
+  }
 }
 
 body.bag-open #touch-actions {
@@ -2427,6 +2434,13 @@ body.touch #trade-status {
 #touch-buttons button:active,
 .touch-button:active {
   background: rgba(120, 90, 40, 0.85);
+}
+
+#touch-inventory canvas {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
 }
 
 #touch-buttons svg {

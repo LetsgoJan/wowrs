@@ -1373,7 +1373,7 @@ combat style. Armour does nothing yet and is not shown.
   The spells are about half as big; the matchup is at the bottom of each. The XP bar is a thin one with only the level in it ("Lv 12").
 - Below the menu, on the right, three buttons: the inventory, the quest log and the chat, with a red number for the messages since it was closed.
 - In the bottom right corner a health potion with how many the player has, and its cooldown. A tap drinks one.
-- Left of the right thumb, only when they do something:
+- In the bottom right, next to the potion (just above the spells where the screen is too narrow for both), only when they do something:
   - A large round button for the action key, that says what it does here ("Talk", "Fish", "Hand in logs"). It can be held, for the
     jobs that need that. During a job it goes on saying what it said.
   - "Teleport" near a Wizard, greyed out as long as teleporting is locked.
@@ -1395,7 +1395,7 @@ combat style. Armour does nothing yet and is not shown.
   - In the bank: "Take one" and "Take as many as fit". Worn: "Take off". In the shop: "Buy for 100 coins".
   - Where a tap does nothing (an item that cannot be used, an empty equipment slot, a level in the skills) a tap opens it too.
   - A tap next to it closes it and does nothing else. It closes by itself when the item is gone.
-- The tutorial tasks are below the stats panel, and collapsed until the player opens them.
+- The tutorial tasks are below the stats panel. Fingers on the list, other than on its bar, go to the game.
 - Every window fits between the edges of the screen and scrolls inside when it needs more room, and leaves the buttons in the top right
   corner free. The buttons of the menu fold in again when one of them opens a window.
 - The keyboard on the screen lies over the game. The windows and forms go to the part of the screen above it, without their
@@ -1600,8 +1600,10 @@ combat style. Armour does nothing yet and is not shown.
   - A tap on the right half, without pushing the stick, is one attack with help to aim: at the closest NPC that the attack
     reaches in the active combat style and that can be hurt, with nothing in between that stops it. Without one it goes in the direction the
     player faces. It never aims at other players, so in the arena there is no help.
-  - Two fingers that land on the same half zoom like the mouse wheel: apart zooms in, together zooms out. Next to a stick that is
-    already pushed a second finger does nothing.
+  - Two fingers zoom like the mouse wheel: apart zooms in, together zooms out. They zoom when they land within 0.3 seconds and closer
+    together than half the width of the screen, or when the first one did nothing yet on the same half. Zooming never walks or attacks, also not with the finger that is
+    left when the other one goes up; another finger next to that one zooms again. Next to a stick that is already pushed for longer a second finger does nothing.
+  - A stick does nothing in the first 0.1 seconds after the finger landed, as it can still become a zoom. A push that is over before that is one attack.
   - A stick shows while it is held. Pushed less than 12 pixels it does nothing.
   - A finger on a spell, a combat style or an open screen of the game does what the left mouse button does there.
   - When the player dies, or a window or text field takes the keyboard, the sticks let go until a finger lands again.

@@ -19,6 +19,11 @@ export const HOLD_MS = 450;
 /** A finger that moved less than this (pixels) still holds or taps; further it drags. */
 const HOLD_DISTANCE = 12;
 
+/** A stick does nothing in the first moment after the finger landed (ms): another finger can still come, to zoom. */
+export const STICK_DELAY_MS = 100;
+/** Two fingers that land within this time (ms), closer together than half the screen, zoom: also on both sides of the middle. */
+export const PINCH_MS = 300;
+
 /** The parts of the client that fingers work on. */
 export interface TouchParts {
   canvas: HTMLCanvasElement;
@@ -45,7 +50,7 @@ interface PinchFinger {
 /**
  * Playing on a touch screen (see Controls in docs/DESIGN.md): a stick for walking under a finger on the left half of the
  * game, one for attacking on the right half. Every finger does its own thing, so both work together.
- * Two fingers that land on the same half zoom.
+ * Two fingers that land together zoom. While zooming, and with a finger that is left of it, nothing walks or attacks.
  */
 export class TouchInput {
   private parts: TouchParts;
@@ -57,6 +62,8 @@ export class TouchInput {
   private held: { id: number; at: Point; since: number; menu: ItemMenu } | null = null;
   /** The two fingers that zoom, or null. */
   private pinch: [PinchFinger, PinchFinger] | null = null;
+  /** The finger that is still down after zooming, or null: another one next to it zooms again. */
+  private resting: PinchFinger | null = null;
   /** Its own, so that a mouse lying next to a touch screen does not aim too. */
   private aiming = new Aiming();
 
@@ -99,15 +106,23 @@ export class TouchInput {
       return;
     }
     if (this.pinch) return;
+    const near = (other: Point) => Math.hypot(at.x - other.x, at.y - other.y) < canvas.clientWidth / 2;
+    if (this.resting && near(this.resting.at)) {
+      this.pinch = [this.resting, { id, at }];
+      this.resting = null;
+      return;
+    }
     const left = at.x < canvas.clientWidth / 2;
-    const stick = left ? this.walking : this.attacking;
-    if (!stick) {
-      if (left) this.walking = new Stick(id, at);
-      else this.attacking = new Stick(id, at);
-    } else if (!stick.pushed) {
-      // A second finger next to one that did nothing yet: they zoom.
-      this.lost(stick.pointerId);
-      this.pinch = [{ id: stick.pointerId, at: stick.middle }, { id, at }];
+    const [same, other] = left ? [this.walking, this.attacking] : [this.attacking, this.walking];
+    const together = (stick: Stick) => now - stick.since <= PINCH_MS && near(stick.finger);
+    // A second finger right after the first, or next to one that did nothing yet: they zoom.
+    const first = same ? (together(same) || !same.pushed ? same : null) : other && together(other) ? other : null;
+    if (first) {
+      this.lost(first.pointerId);
+      this.pinch = [{ id: first.pointerId, at: first.finger }, { id, at }];
+    } else if (!same) {
+      if (left) this.walking = new Stick(id, at, now);
+      else this.attacking = new Stick(id, at, now);
     }
   }
 
@@ -126,6 +141,7 @@ export class TouchInput {
     }
     if (this.pointing === id) this.parts.mouse.move(at);
     for (const stick of [this.walking, this.attacking]) if (stick?.pointerId === id) stick.move(at);
+    if (this.resting?.id === id) this.resting.at = at;
     const finger = this.pinch?.find((f) => f.id === id);
     if (!finger) return;
     const before = this.pinchWidth();
@@ -145,7 +161,12 @@ export class TouchInput {
       else this.parts.openMenu(held.menu, held.at);
     }
     if (this.pointing === id) this.parts.mouse.releaseItem(0, at, false);
-    if (this.attacking?.pointerId === id && !this.attacking.pushed) this.tap(now);
+    if (this.attacking?.pointerId === id) {
+      const angle = this.attacking.angle();
+      if (!this.attacking.pushed) this.tap(now);
+      // A push so short that the stick did nothing yet is one attack that way.
+      else if (!this.attacking.used && angle !== null) this.attackOnce(this.towards(angle, now), now);
+    }
     this.lost(id);
   }
 
@@ -157,7 +178,11 @@ export class TouchInput {
 
   /** The game lost this finger: it lets go, without a tap or a click. */
   lost(id: number): void {
-    if (this.pinch?.some((f) => f.id === id)) this.pinch = null;
+    if (this.resting?.id === id) this.resting = null;
+    if (this.pinch?.some((f) => f.id === id)) {
+      this.resting = this.pinch.find((f) => f.id !== id)!;
+      this.pinch = null;
+    }
     if (this.held?.id === id) this.held = null;
     if (this.pointing === id) {
       this.pointing = null;
@@ -177,6 +202,7 @@ export class TouchInput {
   /** Lets go of everything; fingers that are still down do nothing until they land again. */
   cancel(): void {
     this.pinch = null;
+    this.resting = null;
     this.held = null;
     for (const id of [this.pointing, this.walking?.pointerId, this.attacking?.pointerId]) if (id !== null && id !== undefined) this.lost(id);
   }
@@ -193,8 +219,12 @@ export class TouchInput {
       this.parts.openMenu(menu, at);
     }
     // Every frame, as a new ball or map starts without keys.
-    if (this.walking) this.parts.onMove(keysTowards(this.walking.angle()));
-    const angle = this.attacking?.angle() ?? null;
+    const ready = (stick: Stick | null) => (stick && now - stick.since >= STICK_DELAY_MS ? stick : null);
+    const walking = ready(this.walking);
+    if (walking) this.parts.onMove(keysTowards(walking.angle()));
+    const attacking = ready(this.attacking);
+    const angle = attacking?.angle() ?? null;
+    if (attacking && angle !== null) attacking.used = true;
     const at = angle === null ? null : this.towards(angle, now);
     if (!at) this.stopAttacking();
     else {
@@ -227,7 +257,12 @@ export class TouchInput {
     const [me, at] = [session.me(), session.predictor.position(now)];
     if (!ahead || !me || !at || !session.mapId) return;
     const target = closestTarget(MAPS[session.mapId], { ...at, radius: me.radius }, me.style, session.possessions?.equipment ?? {}, session.lastBalls ?? []);
-    this.parts.send(this.aiming.press(now, target ?? ahead));
+    this.attackOnce(target ?? ahead, now);
+  }
+
+  private attackOnce(at: Point | null, now: number): void {
+    if (!at) return;
+    this.parts.send(this.aiming.press(now, at));
     this.stopAttacking();
   }
 }

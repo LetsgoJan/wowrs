@@ -161,7 +161,7 @@ const KEYS: readonly (readonly [string, string])[] = [
 const TOUCH_CONTROLS: readonly (readonly [string, string])[] = [
   ["The left half of the screen", "Put your thumb down and push: you walk that way"],
   ["The right half of the screen", "Push: attack in that direction, for as long as you push. Tap: one attack on the closest creature in reach"],
-  ["Two fingers on the same half", "Move them apart to zoom in, together to zoom out. Not inside a house"],
+  ["Two fingers close together", "Move them apart to zoom in, together to zoom out. Not inside a house"],
   ["The round button", "Do what it says: talk, shop, work, search, hand in. For some jobs you hold it"],
   ['"Teleport"', "Teleport to the other land. It is there near a Wizard"],
   ['"Trade"', "Ask the nearest player to trade, or accept when you are asked"],
