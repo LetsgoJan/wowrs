@@ -1065,6 +1065,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - The character of a guest is saved like any other, but without a PIN, so nobody can log in to it.
   The browser keeps a secret code instead: "Play as guest" in the same browser goes on with the same
   guest, also after dying. Guests that did not play for 30 days are removed.
+- The page at the old address of the game (wowrs.fly.dev) takes the guest of the browser along to the new address, unless
+  the browser has a guest there already.
 - After 15 minutes of playing (all visits together) a panel in the top right corner asks the guest
   once to choose a name and a PIN. The game goes on meanwhile and keeps the keyboard until the
   player clicks in the panel. Later (or Escape) closes it; from then on a "Save progress" button

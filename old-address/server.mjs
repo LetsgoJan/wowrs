@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 
 /** Tells everyone who opens the old address of the game that it moved to the new one (see docs/HOSTING.md). */
-const NEW_ADDRESS = "https://prymoris.fly.dev/";
+const NEW_ADDRESS = process.env.NEW_ADDRESS ?? "https://prymoris.fly.dev/";
 
 // The script is in /assets/, like that of the game: a page of the game that is still open sees another script than
 // its own there, takes it for an update and reloads itself, and so it shows this page too.
@@ -35,13 +35,28 @@ const PAGE = `<!doctype html>
     <p>WoWRS is now called <strong>Prymoris</strong>, and the game has a new address.</p>
     <a id="play" href="${NEW_ADDRESS}">Play at prymoris.fly.dev</a>
     <p>Your account and character moved along: log in with the same name and PIN.</p>
-    <small>Guests start with a new character there. Remember to update your bookmark.</small>
+    <small><span id="guests">Guests: open this page in the browser you played in to take your character along.</span> Remember to update your bookmark.</small>
   </body>
 </html>
 `;
 
-/** Enter goes to the new address right away. */
-const SCRIPT = `document.getElementById("play").focus();`;
+/**
+ * Enter goes to the new address right away. A guest of this browser goes along after the #, which browsers do not send
+ * to the server (see movedGuest in packages/client/src/guestAccount.ts).
+ */
+const SCRIPT = `
+const play = document.getElementById("play");
+play.focus();
+try {
+  const guest = JSON.parse(localStorage.getItem("wowrs-guest"));
+  if (guest && typeof guest.name === "string" && typeof guest.token === "string") {
+    play.href += "#guest=" + encodeURIComponent(JSON.stringify({ name: guest.name, token: guest.token }));
+    document.getElementById("guests").textContent = "You played here as " + guest.name + ": the button takes your character along.";
+  }
+} catch {
+  // No guest to read, or the browser blocks storage: the button just goes to the new address.
+}
+`;
 
 const server = createServer((req, res) => {
   const script = req.url === "/assets/moved.js";

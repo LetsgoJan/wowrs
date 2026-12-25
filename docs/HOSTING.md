@@ -104,4 +104,6 @@ a guest from prymoris.fly.dev is another guest on itch.io; an account works on b
 A Fly app cannot get another name, so the game moved to a new app, `prymoris`, with a volume made from a snapshot of the
 old one. The old app, `wowrs`, only shows that the game moved, with a button to the new address (`old-address/`, deployed from that folder with
 `fly deploy`). Its volume `wowrs_data` still has the characters of the moment of the move, as a backup.
-A browser keeps its storage per address: guests and settings of the old address are not known at the new one, accounts are.
+A browser keeps its storage per address, so the button takes the guest of this browser along in the link, after the `#`.
+The game saves it, unless that browser has a guest at the new address already. Settings do not come along.
+To try it locally: `NEW_ADDRESS=http://localhost:5173/ PORT=8099 node old-address/server.mjs`.

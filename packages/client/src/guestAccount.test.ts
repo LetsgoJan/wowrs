@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loadGuest, repeatError, saveGuest } from "./guestAccount";
+import { loadGuest, movedGuest, repeatError, saveGuest } from "./guestAccount";
 
 function fakeStorage() {
   const items = new Map<string, string>();
@@ -31,6 +31,16 @@ describe("the guest of this browser", () => {
     };
     expect(loadGuest(blocked)).toBeNull();
     expect(() => saveGuest(blocked, null)).not.toThrow();
+  });
+
+  it("comes along from the old address", () => {
+    const link = (guest: unknown) => `#guest=${encodeURIComponent(JSON.stringify(guest))}`;
+    expect(movedGuest(link({ name: "Guest 1234", token: "secret" }))).toEqual({ name: "Guest 1234", token: "secret" });
+    for (const wrong of ["", "#other", "#guest=", "#guest=%", "#guest={oops", link(null), link({ name: "Guest 1234" })]) {
+      expect(movedGuest(wrong)).toBeNull();
+    }
+    expect(movedGuest(link({ name: "Merlin", token: "secret" }))).toBeNull();
+    expect(movedGuest(link({ name: "Guest 1234", token: "" }))).toBeNull();
   });
 
   it("a new PIN must be typed twice the same", () => {

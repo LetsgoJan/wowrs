@@ -49,7 +49,7 @@ import { TitleScreen } from "./titleScreen";
 import { GuestPanel } from "./guestPanel";
 import { TutorialPanel } from "./tutorialPanel";
 import { AccountTab } from "./accountTab";
-import { loadGuest, saveGuest, type SavedGuest } from "./guestAccount";
+import { loadGuest, movedGuest, saveGuest, type SavedGuest } from "./guestAccount";
 import { DialogPanel, QuestLog } from "./questPanels";
 import { FirstStartGuide } from "./firstStart";
 import { BoardWindow } from "./boardWindow";
@@ -79,7 +79,10 @@ function setGuest(next: SavedGuest | null): void {
   saveGuest(() => localStorage, next);
   title.setGuest(next?.name ?? null);
 }
-setGuest(loadGuest(() => localStorage));
+// A guest from the old address comes along, unless this browser has one here already.
+setGuest(loadGuest(() => localStorage) ?? movedGuest(location.hash));
+// Its secret does not stay in the address bar.
+if (location.hash.startsWith("#guest=")) history.replaceState(null, "", location.pathname + location.search);
 
 /** The script of this client: after a deploy the server serves another one (see clientVersion). */
 const OWN_CLIENT = ownClientScript(import.meta.url);
