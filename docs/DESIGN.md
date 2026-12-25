@@ -1037,6 +1037,10 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   are always possible.
 - When the character is already in the world, logging in is refused with
   "This character is already in the game.".
+- A connection can be gone without closing (a phone that was locked or lost its network). The server asks every connection each 5 seconds
+  whether it is still there; without any answer for 20 to 25 seconds the player is disconnected and saved, and can log in again.
+  When a player comes back to the page, the client asks whether the server is still there; without an answer within 5 seconds the player goes
+  to the title screen, as with every lost connection.
 - Saved per character: the XP of every element, the elemental spells unlocked at altars (not the
   ones only available near the Wizard), the active element, the map, the position, the current
   health, the coins, the inventory, the bank, how far it is in its quests and its tutorial tasks, its bounty (see Bounties), its arena rating, and what it explored of Frelyord.
@@ -1401,6 +1405,8 @@ combat style. Armour does nothing yet and is not shown.
 - Texts name the buttons on the screen instead of the keys, everywhere: "Tap the round button at the fire". It counts for what people say, conversations,
   messages, the windows and the help, of which the topic "Keys" is "Controls" then. Answers in a conversation have no number or key.
 - The settings have no tab for the keys.
+- The game can be put on the home screen of a phone, with its own icon (a flame in a golden ring, drawn in code), and then opens
+  without the bars of the browser, and on Android always sideways.
 
 ### Menu
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
@@ -1498,6 +1504,7 @@ combat style. Armour does nothing yet and is not shown.
   over time), there are no sound files. Sound starts with the first click or key on the title screen (browsers only play
   sound after a click).
 - A sound that could not play within half a second (the tab was in the background) is skipped.
+- On a touch screen all sound stops while the game is not on the screen (another app, or a locked phone), and goes on when the player is back.
 - There are two kinds of sound, each with its own volume in the settings (see Menu): music and sound
   effects. All other sounds below are sound effects.
 - Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
@@ -2330,8 +2337,8 @@ None now.
 
 ## To do (decided, but for later)
 - Playing on a phone, held sideways. Done: the sticks (see Controls), the view on a small screen (see World and view),
-  the buttons and layout, the inventory, shop, bank and store, and the windows and texts (see On a touch screen). Still to do: trying it on real
-  phones, and opening it full screen from the home screen.
+  the buttons and layout, the inventory, shop, bank and store, the windows and texts, and opening it from the home screen (see On a touch screen). Still to do: trying it on real
+  phones.
 - An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).
 - Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout

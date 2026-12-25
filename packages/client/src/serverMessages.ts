@@ -86,6 +86,8 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
   switch (msg.type) {
     case "state":
       return receiveState(msg, game, now);
+    case "here":
+      return; // that it arrived is enough (see returnCheck.ts)
     case "died":
       effects.screenFade.clear();
       sounds.add({ sound: "death" });

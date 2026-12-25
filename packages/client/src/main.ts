@@ -34,6 +34,7 @@ import { element } from "./dom";
 import { styleTriangle } from "./helpPictures";
 import { controlText } from "./controlText";
 import { keys, loadKeyboardLayout } from "./keyBindings";
+import { ReturnCheck } from "./returnCheck";
 import { watchVisibleArea } from "./visibleArea";
 import { ChatBox } from "./chatBox";
 import { ChatPanel } from "./chatPanel";
@@ -168,8 +169,8 @@ const inventoryDrag = new InventoryDrag();
 const volumes = loadVolumes(() => localStorage);
 const synth = new Synth(volumes);
 const sounds = new SoundPlayer(synth);
-// Browsers only play sound after a click or a key: the first one, anywhere, starts the music.
-for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start(), { once: true });
+// Browsers only play sound after a click or a key: the first one, anywhere, starts the music. Later ones start it again when a phone stopped it.
+for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => synth.start());
 const battlePart = new BattlePart();
 /** Plays the music, by where the own ball (or the free camera on another map) is and its battle. */
 new Soundscape(synth, () => {
@@ -455,6 +456,21 @@ const game: GameParts = {
   releaseKeys: () => releaseKeys(),
 };
 
+/** Ends the game when the connection turns out to be gone after the player was away; set while there is a connection. */
+let connectionLost = () => {};
+const returnCheck = new ReturnCheck(() => send({ type: "areYouThere" }), () => connectionLost());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    returnCheck.stop();
+    releaseKeys();
+    // A phone would go on playing music in a pocket; on a computer the game can be heard behind another tab.
+    if (touchMode.on) synth.pause();
+  } else {
+    synth.resume();
+    if (session.myId) returnCheck.returned();
+  }
+});
+
 /** Connects and joins: logs in, creates an account or plays as a guest. */
 function connect(join: Extract<ClientMessage, { type: "login" | "register" | "guest" }>): void {
   synth.start(); // browsers only play sound after a click
@@ -482,6 +498,8 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   });
   const states = new StateReceiver();
   ws.addEventListener("message", (event) => {
+    if (socket !== ws) return; // given up (see connectionLost)
+    returnCheck.stop();
     const received = parseServerMessage(String(event.data));
     if (!received) return;
     const msg = received.type === "state" ? states.receive(received) : received;
@@ -532,12 +550,18 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
       receiveMessage(msg, game, performance.now());
     }
   });
-  ws.addEventListener("close", () => {
+  const closed = () => {
     if (socket !== ws) return;
+    returnCheck.stop();
     if (session.myId) showTitle("Lost connection to the server.", backTo);
     else showTitle("Cannot reach the server.");
     waitForUpdate(backTo);
-  });
+  };
+  ws.addEventListener("close", closed);
+  connectionLost = () => {
+    ws.close();
+    closed(); // the browser itself can take long to notice it
+  };
 }
 
 /** Walks with these keys, or moves the free camera. */

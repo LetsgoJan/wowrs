@@ -21,6 +21,7 @@ import { SqliteCharacterStore } from "./characterStore";
 import { ClientFiles } from "./clientFiles";
 import { clientIp } from "./clientIp";
 import { handleMessage } from "./handleMessage";
+import { HEARTBEAT_MS, Heartbeat } from "./heartbeat";
 import { scryptPins } from "./pins";
 import { Chat } from "./chat";
 import { SqliteChatStore } from "./chatStore";
@@ -166,12 +167,19 @@ const httpServer = createServer((req, res) => {
 
 const wss = new WebSocketServer({ server: httpServer, path: WS_PATH, maxPayload: MAX_MESSAGE_BYTES, perMessageDeflate: COMPRESSION });
 
+/** Ends the connections that are gone without closing: their "close" handler saves the character. */
+const heartbeat = new Heartbeat();
+setInterval(() => heartbeat.beat(), HEARTBEAT_MS);
+
 wss.on("connection", (socket, req) => {
   const id = randomUUID();
   const ip = clientIp(req, BEHIND_FLY_PROXY);
   sockets.set(id, socket);
+  heartbeat.add(socket);
+  socket.on("pong", () => heartbeat.alive(socket));
 
   socket.on("message", (data) => {
+    heartbeat.alive(socket);
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
     // What goes wrong with one message must not stop the game for everyone.
@@ -238,6 +246,10 @@ wss.on("connection", (socket, req) => {
     }
     if (msg.type === "view") {
       views.set(id, clampView(msg));
+      return;
+    }
+    if (msg.type === "areYouThere") {
+      send(socket, { type: "here" });
       return;
     }
     if (msg.type === "respawn") {
@@ -326,6 +338,7 @@ wss.on("connection", (socket, req) => {
 
   socket.on("close", () => {
     const name = characters.playerInfo(id)?.name ?? null;
+    heartbeat.remove(socket);
     sockets.delete(id);
     views.delete(id);
     sentStates.delete(id);

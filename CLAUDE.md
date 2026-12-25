@@ -27,6 +27,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - npm run generate:map -w @prymoris/shared (after changing docs/frelyord.png or docs/town.png)
 - npm run generate:frelyord -w @prymoris/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
   generated, not drawn by hand: change the script, not the image), then generates the map data
+- npm run generate:icons -w @prymoris/shared: draws the icon of the game for phones (packages/client/public) in code
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
 - npm run deploy: makes the patch notes of the next version from the commits, commits and tags them, then runs

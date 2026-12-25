@@ -29,6 +29,11 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("parses the question whether the server is there, and its answer", () => {
+    expect(parseClientMessage('{"type":"areYouThere"}')).toEqual({ type: "areYouThere" });
+    expect(parseServerMessage('{"type":"here"}')).toEqual({ type: "here" });
+  });
+
   it("parses respawn and respawned", () => {
     expect(parseClientMessage('{"type":"respawn"}')).toEqual({ type: "respawn" });
     expect(parseClientMessage('{"type":"view","width":800,"height":600}')).toEqual({ type: "view", width: 800, height: 600 });

@@ -41,7 +41,18 @@ export class Synth {
     if (typeof AudioContext === "undefined") return;
     this.ctx ??= new AudioContext();
     this.outputs ??= this.makeOutputs(this.ctx);
-    void this.ctx.resume();
+    this.resume();
+  }
+
+  /** Goes on after pause, or after the phone stopped the sound (a call, a locked screen). Before start it does nothing. */
+  resume(): void {
+    // A browser can refuse it until the next touch, which calls start.
+    if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+  }
+
+  /** Silence, until resume or start. */
+  pause(): void {
+    if (this.ctx?.state === "running") this.ctx.suspend().catch(() => {});
   }
 
   /** The audio context and the output of each kind of sound, once the browser plays sound; null before. */

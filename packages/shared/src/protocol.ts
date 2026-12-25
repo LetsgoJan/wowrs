@@ -121,6 +121,8 @@ export type ClientMessage =
   | { type: "view"; width: number; height: number }
   /** A player that died comes back, in the starter town. */
   | { type: "respawn" }
+  /** Are you there? The server answers with here: it is silent while nothing changes. */
+  | { type: "areYouThere" }
   /** A guest chooses a name and a PIN: its character becomes an account. */
   | { type: "claim"; name: string; pin: string }
   /** An account gets another name. */
@@ -270,6 +272,8 @@ export type ServerMessage =
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */
   | { type: "respawned" }
+  /** The answer to areYouThere. */
+  | { type: "here" }
   /** Only to the player itself, when they change: its coins, inventory, the job it is doing and its bounty. */
   | ({ type: "you"; job: JobView | null; bounty?: Bounty } & PlayerPossessions)
   /** Only to the player itself, when it changes: what the action key does here ("Press {action} to talk"; the client fills in the key), or null. */
@@ -382,6 +386,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: "recall" };
     case "respawn":
       return { type: "respawn" };
+    case "areYouThere":
+      return { type: "areYouThere" };
     case "debugHeal":
       return { type: "debugHeal" };
     case "debugCoins":
@@ -490,6 +496,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "died" ||
     msg.type === "fade" ||
     msg.type === "respawned" ||
+    msg.type === "here" ||
     msg.type === "you" ||
     msg.type === "notice" ||
     msg.type === "hint" ||

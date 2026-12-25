@@ -2493,6 +2493,11 @@ body.touch #tutorial {
   box-sizing: border-box;
 }
 
+/* Two quick taps do not zoom the page. */
+body.touch {
+  touch-action: manipulation;
+}
+
 /* ---- The windows on a touch screen: small, and in the part that the keyboard leaves free (see visibleArea.ts) ---- */
 
 .with-touch,

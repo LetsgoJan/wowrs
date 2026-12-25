@@ -51,6 +51,7 @@ describe("contentTypeFor", () => {
     expect(contentTypeFor("index.html")).toBe("text/html; charset=utf-8");
     expect(contentTypeFor("app.JS")).toBe("text/javascript; charset=utf-8");
     expect(contentTypeFor("style.css")).toBe("text/css; charset=utf-8");
+    expect(contentTypeFor("manifest.webmanifest")).toBe("application/manifest+json; charset=utf-8");
   });
 
   it("falls back to binary", () => {

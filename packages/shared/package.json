@@ -8,6 +8,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
     "generate:map": "tsx scripts/generateMap.ts",
+    "generate:icons": "tsx scripts/generateIcons.ts",
     "generate:frelyord": "tsx scripts/generateFrelyord.ts && tsx scripts/generateMap.ts"
   },
   "keywords": [],
