@@ -35,6 +35,8 @@ function setup() {
     store: { open: false, close: () => ((windows.store.open = false), true) },
     trade: { isOpen: () => false, offered: () => null as readonly number[] | null },
     freeCamera: { on: false } };
+  const balls: BallState[] = [me];
+  const clicked: string[] = [];
   const inventoryScreen = new InventoryScreen();
   const mouse = new MouseInput({
     canvas: { clientWidth: W, clientHeight: H } as HTMLCanvasElement,
@@ -45,9 +47,11 @@ function setup() {
     aiming: new Aiming(),
     inventoryScreen,
     inventoryDrag: new InventoryDrag(),
+    shownBalls: () => balls,
+    onPlayer: (player) => void clicked.push(player.id),
     ...windows,
   } satisfies MouseParts);
-  return { session, sent, windows, inventoryScreen, mouse };
+  return { session, sent, windows, inventoryScreen, mouse, balls, clicked };
 }
 
 const slot = (n: number) => {
@@ -60,6 +64,15 @@ describe("MouseInput", () => {
   let t: ReturnType<typeof setup>;
   beforeEach(() => {
     t = setup();
+  });
+
+  it("opens the menu of a player that is clicked, without attacking", () => {
+    t.balls.push({ id: "bob", x: 500, y: 600, radius: 20 } as BallState);
+    t.mouse.press(middle.x, middle.y, 0, false, 0);
+    expect([t.clicked, t.sent]).toEqual([["bob"], []]);
+    t.mouse.press(middle.x + 200, middle.y, 0, false, 0);
+    expect(t.clicked).toEqual(["bob"]);
+    expect(t.sent).toHaveLength(1);
   });
   const click = (at: { x: number; y: number }, button = 0, shift = false) => {
     t.mouse.press(at.x, at.y, button, shift, 0);

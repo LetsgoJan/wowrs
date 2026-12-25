@@ -1569,6 +1569,13 @@ combat style. Armour does nothing yet and is not shown.
 - The world (for everybody, on the screen): a tree falling (it becomes a stump): a creak and a crash;
   an ore rock mined (it becomes empty): a crumble of stones.
 
+## Clicking a player
+- A click on another player (on a touch screen a tap, on or just next to it) opens a small window next to it with the name and two buttons with
+  an icon: Trade asks that player to trade, or accepts its request (see Trading), and Progression opens its board (see Progression).
+  Such a click does not attack.
+- Not in the arena or a private battle, and not where an NPC is under the mouse too: there it is an attack.
+- A click next to it, Escape, or the player going out of sight closes the window.
+
 ## Controls
 - The keys below are the defaults: the player can choose others in the settings (see Menu). Fixed are Escape, the mouse, Shift + click,
   the arrow keys, and the digits that choose an answer in a dialog. Everywhere the game names a key (hints, what people say,
@@ -1620,7 +1627,7 @@ combat style. Armour does nothing yet and is not shown.
 - NPCs do not accelerate: they move at their speed right away, as before.
 - Switch elemental spell with keys 1 to 7 (only to spells that are not locked).
 - Z, X, C: switch combat style to melee, ranged, magic (see Combat styles).
-- Left mouse button on the game: a swing at the mouse pointer with melee, a shot with ranged or magic; hold it to go on.
+- Left mouse button on the game: a swing at the mouse pointer with melee, a shot with ranged or magic; hold it to go on. On another player: see Clicking a player.
 - Click (left mouse button) on an elemental spell or the recall spell at the bottom of the screen: the same as its
   key. The mouse pointer turns into a hand over them. The open shop and inventory screen lie over the spells.
 - Movement runs in fixed steps of 1/60 s, with the same code on the client and the server. Every
@@ -1861,6 +1868,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   trade. Press G to trade", and sees "Press G to trade with Alice" above its own name as long as Alice is within 100
   units and the request lasts: 30 seconds. G then accepts it: a request is answered before a new one is made. A player
   can ask once every 5 seconds ("You are asking to trade too fast.").
+- Clicking a player and choosing Trade does the same with that player only (see Clicking a player). Too far away: "Come closer to Alice to trade.".
 - The trade window shows both offers: up to a whole inventory of items, and coins. Clicking an item in the inventory offers
   it (it stays in its slot, with a golden border), clicking it again takes it back; so does clicking it in the own offer. Coins are typed.
 - The trade is done when both players clicked Accept. Every change of an offer takes back both accepts, and nobody can
@@ -2325,6 +2333,10 @@ The attack on the village:
   for alls count from then on. The places on the leaderboard are looked at every 30 seconds while the player is in the game, and when it opens
   the board. Developers are not on the leaderboard, so they have no High Scores.
 - Pets are not on the board: they are a secret.
+- The boards are public: every player can look at the board of every character, guests and developers too, also when it is not in the
+  game (then as it was saved). A button with the three dots of the menu opens it: next to every name on the leaderboard, next to the
+  friends and in the tab All of the friends window, and in the menu of a player (see Clicking a player). The title says whose it is. A secret
+  that the other found but the player itself did not stays "???", with the tick of what is done.
 
 ## Admin
 - A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: every table of the database

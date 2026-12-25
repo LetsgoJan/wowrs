@@ -93,6 +93,22 @@ describe("asking to trade", () => {
     expect(texts("c")).toEqual(["Bob is already trading."]);
   });
 
+  it("can be with a chosen player", () => {
+    add("c", "Carol", 90);
+    say("a", { type: "tradeAsk", to: "c" });
+    expect(texts("a")).toEqual(["You asked Carol to trade."]);
+    // Bob did not ask: this is a request to him, and no answer to Alice.
+    say("c", { type: "tradeAsk", to: "b" });
+    expect(view("c")).toBeNull();
+    say("c", { type: "tradeAsk", to: "a" });
+    expect(view("c")?.partner).toBe("Alice");
+    ball("b").x += 500;
+    add("d", "Dave", 0);
+    say("d", { type: "tradeAsk", to: "b" });
+    say("d", { type: "tradeAsk", to: "nobody" });
+    expect(texts("d")).toEqual(["Come closer to Bob to trade.", TRADE_NOTICES.nobody]);
+  });
+
   it("does not work in the arena or in the first steps of a new character", () => {
     ball("a").tutorial = { newcomer: "trial" };
     say("a", { type: "tradeAsk" });

@@ -2,6 +2,7 @@ import { FRIEND_MESSAGE_MAX, friendNews, type FriendMessage, type FriendReply, t
 import { ageText } from "./boardText";
 import { controlText } from "./controlText";
 import { button, element } from "./dom";
+import { progressionButton } from "./progressionButton";
 import { badgeText, messageAuthor, newsArrived, onlineStatus, sortedFriends } from "./friendsText";
 
 /**
@@ -13,6 +14,8 @@ import { badgeText, messageAuthor, newsArrived, onlineStatus, sortedFriends } fr
 
 export interface FriendsHandlers {
   send(message: FriendRequest): void;
+  /** The progression board of a player is asked for. */
+  onProgression(name: string): void;
   /** A message or a request came in. */
   onNews(): void;
 }
@@ -147,6 +150,7 @@ export class FriendsWindow {
         element("span", "friends-dot online"),
         element("span", "", name),
         status ? element("span", "friends-status", status) : button("plank small", "Add friend", () => this.answer({ type: "friendInvite", name })),
+        progressionButton(name, this.handlers.onProgression),
       );
     });
     this.onlineList.replaceChildren(...(rows.length > 0 ? rows : [element("li", "friends-empty", "Nobody else is online.")]));
@@ -193,7 +197,7 @@ export class FriendsWindow {
       element("span", "friends-unread", badgeText(friend.unread)),
     );
     row.title = friend.online ? "Online" : "Not online";
-    return element("li", "", row);
+    return element("li", "friends-with-button", row, progressionButton(friend.name, this.handlers.onProgression));
   }
 
   private answer(request: FriendRequest): void {

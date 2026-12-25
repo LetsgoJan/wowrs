@@ -1586,6 +1586,13 @@ li.board-row:hover {
 
 #progression h2 {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#progression-name {
+  color: var(--parchment);
 }
 
 #progression-tabs {
@@ -1784,7 +1791,8 @@ li.board-row:hover {
 
 /* Too narrow for the title as well. */
 @media (max-width: 1000px) {
-  #progression h2 {
+  #progression:not(.other) h2,
+  #progression-title {
     display: none;
   }
 
@@ -2671,6 +2679,103 @@ body.touch #trade-status {
   line-height: 1.3;
 }
 
+/* The menu of another player, next to the mouse or the finger. */
+#player-menu {
+  position: fixed;
+  width: auto;
+  max-width: 260px;
+  padding: 8px 12px 12px;
+}
+
+#player-menu[hidden] {
+  display: none;
+}
+
+#player-menu h3 {
+  margin: 0;
+  color: var(--gold);
+  font: 400 21px/1.15 var(--medieval);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.player-choices {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.player-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 88px;
+  padding: 7px 4px 6px;
+  border: 1px solid var(--gold-dark);
+  border-radius: 6px;
+  background: #1f1812;
+  color: var(--parchment);
+  font: 14px var(--book);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player-choice svg {
+  width: 30px;
+  height: 30px;
+  color: var(--gold);
+}
+
+.player-choice:hover,
+.player-choice:focus-visible {
+  border-color: var(--gold);
+  outline: none;
+}
+
+/* Opens the progression board of a player, in the lists of players. */
+.see-progression {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 1px solid var(--gold-dark);
+  border-radius: 6px;
+  background: #1f1812;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.see-progression svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.see-progression:hover,
+.see-progression:focus-visible {
+  border-color: var(--gold);
+  color: #fff4d8;
+  outline: none;
+}
+
+body.touch .see-progression {
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+}
+
+#leaderboard td:last-child {
+  width: 1%;
+  padding: 2px 0;
+}
+
+.friends-with-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 #item-menu {
   position: fixed;
   width: 210px;
@@ -2879,6 +2984,12 @@ body.touch [data-tab="keys"] {
 
 body.touch .friends-side {
   width: 220px;
+}
+
+/* Room for a name with its two buttons. */
+.friends-side:has(#friends-all:not([hidden])),
+body.touch .friends-side:has(#friends-all:not([hidden])) {
+  width: 340px;
 }
 
 body.touch #friends-invite {

@@ -35,6 +35,8 @@ export interface ProgressionFacts {
   bankSlots: number;
   arena: ArenaRecord | null;
   matches: MatchFeats;
+  /** On the board of another player: the secrets (see SECRET_FEATS) that who looks at it did not find itself. */
+  unknown?: readonly string[];
 }
 
 /** main: one of the four branches. sub: a branch of it. group: only holds steps together. goal: something to do. step: a number of a goal. special: one of a kind. */
@@ -65,14 +67,14 @@ export interface ProgressionNode {
 /** The developer to beat. */
 export const DEV_NAME = "StressLess";
 
-type Extra = Partial<Pick<ProgressionNode, "element" | "npcs" | "kind">> & { locked?: boolean; secret?: boolean };
+type Extra = Partial<Pick<ProgressionNode, "element" | "npcs" | "kind">> & { locked?: boolean; secret?: boolean; unknown?: boolean };
 
-/** Something to do: done at `goal`. */
+/** Something to do: done at `goal`. `unknown`: it can be done, but who looks does not know the secret yet. */
 function goal(name: string, icon: string, text: string, now: number, max: number, extra: Extra = {}, kids: ProgressionNode[] = []): ProgressionNode {
-  const { locked, secret, ...rest } = extra;
+  const { locked, secret, unknown, ...rest } = extra;
   const done = now >= max;
   const state = done ? "done" : secret ? "secret" : locked ? "locked" : now > 0 ? "busy" : "open";
-  const hidden = state === "secret";
+  const hidden = state === "secret" || unknown === true;
   return { id: "", kind: "goal", name: hidden ? "???" : name, icon: hidden ? "pic:lock" : icon, text: hidden ? "A secret. Find it to know what it is." : text, now: hidden ? 0 : Math.min(now, max), goal: max, state, ...rest, kids };
 }
 
@@ -131,7 +133,7 @@ const LAND_ICONS: Record<string, string> = {
   "Mountain Lake": "mountainLake", "Abandoned Mine": "mine", "The Glacier": "glacier", "The Fortress": "fortress", "Dragon's Nest": "nest",
 };
 
-function explorer({ counts, feats, tutorial, quest, spells, teleport }: ProgressionFacts): ProgressionNode[] {
+function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }: ProgressionFacts): ProgressionNode[] {
   const been = (place: string) => did((feats[placeFeat(place)] ?? 0) > 0);
   const kills = (npc: string) => counts[killCounter(npc)] ?? 0;
   const town = JOB_IDS.map((job) => {
@@ -141,7 +143,7 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport }: Progress
     return goal(`Find the ${who}`, `npc:${who}`, `Talk to the ${who} in or around Driftmoor.`, did(!!tutorial[job]), 1, {}, [handIn]);
   });
   const lands = BOARD_LANDS.map((land) =>
-    goal(land, `pic:${LAND_ICONS[land]}`, `Set foot in ${land}.`, been(land), 1, {}, BOARD_PLACES.filter((p) => p.land === land).map((p) => goal(p.name, `pic:${LAND_ICONS[p.name]}`, `Find this place in ${land}.`, been(p.name), 1, { secret: p.secret }))),
+    goal(land, `pic:${LAND_ICONS[land]}`, `Set foot in ${land}.`, been(land), 1, {}, BOARD_PLACES.filter((p) => p.land === land).map((p) => goal(p.name, `pic:${LAND_ICONS[p.name]}`, `Find this place in ${land}.`, been(p.name), 1, { secret: p.secret, unknown: unknown?.includes(placeFeat(p.name)) }))),
   );
   const altars = ELEMENTS.map((e) => goal(`${cap(e)} altar`, `element:${e}`, `Unlock the spell of ${e} at its altar in Frelyord.`, did(spells.includes(e)), 1));
   const bestiary = ELEMENTS.map((e) => {
@@ -222,10 +224,10 @@ function highScores(feats: Feats): ProgressionNode[] {
   });
 }
 
-function collector({ counts, feats, bankSlots }: ProgressionFacts): ProgressionNode[] {
+function collector({ counts, feats, bankSlots, unknown }: ProgressionFacts): ProgressionNode[] {
   const had = (item: ItemType) => did((feats[itemFeat(item)] ?? 0) > 0);
   const armour = ELEMENTS.map((e) => goal(`${cap(e)} set`, `item:${e}Armour`, `Have all ${ARMOUR_PIECES.length} pieces of ${e} armour, not all at the same time.`, ARMOUR_PIECES.filter(({ piece }) => had(armourItem(e, piece))).length, ARMOUR_PIECES.length));
-  const relic = (item: ItemType, secret = false) => goal(ITEMS[item].name, `item:${item}`, `Have a ${ITEMS[item].name}.`, had(item), 1, { secret });
+  const relic = (item: ItemType, secret = false) => goal(ITEMS[item].name, `item:${item}`, `Have a ${ITEMS[item].name}.`, had(item), 1, { secret, unknown: unknown?.includes(itemFeat(item)) });
   return [
     group("sub", "High Scores", "pic:cup", "Your best places ever on the leaderboard.", highScores(feats)),
     group("sub", "Armoury", "pic:helmet", "The elemental armour that monsters drop.", armour),

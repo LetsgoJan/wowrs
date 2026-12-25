@@ -213,7 +213,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       game.leaderboard.receive(msg);
       return;
     case "progression":
-      game.progression.receive(msg.facts);
+      game.progression.receive(msg);
       return;
   }
   if (isAdminReply(msg)) game.admin.receive(msg);

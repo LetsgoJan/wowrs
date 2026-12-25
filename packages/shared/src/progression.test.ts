@@ -19,6 +19,13 @@ describe("the progression board", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("does not tell a secret that another player found to who did not find it", () => {
+    const found = { "place:Pirate Outpost": 1, "item:giantsRing": 1 };
+    const secrets = (f: ProgressionFacts) => states(every(progressionTree(f)).filter((n) => n.state === "secret" || n.name === "???" || ["Pirate Outpost", "Giant's Ring"].includes(n.name)));
+    expect(secrets(facts({ feats: found }))).toEqual(["Pirate Outpost done", "??? secret", "Giant's Ring done"]);
+    expect(secrets(facts({ feats: found, unknown: ["item:giantsRing", "place:Dragon's Nest"] }))).toEqual(["Pirate Outpost done", "??? secret", "??? done"]);
+  });
+
   it("begins with nothing done, and can be done completely", () => {
     expect(progressionCount(progressionTree(facts())).done).toBe(0);
     const feats = Object.fromEntries([

@@ -1,4 +1,5 @@
 import { ELEMENT_COLORS, RANKINGS, TOTAL_LEVEL, rankingInfo, type ClientMessage, type LeaderboardRow, type RankingGroup, type ServerMessage } from "@prymoris/shared";
+import { progressionButton } from "./progressionButton";
 
 /**
  * The leaderboard window (see Leaderboard in docs/DESIGN.md): the rankings in groups on the left, the chosen one on
@@ -65,9 +66,12 @@ export class LeaderboardWindow {
   private ranking = TOTAL_LEVEL;
   private inGame = false;
   private send: (message: ClientMessage) => void;
+  private onProgression: (name: string) => void;
 
-  constructor(send: (message: ClientMessage) => void) {
+  /** `onProgression`: the progression board of a player is asked for. */
+  constructor(send: (message: ClientMessage) => void, onProgression: (name: string) => void) {
     this.send = send;
+    this.onProgression = onProgression;
     this.previous.addEventListener("click", () => this.ask(this.page - 1));
     this.next.addEventListener("click", () => this.ask(this.page + 1));
     for (const { group, rankings } of rankingGroups()) {
@@ -99,7 +103,7 @@ export class LeaderboardWindow {
     if (msg.rows.length === 0) {
       const empty = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = leaderboardHeaders(this.ranking).length;
+      cell.colSpan = leaderboardHeaders(this.ranking).length + 1;
       cell.textContent = "Nobody yet.";
       empty.append(cell);
       this.body.append(empty);
@@ -122,6 +126,7 @@ export class LeaderboardWindow {
         th.textContent = text;
         return th;
       }),
+      document.createElement("td"), // above the buttons
     );
     this.body.replaceChildren();
     this.own.textContent = "";
@@ -149,6 +154,9 @@ export class LeaderboardWindow {
       if (i === 3 && row.best) td.style.color = ELEMENT_COLORS[row.best];
       tr.append(td);
     });
+    const last = document.createElement("td");
+    last.append(progressionButton(row.name, this.onProgression));
+    tr.append(last);
     return tr;
   }
 }

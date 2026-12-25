@@ -15,7 +15,7 @@ import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
 import { ArenaStore } from "./arenaStore";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
-import { matchFeats, noteRanks, progressionFacts } from "./progression";
+import { matchFeats, noteRanks, progressionFacts, unknownSecrets } from "./progression";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
@@ -295,11 +295,15 @@ wss.on("connection", (socket, req) => {
       return;
     }
     if (msg.type === "progressionAsk") {
-      const name = characters.characterOf(id);
-      if (name === undefined) return;
+      const own = characters.characterOf(id);
+      if (own === undefined) return;
+      // Everybody can look at the board of everybody, also of who is not in the game.
+      const name = msg.name ?? own;
       noteRanks(world.playerFeats().filter((p) => p.name === name), (ranking) => leaderboard.get(ranking));
-      const progress = characters.progressOf(id);
-      if (progress) send(socket, { type: "progression", facts: progressionFacts(progress, matchFeats(name, arenaStore.matchesOf(name))) });
+      const progress = characters.progressOfName(name);
+      const facts = progress ? progressionFacts(progress, matchFeats(name, arenaStore.matchesOf(name))) : null;
+      if (facts && name !== own) facts.unknown = unknownSecrets(characters.progressOf(id));
+      send(socket, { type: "progression", name: msg.name ?? null, element: progress?.element ?? "earth", facts });
       return;
     }
     if (msg.type === "leaderboard") {

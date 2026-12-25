@@ -1,4 +1,4 @@
-import { MAPS, NO_INPUT, closestTarget, type ClientMessage, type MoveInput } from "@prymoris/shared";
+import { MAPS, NO_INPUT, closestTarget, type BallState, type ClientMessage, type MoveInput } from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import type { FreeCamera } from "./freeCamera";
 import type { ItemMenu } from "./itemMenu";
@@ -21,6 +21,8 @@ const HOLD_DISTANCE = 12;
 
 /** A stick does nothing in the first moment after the finger landed (ms): another finger can still come, to zoom. */
 export const STICK_DELAY_MS = 100;
+/** A tap this close to a player (pixels) is on it. */
+const PLAYER_SLACK = 10;
 /** Two fingers that land within this time (ms), closer together than half the screen, zoom: also on both sides of the middle. */
 export const PINCH_MS = 300;
 
@@ -32,13 +34,15 @@ export interface TouchParts {
   onMove(input: MoveInput): void;
   freeCamera: Pick<FreeCamera, "on">;
   /** A finger on a button or a panel of the game does what the mouse does there. */
-  mouse: Pick<MouseInput, "hasControlAt" | "menuAt" | "move" | "press" | "releaseItem">;
+  mouse: Pick<MouseInput, "hasControlAt" | "playerAt" | "menuAt" | "move" | "press" | "releaseItem">;
   viewZoom: Pick<ViewZoom, "zoomBy">;
   /** Is the stats panel at this point of the screen? A tap on it expands or collapses it. */
   onStatsPanel(at: Point): boolean;
   onStatsTap(): void;
   /** Opens the menu of an item, next to the finger. */
   openMenu(menu: ItemMenu, at: Point): void;
+  /** Another player was tapped. */
+  onPlayer(player: BallState, at: Point): void;
 }
 
 /** A finger that zooms, together with another one. */
@@ -161,7 +165,10 @@ export class TouchInput {
       else this.parts.openMenu(held.menu, held.at);
     }
     if (this.pointing === id) this.parts.mouse.releaseItem(0, at, false);
-    if (this.attacking?.pointerId === id) {
+    const stick = [this.walking, this.attacking].find((s) => s?.pointerId === id);
+    const player = stick && !stick.pushed && now - stick.since < HOLD_MS ? this.parts.mouse.playerAt(at.x, at.y, now, PLAYER_SLACK) : null;
+    if (player) this.parts.onPlayer(player, at);
+    else if (this.attacking?.pointerId === id) {
       const angle = this.attacking.angle();
       if (!this.attacking.pushed) this.tap(now);
       // A push so short that the stick did nothing yet is one attack that way.

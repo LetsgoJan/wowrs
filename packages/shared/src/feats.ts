@@ -70,6 +70,9 @@ export function boardPlacesAt(mapId: MapId, x: number, y: number): string[] {
   return [...BOARD_LANDS.filter((l) => l === land), ...near.map((p) => p.name)];
 }
 
+/** What the board keeps secret until it is found. */
+export const SECRET_FEATS: readonly string[] = [...BOARD_PLACES.filter((p) => p.secret).map((p) => placeFeat(p.name)), itemFeat("giantsRing")];
+
 const FEAT_IDS: ReadonlySet<string> = new Set([
   FFA_WINS,
   FFA_STREAK,

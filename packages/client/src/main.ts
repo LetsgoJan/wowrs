@@ -68,6 +68,7 @@ import { AdminWindow } from "./adminWindow";
 import { ArenaWindow } from "./arenaWindow";
 import { nearArenaBoard } from "./arenaText";
 import { LeaderboardWindow } from "./leaderboardWindow";
+import { PlayerMenuPanel } from "./playerMenu";
 import { ProgressionWindow } from "./progressionWindow";
 import { FriendsWindow } from "./friendsWindow";
 import { TradeWindow } from "./tradeWindow";
@@ -199,7 +200,10 @@ const menu = new Menu(volumes, {
   onAdminOpen: () => admin.opened(),
   onFreeCamera: (on) => send({ type: "freeCamera", on }),
   onLeaderboardOpen: () => leaderboard.opened(session.myId !== null),
-  onProgressionOpen: () => progression.opened(session.myId !== null, session.me()?.element),
+  onProgressionOpen: () => {
+    progression.opened(session.myId !== null, boardOf);
+    boardOf = null;
+  },
   onMapOpen: () => worldMap.opened(session.whereabouts(performance.now()), session.quests),
   onFriendsOpen: () => friends.opened(session.myId !== null),
   onFriendsClose: () => friends.closed(),
@@ -214,14 +218,20 @@ const worldMap = new WorldMapWindow(
 );
 
 // The leaderboard (in the menu).
-const leaderboard = new LeaderboardWindow((message) => send(message));
+const leaderboard = new LeaderboardWindow((message) => send(message), (name) => viewProgression(name));
 
-// The progression board (in the menu).
-const progression = new ProgressionWindow(() => send({ type: "progressionAsk" }));
+// The progression board: the own one from the menu, that of others from the friends, the leaderboard and a click on a player.
+let boardOf: string | null = null;
+const progression = new ProgressionWindow((name) => send(name === null ? { type: "progressionAsk" } : { type: "progressionAsk", name }));
+function viewProgression(name: string): void {
+  boardOf = name === session.me()?.name ? null : name;
+  menu.open("progression");
+}
 
 // Friends and their messages (in the menu).
 const friends = new FriendsWindow({
   send: (message) => send(message),
+  onProgression: viewProgression,
   onNews: () => sounds.add({ sound: "chatTick" }),
 });
 
@@ -286,6 +296,7 @@ function showDeath(): void {
   trade.show(null, null);
   dialog.show(null);
   menu.closeProgression();
+  playerMenu.close();
   const inTrial = session.inPrivate === "trial";
   const advice = deathAdvice(session.newcomer, inTrial);
   deathAdvicePanel.hidden = advice === null;
@@ -411,6 +422,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   friends.reset();
   worldMap.reset();
   progression.reset();
+  playerMenu.close();
   dialog.show(null);
   questLog.reset();
   closeChat();
@@ -634,7 +646,11 @@ const releaseHeldKeys = listenToKeyboard(controls, keys, () => session.myId !== 
 
 void loadKeyboardLayout();
 
-const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
+/** The balls as the last frame drew them. */
+let shownBalls: readonly BallState[] = [];
+const playerMenu = new PlayerMenuPanel({ onTrade: (to) => send({ type: "tradeAsk", to }), onProgression: viewProgression });
+const onPlayer = (player: BallState, at: { x: number; y: number }) => playerMenu.open(player, at);
+const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade, shownBalls: () => shownBalls, onPlayer });
 mouse.listen();
 const itemMenu = new ItemMenuPanel((message) => mouse.choose(message));
 const touch = new TouchInput({
@@ -650,6 +666,7 @@ const touch = new TouchInput({
     return me !== undefined && insideRect(statsPanelRect(me, inspect.active, session.ownBounty), x, y);
   },
   onStatsTap: () => (inspect.active ? controls.onInspectEnd() : controls.onInspectStart()),
+  onPlayer,
   openMenu: (menu, at) => {
     // Gone when something else is there: the item was used, or the window closed.
     const same = JSON.stringify(menu);
@@ -753,9 +770,11 @@ function frame() {
     // Bullets are drawn at the same time as the balls, so a bullet reaches a player on screen.
     const bulletPositions = effects.bullets.positions(shownTime);
     const flying = effects.projectiles.visible(shownTime);
+    shownBalls = balls;
     mouse.update(now);
     touch.update(now);
     itemMenu.update();
+    playerMenu.update(balls);
     effects.healthBars.update(now, balls);
     const me = balls.find((p) => p.id === session.myId) ?? session.fallen;
     const dragged = mouse.dragged();

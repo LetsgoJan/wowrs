@@ -67,8 +67,11 @@ export class Trades {
     return this.trades.has(id);
   }
 
-  /** A player asks the nearest player to trade, or accepts the request of the nearest one that asked it. */
-  ask(id: string): void {
+  /**
+   * A player asks the nearest player to trade, or accepts the request of the nearest one that asked it. With `to` it is
+   * about that player only.
+   */
+  ask(id: string, to?: string): void {
     if (this.isTrading(id)) return;
     const world = this.worldOf(id);
     const me = world?.player(id);
@@ -76,13 +79,14 @@ export class Trades {
       this.tellAnywhere(id, TRADE_NOTICES.notHere);
       return;
     }
-    const asker = this.askerOf(id);
+    const wanted = (b: Ball) => to === undefined || b.id === to;
+    const asker = this.askerOf(id, wanted);
     if (asker) {
       this.start(asker, me);
       return;
     }
-    const other = this.nearest(me, world, (b) => !this.isTrading(b.id)) ?? this.nearest(me, world, () => true);
-    if (!other) world.tell(id, TRADE_NOTICES.nobody);
+    const other = this.nearest(me, world, (b) => wanted(b) && !this.isTrading(b.id)) ?? this.nearest(me, world, wanted);
+    if (!other) world.tell(id, to === undefined ? TRADE_NOTICES.nobody : this.whyNot(to, world));
     else if (this.isTrading(other.id)) world.tell(id, `${other.name} is already trading.`);
     else if (this.requests.some((r) => r.from === id && r.ms < TRADE_REQUEST_INTERVAL_MS)) world.tell(id, TRADE_NOTICES.tooFast);
     else {
@@ -233,11 +237,18 @@ export class Trades {
   }
 
   /** The nearest player that asked this one and is still close enough. */
-  private askerOf(id: string): Ball | undefined {
+  private askerOf(id: string, wanted: (other: Ball) => boolean = () => true): Ball | undefined {
     const world = this.worldOf(id);
     const me = world?.player(id);
     if (!world || !me || !mayTrade(me, world)) return undefined;
-    return this.nearest(me, world, (other) => !this.isTrading(other.id) && this.requests.some((r) => r.from === other.id && r.to === id));
+    return this.nearest(me, world, (other) => wanted(other) && !this.isTrading(other.id) && this.requests.some((r) => r.from === other.id && r.to === id));
+  }
+
+  /** Why the player `to` cannot be asked. */
+  private whyNot(to: string, world: World): string {
+    const other = world.player(to);
+    if (!other) return TRADE_NOTICES.nobody;
+    return mayTrade(other, world) ? `Come closer to ${other.name} to trade.` : `${other.name} cannot trade now.`;
   }
 
   private nearest(me: Ball, world: World, wanted: (other: Ball) => boolean): Ball | undefined {

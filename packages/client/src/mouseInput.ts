@@ -3,6 +3,7 @@ import {
   isUsable,
   moveItem,
   notForSale,
+  type BallState,
   type Bank,
   type ClientMessage,
   type ItemType,
@@ -16,6 +17,7 @@ import type { DraggedItem, InventoryDrag, ItemPlace, ItemSlots } from "./invento
 import { equipmentSlotAt, insideInventory, slotAt, tabAt, type InventoryScreen } from "./inventoryScreen";
 import { articleMenu, bankMenu, inventoryMenu, tellingMenu, wornMenu, type ItemMenu } from "./itemMenu";
 import { tooltipAt } from "./itemTooltip";
+import { playerAt } from "./playerMenu";
 import type { Session } from "./session";
 import { articleAt, insideShop, onShopCross } from "./shopScreen";
 import { storeTarget } from "./storeScreen";
@@ -43,6 +45,10 @@ export interface MouseParts {
   bank: Pick<TalkWindow, "open" | "close">;
   store: Pick<TalkWindow, "open" | "close">;
   trade: Pick<TradeWindow, "isOpen" | "offered">;
+  /** The balls as they are on the screen now. */
+  shownBalls(): readonly BallState[];
+  /** Another player was clicked. */
+  onPlayer(player: BallState, at: Point): void;
 }
 
 /** What the mouse does over the game: shooting, casting spells, dragging items, and the shop, bank and store. */
@@ -128,6 +134,12 @@ export class MouseInput {
     const style = button === 0 && !this.coveredByPanel(x, y) ? styleButtonAt(w, h, x, y) : null;
     if (style) {
       send({ type: "setStyle", style });
+      return;
+    }
+    // On another player: what can be done with that one.
+    const player = button === 0 && !this.coveredByPanel(x, y) ? this.playerAt(x, y, now) : null;
+    if (player) {
+      this.parts.onPlayer(player, { x, y });
       return;
     }
     // Anywhere else on the game: hold the button to shoot or swing there.
@@ -240,6 +252,7 @@ export class MouseInput {
     const covered = this.coveredByPanel(x, y);
     const onTab = inventoryScreen.open && !session.fallen && tabAt(w, h, x, y);
     if (onTab || this.clickableSpell(x, y) || (!covered && styleButtonAt(w, h, x, y))) return "pointer";
+    if (inGame && !covered && this.playerAt(x, y, performance.now())) return "pointer";
     return inGame && !covered ? "crosshair" : "";
   }
 
@@ -268,6 +281,14 @@ export class MouseInput {
     const { send, aiming } = this.parts;
     const msg = aiming.release();
     if (msg) send(msg);
+  }
+
+  /** The other player at this point of the screen, or null; `slack`: pixels next to it that count too. Not in a private battle. */
+  playerAt(x: number, y: number, now: number, slack = 0): BallState | null {
+    const { session, freeCamera, viewZoom, shownBalls } = this.parts;
+    if (freeCamera.on || session.fallen || session.inPrivate || !session.mapId) return null;
+    const at = this.worldPoint(x, y, now);
+    return at && playerAt(at, shownBalls(), session.myId, session.mapId, slack / viewZoom.on(MAPS[session.mapId]));
   }
 
   /** The point of the world under a point of the screen (the camera follows the own ball), or null. */

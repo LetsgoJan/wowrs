@@ -61,10 +61,10 @@ describe("the messages of a trade", () => {
   const parse = (msg: object) => parseClientMessage(JSON.stringify(msg));
 
   it("reads valid ones and refuses others", () => {
-    for (const msg of [{ type: "tradeAsk" }, { type: "tradeAccept" }, { type: "tradeCancel" }, { type: "tradeItem", slot: 27 }, { type: "tradeCoins", coins: 0 }]) {
+    for (const msg of [{ type: "tradeAsk" }, { type: "tradeAsk", to: "7" }, { type: "tradeAccept" }, { type: "tradeCancel" }, { type: "tradeItem", slot: 27 }, { type: "tradeCoins", coins: 0 }]) {
       expect(parse(msg)).toEqual(msg);
     }
-    for (const msg of [{ type: "tradeItem", slot: 28 }, { type: "tradeItem" }, { type: "tradeCoins", coins: -1 }, { type: "tradeCoins", coins: 1.5 }, { type: "tradeCoins", coins: "5" }]) {
+    for (const msg of [{ type: "tradeAsk", to: 7 }, { type: "tradeItem", slot: 28 }, { type: "tradeItem" }, { type: "tradeCoins", coins: -1 }, { type: "tradeCoins", coins: 1.5 }, { type: "tradeCoins", coins: "5" }]) {
       expect(parse(msg)).toBeNull();
     }
     expect(parseServerMessage('{"type":"trade","trade":null,"asked":"Bob"}')).toEqual({ type: "trade", trade: null, asked: "Bob" });

@@ -15,7 +15,7 @@ import type { ChatLine } from "./chat";
 import type { BallChange } from "./stateDelta";
 import { parseAdminRequest, type AdminReply, type AdminRequest } from "./admin";
 import { parseBoardRequest, type BoardReply, type BoardRequest } from "./board";
-import { parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
+import { isName, parseFriendRequest, type FriendReply, type FriendRequest } from "./friends";
 import { BANK_MAX_SLOTS } from "./bank";
 import type { TradeView } from "./trade";
 import type { LeaderboardRow } from "./leaderboard";
@@ -187,8 +187,8 @@ export type ClientMessage =
   /** Near the Shopkeeper, with the store open: sell the item in this inventory slot, or all armour. */
   | { type: "storeSell"; slot: number }
   | { type: "storeSellAll" }
-  /** Ask the nearest player to trade, or accept its request (see Trading in docs/DESIGN.md). */
-  | { type: "tradeAsk" }
+  /** Ask the nearest player (or with `to` the player with this id) to trade, or accept its request (see Trading in docs/DESIGN.md). */
+  | { type: "tradeAsk"; to?: string }
   /** In a trade: offer the item in this inventory slot, or take it back. */
   | { type: "tradeItem"; slot: number }
   /** In a trade: offer this many coins (in all). */
@@ -203,8 +203,8 @@ export type ClientMessage =
   | { type: "arenaSet"; settings: ArenaSettings }
   /** Where the friends are (for a developer: everybody), for the world map. */
   | { type: "mapPlayers" }
-  /** What the progression board shows. */
-  | { type: "progressionAsk" }
+  /** What the progression board shows: the own one, or that of the player with this name. */
+  | { type: "progressionAsk"; name?: string }
   /** Space: drink a health potion from the inventory, if there is one. */
   | { type: "drinkPotion" }
   /** A developer turns its free camera on or off, or lets it watch something else (nothing: its own map; see Free camera in docs/DESIGN.md). */
@@ -305,8 +305,8 @@ export type ServerMessage =
   | ({ type: "arenaInfo" } & ArenaInfo)
   /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
   | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
-  /** Only to the player itself: what its progression board is made of. */
-  | { type: "progression"; facts: ProgressionFacts }
+  /** What a progression board is made of: the own one (name: null), or that of another player; facts: null when there is no such player. */
+  | { type: "progression"; name: string | null; element: Element; facts: ProgressionFacts | null }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -447,6 +447,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "moveItem":
       return isInventorySlot(msg.from) && isInventorySlot(msg.to) ? { type: "moveItem", from: msg.from, to: msg.to } : null;
     case "tradeAsk":
+      if (msg.to === undefined) return { type: "tradeAsk" };
+      return typeof msg.to === "string" && msg.to.length <= 64 ? { type: "tradeAsk", to: msg.to } : null;
     case "tradeAccept":
     case "tradeCancel":
       return { type: msg.type };
@@ -463,7 +465,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "mapPlayers":
       return { type: "mapPlayers" };
     case "progressionAsk":
-      return { type: "progressionAsk" };
+      if (msg.name === undefined) return { type: "progressionAsk" };
+      return isName(msg.name) ? { type: "progressionAsk", name: msg.name } : null;
     case "drinkPotion":
       return { type: "drinkPotion" };
     case "freeCamera": {

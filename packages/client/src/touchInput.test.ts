@@ -11,6 +11,7 @@ const RIGHT = { x: 700, y: 200 };
 const SPAWN = MAPS.town.markers.find((m) => m.type === "playerSpawn")!;
 const HERE = { x: (SPAWN.tileX + 0.5) * TILE_SIZE, y: (SPAWN.tileY + 0.5) * TILE_SIZE };
 const BUTTON = { x: 400, y: 390 };
+const PLAYER_Y = 150;
 const ITEM = { x: 400, y: 360 };
 
 function setup() {
@@ -36,9 +37,11 @@ function setup() {
     viewZoom: { zoomBy: (_, factor) => void zooms.push(factor) },
     onStatsPanel: ({ x, y }) => x < 50 && y < 50,
     onStatsTap: () => void mouse.push("stats"),
+    onPlayer: (player) => void mouse.push(`player ${player.id}`),
     openMenu: (menu) => void mouse.push(`menu ${menu.title}`),
     mouse: {
       hasControlAt: (_, y) => y > 350,
+      playerAt: (_, y) => (y === PLAYER_Y ? ({ id: "bob" } as BallState) : null),
       menuAt: (_, y) => (y === ITEM.y ? item : null),
       move: (at) => void mouse.push(at ? "move" : "away"),
       press: () => void mouse.push("press"),
@@ -55,6 +58,17 @@ describe("TouchInput", () => {
   let t: ReturnType<typeof setup>;
   beforeEach(() => {
     t = setup();
+  });
+
+  it("opens the menu of a player that is tapped, on both halves, but not while a stick is pushed", () => {
+    for (const x of [LEFT.x, RIGHT.x]) {
+      t.touch.down(1, { x, y: PLAYER_Y }, 0);
+      t.touch.up(1, { x, y: PLAYER_Y }, 80);
+    }
+    expect([t.mouse, t.sent]).toEqual([["player bob", "player bob"], []]);
+    t.touch.down(1, { x: LEFT.x, y: PLAYER_Y + 60 }, 0);
+    t.touch.up(1, { x: LEFT.x, y: PLAYER_Y }, 80);
+    expect(t.mouse).toHaveLength(2);
   });
 
   it("walks with a finger on the left half, until it lets go", () => {

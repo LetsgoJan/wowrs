@@ -8,6 +8,7 @@ import {
   PLACEMENT_MATCHES,
   RANKINGS,
   RANK_KEPT,
+  SECRET_FEATS,
   boardPlacesAt,
   count,
   itemFeat,
@@ -86,6 +87,11 @@ export function matchFeats(name: string, matches: readonly ArenaMatch[]): MatchF
     }
   }
   return feats;
+}
+
+/** The secrets of the board that a player with this progress did not find yet. */
+export function unknownSecrets(progress: SavedProgress | undefined): string[] {
+  return SECRET_FEATS.filter((id) => !progress?.feats?.[id]);
 }
 
 /** What the board of a character is made of. */

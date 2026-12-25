@@ -37,6 +37,16 @@ describe("characters", () => {
     expect(await characters.register("b", "Alice", "9999", IP)).toEqual({ type: "joinError", error: "taken" });
   });
 
+  it("gives the progress of anybody by name, in the game or not", async () => {
+    const { world, characters } = setup();
+    await characters.register("a", "Alice", "1234", IP);
+    world.worldOf("a")!.player("a")!.coins = 7;
+    expect(characters.progressOfName("Alice")?.coins).toBe(7);
+    characters.leave("a");
+    expect(characters.progressOfName("Alice")?.coins).toBe(7);
+    expect(characters.progressOfName("Bob")).toBeUndefined();
+  });
+
   it("keeps the IP address a character was last played from", async () => {
     const { store, characters } = setup();
     await characters.register("a", "Alice", "1234", IP);

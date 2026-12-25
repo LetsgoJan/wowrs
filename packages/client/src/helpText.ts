@@ -147,6 +147,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["{teleport}", "Teleport to the other land, near a Wizard"],
   ["{recall}", "Recall to the town"],
   ["{trade}", "Ask the nearest player to trade, or accept when you are asked"],
+  ["Click a player", "Trade with that player, or see its progression"],
   ["{inventory}", "Open or close the inventory, with your equipment and skills"],
   ["Click", "On an item: use it or put it on. On a spell at the bottom of the screen: the same as its key"],
   ["Drag an item", "Move it to another slot of your inventory"],
@@ -165,6 +166,7 @@ const TOUCH_CONTROLS: readonly (readonly [string, string])[] = [
   ["The round button", "Do what it says: talk, shop, work, search, hand in. For some jobs you hold it"],
   ['"Teleport"', "Teleport to the other land. It is there near a Wizard"],
   ['"Trade"', "Ask the nearest player to trade, or accept when you are asked"],
+  ["Tap a player", "Trade with that player, or see its progression"],
   ["The sword, the bow and the staff", "Fight in melee, ranged or magic"],
   ["The spells at the bottom", "Switch to that element, if its spell is not locked"],
   ["The little house at the bottom", "Recall to the town"],
@@ -501,6 +503,10 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     blocks: [
       `Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing. The board next to that door sets what is fought there: a free for all, a duel between two players (for coins, if you like) or a ranked match for arena rating, with your own levels or with balanced levels, the same for everybody. It also shows the match history. In the arena a sword reaches ${ARENA_SWING_FACTOR} times as far, and nobody heals: no health potions and no regeneration. You can fight the same creature together.`,
       `Trade items and coins with {trade}: it asks the nearest player, who also presses {trade}. Click items in your inventory to offer them. Nothing changes hands until both of you accept, and every change of an offer takes back both accepts. Look well before you accept: it cannot be undone. Some items cannot be traded, such as those of a quest and the teleport scroll.`,
+      {
+        keys: "Click on a player to trade with that one, or to see its progression board. You can see the board of everybody: use the button with the three dots next to a name in the friends window or on the leaderboard.",
+        touch: "Tap on a player to trade with that one, or to see its progression board. You can see the board of everybody: use the button with the three dots next to a name in the friends window or on the leaderboard.",
+      },
       `Chat with {chat}: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
       {
         keys: `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,

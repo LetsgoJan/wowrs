@@ -74,7 +74,7 @@ export function isFriendReply(msg: { type: string }): msg is FriendReply {
   return msg.type === "friends" || msg.type === "friendMessages" || msg.type === "friendError" || msg.type === "friendsOnline";
 }
 
-const isName = (value: unknown): value is string => typeof value === "string" && value.length <= NAME_MAX;
+export const isName = (value: unknown): value is string => typeof value === "string" && value.length <= NAME_MAX;
 
 /** Reads a message about friends from a client; null when it is not (a right) one. */
 export function parseFriendRequest(msg: Record<string, unknown>): FriendRequest | null {

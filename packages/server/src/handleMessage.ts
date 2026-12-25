@@ -40,7 +40,7 @@ export function handleMessage(
 
   switch (msg.type) {
     case "tradeAsk":
-      world.trades.ask(id);
+      world.trades.ask(id, msg.to);
       break;
     case "tradeItem":
       world.trades.toggleItem(id, msg.slot);

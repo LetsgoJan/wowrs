@@ -1,4 +1,4 @@
-import { PROGRESSION_BRANCHES, progressionCount, progressionTree, type Element, type ProgressionFacts, type ProgressionNode, type ProgressionState } from "@prymoris/shared";
+import { PROGRESSION_BRANCHES, progressionCount, progressionTree, type Element, type ProgressionNode, type ProgressionState, type ServerMessage } from "@prymoris/shared";
 import { button, element } from "./dom";
 import { BRANCH_COLORS, BoardDrawing, colorOf, type BoardView } from "./progressionDrawing";
 import { drawProgressionIcon } from "./progressionIcons";
@@ -49,11 +49,15 @@ export class ProgressionWindow {
   private pointers = new Map<number, { x: number; y: number }>();
   private dragged = false;
   private frame = 0;
-  private ask: () => void;
+  /** Whose board it is: the name of another player, or null for the own one. */
+  private whose: string | null = null;
+  private title = document.querySelector<HTMLElement>("#progression-title")!;
+  private name = document.querySelector<HTMLElement>("#progression-name")!;
+  private ask: (name: string | null) => void;
   private flight: { from: BoardView; to: BoardView; start: number } | null = null;
 
-  /** `ask` asks the server how far the player is. */
-  constructor(ask: () => void) {
+  /** `ask` asks the server how far the player with this name is (null: the own one). */
+  constructor(ask: (name: string | null) => void) {
     this.ask = ask;
     this.canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -72,16 +76,27 @@ export class ProgressionWindow {
     new ResizeObserver(() => this.redraw()).observe(this.canvas);
   }
 
-  /** The window opened; outside the game there is nothing to show. */
-  opened(inGame: boolean, own: Element | undefined): void {
-    this.own = own ?? this.own;
+  /** The window opened, for the board of this player (null: the own one); outside the game there is nothing to show. */
+  opened(inGame: boolean, whose: string | null): void {
+    if (whose !== this.whose) this.reset();
+    this.whose = whose;
+    this.root.classList.toggle("other", whose !== null);
+    this.title.textContent = whose === null ? "Progression" : "Progression of";
+    this.name.textContent = whose ?? "";
     this.note.textContent = inGame ? "" : "Join the game to see your progress.";
     if (!inGame) this.reset();
-    else this.ask();
+    else this.ask(whose);
   }
 
-  /** How far the player is, from the server. */
-  receive(facts: ProgressionFacts): void {
+  /** How far a player is, from the server. */
+  receive({ name, element: own, facts }: Extract<ServerMessage, { type: "progression" }>): void {
+    if (name !== this.whose) return; // an answer for a board that is no longer looked at
+    if (!facts) {
+      this.reset();
+      this.note.textContent = "There is no player with this name.";
+      return;
+    }
+    this.own = own;
     const tree = progressionTree(facts);
     this.board = progressionLayout(tree);
     this.drawing = new BoardDrawing(this.board, this.own);
