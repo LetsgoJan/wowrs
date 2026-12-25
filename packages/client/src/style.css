@@ -1557,13 +1557,18 @@ li.board-row:hover {
   padding: 2px;
 }
 
-/* ---- The progression board: almost the whole screen ---- */
+/* ---- The progression board: the whole screen ---- */
 
 #progression {
-  width: calc(100vw - 24px);
-  height: calc(100vh - 24px);
-  box-sizing: border-box;
-  padding: 8px 12px 12px;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: #1a1411;
+  box-shadow: none;
+  transform: none;
 }
 
 #progression:not([hidden]) {
@@ -1576,7 +1581,7 @@ li.board-row:hover {
   display: flex;
   align-items: center;
   gap: 24px;
-  margin: 0 44px 8px 6px;
+  margin: 8px 56px 2px 18px;
 }
 
 #progression h2 {
@@ -1621,7 +1626,7 @@ li.board-row:hover {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--gold-dark);
+  border-top: 1px solid var(--gold-dark);
   background: #15110e;
 }
 
@@ -1788,15 +1793,18 @@ li.board-row:hover {
   }
 }
 
+/* Also over the buttons in the top right corner. */
 body.touch #progression {
-  width: calc(100vw - 80px);
-  height: calc(var(--view-height, 100vh) - 8px);
-  padding: 4px 6px 6px;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
   overflow: hidden;
+  transform: none;
 }
 
 body.touch #progression header {
-  margin: 0 42px 4px 0;
+  margin: 4px 50px 0 6px;
 }
 
 body.touch #progression-tabs {

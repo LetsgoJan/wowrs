@@ -285,6 +285,7 @@ function showDeath(): void {
   arena.close();
   trade.show(null, null);
   dialog.show(null);
+  menu.closeProgression();
   const inTrial = session.inPrivate === "trial";
   const advice = deathAdvice(session.newcomer, inTrial);
   deathAdvicePanel.hidden = advice === null;

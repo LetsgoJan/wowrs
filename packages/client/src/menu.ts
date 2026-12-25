@@ -143,6 +143,11 @@ export class Menu {
     this.show(null);
   }
 
+  /** The progression board covers the whole screen: it closes when there is something below it to see. */
+  closeProgression(): void {
+    if (!this.windows.progression.hidden) this.show(null);
+  }
+
   /** The debug tab is only there in the game, on a server that allows debug features. */
   allowDebug(allowed: boolean): void {
     const tab = this.tabs.find((t) => t.dataset.tab === "debug")!;

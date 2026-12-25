@@ -2277,7 +2277,7 @@ The attack on the village:
   2 seconds. On the title screen it only says to join the game first.
 
 ## Progression
-- A window from the menu that fills almost the whole screen: a board with everything there is to do in the game, as a tree
+- A window from the menu that fills the whole screen (the cross, Escape or dying closes it): a board with everything there is to do in the game, as a tree
   that grows from the player in the middle, and how far the player is. It only shows progress: nothing on it gives a reward or
   unlocks something. On the title screen it says to join the game first.
 - Drag to move over it, zoom with the wheel, two fingers or the buttons + and -; a third button shows the whole board. Above it
