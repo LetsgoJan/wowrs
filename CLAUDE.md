@@ -63,6 +63,13 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - Game rules and constants live in shared or server, never in the client.
 - New game logic always gets tests (vitest). Keep logic separate from rendering so it can be tested headless.
 
+## Landscape rules (every map or sketch with land)
+- Borders of areas never line up: neighbouring areas must not end on the same horizontal or vertical line, and no border
+  (also a coast, a mountain edge or a snow line) runs straight for long.
+- No recognizable shapes in nature: no squares, rectangles, circles or ovals. Only what people built may have them.
+- Areas reach into each other in all directions, with both big and small spurs, bays and loose patches on both sides.
+- Look at the whole map before showing it, and check these rules.
+
 ## Game specification
 The full game rules are in docs/DESIGN.md. Do not read it whole: list its table of contents
 (the `## ` and `### ` headings), then read the sections relevant to the task, and always the
