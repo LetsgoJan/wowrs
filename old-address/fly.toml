@@ -1,4 +1,4 @@
-# The app of the old address, wowrs.fly.dev: it only sends players on to https://prymoris.fly.dev (see docs/HOSTING.md).
+# The app of the old address, wowrs.fly.dev: it only tells players that the game moved to https://prymoris.fly.dev (see docs/HOSTING.md).
 # Deploy it from this folder: fly deploy
 app = "wowrs"
 primary_region = "fra"

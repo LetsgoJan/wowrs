@@ -1,23 +1,47 @@
 import { createServer } from "node:http";
 
-/** Sends everyone who opens the old address of the game to the new one (see docs/HOSTING.md). */
+/** Tells everyone who opens the old address of the game that it moved to the new one (see docs/HOSTING.md). */
 const NEW_ADDRESS = "https://prymoris.fly.dev/";
 
 // The script is in /assets/, like that of the game: a page of the game that is still open sees another script than
-// its own there, takes it for an update and reloads itself, and so it goes to the new address too.
+// its own there, takes it for an update and reloads itself, and so it shows this page too.
 const PAGE = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Prymoris</title>
+    <title>We have moved - Prymoris</title>
     <link rel="canonical" href="${NEW_ADDRESS}" />
-    <script src="/assets/moved.js"></script>
-    <style>body { background: #000; color: #e8c467; font-family: serif; text-align: center; padding-top: 30vh; } a { color: inherit; }</style>
+    <script defer src="/assets/moved.js"></script>
+    <style>
+      body {
+        box-sizing: border-box; min-height: 100vh; margin: 0; padding: 24px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 30%, #3a2440, #0d0a14 70%);
+        color: #f3e6c8; font: 20px/1.5 Georgia, serif; text-align: center;
+      }
+      h1 { margin: 0 0 12px; color: #e8c467; font-size: clamp(34px, 8vw, 60px); line-height: 1.1; }
+      p { max-width: 560px; margin: 0 0 14px; }
+      a {
+        margin: 14px 0 22px; padding: 14px 30px; border: 2px solid #2a1608; border-radius: 6px;
+        background: linear-gradient(#7a4a22, #55300f); color: #ffe2a0; font-size: 24px; text-decoration: none;
+      }
+      a:hover, a:focus-visible { background: linear-gradient(#8f5a2c, #6a3f17); outline: 2px solid #e8c467; }
+      small { max-width: 480px; color: #b9a98a; font-size: 16px; }
+    </style>
   </head>
-  <body><p>The game moved to <a href="${NEW_ADDRESS}">prymoris.fly.dev</a>.</p></body>
+  <body>
+    <h1>We have moved!</h1>
+    <p>WoWRS is now called <strong>Prymoris</strong>, and the game has a new address.</p>
+    <a id="play" href="${NEW_ADDRESS}">Play at prymoris.fly.dev</a>
+    <p>Your account and character moved along: log in with the same name and PIN.</p>
+    <small>Guests start with a new character there. Remember to update your bookmark.</small>
+  </body>
 </html>
 `;
+
+/** Enter goes to the new address right away. */
+const SCRIPT = `document.getElementById("play").focus();`;
 
 const server = createServer((req, res) => {
   const script = req.url === "/assets/moved.js";
@@ -25,7 +49,7 @@ const server = createServer((req, res) => {
     "Content-Type": script ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8",
     "Cache-Control": "no-cache",
   });
-  res.end(script ? `location.replace(${JSON.stringify(NEW_ADDRESS)});` : PAGE);
+  res.end(script ? SCRIPT : PAGE);
 });
 server.listen(Number(process.env.PORT ?? 8080), "0.0.0.0");
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(0));

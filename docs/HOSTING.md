@@ -102,6 +102,6 @@ a guest from prymoris.fly.dev is another guest on itch.io; an account works on b
 
 ## The old address
 A Fly app cannot get another name, so the game moved to a new app, `prymoris`, with a volume made from a snapshot of the
-old one. The old app, `wowrs`, only sends players on to the new address (`old-address/`, deployed from that folder with
+old one. The old app, `wowrs`, only shows that the game moved, with a button to the new address (`old-address/`, deployed from that folder with
 `fly deploy`). Its volume `wowrs_data` still has the characters of the moment of the move, as a backup.
 A browser keeps its storage per address: guests and settings of the old address are not known at the new one, accounts are.
