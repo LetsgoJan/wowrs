@@ -2436,13 +2436,6 @@ body.touch #trade-status {
   background: rgba(120, 90, 40, 0.85);
 }
 
-#touch-inventory canvas {
-  display: block;
-  width: 34px;
-  height: 34px;
-  margin: 0 auto;
-}
-
 #touch-buttons svg {
   width: 28px;
   height: 28px;
