@@ -32,7 +32,9 @@ import { SoundPlayer } from "./audio/player";
 import { listenToKeyboard, type InputHandlers } from "./input";
 import { element } from "./dom";
 import { styleTriangle } from "./helpPictures";
+import { controlText } from "./controlText";
 import { keys, loadKeyboardLayout } from "./keyBindings";
+import { watchVisibleArea } from "./visibleArea";
 import { ChatBox } from "./chatBox";
 import { ChatPanel } from "./chatPanel";
 import type { ActionHint } from "./actionHint";
@@ -281,7 +283,7 @@ function showDeath(): void {
   const advice = deathAdvice(session.newcomer, inTrial);
   deathAdvicePanel.hidden = advice === null;
   if (advice !== null) {
-    const triangle = inTrial ? [styleTriangle(210), element("p", "", keys.text(TRIANGLE_TEXT))] : [];
+    const triangle = inTrial ? [styleTriangle(210), element("p", "", controlText(TRIANGLE_TEXT))] : [];
     deathAdvicePanel.replaceChildren(element("p", "advice", advice), ...triangle);
   }
   respawnButton.disabled = false;
@@ -639,12 +641,15 @@ const touchButtons = new TouchButtons({
 });
 watchTouchMode((on) => {
   tutorialPanel.touchModeChanged();
+  menu.touchModeChanged();
   if (!on || session.myId) return;
   // The chat and the inventory begin closed: they take the room of the thumbs.
   chatBox.setCollapsed(true);
   chatPanel.update();
   inventoryScreen.reset();
 });
+
+watchVisibleArea();
 
 /** Shows the buttons of a touch screen for what the player can do now. */
 function updateTouchButtons(me: BallState, balls: readonly BallState[], now: number): void {

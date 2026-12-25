@@ -11,6 +11,7 @@ import {
   type ItemType,
   type ShopArticle,
 } from "@prymoris/shared";
+import { touchText } from "./controlText";
 import { element } from "./dom";
 
 /**
@@ -80,7 +81,7 @@ export function wornMenu(item: ItemType, slot: EquipmentSlot): ItemMenu {
 export function articleMenu(article: ShopArticle, sold: string | null): ItemMenu {
   return {
     title: ITEMS[article.item].name,
-    text: article.description.replace("press {teleport}", "tap Teleport"),
+    text: touchText(article.description),
     choices: sold ? [] : [{ label: `Buy for ${article.price.toLocaleString("en-US")} coins`, message: { type: "buy", item: article.item as Extract<ClientMessage, { type: "buy" }>["item"] } }],
     tap: !sold,
     drag: false,

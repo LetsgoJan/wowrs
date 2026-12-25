@@ -23,7 +23,7 @@ import type { FreeCamera } from "./freeCamera";
 import type { FriendsWindow } from "./friendsWindow";
 import type { InventoryScreen } from "./inventoryScreen";
 import { restartsClock } from "./jobViews/common";
-import { keys } from "./keyBindings";
+import { controlText } from "./controlText";
 import type { LeaderboardWindow } from "./leaderboardWindow";
 import type { Menu } from "./menu";
 import type { PetsWindow } from "./petsWindow";
@@ -120,11 +120,11 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       session.actionHint = msg.text;
       return;
     case "notice":
-      effects.notice.show(msg.text, now);
+      effects.notice.show(controlText(msg.text), now);
       sounds.add({ sound: "buzz" });
       return;
     case "questNews":
-      effects.notice.show(msg.text, now);
+      effects.notice.show(controlText(msg.text), now);
       sounds.add({ sound: "chime" });
       return;
     case "fade":
@@ -134,7 +134,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       effects.potionCooldown.start(msg.ms, now);
       return;
     case "speech":
-      effects.speech.show(msg.npcId, keys.text(msg.text), now);
+      effects.speech.show(msg.npcId, controlText(msg.text), now);
       sounds.add({ sound: "murmur" });
       return;
     case "coins":
@@ -178,7 +178,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return;
     case "trade":
       if (msg.asked !== null && msg.asked !== session.askedToTrade) {
-        effects.notice.show(`${msg.asked} wants to trade. Press ${keys.label("trade")} to trade`, now);
+        effects.notice.show(`${msg.asked} wants to trade. ${controlText("Press {trade} to trade")}`, now);
         sounds.add({ sound: "chime" });
       }
       session.askedToTrade = msg.asked;

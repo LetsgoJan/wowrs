@@ -239,7 +239,7 @@
       <svg viewBox="0 0 120 170" aria-hidden="true">
         <path d="M60 4L114 72H82V166H38V72H6Z" />
       </svg>
-      <p>New here? Click the i to see how to play.</p>
+      <p>New here? <span class="with-mouse">Click</span><span class="with-touch">Tap</span> the i to see how to play.</p>
     </div>
 
     <nav id="menu" aria-label="Menu">
@@ -396,7 +396,7 @@
     <section id="pets" class="panel window" role="dialog" aria-label="Pets" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <h2>Pets</h2>
-      <p class="note">Level 99 in an element unlocks its pet. Click a pet to take it along, click it again to put it away.</p>
+      <p class="note">Level 99 in an element unlocks its pet. <span class="with-mouse">Click a pet to take it along, click it again</span><span class="with-touch">Tap a pet to take it along, tap it again</span> to put it away.</p>
       <div id="pets-slots"></div>
     </section>
 
@@ -464,6 +464,7 @@
         <button type="button" role="tab" data-map-tab="frelyord" aria-selected="false">Frelyord</button>
       </div>
       <select id="world-map-watch" aria-label="Watch with the free camera" hidden></select>
+      <div class="world-map-view">
       <div class="world-map-sheet">
         <canvas id="world-map-canvas" role="img" aria-label="A map of Driftmoor and the lands around it"></canvas>
         <div id="world-map-players"></div>
@@ -472,6 +473,7 @@
           <path d="M0 0C-3 -8 -10 -13 -10 -20A10 10 0 0 1 10 -20C10 -13 3 -8 0 0Z" fill="#c62828" stroke="#2b0d0a" stroke-width="2" />
           <circle cy="-20" r="3.8" fill="#fff4d8" />
         </svg>
+      </div>
       </div>
       <p id="world-map-where"></p>
       <p id="world-map-frelyord" hidden></p>

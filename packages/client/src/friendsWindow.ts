@@ -1,5 +1,6 @@
 import { FRIEND_MESSAGE_MAX, friendNews, type FriendMessage, type FriendReply, type FriendRequest, type FriendRow } from "@prymoris/shared";
 import { ageText } from "./boardText";
+import { controlText } from "./controlText";
 import { button, element } from "./dom";
 import { badgeText, messageAuthor, newsArrived, onlineStatus, sortedFriends } from "./friendsText";
 
@@ -75,7 +76,7 @@ export class FriendsWindow {
       if (this.talkingWith === null) return;
       if (!this.removeArmed) {
         this.removeArmed = true;
-        this.removeButton.textContent = "Click again to remove";
+        this.removeButton.textContent = controlText("Click again to remove");
         return;
       }
       this.handlers.send({ type: "friendRemove", name: this.talkingWith });

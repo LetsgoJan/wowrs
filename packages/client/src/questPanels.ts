@@ -1,6 +1,8 @@
 import type { DialogPicture, DialogView, QuestView } from "@prymoris/shared";
 import { elementRows, elementWheel, styleTriangle } from "./helpPictures";
+import { controlText } from "./controlText";
 import { keys } from "./keyBindings";
+import { touchMode } from "./touchMode";
 
 /** The conversation a player is in, and the quest log (see Quests in docs/DESIGN.md). */
 
@@ -57,13 +59,14 @@ export class DialogPanel {
     this.root.hidden = view === null;
     if (!view) return;
     this.root.querySelector("h2")!.textContent = view.speaker;
-    this.root.querySelector("p")!.textContent = keys.text(view.text);
+    this.root.querySelector("p")!.textContent = controlText(view.text);
     this.root.querySelector(".picture")!.replaceChildren(...(view.picture ? [PICTURES[view.picture]()] : []));
     const buttons = view.options.map((text, i) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "answer";
-      button.textContent = view.options.length === 1 ? `${text} (${keys.label("action")})` : `${i + 1}. ${text}`;
+      // With fingers there is no key or number to choose it with.
+      button.textContent = touchMode.on ? text : view.options.length === 1 ? `${text} (${keys.label("action")})` : `${i + 1}. ${text}`;
       button.addEventListener("click", () => this.choose(i));
       return button;
     });

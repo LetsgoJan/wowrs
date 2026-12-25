@@ -1,7 +1,8 @@
 import { button, element } from "./dom";
+import { controlText } from "./controlText";
 import { keys } from "./keyBindings";
 import { creaturePicture, elementRows, elementWheel, iconPicture, styleTriangle } from "./helpPictures";
-import { HELP_TOPICS, SUMMARY_PLACES, type HelpBlock, type HelpTable } from "./helpText";
+import { HELP_TOPICS, SUMMARY_PLACES, helpTopic, type HelpBlock, type HelpTable } from "./helpText";
 
 /**
  * The help window (see Menu in docs/DESIGN.md), with two tabs: the summary shows the damage bonuses and where
@@ -27,8 +28,8 @@ function table({ head, rows }: HelpTable): HTMLElement {
       "tr",
       "",
       ...row.map((cell) => {
-        if (typeof cell === "string") return element("td", "", keys.text(cell));
-        return element("td", "", element("span", "help-cell", ...(cell.icon ? [iconPicture(cell.icon)] : []), keys.text(cell.text)));
+        if (typeof cell === "string") return element("td", "", controlText(cell));
+        return element("td", "", element("span", "help-cell", ...(cell.icon ? [iconPicture(cell.icon)] : []), controlText(cell.text)));
       }),
     ),
   );
@@ -36,7 +37,7 @@ function table({ head, rows }: HelpTable): HTMLElement {
 }
 
 function block(b: HelpBlock): HTMLElement {
-  if (typeof b === "string") return element("p", "", keys.text(b));
+  if (typeof b === "string") return element("p", "", controlText(b));
   return "heading" in b ? element("h4", "", b.heading) : table(b.table);
 }
 
@@ -59,15 +60,16 @@ export class HelpWindow {
     }
   }
 
-  private showContents(): void {
-    const topics = HELP_TOPICS.map((_, i) => element("li", "", button("", HELP_TOPICS[i].title, () => this.showTopic(i))));
+  /** The list of topics; also when the player goes on with fingers or with keys. */
+  showContents(): void {
+    const topics = HELP_TOPICS.map((_, i) => element("li", "", button("", helpTopic(i).title, () => this.showTopic(i))));
     this.details.replaceChildren(element("ol", "help-contents", ...topics));
     this.details.scrollTop = 0;
   }
 
   private showTopic(index: number): void {
-    const { title, blocks } = HELP_TOPICS[index];
-    const next = HELP_TOPICS.at(index + 1);
+    const { title, blocks } = helpTopic(index);
+    const next = index + 1 < HELP_TOPICS.length ? helpTopic(index + 1) : null;
     this.details.replaceChildren(
       button("help-link", "‹ All topics", () => this.showContents()),
       element("h3", "", title),

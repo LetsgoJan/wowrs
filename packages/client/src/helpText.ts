@@ -1,3 +1,4 @@
+import { touchMode } from "./touchMode";
 import {
   ANCIENT_ELEMENT_MS,
   ANCIENT_WAKE_MS,
@@ -119,6 +120,18 @@ export interface HelpTopic {
   title: string;
   blocks: readonly HelpBlock[];
 }
+/** A paragraph that is another one on a touch screen. (Keys and "click" alone change by themselves, see controlText.ts.) */
+interface ByControls {
+  keys: string;
+  touch: string;
+}
+/** A topic with the texts for both ways to play. */
+interface WrittenTopic {
+  title: string;
+  blocks: readonly (HelpBlock | ByControls)[];
+  /** The whole topic on a touch screen. */
+  touch?: HelpTopic;
+}
 
 const elementCell = (element: Element, level?: number): HelpCell => ({ icon: { element }, text: capitalize(element) + (level === undefined ? "" : ` ${level}`) });
 const names = (elements: readonly Element[]) => elements.map(capitalize).join(", ");
@@ -143,6 +156,22 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["{inspect} (hold)", "See all your stats, and the level and XP of every element in your combat style"],
   ["{chat}", "Type a chat message. Enter sends it"],
   ["Escape", "Close what is open"],
+];
+
+const TOUCH_CONTROLS: readonly (readonly [string, string])[] = [
+  ["The left half of the screen", "Put your thumb down and push: you walk that way"],
+  ["The right half of the screen", "Push: attack in that direction, for as long as you push. Tap: one attack on the closest creature in reach"],
+  ["Two fingers on the same half", "Move them apart to zoom in, together to zoom out. Not inside a house"],
+  ["The round button", "Do what it says: talk, shop, work, search, hand in. For some jobs you hold it"],
+  ['"Teleport"', "Teleport to the other land. It is there near a Wizard"],
+  ['"Trade"', "Ask the nearest player to trade, or accept when you are asked"],
+  ["The sword, the bow and the staff", "Fight in melee, ranged or magic"],
+  ["The spells at the bottom", "Switch to that element, if its spell is not locked"],
+  ["The little house at the bottom", "Recall to the town"],
+  ["The potion in the corner", "Drink a health potion from your inventory"],
+  ["The bag, the book and the speech bubble", "Open or close your inventory, the quest log and the chat"],
+  ["An item", "Tap it to use it or put it on. Hold your finger on it to read what it does and to drop it. Drag it to move it"],
+  ["Your health in the corner", "Tap it to see all your stats, and the level and XP of every element in your combat style. Tap it again to close them"],
 ];
 
 /** Which way something lies, seen from a point: "north-west". */
@@ -243,12 +272,19 @@ const JOB_PLACES: Record<(typeof JOB_IDS)[number], string> = {
   brewing: "The brewery, in the town",
 };
 
-export const HELP_TOPICS: readonly HelpTopic[] = [
-  { title: "Keys", blocks: ["You can choose other keys in the settings, under Keys.", { table: { head: ["Key", "What it does"], rows: KEYS } }] },
+export const HELP_TOPICS: readonly WrittenTopic[] = [
+  {
+    title: "Keys",
+    blocks: ["You can choose other keys in the settings, under Keys.", { table: { head: ["Key", "What it does"], rows: KEYS } }],
+    touch: { title: "Controls", blocks: ["Hold your phone sideways. Walk with your left thumb and attack with your right one, both at the same time.", { table: { head: ["Where", "What it does"], rows: TOUCH_CONTROLS } }] },
+  },
   {
     title: "Fighting",
     blocks: [
-      "Click with the left mouse button to attack in the direction of the mouse. Hold it to go on attacking. Touching a creature does nothing.",
+      {
+        keys: "Click with the left mouse button to attack in the direction of the mouse. Hold it to go on attacking. Touching a creature does nothing.",
+        touch: "Push with your right thumb to attack in that direction, and keep pushing to go on. A tap there attacks the closest creature in reach once. Walking into a creature does nothing.",
+      },
       "10 attack is 10 damage per second. Most creatures attack as often as you do; some hit less often, with one big hit.",
       "Several creatures at once each attack you at full strength, so fight them one at a time when you can.",
       "Players can fight the same creature together. Each of you gets XP for your own damage.",
@@ -272,9 +308,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: "Combat styles",
     blocks: [
-      "You fight in one of three combat styles: melee, ranged or magic. Switch with {melee}, {ranged} and {magic}, or click the sword, bow or staff left of the spells.",
-      `Melee: click to swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far): one with your full attack, two with ${SWING_PERCENTS[1]}% each, three with ${SWING_PERCENTS[2]}% and four or more with ${SWING_PERCENTS[3]}%. Swinging does not slow you down.`,
-      `Ranged and magic: hold the left mouse button to shoot towards the mouse. Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second to one creature; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
+      {
+        keys: "You fight in one of three combat styles: melee, ranged or magic. Switch with {melee}, {ranged} and {magic}, or click the sword, bow or staff left of the spells.",
+        touch: "You fight in one of three combat styles: melee, ranged or magic. Switch with the sword, the bow and the staff left of the spells.",
+      },
+      `Melee: you swing your sword, once every ${seconds(MELEE_INTERVAL_MS)}. It hits every creature in a small fan in front of you (${MELEE_RANGE} far): one with your full attack, two with ${SWING_PERCENTS[1]}% each, three with ${SWING_PERCENTS[2]}% and four or more with ${SWING_PERCENTS[3]}%. Swinging does not slow you down.`,
+      { keys: "Ranged and magic: hold the left mouse button to shoot towards the mouse.", touch: "Ranged and magic: keep pushing with your right thumb to shoot in that direction." },
+      `Ranged shoots small, quick projectiles (${PROJECTILES.ranged.range} far), magic large, slow ones (${PROJECTILES.magic.range} far). Each style does the same damage per second to one creature; a projectile hits the first creature in its way, in the element you have when you shoot it. While you shoot you walk ${SHOOTING_SLOW_PERCENT}% slower.`,
       `Melee does +${Math.round((STYLE_BONUS - 1) * 100)}% damage to ranged, ranged to magic, and magic to melee. This comes on top of the elements. Every creature fights in a style too: those of ranged and magic shoot at you from a distance.`,
       "A creature you hurt comes after you.",
     ],
@@ -287,7 +327,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every ${HEALTH_LEVELS_PER_STEP} levels of all ${START_TOTAL_LEVEL} together. A new player has ${playerMaxHealth(START_TOTAL_LEVEL)}.`,
       "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
       "The level of an element is the best of its three combat styles. When this help speaks of an average level, it is the average of your seven elements.",
-      "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold {inspect} to see those of your combat style. The skills in your inventory show them all.",
+      {
+        keys: "Levels get slower and slower: each one takes about 10% more XP than the one before. Hold {inspect} to see those of your combat style. The skills in your inventory show them all.",
+        touch: "Levels get slower and slower: each one takes about 10% more XP than the one before. Tap your health in the corner to see those of your combat style. The skills in your inventory show them all.",
+      },
     ],
   },
   {
@@ -323,7 +366,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         },
       },
       "Click the scroll in your inventory once, and you can teleport for good: press {teleport} near a Wizard to travel between the town and Frelyord, for free.",
-      `Recall: press {recall} anywhere and stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
+      { keys: "Recall: press {recall}, wherever you are.", touch: "Recall: tap the little house at the bottom of the screen, wherever you are." },
+      `Stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
     ],
   },
   {
@@ -351,8 +395,11 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
       `The Captain in the barracks, in the north-west of the town, pays you for hunting: he gives you a bounty to defeat ${BOUNTY_KILLS} different creatures of one kind in the mountains, Stonecrown and Frostpeak. Each one counts only once and gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins. How far you are stands below your health and under Bounties in the menu. You can always ask him for something else.`,
-      "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
-      "The buttons below your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
+      {
+        keys: "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
+        touch: "Tap an item to use it, or drag it to another slot. Hold your finger on it to read what it does and to drop it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
+      },
+      "The buttons next to your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
     ],
   },
   {
@@ -423,7 +470,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     title: "Quests",
     blocks: [
       "A quest is a story. The quest log ({questLog}) keeps what you saw and heard, but not what it means or what to do next: that is up to you. Read what people say, and look around.",
-      "Press {action} at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
+      {
+        keys: "Press {action} at a person or a place of the quest. Choose an answer with the mouse or its number. If you walk away you can simply begin the talk again.",
+        touch: "Tap the round button at a person or a place of the quest, and then an answer. If you walk away you can simply begin the talk again.",
+      },
       "The story is your own. How far you are decides who and what you see: somebody who talks to you may be nowhere to be seen for a friend.",
       "Forty Paces begins on the cape of the Driftmoor Coast, after a storm. Follow the south road out of the town. Come with an average level of 35 or more: nobody can help you in the last fight.",
     ],
@@ -452,7 +502,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       `Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing. The board next to that door sets what is fought there: a free for all, a duel between two players (for coins, if you like) or a ranked match for arena rating, with your own levels or with balanced levels, the same for everybody. It also shows the match history. In the arena a sword reaches ${ARENA_SWING_FACTOR} times as far, and nobody heals: no health potions and no regeneration. You can fight the same creature together.`,
       `Trade items and coins with {trade}: it asks the nearest player, who also presses {trade}. Click items in your inventory to offer them. Nothing changes hands until both of you accept, and every change of an offer takes back both accepts. Look well before you accept: it cannot be undone. Some items cannot be traded, such as those of a quest and the teleport scroll.`,
       `Chat with {chat}: everybody in the game can read it, in both lands. A message has at most ${CHAT_MAX_LENGTH} characters, and you can send one every ${CHAT_INTERVAL_MS === 1000 ? "second" : seconds(CHAT_INTERVAL_MS)}.`,
-      `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,
+      {
+        keys: `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,
+        touch: `Slide your finger over the chat to read back the last ${CHAT_HISTORY} lines.`,
+      },
     ],
   },
   {
@@ -465,3 +518,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
 ];
+
+/** A topic as it is for how the player plays now, with keys or on a touch screen. */
+export function helpTopic(index: number): HelpTopic {
+  const { title, blocks, touch } = HELP_TOPICS[index];
+  if (touchMode.on && touch) return touch;
+  return { title, blocks: blocks.map((b) => (typeof b === "object" && "keys" in b ? (touchMode.on ? b.touch : b.keys) : b)) };
+}

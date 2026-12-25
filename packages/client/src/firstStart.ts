@@ -29,17 +29,24 @@ const ARROW = { width: 120, height: 170 };
 const ARROW_GAP = 2;
 const TEXT_GAP = 26;
 const TEXT_WIDTH = 190;
+/** Two or three lines. */
+const TEXT_HEIGHT = 97;
 const MARGIN = 8;
 
 /**
  * Where the arrow and its text go (left and top, pixels): the arrow right below the middle of the i (`button`), the text
- * below it, also in the middle but kept on the screen (`screenWidth`).
+ * below it, also in the middle but kept on the screen. On a low screen, where that does not fit, it is next to the arrow.
  */
-export function guidePlacement(button: { left: number; bottom: number; width: number }, screenWidth: number) {
+export function guidePlacement(button: { left: number; bottom: number; width: number }, screenWidth: number, screenHeight: number) {
   const middle = button.left + button.width / 2;
   const arrow = { left: middle - ARROW.width / 2, top: button.bottom + ARROW_GAP };
+  const top = arrow.top + ARROW.height + TEXT_GAP;
+  if (top + TEXT_HEIGHT > screenHeight) {
+    const before = arrow.left - TEXT_GAP - TEXT_WIDTH;
+    return { arrow, text: { left: before >= MARGIN ? before : arrow.left + ARROW.width + TEXT_GAP, top: arrow.top + (ARROW.height - TEXT_HEIGHT) / 2 } };
+  }
   const textLeft = Math.max(MARGIN, Math.min(screenWidth - MARGIN - TEXT_WIDTH, middle - TEXT_WIDTH / 2));
-  return { arrow, text: { left: textLeft, top: arrow.top + ARROW.height + TEXT_GAP } };
+  return { arrow, text: { left: textLeft, top } };
 }
 
 /** The arrow that points at the i. The menu itself opens the help on the click. */
@@ -76,7 +83,7 @@ export class FirstStartGuide {
 
   /** Puts the arrow below the i, wherever the i is (the menu has more buttons now and then). */
   private place(): void {
-    const { arrow, text } = guidePlacement(this.help.getBoundingClientRect(), window.innerWidth);
+    const { arrow, text } = guidePlacement(this.help.getBoundingClientRect(), window.innerWidth, window.innerHeight);
     const svg = this.guide.querySelector<SVGElement>("svg")!;
     const p = this.guide.querySelector<HTMLElement>("p")!;
     Object.assign(svg.style, { left: `${arrow.left}px`, top: `${arrow.top}px` });

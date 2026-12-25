@@ -4,6 +4,7 @@ import { element } from "./dom";
 import { HelpWindow } from "./helpWindow";
 import { keys, type KeyAction } from "./keyBindings";
 import { KeysTab } from "./keysTab";
+import { touchMode } from "./touchMode";
 
 /**
  * The menu in the top right corner (see Menu in docs/DESIGN.md): the button with three lines folds
@@ -72,6 +73,7 @@ export class Menu {
   private petsButton = this.root.querySelector<HTMLButtonElement>('[data-window="pets"]')!;
   private handlers: MenuHandlers;
   private keysTab: KeysTab;
+  private help: HelpWindow;
   private tabs = [...this.windows.settings.querySelectorAll<HTMLButtonElement>("[data-tab]")];
   private panels = [...this.windows.settings.querySelectorAll<HTMLElement>("[data-panel]")];
 
@@ -79,7 +81,7 @@ export class Menu {
     this.handlers = handlers;
     fillSettings(document.querySelector("#volumes")!, volumes, handlers);
     this.keysTab = new KeysTab(document.querySelector<HTMLElement>("#keys")!, keys); // before the Escape of the menu below
-    new HelpWindow();
+    this.help = new HelpWindow();
     fillDebug(document.querySelector("#debug-buttons")!, handlers);
 
     for (const el of [this.root, ...Object.values(this.windows)]) {
@@ -127,6 +129,12 @@ export class Menu {
     this.show(this.windows[name].hidden ? name : null);
   }
 
+  /** The player goes on with fingers, or with keys: the help tells of those, and with fingers there is no tab for the keys. */
+  touchModeChanged(): void {
+    this.help.showContents();
+    if (touchMode.on && this.tabs.some((t) => t.dataset.tab === "keys" && t.ariaSelected === "true")) this.showTab("sound");
+  }
+
   /** Closes the open window. */
   close(): void {
     this.show(null);
@@ -171,6 +179,11 @@ export class Menu {
   /** Shows one window, or none. */
   private show(name: WindowName | null): void {
     const friendsWereOpen = !this.windows.friends.hidden;
+    // On a phone the buttons lie over the game and the window: they fold in again.
+    if (touchMode.on && name !== null) {
+      this.items.hidden = true;
+      this.toggle.setAttribute("aria-expanded", "false");
+    }
     for (const [n, el] of Object.entries(this.windows)) {
       if (n !== name && el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       el.hidden = n !== name;

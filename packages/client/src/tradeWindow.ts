@@ -1,4 +1,5 @@
 import { ITEMS, type ClientMessage, type ItemType, type PlayerPossessions, type TradeView } from "@prymoris/shared";
+import { controlText } from "./controlText";
 import { element } from "./dom";
 import { coinsText } from "./inventoryScreen";
 import { drawItem } from "./itemIcons";
@@ -114,7 +115,7 @@ export class TradeWindow {
     if (opens || document.activeElement !== this.coins) this.coins.value = String(view.mine.coins);
     this.mine.parentElement!.classList.toggle("accepted", view.mine.accepted);
     this.theirs.parentElement!.classList.toggle("accepted", view.theirs.accepted);
-    this.status.textContent = tradeStatus(view);
+    this.status.textContent = controlText(tradeStatus(view));
     this.accept.disabled = !canAccept(view);
     this.accept.textContent = view.mine.accepted ? "Accepted" : "Accept";
   }

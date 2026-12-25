@@ -891,7 +891,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
    drawn in code, with gold blackletter text and buttons like wooden planks with iron nails.
 2. After joining they appear in the world. The first time somebody plays in a browser, as a guest or with a new
    account (not after logging in), the menu (see Menu) is folded out then, everything else is dark, and a big arrow points
-   at the i (how to play). Nothing else works, also not the keys, until the player clicked the i. The browser
+   at the i (how to play), with a text below it (next to it on a low screen). Nothing else works, also not the keys, until the player clicked the i. The browser
    remembers that, so it comes only once (and never when the browser blocks storage).
 3. A new character (a guest or an account) starts as earth in the starting zone, on the newcomer spawn (see Map), in the
    center of that tile. An existing character continues where it was saved (see Characters and saving); characters from before there was a
@@ -1362,7 +1362,7 @@ combat style. Armour does nothing yet and is not shown.
   - A message of another player plays a soft tick (see Audio).
 
 ### On a touch screen
-- As soon as the player touches the screen with a finger the interface leaves room for the thumbs, and has buttons for what
+- As soon as the player touches the screen with a finger (on a device with only a touch screen: from the start) the interface leaves room for the thumbs, and has buttons for what
   the keys do. A click with a mouse brings the normal interface back. Fingers and sticks: see Controls.
 - The game is played with the phone held sideways. On a phone held upright the game asks to turn it.
 - At the bottom, in the middle, one row: the combat styles, the elemental spells and the recall spell (a little house), without keys.
@@ -1392,6 +1392,15 @@ combat style. Armour does nothing yet and is not shown.
   - Where a tap does nothing (an item that cannot be used, an empty equipment slot, a level in the skills) a tap opens it too.
   - A tap next to it closes it and does nothing else. It closes by itself when the item is gone.
 - The tutorial tasks are below the stats panel, and collapsed until the player opens them.
+- Every window fits between the edges of the screen and scrolls inside when it needs more room, and leaves the buttons in the top right
+  corner free. The buttons of the menu fold in again when one of them opens a window.
+- The keyboard on the screen lies over the game. The windows and forms go to the part of the screen above it, without their
+  title and tabs, and the field the player types in stays in sight.
+- The map is as wide as its window and moves up and down under a finger; it opens at the place of the player.
+- The "Save progress" button of guests is left of the menu, while the chat and the menu are closed.
+- Texts name the buttons on the screen instead of the keys, everywhere: "Tap the round button at the fire". It counts for what people say, conversations,
+  messages, the windows and the help, of which the topic "Keys" is "Controls" then. Answers in a conversation have no number or key.
+- The settings have no tab for the keys.
 
 ### Menu
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
@@ -2321,7 +2330,7 @@ None now.
 
 ## To do (decided, but for later)
 - Playing on a phone, held sideways. Done: the sticks (see Controls), the view on a small screen (see World and view),
-  the buttons and layout, and the inventory, shop, bank and store (see On a touch screen). Still to do: the windows and the texts of the help and the people, that still name keys; trying it on real
+  the buttons and layout, the inventory, shop, bank and store, and the windows and texts (see On a touch screen). Still to do: trying it on real
   phones, and opening it full screen from the home screen.
 - An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).

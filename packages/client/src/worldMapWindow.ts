@@ -14,6 +14,7 @@ const ASK_PLAYERS_MS = 1000;
 export class WorldMapWindow {
   private window = document.querySelector<HTMLElement>("#world-map")!;
   private sheet = this.window.querySelector<HTMLElement>(".world-map-sheet")!;
+  private view = this.window.querySelector<HTMLElement>(".world-map-view")!;
   private canvas = document.querySelector<HTMLCanvasElement>("#world-map-canvas")!;
   private pin = document.querySelector<SVGElement>("#world-map-pin")!;
   private where = document.querySelector<HTMLElement>("#world-map-where")!;
@@ -88,6 +89,9 @@ export class WorldMapWindow {
     this.draw();
     this.showPlayers(this.reply);
     this.update(player, quests);
+    // On a phone the map is higher than the window: it begins where the player is.
+    const pin = pinPoint(player, tab);
+    this.view.scrollTop = pin ? pin.y * this.sheet.offsetHeight - this.view.clientHeight / 2 : 0;
   }
 
   /** Call every frame with where the player is, or null outside the game, and the quests it has. */

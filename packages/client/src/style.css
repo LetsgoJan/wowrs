@@ -2493,6 +2493,282 @@ body.touch #tutorial {
   box-sizing: border-box;
 }
 
+/* ---- The windows on a touch screen: small, and in the part that the keyboard leaves free (see visibleArea.ts) ---- */
+
+.with-touch,
+body.touch .with-mouse {
+  display: none;
+}
+
+body.touch .with-touch {
+  display: inline;
+}
+
+/* The map does not scroll on a large screen: it is as big as fits. */
+.world-map-view {
+  display: contents;
+}
+
+/* The buttons in the top right corner stay free. */
+body.touch .window,
+body.touch #dialog {
+  top: calc(var(--view-top, 0px) + var(--view-height, 100vh) / 2);
+  left: calc((100vw - 64px) / 2);
+  max-width: calc(100vw - 80px);
+  max-height: calc(var(--view-height, 100vh) - 8px);
+  padding: 6px 14px 8px;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+}
+
+body.touch .panel h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+body.touch .window h3 {
+  margin: 6px 0 2px;
+  font-size: 19px;
+}
+
+body.touch .window .close,
+body.touch #dialog .close {
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 44px;
+  height: 40px;
+}
+
+body.touch .tabs {
+  flex: none;
+  margin-bottom: 4px;
+}
+
+body.touch .tabs button {
+  min-height: 34px;
+  font-size: 18px;
+}
+
+/* The cross stays free. */
+body.touch .window > h2 {
+  padding: 0 36px;
+}
+
+body.touch .panel .plank.small {
+  min-height: 38px;
+  padding: 4px 16px 6px;
+  font-size: 19px;
+}
+
+/* Lists to choose from: high enough for a finger. */
+body.touch #leaderboard-rankings {
+  flex-basis: 160px;
+}
+
+body.touch #leaderboard-rankings button {
+  padding: 8px 6px;
+}
+
+body.touch .answer {
+  min-height: 40px;
+}
+
+/* No keys without a keyboard. */
+body.touch [data-tab="keys"] {
+  display: none;
+}
+
+body.touch .friends-side {
+  width: 220px;
+}
+
+body.touch #friends-invite {
+  flex-wrap: wrap;
+}
+
+body.touch #friends-invite input {
+  flex-basis: 100%;
+}
+
+body.touch .help-bonuses {
+  gap: 8px;
+  margin: 4px 0;
+}
+
+body.touch .help-bonuses canvas {
+  zoom: 0.8;
+}
+
+/* A picture in a conversation is next to the text. */
+body.touch #dialog:not([hidden]):has(.picture canvas) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 14px;
+  align-content: start;
+}
+
+body.touch #dialog:has(.picture canvas) .picture {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  align-self: center;
+  margin: 24px 0 0;
+}
+
+body.touch #dialog:has(.picture canvas) :is(h2, p, .answers) {
+  grid-column: 1;
+}
+
+body.touch #dialog p {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* As wide as the window: a finger moves it up and down. */
+body.touch .world-map-view {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.touch #world-map {
+  width: min(560px, calc(100vw - 80px));
+}
+
+body.touch .world-map-sheet,
+body.touch .world-map-sheet.frelyord {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+body.touch #world-map > h2 {
+  display: none;
+}
+
+body.touch #world-map-tabs {
+  margin-right: 34px;
+}
+
+body.touch :is(#world-map-where, #world-map-frelyord) {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+/* Dead: everything on one low screen. */
+body.touch #death {
+  gap: 10px;
+}
+
+body.touch #death h2 {
+  font-size: 44px;
+}
+
+body.touch #death-advice {
+  padding: 8px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+body.touch #death-advice .advice {
+  margin-bottom: 4px;
+  font-size: 17px;
+}
+
+body.touch #death-advice:not([hidden]):has(canvas) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+}
+
+body.touch #death-advice canvas {
+  zoom: 0.7;
+  grid-row: 1 / span 2;
+}
+
+/* Saving a guest: the button is left of the menu, the panel in the middle. */
+body.touch #below-menu {
+  top: 12px;
+  right: 68px;
+}
+
+body.touch #guest-save {
+  height: 44px;
+  padding: 2px 16px 6px;
+}
+
+/* It would lie over them. */
+body.touch:has(:is(.window, #dialog, #guest-panel, #death):not([hidden])) #tutorial {
+  visibility: hidden;
+}
+
+/* The open chat, the inventory and the buttons of the menu are there. */
+body.touch:is(.bag-open, .talking) #guest-save,
+body.touch #chat:not([hidden]) ~ #below-menu #guest-save,
+body.touch:has(#menu-items:not([hidden])) #guest-save {
+  display: none;
+}
+
+/* The forms with a name and a PIN: the names next to the fields. */
+body.touch :is(#login, #register, #guest-panel):not([hidden]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  width: min(420px, calc(100vw - 24px));
+  padding: 6px 16px 8px;
+}
+
+body.touch :is(#login, #register, #guest-panel) > :is(h2, .note, .message, .buttons) {
+  grid-column: 1 / -1;
+}
+
+body.touch :is(#login, #register, #guest-panel) input {
+  margin: 0;
+  padding: 6px 10px;
+}
+
+body.touch #guest-panel {
+  position: fixed;
+  top: calc(var(--view-top, 0px) + var(--view-height, 100vh) / 2);
+  left: 50%;
+  box-sizing: border-box;
+  max-height: calc(var(--view-height, 100vh) - 8px);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+}
+
+body.touch #title {
+  top: var(--view-top, 0px);
+  bottom: auto;
+  height: var(--view-height, 100vh);
+}
+
+@media (max-height: 560px) {
+  body.touch #title .title-content:has(form:not([hidden])) :is(h1, #title-emblems) {
+    display: none;
+  }
+}
+
+/* While typing there is room for little more than the field. */
+body.touch.keyboard #title .title-content:has(form:not([hidden])) :is(h1, #title-emblems),
+body.touch.keyboard .window > :is(h2, .tabs),
+body.touch.keyboard :is(#login, #register, #guest-panel) > :is(h2, .note),
+body.touch.keyboard :is(#touch-buttons, #touch-actions, #touch-potion) {
+  display: none !important;
+}
+
+/* The cross stays free, also without the title. */
+body.touch.keyboard .window > :not(.close) {
+  margin-right: 34px;
+}
+
+body.touch.keyboard .title-content {
+  justify-content: flex-start;
+  padding: 4px 16px;
+}
+
 /* The game is played with the phone held sideways. */
 @media (orientation: portrait) and (max-width: 540px) {
   body.touch #game:not([hidden]) ~ #turn-phone {
