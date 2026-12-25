@@ -2436,6 +2436,22 @@ body.touch #trade-status {
   background: rgba(120, 90, 40, 0.85);
 }
 
+/* An outline while the inventory is closed, the brown bag while it is open. */
+#touch-inventory canvas {
+  display: none;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+}
+
+body.bag-open #touch-inventory canvas {
+  display: block;
+}
+
+body.bag-open #touch-inventory svg {
+  display: none;
+}
+
 #touch-buttons svg {
   width: 28px;
   height: 28px;
