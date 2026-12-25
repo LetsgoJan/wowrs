@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NPC_TYPES, PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
+import { NPC_TYPES, PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@prymoris/shared";
 import { GOBLIN, mapFromRows } from "./testBalls";
 import { CENTER, EARTH_RANDOM, FULL, hp, pos, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";

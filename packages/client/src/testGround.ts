@@ -1,4 +1,4 @@
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import { TERRAIN_DRAW_COLORS } from "./terrain";
 import type { ChunkPixels } from "./terrainChunks";
 import { groundPainter } from "./volcanoTexture";

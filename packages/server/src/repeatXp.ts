@@ -1,4 +1,4 @@
-import { REPEAT_XP_MS, REPEAT_XP_PERCENT } from "@wowrs/shared";
+import { REPEAT_XP_MS, REPEAT_XP_PERCENT } from "@prymoris/shared";
 
 /** Why a player gets less XP from an NPC: it killed one on its spawn, or one reset after a fight with it. */
 export type RepeatReason = "killed" | "reset";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@wowrs/shared";
-import { BANK_HOUSE, KITCHEN, SMITHY } from "@wowrs/shared";
+import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@prymoris/shared";
+import { BANK_HOUSE, KITCHEN, SMITHY } from "@prymoris/shared";
 import { LANDS, exploredAt, entDots, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);

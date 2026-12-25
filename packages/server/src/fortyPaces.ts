@@ -1,4 +1,4 @@
-import { COINS_EARNED, capitalize, count } from "@wowrs/shared";
+import { COINS_EARNED, capitalize, count } from "@prymoris/shared";
 import {
   ALDOUS,
   ALDOUS_CAPE_SPOT,
@@ -22,7 +22,7 @@ import {
   type Element,
   type QuestEnding,
   type Villager,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { addXp, type Ball } from "./ball";
 import { PERSON_SPOTS, SIGHT, near, whereIs, type Spot } from "./fortyPacesPeople";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";

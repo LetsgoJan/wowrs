@@ -1,4 +1,4 @@
-import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, addToBank, armourDropCount, armourItem, emptyInventory, levelForXp } from "@wowrs/shared";
+import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, addToBank, armourDropCount, armourItem, emptyInventory, levelForXp } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 

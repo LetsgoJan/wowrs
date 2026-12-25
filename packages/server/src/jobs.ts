@@ -1,4 +1,4 @@
-import { count, jobCounter, tutorialMade } from "@wowrs/shared";
+import { count, jobCounter, tutorialMade } from "@prymoris/shared";
 import {
   INVENTORY_FULL,
   JOBS,
@@ -18,7 +18,7 @@ import {
   type Element,
   type JobId,
   type JobView,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { addXp, type Ball } from "./ball";
 
 /** Jobs: work spots, the minigames being played and their rewards (see Jobs in docs/DESIGN.md). */

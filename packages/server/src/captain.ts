@@ -1,4 +1,4 @@
-import { BOUNTIES_DONE, BOUNTY_KILLS, BOUNTY_XP_PERCENT, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, TALK_HINT, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@wowrs/shared";
+import { BOUNTIES_DONE, BOUNTY_KILLS, BOUNTY_XP_PERCENT, CAPTAIN, CAPTAIN_PLACE, COINS_EARNED, ELEMENTS, TALK_HINT, bountyKind, count, emptyStyleXp, pickBounty, plural, styleLevels } from "@prymoris/shared";
 import { addXp, updatePlayerStats, type Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 

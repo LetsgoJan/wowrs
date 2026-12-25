@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ARENA, ARENA_POTION_NOTICE, ARENA_SAFE_MS, ARENA_STAY_MS, ARENA_STAY_NOTICE, BALL_RADIUS, BARRACKS, MELEE_RANGE, REGEN_DELAY_MS, NO_INPUT, RECALL_MS, TICK_MS, emptyInventory, inArena, playerSpawnPoint, BARRACKS_MAP, xpForLevel, perElement, allStyles, type CombatStyle } from "@wowrs/shared";
+import { ARENA, ARENA_POTION_NOTICE, ARENA_SAFE_MS, ARENA_STAY_MS, ARENA_STAY_NOTICE, BALL_RADIUS, BARRACKS, MELEE_RANGE, REGEN_DELAY_MS, NO_INPUT, RECALL_MS, TICK_MS, emptyInventory, inArena, playerSpawnPoint, BARRACKS_MAP, xpForLevel, perElement, allStyles, type CombatStyle } from "@prymoris/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
 

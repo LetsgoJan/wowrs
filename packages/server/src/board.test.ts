@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it, expect } from "vitest";
-import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_TEXT_MAX, NEWS_BOARD_HINT, NEWS_BOARD_PLACE, NEWS_TEXT_MAX, TOWN_MAP, type BoardList, type BoardReply } from "@wowrs/shared";
+import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_TEXT_MAX, NEWS_BOARD_HINT, NEWS_BOARD_PLACE, NEWS_TEXT_MAX, TOWN_MAP, type BoardList, type BoardReply } from "@prymoris/shared";
 import { Board, PATCH_NOTES_AUTHOR, parseDevAccounts, type BoardMember } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { parseProgress } from "./progress";

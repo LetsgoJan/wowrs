@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { CHAT_MAX_LENGTH, FRIEND_MESSAGE_MAX, isChatLine, type AdminTable, type AdminValues, type ChatLine } from "@wowrs/shared";
+import { CHAT_MAX_LENGTH, FRIEND_MESSAGE_MAX, isChatLine, type AdminTable, type AdminValues, type ChatLine } from "@prymoris/shared";
 import { rowId } from "./database";
 import { AdminError } from "./adminError";
 

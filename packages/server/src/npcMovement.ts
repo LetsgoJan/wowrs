@@ -1,4 +1,4 @@
-import { blocksWay, type GameMap } from "@wowrs/shared";
+import { blocksWay, type GameMap } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { obstaclesNear } from "./obstacles";
 import { gaveUp, moveNpc, spares, teleportHome, type NpcBrain } from "./npcBehaviour";

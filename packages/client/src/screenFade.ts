@@ -1,4 +1,4 @@
-import { SCREEN_FADE_MS } from "@wowrs/shared";
+import { SCREEN_FADE_MS } from "@prymoris/shared";
 
 /** When the server does not move the player after all, the screen gets normal again after this long in black (ms). */
 export const MAX_BLACK_MS = 3000;

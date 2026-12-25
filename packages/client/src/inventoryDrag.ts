@@ -1,4 +1,4 @@
-import type { Bank, Inventory, ItemType } from "@wowrs/shared";
+import type { Bank, Inventory, ItemType } from "@prymoris/shared";
 
 /** How far (pixels) the mouse moves with the button held before a press on an item is a drag and not a click. */
 export const DRAG_DISTANCE = 8;

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, MAX_MESSAGE_BYTES, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@wowrs/shared";
+import { GUEST_KEEP_MS, MAX_MESSAGE_BYTES, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@prymoris/shared";
 import { attemptAll } from "./attemptAll";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";

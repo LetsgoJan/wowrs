@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SMITHY_MAP, TILE_SIZE } from "@wowrs/shared";
+import { SMITHY_MAP, TILE_SIZE } from "@prymoris/shared";
 import { regionPixels } from "./terrainChunks";
 import { besideFloor, floorboardsPainter, innerDoorPainter, innerWallPainter } from "./interiorTexture";
 import { chunkPainter } from "./terrain";

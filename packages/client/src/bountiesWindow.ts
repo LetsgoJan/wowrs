@@ -1,4 +1,4 @@
-import { BOUNTY_KILLS, bountyKind, plural, type Bounty } from "@wowrs/shared";
+import { BOUNTY_KILLS, bountyKind, plural, type Bounty } from "@prymoris/shared";
 
 /** The bounties window from the menu (see Bounties in docs/DESIGN.md): how far the own player is with its bounty. */
 

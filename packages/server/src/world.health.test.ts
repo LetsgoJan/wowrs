@@ -7,7 +7,7 @@ import {
   REGEN_DELAY_MS,
   perElement,
   xpForLevel,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { FULL, REGEN, testWorld, worldWithPlayerInCenter, hp } from "./testWorld";
 

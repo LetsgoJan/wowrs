@@ -1,4 +1,4 @@
-import { FREE_CAMERA_SPEED, worldSize, type GameMap, type MoveInput } from "@wowrs/shared";
+import { FREE_CAMERA_SPEED, worldSize, type GameMap, type MoveInput } from "@prymoris/shared";
 
 /** How often the place of the camera is sent to the server while it moves (ms). */
 const SEND_EVERY_MS = 100;

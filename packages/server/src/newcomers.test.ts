@@ -23,7 +23,7 @@ import {
   type CombatStyle,
   type Element,
   type MoveInput,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { Game } from "./game";
 import { parseProgress, type SavedProgress } from "./progress";
 import { holdKeys } from "./testKeys";

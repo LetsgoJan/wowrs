@@ -1,4 +1,4 @@
-import { INTERIOR_IDS, MAPS, type GameMap } from "@wowrs/shared";
+import { INTERIOR_IDS, MAPS, type GameMap } from "@prymoris/shared";
 
 /** Inside a house the camera zooms in (see World and view in docs/DESIGN.md): the world is drawn this many times bigger. */
 export const INTERIOR_ZOOM = 2;

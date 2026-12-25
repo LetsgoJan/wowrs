@@ -1,4 +1,4 @@
-import { townPlace, type MapId, type MapPlayersReply, type WatchableBattle } from "@wowrs/shared";
+import { townPlace, type MapId, type MapPlayersReply, type WatchableBattle } from "@prymoris/shared";
 
 /**
  * Who a player sees on the world map (see World map in docs/DESIGN.md): its friends, and a developer everybody and

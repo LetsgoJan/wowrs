@@ -1,6 +1,6 @@
 import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
-import { NO_INPUT, tileCenter } from "@wowrs/shared";
+import { NO_INPUT, tileCenter } from "@prymoris/shared";
 import { addDamage, floorDamage, floorSpeedFactor } from "./hazards";
 import { mapFromRows, testGoblin, testPlayer } from "./testBalls";
 import { World } from "./world";

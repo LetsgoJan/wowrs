@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@wowrs/shared";
+import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@prymoris/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
 import { element } from "./dom";
 import { HelpWindow } from "./helpWindow";

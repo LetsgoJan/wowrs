@@ -1,4 +1,4 @@
-import { ICE_SAWING, pointAlong, type BallState, type JobView } from "@wowrs/shared";
+import { ICE_SAWING, pointAlong, type BallState, type JobView } from "@prymoris/shared";
 
 /** The points of the sawn part of the line: from its start to `sawn` units along it. */
 export function sawnPoints(points: readonly { x: number; y: number }[], sawn: number): { x: number; y: number }[] {

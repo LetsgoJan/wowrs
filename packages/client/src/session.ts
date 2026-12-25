@@ -13,7 +13,7 @@ import {
   type PrivateBattle,
   type QuestView,
   type WorkState,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { Predictor } from "./prediction";
 import { StepBatcher } from "./stepBatcher";
 import type { Whereabouts } from "./worldMap";

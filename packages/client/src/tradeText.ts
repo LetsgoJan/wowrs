@@ -1,4 +1,4 @@
-import { isTradable, type ItemType, type TradeView } from "@wowrs/shared";
+import { isTradable, type ItemType, type TradeView } from "@prymoris/shared";
 
 /** The texts of the trade window (see Trading in docs/DESIGN.md), apart from the page so they can be tested. */
 

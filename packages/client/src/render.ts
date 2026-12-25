@@ -17,7 +17,7 @@ import {
   type WorkState,
   STAY_SPEECH,
   capitalize,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { drawDragged, drawInventory, type Bag } from "./inventoryScreen";
 import type { DraggedItem } from "./inventoryDrag";
 import type { VisibleCooldown } from "./potionCooldown";

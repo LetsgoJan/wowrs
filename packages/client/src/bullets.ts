@@ -1,4 +1,4 @@
-import { BULLET_LIFETIME_MS, bulletFlying, bulletPosition, type BulletHit, type BulletShot } from "@wowrs/shared";
+import { BULLET_LIFETIME_MS, bulletFlying, bulletPosition, type BulletHit, type BulletShot } from "@prymoris/shared";
 
 /** Bullets are forgotten this long after they stopped flying (ms of server time). */
 const FORGET_AFTER_MS = 2000;

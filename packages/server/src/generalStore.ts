@@ -1,4 +1,4 @@
-import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE, TALK_HINT } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE, TALK_HINT } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Dialog, Quest, QuestAction, QuestWorld } from "./quests";
 

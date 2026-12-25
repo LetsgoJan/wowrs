@@ -1,4 +1,4 @@
-import { zoneAt, type MapId } from "@wowrs/shared";
+import { zoneAt, type MapId } from "@prymoris/shared";
 import { Music } from "./music";
 import type { Synth } from "./synth";
 import { TuneChoice, type Battle } from "./tuneChoice";

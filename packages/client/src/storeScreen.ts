@@ -1,4 +1,4 @@
-import { ARMOUR_SELL_PRICE, SHOPKEEPER, STORE_RANGE, type BallState } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, SHOPKEEPER, STORE_RANGE, type BallState } from "@prymoris/shared";
 import { insideRect, type Rect } from "./rect";
 
 /**

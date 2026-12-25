@@ -1,4 +1,4 @@
-import { ELEMENTS, PET_LEVEL, capitalize, petUnlocked, type ClientMessage, type Element, type StyleLevels } from "@wowrs/shared";
+import { ELEMENTS, PET_LEVEL, capitalize, petUnlocked, type ClientMessage, type Element, type StyleLevels } from "@prymoris/shared";
 
 /** One slot of the pets window (see Pets in docs/DESIGN.md). */
 export interface PetSlot {

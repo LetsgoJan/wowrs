@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, it, expect } from "vitest";
-import { CHAT_HISTORY, type ChatLine } from "@wowrs/shared";
+import { CHAT_HISTORY, type ChatLine } from "@prymoris/shared";
 import { SqliteCharacterStore } from "./characterStore";
 import { Chat } from "./chat";
 import { SqliteChatStore } from "./chatStore";
@@ -15,7 +15,7 @@ describe("the saved chat", () => {
   let dir: string;
   let path: string;
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "wowrs-chat-"));
+    dir = mkdtempSync(join(tmpdir(), "prymoris-chat-"));
     path = join(dir, "characters.db");
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));

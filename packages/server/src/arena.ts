@@ -1,4 +1,4 @@
-import { ARENA_COUNTDOWN_MS, ARENA_SAFE_MS, ARENA_STAY_MS, inArena, type MapId } from "@wowrs/shared";
+import { ARENA_COUNTDOWN_MS, ARENA_SAFE_MS, ARENA_STAY_MS, inArena, type MapId } from "@prymoris/shared";
 import { setBalanced, type Ball } from "./ball";
 
 /** The arena (see Arena in docs/DESIGN.md): the only place where players can hurt each other. */

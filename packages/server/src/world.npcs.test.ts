@@ -9,7 +9,7 @@ import {
   FRELYORD_MAP,
   TICK_MS,
   tileCenter,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { mapFromRows, melee, testNpcType } from "./testBalls";
 import { worldWithEarthPlayer, CENTER, FULL, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, hp, walking } from "./testWorld";

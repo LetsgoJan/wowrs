@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import { CHUNK_SIZE, CHUNK_TILES, chunkOnScreen, chunkPixels, chunksToKeep, flatPainter, hexToRgb, visibleChunks } from "./terrainChunks";
 
 /** 100 x 100 tiles of ground with the player spawn in a corner: 2 x 2 chunks, the last ones partial. */

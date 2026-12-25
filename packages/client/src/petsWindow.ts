@@ -1,4 +1,4 @@
-import { PET_RADIUS, type ClientMessage, type Element, type StyleLevels } from "@wowrs/shared";
+import { PET_RADIUS, type ClientMessage, type Element, type StyleLevels } from "@prymoris/shared";
 import { canvasShapes } from "./npcSprites";
 import { PET_DRAWINGS } from "./petSprites";
 import { petClick, petSlots, type PetSlot } from "./petSlots";

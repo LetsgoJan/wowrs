@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { BULLET_DAMAGE, BULLET_LIFETIME_MS, FIRE_SPITTER_SHOTS_PER_SECOND, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { BULLET_DAMAGE, BULLET_LIFETIME_MS, FIRE_SPITTER_SHOTS_PER_SECOND, perElement, tileCenter, xpForLevel } from "@prymoris/shared";
 import { parseProgress } from "./progress";
 import { FireSpitters } from "./fireSpitters";
 import { mapFromRows, testPlayer } from "./testBalls";

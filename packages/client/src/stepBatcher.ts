@@ -1,4 +1,4 @@
-import { MAX_STEPS_PER_MESSAGE, TICK_MS, encodeKeys, type ClientMessage } from "@wowrs/shared";
+import { MAX_STEPS_PER_MESSAGE, TICK_MS, encodeKeys, type ClientMessage } from "@prymoris/shared";
 import type { Step } from "./prediction";
 
 /**

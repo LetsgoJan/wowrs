@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyInventory, type Equipment, type Inventory } from "@wowrs/shared";
+import { emptyInventory, type Equipment, type Inventory } from "@prymoris/shared";
 import { parseProgress, serializeProgress } from "./progress";
 import { testWorld } from "./testWorld";
 

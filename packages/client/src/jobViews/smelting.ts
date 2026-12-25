@@ -1,4 +1,4 @@
-import { SMELTING, type BallState, type JobView } from "@wowrs/shared";
+import { SMELTING, type BallState, type JobView } from "@prymoris/shared";
 import { GAUGE } from "./common";
 
 /** The x of a temperature (0 to 100) on the gauge, from its left edge. */

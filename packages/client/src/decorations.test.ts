@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BLOCKING_TERRAINS, MAPS, TILE_SIZE, WORN_SPOT, terrainAt, worldSize, type GameMap } from "@wowrs/shared";
+import { BLOCKING_TERRAINS, MAPS, TILE_SIZE, WORN_SPOT, terrainAt, worldSize, type GameMap } from "@prymoris/shared";
 import {
   DECORATION_CELL,
   LOW_DECORATIONS,

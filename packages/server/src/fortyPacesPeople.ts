@@ -1,4 +1,4 @@
-import { ALDOUS, ALDOUS_CAPE_SPOT, HOLD_PLACE, VILLAGE_PLACE, VILLAGE_SPOTS, WRECK_SPOTS, type QuestPlace } from "@wowrs/shared";
+import { ALDOUS, ALDOUS_CAPE_SPOT, HOLD_PLACE, VILLAGE_PLACE, VILLAGE_SPOTS, WRECK_SPOTS, type QuestPlace } from "@prymoris/shared";
 import { STEP, type FortyPacesState } from "./fortyPacesState";
 
 /**

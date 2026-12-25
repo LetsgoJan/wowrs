@@ -14,7 +14,7 @@ import {
   parseBank,
   type Bank,
   type Inventory,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
 

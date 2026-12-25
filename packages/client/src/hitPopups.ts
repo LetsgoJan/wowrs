@@ -1,4 +1,4 @@
-import { BALL_RADIUS, ELEMENTS, type BallState, type DamageDone, type PerElement } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENTS, type BallState, type DamageDone, type PerElement } from "@prymoris/shared";
 import { healthBarPlace } from "./healthBar";
 import { COIN_COLOR, type VisibleCoinPopup } from "./jobFeedback";
 

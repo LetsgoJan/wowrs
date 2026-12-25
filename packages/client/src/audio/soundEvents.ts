@@ -10,7 +10,7 @@ import {
   type PlayerPossessions,
   type JobView,
   type WorkState,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { nearWizard } from "../shopScreen";
 import { SNAP_DISTANCE } from "../prediction";
 import type { SoundEvent } from "./player";

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { CHAT_HISTORY, CHAT_TOO_FAST, type ChatLine } from "@wowrs/shared";
+import { CHAT_HISTORY, CHAT_TOO_FAST, type ChatLine } from "@prymoris/shared";
 import { Chat } from "./chat";
 import type { ChatStore } from "./chatStore";
 

@@ -1,4 +1,4 @@
-import { COINS_EARNED, count as addCount, tutorialHandedIn } from "@wowrs/shared";
+import { COINS_EARNED, count as addCount, tutorialHandedIn } from "@prymoris/shared";
 import {
   INVENTORY_FULL,
   JOB_ITEMS,
@@ -7,7 +7,7 @@ import {
   nothingToHandIn,
   removeAllOf,
   type Station,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { inventoryOf, type JobEvent } from "./jobs";
 

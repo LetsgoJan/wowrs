@@ -1,4 +1,4 @@
-import { ALDOUS, ALDOUS_WALK, HOMECOMING_SPOTS, HOMECOMING_WALKS, MOVE_SPEED, PLUNDER_WALKS, groupDelays, pointAlong, polylineLength, type Point } from "@wowrs/shared";
+import { ALDOUS, ALDOUS_WALK, HOMECOMING_SPOTS, HOMECOMING_WALKS, MOVE_SPEED, PLUNDER_WALKS, groupDelays, pointAlong, polylineLength, type Point } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { FortyPacesState } from "./fortyPacesState";
 import type { QuestWorld } from "./quests";

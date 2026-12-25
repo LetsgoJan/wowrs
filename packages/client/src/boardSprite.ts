@@ -1,4 +1,4 @@
-import { mapBoards, type BoardKind, type GameMap } from "@wowrs/shared";
+import { mapBoards, type BoardKind, type GameMap } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /** The dev board in the starter town: a wooden board on two posts, with notes pinned on it. In units of its radius. */

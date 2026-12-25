@@ -1,4 +1,4 @@
-import { WS_PATH } from "@wowrs/shared";
+import { WS_PATH } from "@prymoris/shared";
 
 /**
  * The game server's WebSocket URL: the host that served the page, on WS_PATH.

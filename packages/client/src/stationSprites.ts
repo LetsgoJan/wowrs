@@ -1,4 +1,4 @@
-import type { Station, StationType } from "@wowrs/shared";
+import type { Station, StationType } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**

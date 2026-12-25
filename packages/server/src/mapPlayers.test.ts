@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { ANCIENT_ENT, INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { ANCIENT_ENT, INTERIORS, emptyInventory, perElement, xpForLevel, type MapId } from "@prymoris/shared";
 import { Game } from "./game";
 import { mapPlayersFor } from "./mapPlayers";
 import { openMap } from "./testBalls";

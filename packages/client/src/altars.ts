@@ -1,4 +1,4 @@
-import { ALTAR_RADIUS, ELEMENT_COLORS, type Element, type Marker } from "@wowrs/shared";
+import { ALTAR_RADIUS, ELEMENT_COLORS, type Element, type Marker } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**

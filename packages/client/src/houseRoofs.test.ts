@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, TOWN_MAP, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, TOWN_MAP, parseMap } from "@prymoris/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
 import { DOOR_STEP_COLOR, DOOR_STRIP, ENTRANCE_REACH, FACING_LIGHT, designRoof, entranceFor, housePlan, maximalRectangles, roofColor, roofHeightAt, type HouseRoof, type RoofChoice } from "./houseRoofs";

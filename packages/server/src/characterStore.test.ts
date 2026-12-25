@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
-import { meleeOnly } from "@wowrs/shared";
+import { meleeOnly } from "@prymoris/shared";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, it, expect } from "vitest";
-import { emptyInventory, perElement } from "@wowrs/shared";
+import { emptyInventory, perElement } from "@prymoris/shared";
 import { MemoryCharacterStore, SqliteCharacterStore, type CharacterStore } from "./characterStore";
 import { serializeProgress, type SavedProgress } from "./progress";
 
@@ -111,7 +111,7 @@ describe("SQLite character store on disk", () => {
   });
 
   it("opens a database from before there were guests", () => {
-    const dir = mkdtempSync(join(tmpdir(), "wowrs-"));
+    const dir = mkdtempSync(join(tmpdir(), "prymoris-"));
     dirs.push(dir);
     const path = join(dir, "characters.db");
     const old = new DatabaseSync(path);
@@ -129,7 +129,7 @@ describe("SQLite character store on disk", () => {
   });
 
   it("goes on with the play time that was only kept for guests before", () => {
-    const dir = mkdtempSync(join(tmpdir(), "wowrs-"));
+    const dir = mkdtempSync(join(tmpdir(), "prymoris-"));
     dirs.push(dir);
     const path = join(dir, "characters.db");
     const first = new SqliteCharacterStore(path, () => "fire");
@@ -147,7 +147,7 @@ describe("SQLite character store on disk", () => {
   });
 
   it("keeps characters after closing and opening again, and creates its folder", () => {
-    const dir = mkdtempSync(join(tmpdir(), "wowrs-"));
+    const dir = mkdtempSync(join(tmpdir(), "prymoris-"));
     dirs.push(dir);
     const path = join(dir, "sub", "characters.db");
     const first = new SqliteCharacterStore(path, () => "fire");

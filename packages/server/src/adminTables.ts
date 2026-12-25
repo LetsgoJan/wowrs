@@ -47,7 +47,7 @@ import {
   type Element,
   type Inventory,
   type MapId,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { openDatabase, rowId, transaction } from "./database";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 import { parseQuests } from "./quests";

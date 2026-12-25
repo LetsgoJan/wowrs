@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles, npcStyle } from "@wowrs/shared";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TALISMAN_DROPS, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@wowrs/shared";
+import { allStyles, npcStyle } from "@prymoris/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TALISMAN_DROPS, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@prymoris/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";

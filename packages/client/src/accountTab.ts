@@ -1,4 +1,4 @@
-import { MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "@wowrs/shared";
+import { MAX_NAME_LENGTH, MAX_PIN_LENGTH } from "@prymoris/shared";
 import { repeatError } from "./guestAccount";
 
 /** Who is playing: a guest or an account, and its name. Null on the title screen. */

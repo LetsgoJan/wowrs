@@ -1,4 +1,4 @@
-import { MAP_IDS, MAP_NAMES, type MapPlayersReply, type PrivateBattle, type WatchTarget } from "@wowrs/shared";
+import { MAP_IDS, MAP_NAMES, type MapPlayersReply, type PrivateBattle, type WatchTarget } from "@prymoris/shared";
 
 /** What a developer can choose to watch with the free camera, in the window of the map (see Free camera in docs/DESIGN.md). */
 export interface WatchGroup {

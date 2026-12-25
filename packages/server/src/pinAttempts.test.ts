@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MAX_WRONG_PINS, PIN_ATTEMPT_WINDOW_MS } from "@wowrs/shared";
+import { MAX_WRONG_PINS, PIN_ATTEMPT_WINDOW_MS } from "@prymoris/shared";
 import { PinAttempts } from "./pinAttempts";
 
 describe("PIN attempts", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, perElement, type BallState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, perElement, type BallState } from "@prymoris/shared";
 import { bountyLine, healthText, statLines } from "./statsPanel";
 
 function ball(extra: Partial<BallState> = {}): BallState {

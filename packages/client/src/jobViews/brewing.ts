@@ -1,4 +1,4 @@
-import { BREWING, type BallState, type JobView } from "@wowrs/shared";
+import { BREWING, type BallState, type JobView } from "@prymoris/shared";
 import { GAUGE, drawProgressDots } from "./common";
 
 /** The color of the pressure gauge: green, then orange, then red when it is nearly full. */

@@ -10,7 +10,7 @@ import {
   walledTiles,
   type Circle,
   type MeleeSwing,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { endProtection, rivals } from "./arena";
 import { addXp, type Ball, type WardedHit } from "./ball";
 import { armourMultiplier, bloodlustMultiplier, debugMultiplier, foughtBy, hitEffects, hurtByRival, talismanMultiplier, typeMultiplier } from "./combat";

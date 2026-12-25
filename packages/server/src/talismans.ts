@@ -1,4 +1,4 @@
-import { ITEMS, addItem, addToBank, emptyInventory, type ItemType } from "@wowrs/shared";
+import { ITEMS, addItem, addToBank, emptyInventory, type ItemType } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { QuestWorld } from "./quests";
 

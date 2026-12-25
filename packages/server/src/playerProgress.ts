@@ -1,4 +1,4 @@
-import { type GameMap, type MapId, type PlayerPossessions, type PlayerBaseStats, type TutorialState, DEFAULT_PLAYER_STATS, ELEMENTS, FRELYORD_MAP, STARTER_ELEMENT, cloneStyleXp, emptyInventory, emptyStyleXp, exploredFromText, exploredToText, isBlockedAt, meleeOnly, spawnPointFor, worldSize } from "@wowrs/shared";
+import { type GameMap, type MapId, type PlayerPossessions, type PlayerBaseStats, type TutorialState, DEFAULT_PLAYER_STATS, ELEMENTS, FRELYORD_MAP, STARTER_ELEMENT, cloneStyleXp, emptyInventory, emptyStyleXp, exploredFromText, exploredToText, isBlockedAt, meleeOnly, spawnPointFor, worldSize } from "@prymoris/shared";
 import { createBall, ownHealth, setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import type { SavedProgress } from "./progress";
 

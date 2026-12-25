@@ -31,7 +31,7 @@ import {
   type MoveInput,
   type NameResult,
   type PlayerPossessions,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { ArenaHall } from "./arenaHall";
 import type { SavedProgress } from "./progress";
 import type { Viewer } from "./quests";

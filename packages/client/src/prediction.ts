@@ -12,7 +12,7 @@ import {
   wears, type Equipment,
   type MoveInput,
   type Mover,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 
 /**
  * Client-side prediction of the own ball, so moving responds right away instead of after a

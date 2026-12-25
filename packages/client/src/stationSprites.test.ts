@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { STATION_TYPES } from "@wowrs/shared";
+import { STATION_TYPES } from "@prymoris/shared";
 import type { Shapes } from "./npcSprites";
 import { STATION_DRAWINGS } from "./stationSprites";
 

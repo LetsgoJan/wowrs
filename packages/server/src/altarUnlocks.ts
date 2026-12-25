@@ -1,4 +1,4 @@
-import { type GameMap, type Element, ALTAR_UNLOCK_MS, COMBAT_CONTACT_TOLERANCE, mapAltars, touchesAltar } from "@wowrs/shared";
+import { type GameMap, type Element, ALTAR_UNLOCK_MS, COMBAT_CONTACT_TOLERANCE, mapAltars, touchesAltar } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { World } from "./world";
 

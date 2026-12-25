@@ -1,4 +1,4 @@
-import type { EquipmentSlot } from "@wowrs/shared";
+import type { EquipmentSlot } from "@prymoris/shared";
 import type { BagView } from "./inventoryScreen";
 
 /**

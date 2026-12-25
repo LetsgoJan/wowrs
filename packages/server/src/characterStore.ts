@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Element } from "@wowrs/shared";
+import type { Element } from "@prymoris/shared";
 import { openDatabase, transaction } from "./database";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 

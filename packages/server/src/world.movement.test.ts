@@ -9,7 +9,7 @@ import {
   NO_INPUT,
   NPC_TYPES,
   TICK_MS,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { WORLD_SIZE, CENTER, testWorld, worldWithPlayerInCenter, vel, pos, chooseSpell, walking } from "./testWorld";
 import { testNpcType } from "./testBalls";

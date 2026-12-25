@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { BALL_RADIUS, MOVE_STEP_MS, NO_INPUT, TICK_MS, BANKER, BANKER_PLACE, TILE_SIZE, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { BALL_RADIUS, MOVE_STEP_MS, NO_INPUT, TICK_MS, BANKER, BANKER_PLACE, TILE_SIZE, INTERIOR_IDS, INTERIORS, JOB_NPCS, KITCHEN_MAP, SMITHY, SMITHY_MAP, emptyInventory, jobHint, mapWorkObjects, perElement, xpForLevel, type MapId } from "@prymoris/shared";
 import { Game } from "./game";
 import { openMap } from "./testBalls";
 

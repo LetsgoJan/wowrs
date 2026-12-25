@@ -1,4 +1,4 @@
-import { BOUNTY_KILLS, plural, type Bounty, regenPerSecond, type BallState } from "@wowrs/shared";
+import { BOUNTY_KILLS, plural, type Bounty, regenPerSecond, type BallState } from "@prymoris/shared";
 
 const MARGIN = 12;
 const PADDING = 10;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS } from "@wowrs/shared";
+import { ELEMENTS } from "@prymoris/shared";
 import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, STYLE_RADIUS, XP_BAR_HEIGHT, elementBarLayout, matchupPercent, matchupText, recallSpellPosition, spellAt, spellButtonsLeft, spellLocked, styleButtonAt, styleButtonPositions } from "./elementBar";
 
 describe("the recall spell", () => {

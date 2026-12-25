@@ -1,4 +1,4 @@
-import type { GameMap } from "@wowrs/shared";
+import type { GameMap } from "@prymoris/shared";
 import { decorationsNear, type Decoration, type DecorationType } from "./decorations";
 
 /**

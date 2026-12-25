@@ -1,4 +1,4 @@
-import { BANKER, BANK_RANGE, ITEMS, type Bank, type BallState } from "@wowrs/shared";
+import { BANKER, BANK_RANGE, ITEMS, type Bank, type BallState } from "@prymoris/shared";
 import type { DraggedItem } from "./inventoryDrag";
 import { drawItem } from "./itemIcons";
 import { insideRect, type Rect } from "./rect";

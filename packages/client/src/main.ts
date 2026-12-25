@@ -13,7 +13,7 @@ import {
   TRIANGLE_TEXT,
   BOUNTIES_DONE,
   styleLevels,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import { ViewZoom } from "./viewZoom";
 import { InventoryScreen } from "./inventoryScreen";

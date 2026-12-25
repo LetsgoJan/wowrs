@@ -1,4 +1,4 @@
-import { MAX_WRONG_PINS, PIN_ATTEMPT_WINDOW_MS } from "@wowrs/shared";
+import { MAX_WRONG_PINS, PIN_ATTEMPT_WINDOW_MS } from "@prymoris/shared";
 
 /**
  * Limits how often something is done from an IP address: at most `max` times within `windowMs`. By default that is

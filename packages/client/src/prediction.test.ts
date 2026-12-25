@@ -12,7 +12,7 @@ import {
   type Equipment,
   type MoveInput,
   type Mover,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { CORRECTION_MS, Predictor, SNAP_DISTANCE } from "./prediction";
 
 /** Open ground of 100 x 100 tiles (1000 x 1000 units). */

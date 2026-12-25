@@ -1,4 +1,4 @@
-import { isNewsTab, type BoardKind, type BoardList, type BoardRole, type BoardVote } from "@wowrs/shared";
+import { isNewsTab, type BoardKind, type BoardList, type BoardRole, type BoardVote } from "@prymoris/shared";
 
 /** The texts of the windows of the dev board and the news board (see Dev board and News board in docs/DESIGN.md). */
 

@@ -1,4 +1,4 @@
-import { JOREN, MAUD, type Villager } from "@wowrs/shared";
+import { JOREN, MAUD, type Villager } from "@prymoris/shared";
 import { say, type Dialog } from "./quests";
 
 /**

@@ -1,4 +1,4 @@
-import { ARENA_BOARD_HINT, ARENA_BOARD_PLACE } from "@wowrs/shared";
+import { ARENA_BOARD_HINT, ARENA_BOARD_PLACE } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 

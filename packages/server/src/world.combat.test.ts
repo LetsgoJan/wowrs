@@ -6,7 +6,7 @@ import {
   NO_INPUT,
   perElement,
   xpForLevel,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { EARTH_RANDOM, worldWithEarthPlayer, fixedRandom, CENTER, FULL, attack, walking, testWorld, pos, chooseSpell, hp, withoutRepeatXp } from "./testWorld";
 import { GOBLIN } from "./testBalls";

@@ -1,4 +1,4 @@
-import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@wowrs/shared";
+import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@prymoris/shared";
 import { ELEMENT_BAR_RADIUS, elementBarLayout } from "./elementBar";
 
 /** What a player is told about jobs: a message above the elemental spells, and "+45 coins" after a success. */

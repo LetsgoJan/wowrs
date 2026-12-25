@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BULLET_LIFETIME_MS, BULLET_SPEED, type BulletShot } from "@wowrs/shared";
+import { BULLET_LIFETIME_MS, BULLET_SPEED, type BulletShot } from "@prymoris/shared";
 import { BulletView } from "./bullets";
 
 const shot: BulletShot = { id: 1, x: 0, y: 0, dx: 1, dy: 0, firedAt: 1000 };

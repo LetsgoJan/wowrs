@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE, STORE_MAP, STORE_NOTICES, emptyInventory, type Inventory } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, SHOPKEEPER, SHOPKEEPER_PLACE, STORE_MAP, STORE_NOTICES, emptyInventory, type Inventory } from "@prymoris/shared";
 import { parseProgress } from "./progress";
 import { World } from "./world";
 

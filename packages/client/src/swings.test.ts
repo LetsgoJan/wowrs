@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MeleeSwing } from "@wowrs/shared";
+import type { MeleeSwing } from "@prymoris/shared";
 import { SWING_SHOWN_MS, SwingView } from "./swings";
 
 const swing = (id: string, at: number): MeleeSwing => ({ id, element: "fire", x: 0, y: 0, angle: 0, range: 40, at });

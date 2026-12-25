@@ -8,7 +8,7 @@ import {
   NO_INPUT,
   NPC_TYPES,
   tileCenter,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { mapFromRows } from "./testBalls";
 import { testWorld, pos } from "./testWorld";

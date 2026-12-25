@@ -6,7 +6,7 @@ import {
   type Bank,
   type ClientMessage,
   type ItemType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { screenToWorld, type Aiming } from "./aiming";
 import type { SoundPlayer } from "./audio/player";
 import { bankTarget } from "./bankScreen";

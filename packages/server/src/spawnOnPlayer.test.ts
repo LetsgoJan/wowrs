@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NO_INPUT, NPC_RESPAWN_MS } from "@wowrs/shared";
+import { NO_INPUT, NPC_RESPAWN_MS } from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { GOBLIN } from "./testBalls";
 import { CENTER, FULL, hp, worldWithEarthPlayer } from "./testWorld";

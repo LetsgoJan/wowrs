@@ -1,4 +1,4 @@
-import type { Element } from "@wowrs/shared";
+import type { Element } from "@prymoris/shared";
 import type { SoundRecipe } from "./synth";
 import { UNLOCK_GROW_MS } from "../spellUnlock";
 

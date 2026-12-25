@@ -1,4 +1,4 @@
-import { ANCIENT_ENT, FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView, type WatchTarget } from "@wowrs/shared";
+import { ANCIENT_ENT, FRELYORD_MAP, exploredFromText, type Explored, type MapPlayersReply, type QuestView, type WatchTarget } from "@prymoris/shared";
 import { element } from "./dom";
 import { MAP_TABS, entDots, frelyordText, pinPoint, playerDots, questMarks, tabFor, whereText, type MapTab, type Whereabouts } from "./worldMap";
 import { watchGroups } from "./watchList";

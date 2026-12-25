@@ -1,4 +1,4 @@
-import { ARMOUR_SELL_PRICE, ITEMS, capitalize, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@wowrs/shared";
+import { ARMOUR_SELL_PRICE, ITEMS, capitalize, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@prymoris/shared";
 import { keys } from "./keyBindings";
 import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";

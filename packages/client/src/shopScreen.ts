@@ -1,4 +1,4 @@
-import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@wowrs/shared";
+import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@prymoris/shared";
 import { drawItem } from "./itemIcons";
 import { insideRect, type Rect } from "./rect";
 

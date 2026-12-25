@@ -1,4 +1,4 @@
-import { SPELL_LOCKED_NOTICE, emptyStyleXp, styleLevels, type CombatStyle, ELEMENTS, petUnlocked, type Element } from "@wowrs/shared";
+import { SPELL_LOCKED_NOTICE, emptyStyleXp, styleLevels, type CombatStyle, ELEMENTS, petUnlocked, type Element } from "@prymoris/shared";
 import { updatePlayerStats, type Ball } from "./ball";
 import type { World } from "./world";
 

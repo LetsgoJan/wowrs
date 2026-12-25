@@ -1,4 +1,4 @@
-import { cloneStyleXp, DEBUG_STRONG_FACTOR, MAX_LEVEL, levelForXp, xpForLevel } from "@wowrs/shared";
+import { cloneStyleXp, DEBUG_STRONG_FACTOR, MAX_LEVEL, levelForXp, xpForLevel } from "@prymoris/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import type { World } from "./world";
 

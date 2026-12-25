@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TICK_MS, type NpcType } from "@wowrs/shared";
+import { TICK_MS, type NpcType } from "@prymoris/shared";
 import type { Quest } from "./quests";
 import { GOBLIN } from "./testBalls";
 import { CENTER, TEST_MAP } from "./testWorld";

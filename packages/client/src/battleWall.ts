@@ -1,4 +1,4 @@
-import { WALL_SIGHT, type Bounds } from "@wowrs/shared";
+import { WALL_SIGHT, type Bounds } from "@prymoris/shared";
 
 /**
  * The wall around a private battle (see Forty Paces in docs/DESIGN.md), and around the starting zone (see Start of the game). Nobody sees it, until the player comes near: then the

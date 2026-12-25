@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { JobView } from "@wowrs/shared";
+import type { JobView } from "@prymoris/shared";
 import { restartsClock } from "./common";
 import { ringInWindow } from "./woodcutting";
 

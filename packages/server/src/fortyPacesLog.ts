@@ -1,4 +1,4 @@
-import type { QuestClue, QuestEnding, QuestView } from "@wowrs/shared";
+import type { QuestClue, QuestEnding, QuestView } from "@prymoris/shared";
 import { STEP, type FortyPacesState } from "./fortyPacesState";
 import { THIRTEENTH_LETTER, TWELFTH_LETTER } from "./fortyPacesTexts";
 

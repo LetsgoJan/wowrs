@@ -1,4 +1,4 @@
-import type { FriendReply, FriendRequest } from "@wowrs/shared";
+import type { FriendReply, FriendRequest } from "@prymoris/shared";
 import type { Friends } from "./friends";
 
 /**

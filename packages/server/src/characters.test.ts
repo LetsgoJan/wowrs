@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { meleeOnly } from "@wowrs/shared";
-import { emptyInventory, DEFAULT_PLAYER_STATS, MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { meleeOnly } from "@prymoris/shared";
+import { emptyInventory, DEFAULT_PLAYER_STATS, MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS, PIN_ATTEMPT_WINDOW_MS, perElement, tileCenter, xpForLevel } from "@prymoris/shared";
 import { Characters } from "./characters";
 import { MemoryCharacterStore } from "./characterStore";
 import type { PinHasher } from "./pins";

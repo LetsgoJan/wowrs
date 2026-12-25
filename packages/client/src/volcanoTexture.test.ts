@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, terrainAt } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAt } from "@prymoris/shared";
 import { DETAIL_REACH } from "./rockTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";

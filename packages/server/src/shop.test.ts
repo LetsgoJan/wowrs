@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NO_INPUT, POTION_COOLDOWN_MS, SHOP_NOTICES, countItem, emptyInventory, type Inventory } from "@wowrs/shared";
+import { NO_INPUT, POTION_COOLDOWN_MS, SHOP_NOTICES, countItem, emptyInventory, type Inventory } from "@prymoris/shared";
 import { startFortyPaces, STEP } from "./fortyPacesState";
 import { buy, coolDownPotions, dropItem, useItem } from "./shop";
 import { mapFromRows, testPlayer } from "./testBalls";

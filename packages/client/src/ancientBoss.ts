@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, FIRE_PHASE, SHAKE_RANGES, type BallState, weakSpotCircle } from "@wowrs/shared";
+import { ANCIENT_BRANCH, ELDERGROVE_ANCIENT, ELEMENT_COLORS, FIRE_PHASE, SHAKE_RANGES, type BallState, weakSpotCircle } from "@prymoris/shared";
 import { drawSymbolStone } from "./altars";
 import { drawAncientTree } from "./ancientTree";
 

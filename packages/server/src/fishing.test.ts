@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, FISHING, LANDMARKS, TOWN_MAP, TOWN_NAME, placeNameAt, tileCenter, xpForLevel } from "@wowrs/shared";
+import { BALL_RADIUS, FISHING, LANDMARKS, TOWN_MAP, TOWN_NAME, placeNameAt, tileCenter, xpForLevel } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { BUBBLE_SPOT_RADIUS, FishingGame, FishingWaters, fishingWaters } from "./fishing";
 import { JobSystems } from "./jobGames";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProjectileShot } from "@wowrs/shared";
+import type { ProjectileShot } from "@prymoris/shared";
 import { ProjectileView } from "./projectiles";
 
 const shot = (id: number, more: Partial<ProjectileShot> = {}): ProjectileShot => ({

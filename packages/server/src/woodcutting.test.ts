@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { WOODCUTTING, tileCenter, woodRingRadius, xpForLevel } from "@wowrs/shared";
+import { WOODCUTTING, tileCenter, woodRingRadius, xpForLevel } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { ChoppingGame, isGoodChop } from "./woodcutting";
 import { JobSystems } from "./jobGames";

@@ -1,4 +1,4 @@
-import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogPicture, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogPicture, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { ArenaBoard } from "./arenaBoard";
 import { Banker } from "./bank";

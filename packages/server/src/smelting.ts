@@ -1,4 +1,4 @@
-import { SMELTING, type SmeltingView } from "@wowrs/shared";
+import { SMELTING, type SmeltingView } from "@prymoris/shared";
 import type { JobFactory, JobGame, JobOutcome } from "./jobs";
 
 /** Smelting: keep the furnace in the green zone by holding and releasing E (see Jobs in docs/DESIGN.md). */

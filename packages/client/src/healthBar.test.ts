@@ -5,7 +5,7 @@ import {
   HEALTHBAR_FADE_DELAY_MS,
   HEALTHBAR_FADE_MS,
   type BallState,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { HealthBarFader } from "./healthBar";
 
 function ball(health: number, maxHealth = 100): BallState {

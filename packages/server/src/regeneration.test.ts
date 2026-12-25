@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, REGEN_DELAY_MS, regenPerSecond } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, REGEN_DELAY_MS, regenPerSecond } from "@prymoris/shared";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
 import { regenerate } from "./regeneration";

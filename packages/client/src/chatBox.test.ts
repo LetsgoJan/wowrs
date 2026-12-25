@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CHAT_HISTORY, ELEMENT_COLORS, type ChatLine } from "@wowrs/shared";
+import { CHAT_HISTORY, ELEMENT_COLORS, type ChatLine } from "@prymoris/shared";
 import { ChatBox, atBottom, chatLayout, chatLineParts, headerText } from "./chatBox";
 import { spellButtonsLeft } from "./elementBar";
 

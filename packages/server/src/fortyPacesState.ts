@@ -1,4 +1,4 @@
-import type { ItemType, QuestEnding } from "@wowrs/shared";
+import type { ItemType, QuestEnding } from "@prymoris/shared";
 
 /** How far a player is in "Forty Paces" (see Quests in docs/DESIGN.md): what is saved of it. */
 

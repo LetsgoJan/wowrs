@@ -17,7 +17,7 @@ import {
   type BoardSort,
   type BoardTab,
   type BoardVote,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { openDatabase, transaction } from "./database";
 
 /** A player in the game, as the board knows it. */

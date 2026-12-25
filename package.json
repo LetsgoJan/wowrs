@@ -1,17 +1,17 @@
 {
-  "name": "wowrs",
+  "name": "prymoris",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "dev:server": "npm run dev -w @wowrs/server",
-    "dev:client": "npm run dev -w @wowrs/client",
+    "dev:server": "npm run dev -w @prymoris/server",
+    "dev:client": "npm run dev -w @prymoris/client",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build -w @wowrs/client",
-    "start": "npm run start -w @wowrs/server",
+    "build": "npm run build -w @prymoris/client",
+    "start": "npm run start -w @prymoris/server",
     "deploy": "tsx packages/shared/scripts/deploy.ts"
   }
 }

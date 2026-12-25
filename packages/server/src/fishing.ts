@@ -10,7 +10,7 @@ import {
   zoneAt,
   type FishingView,
   type GameMap,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
 import type { Random } from "./world";
 

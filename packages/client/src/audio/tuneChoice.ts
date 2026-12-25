@@ -1,4 +1,4 @@
-import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, type MapId, type PrivateBattle, type ZoneName } from "@wowrs/shared";
+import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, type MapId, type PrivateBattle, type ZoneName } from "@prymoris/shared";
 import type { TuneId } from "./tunes";
 
 /** Every zone of the town map has its own tune; the zones of Frelyord have that of Frelyord. */

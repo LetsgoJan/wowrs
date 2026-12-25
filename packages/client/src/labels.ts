@@ -1,4 +1,4 @@
-import type { BallState } from "@wowrs/shared";
+import type { BallState } from "@prymoris/shared";
 import { LABEL_GAP, LABEL_HEIGHT, LabelLayout, type Label, type LabelRank, type Obstacle } from "./labelLayout";
 import { LABEL_BORDER_WIDTH, nameLabel, nameLabelStyle, shortLabel } from "./nameLabel";
 

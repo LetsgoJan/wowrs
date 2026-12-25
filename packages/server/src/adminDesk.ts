@@ -1,4 +1,4 @@
-import { JOIN_ERROR_TEXT, validatePin, type AdminReply, type AdminRequest, type AdminTable, type AdminValues } from "@wowrs/shared";
+import { JOIN_ERROR_TEXT, validatePin, type AdminReply, type AdminRequest, type AdminTable, type AdminValues } from "@prymoris/shared";
 import { AdminError } from "./adminError";
 import type { AdminTables } from "./adminTables";
 import type { Characters } from "./characters";

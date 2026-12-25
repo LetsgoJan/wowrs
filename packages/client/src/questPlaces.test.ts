@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CAPE_LIGHTS, MAPS, TILE_SIZE, WESTERN_LIGHTS, terrainAt } from "@wowrs/shared";
+import { CAPE_LIGHTS, MAPS, TILE_SIZE, WESTERN_LIGHTS, terrainAt } from "@prymoris/shared";
 import { beamEnd } from "./questPlaces";
 
 describe("the leading lights", () => {

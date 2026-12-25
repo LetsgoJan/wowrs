@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ANCIENT_BRANCH, ANCIENT_ENT, BANKER, CAPTAIN, SHOPKEEPER, JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@wowrs/shared";
+import { ANCIENT_BRANCH, ANCIENT_ENT, BANKER, CAPTAIN, SHOPKEEPER, JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@prymoris/shared";
 import { NPC_DRAWINGS, npcDrawing, phaseColor, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */

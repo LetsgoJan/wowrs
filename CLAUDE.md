@@ -1,4 +1,4 @@
-# WoWRS (working title)
+# Prymoris
 Multiplayer browser game with a top-down camera, like agar.io. Every character is a colored ball
 (drawn top-down as what it is with simple shapes, but a ball for the game rules).
 
@@ -24,8 +24,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - npm test / npm run typecheck
 - One test file (while working on it): npx vitest run src/<file>.test.ts, in the folder of its package. All tests take
   about 50 seconds: run them at the end of a step.
-- npm run generate:map -w @wowrs/shared (after changing docs/frelyord.png or docs/town.png)
-- npm run generate:frelyord -w @wowrs/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
+- npm run generate:map -w @prymoris/shared (after changing docs/frelyord.png or docs/town.png)
+- npm run generate:frelyord -w @prymoris/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
   generated, not drawn by hand: change the script, not the image), then generates the map data
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md

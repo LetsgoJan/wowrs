@@ -1,4 +1,4 @@
-import { WOODCUTTING, woodRingRadius, type JobView } from "@wowrs/shared";
+import { WOODCUTTING, woodRingRadius, type JobView } from "@prymoris/shared";
 import { drawProgressDots } from "./common";
 
 /** Whether the woodcutting ring is close enough to the trunk for a good chop (it turns green). */

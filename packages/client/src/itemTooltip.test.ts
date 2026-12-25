@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, allStyles, emptyInventory, perElement, xpForLevel, type Equipment, type Inventory } from "@wowrs/shared";
+import { SHOP_ARTICLES, allStyles, emptyInventory, perElement, xpForLevel, type Equipment, type Inventory } from "@prymoris/shared";
 import { inventoryLayout, type BagView } from "./inventoryScreen";
 import { tooltipAt, tooltipPosition } from "./itemTooltip";
 import { keys } from "./keyBindings";

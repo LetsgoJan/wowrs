@@ -17,7 +17,7 @@ import {
   withdraw,
   type EquipmentSlot,
   type ItemType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { buy, dropItem, useItem } from "./shop";
 import type { World } from "./world";
 

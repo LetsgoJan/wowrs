@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TICK_MS, tileCenter, type NpcType } from "@wowrs/shared";
+import { TICK_MS, tileCenter, type NpcType } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { CHEESE_DISTANCE, CHEESE_MS, watchCheese } from "./npcBehaviour";
 import { GOBLIN, mapFromRows, testNpc } from "./testBalls";

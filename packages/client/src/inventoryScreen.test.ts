@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS, EQUIPMENT_SLOTS } from "@wowrs/shared";
+import { ELEMENTS, EQUIPMENT_SLOTS } from "@prymoris/shared";
 import { InventoryScreen, SLOT_SIZE, coinsText, equipmentSlotAt, insideInventory, inventoryLayout, skillAt, slotAt, tabAt } from "./inventoryScreen";
 import type { Rect } from "./rect";
 

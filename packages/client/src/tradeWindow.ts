@@ -1,4 +1,4 @@
-import { ITEMS, type ClientMessage, type ItemType, type PlayerPossessions, type TradeView } from "@wowrs/shared";
+import { ITEMS, type ClientMessage, type ItemType, type PlayerPossessions, type TradeView } from "@prymoris/shared";
 import { element } from "./dom";
 import { coinsText } from "./inventoryScreen";
 import { drawItem } from "./itemIcons";

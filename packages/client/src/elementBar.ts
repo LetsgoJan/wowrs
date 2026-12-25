@@ -1,4 +1,4 @@
-import { COMBAT_STYLES, ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@prymoris/shared";
 import { keys } from "./keyBindings";
 import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";

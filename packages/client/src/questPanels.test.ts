@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { QuestView } from "@wowrs/shared";
+import type { QuestView } from "@prymoris/shared";
 import { questLogBlocks } from "./questPanels";
 
 const quest: QuestView = {

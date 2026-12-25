@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BATTLE_MAP, MAPS, STARTING_ZONE_MAP, type BallState } from "@wowrs/shared";
+import { BATTLE_MAP, MAPS, STARTING_ZONE_MAP, type BallState } from "@prymoris/shared";
 import { Session } from "./session";
 
 const ball = (id: string, x = 100, y = 200) => ({ id, x, y, health: 80, recall: 0.5 }) as BallState;

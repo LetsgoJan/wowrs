@@ -34,7 +34,7 @@ import {
   polylineLength,
   type Inventory,
   type ItemType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { DEATH_XP, TREASURE_COINS } from "./fortyPaces";
 import { PERSON_SPOTS } from "./fortyPacesPeople";
 import { STEP, parseFortyPaces, startFortyPaces, type FortyPacesState } from "./fortyPacesState";

@@ -1,4 +1,4 @@
-import { terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 
 /**
  * How deep tiles lie inside an area of one terrain: the distance (in tiles) from the center

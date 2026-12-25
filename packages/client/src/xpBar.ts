@@ -5,7 +5,7 @@ import {
   levelProgress,
   type Element,
   type PerElement,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 
 /**
  * Tracks when each element of the own player last gained XP, and derives how

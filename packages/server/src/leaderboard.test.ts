@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ARENA_RATING, meleeOnly } from "@wowrs/shared";
-import { LEADERBOARD_PAGE_SIZE, rankCharacters, xpForLevel, type PerElement } from "@wowrs/shared";
+import { ARENA_RATING, meleeOnly } from "@prymoris/shared";
+import { LEADERBOARD_PAGE_SIZE, rankCharacters, xpForLevel, type PerElement } from "@prymoris/shared";
 import { STEP, startFortyPaces } from "./fortyPacesState";
 import { LEADERBOARD_CACHE_MS, LeaderboardCache, leaderboardReply, rank } from "./leaderboard";
 import { Characters } from "./characters";

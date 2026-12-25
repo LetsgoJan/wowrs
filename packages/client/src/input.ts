@@ -1,4 +1,4 @@
-import { NO_INPUT, type CombatStyle, type Element, type MoveInput } from "@wowrs/shared";
+import { NO_INPUT, type CombatStyle, type Element, type MoveInput } from "@prymoris/shared";
 import { isElementAction, isMove, isStyleAction, sameKey, type KeyAction, type KeyBindings } from "./keyBindings";
 
 /** What the keys do. Which key it is, is up to the player (see keyBindings.ts). */

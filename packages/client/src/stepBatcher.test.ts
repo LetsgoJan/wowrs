@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NO_INPUT, TICK_MS } from "@wowrs/shared";
+import { NO_INPUT, TICK_MS } from "@prymoris/shared";
 import { StepBatcher } from "./stepBatcher";
 
 const RIGHT = { ...NO_INPUT, right: true };

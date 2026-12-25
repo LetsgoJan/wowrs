@@ -1,4 +1,4 @@
-import { BALL_RADIUS, HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@wowrs/shared";
+import { BALL_RADIUS, HEALTHBAR_FADE_DELAY_MS, HEALTHBAR_FADE_MS, type BallState } from "@prymoris/shared";
 
 const HEALTHBAR_WIDTH = BALL_RADIUS * 4;
 export const HEALTHBAR_HEIGHT = 5;

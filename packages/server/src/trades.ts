@@ -16,7 +16,7 @@ import {
   type TradeOffer,
   type TradeSide,
   type TradeView,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { World } from "./world";
 

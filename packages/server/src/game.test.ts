@@ -1,7 +1,7 @@
 import { walking } from "./testWorld";
-import { meleeOnly } from "@wowrs/shared";
+import { meleeOnly } from "@prymoris/shared";
 import { describe, it, expect } from "vitest";
-import { emptyInventory, tileCenter } from "@wowrs/shared";
+import { emptyInventory, tileCenter } from "@prymoris/shared";
 import { Game } from "./game";
 import { GOBLIN, mapFromRows } from "./testBalls";
 

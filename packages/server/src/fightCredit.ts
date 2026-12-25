@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, KILLABLE_NPCS, KILLS, count, isBabyNpc, isBoss, killCounter } from "@wowrs/shared";
+import { ANCIENT_BRANCH, KILLABLE_NPCS, KILLS, count, isBabyNpc, isBoss, killCounter } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { REPEAT_XP_FACTOR, repeatXpNotice, type RepeatReason, type RepeatXp } from "./repeatXp";
 

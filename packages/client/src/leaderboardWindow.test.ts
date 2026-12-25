@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RANKINGS } from "@wowrs/shared";
+import { RANKINGS } from "@prymoris/shared";
 import { leaderboardCells, leaderboardHeaders, leaderboardPageText, onlineText, ownPlaceText, rankingGroups, rankingValue } from "./leaderboardWindow";
 
 describe("the leaderboard window", () => {

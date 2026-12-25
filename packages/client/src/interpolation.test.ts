@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAYER_STATS, MOVE_STEP_MS, perElement, type BallState } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, MOVE_STEP_MS, perElement, type BallState } from "@prymoris/shared";
 import { SnapshotBuffer } from "./interpolation";
 
 /** An NPC: it moves by the time of the server. */

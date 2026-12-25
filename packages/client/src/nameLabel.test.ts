@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENT_COLORS, perElement, xpForLevel } from "@wowrs/shared";
+import { ELEMENT_COLORS, perElement, xpForLevel } from "@prymoris/shared";
 import { LABEL_BORDER_COLOR, nameLabel, nameLabelStyle, shortLabel } from "./nameLabel";
 
 describe("nameLabel", () => {

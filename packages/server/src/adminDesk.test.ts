@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it, expect } from "vitest";
-import { ADMIN_PAGE_SIZE, tileCenter, xpForLevel, type AdminReply, type AdminRequest, type BoardReply } from "@wowrs/shared";
+import { ADMIN_PAGE_SIZE, tileCenter, xpForLevel, type AdminReply, type AdminRequest, type BoardReply } from "@prymoris/shared";
 import { AdminDesk } from "./adminDesk";
 import { AdminTables } from "./adminTables";
 import { Board, type BoardMember } from "./board";
@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 async function setup() {
-  const folder = mkdtempSync(join(tmpdir(), "wowrs-admin-"));
+  const folder = mkdtempSync(join(tmpdir(), "prymoris-admin-"));
   folders.push(folder);
   const path = join(folder, "characters.db");
   const world = new Game(() => 0, { frelyord: openMap(30), town: openMap(20) });

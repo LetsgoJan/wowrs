@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ICE_SAWING, polylineLength, tileCenter, xpForLevel } from "@wowrs/shared";
+import { ICE_SAWING, polylineLength, tileCenter, xpForLevel } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { IceSawingGame, lineOnIce, randomSawLine, sawLineOnIce } from "./iceSawing";
 import { JobSystems } from "./jobGames";

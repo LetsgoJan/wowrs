@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAP_IDS, type MapPlayersReply } from "@wowrs/shared";
+import { MAP_IDS, type MapPlayersReply } from "@prymoris/shared";
 import { watchGroups } from "./watchList";
 
 const reply = (changes: Partial<MapPlayersReply> = {}): MapPlayersReply => ({ type: "mapPlayers", players: [], frelyord: [], explored: "", ...changes });

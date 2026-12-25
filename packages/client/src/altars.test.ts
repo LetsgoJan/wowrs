@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS, MARKERS } from "@wowrs/shared";
+import { ELEMENTS, MARKERS } from "@prymoris/shared";
 import { ALTAR_ELEMENTS, ELEMENT_SYMBOLS } from "./altars";
 import type { Shapes } from "./npcSprites";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TradeView } from "@wowrs/shared";
+import type { TradeView } from "@prymoris/shared";
 import { canAccept, offerHint, readCoins, tradeStatus } from "./tradeText";
 
 const view = (mine: Partial<TradeView["mine"]> = {}, theirs: Partial<TradeView["theirs"]> = {}, locked = false): TradeView => ({

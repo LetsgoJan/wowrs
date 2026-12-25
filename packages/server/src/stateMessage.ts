@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type PrivateBattle, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@wowrs/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type PrivateBattle, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@prymoris/shared";
 import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */

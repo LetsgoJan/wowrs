@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap } from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
 import { hexToRgb, type ChunkPixels, type Rgb } from "./terrainChunks";
 import { chamferDistance, terrainDepthGrid } from "./terrainDepth";

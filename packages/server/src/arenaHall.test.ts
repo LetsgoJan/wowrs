@@ -20,7 +20,7 @@ import {
   playerMaxHealth,
   xpForLevel,
   type ArenaSettings,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { Game } from "./game";
 import { parseProgress, serializeProgress } from "./progress";
 import { openMap } from "./testBalls";

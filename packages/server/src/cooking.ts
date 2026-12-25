@@ -1,4 +1,4 @@
-import { COOKING, type CookingView } from "@wowrs/shared";
+import { COOKING, type CookingView } from "@prymoris/shared";
 import type { JobFactory, JobGame, JobOutcome } from "./jobs";
 import type { Random } from "./world";
 

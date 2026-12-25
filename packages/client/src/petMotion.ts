@@ -1,4 +1,4 @@
-import { PET_FOLLOW_DISTANCE } from "@wowrs/shared";
+import { PET_FOLLOW_DISTANCE } from "@prymoris/shared";
 
 /**
  * How pets follow their player (see Pets in docs/DESIGN.md), only for drawing: a pet floats PET_FOLLOW_DISTANCE

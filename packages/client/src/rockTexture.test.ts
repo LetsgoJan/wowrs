@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, terrainAt } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAt } from "@prymoris/shared";
 import {
   BOULDER_MAX_RADIUS,
   ROCK_RELIEF_TILES,

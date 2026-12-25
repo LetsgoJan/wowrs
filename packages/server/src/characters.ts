@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { GUEST_PROMPT_MS, MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS, isGuestName, styleTotalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@wowrs/shared";
+import { GUEST_PROMPT_MS, MAX_NEW_CHARACTERS, NEW_CHARACTER_WINDOW_MS, isGuestName, styleTotalLevel, validatePin, type Element, type JoinError, type MapId, type ServerMessage } from "@prymoris/shared";
 import type { RankedCharacter } from "./leaderboard";
 import type { BoardMember } from "./board";
 import { PinAttempts } from "./pinAttempts";

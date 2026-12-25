@@ -1,4 +1,4 @@
-import { GROVE, TILE_SIZE, blockedForPlayers, terrainAt, tileCenter, zoneAt, type GameMap } from "@wowrs/shared";
+import { GROVE, TILE_SIZE, blockedForPlayers, terrainAt, tileCenter, zoneAt, type GameMap } from "@prymoris/shared";
 
 /** The Ancient Ents stand this far from the grove, and from each other (units). */
 const FROM_GROVE = 1200;

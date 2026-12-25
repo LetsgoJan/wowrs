@@ -1,4 +1,4 @@
-import type { DialogPicture, DialogView, QuestView } from "@wowrs/shared";
+import type { DialogPicture, DialogView, QuestView } from "@prymoris/shared";
 import { elementRows, elementWheel, styleTriangle } from "./helpPictures";
 import { keys } from "./keyBindings";
 

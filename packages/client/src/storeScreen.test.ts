@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SHOPKEEPER, STORE_RANGE, type BallState } from "@wowrs/shared";
+import { SHOPKEEPER, STORE_RANGE, type BallState } from "@prymoris/shared";
 import { nearShopkeeper, storeLayout, storeTarget } from "./storeScreen";
 
 const W = 1000;

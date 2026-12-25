@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyBank, emptyInventory, xpForLevel, type Bank, type Inventory } from "@wowrs/shared";
+import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyBank, emptyInventory, xpForLevel, type Bank, type Inventory } from "@prymoris/shared";
 import { ArmourDrops } from "./armourDrops";
 import type { Ball } from "./ball";
 import type { JobEvent } from "./jobs";

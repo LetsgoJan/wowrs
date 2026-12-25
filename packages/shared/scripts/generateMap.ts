@@ -1,7 +1,7 @@
 /**
  * Converts the map images (one pixel per tile) into source files:
  * docs/frelyord.png -> src/frelyordMapData.ts (Frelyord), docs/town.png -> src/townMapData.ts (the starter town).
- * Run with: npm run generate:map -w @wowrs/shared
+ * Run with: npm run generate:map -w @prymoris/shared
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

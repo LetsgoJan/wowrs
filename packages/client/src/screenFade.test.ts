@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SCREEN_FADE_MS } from "@wowrs/shared";
+import { SCREEN_FADE_MS } from "@prymoris/shared";
 import { MAX_BLACK_MS, ScreenFade } from "./screenFade";
 
 describe("the black screen into and out of a private battle", () => {

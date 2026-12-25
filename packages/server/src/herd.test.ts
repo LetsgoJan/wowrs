@@ -1,6 +1,6 @@
 import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
-import { NPC_TYPES, tileCenter } from "@wowrs/shared";
+import { NPC_TYPES, tileCenter } from "@prymoris/shared";
 import { createBall } from "./ball";
 import { callHerd } from "./herd";
 import { createNpcBrain } from "./npcBehaviour";

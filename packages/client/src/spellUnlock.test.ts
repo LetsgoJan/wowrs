@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { BallState, Element } from "@wowrs/shared";
+import type { BallState, Element } from "@prymoris/shared";
 import { LOCK_MAX_SCALE, SpellUnlocks, UNLOCK_BURST_MS, UNLOCK_GROW_MS, lockPose, lockShards, unlockedAtAltar } from "./spellUnlock";
 
 const ball = (id: string, availableSpells: Element[], x = 0) => ({ id, name: id, x, y: 0, availableSpells, friendly: id === "Wizard" }) as BallState;

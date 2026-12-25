@@ -1,4 +1,4 @@
-import { SCREEN_FADE_MS, NEWCOMER_RECALL_NOTICE, RECALL_MS, ARENA_STAY_NOTICE, DOORS, ARENA_NOTICES, DOOR_RADIUS, type Door } from "@wowrs/shared";
+import { SCREEN_FADE_MS, NEWCOMER_RECALL_NOTICE, RECALL_MS, ARENA_STAY_NOTICE, DOORS, ARENA_NOTICES, DOOR_RADIUS, type Door } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { mustStay } from "./arena";
 import { distanceToSpot } from "./jobs";

@@ -1,4 +1,4 @@
-import { REGEN_DELAY_MS, regenPerSecond } from "@wowrs/shared";
+import { REGEN_DELAY_MS, regenPerSecond } from "@prymoris/shared";
 import type { Ball } from "./ball";
 
 /**

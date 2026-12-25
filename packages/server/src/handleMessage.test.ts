@@ -1,7 +1,7 @@
 import { holdKeys } from "./testKeys";
 import { describe, it, expect } from "vitest";
-import { DEBUG_FAST_FACTOR, DEBUG_STRONG_FACTOR, DEFAULT_PLAYER_STATS, ELEMENTS, NO_INPUT } from "@wowrs/shared";
-import type { GameMap } from "@wowrs/shared";
+import { DEBUG_FAST_FACTOR, DEBUG_STRONG_FACTOR, DEFAULT_PLAYER_STATS, ELEMENTS, NO_INPUT } from "@prymoris/shared";
+import type { GameMap } from "@prymoris/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";

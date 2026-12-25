@@ -1,4 +1,4 @@
-import { MELEE_INTERVAL_MS, meleeRange, projectileReach, swingTouches, type Circle, type GameMap, type MeleeSwing } from "@wowrs/shared";
+import { MELEE_INTERVAL_MS, meleeRange, projectileReach, swingTouches, type Circle, type GameMap, type MeleeSwing } from "@prymoris/shared";
 import type { Ball } from "./ball";
 
 /** Melee (see Combat styles in docs/DESIGN.md): how a ball swings, and who can be hit by it. World deals the damage. */

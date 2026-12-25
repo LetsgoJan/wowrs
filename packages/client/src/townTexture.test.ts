@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, tileCenter } from "@wowrs/shared";
+import { TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, tileCenter } from "@prymoris/shared";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb } from "./terrainChunks";
 import { PIER_COLOR, SHIP_DECK_COLOR, SHIP_HULL_COLOR, WALL_GAP_COLOR, gateLayouts, terrainGroups } from "./townTexture";

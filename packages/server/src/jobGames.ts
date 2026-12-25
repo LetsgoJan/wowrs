@@ -15,7 +15,7 @@ import {
   type MoveInput,
   type Station,
   type WorkState,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { brewingFactory } from "./brewing";
 import { cookingFactory } from "./cooking";

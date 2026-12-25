@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS, type PerElement, type StyleLevels } from "@wowrs/shared";
+import { ELEMENTS, type PerElement, type StyleLevels } from "@prymoris/shared";
 import { petClick, petSlots } from "./petSlots";
 
 const perElement = (overrides: Partial<PerElement> = {}): PerElement => ({ ...(Object.fromEntries(ELEMENTS.map((e) => [e, 1])) as PerElement), ...overrides });

@@ -1,4 +1,4 @@
-import { mapLandmarks, type GameMap, type LandmarkType } from "@wowrs/shared";
+import { mapLandmarks, type GameMap, type LandmarkType } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /** The landmarks of the starter town (see Starter town in docs/DESIGN.md), seen from above. In units of their radius. */

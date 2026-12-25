@@ -1,4 +1,4 @@
-import { BALL_RADIUS, ELEMENT_CIRCLE_TEXT, ELEMENT_ROWS_TEXT, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, TRIANGLE_TEXT, WALL_SIGHT, WIZARD_NAME } from "@wowrs/shared";
+import { BALL_RADIUS, ELEMENT_CIRCLE_TEXT, ELEMENT_ROWS_TEXT, NEWCOMER_WIZARD_PLACE, STARTING_ZONE, STAY_SPEECH, TALK_HINT, TOWN_WIZARD_PLACE, TRIANGLE_TEXT, WALL_SIGHT, WIZARD_NAME } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld, type Viewer } from "./quests";
 
@@ -30,7 +30,7 @@ export class Newcomers implements Quest {
   }
 
   private welcome(player: Ball): Dialog {
-    return say(WIZARD_NAME, "Ahh! Fresh blood. Welcome to WoWRS! A world full of wonder, but also full of danger.", "Go on", () => ({
+    return say(WIZARD_NAME, "Ahh! Fresh blood. Welcome to Prymoris! A world full of wonder, but also full of danger.", "Go on", () => ({
       ...say(WIZARD_NAME, `Before anything else, learn the combat triangle! ${TRIANGLE_TEXT}`, "Got it", () => this.challenge(player)),
       picture: "combatTriangle",
     }));

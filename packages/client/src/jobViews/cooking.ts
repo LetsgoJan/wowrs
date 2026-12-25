@@ -1,4 +1,4 @@
-import type { JobView } from "@wowrs/shared";
+import type { JobView } from "@prymoris/shared";
 
 const RAW_MEAT: [number, number, number] = [200, 66, 60];
 const GOLDEN_MEAT: [number, number, number] = [176, 108, 40];

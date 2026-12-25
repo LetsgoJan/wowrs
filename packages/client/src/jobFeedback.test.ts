@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@wowrs/shared";
+import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@prymoris/shared";
 import { COIN_POPUP_RISE, CoinPopups, Notice } from "./jobFeedback";
 
 describe("notice", () => {

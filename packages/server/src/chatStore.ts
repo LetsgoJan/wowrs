@@ -1,5 +1,5 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
-import { CHAT_HISTORY, isChatLine, type ChatLine } from "@wowrs/shared";
+import { CHAT_HISTORY, isChatLine, type ChatLine } from "@prymoris/shared";
 import { openDatabase, transaction } from "./database";
 
 /** Where the last lines of the chat are kept, so they are still there after a restart. */

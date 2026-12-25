@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARENA_BOARD_PLACE, ARENA_BOARD_RANGE, ARENA_MAX_STAKE, type ArenaMatch } from "@wowrs/shared";
+import { ARENA_BOARD_PLACE, ARENA_BOARD_RANGE, ARENA_MAX_STAKE, type ArenaMatch } from "@prymoris/shared";
 import { durationText, fighterText, insideText, matchKindText, nearArenaBoard, readStake, recordText } from "./arenaText";
 
 const match: ArenaMatch = { mode: "duel", levels: "own", stake: 0, fighters: [{ name: "Al" }, { name: "Bo" }], winner: 0, durationMs: 0, endedAt: 0 };

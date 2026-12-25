@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPLORE_CELL, FRELYORD_MAP, TILE_SIZE, exploredFromText, isExplored } from "@wowrs/shared";
+import { EXPLORE_CELL, FRELYORD_MAP, TILE_SIZE, exploredFromText, isExplored } from "@prymoris/shared";
 import { World } from "./world";
 import { fixedRandom, testWorld } from "./testWorld";
 

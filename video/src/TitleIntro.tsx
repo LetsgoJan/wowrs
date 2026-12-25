@@ -1,7 +1,7 @@
 import "@fontsource/pirata-one/latin-400.css";
 import { useEffect, useState } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
-import { ELEMENTS } from "@wowrs/shared";
+import { ELEMENTS } from "@prymoris/shared";
 import { drawSymbolStone } from "../../packages/client/src/altars";
 import { drawMoving, drawStill } from "../../packages/client/src/titleScene";
 import { GameCanvas } from "./GameCanvas";
@@ -83,7 +83,7 @@ export function TitleIntro() {
               transform: `scale(${interpolate(enter, [0, 1], [1.5, 1])})`,
             }}
           >
-            WoWRS
+            Prymoris
           </div>
         </AbsoluteFill>
         <GameCanvas draw={drawStones} />

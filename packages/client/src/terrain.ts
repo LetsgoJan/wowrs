@@ -64,7 +64,7 @@ import {
   type GameMap,
   type Terrain,
   type WorkState,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 
 /** A fire spitter is drawn as a yellow ball with a dark edge. */
 export const FIRE_SPITTER_COLOR = "#f1e311";

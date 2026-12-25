@@ -1,4 +1,4 @@
-import type { CombatStyle } from "@wowrs/shared";
+import type { CombatStyle } from "@prymoris/shared";
 
 /** The pictures of the combat styles, made of simple shapes: a sword (melee), a bow (ranged) and a staff (magic). */
 

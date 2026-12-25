@@ -8,9 +8,9 @@ import {
   type GameMap,
   type ItemType,
   type NpcType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
-import { NPC_RACES, blockedForPlayers, moveBy, type Circle, type TerrainBlocker } from "@wowrs/shared";
+import { NPC_RACES, blockedForPlayers, moveBy, type Circle, type TerrainBlocker } from "@prymoris/shared";
 
 /** What an NPC is doing. */
 export type NpcMode = "home" | "chasing" | "returning";

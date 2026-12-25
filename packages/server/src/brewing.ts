@@ -1,4 +1,4 @@
-import { BALL_RADIUS, BREWING, brewingValves, type BrewingView, type GameMap } from "@wowrs/shared";
+import { BALL_RADIUS, BREWING, brewingValves, type BrewingView, type GameMap } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
 import type { Random } from "./world";

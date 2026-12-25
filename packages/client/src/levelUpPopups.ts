@@ -9,7 +9,7 @@ import {
   type Element,
   type StyleLevels,
   capitalize,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 
 interface Popup {
   element: Element;

@@ -1,5 +1,5 @@
 {
-  "name": "@wowrs/client",
+  "name": "@prymoris/client",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -17,6 +17,6 @@
   },
   "dependencies": {
     "@fontsource/pirata-one": "^5.3.1",
-    "@wowrs/shared": "*"
+    "@prymoris/shared": "*"
   }
 }

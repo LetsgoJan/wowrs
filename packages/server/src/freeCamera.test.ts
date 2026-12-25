@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { TOWN_MAP, emptyInventory, perElement, playerSpawnPoint, worldSize, xpForLevel, type MapId } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { TOWN_MAP, emptyInventory, perElement, playerSpawnPoint, worldSize, xpForLevel, type MapId } from "@prymoris/shared";
 import { BATTLE_OVER_NOTICE, Game } from "./game";
 import { GOBLIN, openMap } from "./testBalls";
-import { BALL_RADIUS } from "@wowrs/shared";
+import { BALL_RADIUS } from "@prymoris/shared";
 import { CENTER, FULL, hp, pos, walking, worldWithEarthPlayer, worldWithPlayerInCenter } from "./testWorld";
 
 describe("World: a developer with its free camera on", () => {

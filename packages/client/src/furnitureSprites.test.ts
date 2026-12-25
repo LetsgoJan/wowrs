@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { INTERIOR_IDS, INTERIORS, mapFurniture } from "@wowrs/shared";
+import { INTERIOR_IDS, INTERIORS, mapFurniture } from "@prymoris/shared";
 import { FURNITURE_DRAWINGS } from "./furnitureSprites";
 
 it("every piece of furniture is drawn on its own tiles (a little over them at most)", () => {

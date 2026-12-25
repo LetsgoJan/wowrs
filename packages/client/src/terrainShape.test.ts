@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, terrainAtPoint, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAtPoint, type GameMap, type Terrain } from "@prymoris/shared";
 import { cutTileCorners, visualTerrainAt } from "./terrainShape";
 import { regionPixels, type ChunkPixels } from "./terrainChunks";
 

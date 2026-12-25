@@ -6,7 +6,7 @@ import {
   LEVEL_UP_POPUP_RISE,
   perElement,
   type PerElement,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { LevelUpPopups } from "./levelUpPopups";
 
 /** Levels of melee; ranged and magic at 1. */

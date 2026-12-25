@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { meleeOnly } from "@wowrs/shared";
-import { NO_INPUT, RECALL_MS, emptyInventory, tileCenter } from "@wowrs/shared";
+import { meleeOnly } from "@prymoris/shared";
+import { NO_INPUT, RECALL_MS, emptyInventory, tileCenter } from "@prymoris/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
 import { openMap } from "./testBalls";

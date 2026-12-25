@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, type GameMap } from "@prymoris/shared";
 import {
   GRASS_BORDER_SHADE,
   GRASS_STYLES,

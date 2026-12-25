@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SERVER_PORT, WS_PATH } from "@wowrs/shared";
+import { SERVER_PORT, WS_PATH } from "@prymoris/shared";
 import { DEV_SERVER_PORT, DEV_WS_PATH } from "./vite.config";
 
 describe("vite dev proxy", () => {

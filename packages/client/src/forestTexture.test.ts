@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import {
   FOREST_FLOOR_NOISE,
   TREE_MAX_RADIUS,

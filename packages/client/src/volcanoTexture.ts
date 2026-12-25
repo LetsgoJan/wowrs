@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { drawBlob, type Blob } from "./blobs";
 import { hash2 } from "./grassTexture";
 import { BOULDER_STYLE, DETAIL_REACH, drawRelief, drawShadow, edgeBoulderAt, valueNoise, type ReliefStyle } from "./rockTexture";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SPEECH_MS } from "@wowrs/shared";
+import { SPEECH_MS } from "@prymoris/shared";
 import { SpeechBubbles, wrapText } from "./speechBubbles";
 
 describe("speech bubbles", () => {

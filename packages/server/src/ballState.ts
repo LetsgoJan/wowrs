@@ -1,4 +1,4 @@
-import { type BallState, type Element, ALTAR_UNLOCK_MS, RECALL_MS, cloneStyleXp } from "@wowrs/shared";
+import { type BallState, type Element, ALTAR_UNLOCK_MS, RECALL_MS, cloneStyleXp } from "@prymoris/shared";
 import { levelsOf, totalLevelOf, type Ball } from "./ball";
 
 /** A ball as clients see it: without what only the server knows. */

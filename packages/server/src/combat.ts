@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, styleDamageMultiplier, type Element } from "@wowrs/shared";
+import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, styleDamageMultiplier, type Element } from "@prymoris/shared";
 import { type Ball, type WardedHit } from "./ball";
 import { spares } from "./npcBehaviour";
 

@@ -13,7 +13,7 @@ import {
   type ClientMessage,
   type Inventory,
   type ItemType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { Game } from "./game";
 import { handleMessage } from "./handleMessage";
 import { openMap } from "./testBalls";

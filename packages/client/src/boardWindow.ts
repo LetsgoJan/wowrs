@@ -13,7 +13,7 @@ import {
   type BoardRequest,
   type BoardRole,
   type BoardSort,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { BOARD_TITLES, LIST_NAMES, ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
 import { button, element } from "./dom";
 

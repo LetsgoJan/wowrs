@@ -36,9 +36,9 @@
 - No passage on the town map is narrower than a ball (2 tiles): a ball can walk to every NPC, job and place.
 - Every map is built from an image: Frelyord from docs/frelyord.png (800 x 800 pixels), the starter
   town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
-  `npm run generate:map -w @wowrs/shared`. The colors below hold for both maps. The image of Frelyord is not drawn
+  `npm run generate:map -w @prymoris/shared`. The colors below hold for both maps. The image of Frelyord is not drawn
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
-  (`npm run generate:frelyord -w @wowrs/shared` draws it and generates the map).
+  (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map).
 - Pixel colors:
 
   | Color | Meaning | Walkable |
@@ -877,7 +877,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   new one.
 
 ## Start of the game
-1. The player sees the title screen: the name of the game (WoWRS) big in the middle, with three buttons:
+1. The player sees the title screen: the name of the game (Prymoris) big in the middle, with three buttons:
    - Log in: a form for the name and the PIN of an existing account.
    - Create account: a form for a new name and a new PIN, which must be typed twice.
    - Play as guest: plays right away, without a name or a PIN (see Guests).

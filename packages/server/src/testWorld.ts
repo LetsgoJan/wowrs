@@ -3,7 +3,7 @@ import {
   regenPerSecond,
   tileCenter,
   type Element,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { openMap } from "./testBalls";
 import { RepeatXp } from "./repeatXp";
 import { World, type Random } from "./world";

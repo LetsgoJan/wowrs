@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PET_FOLLOW_DISTANCE } from "@wowrs/shared";
+import { PET_FOLLOW_DISTANCE } from "@prymoris/shared";
 import { PetFollower } from "./petMotion";
 
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);

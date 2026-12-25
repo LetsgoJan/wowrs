@@ -1,4 +1,4 @@
-import type { DamageDone } from "@wowrs/shared";
+import type { DamageDone } from "@prymoris/shared";
 
 /** Damage over time (burning, poison, the floor) is told together once in this time (ms). */
 const TOGETHER_MS = 1000;

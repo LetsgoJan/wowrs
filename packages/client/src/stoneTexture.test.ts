@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import { JOINT_WIDTH, STONE_CELL, stoneCenter, stonePixel, stoneShade } from "./stoneTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
 import { groundPixel } from "./testGround";

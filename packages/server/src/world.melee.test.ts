@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALL_RADIUS, MELEE_RANGE, TICK_MS, tileCenter, type Element, type Equipment, type NpcType } from "@wowrs/shared";
+import { BALL_RADIUS, MELEE_RANGE, TICK_MS, tileCenter, type Element, type Equipment, type NpcType } from "@prymoris/shared";
 import { GOBLIN, mapFromRows, testNpcType } from "./testBalls";
 import { CENTER, EARTH_RANDOM, FULL, chooseSpell, hp, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { Ball } from "./ball";

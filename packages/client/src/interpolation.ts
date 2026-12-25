@@ -1,4 +1,4 @@
-import { MOVE_STEP_MS, TICK_MS, type BallState } from "@wowrs/shared";
+import { MOVE_STEP_MS, TICK_MS, type BallState } from "@prymoris/shared";
 import { PlaybackClock } from "./playbackClock";
 
 /** Somewhat more than a tick: a state before and after the time shown is there, also when a tick of the server takes long. */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emptyBank, emptyInventory } from "@wowrs/shared";
+import { emptyBank, emptyInventory } from "@prymoris/shared";
 import { DRAG_DISTANCE, InventoryDrag, type ItemPlace } from "./inventoryDrag";
 
 const bag = (slot: number): ItemPlace => ({ in: "inventory", slot });

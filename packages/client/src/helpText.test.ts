@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle } from "@prymoris/shared";
 import { isAncientBoss } from "./ancientBoss";
 import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";

@@ -1,4 +1,4 @@
-import { crackAngle, mapPlaceLabels, type CrackSide, type GameMap, type PlaceLabel, type WorkObject, type WorkState } from "@wowrs/shared";
+import { crackAngle, mapPlaceLabels, type CrackSide, type GameMap, type PlaceLabel, type WorkObject, type WorkState } from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
 
 /**

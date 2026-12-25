@@ -1,4 +1,4 @@
-import { ARENA_BOARD_PLACE, ARENA_BOARD_RANGE, ARENA_MAX_STAKE, PLACEMENT_MATCHES, leagueOf, rankedMatches, type ArenaFighter, type ArenaMatch, type ArenaMode, type ArenaRecord, type MapId } from "@wowrs/shared";
+import { ARENA_BOARD_PLACE, ARENA_BOARD_RANGE, ARENA_MAX_STAKE, PLACEMENT_MATCHES, leagueOf, rankedMatches, type ArenaFighter, type ArenaMatch, type ArenaMode, type ArenaRecord, type MapId } from "@prymoris/shared";
 
 /** The texts of the window of the arena board (see Arena in docs/DESIGN.md). */
 

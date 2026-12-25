@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, terrainAt } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAt } from "@prymoris/shared";
 import {
   MOUNTAIN_SHADOW_OFFSET,
   SNOW_LINE,

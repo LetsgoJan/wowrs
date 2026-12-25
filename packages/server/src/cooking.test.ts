@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COOKING, JOBS, itemValue, tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
+import { COOKING, JOBS, itemValue, tileCenter, xpForLevel, emptyInventory } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { CookingGame } from "./cooking";
 import { JobSystems } from "./jobGames";

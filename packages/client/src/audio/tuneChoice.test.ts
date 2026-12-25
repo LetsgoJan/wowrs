@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GROVE, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@wowrs/shared";
+import { GROVE, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@prymoris/shared";
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {

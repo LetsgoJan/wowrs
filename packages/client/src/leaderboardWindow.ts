@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, RANKINGS, TOTAL_LEVEL, rankingInfo, type ClientMessage, type LeaderboardRow, type RankingGroup, type ServerMessage } from "@wowrs/shared";
+import { ELEMENT_COLORS, RANKINGS, TOTAL_LEVEL, rankingInfo, type ClientMessage, type LeaderboardRow, type RankingGroup, type ServerMessage } from "@prymoris/shared";
 
 /**
  * The leaderboard window (see Leaderboard in docs/DESIGN.md): the rankings in groups on the left, the chosen one on

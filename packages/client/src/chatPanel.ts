@@ -1,4 +1,4 @@
-import type { ChatLine, ChatNewsKind } from "@wowrs/shared";
+import type { ChatLine, ChatNewsKind } from "@prymoris/shared";
 import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox } from "./chatBox";
 
 /**

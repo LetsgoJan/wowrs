@@ -1,4 +1,4 @@
-import { ALTAR_UNLOCK_MS, type BallState, type Element } from "@wowrs/shared";
+import { ALTAR_UNLOCK_MS, type BallState, type Element } from "@prymoris/shared";
 import { nearWizard } from "./shopScreen";
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { JOBS, JOB_LEAVE_RANGE, JOB_START_RANGE, emptyInventory, xpForLevel, type JobId, type JobView } from "@wowrs/shared";
+import { JOBS, JOB_LEAVE_RANGE, JOB_START_RANGE, emptyInventory, xpForLevel, type JobId, type JobView } from "@prymoris/shared";
 import { testPlayer } from "./testBalls";
 import { Jobs, distanceToSpot, type JobGame, type JobOutcome, type WorkSpot } from "./jobs";
 import type { Ball } from "./ball";

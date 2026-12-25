@@ -1,4 +1,4 @@
-import { DEATHS, type TutorialState, emptyExplored, explore, exploredToText, count, type CombatStyle, type ProjectileShot } from "@wowrs/shared";
+import { DEATHS, type TutorialState, emptyExplored, explore, exploredToText, count, type CombatStyle, type ProjectileShot } from "@prymoris/shared";
 import { type PlacedEnd } from "./shooting";
 import {
   newcomerRegenPercent,
@@ -31,7 +31,7 @@ import {
   type NpcType,
   type DialogView,
   type QuestView,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { updatePlayerStats, type Ball } from "./ball";
 import { coolDownPotions } from "./shop";
 import { AltarUnlocks } from "./altarUnlocks";

@@ -6,7 +6,7 @@ import {
   perElement,
   xpForLevel,
   type CalledNpcType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Battle } from "./battle";
 import { say, type QuestWorld } from "./quests";

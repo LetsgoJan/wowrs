@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ELEMENTS } from "@wowrs/shared";
+import { ELEMENTS } from "@prymoris/shared";
 import type { Shapes } from "./npcSprites";
 import { PET_DRAWINGS } from "./petSprites";
 

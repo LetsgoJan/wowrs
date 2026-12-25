@@ -1,4 +1,4 @@
-import { TILE_SIZE, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, type GameMap } from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
 import { hexToRgb, setPixel, type Rgb, type TilePainter } from "./terrainChunks";
 import type { TileGroup } from "./townTexture";

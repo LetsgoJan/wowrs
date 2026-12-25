@@ -6,7 +6,7 @@ import {
   type Element,
   type GameMap,
   type NpcType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { createBall, type Ball } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";
 

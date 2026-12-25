@@ -1,4 +1,4 @@
-import { CHAT_HISTORY, ELEMENT_COLORS, chatNewsKind, type ChatLine, type ChatNewsKind } from "@wowrs/shared";
+import { CHAT_HISTORY, ELEMENT_COLORS, chatNewsKind, type ChatLine, type ChatNewsKind } from "@prymoris/shared";
 import { spellButtonsLeft } from "./elementBar";
 
 /**

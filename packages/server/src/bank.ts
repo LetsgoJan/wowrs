@@ -8,7 +8,7 @@ import {
   BANK_UPGRADE_TEXT,
   TALK_HINT,
   emptyBank,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { say, type Dialog, type Quest, type QuestAction, type QuestWorld } from "./quests";
 

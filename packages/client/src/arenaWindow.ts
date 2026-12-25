@@ -1,4 +1,4 @@
-import { ARENA_LEVELS, ARENA_MODES, DEFAULT_ARENA_SETTINGS, leagueOf, type ArenaInfo, type ArenaMatch, type ArenaSettings, type ClientMessage } from "@wowrs/shared";
+import { ARENA_LEVELS, ARENA_MODES, DEFAULT_ARENA_SETTINGS, leagueOf, type ArenaInfo, type ArenaMatch, type ArenaSettings, type ClientMessage } from "@prymoris/shared";
 import { MODE_TEXTS, durationText, fighterText, insideText, matchKindText, readStake, recordText } from "./arenaText";
 import { button, element } from "./dom";
 

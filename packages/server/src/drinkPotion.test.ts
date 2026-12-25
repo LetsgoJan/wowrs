@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyInventory, parseClientMessage, type Inventory } from "@wowrs/shared";
+import { emptyInventory, parseClientMessage, type Inventory } from "@prymoris/shared";
 import { parseProgress } from "./progress";
 import { testWorld } from "./testWorld";
 

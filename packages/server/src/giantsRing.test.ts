@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Equipment, type Inventory, type NpcType } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { FRELYORD_MAP, NPC_TYPES, STARTER_MAP, emptyInventory, perElement, tileCenter, xpForLevel, type Equipment, type Inventory, type NpcType } from "@prymoris/shared";
 import { CENTER, fixedRandom, hp, pos, testWorld, walking } from "./testWorld";
 import { World } from "./world";
 import { holdKeys } from "./testKeys";

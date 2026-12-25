@@ -1,5 +1,5 @@
 {
-  "name": "@wowrs/server",
+  "name": "@prymoris/server",
   "version": "1.0.0",
   "description": "",
   "scripts": {
@@ -13,7 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@wowrs/shared": "*",
+    "@prymoris/shared": "*",
     "tsx": "^4.23.15",
     "ws": "^8.23.0"
   },

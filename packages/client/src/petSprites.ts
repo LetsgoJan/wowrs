@@ -1,4 +1,4 @@
-import { PET_RADIUS, type Element } from "@wowrs/shared";
+import { PET_RADIUS, type Element } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 import type { PetPose } from "./petMotion";
 

@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, MELEE_ANGLE, type BallState, type MeleeSwing } from "@wowrs/shared";
+import { ELEMENT_COLORS, MELEE_ANGLE, type BallState, type MeleeSwing } from "@prymoris/shared";
 
 /** How long a swing is drawn (ms). */
 export const SWING_SHOWN_MS = 220;

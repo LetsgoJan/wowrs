@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { MAPS, NPC_TYPES, emptyInventory, perElement, tileCenter, xpForLevel } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { MAPS, NPC_TYPES, emptyInventory, perElement, tileCenter, xpForLevel } from "@prymoris/shared";
 import { CRAWLER_TYPE } from "./villageAttack";
 import { melee } from "./testBalls";
 import { World } from "./world";

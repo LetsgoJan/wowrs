@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { FREE_CAMERA_SPEED, TOWN_MAP, worldSize } from "@wowrs/shared";
+import { FREE_CAMERA_SPEED, TOWN_MAP, worldSize } from "@prymoris/shared";
 import { FreeCamera } from "./freeCamera";
 
 const NONE = { up: false, down: false, left: false, right: false };

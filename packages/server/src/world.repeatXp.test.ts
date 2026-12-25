@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALL_RADIUS, NPC_RESPAWN_MS, REPEAT_XP_MS, TICK_MS, type NpcType } from "@wowrs/shared";
+import { BALL_RADIUS, NPC_RESPAWN_MS, REPEAT_XP_MS, TICK_MS, type NpcType } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { CHEESE_MS } from "./npcBehaviour";
 import { RepeatXp } from "./repeatXp";

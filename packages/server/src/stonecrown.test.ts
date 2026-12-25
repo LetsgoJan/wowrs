@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allStyles } from "@wowrs/shared";
-import { NPC_TYPES, MOUNTAIN_NPCS, npcStyle, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@wowrs/shared";
+import { allStyles } from "@prymoris/shared";
+import { NPC_TYPES, MOUNTAIN_NPCS, npcStyle, TICK_MS, elementDamageMultiplier, ELEMENTS, emptyInventory, perElement, xpForLevel, type Element, type NpcType } from "@prymoris/shared";
 import { CENTER, TEST_MAP } from "./testWorld";
 import { World } from "./world";
 

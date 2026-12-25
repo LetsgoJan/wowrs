@@ -8,7 +8,7 @@ import {
   notForSale,
   shopArticle,
   type ItemType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { STEP } from "./fortyPacesState";
 

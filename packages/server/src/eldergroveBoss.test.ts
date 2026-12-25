@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   ANCIENT_BRANCH, ANCIENT_ELEMENT_MS, ANCIENT_ENT, ANCIENT_TREE, ANCIENT_WAKE_MS, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
   STRONG_DAMAGE_MULTIPLIER, TALISMAN_DROPS, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
 import { entPlaces } from "./eldergroveEnts";

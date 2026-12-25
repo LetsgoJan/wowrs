@@ -10,7 +10,7 @@ import {
   type AdminSort,
   type AdminTable,
   type AdminValues,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { cellText, changedValues, hasNextPage, headText, nextSort, pageText, sameSort } from "./adminText";
 import { button, element } from "./dom";
 

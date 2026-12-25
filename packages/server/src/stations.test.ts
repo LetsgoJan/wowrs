@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { STATION_RADIUS, emptyInventory, type Station, type StationType } from "@wowrs/shared";
+import { STATION_RADIUS, emptyInventory, type Station, type StationType } from "@prymoris/shared";
 import { testPlayer } from "./testBalls";
 import { useStation } from "./stations";
 

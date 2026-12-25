@@ -8,7 +8,7 @@ import {
   type MoveInput,
   type ServerMessage,
   type StateReceiver,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { AdminWindow } from "./adminWindow";
 import type { ArenaWindow } from "./arenaWindow";
 import type { SoundPlayer } from "./audio/player";

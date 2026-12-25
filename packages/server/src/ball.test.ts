@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PLAYER_STATS, emptyStyleXp, xpForLevel } from "@wowrs/shared";
+import { DEFAULT_PLAYER_STATS, emptyStyleXp, xpForLevel } from "@prymoris/shared";
 import { addXp, createBall, levelsOf, setStyleXp, totalLevelOf, updatePlayerStats } from "./ball";
 
 function player() {

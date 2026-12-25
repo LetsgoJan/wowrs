@@ -1,4 +1,4 @@
-import { FRIEND_MESSAGE_MAX, friendNews, type FriendMessage, type FriendReply, type FriendRequest, type FriendRow } from "@wowrs/shared";
+import { FRIEND_MESSAGE_MAX, friendNews, type FriendMessage, type FriendReply, type FriendRequest, type FriendRow } from "@prymoris/shared";
 import { ageText } from "./boardText";
 import { button, element } from "./dom";
 import { badgeText, messageAuthor, newsArrived, onlineStatus, sortedFriends } from "./friendsText";

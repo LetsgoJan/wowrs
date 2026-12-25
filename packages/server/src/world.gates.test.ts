@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TICK_MS, tileCenter, walledTiles, type NpcType } from "@wowrs/shared";
+import { TICK_MS, tileCenter, walledTiles, type NpcType } from "@prymoris/shared";
 import { GOBLIN, mapFromRows } from "./testBalls";
 import { EARTH_RANDOM, attack, FULL, hp, testWorld, walking } from "./testWorld";
 import type { World } from "./world";

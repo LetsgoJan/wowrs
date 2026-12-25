@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import { TERRAIN_DRAW_COLORS, terrainPixels, visibleTiles } from "./terrain";
 import { hexToRgb } from "./terrainChunks";
 import { WATER_DEEP_COLOR } from "./waterTexture";

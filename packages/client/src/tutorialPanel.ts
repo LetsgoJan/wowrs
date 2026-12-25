@@ -1,4 +1,4 @@
-import { tutorialTasks, tutorialTitle, type TutorialState } from "@wowrs/shared";
+import { tutorialTasks, tutorialTitle, type TutorialState } from "@prymoris/shared";
 
 const COLLAPSED_KEY = "wowrs-tutorial-collapsed";
 

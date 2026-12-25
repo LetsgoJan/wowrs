@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@wowrs/shared";
+import { BALL_RADIUS, DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, TILE_SIZE, terrainAt, tileCenter } from "@prymoris/shared";
 import { STUCK_GIVE_UP_MS, STUCK_RETRY_MS, blockedForNpcs, createNpcBrain, gaveUp, moveNpc, playerSpeedFactor, updateNpcTarget } from "./npcBehaviour";
 import { mapFromRows, openMap, testNpc, testPlayer as stillPlayer } from "./testBalls";
-import type { Element } from "@wowrs/shared";
+import type { Element } from "@prymoris/shared";
 
 /** A player that is walking (not standing still): NPCs only start chasing players that move. */
 function testPlayer(id: string, x: number, y: number, element?: Element) {

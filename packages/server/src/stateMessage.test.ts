@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { meleeOnly } from "@wowrs/shared";
-import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ProjectileShot, type ServerMessage } from "@wowrs/shared";
+import { meleeOnly } from "@prymoris/shared";
+import { BULLET_RANGE, VIEW_MARGIN, StateReceiver, emptyInventory, type FullState, type WorkState, inView, parseServerMessage, type BulletShot, type ProjectileShot, type ServerMessage } from "@prymoris/shared";
 import { SentState, StateMessages, forSending, shotForSending } from "./stateMessage";
 import { Game } from "./game";
 import { World } from "./world";

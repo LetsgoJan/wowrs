@@ -32,7 +32,7 @@ import {
   type ProjectileShot,
   swingTouches,
   weakSpotCircle,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball, Ward, WardedHit } from "./ball";
 import { touching } from "./combat";
 import { chooseEntPlaces } from "./eldergroveEnts";

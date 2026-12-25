@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { JOB_NPCS, emptyInventory, tileCenter, xpForLevel } from "@wowrs/shared";
+import { JOB_NPCS, emptyInventory, tileCenter, xpForLevel } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { JobSystems } from "./jobGames";
 import { World } from "./world";

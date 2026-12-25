@@ -1,4 +1,4 @@
-import { COMBAT_STYLES, ELEMENTS, type CombatStyle, type Element, type MoveInput } from "@wowrs/shared";
+import { COMBAT_STYLES, ELEMENTS, type CombatStyle, type Element, type MoveInput } from "@prymoris/shared";
 
 /**
  * Which key does what (see Controls in docs/DESIGN.md). The player chooses the keys in the settings and the browser

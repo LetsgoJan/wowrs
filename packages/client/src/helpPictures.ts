@@ -1,4 +1,4 @@
-import { NPC_TYPES, STYLE_BONUS, capitalize, elementCircle, elementMatchups } from "@wowrs/shared";
+import { NPC_TYPES, STYLE_BONUS, capitalize, elementCircle, elementMatchups } from "@prymoris/shared";
 import { drawSymbolStone } from "./altars";
 import { isAncientBoss } from "./ancientBoss";
 import { drawAncientTree } from "./ancientTree";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS } from "@wowrs/shared";
+import { BALL_RADIUS } from "@prymoris/shared";
 import { DEFAULT_FACING, FacingTracker, HAND_RADIUS, handPositions, mixColors } from "./figure";
 
 describe("mixColors", () => {

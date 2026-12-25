@@ -1,4 +1,4 @@
-import { isExplored, type Explored } from "@wowrs/shared";
+import { isExplored, type Explored } from "@prymoris/shared";
 import { CELL, LANDS, exploredAt, mapNames, mapSymbols, roughMap, tabMap, type Land, type MapName, type MapSymbol, type MapTab, type RoughMap } from "./worldMap";
 
 /** Draws the map in the menu (see World map in docs/DESIGN.md) as an old map: soft colors on parchment, with lines of ink. */

@@ -1,4 +1,4 @@
-import { EXPLORE_CELL, FRELYORD_MAP, INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isExplored, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type Explored, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@wowrs/shared";
+import { EXPLORE_CELL, FRELYORD_MAP, INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isExplored, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type Explored, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@prymoris/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the

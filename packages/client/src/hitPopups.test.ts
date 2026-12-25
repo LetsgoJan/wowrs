@@ -1,4 +1,4 @@
-import { perElement } from "@wowrs/shared";
+import { perElement } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import { healthBarPlace } from "./healthBar";
 import { DamagePopups, HIT_POPUP_MS, XpPopup, damagePlace, popupNumber, withoutOverlap } from "./hitPopups";

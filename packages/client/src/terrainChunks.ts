@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap } from "@prymoris/shared";
 
 /**
  * The terrain is drawn in square chunks of CHUNK_TILES x CHUNK_TILES tiles, at one canvas

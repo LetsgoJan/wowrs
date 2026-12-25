@@ -1,4 +1,4 @@
-import { MINING, type BallState, type JobView, type WorkState } from "@wowrs/shared";
+import { MINING, type BallState, type JobView, type WorkState } from "@prymoris/shared";
 import { drawBrewing } from "./brewing";
 import { drawProgressDots } from "./common";
 import { drawCooking } from "./cooking";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, xpForLevel, type CombatStyle } from "@wowrs/shared";
+import { COMBAT_STYLES, xpForLevel, type CombatStyle } from "@prymoris/shared";
 import { parseProgress, serializeProgress } from "./progress";
 import { chooseSpell, fixedRandom, testWorld } from "./testWorld";
 

@@ -1,5 +1,5 @@
-import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@wowrs/shared";
-import { allStyles } from "@wowrs/shared";
+import { MAPS, STARTER_MAP, emptyInventory, perElement, xpForLevel, type Element, type Inventory, type QuestPlace } from "@prymoris/shared";
+import { allStyles } from "@prymoris/shared";
 import type { FortyPacesState } from "./fortyPacesState";
 import type { Game } from "./game";
 import { World, type Random } from "./world";

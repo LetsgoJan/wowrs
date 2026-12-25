@@ -1,5 +1,5 @@
 import "@fontsource/pirata-one/latin-400.css";
-import { ELEMENTS, GUEST_PROMPT_MS, MAX_NAME_LENGTH, MAX_PIN_LENGTH, gameVersion } from "@wowrs/shared";
+import { ELEMENTS, GUEST_PROMPT_MS, MAX_NAME_LENGTH, MAX_PIN_LENGTH, gameVersion } from "@prymoris/shared";
 import { drawSymbolStone } from "./altars";
 import { repeatError } from "./guestAccount";
 import { TitleScene } from "./titleScene";

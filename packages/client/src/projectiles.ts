@@ -1,4 +1,4 @@
-import { ELEMENT_COLORS, PROJECTILES, projectileEndTime, projectileFlying, projectilePosition, type ProjectileEnd, type ProjectileShot } from "@wowrs/shared";
+import { ELEMENT_COLORS, PROJECTILES, projectileEndTime, projectileFlying, projectilePosition, type ProjectileEnd, type ProjectileShot } from "@prymoris/shared";
 
 /** Projectiles are forgotten this long after they stopped flying (ms of server time). */
 const FORGET_AFTER_MS = 2000;

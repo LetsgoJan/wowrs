@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@wowrs/shared";
+import type { ClientMessage } from "@prymoris/shared";
 
 /** The point of the world under a point of the screen, with the camera on `camera` and this zoom. */
 export function screenToWorld(

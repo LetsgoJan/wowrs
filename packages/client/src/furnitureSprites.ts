@@ -1,4 +1,4 @@
-import { TILE_SIZE, mapFurniture, type FurnitureType, type GameMap } from "@wowrs/shared";
+import { TILE_SIZE, mapFurniture, type FurnitureType, type GameMap } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**

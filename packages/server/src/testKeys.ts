@@ -1,4 +1,4 @@
-import { MOVE_STEP_MS, TICK_MS, type MoveInput } from "@wowrs/shared";
+import { MOVE_STEP_MS, TICK_MS, type MoveInput } from "@prymoris/shared";
 
 /** Something players move in by steps: a World or a Game. */
 interface Steppable {

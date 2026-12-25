@@ -15,7 +15,7 @@ import {
   xpPerElement,
   type LeaderboardRow,
   type ServerMessage,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { STEP } from "./fortyPacesState";
 import type { SavedProgress } from "./progress";
 

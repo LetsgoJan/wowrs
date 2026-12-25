@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { BallState } from "@wowrs/shared";
+import type { BallState } from "@prymoris/shared";
 import { TalkWindow } from "./talkWindow";
 
 const me = { id: "me" } as BallState;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, type Bounty } from "@wowrs/shared";
+import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, type Bounty } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { openMap } from "./testBalls";
 import { parseProgress, serializeProgress } from "./progress";

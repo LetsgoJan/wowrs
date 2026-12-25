@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ALDOUS, ALDOUS_CAPE_SPOT, JOB_LEAVE_RANGE } from "@wowrs/shared";
+import { ALDOUS, ALDOUS_CAPE_SPOT, JOB_LEAVE_RANGE } from "@prymoris/shared";
 import { openMap } from "./testBalls";
 import { parseQuests } from "./quests";
 import { STEP, startFortyPaces } from "./fortyPacesState";

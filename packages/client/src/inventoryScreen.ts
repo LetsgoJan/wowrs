@@ -14,7 +14,7 @@ import {
   type EquipmentSlot,
   type PlayerPossessions,
   type StyleXp,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
 import { drawItem } from "./itemIcons";

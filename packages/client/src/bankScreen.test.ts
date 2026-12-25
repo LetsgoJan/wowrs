@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BANKER, BANK_MAX_SLOTS, emptyBank, type BallState } from "@wowrs/shared";
+import { BANKER, BANK_MAX_SLOTS, emptyBank, type BallState } from "@prymoris/shared";
 import { BANK_COLUMNS, bankLayout, bankTarget, bankTooltip, nearBanker, stackText } from "./bankScreen";
 import { inventoryLayout } from "./inventoryScreen";
 

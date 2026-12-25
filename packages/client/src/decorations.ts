@@ -13,7 +13,7 @@ import {
   tileCenter,
   type GameMap,
   type Terrain,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
 import { valueNoise } from "./rockTexture";
 

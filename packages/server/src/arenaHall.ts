@@ -14,7 +14,7 @@ import {
   type ArenaMatch,
   type ArenaRecord,
   type ArenaSettings,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { setBalanced, type Ball } from "./ball";
 import { startCountdown } from "./arena";
 import type { PlayerDeath, World } from "./world";

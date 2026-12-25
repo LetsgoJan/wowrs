@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ARENA_HISTORY_PAGE_SIZE, type ArenaMatch } from "@wowrs/shared";
+import { ARENA_HISTORY_PAGE_SIZE, type ArenaMatch } from "@prymoris/shared";
 import { openDatabase } from "./database";
 
 /**

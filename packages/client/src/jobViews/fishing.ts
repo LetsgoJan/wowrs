@@ -1,4 +1,4 @@
-import type { BallState, JobView } from "@wowrs/shared";
+import type { BallState, JobView } from "@prymoris/shared";
 
 const LINE_COLOR = "rgba(240, 240, 240, 0.9)";
 

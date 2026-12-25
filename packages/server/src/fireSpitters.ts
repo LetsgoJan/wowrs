@@ -5,7 +5,7 @@ import {
   bulletHitTime,
   type BulletHit,
   type BulletShot,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 
 /** Returns a number in [0, 1). */

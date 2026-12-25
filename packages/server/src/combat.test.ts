@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE } from "@wowrs/shared";
+import { BALL_RADIUS, COMBAT_CONTACT_TOLERANCE } from "@prymoris/shared";
 import { addPoisonStack, burnDamage, hitEffects, poisonDamage, thaw, touching } from "./combat";
 import { createBall } from "./ball";
 import { createNpcBrain } from "./npcBehaviour";

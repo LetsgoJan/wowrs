@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import { ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, BOARD_TEXT_MAX, NEWS_TEXT_MAX, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@wowrs/shared";
+import { ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, BOARD_TEXT_MAX, NEWS_TEXT_MAX, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@prymoris/shared";
 import { AdminError } from "./adminError";
 import { AdminTables } from "./adminTables";
 import { Board } from "./board";
@@ -21,7 +21,7 @@ afterEach(() => {
 
 /** A database with every table, the accounts Alice, Bob and Cy, and the admin tables on it; the clock at 1000. */
 function setup() {
-  const folder = mkdtempSync(join(tmpdir(), "wowrs-admin-tables-"));
+  const folder = mkdtempSync(join(tmpdir(), "prymoris-admin-tables-"));
   folders.push(folder);
   const path = join(folder, "characters.db");
   const now = () => 1000;

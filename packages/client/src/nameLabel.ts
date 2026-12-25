@@ -1,4 +1,4 @@
-import { ANCIENT_BRANCH, BALANCED_LEVEL, ELDERGROVE_ANCIENT, ELEMENT_COLORS, levelForXp, type BallState } from "@wowrs/shared";
+import { ANCIENT_BRANCH, BALANCED_LEVEL, ELDERGROVE_ANCIENT, ELEMENT_COLORS, levelForXp, type BallState } from "@prymoris/shared";
 
 /**
  * Text above a ball: its name and the level it fights with, e.g. "Goblin (1)": for a player the level of its active

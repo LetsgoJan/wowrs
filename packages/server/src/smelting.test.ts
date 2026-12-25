@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tileCenter, xpForLevel, emptyInventory } from "@wowrs/shared";
+import { tileCenter, xpForLevel, emptyInventory } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
 import { SmeltingGame } from "./smelting";
 import { JobSystems } from "./jobGames";

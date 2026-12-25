@@ -6,7 +6,7 @@ import {
   MAX_FRIENDS,
   cleanFriendMessage,
   type FriendMessage,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { openDatabase, transaction } from "./database";
 
 /** The friends and requests of a player, without who is online (the server knows that). */

@@ -1,4 +1,4 @@
-import type { FriendRow } from "@wowrs/shared";
+import type { FriendRow } from "@prymoris/shared";
 
 /** What the friends window shows; the parts that do not need the page, so they can be tested. */
 

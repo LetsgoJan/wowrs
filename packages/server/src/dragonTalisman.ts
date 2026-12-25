@@ -1,4 +1,4 @@
-import { TALISMAN_DROPS } from "@wowrs/shared";
+import { TALISMAN_DROPS } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 import { leaveTalisman } from "./talismans";

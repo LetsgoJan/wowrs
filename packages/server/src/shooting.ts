@@ -8,7 +8,7 @@ import {
   type ProjectileEnd,
   type ProjectileShot,
   type ShootingStyle,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 
 /** A projectile in the air, with what it does when it hits (see Combat styles in docs/DESIGN.md). */

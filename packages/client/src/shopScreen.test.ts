@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, type BallState } from "@wowrs/shared";
+import { SHOP_ARTICLES, type BallState } from "@prymoris/shared";
 import { articleAt, insideShop, nearWizard, shopLayout } from "./shopScreen";
 
 describe("the shop screen", () => {

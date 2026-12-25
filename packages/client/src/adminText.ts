@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, type AdminFieldKind, type AdminSort, type AdminValues } from "@wowrs/shared";
+import { ADMIN_PAGE_SIZE, type AdminFieldKind, type AdminSort, type AdminValues } from "@prymoris/shared";
 
 /** What the admin window shows of a value: a time as a date and time of this computer, a duration in hours and minutes. */
 export function cellText(value: string, kind?: AdminFieldKind): string {

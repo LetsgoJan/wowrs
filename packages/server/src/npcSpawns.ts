@@ -13,7 +13,7 @@ import {
   type GameMap,
   type MapId,
   type NpcType,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import { createBall, type Ball } from "./ball";
 import type { JobSystems } from "./jobGames";
 import { createNpcBrain } from "./npcBehaviour";

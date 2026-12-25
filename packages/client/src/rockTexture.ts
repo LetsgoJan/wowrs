@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { blobReach, blockNoise, bumpPhase, drawBlob, type Blob, type BlobStyle } from "./blobs";
 import { hash2 } from "./grassTexture";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";

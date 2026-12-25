@@ -1,4 +1,4 @@
-import { CHAT_HISTORY, CHAT_INTERVAL_MS, CHAT_TOO_FAST, cleanChatText, deathLine, type ChatLine, type Element } from "@wowrs/shared";
+import { CHAT_HISTORY, CHAT_INTERVAL_MS, CHAT_TOO_FAST, cleanChatText, deathLine, type ChatLine, type Element } from "@prymoris/shared";
 import type { ChatStore } from "./chatStore";
 
 /**

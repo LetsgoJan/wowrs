@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, TIDE_WARDEN, killCounter } from "@wowrs/shared";
+import { BALL_RADIUS, TIDE_WARDEN, killCounter } from "@prymoris/shared";
 import { GOBLIN } from "./testBalls";
 import { CENTER, worldWithEarthPlayer } from "./testWorld";
 import { parseProgress } from "./progress";

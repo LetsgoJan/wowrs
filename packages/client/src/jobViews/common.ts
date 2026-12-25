@@ -1,4 +1,4 @@
-import type { JobView } from "@wowrs/shared";
+import type { JobView } from "@prymoris/shared";
 
 /** Pieces that several job views share. */
 

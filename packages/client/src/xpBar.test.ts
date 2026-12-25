@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { XP_BAR_FADE_DELAY_MS, XP_BAR_FADE_MS, perElement } from "@wowrs/shared";
+import { XP_BAR_FADE_DELAY_MS, XP_BAR_FADE_MS, perElement } from "@prymoris/shared";
 import { XpBarFader, xpBarText } from "./xpBar";
 
 describe("XpBarFader", () => {

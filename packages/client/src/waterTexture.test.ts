@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap, terrainAt } from "@wowrs/shared";
+import { TILE_SIZE, parseMap, terrainAt } from "@prymoris/shared";
 import { FOAM_WIDTH, WATER_DEEP_COLOR, WATER_DEEP_TILES, drawWater, periodicNoise, waterColor, waterPattern } from "./waterTexture";
 import { chunkPainter } from "./terrain";
 import { chunkPixels, hexToRgb, type ChunkPixels } from "./terrainChunks";

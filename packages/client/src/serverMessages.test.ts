@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_WORK, STARTING_ZONE_MAP, emptyInventory, emptyStyleXp, type BallState } from "@wowrs/shared";
+import { NO_WORK, STARTING_ZONE_MAP, emptyInventory, emptyStyleXp, type BallState } from "@prymoris/shared";
 import { Effects } from "./effects";
 import { receiveMessage, type GameParts, type ReceivedMessage } from "./serverMessages";
 import { Session } from "./session";

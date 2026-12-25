@@ -1,4 +1,4 @@
-import { MINING, crackAngle, type CrackSide, type MiningView, type MoveInput } from "@wowrs/shared";
+import { MINING, crackAngle, type CrackSide, type MiningView, type MoveInput } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { JobFactory, JobGame, JobOutcome, Jobs, WorkSpot } from "./jobs";
 import type { Random } from "./world";

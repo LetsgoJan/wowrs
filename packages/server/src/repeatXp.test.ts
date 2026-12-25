@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REPEAT_XP_MS } from "@wowrs/shared";
+import { REPEAT_XP_MS } from "@prymoris/shared";
 import { RepeatXp, repeatXpNotice } from "./repeatXp";
 
 function clock() {

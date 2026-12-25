@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { INTERIOR_IDS, MAPS } from "@wowrs/shared";
+import { INTERIOR_IDS, MAPS } from "@prymoris/shared";
 import { ViewZoom } from "./viewZoom";
 
 const NOTCH = 100;

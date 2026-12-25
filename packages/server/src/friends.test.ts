@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it, expect } from "vitest";
-import { CHAT_TOO_FAST, FRIEND_MESSAGE_INTERVAL_MS, FRIEND_MESSAGES_KEPT, MAX_FRIENDS, type FriendReply } from "@wowrs/shared";
+import { CHAT_TOO_FAST, FRIEND_MESSAGE_INTERVAL_MS, FRIEND_MESSAGES_KEPT, MAX_FRIENDS, type FriendReply } from "@prymoris/shared";
 import { SqliteCharacterStore } from "./characterStore";
 import { Friends } from "./friends";
 import { FriendsDesk } from "./friendsDesk";
@@ -18,7 +18,7 @@ afterEach(() => {
 
 /** Friends in a database of their own, with characters Alice, Bob and Carol (and more when asked). */
 function setup(names: readonly string[] = ["Alice", "Bob", "Carol"]) {
-  const folder = mkdtempSync(join(tmpdir(), "wowrs-friends-"));
+  const folder = mkdtempSync(join(tmpdir(), "prymoris-friends-"));
   folders.push(folder);
   const path = join(folder, "characters.db");
   const clock = { now: 1_000_000 };

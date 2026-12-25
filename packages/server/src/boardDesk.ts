@@ -1,4 +1,4 @@
-import type { BoardReply, BoardRequest } from "@wowrs/shared";
+import type { BoardReply, BoardRequest } from "@prymoris/shared";
 import type { Board, BoardMember } from "./board";
 
 /**

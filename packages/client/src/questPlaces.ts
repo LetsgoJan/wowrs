@@ -1,4 +1,4 @@
-import { BODY_PLACE, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, WESTERN_LIGHTS, WORN_SPOT, type GameMap, type LeadingLights, type QuestPlace, type QuestView } from "@wowrs/shared";
+import { BODY_PLACE, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, WESTERN_LIGHTS, WORN_SPOT, type GameMap, type LeadingLights, type QuestPlace, type QuestView } from "@prymoris/shared";
 
 /**
  * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in

@@ -1,4 +1,4 @@
-import { TILE_SIZE, cutCorner, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, cutCorner, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import type { ChunkPixels } from "./terrainChunks";
 
 /**

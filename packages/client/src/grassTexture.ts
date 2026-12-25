@@ -1,4 +1,4 @@
-import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@wowrs/shared";
+import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 import { visualTerrainAt } from "./terrainShape";
 

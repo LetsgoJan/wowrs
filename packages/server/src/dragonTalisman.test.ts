@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TALISMAN_DROPS, emptyBank, emptyInventory, type Bank, type Inventory } from "@wowrs/shared";
+import { TALISMAN_DROPS, emptyBank, emptyInventory, type Bank, type Inventory } from "@prymoris/shared";
 import type { JobEvent } from "./jobs";
 import type { Ball } from "./ball";
 import { DragonTalisman } from "./dragonTalisman";

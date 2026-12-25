@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { WorkObject } from "@wowrs/shared";
+import type { WorkObject } from "@prymoris/shared";
 import { workObjectLook } from "./workObjectSprites";
 
 const tree: WorkObject = { type: "choppableTree", job: "woodcutting", x: 10, y: 20, radius: 14, blocking: true };

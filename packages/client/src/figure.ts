@@ -1,4 +1,4 @@
-import { BALL_RADIUS } from "@wowrs/shared";
+import { BALL_RADIUS } from "@prymoris/shared";
 
 /**
  * Players are drawn as a very simple figure seen from above instead of a ball: shoulders (an

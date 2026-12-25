@@ -1,4 +1,4 @@
-import { ARMOUR_ITEMS, ELEMENT_COLORS, armourOf, type ArmourItem, type ArmourPiece, type ItemType } from "@wowrs/shared";
+import { ARMOUR_ITEMS, ELEMENT_COLORS, armourOf, type ArmourItem, type ArmourPiece, type ItemType } from "@prymoris/shared";
 
 /**
  * The pictures of the items in the inventory, made of simple shapes (see Jobs in docs/DESIGN.md).

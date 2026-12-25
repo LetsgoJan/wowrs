@@ -1,4 +1,4 @@
-import { SPEECH_MS } from "@wowrs/shared";
+import { SPEECH_MS } from "@prymoris/shared";
 
 /**
  * The speech bubbles of job NPCs (see Jobs in docs/DESIGN.md): a white rounded box above the NPC

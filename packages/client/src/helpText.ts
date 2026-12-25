@@ -67,7 +67,7 @@ import {
   SHOOTING_SLOW_PERCENT,
   STYLE_BONUS,
   capitalize,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 
 /**
  * What the help window tells (see Menu in docs/DESIGN.md): the summary, with the damage bonuses and where

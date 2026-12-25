@@ -1,4 +1,4 @@
-import { FISHING_GEAR, MAPS, type GameMap, type GearType } from "@wowrs/shared";
+import { FISHING_GEAR, MAPS, type GameMap, type GearType } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ADMIN_PAGE_SIZE } from "@wowrs/shared";
+import { ADMIN_PAGE_SIZE } from "@prymoris/shared";
 import { cellText, changedValues, hasNextPage, headText, nextSort, pageText, sameSort } from "./adminText";
 
 describe("admin window texts", () => {

@@ -1,4 +1,4 @@
-import { blocksWay, SHOOTING_SLOW_PERCENT, mapForNewcomer, DEBUG_FAST_FACTOR, MAX_LATE_STEPS, MOVE_SPEED, MOVE_STEP_MS, TICK_MS, stepPlayer, type MoveInput } from "@wowrs/shared";
+import { blocksWay, SHOOTING_SLOW_PERCENT, mapForNewcomer, DEBUG_FAST_FACTOR, MAX_LATE_STEPS, MOVE_SPEED, MOVE_STEP_MS, TICK_MS, stepPlayer, type MoveInput } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { isWalking } from "./altarUnlocks";
 import { obstaclesNear } from "./obstacles";

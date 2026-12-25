@@ -1,4 +1,4 @@
-import type { BallState } from "@wowrs/shared";
+import type { BallState } from "@prymoris/shared";
 
 /**
  * A window that the server opens when the player talks to somebody: the Wizard's shop, the bank of the Banker, and the

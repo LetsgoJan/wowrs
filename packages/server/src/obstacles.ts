@@ -1,4 +1,4 @@
-import type { Circle } from "@wowrs/shared";
+import type { Circle } from "@prymoris/shared";
 
 /** Balls further away than this, beyond what a ball can move now, cannot be in its way, also not after sliding along others. */
 const NEAR_MARGIN = 100;

@@ -18,7 +18,7 @@ import {
   xpForLevel,
   type CalledNpcType,
   type Element,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { touching } from "./combat";
 import { STEP } from "./fortyPacesState";

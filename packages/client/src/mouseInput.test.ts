@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { emptyBank, emptyInventory, type BallState, type ClientMessage } from "@wowrs/shared";
+import { emptyBank, emptyInventory, type BallState, type ClientMessage } from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import { bankTarget } from "./bankScreen";
 import { spellAt } from "./elementBar";

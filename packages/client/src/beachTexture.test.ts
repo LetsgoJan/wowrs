@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TILE_SIZE, parseMap } from "@wowrs/shared";
+import { TILE_SIZE, parseMap } from "@prymoris/shared";
 import { WET_WIDTH, caustic, sandShade, sandWetness } from "./beachTexture";
 import { TERRAIN_DRAW_COLORS, chunkPainter } from "./terrain";
 import { groundPixel } from "./testGround";

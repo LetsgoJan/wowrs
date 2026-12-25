@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { LANDMARK_TYPES } from "@wowrs/shared";
+import { LANDMARK_TYPES } from "@prymoris/shared";
 import { LANDMARK_DRAWINGS } from "./landmarkSprites";
 
 it("every landmark is drawn about as big as its circle", () => {

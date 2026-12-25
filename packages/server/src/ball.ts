@@ -1,6 +1,6 @@
 import type { NpcBrain } from "./npcBehaviour";
 import type { QuestStates } from "./quests";
-import type { TutorialState } from "@wowrs/shared";
+import type { TutorialState } from "@prymoris/shared";
 import {
   BALANCED_LEVEL,
   BALANCED_TOTAL_LEVEL,
@@ -34,7 +34,7 @@ import {
   type Inventory,
   type MeleeSwing,
   type MoveInput,
-  type Stats, type Counts } from "@wowrs/shared";
+  type Stats, type Counts } from "@prymoris/shared";
 
 /** An attack on a ball with a ward. */
 export interface WardedHit {

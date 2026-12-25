@@ -6,7 +6,7 @@ import {
   type GameMap,
   type IceSawingView,
   type Point,
-} from "@wowrs/shared";
+} from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { JobFactory, JobGame, JobOutcome } from "./jobs";
 import type { Random } from "./world";

@@ -1,4 +1,4 @@
-import { WOODCUTTING, woodRingRadius, type WoodcuttingView } from "@wowrs/shared";
+import { WOODCUTTING, woodRingRadius, type WoodcuttingView } from "@prymoris/shared";
 import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
 
 /** Woodcutting: chop at the moment the shrinking ring reaches the trunk (see Jobs in docs/DESIGN.md). */

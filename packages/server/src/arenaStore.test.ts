@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ARENA_HISTORY_PAGE_SIZE, type ArenaMatch } from "@wowrs/shared";
+import { ARENA_HISTORY_PAGE_SIZE, type ArenaMatch } from "@prymoris/shared";
 import { ArenaStore } from "./arenaStore";
 
 const match = (a: string, b: string, endedAt: number): ArenaMatch => ({ mode: "ranked", levels: "balanced", stake: 0, fighters: [{ name: a, rating: 1030, change: 30 }, { name: b, rating: 970, change: -30 }], winner: 0, durationMs: 21_500, endedAt });

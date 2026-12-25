@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { PATCH_NOTES, compareVersions, isVersion, patchNotesSource } from "@wowrs/shared";
+import { PATCH_NOTES, compareVersions, isVersion, patchNotesSource } from "@prymoris/shared";
 
 describe("the patch notes in the code", () => {
   it("are written the way the deploy writes them, the oldest version first", () => {

@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, decodeKeys, type ClientMessage, type ServerMessage } from "@wowrs/shared";
+import { DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, decodeKeys, type ClientMessage, type ServerMessage } from "@prymoris/shared";
 import type { Game } from "./game";
 
 export interface HandleOptions {

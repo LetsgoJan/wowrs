@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { WALL_SIGHT } from "@wowrs/shared";
+import { WALL_SIGHT } from "@prymoris/shared";
 import { wallPieces } from "./battleWall";
 
 const bounds = { left: 1000, top: 2000, right: 3000, bottom: 4000 };
