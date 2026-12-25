@@ -1371,7 +1371,7 @@ combat style. Armour does nothing yet and is not shown.
 - The game is played with the phone held sideways. On a phone held upright the game asks to turn it.
 - At the bottom, in the middle, one row: the combat styles, the elemental spells and the recall spell (a little house), without keys.
   The spells are about half as big; the matchup is at the bottom of each. The XP bar is a thin one with only the level in it ("Lv 12").
-- Below the menu, on the right, three buttons: the inventory (a bag in white outline, and the brown bag of its tab while it is open), the quest log and the chat, with a red number for the messages since it was closed.
+- Below the menu, on the right, three buttons: the inventory (the bag of its tab, in white outline), the quest log and the chat, with a red number for the messages since it was closed.
 - In the bottom right corner a health potion with how many the player has, and its cooldown. A tap drinks one.
 - In the bottom right, next to the potion (just above the spells where the screen is too narrow for both), only when they do something:
   - A large round button for the action key, that says what it does here ("Talk", "Fish", "Hand in logs"). It can be held, for the

@@ -1,7 +1,7 @@
 import { TRADE_RANGE, countItem, type BallState, type Inventory } from "@prymoris/shared";
 import type { ActionHint } from "./actionHint";
 import { drawItem } from "./itemIcons";
-import { drawViewIcon } from "./panelIcons";
+import { BAG_OUTLINE } from "./panelIcons";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
 /**
@@ -75,7 +75,6 @@ export class TouchButtons {
   private trade = find("#touch-trade");
   private chatBadge = document.querySelector<HTMLElement>("#touch-chat .badge")!;
   private potion = find("#touch-potion").querySelector("canvas")!;
-  private bag = find("#touch-inventory").querySelector("canvas")!;
   private handlers: TouchButtonHandlers;
   /** The finger on the action button, or null. */
   private holding: number | null = null;
@@ -85,6 +84,7 @@ export class TouchButtons {
 
   constructor(handlers: TouchButtonHandlers) {
     this.handlers = handlers;
+    find("#touch-inventory").querySelector("path")!.setAttribute("d", BAG_OUTLINE);
     const press = (el: HTMLElement, f: (e: PointerEvent) => void) => {
       // Right when the finger lands: a browser makes no click of a second finger, next to one on a stick.
       el.addEventListener("pointerdown", f);
@@ -126,21 +126,7 @@ export class TouchButtons {
     show(this.trade, shown.trade);
     const news = unread > 0 ? String(unread) : "";
     if (this.chatBadge.textContent !== news) this.chatBadge.textContent = news;
-    this.drawBag();
     this.drawPotion(inventory ? countItem(inventory, "healthPotion") : 0, cooldown);
-  }
-
-  /** The brown bag of the tab, that shows instead of the outline while the inventory is open (see style.css); drawn when its size changed. */
-  private drawBag(): void {
-    const { bag } = this;
-    const size = bag.clientWidth;
-    const pixels = Math.round(size * (window.devicePixelRatio || 1));
-    if (size === 0 || bag.width === pixels) return;
-    bag.width = pixels;
-    bag.height = pixels;
-    const ctx = bag.getContext("2d")!;
-    ctx.scale(pixels / size, pixels / size);
-    drawViewIcon(ctx, "inventory", size / 2, size / 2, size);
   }
 
   private drawPotion(count: number, cooldown: VisibleCooldown | null): void {
