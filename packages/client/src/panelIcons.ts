@@ -35,13 +35,15 @@ const box = (ctx: Ctx, x: number, y: number, width: number, height: number, fill
 
 const SHIELD = [-0.7, -0.75, 0, -0.95, 0.7, -0.75, 0.65, 0.15, 0, 0.95, -0.65, 0.15];
 
+/** The bag of the inventory, as an SVG path from -12 to 12: a full sack in outline, tied at the neck. Also on the button of a touch screen. */
+export const BAG_OUTLINE = "M-3.5 -5L-6 -10.5Q-3 -8.8 0 -10.5Q3 -8.8 6 -10.5L3.5 -5M-5 -5H5M-3.5 -5C-8 -1.5 -10 2 -9.5 6C-9 9.8 -5 10.5 0 10.5S9 9.8 9.5 6C10 2 8 -1.5 3.5 -5";
+
 const VIEW_ICONS: Record<BagView, (ctx: Ctx) => void> = {
-  // A loot bag: a full sack, tied at the neck, with a coin on it.
   inventory: (ctx) => {
-    poly(ctx, [-0.4, -0.9, 0, -0.72, 0.4, -0.9, 0.22, -0.42, -0.22, -0.42], "#a9743f");
-    shape(ctx, () => ctx.ellipse(0, 0.28, 0.78, 0.64, 0, 0, Math.PI * 2), "#a9743f");
-    box(ctx, -0.3, -0.5, 0.6, 0.18, "#5d3a1a");
-    circle(ctx, 0, 0.3, 0.26, "#f5c542");
+    ctx.scale(1 / 12, 1 / 12);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke(new Path2D(BAG_OUTLINE));
   },
   // A shield with a sword in front of it.
   equipment: (ctx) => {

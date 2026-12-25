@@ -1,6 +1,7 @@
 import { TRADE_RANGE, countItem, type BallState, type Inventory } from "@prymoris/shared";
 import type { ActionHint } from "./actionHint";
 import { drawItem } from "./itemIcons";
+import { BAG_OUTLINE } from "./panelIcons";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
 /**
@@ -83,6 +84,7 @@ export class TouchButtons {
 
   constructor(handlers: TouchButtonHandlers) {
     this.handlers = handlers;
+    find("#touch-inventory").querySelector("path")!.setAttribute("d", BAG_OUTLINE);
     const press = (el: HTMLElement, f: (e: PointerEvent) => void) => {
       // Right when the finger lands: a browser makes no click of a second finger, next to one on a stick.
       el.addEventListener("pointerdown", f);

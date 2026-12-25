@@ -1371,7 +1371,7 @@ combat style. Armour does nothing yet and is not shown.
 - The game is played with the phone held sideways. On a phone held upright the game asks to turn it.
 - At the bottom, in the middle, one row: the combat styles, the elemental spells and the recall spell (a little house), without keys.
   The spells are about half as big; the matchup is at the bottom of each. The XP bar is a thin one with only the level in it ("Lv 12").
-- Below the menu, on the right, three buttons: the inventory (a backpack), the quest log and the chat, with a red number for the messages since it was closed.
+- Below the menu, on the right, three buttons: the inventory (the same bag as on its tab), the quest log and the chat, with a red number for the messages since it was closed.
 - In the bottom right corner a health potion with how many the player has, and its cooldown. A tap drinks one.
 - In the bottom right, next to the potion (just above the spells where the screen is too narrow for both), only when they do something:
   - A large round button for the action key, that says what it does here ("Talk", "Fish", "Hand in logs"). It can be held, for the
@@ -1677,7 +1677,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   shop and at the bank.
 - Inventory screen: Tab opens and closes it, bottom right of the screen on a dark semi-transparent
   background. Three buttons at the bottom switch between its views, each with a picture and its name in a tooltip: the
-  inventory (a loot bag), the equipment (a shield with a sword) and the skills (three rising bars). It opens on
+  inventory (a tied bag in white outline), the equipment (a shield with a sword) and the skills (three rising bars). It opens on
   the view it had, but the shop, the bank and the General Store open it on the inventory.
 - The inventory view: at the top the coin pouch (a gold coin and the number of coins, e.g. "1,234"), below
   it the 28 slots as square boxes. It is open when the player comes into the game; closed with Tab it stays closed, also after dying.
