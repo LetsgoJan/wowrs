@@ -169,7 +169,7 @@ const TOUCH_CONTROLS: readonly (readonly [string, string])[] = [
   ["The spells at the bottom", "Switch to that element, if its spell is not locked"],
   ["The little house at the bottom", "Recall to the town"],
   ["The potion in the corner", "Drink a health potion from your inventory"],
-  ["The bag, the book and the speech bubble", "Open or close your inventory, the quest log and the chat"],
+  ["The backpack, the book and the speech bubble", "Open or close your inventory, the quest log and the chat"],
   ["An item", "Tap it to use it or put it on. Hold your finger on it to read what it does and to drop it. Drag it to move it"],
   ["Your health in the corner", "Tap it to see all your stats, and the level and XP of every element in your combat style. Tap it again to close them"],
 ];
