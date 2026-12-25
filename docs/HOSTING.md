@@ -3,6 +3,8 @@
 The game runs as one Node process: it runs the game server, accepts WebSockets on `/ws` and serves
 the built client. It is hosted on [Fly.io](https://fly.io) as the app `wowrs`, at
 https://wowrs.fly.dev, on one machine in Frankfurt (`fra`), with a volume for the character database.
+The game was called WoWRS before it became Prymoris. The app, its address, the volume and the localStorage keys
+(`wowrs-...`) keep the old name: with other ones, guests would lose their character and players their settings.
 
 ## Why exactly one machine that never stops
 The game world lives in the server's memory. A second machine would run a second, separate world,
