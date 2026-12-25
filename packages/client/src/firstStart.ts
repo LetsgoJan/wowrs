@@ -49,6 +49,16 @@ export function guidePlacement(button: { left: number; bottom: number; width: nu
   return { arrow, text: { left: textLeft, top } };
 }
 
+/** Where an element is on the screen once it stands still: the menu slides while it folds out, and getBoundingClientRect would follow that. */
+function restingPlace(el: HTMLElement): { left: number; bottom: number; width: number } {
+  let [left, top] = [0, 0];
+  for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) {
+    left += at.offsetLeft + (at === el ? 0 : at.clientLeft);
+    top += at.offsetTop + (at === el ? 0 : at.clientTop);
+  }
+  return { left, bottom: top + el.offsetHeight, width: el.offsetWidth };
+}
+
 /** The arrow that points at the i. The menu itself opens the help on the click. */
 export class FirstStartGuide {
   private storage: () => StartStorage;
@@ -59,6 +69,8 @@ export class FirstStartGuide {
   constructor(storage: () => StartStorage) {
     this.storage = storage;
     window.addEventListener("resize", () => this.isActive() && this.place());
+    // Another button in the menu moves the i.
+    new ResizeObserver(() => this.isActive() && this.place()).observe(this.menu);
     this.help.addEventListener("click", () => {
       if (!this.isActive()) return;
       this.stop();
@@ -83,7 +95,7 @@ export class FirstStartGuide {
 
   /** Puts the arrow below the i, wherever the i is (the menu has more buttons now and then). */
   private place(): void {
-    const { arrow, text } = guidePlacement(this.help.getBoundingClientRect(), window.innerWidth, window.innerHeight);
+    const { arrow, text } = guidePlacement(restingPlace(this.help), window.innerWidth, window.innerHeight);
     const svg = this.guide.querySelector<SVGElement>("svg")!;
     const p = this.guide.querySelector<HTMLElement>("p")!;
     Object.assign(svg.style, { left: `${arrow.left}px`, top: `${arrow.top}px` });
