@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { MAPS, NO_INPUT, TILE_SIZE, type BallState, type ClientMessage, type MoveInput } from "@prymoris/shared";
 import { Session } from "./session";
-import { TouchInput } from "./touchInput";
+import type { ItemMenu } from "./itemMenu";
+import { HOLD_MS, TouchInput } from "./touchInput";
 
 const [W, H] = [800, 400];
 const LEFT = { x: 100, y: 200 };
@@ -10,6 +11,7 @@ const RIGHT = { x: 700, y: 200 };
 const SPAWN = MAPS.town.markers.find((m) => m.type === "playerSpawn")!;
 const HERE = { x: (SPAWN.tileX + 0.5) * TILE_SIZE, y: (SPAWN.tileY + 0.5) * TILE_SIZE };
 const BUTTON = { x: 400, y: 390 };
+const ITEM = { x: 400, y: 360 };
 
 function setup() {
   const session = new Session();
@@ -24,6 +26,7 @@ function setup() {
   const mouse: string[] = [];
   const freeCamera = { on: false };
   const zooms: number[] = [];
+  const item: ItemMenu = { title: "Fish", text: null, choices: [], tap: true, drag: true };
   const touch = new TouchInput({
     canvas: { clientWidth: W, clientHeight: H } as HTMLCanvasElement,
     session,
@@ -33,14 +36,16 @@ function setup() {
     viewZoom: { zoomBy: (_, factor) => void zooms.push(factor) },
     onStatsPanel: ({ x, y }) => x < 50 && y < 50,
     onStatsTap: () => void mouse.push("stats"),
+    openMenu: (menu) => void mouse.push(`menu ${menu.title}`),
     mouse: {
       hasControlAt: (_, y) => y > 350,
+      menuAt: (_, y) => (y === ITEM.y ? item : null),
       move: (at) => void mouse.push(at ? "move" : "away"),
       press: () => void mouse.push("press"),
       releaseItem: (_, at) => void mouse.push(at ? "release" : "drop"),
     },
   });
-  return { session, sent, moves, mouse, freeCamera, zooms, touch };
+  return { session, sent, moves, mouse, freeCamera, zooms, item, touch };
 }
 
 const to = (at: { x: number; y: number }, dx: number, dy: number) => ({ x: at.x + dx, y: at.y + dy });
@@ -105,6 +110,46 @@ describe("TouchInput", () => {
     expect(t.mouse).toEqual(["move", "press", "move", "release", "drop", "away"]);
     expect(t.touch.visible()).toHaveLength(1);
     expect(t.sent).toEqual([]);
+  });
+
+  it("clicks an item with a tap, and opens its menu when the finger stays on it", () => {
+    t.touch.down(1, ITEM, 0);
+    expect(t.mouse).toEqual([]);
+    t.touch.up(1, to(ITEM, 5, 0), 100);
+    expect(t.mouse).toEqual(["move", "press", "release", "drop", "away"]);
+    t.mouse.length = 0;
+    t.touch.down(1, ITEM, 1000);
+    t.touch.update(1000 + HOLD_MS - 1);
+    expect(t.mouse).toEqual([]);
+    t.touch.update(1000 + HOLD_MS);
+    t.touch.up(1, ITEM, 3000);
+    expect(t.mouse).toEqual(["menu Fish"]);
+    // Also when no frame was drawn in the meantime.
+    t.touch.down(1, ITEM, 4000);
+    t.touch.up(1, ITEM, 4000 + HOLD_MS);
+    expect(t.mouse).toEqual(["menu Fish", "menu Fish"]);
+  });
+
+  it("opens the menu with a tap too, when a tap does nothing with the item", () => {
+    t.item.tap = false;
+    t.touch.down(1, ITEM, 0);
+    t.touch.up(1, ITEM, 100);
+    expect(t.mouse).toEqual(["menu Fish"]);
+  });
+
+  it("drags an item with a finger that moves, unless it cannot be dragged", () => {
+    t.touch.down(1, ITEM, 0);
+    t.touch.move(1, to(ITEM, 20, 0));
+    t.touch.update(HOLD_MS);
+    expect(t.mouse).toEqual(["move", "press", "move"]);
+    t.touch.up(1, to(ITEM, 60, 0), 1000);
+    t.mouse.length = 0;
+    t.item.drag = false;
+    t.touch.down(1, ITEM, 2000);
+    t.touch.move(1, to(ITEM, 20, 0));
+    t.touch.update(3000);
+    t.touch.up(1, ITEM, 3000);
+    expect(t.mouse).toEqual([]);
   });
 
   it("does not click when the browser takes the finger away", () => {

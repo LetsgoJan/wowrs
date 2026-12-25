@@ -94,6 +94,8 @@ export interface OwnOverlay {
   shop?: PlayerPossessions | null;
   /** The own bank, when its window is open. */
   bank?: Bank | null;
+  /** The page of the bank, on a touch screen. */
+  bankPage?: number;
   /** The item of the inventory or the bank that is being dragged, if any. */
   dragged?: DraggedItem | null;
   /** Whether the General Store window is open: a click on armour in the inventory sells it. */
@@ -312,8 +314,8 @@ export function render(
   drawLevelUpPopups(ctx, width, height, levelUpPopups);
   if (inventory) drawInventory(ctx, width, height, inventory, own.potionCooldown);
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
-  if (own.bank) drawBank(ctx, width, height, own.bank, own.dragged);
-  if (own.store) drawStore(ctx, width);
+  if (own.bank) drawBank(ctx, width, height, own.bank, own.dragged, own.bankPage);
+  if (own.store) drawStore(ctx, width, height);
   if (own.dragged) drawDragged(ctx, own.dragged);
   if (own.mouse) {
     const text =

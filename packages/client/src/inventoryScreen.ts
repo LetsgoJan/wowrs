@@ -20,6 +20,7 @@ import { drawSymbolStone } from "./altars";
 import { drawItem } from "./itemIcons";
 import { drawSlotIcon, drawViewIcon } from "./panelIcons";
 import type { DraggedItem } from "./inventoryDrag";
+import { panelBackground } from "./panelCross";
 import { touchMode } from "./touchMode";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
@@ -53,6 +54,8 @@ const PADDING = 10;
 const MARGIN = 12;
 /** On a touch screen the buttons are right of it (see touchButtons.ts). */
 const TOUCH_MARGIN_RIGHT = 72;
+/** On a touch screen the buttons of the views are left of the slots, and the slots as large as fits between these sizes. */
+const TOUCH = { margin: 8, padding: 6, pouch: 22, tab: 44, minSlot: 26, maxSlot: 44 };
 const POUCH_HEIGHT = 30;
 const TAB_HEIGHT = 34;
 const COIN_RADIUS = 9;
@@ -79,7 +82,6 @@ const LEVEL_FONT = "bold 18px system-ui, sans-serif";
 const FONT = "bold 16px system-ui, sans-serif";
 
 const COLORS = {
-  background: "rgba(0, 0, 0, 0.6)",
   slot: "rgba(255, 255, 255, 0.08)",
   slotBorder: "rgba(255, 255, 255, 0.35)",
   coin: "#f5c542",
@@ -115,24 +117,33 @@ export interface InventoryLayout {
 /** Where everything of the inventory screen goes on a screen of width x height. */
 export function inventoryLayout(width: number, height: number): InventoryLayout {
   const rows = INVENTORY_SLOTS / INVENTORY_COLUMNS;
-  const gridWidth = INVENTORY_COLUMNS * SLOT_SIZE + (INVENTORY_COLUMNS - 1) * SLOT_GAP;
-  const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
-  const panelWidth = gridWidth + PADDING * 2;
-  const panelHeight = PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING + TAB_HEIGHT + PADDING;
-  const panel = { x: width - (touchMode.on ? TOUCH_MARGIN_RIGHT : MARGIN) - panelWidth, y: height - MARGIN - panelHeight, width: panelWidth, height: panelHeight };
-  const top = panel.y + PADDING;
-  const coinY = top + POUCH_HEIGHT / 2;
-  const gridX = panel.x + PADDING;
-  const gridY = top + POUCH_HEIGHT + PADDING;
+  const touch = touchMode.on;
+  const padding = touch ? TOUCH.padding : PADDING;
+  const pouch = touch ? TOUCH.pouch : POUCH_HEIGHT;
+  const margin = touch ? TOUCH.margin : MARGIN;
+  const room = (height - 2 * margin - 3 * padding - pouch + SLOT_GAP) / rows - SLOT_GAP;
+  const slotSize = touch ? Math.max(TOUCH.minSlot, Math.min(TOUCH.maxSlot, Math.floor(room))) : SLOT_SIZE;
+  const gridWidth = INVENTORY_COLUMNS * slotSize + (INVENTORY_COLUMNS - 1) * SLOT_GAP;
+  const gridHeight = rows * slotSize + (rows - 1) * SLOT_GAP;
+  const contentHeight = pouch + padding + gridHeight;
+  const tabsLeft = touch ? TOUCH.tab + padding : 0;
+  const panelWidth = tabsLeft + gridWidth + padding * 2;
+  const panelHeight = contentHeight + padding * 2 + (touch ? 0 : TAB_HEIGHT + padding);
+  const panel = { x: width - (touch ? TOUCH_MARGIN_RIGHT : margin) - panelWidth, y: height - margin - panelHeight, width: panelWidth, height: panelHeight };
+  const top = panel.y + padding;
+  const coinY = top + pouch / 2;
+  const gridX = panel.x + padding + tabsLeft;
+  const gridY = top + pouch + padding;
   const slots = Array.from({ length: INVENTORY_SLOTS }, (_, i) => ({
-    x: gridX + (i % INVENTORY_COLUMNS) * (SLOT_SIZE + SLOT_GAP),
-    y: gridY + Math.floor(i / INVENTORY_COLUMNS) * (SLOT_SIZE + SLOT_GAP),
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
+    x: gridX + (i % INVENTORY_COLUMNS) * (slotSize + SLOT_GAP),
+    y: gridY + Math.floor(i / INVENTORY_COLUMNS) * (slotSize + SLOT_GAP),
+    width: slotSize,
+    height: slotSize,
   }));
   const tabWidth = (gridWidth - (BAG_VIEWS.length - 1) * SLOT_GAP) / BAG_VIEWS.length;
-  const contentHeight = POUCH_HEIGHT + PADDING + gridHeight;
-  const equipmentTop = top + (contentHeight - 4 * EQUIPMENT_STEP.y - SLOT_SIZE) / 2;
+  // Closer together where there is little room.
+  const step = { x: Math.min(EQUIPMENT_STEP.x, (gridWidth - SLOT_SIZE) / 2), y: Math.min(EQUIPMENT_STEP.y, (contentHeight - SLOT_SIZE) / 4) };
+  const equipmentTop = top + (contentHeight - 4 * step.y - SLOT_SIZE) / 2;
   // A row for the pictures, one per element and one for the total level.
   const skillHeight = contentHeight / (ELEMENTS.length + 2);
   const cellWidth = (gridWidth - SKILL_SYMBOL_WIDTH) / COMBAT_STYLES.length;
@@ -140,10 +151,14 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const rowY = (row: number) => top + row * skillHeight;
   return {
     panel,
-    tabs: BAG_VIEWS.map((_, i) => ({ x: gridX + i * (tabWidth + SLOT_GAP), y: top + contentHeight + PADDING, width: tabWidth, height: TAB_HEIGHT })),
+    tabs: BAG_VIEWS.map((_, i) =>
+      touch
+        ? { x: panel.x + padding, y: top + i * (TOUCH.tab + padding), width: TOUCH.tab, height: TOUCH.tab }
+        : { x: gridX + i * (tabWidth + SLOT_GAP), y: top + contentHeight + padding, width: tabWidth, height: TAB_HEIGHT },
+    ),
     equipment: EQUIPMENT_SLOTS.map((slot) => {
       const [column, row] = EQUIPMENT_CELLS[slot];
-      return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * EQUIPMENT_STEP.x, y: equipmentTop + row * EQUIPMENT_STEP.y, width: SLOT_SIZE, height: SLOT_SIZE };
+      return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * step.x, y: equipmentTop + row * step.y, width: SLOT_SIZE, height: SLOT_SIZE };
     }),
     skills: ELEMENTS.flatMap((element, row) =>
       COMBAT_STYLES.map((style, i) => ({ element, style, rect: { x: cellX(i), y: rowY(row + 1), width: cellWidth, height: skillHeight } })),
@@ -155,6 +170,12 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
     coinText: { x: gridX + COIN_RADIUS * 2 + 8, y: coinY },
     slots,
   };
+}
+
+/** On a touch screen: the room left of the inventory screen, for the shop, the bank and the store. */
+export function besideInventory(width: number, height: number): Rect {
+  const { margin } = TOUCH;
+  return { x: margin, y: margin, width: inventoryLayout(width, height).panel.x - 2 * margin, height: height - 2 * margin };
 }
 
 /** The slot under the point (x, y) of a screen of width x height, or null. */
@@ -220,7 +241,7 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
   const layout = inventoryLayout(width, height);
   const { panel } = layout;
   ctx.save();
-  ctx.fillStyle = COLORS.background;
+  ctx.fillStyle = panelBackground();
   ctx.fillRect(panel.x, panel.y, panel.width, panel.height);
   layout.tabs.forEach((tab, i) => {
     const active = BAG_VIEWS[i] === bag.view;

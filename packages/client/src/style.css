@@ -2327,7 +2327,82 @@ body.touch #game:not([hidden]) ~ #touch-potion {
 }
 
 body.bag-open #touch-actions {
-  right: 278px;
+  right: calc(100vw - var(--bag-left, 0px) + 8px);
+}
+
+/* The shop, the bank and the store take the room next to the inventory. */
+body.touch.talking #tutorial,
+body.touch.talking #chat {
+  display: none;
+}
+
+/* So does a trade. */
+body.touch #trade {
+  left: calc(var(--bag-left, 100vw) / 2);
+  width: min(560px, calc(var(--bag-left, 100vw) - 16px));
+  max-height: calc(100vh - 16px);
+  padding: 6px 12px 8px;
+  gap: 4px;
+}
+
+body.touch #trade h2 {
+  font-size: 24px;
+}
+
+body.touch #trade h3 {
+  font-size: 18px;
+}
+
+body.touch .trade-offers {
+  gap: 8px;
+}
+
+body.touch .trade-offer {
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+body.touch .trade-items {
+  min-height: 40px;
+}
+
+body.touch .trade-coins input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+body.touch #trade-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+#item-menu {
+  position: fixed;
+  width: 210px;
+  padding: 10px 12px 12px;
+}
+
+#item-menu[hidden] {
+  display: none;
+}
+
+#item-menu h3 {
+  margin: 0;
+  color: var(--gold);
+  font: 400 21px/1.15 var(--medieval);
+}
+
+#item-menu p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+#item-menu button {
+  min-height: 40px;
+  touch-action: manipulation;
 }
 
 #touch-buttons button,

@@ -1371,14 +1371,26 @@ combat style. Armour does nothing yet and is not shown.
 - In the bottom right corner a health potion with how many the player has, and its cooldown. A tap drinks one.
 - Left of the right thumb, only when they do something:
   - A large round button for the action key, that says what it does here ("Talk", "Fish", "Hand in logs"). It can be held, for the
-    jobs that need that. During a job it goes on saying what it said. With the shop, the bank or the store open it says "Close".
+    jobs that need that. During a job it goes on saying what it said.
   - "Teleport" near a Wizard, greyed out as long as teleporting is locked.
   - "Trade" when another player is within reach to trade, "Trade with Alice" when Alice asks.
 - The action hints above the own name say the same without a key ("Talk").
 - A tap on the stats panel turns inspect mode on, and off again.
 - The chat is closed at first. Open it is at the top, between the stats panel and the menu, so the keyboard on the screen does not cover it, with the
   line to type in always there.
-- The inventory is closed when the player comes into the game, and leaves room for the buttons on its right.
+- The inventory is closed when the player comes into the game, and leaves room for the buttons on its right. The buttons of its views
+  are left of the slots, and the slots are as large as fits on the screen. Open it lies over some of the spells.
+- The Wizard's shop, the bank and the General Store are next to the inventory, each with a cross that closes it; the chat and the tutorial
+  tasks make room for them. A bank that does not fit is on more pages, with buttons to turn them ("2/3"); an item can only be
+  dragged to a slot of the page that shows. The window of a trade is next to the inventory too.
+- A tap on an item or an article does what a click does, when the finger is let go; moving the finger (12 pixels) drags an item.
+- Holding a finger on it (0.45 seconds) opens a small menu next to the finger, instead of the tooltip and Shift + click. It has the name, what the
+  item does, and a button for everything that can be done with it:
+  - In the inventory: "Drink", "Use" or "Wear", with the bank open "Put in the bank", with the store open "Sell for 30 coins"; and "Drop".
+    While trading only "Offer" or "Take it back".
+  - In the bank: "Take one" and "Take as many as fit". Worn: "Take off". In the shop: "Buy for 100 coins".
+  - Where a tap does nothing (an item that cannot be used, an empty equipment slot, a level in the skills) a tap opens it too.
+  - A tap next to it closes it and does nothing else. It closes by itself when the item is gone.
 - The tutorial tasks are below the stats panel, and collapsed until the player opens them.
 
 ### Menu
@@ -2309,7 +2321,7 @@ None now.
 
 ## To do (decided, but for later)
 - Playing on a phone, held sideways. Done: the sticks (see Controls), the view on a small screen (see World and view),
-  and the buttons and layout (see On a touch screen). Still to do: inventory, shop and bank, with a long press instead of Shift + click and the tooltip; the windows and the texts of the help and the people, that still name keys; trying it on real
+  the buttons and layout, and the inventory, shop, bank and store (see On a touch screen). Still to do: the windows and the texts of the help and the people, that still name keys; trying it on real
   phones, and opening it full screen from the home screen.
 - An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).

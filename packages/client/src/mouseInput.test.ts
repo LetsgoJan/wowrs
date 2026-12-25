@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { emptyBank, emptyInventory, type BallState, type ClientMessage } from "@prymoris/shared";
 import { Aiming } from "./aiming";
-import { bankTarget } from "./bankScreen";
+import { bankLayout, bankTarget } from "./bankScreen";
 import { spellAt } from "./elementBar";
 import { InventoryDrag } from "./inventoryDrag";
-import { InventoryScreen, slotAt } from "./inventoryScreen";
+import { InventoryScreen, inventoryLayout } from "./inventoryScreen";
 import { MouseInput, type MouseParts } from "./mouseInput";
 import { Session } from "./session";
 import { storeTarget } from "./storeScreen";
@@ -29,7 +29,12 @@ function setup() {
   inventory[0] = "healthPotion";
   session.possessions = { coins: 0, inventory, equipment: {}, teleportUnlocked: false, scrollBought: false, bank: emptyBank() };
   const sent: ClientMessage[] = [];
-  const windows = { shop: { open: false }, bank: { open: false }, store: { open: false }, trade: { isOpen: () => false }, freeCamera: { on: false } };
+  const windows = {
+    shop: { open: false, close: () => ((windows.shop.open = false), true) },
+    bank: { open: false, close: () => ((windows.bank.open = false), true) },
+    store: { open: false, close: () => ((windows.store.open = false), true) },
+    trade: { isOpen: () => false, offered: () => null as readonly number[] | null },
+    freeCamera: { on: false } };
   const inventoryScreen = new InventoryScreen();
   const mouse = new MouseInput({
     canvas: { clientWidth: W, clientHeight: H } as HTMLCanvasElement,
@@ -45,7 +50,10 @@ function setup() {
   return { session, sent, windows, inventoryScreen, mouse };
 }
 
-const slot = (n: number) => find((x, y) => slotAt(W, H, x, y) === n);
+const slot = (n: number) => {
+  const r = inventoryLayout(W, H).slots[n];
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+};
 const middle = { x: W / 2, y: H / 2 };
 
 describe("MouseInput", () => {
@@ -138,7 +146,7 @@ describe("MouseInput", () => {
     const from = slot(0);
     const to = find((x, y) => {
       const target = bankTarget(W, H, t.mouse.openBank()!, x, y);
-      return typeof target === "object" && target?.slot === 3;
+      return target !== null && typeof target === "object" && "slot" in target && target.slot === 3;
     });
     t.mouse.press(from.x, from.y, 0, false, 0);
     t.mouse.move(to);
@@ -148,8 +156,27 @@ describe("MouseInput", () => {
 
   it("sells everything with the button of the store", () => {
     t.windows.store.open = true;
-    click(find((x, y) => storeTarget(W, x, y) === "sellAll"));
+    click(find((x, y) => storeTarget(W, H, x, y) === "sellAll"));
     expect(t.sent).toEqual([{ type: "storeSellAll" }]);
+  });
+
+  it("tells what is under a finger, and does what is chosen", () => {
+    t.inventoryScreen.openInventory();
+    const menu = t.mouse.menuAt(slot(0).x, slot(0).y)!;
+    expect(menu.title).toBe("Health potion");
+    expect(t.mouse.menuAt(slot(1).x, slot(1).y)).toBeNull();
+    expect(t.mouse.menuAt(middle.x, middle.y)).toBeNull();
+    t.mouse.choose(menu.choices.find((c) => c.label === "Drop")!.message);
+    expect(t.sent).toEqual([{ type: "dropItem", slot: 0 }]);
+    expect(t.session.droppedItem).toBe(true);
+    t.inventoryScreen.view = "equipment";
+    t.session.possessions!.equipment = { ring: "giantsRing" };
+    const titles = inventoryLayout(W, H).equipment.map((r) => t.mouse.menuAt(r.x + 5, r.y + 5)?.title);
+    expect(titles).toEqual(expect.arrayContaining(["Head", "Giant's Ring"]));
+    t.session.possessions!.bank![2] = { item: "fish", count: 7 };
+    t.windows.bank.open = true;
+    const inBank = bankLayout(W, H, t.mouse.openBank()!.length).slots[2];
+    expect(t.mouse.menuAt(inBank.x + 5, inBank.y + 5)?.title).toBe("Fish (7)");
   });
 
   it("aims over the game, and points at what can be clicked", () => {

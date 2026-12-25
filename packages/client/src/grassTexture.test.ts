@@ -213,15 +213,19 @@ describe("drawGrassTufts", () => {
     const at = render(twoGrassMap(size, "a", "l"));
     const grassShades = [GRASS_STYLES.grass.light, GRASS_STYLES.grass.dark].map(hexToRgb);
     const lightShades = [GRASS_STYLES.lightGrass.light, GRASS_STYLES.lightGrass.dark].map(hexToRgb);
+    const among = (shades: readonly Rgb[], color: number[]) => shades.some((s) => s.every((v, i) => v === color[i]));
     let found = 0;
+    // Collected, as an expect for each of the 160,000 pixels takes seconds.
+    const wrong: { x: number; y: number }[] = [];
     for (let y = 0; y < size * TILE_SIZE; y++) {
       for (let x = 0; x < size * TILE_SIZE; x++) {
         const left = x < (size / 2) * TILE_SIZE;
         const color = at(x, y);
-        expect(left ? lightShades : grassShades).not.toContainEqual(color);
-        if ((left ? grassShades : lightShades).some((s) => s.every((v, i) => v === color[i]))) found++;
+        if (among(left ? lightShades : grassShades, color)) wrong.push({ x, y });
+        if (among(left ? grassShades : lightShades, color)) found++;
       }
     }
+    expect(wrong).toEqual([]);
     expect(found).toBeGreaterThan(0); // there are tufts at all
   });
 

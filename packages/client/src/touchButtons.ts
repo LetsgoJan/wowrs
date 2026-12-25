@@ -19,10 +19,8 @@ const buttonText = (hint: string) => hintAction(hint).replace(/ \(.*\)$/, "");
 
 /** What the buttons depend on. */
 export interface TouchSituation {
-  /** Dead, in a conversation or in a window that closes with its cross: nothing to do here. */
+  /** Dead, in a conversation, or in a window, the shop, the bank or the store, that close with their cross: nothing to do here. */
   busy: boolean;
-  /** The shop, the bank or the store is open: the action button closes it. */
-  talking: boolean;
   /** What the action key does here (see Session.actionHint). */
   actionHint: string | null;
   /** The own player is doing a job: the action button plays it. */
@@ -44,7 +42,6 @@ export interface ShownButtons {
 /** The buttons next to the thumb now; `lastAction` is what the action button said last: while doing a job it goes on saying that. */
 export function shownButtons(now: TouchSituation, lastAction: string | null): ShownButtons {
   if (now.busy) return { action: null, teleport: null, trade: null };
-  if (now.talking) return { action: "Close", teleport: null, trade: null };
   const action = now.actionHint !== null ? buttonText(now.actionHint) : now.working ? (lastAction ?? "Go") : null;
   return {
     action,
@@ -120,7 +117,7 @@ export class TouchButtons {
   /** Every frame: which buttons there are, how many messages are unread, and the potions. */
   update(situation: TouchSituation, unread: number, inventory: Inventory | null, cooldown: VisibleCooldown | null): void {
     const shown = shownButtons(situation, this.lastAction);
-    if (shown.action !== null && !situation.talking) this.lastAction = shown.action;
+    if (shown.action !== null) this.lastAction = shown.action;
     show(this.action, shown.action);
     show(this.teleport, shown.teleport?.text ?? null);
     this.teleport.classList.toggle("locked", shown.teleport?.locked ?? false);

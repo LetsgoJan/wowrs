@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TRADE_RANGE, jobHint, type BallState } from "@prymoris/shared";
 import { hintAction, playerNear, shownButtons, type TouchSituation } from "./touchButtons";
 
-const NOTHING: TouchSituation = { busy: false, talking: false, actionHint: null, working: false, teleport: null, askedToTrade: null, playerNear: false };
+const NOTHING: TouchSituation = { busy: false, actionHint: null, working: false, teleport: null, askedToTrade: null, playerNear: false };
 const shown = (now: Partial<TouchSituation>, last: string | null = null) => shownButtons({ ...NOTHING, ...now }, last);
 
 describe("the buttons next to the thumb", () => {
@@ -28,8 +28,7 @@ describe("the buttons next to the thumb", () => {
     expect(shown({}, "Chop trees").action).toBeNull();
   });
 
-  it("closes the shop, and is gone when the player is busy", () => {
-    expect(shown({ talking: true, actionHint: "Press {action} to shop", playerNear: true })).toEqual({ action: "Close", teleport: null, trade: null });
+  it("are gone when the player is busy", () => {
     expect(shown({ busy: true, actionHint: "Press {action} to talk", teleport: { locked: false } })).toEqual({ action: null, teleport: null, trade: null });
   });
 });

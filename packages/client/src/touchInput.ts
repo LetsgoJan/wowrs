@@ -1,6 +1,7 @@
 import { MAPS, NO_INPUT, closestTarget, type ClientMessage, type MoveInput } from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import type { FreeCamera } from "./freeCamera";
+import type { ItemMenu } from "./itemMenu";
 import type { MouseInput } from "./mouseInput";
 import type { Session } from "./session";
 import { Stick, keysTowards, type VisibleStick } from "./sticks";
@@ -13,6 +14,10 @@ interface Point {
 
 /** How far from the player (units) the point is that an attack with the stick goes to: only its direction counts. */
 const AIM_DISTANCE = 200;
+/** Holding a finger on an item this long opens its menu. */
+export const HOLD_MS = 450;
+/** A finger that moved less than this (pixels) still holds or taps; further it drags. */
+const HOLD_DISTANCE = 12;
 
 /** The parts of the client that fingers work on. */
 export interface TouchParts {
@@ -22,11 +27,13 @@ export interface TouchParts {
   onMove(input: MoveInput): void;
   freeCamera: Pick<FreeCamera, "on">;
   /** A finger on a button or a panel of the game does what the mouse does there. */
-  mouse: Pick<MouseInput, "hasControlAt" | "move" | "press" | "releaseItem">;
+  mouse: Pick<MouseInput, "hasControlAt" | "menuAt" | "move" | "press" | "releaseItem">;
   viewZoom: Pick<ViewZoom, "zoomBy">;
   /** Is the stats panel at this point of the screen? A tap on it expands or collapses it. */
   onStatsPanel(at: Point): boolean;
   onStatsTap(): void;
+  /** Opens the menu of an item, next to the finger. */
+  openMenu(menu: ItemMenu, at: Point): void;
 }
 
 /** A finger that zooms, together with another one. */
@@ -46,6 +53,8 @@ export class TouchInput {
   private attacking: Stick | null = null;
   /** The finger on a button or a panel, that works like the mouse. */
   private pointing: number | null = null;
+  /** The finger that landed on an item: it can become a tap, a drag or hold for the menu. */
+  private held: { id: number; at: Point; since: number; menu: ItemMenu } | null = null;
   /** The two fingers that zoom, or null. */
   private pinch: [PinchFinger, PinchFinger] | null = null;
   /** Its own, so that a mouse lying next to a touch screen does not aim too. */
@@ -78,15 +87,15 @@ export class TouchInput {
   down(id: number, at: Point, now: number): void {
     const { canvas, session, mouse } = this.parts;
     if (!session.myId || session.fallen) return;
-    if (this.parts.onStatsPanel(at)) {
-      this.parts.onStatsTap();
+    if (mouse.hasControlAt(at.x, at.y)) {
+      if (this.pointing !== null || this.held) return;
+      const menu = mouse.menuAt(at.x, at.y);
+      if (menu) this.held = { id, at, since: now, menu };
+      else this.press(id, at, now);
       return;
     }
-    if (mouse.hasControlAt(at.x, at.y)) {
-      if (this.pointing !== null) return;
-      this.pointing = id;
-      mouse.move(at);
-      mouse.press(at.x, at.y, 0, false, now);
+    if (this.parts.onStatsPanel(at)) {
+      this.parts.onStatsTap();
       return;
     }
     if (this.pinch) return;
@@ -102,7 +111,19 @@ export class TouchInput {
     }
   }
 
+  /** The finger works like the mouse from now on. */
+  private press(id: number, at: Point, now: number): void {
+    this.pointing = id;
+    this.parts.mouse.move(at);
+    this.parts.mouse.press(at.x, at.y, 0, false, now);
+  }
+
   move(id: number, at: Point): void {
+    const { held } = this;
+    if (held?.id === id && Math.hypot(at.x - held.at.x, at.y - held.at.y) >= HOLD_DISTANCE) {
+      this.held = null;
+      if (held.menu.drag) this.press(id, held.at, held.since);
+    }
     if (this.pointing === id) this.parts.mouse.move(at);
     for (const stick of [this.walking, this.attacking]) if (stick?.pointerId === id) stick.move(at);
     const finger = this.pinch?.find((f) => f.id === id);
@@ -116,6 +137,13 @@ export class TouchInput {
   /** A finger left the screen. On the stick for attacking without pushing it, it was a tap: one attack, with help to aim. */
   up(id: number, at: Point, now: number): void {
     this.move(id, at);
+    const { held } = this;
+    if (held?.id === id) {
+      this.held = null;
+      // Held long enough, but no frame came by to open the menu: still not a tap.
+      if (held.menu.tap && now - held.since < HOLD_MS) this.press(id, held.at, now);
+      else this.parts.openMenu(held.menu, held.at);
+    }
     if (this.pointing === id) this.parts.mouse.releaseItem(0, at, false);
     if (this.attacking?.pointerId === id && !this.attacking.pushed) this.tap(now);
     this.lost(id);
@@ -130,6 +158,7 @@ export class TouchInput {
   /** The game lost this finger: it lets go, without a tap or a click. */
   lost(id: number): void {
     if (this.pinch?.some((f) => f.id === id)) this.pinch = null;
+    if (this.held?.id === id) this.held = null;
     if (this.pointing === id) {
       this.pointing = null;
       this.parts.mouse.releaseItem(0, null, false);
@@ -148,14 +177,20 @@ export class TouchInput {
   /** Lets go of everything; fingers that are still down do nothing until they land again. */
   cancel(): void {
     this.pinch = null;
+    this.held = null;
     for (const id of [this.pointing, this.walking?.pointerId, this.attacking?.pointerId]) if (id !== null && id !== undefined) this.lost(id);
   }
 
-  /** Every frame: walks and attacks in the directions the sticks are pushed in. */
+  /** Every frame: walks and attacks in the directions the sticks are pushed in, and opens the menu of an item that is held. */
   update(now: number): void {
     if (this.parts.session.fallen) {
       this.cancel();
       return;
+    }
+    if (this.held && now - this.held.since >= HOLD_MS) {
+      const { menu, at } = this.held;
+      this.held = null;
+      this.parts.openMenu(menu, at);
     }
     // Every frame, as a new ball or map starts without keys.
     if (this.walking) this.parts.onMove(keysTowards(this.walking.angle()));

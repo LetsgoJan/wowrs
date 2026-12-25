@@ -14,8 +14,10 @@ import { spellAt, styleButtonAt } from "./elementBar";
 import type { FreeCamera } from "./freeCamera";
 import type { DraggedItem, InventoryDrag, ItemPlace, ItemSlots } from "./inventoryDrag";
 import { equipmentSlotAt, insideInventory, slotAt, tabAt, type InventoryScreen } from "./inventoryScreen";
+import { articleMenu, bankMenu, inventoryMenu, tellingMenu, wornMenu, type ItemMenu } from "./itemMenu";
+import { tooltipAt } from "./itemTooltip";
 import type { Session } from "./session";
-import { articleAt, insideShop } from "./shopScreen";
+import { articleAt, insideShop, onShopCross } from "./shopScreen";
 import { storeTarget } from "./storeScreen";
 import type { TalkWindow } from "./talkWindow";
 import type { TradeWindow } from "./tradeWindow";
@@ -37,16 +39,18 @@ export interface MouseParts {
   aiming: Aiming;
   inventoryScreen: InventoryScreen;
   inventoryDrag: InventoryDrag;
-  shop: Pick<TalkWindow, "open">;
-  bank: Pick<TalkWindow, "open">;
-  store: Pick<TalkWindow, "open">;
-  trade: Pick<TradeWindow, "isOpen">;
+  shop: Pick<TalkWindow, "open" | "close">;
+  bank: Pick<TalkWindow, "open" | "close">;
+  store: Pick<TalkWindow, "open" | "close">;
+  trade: Pick<TradeWindow, "isOpen" | "offered">;
 }
 
 /** What the mouse does over the game: shooting, casting spells, dragging items, and the shop, bank and store. */
 export class MouseInput {
   /** Where the mouse is over the game, or null. */
   at: Point | null = null;
+  /** The page of the bank that shows, on a touch screen. */
+  bankPage = 0;
   private parts: MouseParts;
 
   constructor(parts: MouseParts) {
@@ -87,27 +91,33 @@ export class MouseInput {
    * or bank slot it starts a click or a drag (see releaseItem), with Shift in the inventory it drops the item, and while trading it offers it; on a worn item it takes it off.
    */
   press(x: number, y: number, button: number, shift: boolean, now: number): void {
-    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, store, trade } = this.parts;
+    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade } = this.parts;
     if (!session.possessions || session.fallen) return;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     if (shop.open && insideShop(w, h, x, y)) {
       const article = articleAt(w, h, x, y);
-      if (article && !notForSale(article.item, { ...session.possessions, questDone: session.quests.some((q) => q.id === "fortyPaces" && q.done) })) send({ type: "buy", item: article.item });
+      if (onShopCross(w, h, x, y)) shop.close();
+      else if (article && !this.notForSale(article.item)) send({ type: "buy", item: article.item });
       return;
     }
     const ownBank = this.openBank();
-    const inBank = ownBank ? bankTarget(w, h, ownBank, x, y) : null;
+    const inBank = ownBank ? bankTarget(w, h, ownBank, x, y, this.bankPage) : null;
     if (ownBank && inBank) {
       if (inBank === "depositAll") send({ type: "bankDepositAll" });
-      else if (inBank !== "panel") {
+      else if (inBank === "close") bank.close();
+      else if (inBank !== "panel" && "page" in inBank) {
+        this.bankPage = inBank.page;
+        sounds.add({ sound: "uiClick" });
+      } else if (inBank !== "panel") {
         const stack = ownBank[inBank.slot];
         if (stack) inventoryDrag.press({ in: "bank", slot: inBank.slot }, stack.item, { x, y }, button);
       }
       return;
     }
-    const inStore = store.open ? storeTarget(w, x, y) : null;
+    const inStore = store.open ? storeTarget(w, h, x, y) : null;
     if (inStore) {
       if (inStore === "sellAll") send({ type: "storeSellAll" });
+      else if (inStore === "close") store.close();
       return;
     }
     const spell = button === 0 ? this.clickableSpell(x, y) : null;
@@ -144,18 +154,61 @@ export class MouseInput {
     if (slot === null || !item) return;
     // While trading a click only offers the item, or takes it back.
     if (trade.isOpen()) {
-      send({ type: "tradeItem", slot });
-      sounds.add({ sound: "uiClick" });
+      this.choose({ type: "tradeItem", slot });
       return;
     }
     if (shift) {
-      send({ type: "dropItem", slot });
-      session.droppedItem = true;
-      sounds.add({ sound: "thud" });
+      this.choose({ type: "dropItem", slot });
     } else {
       // What it does is decided when the button is let go: a click, or dragging the item to another slot.
       inventoryDrag.press({ in: "inventory", slot }, item, { x, y }, button);
     }
+  }
+
+  /** What holding a finger at this point of the screen tells and offers, or null: nothing is there (see itemMenu.ts). */
+  menuAt(x: number, y: number): ItemMenu | null {
+    const { canvas, session, inventoryScreen, shop, store, trade } = this.parts;
+    const { possessions } = session;
+    if (!possessions || session.fallen) return null;
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    if (shop.open && insideShop(w, h, x, y)) {
+      const article = onShopCross(w, h, x, y) ? null : articleAt(w, h, x, y);
+      return article && articleMenu(article, this.notForSale(article.item));
+    }
+    const ownBank = this.openBank();
+    const place = this.itemPlaceAt(x, y);
+    if (place?.in === "bank") {
+      const stack = ownBank?.[place.slot];
+      return stack ? bankMenu(stack, place.slot) : null;
+    }
+    if (ownBank && bankTarget(w, h, ownBank, x, y, this.bankPage)) return null;
+    if (store.open && storeTarget(w, h, x, y)) return null;
+    if (!inventoryScreen.open || !insideInventory(w, h, x, y) || tabAt(w, h, x, y)) return null;
+    if (place) {
+      const item = possessions.inventory[place.slot];
+      return item ? inventoryMenu(item, place.slot, { bank: ownBank !== null, store: store.open, offered: trade.offered() }) : null;
+    }
+    const slot = inventoryScreen.view === "equipment" ? equipmentSlotAt(w, h, x, y) : null;
+    const worn = slot && possessions.equipment[slot];
+    if (slot && worn) return wornMenu(worn, slot);
+    const told = tooltipAt(w, h, { x, y }, false, { view: inventoryScreen.view, possessions, xp: session.me()?.styleXp ?? null });
+    return told ? tellingMenu(told) : null;
+  }
+
+  /** Does what a button of the menu of an item says; also an item dropped or offered with a click. */
+  choose(message: ClientMessage): void {
+    const { session, send, sounds } = this.parts;
+    send(message);
+    if (message.type === "tradeItem") sounds.add({ sound: "uiClick" });
+    if (message.type !== "dropItem") return;
+    session.droppedItem = true;
+    sounds.add({ sound: "thud" });
+  }
+
+  /** Why the player cannot buy this at all, or null. */
+  private notForSale(item: ItemType): string | null {
+    const { session } = this.parts;
+    return notForSale(item, { ...session.possessions, questDone: session.quests.some((q) => q.id === "fortyPaces" && q.done) })?.label ?? null;
   }
 
   /** Every frame: while the button is held, the server follows the mouse (also when only the camera moves). */
@@ -195,7 +248,7 @@ export class MouseInput {
     const { canvas, inventoryScreen, shop, store } = this.parts;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     const own = this.openBank();
-    return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (store.open && storeTarget(w, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
+    return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y, this.bankPage) !== null) || (store.open && storeTarget(w, h, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
   }
 
   /** Is there a panel or a button of the game (a spell, a combat style) at this point of the screen? */
@@ -248,8 +301,8 @@ export class MouseInput {
     const { canvas } = this.parts;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     const own = this.openBank();
-    const inBank = own && bankTarget(w, h, own, x, y);
-    if (inBank) return typeof inBank === "object" ? { in: "bank", slot: inBank.slot } : null;
+    const inBank = own && bankTarget(w, h, own, x, y, this.bankPage);
+    if (inBank) return typeof inBank === "object" && "slot" in inBank ? { in: "bank", slot: inBank.slot } : null;
     const slot = this.inventoryShown() ? slotAt(w, h, x, y) : null;
     return slot === null ? null : { in: "inventory", slot };
   }

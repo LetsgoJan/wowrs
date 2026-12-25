@@ -18,8 +18,9 @@ import {
 } from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import { ViewZoom } from "./viewZoom";
-import { InventoryScreen } from "./inventoryScreen";
+import { InventoryScreen, inventoryLayout } from "./inventoryScreen";
 import { InventoryDrag } from "./inventoryDrag";
+import { ItemMenuPanel } from "./itemMenu";
 import { Synth } from "./audio/synth";
 import { SOUNDS } from "./audio/sounds";
 import { Soundscape } from "./audio/soundscape";
@@ -295,7 +296,10 @@ function hideDeath(): void {
 // The windows of who the player talks to: the server opens them.
 const click = () => sounds.add({ sound: "uiClick" });
 const shop = new TalkWindow(nearWizard, click);
-const bank = new TalkWindow(nearBanker, click);
+const bank = new TalkWindow(nearBanker, () => {
+  mouse.bankPage = 0;
+  click();
+});
 const store = new TalkWindow(nearShopkeeper, click);
 const talkWindows = [shop, bank, store];
 
@@ -598,6 +602,7 @@ void loadKeyboardLayout();
 
 const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
 mouse.listen();
+const itemMenu = new ItemMenuPanel((message) => mouse.choose(message));
 const touch = new TouchInput({
   canvas,
   session,
@@ -611,6 +616,11 @@ const touch = new TouchInput({
     return me !== undefined && insideRect(statsPanelRect(me, inspect.active, session.ownBounty), x, y);
   },
   onStatsTap: () => (inspect.active ? controls.onInspectEnd() : controls.onInspectStart()),
+  openMenu: (menu, at) => {
+    // Gone when something else is there: the item was used, or the window closed.
+    const same = JSON.stringify(menu);
+    itemMenu.open(menu, at, () => JSON.stringify(mouse.menuAt(at.x, at.y)) === same);
+  },
 });
 touch.listen();
 const touchButtons = new TouchButtons({
@@ -638,10 +648,10 @@ watchTouchMode((on) => {
 
 /** Shows the buttons of a touch screen for what the player can do now. */
 function updateTouchButtons(me: BallState, balls: readonly BallState[], now: number): void {
+  const talking = talkWindows.some((window) => window.open);
   const nearTeleport = nearWizard(me, balls) && !session.newcomer;
   touchButtons.update({
-    busy: session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || trade.isOpen(),
-    talking: talkWindows.some((window) => window.open),
+    busy: talking || session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || trade.isOpen(),
     actionHint: session.actionHint,
     // Mining goes without the action key.
     working: session.ownJob !== null && session.ownJob.job !== "mining",
@@ -650,6 +660,8 @@ function updateTouchButtons(me: BallState, balls: readonly BallState[], now: num
     playerNear: playerNear(me, balls),
   }, chatBox.unread, session.possessions?.inventory ?? null, effects.potionCooldown.visible(now));
   document.body.classList.toggle("bag-open", inventoryScreen.open);
+  document.body.classList.toggle("talking", talking || trade.isOpen());
+  document.body.style.setProperty("--bag-left", `${inventoryLayout(canvas.clientWidth, canvas.clientHeight).panel.x}px`);
   const stats = statsPanelRect(me, inspect.active, session.ownBounty);
   document.body.style.setProperty("--stats-bottom", `${stats.y + stats.height}px`);
 }
@@ -707,6 +719,7 @@ function frame() {
     const flying = effects.projectiles.visible(shownTime);
     mouse.update(now);
     touch.update(now);
+    itemMenu.update();
     effects.healthBars.update(now, balls);
     const me = balls.find((p) => p.id === session.myId) ?? session.fallen;
     const dragged = mouse.dragged();
@@ -761,10 +774,11 @@ function frame() {
         speech: effects.speech.visible(now),
         shop: shop.open ? session.possessions : null,
         bank: mouse.openBank(),
+        bankPage: mouse.bankPage,
         dragged,
         store: store.open,
-        // No tooltip while dragging an item.
-        mouse: dragged ? null : mouse.at,
+        // No tooltip while dragging an item, or on a touch screen: there an item has a menu.
+        mouse: dragged || touchMode.on ? null : mouse.at,
         fallen: session.fallen,
         camera: freeCamera.position,
         unlocking: (element) => effects.spellUnlocks.phase(element, now),
