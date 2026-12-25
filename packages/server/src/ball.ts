@@ -57,7 +57,7 @@ export interface Ward {
 }
 
 /** Internal state of a ball; element levels, total level and frozen are computed in the snapshot. */
-export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall" | "unlocking"> {
+export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "frozen" | "availableSpells" | "speedFactor" | "recall" | "unlocking" | "burning" | "poisoned" | "slowed" | "enraged" | "drains"> {
   /** The keys held in the last movement step that ran (players). */
   input: MoveInput;
   /** Only for players: movement steps that arrived and did not run yet, oldest first. */

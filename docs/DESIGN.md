@@ -599,7 +599,7 @@
   second. This is damage like any other: it restarts the 3-second regeneration delay and can kill.
   NPCs are not hurt by it.
 - Snow: a player whose center is on snow moves 30% slower. This multiplies with other slows (e.g. an
-  Ent's: 0.7 x 0.75 = 52.5% of the speed). NPCs are not slowed by it.
+  Frost Wraith's: 0.7 x 0.5 = 35% of the speed). NPCs are not slowed by it.
 - Fire spitters: every fire spitter fires 6.3 fire bullets per second on average, at random moments
   and in random directions. A bullet flies at 256 units per second over all terrain and disappears
   after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 300
@@ -685,33 +685,33 @@
 | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
-| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 25, every other element level 1 | 31 |
+| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 28, every other element level 1 | 34 |
 | Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
 | Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | air; air level 22, every other element level 1 | 28 |
 | Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice; ice level 27, every other element level 1 | 33 |
-| Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 34, every other element level 1 | 40 |
+| Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 28, every other element level 1 | 34 |
 | Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
-| Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 49, every other element level 1 | 55 |
+| Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
 | Giant | 26 | 100,000 | 5% | 0 | 500 | 300 | 200 | 400 | earth; earth level 99, every other element level 1 | 105 |
 | Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 200 | 400 | ice; ice level 24, every other element level 1 | 30 |
 | Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice; ice level 33, every other element level 1 | 39 |
-| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 150 | 300 | ice; ice level 43, every other element level 1 | 49 |
+| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 150 | 300 | ice; ice level 38, every other element level 1 | 44 |
 | Mammoth | 20 | 3,405 | 5% | 0 | 45 | 110 | 30 | 450 | ice; ice level 57, every other element level 1 | 63 |
-| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 30 | 300 | water; water level 22, every other element level 1 | 28 |
-| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 35 | 300 | earth; earth level 36, every other element level 1 | 42 |
+| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 30 | 300 | water; water level 19, every other element level 1 | 25 |
+| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 35 | 300 | earth; earth level 26, every other element level 1 | 32 |
 | Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 60 | 350 | water; water level 34, every other element level 1 | 40 |
 | Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 200 | 350 | water; water level 40, every other element level 1 | 46 |
-| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 250 | 500 | water; water level 53, every other element level 1 | 59 |
+| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 250 | 500 | water; water level 56, every other element level 1 | 62 |
 | Mosquito | 4 | 150 | 5% | 0 | 11 | 280 | 120 | 400 | nature; nature level 21, every other element level 1 | 27 |
-| Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water; water level 25, every other element level 1 | 31 |
+| Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water; water level 21, every other element level 1 | 27 |
 | Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 40 | 300 | nature; nature level 31, every other element level 1 | 37 |
 | Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth; earth level 42, every other element level 1 | 48 |
 | Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 200 | 300 | nature; nature level 61, every other element level 1 | 67 |
 | Fire Imp | 7 | 520 | 5% | 0 | 24 | 230 | 150 | 400 | fire; fire level 32, every other element level 1 | 38 |
 | Fire Elemental | 13 | 2,400 | 5% | 0 | 95 per hit | 130 | 150 | 350 | fire; fire level 56, every other element level 1 | 62 |
-| Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava; lava level 58, every other element level 1 | 64 |
+| Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava; lava level 60, every other element level 1 | 66 |
 | Elder Ent | 17 | 3,000 | 5% | 0 | 40 | 120 | 200 | 300 | nature; nature level 56, every other element level 1 | 62 |
-| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 150 | 300 | earth; earth level 58, every other element level 1 | 64 |
+| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 150 | 300 | earth; earth level 60, every other element level 1 | 66 |
 
 - The NPCs of Frelyord get stronger on the way to the altars (see Frelyord): from a total level of about 26 at the edge
   of a biome to about 67 near the altars. The last five of the table live only near the altars, in the hearts of the
@@ -719,11 +719,11 @@
   level version of the table: new level = 20 + (old level - 1) x 0.75 (rounded), and its max health
   and attack were multiplied by how much a player's max health and attack grow from the old level
   to the new one (a player with that level in every element), so weaker NPCs stay relatively weaker
-  and stronger ones relatively stronger. The Giant is not meant to be defeated and stays the same. The five NPCs of the
+  and stronger ones relatively stronger. Later the levels of some were changed, to say how hard they really are; their health
+  and attack stayed the same. The Giant is not meant to be defeated and stays the same. The five NPCs of the
   hearts of the biomes were made later, in line with the others.
-- Fire Imp: each hit sets the target burning: 5 damage per second for 3 seconds. Fire
-  Elemental: one hit every 2 seconds, that burns 10 per second for 4 seconds. Magma Golem: one hit every 3 seconds,
-  that burns 8 per second for 4 seconds. Granite Golem: one hit every 3 seconds. Burns work like those of the Lava
+- Fire Elemental: one hit every 2 seconds, that burns 25 per second for 4 seconds. Magma Golem: one hit every 3 seconds,
+  that burns 25 per second for 4 seconds. Granite Golem: one hit every 3 seconds. Burns work like those of the Lava
   Gollum (see NPC specials).
 - Baby NPCs live only around the starter town and on the near parts of the Driftmoor Coast and Eldergrove (see Zones): weak, small versions of NPCs of
   Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
@@ -738,7 +738,7 @@
   | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice; ice level 6, every other element level 1 | 12 |
 
 - The NPCs of the mountains, Stonecrown and Frostpeak (see Zones), live only there. They are meant for players with an average
-  level of 40 to 55 in every element:
+  level of 40 to 55 in every element (the Dragon: see below):
 
   | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
   |---|---|---|---|---|---|---|---|---|---|---|
@@ -746,21 +746,21 @@
   | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | air; air level 44, every other element level 1 | 50 |
   | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 200 | 450 | ice; ice level 48, every other element level 1 | 54 |
   | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air; air level 52, every other element level 1 | 58 |
-  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 56, every other element level 1 | 62 |
-  | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 60, every other element level 1 | 66 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); level 78 in both, every other element level 1 | 84 |
+  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 52, every other element level 1 | 58 |
+  | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 54, every other element level 1 | 60 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); level 99 in both, every other element level 1 | 105 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
-  a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus (the Snow Leopard
-  takes about three quarters of their health). At level 47 a Storm Spirit, Mountain Troll or Stone Golem
-  needs the element with the 50% bonus. The Dragon beats any single player; a group of 4 around level
-  52, or 5 around level 47, with the 50% bonus (water while it is
+  a player beats one Mountain Goat, Harpy or Snow Leopard without elemental bonus. At level 47 a Storm Spirit, Mountain Troll or Stone Golem
+  takes most of their health without the element with the 50% bonus. The Dragon beats any single player; a group of 5 around level
+  55, or 4 around level 65, with the 50% bonus (water while it is
   fire, air while it is lava) wins.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
-- The level of an NPC, the number in its label, is only an indication of roughly how strong it is. Its health and damage do
+- The level of an NPC, the number in its label, says roughly how hard it is to defeat, also for a player who keeps away from it
+  and uses the right element and combat style: a slow NPC has a lower level than a fast one with the same stats. Its health and damage do
   not follow from it: those are set per type. An NPC that switches element (the Dragon) has the same level in each of
   them, so that the number stays the same; that does not make it stronger, so it counts once in its total level.
 - All NPCs have 5% health regen by default.
@@ -788,11 +788,12 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 | melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute |
 
 ### NPC specials
-- Ent: the player an Ent has aggro on (see NPC behaviour) moves 25% slower. Slows of several
-  NPCs multiply: with two Ents on you, you move at 0.75 x 0.75 = 56.25% of your speed.
-  The slow ends when the Ent no longer has aggro on you (it returns home or dies).
-- Frost Wraith: like the Ent, but the player it has aggro on moves 40% slower. It multiplies with
-  the other slows like theirs.
+- Everybody sees the effects of a fight, drawn with simple shapes: flames on who burns, green bubbles around who is poisoned (more for
+  every stack), a light blue ring around who is frozen, a grey-blue puddle with a closing ring under a player that NPCs slow, a red glow around an
+  NPC while its bloodlust works, and red drops that flow from a player to an NPC that steals its life.
+- Frost Wraith: the player it has aggro on (see NPC behaviour) moves 50% slower. Slows of several
+  NPCs multiply: with two Frost Wraiths on you, you move at 0.5 x 0.5 = 25% of your speed.
+  The slow ends when the Frost Wraith no longer has aggro on you (it returns home or dies).
 - Giant: meant to be befriended rather than defeated. He guards the pass to the earth altar (see Frelyord): he is
   faster than a player (300) and chases every player within 200 units, so he meets them in the corridor, which
   he fills: nobody gets past him. He cannot leave the ground of the corridor and his niche, so he cannot be lured away. At home he stands
@@ -801,24 +802,24 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - Gollum and Lava Gollum: they swing slowly but hard: one hit of their attack (60 and 70) every 3 seconds instead of one a
   second, the first one as soon as they can reach their target. The time since the last hit keeps counting when the fight
   stops, so stepping away and back neither avoids a hit nor causes an extra one.
-- Lava Gollum: each hit also sets the target burning: 7 damage per second for 4 seconds, also after
+- Lava Gollum: each hit also sets the target burning: 15 damage per second for 4 seconds, also after
   the fight ends. A new hit restarts the 4 seconds; burns do not stack. Burning is damage like any
   other (it restarts the regeneration delay).
 - Yeti: hits like the Gollums: one hit of 80 every 3 seconds. Each hit also freezes
-  the target for 1 second: it cannot move and cannot attack (it still takes
-  damage). A new hit restarts the second; freezes do not stack. A frozen ball is drawn with a
+  the target for 1.5 seconds: it cannot move and cannot attack (it still takes
+  damage). A new hit restarts the 1.5 seconds; freezes do not stack. A frozen ball is drawn with a
   light blue ring around it.
 - Mammoth: a herd animal. When a Mammoth gets aggro on a player by itself (the player came within
   its aggro range of 30) or because a player hurt it, every Mammoth within 400 units of it (center to center) that is not
   chasing anyone gets aggro on that player too. Mammoths called this way do not call others in turn.
-- Water Spirit: steals life: it heals by 50% of the damage it actually deals (not above its max
+- Water Spirit: steals life: it heals by 100% of the damage it actually deals (not above its max
   health). Like XP, only damage actually dealt counts (see Experience and levels).
-- Shark: bloodlust: it deals 50% more damage to a player whose health is below half their max
+- Shark: bloodlust: it deals 75% more damage to a player whose health is below half their max
   health. This multiplies with the elemental bonus.
 - Mosquito: a swarm, like the Mammoth herd: when a Mosquito gets aggro on a player by itself or because a player hurt it, every
   Mosquito within 300 units of it that is not chasing anyone gets aggro on that player too.
   Mosquitoes called this way do not call others in turn.
-- Leech: steals life like the Water Spirit, but heals by 100% of the damage it actually deals.
+- Leech: steals life like the Water Spirit, but heals by 300% of the damage it actually deals.
 - Swamp Toad: poisons. As soon as it starts fighting, and then every second while fighting, every
   opponent gets a stack of poison: 3 damage per second for 5 seconds, also after the fight ends.
   The time since the last stack keeps counting when the fight stops, like the Gollum hits.
@@ -829,14 +830,11 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   applies. A player who deals less than 37.2 damage per second cannot kill it.
 - Mountain Goat: a herd like the Mammoths: a Mountain Goat that gets aggro by itself or because a player hurt it calls the
   Mountain Goats within 150 units. They live in pairs.
-- Snow Leopard: bloodlust like the Shark (50% more damage below half health).
-- Storm Spirit: steals life like the Water Spirit, but heals by 25% of the damage it actually deals.
-- Mountain Troll: regenerates at all times like the Bog Troll, but 1% of its max health per second (20).
 - Stone Golem: hits like the Gollums: one hit of 110 every 3 seconds.
 - Dragon: switches between fire and lava every 3 seconds, always, also when it is not fighting; it starts as fire. Its
   label, its breath and the elemental bonuses follow its element; a projectile keeps the element it was shot with.
   It is ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
-  at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 10 damage per second for 4 seconds
+  at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 40 damage per second for 4 seconds
   (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
   stands 460 units from its target; its leash range (800) is long enough for that. It leaves a Fire Talisman 1 in 200 times (see
   Inventory and coins).

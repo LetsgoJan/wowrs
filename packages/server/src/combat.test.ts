@@ -42,15 +42,15 @@ describe("hitEffects", () => {
     expect(a.burn).toBeUndefined();
   });
 
-  it("Yeti: a hit freezes for 1 second", () => {
+  it("Yeti: a hit freezes for 1.5 seconds", () => {
     const a = testPlayer("a", 500, 500);
     hitEffects(npcOf(testNpcType("Yeti", 700, 80)), a, 80);
-    expect(a.frozenMs).toBe(1000);
+    expect(a.frozenMs).toBe(1500);
   });
 
   it("life steal heals by a part of the damage dealt, up to the max health", () => {
     const a = testPlayer("a", 500, 500);
-    const n = npcOf(testNpcType("Water Spirit", 250, 45));
+    const n = npcOf(testNpcType("Water Spirit", 250, 45, { lifeStealPercent: 50 }));
     n.health = 100;
     hitEffects(n, a, 45);
     expect(n.health).toBeCloseTo(122.5);

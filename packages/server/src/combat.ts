@@ -1,6 +1,6 @@
 import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, styleDamageMultiplier, type Element } from "@prymoris/shared";
 import { type Ball, type WardedHit } from "./ball";
-import { spares } from "./npcBehaviour";
+import { DRAIN_SHOWN_MS, spares } from "./npcBehaviour";
 
 /** Do these two balls touch? */
 export function touching(a: Ball, b: Ball): boolean {
@@ -47,11 +47,15 @@ export function armourMultiplier(target: Ball, element: Element): number {
   return target.equipment && !target.balanced ? 1 - armourDefencePercent(Object.values(target.equipment), element) / 100 : 1;
 }
 
+/** Does this attacker have bloodlust, and is the target's health low enough for it? */
+export function lustsFor(attacker: Ball, target: Ball): boolean {
+  const lust = attacker.brain?.bloodlust;
+  return lust !== undefined && target.health < (target.maxHealth * lust.belowHealthPercent) / 100;
+}
+
 /** 1, or more when the attacker has bloodlust and the target's health is low enough. */
 export function bloodlustMultiplier(attacker: Ball, target: Ball): number {
-  const lust = attacker.brain?.bloodlust;
-  if (!lust || target.health >= (target.maxHealth * lust.belowHealthPercent) / 100) return 1;
-  return 1 + lust.bonusPercent / 100;
+  return lustsFor(attacker, target) ? 1 + attacker.brain!.bloodlust!.bonusPercent / 100 : 1;
 }
 
 /** What a hit of this NPC does to its target besides the damage: burning, freezing, poison; and it heals by what it dealt. */
@@ -64,7 +68,10 @@ export function hitEffects(npc: Ball, target: Ball, dealt: number): void {
     addPoisonStack(target, brain.poison);
     brain.msSincePoison = 0;
   }
-  if (brain.lifeStealPercent) npc.health = Math.min(npc.maxHealth, npc.health + (dealt * brain.lifeStealPercent) / 100);
+  if (brain.lifeStealPercent && dealt > 0) {
+    npc.health = Math.min(npc.maxHealth, npc.health + (dealt * brain.lifeStealPercent) / 100);
+    brain.drain = { from: target.id, msLeft: DRAIN_SHOWN_MS };
+  }
   if (dealt > 0) brain.dealt = true;
 }
 

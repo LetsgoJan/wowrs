@@ -201,14 +201,14 @@ describe("World: melee swings of NPCs", () => {
     expect(hurts(still("Gollum", 60), 7000)).toEqual([[0, 60], [3000, 60], [6000, 60]]);
   });
 
-  it("Sharks deal 50% more to a player below half its health", () => {
+  it("Sharks deal 75% more to a player below half its health", () => {
     const world = worldWithEarthPlayer();
     world.damage("a", FULL / 2 + 1);
     walking(world);
     world.spawnNpcAt(still("Shark", 10), CENTER + 30, CENTER);
     const before = hp(world);
     world.tick(TICK_MS);
-    expect(before - hp(world)).toBeCloseTo(15);
+    expect(before - hp(world)).toBeCloseTo(17.5);
   });
 
   it("elemental armour takes 1% off per piece", () => {
@@ -243,7 +243,7 @@ describe("World: melee swings of NPCs", () => {
     walking(world);
     world.tick(TICK_MS); // hit and frozen
     world.aim("a", { x: CENTER + 30, y: CENTER });
-    ticks(world, 1000);
+    ticks(world, 1500);
     expect(taken(world, yeti)).toBe(0);
     world.tick(TICK_MS);
     expect(taken(world, yeti)).toBeGreaterThan(0);

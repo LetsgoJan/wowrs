@@ -50,6 +50,7 @@ import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
 import { drawSticks, type VisibleStick } from "./sticks";
+import { drawAuraUnder, drawEffectsOver, drawLifeSteal } from "./statusEffects";
 import { drawSwing, type VisibleSwing } from "./swings";
 
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -198,6 +199,7 @@ export function render(
     // server that moves it back a little does not turn it around.
     const angle = swing && !swing.swing.round ? swing.swing.angle : p.id === myId && myFacing !== null ? myFacing : tracked;
     const { x, y } = p;
+    drawAuraUnder(ctx, p, timeMs);
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
     else if (p.name === ANCIENT_TREE) drawAncientTree(ctx, p.x, p.y, p.radius);
     else if (isAncientBoss(p)) drawAncientBoss(ctx, p, balls, timeMs);
@@ -226,7 +228,11 @@ export function render(
       ctx.strokeStyle = FROZEN_RING_COLOR;
       ctx.stroke();
     }
-
+    drawEffectsOver(ctx, p, timeMs);
+  }
+  for (const p of balls) {
+    const from = p.drains && balls.find((b) => b.id === p.drains);
+    if (from) drawLifeSteal(ctx, from, p, timeMs);
   }
 
   // Over all characters: their health bars, and then their names, that keep out of the way of the bars and texts.

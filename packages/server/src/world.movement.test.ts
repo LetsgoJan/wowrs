@@ -133,7 +133,7 @@ describe("World: switching element", () => {
 });
 
 describe("World: movement steps", () => {
-  const ENT = NPC_TYPES.find((t) => t.name === "Ent")!;
+  const ENT = { ...NPC_TYPES.find((t) => t.name === "Ent")!, aggroSlowPercent: 25 };
   const YETI = testNpcType("Yeti", 700, 80);
   const RIGHT = { ...NO_INPUT, right: true };
   const me = (world: World) => world.snapshot().find((b) => b.id === "a")!;

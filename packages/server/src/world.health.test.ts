@@ -137,10 +137,10 @@ describe("World: stats", () => {
     expect(goblin.elementLevels.earth).toBe(20);
   });
 
-  it("gives Frogs water level 25 (total level 31) and Ents nature level 30 (total level 36)", () => {
+  it("gives Frogs water level 28 (total level 34) and Ents nature level 30 (total level 36)", () => {
     const frog = npcOfType("Frog");
-    expect(frog).toMatchObject({ element: "water", maxHealth: 270, attack: 50, armour: 0, totalLevel: 31 });
-    expect(frog.elementLevels.water).toBe(25);
+    expect(frog).toMatchObject({ element: "water", maxHealth: 270, attack: 50, armour: 0, totalLevel: 34 });
+    expect(frog.elementLevels.water).toBe(28);
     const ent = npcOfType("Ent");
     expect(ent).toMatchObject({ element: "nature", maxHealth: 1205, attack: 17, armour: 0, totalLevel: 36 });
     expect(ent.elementLevels.nature).toBe(30);

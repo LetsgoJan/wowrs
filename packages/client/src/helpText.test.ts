@@ -50,14 +50,14 @@ describe("the topics", () => {
     expect(equipment).toContain('"Eldergrove Ancient","20% (1 in 5)"');
     for (const { name } of NPC_TYPES) expect(equipment).toContain(`"text":"${name}"`);
     expect(equipment).toContain('"text":"Baby Goblin"},"1",{"icon":{"element":"earth"},"text":"Earth"},"0.2%"');
-    expect(equipment).toContain('"text":"Dragon"},"78",{"icon":{"element":"fire"},"text":"Fire or Lava"},"15.6%"');
+    expect(equipment).toContain('"text":"Dragon"},"99",{"icon":{"element":"fire"},"text":"Fire or Lava"},"19.8%"');
   });
 
   it("have every creature once, with what is special about it", () => {
     expect(CREATURE_PLACES.flatMap((p) => p.types.map((t) => t.name)).sort()).toEqual(NPC_TYPES.map((t) => t.name).sort());
     const special = (name: string) => specials(NPC_TYPES.find((t) => t.name === name)!);
     expect(special("Goblin")).toBe("");
-    expect(special("Yeti")).toContain("freezes you for 1 s");
+    expect(special("Yeti")).toContain("freezes you for 1.5 s");
     expect(special("Dragon")).toMatch(/everybody.*Switches between fire and lava every 3 s.*Burns/);
   });
 

@@ -69,7 +69,7 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       const type = npcType(name);
       const right = fight(name, 47, bestAgainst(type));
       expect([name, right.won, right.lost < 0.85]).toEqual([name, true, true]);
-      expect(fight(name, 47, type.element).lost).toBeGreaterThan(0.85);
+      expect(fight(name, 47, type.element).lost).toBeGreaterThan(0.6);
     }
   });
 
@@ -81,10 +81,11 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
     for (const name of MOUNTAIN_NPCS.filter((n) => n !== "Mountain Goat")) expect([name, fight(name, 25, npcType(name).element).won]).toEqual([name, false]);
   });
 
-  it("the Dragon is for a group: one player loses, four that switch to the right element win", () => {
+  it("the Dragon is for a group: one player loses, five that switch to the right element win", () => {
     expect(fight("Dragon", 55, "best").won).toBe(false);
     expect(fight("Dragon", 50, "best", 2).won).toBe(false);
-    const group = fight("Dragon", 52, "best", 4);
-    expect([group.won, group.alive]).toEqual([true, 4]);
+    expect(fight("Dragon", 52, "best", 4).won).toBe(false);
+    const group = fight("Dragon", 55, "best", 5);
+    expect([group.won, group.alive]).toEqual([true, 5]);
   });
 });

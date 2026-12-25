@@ -44,7 +44,7 @@ import { Travels } from "./travels";
 import { moveNpcs } from "./npcMovement";
 import { NpcSpawns } from "./npcSpawns";
 import { PlayerItems } from "./playerItems";
-import { burnDamage, poisonDamage, thaw } from "./combat";
+import { burnDamage, lustsFor, poisonDamage, thaw } from "./combat";
 import { Attacks } from "./attacks";
 import { obstaclesNear } from "./obstacles";
 import { FightCredit } from "./fightCredit";
@@ -54,7 +54,7 @@ import { FEATS_INTERVAL_MS, noteFeats, noteFreeForAll } from "./progression";
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage } from "./hazards";
-import { switchElement, updateNpcTarget, watchCheese } from "./npcBehaviour";
+import { playerSpeedFactor, switchElement, tickDrain, updateNpcTarget, watchCheese } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
 import { RepeatXp } from "./repeatXp";
 import type { SavedProgress } from "./progress";
@@ -609,7 +609,11 @@ export class World {
     this.work.tick(this.balls, dtMs);
     this.quests.tick(this.balls, dtMs);
     coolDownPotions(players, dtMs);
-    for (const npc of npcs) if (npc.brain) switchElement(npc, npc.brain, dtMs);
+    for (const npc of npcs) {
+      if (!npc.brain) continue;
+      switchElement(npc, npc.brain, dtMs);
+      tickDrain(npc.brain, dtMs);
+    }
     // NPCs chase players in range and return home when they get too far away.
     // A Mammoth that gets aggro by itself calls the Mammoths around it.
     const started = npcs.filter((npc) => npc.brain && updateNpcTarget(npc, npc.brain, targets));
@@ -687,13 +691,22 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.style} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.style} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes} ${this.enraged(ball)} ${ball.brain?.drain?.from} ${ball.burn !== undefined} ${ball.poison?.length}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
   }
 
   private describe(full: Ball): BallState {
-    return ballState(full, this.choices.availableSpells(full), full.isNpc ? 1 : this.movement.speedFactor(full, [...this.balls.values()]));
+    if (full.isNpc) return ballState(full, this.choices.availableSpells(full), 1, { enraged: this.enraged(full) });
+    const all = [...this.balls.values()];
+    return ballState(full, this.choices.availableSpells(full), this.movement.speedFactor(full, all), { slowed: playerSpeedFactor(full.id, all) < 1 });
+  }
+
+  /** Is this an NPC with bloodlust that chases a player who is weak enough for it? */
+  private enraged(npc: Ball): boolean {
+    if (!npc.brain?.bloodlust || npc.brain.mode !== "chasing") return false;
+    const target = this.balls.get(npc.brain.targetId ?? "");
+    return target !== undefined && lustsFor(npc, target);
   }
 }

@@ -73,6 +73,16 @@ export interface BallState extends Stats {
   totalLevel: number;
   /** Is this ball frozen (hit by a Yeti: it cannot move or attack)? */
   frozen: boolean;
+  /** Only while this ball burns. */
+  burning?: boolean;
+  /** Only while this ball is poisoned: how many stacks. */
+  poisoned?: number;
+  /** Only while NPCs that have aggro on this player slow it. */
+  slowed?: boolean;
+  /** Only for an NPC with bloodlust, while the player it chases is weak enough for it. */
+  enraged?: boolean;
+  /** Only for an NPC that just stole life: the id of the player it took it from. */
+  drains?: string;
   /** Only while this player is doing a recall: how far it is, from 0 to 1 (it turns white). */
   recall?: number;
   /** Only while this player is unlocking a spell at its altar: which, and how far it is, from 0 to 1. */

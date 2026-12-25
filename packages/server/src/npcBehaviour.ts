@@ -32,6 +32,8 @@ export interface NpcBrain {
   bloodlust?: { belowHealthPercent: number; bonusPercent: number };
   /** Heals by this percentage of the damage it actually deals (undefined: no life steal). */
   lifeStealPercent?: number;
+  /** It just stole life: the id of the player it took it from, and how long clients still see that (ms). */
+  drain?: { from: string; msLeft: number };
   /** Poisons its opponents while fighting (undefined: no poison). */
   poison?: { damagePerSecond: number; durationMs: number; maxStacks: number; intervalMs: number };
   /** Time since the last stack of poison it gave; it keeps counting when not fighting. */
@@ -159,6 +161,14 @@ export function switchElement(npc: Ball, brain: NpcBrain, dtMs: number): void {
   if (brain.msSinceElement < everyMs) return;
   brain.msSinceElement -= everyMs;
   npc.element = elements[(elements.indexOf(npc.element) + 1) % elements.length];
+}
+
+/** How long clients see that an NPC stole life. */
+export const DRAIN_SHOWN_MS = 600;
+
+/** Counts down how long clients still see that this NPC stole life. */
+export function tickDrain(brain: NpcBrain, dtMs: number): void {
+  if (brain.drain && (brain.drain.msLeft -= dtMs) <= 0) delete brain.drain;
 }
 
 /** Closer than this to home counts as home. */

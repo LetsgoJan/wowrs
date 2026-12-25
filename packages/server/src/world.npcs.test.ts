@@ -224,8 +224,9 @@ describe("World: NPC behaviour", () => {
   });
 });
 
-describe("World: Ent slow", () => {
-  const ENT = melee(NPC_TYPES.find((t) => t.name === "Ent")!);
+describe("World: slows", () => {
+  /** An Ent that slows by 25%. */
+  const ENT = { ...melee(NPC_TYPES.find((t) => t.name === "Ent")!), aggroSlowPercent: 25 };
 
   it("Ents get aggro from 200 units, Goblins only from 100", () => {
     const world = worldWithPlayerInCenter();
@@ -238,16 +239,17 @@ describe("World: Ent slow", () => {
     expect(x(goblin)).toBe(CENTER - 150); // still at home
   });
 
-  it("a player an Ent has aggro on moves 25% slower", () => {
+  it("a player that an NPC with a slow has aggro on moves slower, and everybody sees it", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.tick(50); // the Ent gets aggro
     holdKeys(world, "a", { ...NO_INPUT, left: true });
     world.tick(1000);
     expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.75);
+    expect(world.snapshot().find((b) => b.id === "a")!.slowed).toBe(true);
   });
 
-  it("two Ents multiply their slows", () => {
+  it("two of them multiply their slows", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.spawnNpcAt(ENT, CENTER, CENTER + 60);
@@ -257,7 +259,7 @@ describe("World: Ent slow", () => {
     expect(vel(world).vy).toBeCloseTo(-MOVE_SPEED * 0.75 * 0.75);
   });
 
-  it("the slow ends when the Ent no longer has aggro (here: it died)", () => {
+  it("the slow ends when the NPC no longer has aggro (here: it died)", () => {
     const world = worldWithPlayerInCenter();
     const ent = world.spawnNpcAt(ENT, CENTER + 60, CENTER);
     world.tick(50);
@@ -271,20 +273,20 @@ describe("World: Ent slow", () => {
 describe("World: Frost Wraith slow", () => {
   const WRAITH = NPC_TYPES.find((t) => t.name === "Frost Wraith")!;
 
-  it("a player a Frost Wraith has aggro on (from 200 units) moves 40% slower", () => {
+  it("a player a Frost Wraith has aggro on (from 200 units) moves 50% slower", () => {
     const world = worldWithPlayerInCenter();
     world.spawnNpcAt(WRAITH, CENTER + 190, CENTER);
     world.tick(50); // the Frost Wraith gets aggro
     holdKeys(world, "a", { ...NO_INPUT, left: true });
     world.tick(400); // long enough to reach the lower top speed
-    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.6);
+    expect(vel(world).vx).toBeCloseTo(-MOVE_SPEED * 0.5);
   });
 });
 
 describe("World: Yeti freeze", () => {
   const YETI = testNpcType("Yeti", 700, 80);
 
-  it("a player hit by a Yeti cannot move or attack for 1 second", () => {
+  it("a player hit by a Yeti cannot move or attack for 1.5 seconds", () => {
     const world = worldWithPlayerInCenter();
     chooseSpell(world, "a", "ice"); // ice vs ice: no bonus, so the player survives the 80 damage
     const yeti = world.spawnNpcAt(YETI, CENTER + 2 * BALL_RADIUS, CENTER); // in reach: hit right away
@@ -294,8 +296,8 @@ describe("World: Yeti freeze", () => {
     holdKeys(world, "a", { ...NO_INPUT, left: true });
     const frozen = () => world.snapshot().find((b) => b.id === "a")!.frozen;
     expect(frozen()).toBe(true);
-    // Frozen for the next second: no movement and no damage to the Yeti.
-    for (let i = 0; i < 20; i++) world.tick(50);
+    // Frozen for the next 1.5 seconds: no movement and no damage to the Yeti.
+    for (let i = 0; i < 30; i++) world.tick(50);
     expect(frozen()).toBe(false);
     expect(pos(world).x).toBe(CENTER);
     expect(hp(world, yeti)).toBe(yetiHealth);
