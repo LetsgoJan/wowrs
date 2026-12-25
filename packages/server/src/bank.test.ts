@@ -6,7 +6,6 @@ import {
   BANK_MAX_SLOTS,
   BANK_OPEN_COST,
   BANK_SLOTS_STEP,
-  BANK_UPGRADE_COST,
   ITEM_TYPES,
   BANK_MAP,
   emptyBank,
@@ -51,14 +50,25 @@ describe("the bank", () => {
     expect(world.ownState("a")!.events).toContainEqual({ type: "bank" });
   });
 
-  it("sells more slots, up to the maximum", () => {
-    const { world, talk } = setup(BANK_OPEN_COST + 10 * BANK_UPGRADE_COST);
-    talk(0);
-    world.answer("a", null);
-    for (let i = 0; i < 10; i++) talk(1);
+  it("sells more slots, each time for twice as much, up to the maximum", () => {
+    const { world, talk } = setup(30_005, { bank: emptyBank() });
+    let coins = 30_005;
+    for (const [cost, text] of [[2000, "2,000"], [4000, "4,000"], [8000, "8,000"], [16_000, "16,000"]] as const) {
+      expect(talk().dialog!.options[1]).toBe(`Buy 28 more slots (${text} coins)`);
+      world.answer("a", 1);
+      coins -= cost;
+      expect(world.possessions("a")!.coins).toBe(coins);
+      world.answer("a", null);
+    }
     expect(world.possessions("a")!.bank).toHaveLength(BANK_MAX_SLOTS);
-    expect(world.possessions("a")!.coins).toBe((10 - (BANK_MAX_SLOTS / BANK_SLOTS_STEP - 1)) * BANK_UPGRADE_COST);
     expect(talk().dialog!.options).toEqual(["Open my bank", "Goodbye"]);
+  });
+
+  it("does not sell more slots without the coins for this upgrade", () => {
+    const { world, talk } = setup(3999, { bank: emptyBank(2 * BANK_SLOTS_STEP) });
+    expect(talk(1).dialog?.text).toMatch(/More slots cost 4,000 coins/);
+    expect(world.possessions("a")!.coins).toBe(3999);
+    expect(world.possessions("a")!.bank).toHaveLength(2 * BANK_SLOTS_STEP);
   });
 
   it("moves items between the inventory and the bank", () => {

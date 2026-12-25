@@ -18,7 +18,8 @@ export const BANK_RANGE = 50;
 export const BANK_OPEN_COST = 500;
 /** An account starts with this many slots, and every upgrade adds this many. */
 export const BANK_SLOTS_STEP = INVENTORY_SLOTS;
-export const BANK_UPGRADE_COST = 2000;
+/** What the first upgrade costs; every next one costs twice as much (see bankUpgradeCost). */
+export const BANK_FIRST_UPGRADE_COST = 2000;
 export const BANK_MAX_SLOTS = 5 * BANK_SLOTS_STEP;
 
 export const BANK_FULL = "Your bank is full.";
@@ -110,5 +111,7 @@ export function withdraw(inventory: Inventory, bank: Bank, slot: number, { to, a
   return null;
 }
 
-/** The text of the button to buy more slots. */
-export const BANK_UPGRADE_TEXT = `Buy ${BANK_SLOTS_STEP} more slots (${BANK_UPGRADE_COST.toLocaleString("en-US")} coins)`;
+/** What the next upgrade costs for a bank with this many slots: twice as much as the one before it. */
+export function bankUpgradeCost(slots: number): number {
+  return BANK_FIRST_UPGRADE_COST * 2 ** (slots / BANK_SLOTS_STEP - 1);
+}

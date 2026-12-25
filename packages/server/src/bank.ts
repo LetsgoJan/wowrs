@@ -4,9 +4,8 @@ import {
   BANK_MAX_SLOTS,
   BANK_OPEN_COST,
   BANK_SLOTS_STEP,
-  BANK_UPGRADE_COST,
-  BANK_UPGRADE_TEXT,
   TALK_HINT,
+  bankUpgradeCost,
   emptyBank,
 } from "@prymoris/shared";
 import type { Ball } from "./ball";
@@ -50,7 +49,7 @@ export class Banker implements Quest {
       text: `Welcome back. Your account has ${player.bank.length} slots${full ? ", as many as we have" : ""}.`,
       options: [
         { text: "Open my bank", choose: () => this.world.tell(player.id, { type: "bank" }) },
-        ...(full ? [] : [{ text: BANK_UPGRADE_TEXT, choose: () => this.upgrade(player) }]),
+        ...(full ? [] : [{ text: `Buy ${BANK_SLOTS_STEP} more slots (${bankUpgradeCost(player.bank.length).toLocaleString("en-US")} coins)`, choose: () => this.upgrade(player) }]),
         { text: "Goodbye" },
       ],
     };
@@ -71,8 +70,9 @@ export class Banker implements Quest {
   private upgrade(player: Ball): Dialog {
     if (!player.bank) return this.talk(player);
     if (player.bank.length >= BANK_MAX_SLOTS) return say(BANKER, "Your account is as big as it gets.");
-    if ((player.coins ?? 0) < BANK_UPGRADE_COST) return say(BANKER, `More slots cost ${BANK_UPGRADE_COST.toLocaleString("en-US")} coins. Come back when you have them.`);
-    player.coins = (player.coins ?? 0) - BANK_UPGRADE_COST;
+    const cost = bankUpgradeCost(player.bank.length);
+    if ((player.coins ?? 0) < cost) return say(BANKER, `More slots cost ${cost.toLocaleString("en-US")} coins. Come back when you have them.`);
+    player.coins = (player.coins ?? 0) - cost;
     player.bank = [...player.bank, ...emptyBank()];
     return this.talk(player);
   }
