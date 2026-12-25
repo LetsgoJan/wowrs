@@ -146,5 +146,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-25",
     "title": "See how far you are",
     "text": "There is a new progression board. It shows everything there is to do in the game, and how far you are. Open it from the menu: it is the button with three dots around a middle one.\n\nThe four branches\n- Explorer: find places, meet people, unlock altars and defeat every kind of monster.\n- Disciple: raise your levels, work at your jobs and hunt monsters.\n- Collector: get high on the leaderboard, find armour and treasures, and earn coins.\n- Gladiator: fight other players in the arena.\n\nHow it works\n- Drag to look around, and zoom in to see more. On a phone you do this with your fingers.\n- Click or tap on a goal to see what to do for it.\n- In the Bestiary you see which monsters you have defeated, and which you still have to find.\n\nGood to know\n- Your levels, kills, jobs and coins from before count too.\n- Places you visit, your best places on the leaderboard and wins in free for alls count from now on."
+  },
+  {
+    "version": "0.0.29",
+    "date": "2026-12-25",
+    "title": "Look at the progress of others",
+    "text": "Progression boards are now public. You can see how far every other player is, and they can see how far you are.\n\nWhere to find a board\n- Click or tap on a player.\n- Use the button with the three dots next to a name in the friends window or on the leaderboard.\n- It also works for players who are not in the game now.\n- Secrets that you did not find yourself stay secret.\n\nClicking a player\n- A small window opens. There you can ask that player to trade, or open the progression board.\n- In the arena a click is still an attack.\n\nAlso new\n- The progression board now fills the whole screen."
   }
 ];
