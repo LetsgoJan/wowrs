@@ -4,7 +4,7 @@
  *
  *   npm run deploy                 the next version: 1 more in the last number (the first is 0.0.1)
  *   npm run deploy -- 0.1.0        this version
- *   npm run deploy -- --no-deploy  only the patch notes, no `fly deploy`
+ *   npm run deploy -- --no-deploy  only the patch notes, no `flyctl deploy`
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -67,6 +67,6 @@ git("tag", tagOf(version));
 console.log(`Committed and tagged ${tagOf(version)}. A developer can change the notes on the news board.`);
 
 if (deploy) {
-  const result = spawnSync("fly", ["deploy"], { stdio: "inherit", shell: process.platform === "win32" });
-  if (result.status !== 0) fail(`fly deploy failed. The patch notes ${version} are committed: run \`fly deploy\` again, not \`npm run deploy\`.`);
+  const result = spawnSync("flyctl", ["deploy"], { stdio: "inherit", shell: process.platform === "win32" });
+  if (result.status !== 0) fail(`flyctl deploy failed. The patch notes ${version} are committed: run \`flyctl deploy\` again, not \`npm run deploy\`.`);
 }

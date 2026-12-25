@@ -31,7 +31,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - npm run build / npm start: build the client, then run the server that serves it (production).
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
 - npm run deploy: gives the patch notes in docs/next-patch-notes.md (see Patch notes) the next version, commits and tags them, then runs
-  fly deploy. Always deploy this way, never with a bare fly deploy (except to retry a failed one). See docs/HOSTING.md
+  flyctl deploy. Always deploy this way, never with a bare flyctl deploy (except to retry a failed one). See docs/HOSTING.md
 - Videos (Remotion, in video/, not an npm workspace: run npm install there once). In video/: npm run studio (preview),
   npm run render -- Title out/title.mp4, npm run typecheck
 

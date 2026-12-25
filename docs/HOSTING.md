@@ -67,12 +67,12 @@ Patch notes in CLAUDE.md). Commit everything, then run `npm run deploy`. It:
    of the commits since the version before (the tag `v<version>`) to write them from. It also lists the commits made
    after the patch notes were written. It moves the patch notes into `packages/shared/src/patchNotesData.ts` and
    removes `docs/next-patch-notes.md`;
-4. commits that ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `fly deploy`.
+4. commits that ("Patch notes 0.0.1"), tags the commit `v0.0.1` and runs `flyctl deploy`.
 
 When the server starts it puts the patch notes of a new version on the news board (see News board in
 docs/DESIGN.md). A developer changes them there, in the game, not in the file: what was changed on the board stays,
 and patch notes deleted on the board do not come back. `npm run deploy -- --no-deploy` only makes the patch notes.
-When `fly deploy` fails, the patch notes are committed already: run `fly deploy` again, not `npm run deploy`.
+When `flyctl deploy` fails, the patch notes are committed already: run `flyctl deploy` again, not `npm run deploy`.
 The tags stay local unless they are pushed (`git push --tags`).
 
 Players lose the connection while the server restarts. Their page then asks
@@ -104,7 +104,7 @@ a guest from prymoris.fly.dev is another guest on itch.io; an account works on b
 ## The old address
 A Fly app cannot get another name, so the game moved to a new app, `prymoris`, with a volume made from a snapshot of the
 old one. The old app, `wowrs`, only shows that the game moved, with a button to the new address (`old-address/`, deployed from that folder with
-`fly deploy`). Its volume `wowrs_data` still has the characters of the moment of the move, as a backup.
+`flyctl deploy`). Its volume `wowrs_data` still has the characters of the moment of the move, as a backup.
 A browser keeps its storage per address, so the button takes the guest of this browser along in the link, after the `#`.
 The game saves it, unless that browser has a guest at the new address already. Settings do not come along.
 To try it locally: `NEW_ADDRESS=http://localhost:5173/ PORT=8099 node old-address/server.mjs`.
