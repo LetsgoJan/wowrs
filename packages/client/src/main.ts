@@ -8,6 +8,7 @@ import {
   StateReceiver,
   type ClientMessage,
   type BallState,
+  type MoveInput,
   CHAT_MAX_LENGTH,
   deathAdvice,
   TRIANGLE_TEXT,
@@ -42,6 +43,7 @@ import { serverUrl } from "./serverUrl";
 import { render } from "./render";
 import { Session } from "./session";
 import { MouseInput } from "./mouseInput";
+import { TouchInput } from "./touchInput";
 import { Effects } from "./effects";
 import { receiveMessage, type GameParts } from "./serverMessages";
 import { FreeCamera } from "./freeCamera";
@@ -363,11 +365,13 @@ function clearBalls(): void {
   session.lastBalls = null;
   effects.clearBalls();
   mouse.stopShooting();
+  touch.stopAttacking();
 }
 
 /** Back to the title screen, with a message; on the view it was on or another one. */
 function showTitle(message: string, view?: "menu" | "login"): void {
   socket = null;
+  touch.cancel();
   session.reset();
   clearBalls();
   effects.clear();
@@ -520,8 +524,14 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   });
 }
 
-const releaseKeys = listenToKeyboard({
-  onMove: (input) => (freeCamera.on ? freeCamera.setKeys(input) : session.predictor.setKeys(input)),
+/** Walks with these keys, or moves the free camera. */
+function walk(input: MoveInput): void {
+  if (freeCamera.on) freeCamera.setKeys(input);
+  else session.predictor.setKeys(input);
+}
+
+const releaseHeldKeys = listenToKeyboard({
+  onMove: walk,
   onElement: (element) => send({ type: "setElement", element }),
   onStyle: (style) => send({ type: "setStyle", style }),
   onTeleport: () => send({ type: "teleport" }),
@@ -576,6 +586,14 @@ void loadKeyboardLayout();
 
 const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
 mouse.listen();
+const touch = new TouchInput({ canvas, session, send, onMove: walk, freeCamera, mouse });
+touch.listen();
+
+/** Lets go of every held key and of the sticks on a touch screen. */
+function releaseKeys(): void {
+  releaseHeldKeys();
+  touch.cancel();
+}
 
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
 function chatCovered(): boolean {
@@ -617,6 +635,7 @@ function frame() {
     const bulletPositions = effects.bullets.positions(shownTime);
     const flying = effects.projectiles.visible(shownTime);
     mouse.update(now);
+    touch.update(now);
     effects.healthBars.update(now, balls);
     const me = balls.find((p) => p.id === session.myId) ?? session.fallen;
     const dragged = mouse.dragged();
@@ -653,6 +672,7 @@ function frame() {
             ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered() }
             : null,
         projectiles: flying,
+        sticks: touch.visible(),
         swings: effects.swings.visible(now, shownTime, session.myId),
         potionCooldown: effects.potionCooldown.visible(now),
         zoneTitle: effects.zoneTitle.visible(now),

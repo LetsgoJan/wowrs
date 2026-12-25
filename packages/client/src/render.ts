@@ -49,6 +49,7 @@ import { PetFollower } from "./petMotion";
 import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
+import { drawSticks, type VisibleStick } from "./sticks";
 import { drawSwing, type VisibleSwing } from "./swings";
 
 /** A frozen ball gets a light blue ring this far outside its edge. */
@@ -105,6 +106,8 @@ export interface OwnOverlay {
   black?: number;
   /** Where the mouse is on the screen, or null: hovering over an item shows a tooltip. */
   mouse?: { x: number; y: number } | null;
+  /** The sticks under the thumbs on a touch screen. */
+  sticks?: readonly VisibleStick[];
   /** The projectiles of ranged and magic flying now. */
   projectiles?: readonly VisibleProjectile[];
   /** The swings of melee going on now, by ball id. */
@@ -295,6 +298,7 @@ export function render(
 
   // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (own.sticks) drawSticks(ctx, own.sticks);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
   // With balanced levels (in the arena) the spells show those.

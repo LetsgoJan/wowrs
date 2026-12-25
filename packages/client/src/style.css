@@ -13,6 +13,7 @@ body {
   font-family: system-ui, sans-serif;
   background: #0b0c18;
   color: #000;
+  overscroll-behavior: none; /* pulling down does not reload the game */
 }
 
 /* ---- Title screen ---- */
@@ -250,6 +251,12 @@ body {
   display: block;
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* on a phone without what is under the bars of the browser */
+  /* Fingers play the game: no scrolling, zooming or selecting there. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* The chat box, bottom left (see chatPanel.ts): its lines are text that can be selected and copied. */

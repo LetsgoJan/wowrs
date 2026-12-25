@@ -198,6 +198,12 @@ export class MouseInput {
     return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y) !== null) || (store.open && storeTarget(w, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
   }
 
+  /** Is there a panel or a button of the game (a spell, a combat style) at this point of the screen? */
+  hasControlAt(x: number, y: number): boolean {
+    const { canvas } = this.parts;
+    return this.coveredByPanel(x, y) || this.clickableSpell(x, y) !== null || styleButtonAt(canvas.clientWidth, canvas.clientHeight, x, y) !== null;
+  }
+
   /** The bank of the own player while its window is open, or null. */
   openBank(): Bank | null {
     const { session, bank } = this.parts;

@@ -1541,6 +1541,17 @@ combat style. Armour does nothing yet and is not shown.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
 - Mouse wheel over the game: zoom in and out, not inside a house (see World and view).
 - Mouse wheel over the chat: read back older lines. Click on its bar: collapse or expand it.
+- On a touch screen (a phone) two thumbs play the game, at the same time:
+  - A finger on the left half of the game is a stick for walking: its middle is where the finger lands, and pushing it walks
+    in the closest of the eight directions of the movement keys, always at full speed.
+  - A finger on the right half is a stick for attacking: as long as it is pushed, the player swings or shoots in that direction
+    (any direction), like holding the left mouse button there.
+  - A tap on the right half, without pushing the stick, is one attack with help to aim: at the closest NPC that the attack
+    reaches in the active combat style and that can be hurt, with nothing in between that stops it. Without one it goes in the direction the
+    player faces. It never aims at other players, so in the arena there is no help.
+  - A stick shows while it is held. Pushed less than 12 pixels it does nothing.
+  - A finger on a spell, a combat style or an open screen of the game does what the left mouse button does there.
+  - When the player dies, or a window or text field takes the keyboard, the sticks let go until a finger lands again.
 - Players move with a velocity. Holding movement keys accelerates the ball towards its top speed
   in that direction: from standing still to the top speed takes 0.2 s. Releasing the keys slows it
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
@@ -2272,6 +2283,10 @@ The attack on the village:
 None now.
 
 ## To do (decided, but for later)
+- Playing on a phone, held sideways. Done: the sticks (see Controls). Still to do: the view zooms out by itself on a small screen and
+  zooms with two fingers; buttons on the screen for what now needs a key, and a layout of the interface that leaves room for the thumbs;
+  inventory, shop and bank, with a long press instead of Shift + click and the tooltip; the windows and texts ("Tap to talk"); trying it on real
+  phones, and opening it full screen from the home screen.
 - An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).
 - Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout
