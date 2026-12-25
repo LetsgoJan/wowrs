@@ -69,8 +69,9 @@ describe("the progression board", () => {
     expect(JSON.stringify(progressionTree(facts()))).not.toMatch(/[Pp]et\b|Outpost|Nest/);
   });
 
-  it("has every kind of monster once in the Bestiary, with the kills of each", () => {
-    expect(ELEMENTS.flatMap(bestiaryOf).sort()).toEqual(KILLABLE_NPCS.filter((n) => !BOSSES.includes(n)).sort());
+  it("has every kind of monster but the Giant once in the Bestiary, with the kills of each", () => {
+    expect(ELEMENTS.flatMap(bestiaryOf).sort()).toEqual(KILLABLE_NPCS.filter((n) => !BOSSES.includes(n) && n !== "Giant").sort());
+    expect(bestiaryOf("earth")).toContain("Baby Giant");
     const fire = sub(facts({ counts: { [killCounter("Fire Imp")]: 4 } }), "Bestiary").kids[0];
     expect(fire.npcs).toEqual([{ name: "Fire Imp", kills: 4 }, { name: "Fire Elemental", kills: 0 }]);
     expect([fire.now, fire.goal, fire.state]).toEqual([1, 2, "busy"]);

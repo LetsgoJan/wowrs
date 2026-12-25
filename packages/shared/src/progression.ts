@@ -121,9 +121,9 @@ const JOB_BOARD: Record<JobId, { item: ItemType; does: string }> = {
 };
 const bossIcon = (boss: string) => (boss === ELDERGROVE_ANCIENT ? "pic:ancient" : `npc:${boss}`);
 
-/** The kinds of NPCs of an element for the Bestiary: all that count on the leaderboard and are not a boss. */
+/** The kinds of NPCs of an element for the Bestiary: all but the bosses and the Giant, who is there to be befriended, not defeated. */
 export function bestiaryOf(element: Element): string[] {
-  return KILLABLE_NPCS.filter((name) => !BOSSES.includes(name) && NPC_TYPES.some((t) => t.name === name && t.element === element));
+  return KILLABLE_NPCS.filter((name) => !BOSSES.includes(name) && NPC_TYPES.some((t) => t.name === name && t.element === element && !t.spares));
 }
 
 const LAND_ICONS: Record<string, string> = {

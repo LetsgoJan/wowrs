@@ -1843,7 +1843,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the coins he says so and nothing happens.
 - Items stack in the bank: every kind of item takes one slot, however many there are (no limit). In the inventory they do not stack.
 - With an account he offers "Open my bank" and "Buy 28 more slots (2,000 coins)": 28 slots more each time, up to 140
-  slots (5 times 28); at 140 that answer is gone. Without the coins he says so.
+  slots (5 times 28). Every time costs twice as much as the one before: 2,000, 4,000, 8,000 and 16,000 coins. At 140 that answer is gone. Without the coins he says so.
 - The bank window: in the middle of the screen, "Bank" with the slots in use and all slots ("3 / 28"), a "Deposit all"
   button and the slots in rows of 14, each with the picture of its item and how many there are (from 10,000 as "10K", from a
   million as "1M"; nothing for one). The tooltip has the name, the exact number and what a click does. It opens with the
@@ -2304,7 +2304,8 @@ The attack on the village:
     Lumber Camp, The Ruin, The Swamp, The Ancient Tree), Stonecrown (Mountain Lake, Abandoned Mine) and Frostpeak (The
     Glacier, The Fortress, a secret: the dragon's nest).
   - Frelyord: unlock teleporting, and the spell of each altar.
-  - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses). Choosing it lists them, with how
+  - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses, and
+    without the Giant, who cannot really be defeated). Choosing it lists them, with how
     often each was defeated or "Not yet".
   - The Hunt: the first bounty, and a bounty of each of the six kinds.
   - Bosses: the Dragon, the Tide Warden and the Eldergrove Ancient.
