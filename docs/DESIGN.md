@@ -1361,6 +1361,26 @@ combat style. Armour does nothing yet and is not shown.
     of the job NPCs, for everybody who sees the ball. A new message replaces the old bubble.
   - A message of another player plays a soft tick (see Audio).
 
+### On a touch screen
+- As soon as the player touches the screen with a finger the interface leaves room for the thumbs, and has buttons for what
+  the keys do. A click with a mouse brings the normal interface back. Fingers and sticks: see Controls.
+- The game is played with the phone held sideways. On a phone held upright the game asks to turn it.
+- At the bottom, in the middle, one row: the combat styles, the elemental spells and the recall spell (a little house), without keys.
+  The spells are about half as big; the matchup is at the bottom of each. The XP bar is a thin one with only the level in it ("Lv 12").
+- Below the menu, on the right, three buttons: the inventory, the quest log and the chat, with a red number for the messages since it was closed.
+- In the bottom right corner a health potion with how many the player has, and its cooldown. A tap drinks one.
+- Left of the right thumb, only when they do something:
+  - A large round button for the action key, that says what it does here ("Talk", "Fish", "Hand in logs"). It can be held, for the
+    jobs that need that. During a job it goes on saying what it said. With the shop, the bank or the store open it says "Close".
+  - "Teleport" near a Wizard, greyed out as long as teleporting is locked.
+  - "Trade" when another player is within reach to trade, "Trade with Alice" when Alice asks.
+- The action hints above the own name say the same without a key ("Talk").
+- A tap on the stats panel turns inspect mode on, and off again.
+- The chat is closed at first. Open it is at the top, between the stats panel and the menu, so the keyboard on the screen does not cover it, with the
+  line to type in always there.
+- The inventory is closed when the player comes into the game, and leaves room for the buttons on its right.
+- The tutorial tasks are below the stats panel, and collapsed until the player opens them.
+
 ### Menu
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
@@ -2288,9 +2308,8 @@ The attack on the village:
 None now.
 
 ## To do (decided, but for later)
-- Playing on a phone, held sideways. Done: the sticks (see Controls), and the view on a small screen (see World and view).
-  Still to do: buttons on the screen for what now needs a key, and a layout of the interface that leaves room for the thumbs;
-  inventory, shop and bank, with a long press instead of Shift + click and the tooltip; the windows and texts ("Tap to talk"); trying it on real
+- Playing on a phone, held sideways. Done: the sticks (see Controls), the view on a small screen (see World and view),
+  and the buttons and layout (see On a touch screen). Still to do: inventory, shop and bank, with a long press instead of Shift + click and the tooltip; the windows and the texts of the help and the people, that still name keys; trying it on real
   phones, and opening it full screen from the home screen.
 - An inside for the brewery, like the smithy.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).

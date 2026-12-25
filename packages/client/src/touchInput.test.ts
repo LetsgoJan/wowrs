@@ -31,6 +31,8 @@ function setup() {
     onMove: (input) => void moves.push(input),
     freeCamera,
     viewZoom: { zoomBy: (_, factor) => void zooms.push(factor) },
+    onStatsPanel: ({ x, y }) => x < 50 && y < 50,
+    onStatsTap: () => void mouse.push("stats"),
     mouse: {
       hasControlAt: (_, y) => y > 350,
       move: (at) => void mouse.push(at ? "move" : "away"),
@@ -149,6 +151,12 @@ describe("TouchInput", () => {
     t.touch.move(2, to(LEFT, 0, 90));
     expect(t.zooms).toEqual([]);
     expect(t.touch.visible()).toHaveLength(1);
+  });
+
+  it("a tap on the stats panel is not a stick", () => {
+    t.touch.down(1, { x: 20, y: 20 }, 0);
+    expect(t.mouse).toEqual(["stats"]);
+    expect(t.touch.visible()).toEqual([]);
   });
 
   it("does not attack with the free camera", () => {

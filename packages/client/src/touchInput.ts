@@ -24,6 +24,9 @@ export interface TouchParts {
   /** A finger on a button or a panel of the game does what the mouse does there. */
   mouse: Pick<MouseInput, "hasControlAt" | "move" | "press" | "releaseItem">;
   viewZoom: Pick<ViewZoom, "zoomBy">;
+  /** Is the stats panel at this point of the screen? A tap on it expands or collapses it. */
+  onStatsPanel(at: Point): boolean;
+  onStatsTap(): void;
 }
 
 /** A finger that zooms, together with another one. */
@@ -75,6 +78,10 @@ export class TouchInput {
   down(id: number, at: Point, now: number): void {
     const { canvas, session, mouse } = this.parts;
     if (!session.myId || session.fallen) return;
+    if (this.parts.onStatsPanel(at)) {
+      this.parts.onStatsTap();
+      return;
+    }
     if (mouse.hasControlAt(at.x, at.y)) {
       if (this.pointing !== null) return;
       this.pointing = id;

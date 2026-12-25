@@ -1,4 +1,5 @@
 import { BOUNTY_KILLS, plural, type Bounty, regenPerSecond, type BallState } from "@prymoris/shared";
+import type { Rect } from "./rect";
 
 const MARGIN = 12;
 const PADDING = 10;
@@ -50,10 +51,17 @@ export function bountyLine(bounty: Bounty): StatLine {
   return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.spawns.length} / ${BOUNTY_KILLS}`, color: COLORS.bounty };
 }
 
+const linesOf = (p: BallState, expanded: boolean, bounty: Bounty | null) => [...statLines(p, expanded), ...(bounty ? [bountyLine(bounty)] : [])];
+
+/** Where the stats panel is on the screen. */
+export function statsPanelRect(p: BallState, expanded: boolean, bounty: Bounty | null): Rect {
+  return { x: MARGIN, y: MARGIN, width: WIDTH, height: PADDING * 2 + BAR_HEIGHT + linesOf(p, expanded, bounty).length * LINE_HEIGHT };
+}
+
 /** Draws the stats panel top left, with the bounty of the player as its last line. Expects a context in screen coordinates. */
 export function drawStatsPanel(ctx: CanvasRenderingContext2D, p: BallState, expanded: boolean, bounty: Bounty | null = null): void {
-  const lines = [...statLines(p, expanded), ...(bounty ? [bountyLine(bounty)] : [])];
-  const height = PADDING * 2 + BAR_HEIGHT + lines.length * LINE_HEIGHT;
+  const lines = linesOf(p, expanded, bounty);
+  const { height } = statsPanelRect(p, expanded, bounty);
   const x = MARGIN + PADDING;
   const barWidth = WIDTH - PADDING * 2;
 

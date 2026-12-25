@@ -1,5 +1,5 @@
 import { COIN_POPUP_MS, JOB_NOTICE_MS } from "@prymoris/shared";
-import { ELEMENT_BAR_RADIUS, elementBarLayout } from "./elementBar";
+import { spellsTop } from "./elementBar";
 
 /** What a player is told about jobs: a message above the elemental spells, and "+45 coins" after a success. */
 
@@ -63,7 +63,7 @@ export class CoinPopups {
 
 /** Draws the notice centered above the elemental spells. Expects a context in screen coordinates. */
 export function drawNotice(ctx: CanvasRenderingContext2D, width: number, height: number, notice: { text: string; alpha: number }): void {
-  const y = elementBarLayout(width, height)[0].y - ELEMENT_BAR_RADIUS - 24;
+  const y = spellsTop(width, height) - 24;
   ctx.save();
   ctx.globalAlpha = notice.alpha;
   ctx.font = NOTICE_FONT;

@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { touchMode } from "./touchMode";
 import { ELEMENTS } from "@prymoris/shared";
 import { ELEMENT_BAR_RADIUS, RECALL_RADIUS, SPELL_PARTS, STYLE_RADIUS, XP_BAR_HEIGHT, elementBarLayout, matchupPercent, matchupText, recallSpellPosition, spellAt, spellButtonsLeft, spellLocked, styleButtonAt, styleButtonPositions } from "./elementBar";
 
@@ -125,5 +126,29 @@ describe("the buttons of the combat styles", () => {
     expect(spellButtonsLeft(1600)).toBeLessThan(buttons[0].x - STYLE_RADIUS);
     for (const b of buttons) expect(styleButtonAt(1600, 900, b.x, b.y)).toBe(b.style);
     expect(styleButtonAt(1600, 900, first.x, first.y)).toBeNull();
+  });
+});
+
+describe("the bar on a touch screen", () => {
+  beforeEach(() => void (touchMode.on = true));
+  afterEach(() => void (touchMode.on = false));
+
+  it("is one row without overlap, with room for a thumb on both sides of a small phone", () => {
+    const [w, h] = [667, 330];
+    const spells = elementBarLayout(w, h);
+    const styles = styleButtonPositions(w, h);
+    const recall = recallSpellPosition(w, h);
+    const radius = (spells[1].x - spells[0].x) / 2;
+    const row = [...styles.map((b) => ({ x: b.x, y: b.y, r: STYLE_RADIUS })), ...spells.map((s) => ({ x: s.x, y: s.y, r: radius })), { ...recall, r: RECALL_RADIUS }];
+    expect(new Set(row.map((b) => b.y)).size).toBe(1);
+    for (let i = 1; i < row.length; i++) expect(row[i].x - row[i].r).toBeGreaterThanOrEqual(row[i - 1].x + row[i - 1].r);
+    expect(row[0].x - row[0].r).toBeGreaterThan(60);
+    expect(row.at(-1)!.x + row.at(-1)!.r).toBeLessThan(w - 64);
+  });
+
+  it("is hit where it is drawn", () => {
+    const [w, h] = [844, 390];
+    for (const s of elementBarLayout(w, h)) expect(spellAt(w, h, s.x + 15, s.y)).toBe(s.element);
+    for (const b of styleButtonPositions(w, h)) expect(styleButtonAt(w, h, b.x, b.y)).toBe(b.style);
   });
 });

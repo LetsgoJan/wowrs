@@ -20,6 +20,7 @@ import { drawSymbolStone } from "./altars";
 import { drawItem } from "./itemIcons";
 import { drawSlotIcon, drawViewIcon } from "./panelIcons";
 import type { DraggedItem } from "./inventoryDrag";
+import { touchMode } from "./touchMode";
 import { drawPotionCooldown, type VisibleCooldown } from "./potionCooldown";
 
 /**
@@ -50,6 +51,8 @@ export const SLOT_SIZE = 40;
 const SLOT_GAP = 4;
 const PADDING = 10;
 const MARGIN = 12;
+/** On a touch screen the buttons are right of it (see touchButtons.ts). */
+const TOUCH_MARGIN_RIGHT = 72;
 const POUCH_HEIGHT = 30;
 const TAB_HEIGHT = 34;
 const COIN_RADIUS = 9;
@@ -116,7 +119,7 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   const gridHeight = rows * SLOT_SIZE + (rows - 1) * SLOT_GAP;
   const panelWidth = gridWidth + PADDING * 2;
   const panelHeight = PADDING + POUCH_HEIGHT + PADDING + gridHeight + PADDING + TAB_HEIGHT + PADDING;
-  const panel = { x: width - MARGIN - panelWidth, y: height - MARGIN - panelHeight, width: panelWidth, height: panelHeight };
+  const panel = { x: width - (touchMode.on ? TOUCH_MARGIN_RIGHT : MARGIN) - panelWidth, y: height - MARGIN - panelHeight, width: panelWidth, height: panelHeight };
   const top = panel.y + PADDING;
   const coinY = top + POUCH_HEIGHT / 2;
   const gridX = panel.x + PADDING;
@@ -190,7 +193,7 @@ export function coinsText(coins: number): string {
   return Math.floor(coins).toLocaleString("en-US");
 }
 
-/** Opens and closes the inventory screen; it is open when the player comes into the game, and opens on the view it had. */
+/** Opens and closes the inventory screen; it is open when the player comes into the game (not on a touch screen, where it takes the room of a thumb), and opens on the view it had. */
 export class InventoryScreen {
   open = true;
   view: BagView = "inventory";
@@ -207,7 +210,7 @@ export class InventoryScreen {
 
   /** As it is when the player comes into the game. */
   reset(): void {
-    this.open = true;
+    this.open = !touchMode.on;
     this.view = "inventory";
   }
 }

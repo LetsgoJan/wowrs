@@ -3,6 +3,7 @@ import { keys } from "./keyBindings";
 import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
 import { lockPose, lockShards, type UnlockPhase } from "./spellUnlock";
+import { touchMode } from "./touchMode";
 import { xpBarText } from "./xpBar";
 
 export const ELEMENT_BAR_RADIUS = 40;
@@ -18,6 +19,20 @@ export const XP_BAR_HEIGHT = 16;
 const LEVEL_TEXT_HEIGHT = 16;
 const XP_GAP = 2;
 const XP_COLORS = { fill: "#ab47bc", background: "#e0e0e0", text: "#000" };
+
+/**
+ * On a touch screen everything is in one low row, that leaves room for the thumbs on both sides: the combat styles, the
+ * spells (this much smaller) with a thin XP bar below them, and the recall spell.
+ */
+const TOUCH_SCALE = 0.53;
+const TOUCH_XP_BAR_HEIGHT = 12;
+/** Between the middles of two buttons of the combat styles. */
+const TOUCH_STYLE_STEP = 42;
+/** The spells are this far right of the middle, so that the whole row is in the middle. */
+const TOUCH_SPELLS_SHIFT = 43;
+const spellScale = () => (touchMode.on ? TOUCH_SCALE : 1);
+/** The radius of an elemental spell on the screen. */
+const spellRadius = () => ELEMENT_BAR_RADIUS * spellScale();
 
 export interface ElementSlot {
   element: Element;
@@ -35,13 +50,22 @@ export interface ElementSlot {
  * Room for the XP bar is always reserved, so the balls do not jump when it appears.
  */
 export function elementBarLayout(screenWidth: number, screenHeight: number): ElementSlot[] {
-  const step = ELEMENT_BAR_RADIUS * 2 + GAP;
-  const totalWidth = ELEMENTS.length * step - GAP;
-  const left = screenWidth / 2 - totalWidth / 2 + ELEMENT_BAR_RADIUS;
+  const step = (ELEMENT_BAR_RADIUS * 2 + GAP) * spellScale();
+  const left = screenWidth / 2 - ((ELEMENTS.length - 1) / 2) * step;
+  if (touchMode.on) {
+    const xpBarY = screenHeight - MARGIN_BOTTOM - TOUCH_XP_BAR_HEIGHT;
+    const y = xpBarY - XP_GAP - (ACTIVE_BORDER / 2) * TOUCH_SCALE - spellRadius();
+    return ELEMENTS.map((element, i) => ({ element, x: left + TOUCH_SPELLS_SHIFT + i * step, y, levelY: xpBarY + TOUCH_XP_BAR_HEIGHT / 2, xpBarY }));
+  }
   const xpBarY = screenHeight - MARGIN_BOTTOM - XP_BAR_HEIGHT;
   const levelY = xpBarY - XP_GAP - LEVEL_TEXT_HEIGHT / 2;
   const y = levelY - LEVEL_TEXT_HEIGHT / 2 - XP_GAP - ACTIVE_BORDER / 2 - ELEMENT_BAR_RADIUS;
   return ELEMENTS.map((element, i) => ({ element, x: left + i * step, y, levelY, xpBarY }));
+}
+
+/** The top of the elemental spells. */
+export function spellsTop(screenWidth: number, screenHeight: number): number {
+  return elementBarLayout(screenWidth, screenHeight)[0].y - spellRadius();
 }
 
 /** The recall spell: a small ball right of the last elemental spell, with its key in it. */
@@ -50,12 +74,12 @@ const RECALL_COLOR = "#78909c";
 
 export function recallSpellPosition(screenWidth: number, screenHeight: number): { x: number; y: number } {
   const last = elementBarLayout(screenWidth, screenHeight)[ELEMENTS.length - 1];
-  return { x: last.x + ELEMENT_BAR_RADIUS + GAP + RECALL_RADIUS, y: last.y };
+  return { x: last.x + spellRadius() + GAP + RECALL_RADIUS, y: last.y };
 }
 
 /**
  * The buttons of the combat styles: a column of three small balls left of the elemental spells, with the middle one
- * (ranged) exactly next to them, and with their keys left of them.
+ * (ranged) exactly next to them, and with their keys left of them. On a touch screen a row, without keys.
  */
 export const STYLE_RADIUS = 18;
 const STYLE_GAP = 8;
@@ -68,7 +92,8 @@ const STYLE_COLOR = "#455a64";
 
 export function styleButtonPositions(screenWidth: number, screenHeight: number): { style: CombatStyle; x: number; y: number }[] {
   const first = elementBarLayout(screenWidth, screenHeight)[0];
-  const x = first.x - ELEMENT_BAR_RADIUS - STYLE_MARGIN - STYLE_RADIUS;
+  const x = first.x - spellRadius() - STYLE_MARGIN - STYLE_RADIUS;
+  if (touchMode.on) return COMBAT_STYLES.map((style, i) => ({ style, x: x - (COMBAT_STYLES.length - 1 - i) * TOUCH_STYLE_STEP, y: first.y }));
   const middle = (COMBAT_STYLES.length - 1) / 2;
   return COMBAT_STYLES.map((style, i) => ({ style, x, y: first.y + (i - middle) * (STYLE_RADIUS * 2 + STYLE_GAP) }));
 }
@@ -91,6 +116,7 @@ export function drawStyleButtons(ctx: CanvasRenderingContext2D, screenWidth: num
   styleButtonPositions(screenWidth, screenHeight).forEach((b) => {
     drawSpellBall(ctx, b.x, b.y, STYLE_RADIUS, STYLE_COLOR, b.style === active ? 5 : BORDER);
     drawStyleIcon(ctx, b.style, b.x, b.y, STYLE_RADIUS * 1.5);
+    if (touchMode.on) return;
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#000";
@@ -106,7 +132,7 @@ export function drawStyleButtons(ctx: CanvasRenderingContext2D, screenWidth: num
 export function spellAt(screenWidth: number, screenHeight: number, x: number, y: number): Element | "recall" | null {
   const recall = recallSpellPosition(screenWidth, screenHeight);
   if (Math.hypot(x - recall.x, y - recall.y) <= RECALL_RADIUS + BORDER) return "recall";
-  const slot = elementBarLayout(screenWidth, screenHeight).find((s) => Math.hypot(x - s.x, y - s.y) <= ELEMENT_BAR_RADIUS + BORDER);
+  const slot = elementBarLayout(screenWidth, screenHeight).find((s) => Math.hypot(x - s.x, y - s.y) <= spellRadius() + BORDER);
   return slot?.element ?? null;
 }
 
@@ -117,8 +143,23 @@ export function drawRecallSpell(ctx: CanvasRenderingContext2D, screenWidth: numb
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   drawSpellBall(ctx, x, y, RECALL_RADIUS, RECALL_COLOR, active ? 5 : BORDER);
-  drawKey(ctx, keys.label("recall"), x, y + 1, RECALL_RADIUS * 2 - 6);
+  if (touchMode.on) drawHouse(ctx, x, y);
+  else drawKey(ctx, keys.label("recall"), x, y + 1, RECALL_RADIUS * 2 - 6);
   ctx.restore();
+}
+
+/** A little house, for the recall to the town. */
+function drawHouse(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x - 11, y);
+  ctx.lineTo(x, y - 10);
+  ctx.lineTo(x + 11, y);
+  ctx.closePath();
+  ctx.rect(x - 7, y, 14, 9);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.fillStyle = "#455a64";
+  ctx.fillRect(x - 2, y + 3, 4, 6);
 }
 
 /** A ball with a white border and a thin black outline around that. */
@@ -154,11 +195,18 @@ function drawKey(ctx: CanvasRenderingContext2D, key: string, x: number, y: numbe
  */
 export const SPELL_PARTS = {
   symbol: { dy: -13.5, radius: 17 },
-  lock: { dy: 10.5, width: 11, height: 8, shackle: 3.6 },
+  lock: { dy: 10.5, width: 11, height: 8, shackle: 3.6, scale: 1 },
   key: { dy: 26, size: 18, longSize: 11 },
   /** On the right, its height exactly halfway between the lock and the key; `width` is room for "+50%". */
   matchup: { dx: 18, dy: 18.25, size: 10, width: 23 },
 };
+/** On a touch screen, where a ball is smaller and has no key: a large symbol with the lock over it, and the matchup at the bottom. */
+export const TOUCH_SPELL_PARTS = {
+  symbol: { dy: -6, radius: 27 },
+  lock: { dy: 4, scale: 1.6 },
+  matchup: { dx: 0, dy: 27, size: 22 },
+};
+const spellParts = () => (touchMode.on ? TOUCH_SPELL_PARTS : SPELL_PARTS);
 const MATCHUP_COLORS = { strong: "#76ff5a", weak: "#ff8a80" };
 /** A locked spell is drawn darker: covered with black at this opacity. */
 export const LOCKED_SHADE = 0.4;
@@ -183,16 +231,16 @@ export function matchupText(percent: number): string {
   return `+${Math.abs(percent)}%`;
 }
 
-/** The matchup of a spell with the active one, small, green or red. */
-function drawMatchup(ctx: CanvasRenderingContext2D, slot: ElementSlot, percent: number): void {
-  const { dx, dy, size } = SPELL_PARTS.matchup;
+/** The matchup of a spell with the active one, small, green or red. Expects the middle of the spell at (0, 0). */
+function drawMatchup(ctx: CanvasRenderingContext2D, percent: number): void {
+  const { dx, dy, size } = spellParts().matchup;
   ctx.font = `bold ${size}px "Trebuchet MS", sans-serif`;
   ctx.lineWidth = 2.5;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#000";
-  ctx.strokeText(matchupText(percent), slot.x + dx, slot.y + dy);
+  ctx.strokeText(matchupText(percent), dx, dy);
   ctx.fillStyle = percent > 0 ? MATCHUP_COLORS.strong : MATCHUP_COLORS.weak;
-  ctx.fillText(matchupText(percent), slot.x + dx, slot.y + dy);
+  ctx.fillText(matchupText(percent), dx, dy);
 }
 
 /**
@@ -218,47 +266,64 @@ export function drawElementBar(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const slots = elementBarLayout(screenWidth, screenHeight);
+  const parts = spellParts();
+  /** Draws with the middle of a spell at (0, 0), at its size. */
+  const inSpell = (slot: ElementSlot, draw: () => void) => {
+    ctx.save();
+    ctx.translate(slot.x, slot.y);
+    ctx.scale(spellScale(), spellScale());
+    draw();
+    ctx.restore();
+  };
   for (const slot of slots) {
-    drawSpellBall(ctx, slot.x, slot.y, ELEMENT_BAR_RADIUS, ELEMENT_COLORS[slot.element], slot.element === active ? ACTIVE_BORDER : BORDER);
-    drawSymbolStone(ctx, slot.element, slot.x, slot.y + SPELL_PARTS.symbol.dy, SPELL_PARTS.symbol.radius);
-    const growing = unlocking(slot.element)?.phase === "grow";
-    if (growing || spellLocked(slot.element, available)) {
-      // Darker: the ball and its symbol under a layer of black.
-      ctx.beginPath();
-      ctx.arc(slot.x, slot.y, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0, 0, 0, ${LOCKED_SHADE})`;
-      ctx.fill();
-      if (!growing) drawLock(ctx, slot.x, slot.y + SPELL_PARTS.lock.dy);
-    }
+    inSpell(slot, () => {
+      drawSpellBall(ctx, 0, 0, ELEMENT_BAR_RADIUS, ELEMENT_COLORS[slot.element], slot.element === active ? ACTIVE_BORDER : BORDER);
+      drawSymbolStone(ctx, slot.element, 0, parts.symbol.dy, parts.symbol.radius);
+      const growing = unlocking(slot.element)?.phase === "grow";
+      if (growing || spellLocked(slot.element, available)) {
+        // Darker: the ball and its symbol under a layer of black.
+        ctx.beginPath();
+        ctx.arc(0, 0, ELEMENT_BAR_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 0, 0, ${LOCKED_SHADE})`;
+        ctx.fill();
+        if (!growing) {
+          ctx.save();
+          ctx.translate(0, parts.lock.dy);
+          ctx.scale(parts.lock.scale, parts.lock.scale);
+          drawLock(ctx, 0, 0);
+          ctx.restore();
+        }
+      }
 
-    drawKey(ctx, keys.label(slot.element), slot.x, slot.y + SPELL_PARTS.key.dy, 50);
-    const matchup = active ? matchupPercent(active, slot.element) : 0;
-    if (matchup !== 0) drawMatchup(ctx, slot, matchup);
+      if (!touchMode.on) drawKey(ctx, keys.label(slot.element), 0, SPELL_PARTS.key.dy, 50);
+      const matchup = active ? matchupPercent(active, slot.element) : 0;
+      if (matchup !== 0) drawMatchup(ctx, matchup);
+    });
 
     if (xp) drawXpBar(ctx, slot, xp[slot.element], xpBarAlpha(slot.element), levelLabel);
   }
   // Locks that are being unlocked get bigger than their ball: over all the balls.
   for (const slot of slots) {
     const unlock = unlocking(slot.element);
-    if (unlock) drawUnlocking(ctx, slot, unlock, timeMs);
+    if (unlock) inSpell(slot, () => drawUnlocking(ctx, unlock, timeMs));
   }
   ctx.restore();
 }
 
-/** The lock of a spell trembling and growing, or bursting into pieces with a flash. */
-function drawUnlocking(ctx: CanvasRenderingContext2D, slot: ElementSlot, { phase, progress }: UnlockPhase, timeMs: number): void {
+/** The lock of a spell trembling and growing, or bursting into pieces with a flash. Expects the middle of the spell at (0, 0). */
+function drawUnlocking(ctx: CanvasRenderingContext2D, { phase, progress }: UnlockPhase, timeMs: number): void {
   ctx.save();
   if (phase === "grow") {
     const pose = lockPose(progress, timeMs);
     // It grows from its own place towards the middle of the ball.
-    ctx.translate(slot.x + pose.dx, slot.y + SPELL_PARTS.lock.dy * (1 - progress) + pose.dy);
+    const { dy, scale } = spellParts().lock;
+    ctx.translate(pose.dx, dy * (1 - progress) + pose.dy);
     ctx.rotate(pose.angle);
-    ctx.scale(pose.scale, pose.scale);
+    ctx.scale(pose.scale * scale, pose.scale * scale);
     drawLock(ctx, 0, 0);
     ctx.restore();
     return;
   }
-  ctx.translate(slot.x, slot.y);
   // A white flash on the ball, and a ring that runs outwards.
   ctx.globalAlpha = (1 - progress) ** 2;
   ctx.beginPath();
@@ -316,24 +381,29 @@ function drawLock(ctx: CanvasRenderingContext2D, x: number, y: number): void {
 function drawXpBar(ctx: CanvasRenderingContext2D, slot: ElementSlot, xp: number, alpha: number, label: string): void {
   if (alpha <= 0) return;
   const progress = levelProgress(xp);
-  const x = slot.x - XP_BAR_WIDTH / 2;
+  // On a touch screen there is only room for the level, in the bar.
+  const width = XP_BAR_WIDTH * spellScale();
+  const height = touchMode.on ? TOUCH_XP_BAR_HEIGHT : XP_BAR_HEIGHT;
+  const x = slot.x - width / 2;
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  ctx.font = "bold 14px system-ui, sans-serif";
-  ctx.fillStyle = "#000";
-  ctx.fillText(`${label} ${progress.level}`, slot.x, slot.levelY);
+  if (!touchMode.on) {
+    ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.fillStyle = "#000";
+    ctx.fillText(`${label} ${progress.level}`, slot.x, slot.levelY);
+  }
 
   ctx.fillStyle = XP_COLORS.background;
-  ctx.fillRect(x, slot.xpBarY, XP_BAR_WIDTH, XP_BAR_HEIGHT);
+  ctx.fillRect(x, slot.xpBarY, width, height);
   ctx.fillStyle = XP_COLORS.fill;
-  ctx.fillRect(x, slot.xpBarY, XP_BAR_WIDTH * progress.fraction, XP_BAR_HEIGHT);
+  ctx.fillRect(x, slot.xpBarY, width * progress.fraction, height);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
-  ctx.strokeRect(x, slot.xpBarY, XP_BAR_WIDTH, XP_BAR_HEIGHT);
+  ctx.strokeRect(x, slot.xpBarY, width, height);
 
-  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.font = `bold ${touchMode.on ? 10 : 12}px system-ui, sans-serif`;
   ctx.fillStyle = XP_COLORS.text;
-  ctx.fillText(xpBarText(xp), slot.x, slot.xpBarY + XP_BAR_HEIGHT / 2, XP_BAR_WIDTH - 4); // narrower when there are many digits
+  ctx.fillText(touchMode.on ? `Lv ${progress.level}` : xpBarText(xp), slot.x, slot.xpBarY + height / 2, width - 4); // narrower when there are many digits
   ctx.restore();
 }

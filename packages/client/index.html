@@ -52,6 +52,26 @@
     </main>
 
     <canvas id="game" hidden></canvas>
+    <!-- What the keys do, on a touch screen (see touchButtons.ts). -->
+    <div id="touch-buttons">
+      <button type="button" id="touch-inventory" aria-label="Inventory">
+        <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-3 -5L-5 -10L0 -8L5 -10L3 -5C11 0 9 10 0 10S-11 0 -3 -5ZM-4 -4.5H4" /></svg>
+      </button>
+      <button type="button" id="touch-quests" aria-label="Quest log">
+        <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -6C-3 -9 -7 -9 -10 -8V7C-7 6 -3 6 0 9C3 6 7 6 10 7V-8C7 -9 3 -9 0 -6ZM0 -6V9" /></svg>
+      </button>
+      <button type="button" id="touch-chat" aria-label="Chat">
+        <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10 -8H10V5H-2L-7 10V5H-10ZM-5 -3.5H5M-5 0.5H2" /></svg>
+        <span class="badge"></span>
+      </button>
+    </div>
+    <button type="button" id="touch-potion" class="touch-button" aria-label="Drink a health potion"><canvas aria-hidden="true"></canvas></button>
+    <div id="touch-actions">
+      <button type="button" id="touch-action" class="touch-button" hidden></button>
+      <button type="button" id="touch-teleport" class="touch-button" hidden></button>
+      <button type="button" id="touch-trade" class="touch-button" hidden></button>
+    </div>
+
     <section id="chat" aria-label="Chat" hidden>
       <div id="chat-bar">
         <button type="button" id="chat-header" aria-expanded="true"><span id="chat-title">Chat</span><span class="chat-arrow" aria-hidden="true"></span></button>
@@ -205,6 +225,11 @@
       <button type="button" id="tutorial-header" aria-expanded="true"><h2 id="tutorial-title"></h2><span class="chat-arrow" aria-hidden="true"></span></button>
       <ol></ol>
     </section>
+    </div>
+
+    <div id="turn-phone" role="status">
+      <svg viewBox="-24 -24 48 48" aria-hidden="true"><rect x="-20" y="-11" width="40" height="22" rx="4" /><circle cx="15" cy="0" r="2" /></svg>
+      <p>Turn your phone sideways to play.</p>
     </div>
 
     <div id="first-start" hidden>

@@ -107,6 +107,12 @@ function save(storage: () => ChatStorage, key: string, value: boolean): void {
   }
 }
 
+/** On a touch screen: at the top, right of the stats panel and left of the menu, so the keyboard on the screen does not cover it. */
+export function touchChatLayout(screenWidth: number): { left: number; width: number; top: number } {
+  const left = 240;
+  return { left, width: Math.max(MIN_WIDTH, Math.min(320, screenWidth - left - 72)), top: 8 };
+}
+
 /** Where the chat box goes: bottom left, up to 380 wide but never over the buttons of the combat styles and spells. */
 export function chatLayout(screenWidth: number, screenHeight: number): { left: number; width: number; bottom: number } {
   const width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, spellButtonsLeft(screenWidth) - 2 * MARGIN));

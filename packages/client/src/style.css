@@ -2286,3 +2286,158 @@ button.trade-item:hover {
 #board-sorts[hidden] {
   display: none;
 }
+
+/* ---- On a touch screen: buttons for what the keys do, and room for the thumbs (see touchMode.ts) ---- */
+
+#touch-buttons,
+#touch-actions,
+#touch-potion,
+#turn-phone {
+  display: none;
+}
+
+/* Only in the game. */
+body.touch #game:not([hidden]) ~ #touch-buttons,
+body.touch #game:not([hidden]) ~ #touch-actions {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body.touch #game:not([hidden]) ~ #touch-potion {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  display: block;
+}
+
+#touch-buttons {
+  top: 64px;
+  right: 12px;
+}
+
+/* Next to the place of the right thumb, the action at the bottom and the others above it. */
+#touch-actions {
+  right: 190px;
+  bottom: 76px;
+  align-items: center;
+  flex-direction: column-reverse !important;
+  pointer-events: none;
+}
+
+body.bag-open #touch-actions {
+  right: 278px;
+}
+
+#touch-buttons button,
+.touch-button {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.65);
+  color: #fff;
+  font: bold 13px/15px system-ui, sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#touch-buttons button:active,
+.touch-button:active {
+  background: rgba(120, 90, 40, 0.85);
+}
+
+#touch-buttons svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+#touch-potion {
+  width: 52px;
+  height: 52px;
+}
+
+#touch-potion canvas {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+#touch-actions [hidden] {
+  display: none;
+}
+
+#touch-actions .touch-button {
+  max-width: 110px;
+  padding: 0 10px;
+}
+
+#touch-actions #touch-action {
+  width: 78px;
+  height: 78px;
+  padding: 4px;
+  border-color: var(--gold);
+  border-radius: 50%;
+}
+
+.touch-button.locked {
+  opacity: 0.5;
+}
+
+/* A field with smaller letters makes a phone zoom the page in. */
+body.touch input,
+body.touch textarea,
+body.touch select {
+  font-size: 16px !important;
+}
+
+body.touch #chat-lines {
+  max-height: 108px !important;
+}
+
+body.touch #chat-input {
+  height: 28px;
+}
+
+/* The tasks go below the stats, out of the way of the buttons. */
+body.touch #tutorial {
+  position: fixed;
+  top: calc(var(--stats-bottom, 76px) + 6px);
+  left: 12px;
+  box-sizing: border-box;
+}
+
+/* The game is played with the phone held sideways. */
+@media (orientation: portrait) and (max-width: 540px) {
+  body.touch #game:not([hidden]) ~ #turn-phone {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #0b0c18;
+    color: var(--parchment);
+    font: 20px var(--book);
+  }
+}
+
+#turn-phone svg {
+  width: 96px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}

@@ -28,7 +28,7 @@ import { loadVolumes, saveVolumes } from "./audio/volumes";
 import { Menu } from "./menu";
 import { WorldMapWindow } from "./worldMapWindow";
 import { SoundPlayer } from "./audio/player";
-import { listenToKeyboard } from "./input";
+import { listenToKeyboard, type InputHandlers } from "./input";
 import { element } from "./dom";
 import { styleTriangle } from "./helpPictures";
 import { keys, loadKeyboardLayout } from "./keyBindings";
@@ -45,6 +45,10 @@ import { render } from "./render";
 import { Session } from "./session";
 import { MouseInput } from "./mouseInput";
 import { TouchInput } from "./touchInput";
+import { TouchButtons, hintAction, playerNear } from "./touchButtons";
+import { touchMode, watchTouchMode } from "./touchMode";
+import { statsPanelRect } from "./statsPanel";
+import { insideRect } from "./rect";
 import { Effects } from "./effects";
 import { receiveMessage, type GameParts } from "./serverMessages";
 import { FreeCamera } from "./freeCamera";
@@ -342,6 +346,8 @@ chatInput.addEventListener("keydown", (e) => {
   }
 });
 chatInput.addEventListener("blur", () => closeChat());
+// With a finger the line opens by a tap on it.
+chatInput.addEventListener("focus", () => releaseKeys());
 
 // Inspect mode (hold I): shows all levels and stats. Leaving it dismisses
 // XP bars and level up popups.
@@ -534,7 +540,8 @@ function walk(input: MoveInput): void {
   else session.predictor.setKeys(input);
 }
 
-const releaseHeldKeys = listenToKeyboard({
+/** What the keys do, and the buttons on a touch screen. */
+const controls: InputHandlers = {
   onMove: walk,
   onElement: (element) => send({ type: "setElement", element }),
   onStyle: (style) => send({ type: "setStyle", style }),
@@ -584,23 +591,79 @@ const releaseHeldKeys = listenToKeyboard({
   onInspectStart: () => inspect.press(performance.now()),
   onInspectEnd: () => inspect.release(performance.now()),
   onChatOpen: () => openChat(),
-}, keys, () => session.myId !== null && !firstStart.isActive());
+};
+const releaseHeldKeys = listenToKeyboard(controls, keys, () => session.myId !== null && !firstStart.isActive());
 
 void loadKeyboardLayout();
 
 const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
 mouse.listen();
-const touch = new TouchInput({ canvas, session, send, onMove: walk, freeCamera, mouse, viewZoom });
+const touch = new TouchInput({
+  canvas,
+  session,
+  send,
+  onMove: walk,
+  freeCamera,
+  mouse,
+  viewZoom,
+  onStatsPanel: ({ x, y }) => {
+    const me = session.me();
+    return me !== undefined && insideRect(statsPanelRect(me, inspect.active, session.ownBounty), x, y);
+  },
+  onStatsTap: () => (inspect.active ? controls.onInspectEnd() : controls.onInspectStart()),
+});
 touch.listen();
+const touchButtons = new TouchButtons({
+  onInventory: controls.onInventory,
+  onQuestLog: controls.onQuestLog,
+  onChat: () => {
+    if (chatPanel.typing) closeChat();
+    chatBox.setCollapsed(!chatBox.collapsed);
+    chatPanel.update();
+    sounds.add({ sound: "uiClick" });
+  },
+  onDrinkPotion: controls.onDrinkPotion,
+  onTeleport: controls.onTeleport,
+  onTrade: controls.onTrade,
+  onAction: controls.onJobKey,
+});
+watchTouchMode((on) => {
+  tutorialPanel.touchModeChanged();
+  if (!on || session.myId) return;
+  // The chat and the inventory begin closed: they take the room of the thumbs.
+  chatBox.setCollapsed(true);
+  chatPanel.update();
+  inventoryScreen.reset();
+});
+
+/** Shows the buttons of a touch screen for what the player can do now. */
+function updateTouchButtons(me: BallState, balls: readonly BallState[], now: number): void {
+  const nearTeleport = nearWizard(me, balls) && !session.newcomer;
+  touchButtons.update({
+    busy: session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || trade.isOpen(),
+    talking: talkWindows.some((window) => window.open),
+    actionHint: session.actionHint,
+    // Mining goes without the action key.
+    working: session.ownJob !== null && session.ownJob.job !== "mining",
+    teleport: nearTeleport ? { locked: !session.possessions?.teleportUnlocked } : null,
+    askedToTrade: session.askedToTrade,
+    playerNear: playerNear(me, balls),
+  }, chatBox.unread, session.possessions?.inventory ?? null, effects.potionCooldown.visible(now));
+  document.body.classList.toggle("bag-open", inventoryScreen.open);
+  const stats = statsPanelRect(me, inspect.active, session.ownBounty);
+  document.body.style.setProperty("--stats-bottom", `${stats.y + stats.height}px`);
+}
 
 /** Lets go of every held key and of the sticks on a touch screen. */
 function releaseKeys(): void {
   releaseHeldKeys();
   touch.cancel();
+  touchButtons.release();
 }
 
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
 function chatCovered(): boolean {
+  if (touchMode.on) return false; // there the player just opened it
   const rect = chatPanel.rect();
   if (!rect || rect.width === 0) return false;
   const xs = [rect.left + 1, rect.left + rect.width / 2, rect.right - 1];
@@ -608,11 +671,14 @@ function chatCovered(): boolean {
   return xs.some((x) => ys.some((y) => mouse.coveredByPanel(x, y)));
 }
 
+/** A hint with the key it is about, or without on a touch screen: there a button does it. */
+const hintText = (hint: string) => (touchMode.on ? hintAction(hint) : keys.text(hint));
+
 /** What E (from the server), T and G do here. T teleports near a Wizard, once that is unlocked. */
 function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
-  const hints: ActionHint[] = session.actionHint ? [{ text: keys.text(session.actionHint) }] : [];
-  if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: keys.text(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
-  if (session.askedToTrade !== null) hints.push({ text: `Press ${keys.label("trade")} to trade with ${session.askedToTrade}` });
+  const hints: ActionHint[] = session.actionHint ? [{ text: hintText(session.actionHint) }] : [];
+  if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: hintText(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
+  if (session.askedToTrade !== null) hints.push({ text: hintText(`Press {trade} to trade with ${session.askedToTrade}`) });
   return hints;
 }
 
@@ -656,6 +722,7 @@ function frame() {
       if (me.styleXp) effects.levelUps.update(now, styleLevels(me.styleXp));
       effects.zoneTitle.update(now, placeNameAt(session.mapId, me.x, me.y));
       for (const window of talkWindows) window.update(me, balls);
+      if (touchMode.on) updateTouchButtons(me, balls, now);
       if (arena.isOpen() && !nearArenaBoard(session.mapId, me)) arena.close();
     }
     render(
@@ -690,7 +757,7 @@ function frame() {
         damage: effects.damagePopups.visible(shownTime, balls),
         xpPopup: effects.xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || trade.isOpen() || !chatInput.hidden || session.fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || trade.isOpen() || chatPanel.typing || session.fallen || !me ? [] : actionHints(me, balls),
         speech: effects.speech.visible(now),
         shop: shop.open ? session.possessions : null,
         bank: mouse.openBank(),

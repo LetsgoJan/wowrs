@@ -1,5 +1,6 @@
 import type { ChatLine, ChatNewsKind } from "@prymoris/shared";
-import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, type ChatBox } from "./chatBox";
+import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, touchChatLayout, type ChatBox } from "./chatBox";
+import { touchMode } from "./touchMode";
 
 /**
  * The chat box on the page (see Interface in docs/DESIGN.md): its lines are text, so they can be selected with the mouse
@@ -41,21 +42,34 @@ export class ChatPanel {
     this.showLines();
   }
 
-  /** In the game it shows; on the title screen not. Hidden too while a screen of the game lies over it (not while typing). */
+  /** Whether the player is typing a message. */
+  get typing(): boolean {
+    return document.activeElement === this.input;
+  }
+
+  /** In the game it shows; on the title screen not, and on a touch screen only expanded (a button does that). Hidden too while a screen of the game lies over it (not while typing). */
   show(inGame: boolean, covered: boolean): void {
+    const shown = inGame && !(touchMode.on && this.box.collapsed);
+    // With fingers there is no key to open the line to type in: it is always there.
+    this.input.hidden = !touchMode.on && !this.typing;
     // While it was hidden it could not scroll: now it can.
-    if (inGame && this.root.hidden) {
+    if (shown && this.root.hidden) {
       this.root.hidden = false;
       this.toNewest();
     }
-    this.root.hidden = !inGame;
-    this.root.style.visibility = covered && this.input.hidden ? "hidden" : "";
+    this.root.hidden = !shown;
+    this.root.style.visibility = covered && !this.typing ? "hidden" : "";
   }
 
   /** Where it goes on a screen of this size. */
   place(screenWidth: number, screenHeight: number): void {
+    if (touchMode.on) {
+      const { left, width, top } = touchChatLayout(screenWidth);
+      Object.assign(this.root.style, { left: `${left}px`, width: `${width}px`, top: `${top}px`, bottom: "auto" });
+      return;
+    }
     const { left, width, bottom } = chatLayout(screenWidth, screenHeight);
-    Object.assign(this.root.style, { left: `${left}px`, width: `${width}px`, bottom: `${screenHeight - bottom}px` });
+    Object.assign(this.root.style, { left: `${left}px`, width: `${width}px`, top: "auto", bottom: `${screenHeight - bottom}px` });
   }
 
   /** The box on the screen, or null when it does not show. */
