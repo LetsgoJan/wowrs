@@ -87,7 +87,7 @@ export function keyLabel(code: string): string | null {
   return /^(?:Key([A-Z])|Digit(\d))$/.exec(code)?.slice(1).find(Boolean) ?? LABELS[code] ?? null;
 }
 
-const STORAGE_KEY = "wowrs-keys";
+const STORAGE_KEY = "prymoris-keys";
 type KeyStorage = Pick<Storage, "getItem" | "setItem">;
 
 export class KeyBindings {

@@ -1,10 +1,9 @@
 # Hosting
 
 The game runs as one Node process: it runs the game server, accepts WebSockets on `/ws` and serves
-the built client. It is hosted on [Fly.io](https://fly.io) as the app `wowrs`, at
-https://wowrs.fly.dev, on one machine in Frankfurt (`fra`), with a volume for the character database.
-The game was called WoWRS before it became Prymoris. The app, its address, the volume and the localStorage keys
-(`wowrs-...`) keep the old name: with other ones, guests would lose their character and players their settings.
+the built client. It is hosted on [Fly.io](https://fly.io) as the app `prymoris`, at
+https://prymoris.fly.dev, on one machine in Frankfurt (`fra`), with a volume for the character database.
+Until 25 December 2026 the game was called WoWRS, at wowrs.fly.dev (see The old address).
 
 ## Why exactly one machine that never stops
 The game world lives in the server's memory. A second machine would run a second, separate world,
@@ -15,7 +14,7 @@ one machine running. Every deploy restarts the server, which also resets the wor
 ## Character database
 Characters (name, hashed PIN and progress), the friends and their messages, the matches of the arena, the
 last chat lines and the dev and news boards are kept in an SQLite file, `characters.db`, in the folder `DATA_DIR`. Locally that is `data/` in the repository (not committed); on Fly it is `/data`,
-where the volume `wowrs_data` is mounted, so it survives deploys and restarts.
+where the volume `prymoris_data` is mounted, so it survives deploys and restarts.
 The server saves everyone every 30 seconds, on disconnect and when it is stopped (Fly sends SIGINT
 on a deploy; `fly logs` then shows "SIGINT: saving characters and stopping"). After an unexpected error
 it saves everyone too and stops with exit code 1 ("unexpected error" in the log), so Fly starts it again.
@@ -44,13 +43,13 @@ Then open http://localhost:2567. Set `NODE_ENV=production` to turn the debug fea
 1. Create an account on fly.io (a credit card is required; billing is pay-as-you-go).
 2. Install flyctl: https://fly.io/docs/flyctl/install/
 3. Log in: `fly auth login`
-4. Create the app: `fly apps create wowrs`
-5. Create the volume for the character database: `fly volumes create wowrs_data --region fra --size 1`
+4. Create the app: `fly apps create prymoris`
+5. Create the volume for the character database: `fly volumes create prymoris_data --region fra --size 1`
 6. Deploy: `fly deploy` (the image is built on Fly's servers; Docker is not needed locally)
 7. Make sure exactly one machine runs: `fly scale count 1`
 
 ## Moving from Amsterdam to Frankfurt (once, for the app that already ran in ams)
-1. Create the volume: `fly volumes create wowrs_data --region fra --size 1`
+1. Create the volume: `fly volumes create prymoris_data --region fra --size 1`
 2. Remove the old machine in Amsterdam: `fly machine list` shows its id, then
    `fly machine destroy <id> --force`
 3. Deploy: `fly deploy`. It creates a new machine in Frankfurt with the volume mounted.
@@ -96,7 +95,13 @@ a file at the first request and then keeps it in memory.
   the volume and where it is mounted
 
 ## itch.io
-The page on itch.io gets `itch/index.html`, in a zip with only that file. It shows https://wowrs.fly.dev in an iframe, so
+The page on itch.io gets `itch/index.html`, in a zip with only that file. It shows https://prymoris.fly.dev in an iframe, so
 players there always have the version of the server and a deploy needs no new upload. The server must therefore keep allowing
 other sites to show the game (no `X-Frame-Options` or `frame-ancestors` header). The browser keeps its storage apart per site:
-a guest from wowrs.fly.dev is another guest on itch.io; an account works on both.
+a guest from prymoris.fly.dev is another guest on itch.io; an account works on both.
+
+## The old address
+A Fly app cannot get another name, so the game moved to a new app, `prymoris`, with a volume made from a snapshot of the
+old one. The old app, `wowrs`, only sends players on to the new address (`old-address/`, deployed from that folder with
+`fly deploy`). Its volume `wowrs_data` still has the characters of the moment of the move, as a backup.
+A browser keeps its storage per address: guests and settings of the old address are not known at the new one, accounts are.

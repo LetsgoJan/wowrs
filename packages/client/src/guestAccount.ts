@@ -5,7 +5,7 @@ export interface SavedGuest {
   token: string;
 }
 
-const KEY = "wowrs-guest";
+const KEY = "prymoris-guest";
 
 type GuestStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 

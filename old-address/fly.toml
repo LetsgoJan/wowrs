@@ -1,0 +1,20 @@
+# The app of the old address, wowrs.fly.dev: it only sends players on to https://prymoris.fly.dev (see docs/HOSTING.md).
+# Deploy it from this folder: fly deploy
+app = "wowrs"
+primary_region = "fra"
+
+# The volume of before the move stays as it was: nothing here reads or writes it.
+[mounts]
+  source = "wowrs_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

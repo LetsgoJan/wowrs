@@ -14,7 +14,7 @@ describe("knowing a newer client", () => {
   });
 
   it("knows its own script only when it is built", () => {
-    expect(ownClientScript("https://wowrs.fly.dev/assets/index-CnVIQ2bc.js")).toBe("/assets/index-CnVIQ2bc.js");
+    expect(ownClientScript("https://prymoris.fly.dev/assets/index-CnVIQ2bc.js")).toBe("/assets/index-CnVIQ2bc.js");
     expect(ownClientScript("http://localhost:5173/src/main.ts")).toBeNull();
     expect(ownClientScript("not a url")).toBeNull();
   });

@@ -4,7 +4,7 @@
  * until it is clicked.
  */
 
-const KEY = "wowrs-started";
+const KEY = "prymoris-started";
 
 type StartStorage = Pick<Storage, "getItem" | "setItem">;
 

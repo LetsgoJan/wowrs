@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { DEFAULT_KEYS, KEY_ACTIONS, KeyBindings, keyLabel } from "./keyBindings";
 
 function memory(saved?: string) {
-  const items = new Map<string, string>(saved === undefined ? [] : [["wowrs-keys", saved]]);
+  const items = new Map<string, string>(saved === undefined ? [] : [["prymoris-keys", saved]]);
   return () => ({ getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => void items.set(k, v) });
 }
 const allDifferent = (keys: KeyBindings) => expect(new Set(KEY_ACTIONS.map((a) => keys.code(a))).size).toBe(KEY_ACTIONS.length);

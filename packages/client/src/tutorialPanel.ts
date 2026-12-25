@@ -1,6 +1,6 @@
 import { tutorialTasks, tutorialTitle, type TutorialState } from "@prymoris/shared";
 
-const COLLAPSED_KEY = "wowrs-tutorial-collapsed";
+const COLLAPSED_KEY = "prymoris-tutorial-collapsed";
 
 type TutorialStorage = Pick<Storage, "getItem" | "setItem">;
 

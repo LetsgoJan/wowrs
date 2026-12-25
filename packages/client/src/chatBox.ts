@@ -16,10 +16,10 @@ export const CHAT_LINE_HEIGHT = 18;
 const SYSTEM_COLOR = "#ffd54f";
 const TEXT_COLOR = "#ffffff";
 
-const COLLAPSED_KEY = "wowrs-chat-collapsed";
+const COLLAPSED_KEY = "prymoris-chat-collapsed";
 
 /** Where the browser remembers whether the chat shows each kind of news. */
-const NEWS_KEYS: Record<ChatNewsKind, string> = { player: "wowrs-chat-players-join", guest: "wowrs-chat-guests-join", death: "wowrs-chat-deaths" };
+const NEWS_KEYS: Record<ChatNewsKind, string> = { player: "prymoris-chat-players-join", guest: "prymoris-chat-guests-join", death: "prymoris-chat-deaths" };
 
 type ChatStorage = Pick<Storage, "getItem" | "setItem">;
 

@@ -34,7 +34,7 @@ export async function servedClientScript(fetchPage: () => Promise<Response>): Pr
   }
 }
 
-const KEY = "wowrs-updated";
+const KEY = "prymoris-updated";
 type NoteStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** Where the title screen opens after the reload: the menu (guests) or the form to log in. */
 export type UpdatedView = "menu" | "login";

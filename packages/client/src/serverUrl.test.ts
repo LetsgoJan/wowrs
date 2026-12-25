@@ -7,6 +7,6 @@ describe("serverUrl", () => {
   });
 
   it("uses wss for a page served over https", () => {
-    expect(serverUrl({ protocol: "https:", host: "wowrs.fly.dev" })).toBe("wss://wowrs.fly.dev/ws");
+    expect(serverUrl({ protocol: "https:", host: "prymoris.fly.dev" })).toBe("wss://prymoris.fly.dev/ws");
   });
 });
