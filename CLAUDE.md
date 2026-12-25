@@ -31,6 +31,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
   Set NODE_ENV=production to turn the debug features off. Hosting: see docs/HOSTING.md
 - npm run deploy: makes the patch notes of the next version from the commits, commits and tags them, then runs
   fly deploy. Always deploy this way, never with a bare fly deploy (except to retry a failed one). See docs/HOSTING.md
+- Videos (Remotion, in video/, not an npm workspace: run npm install there once). In video/: npm run studio (preview),
+  npm run render -- Title out/title.mp4, npm run typecheck
 
 ## Where things are
 - shared/protocol.ts: the messages between client and server.

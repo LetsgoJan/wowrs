@@ -224,7 +224,7 @@ function pines(ctx: Ctx, w: number, h: number): void {
 }
 
 /** Everything that does not move. */
-function drawStill(ctx: Ctx, w: number, h: number): void {
+export function drawStill(ctx: Ctx, w: number, h: number): void {
   sky(ctx, w, h);
   mountains(ctx, w, h, h * 0.72, h * 0.28, 11, "#241f3a");
   mountains(ctx, w, h, h * 0.8, h * 0.2, 42, "#1a1729");
@@ -271,7 +271,7 @@ function flame(ctx: Ctx, t: Torch, seed: number, timeMs: number): void {
 }
 
 /** Everything that moves. */
-function drawMoving(ctx: Ctx, w: number, h: number, timeMs: number): void {
+export function drawMoving(ctx: Ctx, w: number, h: number, timeMs: number): void {
   // Mist drifting in front of the hill.
   for (let i = 0; i < 4; i++) {
     const x = ((noise(i + 60) * 1.6 + timeMs / (90_000 + i * 25_000)) % 1.6) * w - 0.3 * w;

@@ -130,7 +130,7 @@ describe("state messages", () => {
     expect(read(new StateMessages(quiet).messageFor(sent, { x: 1000, y: 0 }, VIEW)).gone).toHaveLength(1);
   });
 
-  it("give the client everything near it again, for several players in a fight who walk around, die and change map", { timeout: 20_000 }, () => {
+  it("give the client everything near it again, for several players in a fight who walk around, die and change map", () => {
     let seed = 1;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const game = new Game(random);

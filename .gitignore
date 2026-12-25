@@ -4,3 +4,5 @@ dist
 data
 # Exported pictures and pages, only for on this computer
 exports
+# Rendered videos and stills, only for on this computer
+video/out

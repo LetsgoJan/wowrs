@@ -193,7 +193,7 @@ describe("the attack on the village", () => {
       }
       expect(inBattle(game)).toBe(true);
     }
-  }, 20_000);
+  });
 
   it("the Tide Warden comes after the first wave, and after a moment of quiet", () => {
     const game = newGame();
@@ -462,14 +462,14 @@ describe("the balance of the attack, for who fights the monsters one by one and 
   // With melee only this was level 40; shooting the sailors through the shielded Warden, one at a time, makes it easier.
   it("at an average level of 37 it is just possible: every potion is needed", () => {
     expect(playWell(37)).toEqual({ won: true, potions: 0 });
-  }, 30_000);
+  });
 
   it("is too much at level 20, 30 and 36", () => {
     for (const level of [20, 30, 36]) expect(playWell(level).won).toBe(false);
-  }, 30_000);
+  });
 
   it("leaves room at level 50", () => {
     const { won, potions } = playWell(50);
     expect([won, potions > 0]).toEqual([true, true]);
-  }, 30_000);
+  });
 });

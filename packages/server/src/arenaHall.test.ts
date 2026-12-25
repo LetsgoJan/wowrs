@@ -268,7 +268,7 @@ describe("a duel", () => {
     const game = fighting({ ...DUEL, stake: 0 });
     run(game, 6 * 60_000);
     expect(game.arena.isFighting("a")).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe("a ranked match", () => {

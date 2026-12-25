@@ -134,7 +134,7 @@ describe("the pass of the Giant, on the real map", () => {
         }
       }
     }
-  }, 20_000);
+  });
 
   it("who wears the ring walks past him, also while he chases somebody else", () => {
     const alone = passWorld([{ id: "a", x: east, ring: true }]);
