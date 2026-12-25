@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import {
+  BOARD_LANDS, BOARD_PLACES, COINS_EARNED, ELEMENTS, FFA_STREAK, KILLABLE_NPCS, BOSSES, NO_MATCHES, PROGRESSION_BRANCHES, RANKINGS, TILE_SIZE,
+  allStyles, bestiaryOf, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
+  type ProgressionFacts, type ProgressionNode,
+} from ".";
+
+const facts = (changes: Partial<ProgressionFacts> = {}): ProgressionFacts => ({ styleXp: emptyStyleXp(), counts: {}, feats: {}, tutorial: {}, quest: "none", spells: [], teleport: false, bankSlots: 0, arena: null, matches: NO_MATCHES, ...changes });
+const every = (n: ProgressionNode): ProgressionNode[] => [n, ...n.kids.flatMap(every)];
+const sub = (f: ProgressionFacts, name: string) => every(progressionTree(f)).find((n) => n.kind === "sub" && n.name === name)!;
+const chain = (n: ProgressionNode): ProgressionNode[] => [n, ...n.kids.flatMap(chain)];
+const states = (nodes: ProgressionNode[]) => nodes.map((n) => `${n.name} ${n.state}`);
+
+describe("the progression board", () => {
+  it("has four branches, and every node its own id", () => {
+    const tree = progressionTree(facts());
+    expect(tree.kids.map((k) => k.name)).toEqual([...PROGRESSION_BRANCHES]);
+    const ids = every(tree).map((n) => n.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("begins with nothing done, and can be done completely", () => {
+    expect(progressionCount(progressionTree(facts())).done).toBe(0);
+    const feats = Object.fromEntries([
+      ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat), ...RANKINGS.map((r) => rankFeat(r.id)),
+      ...ELEMENTS.flatMap((e) => ["Helmet", "Armour", "Leggings", "Gloves", "Boots"].map((p) => `item:${e}${p}`)),
+      ...(["waterTalisman", "fireTalisman", "natureTalisman", "giantsRing"] as const).map(itemFeat),
+      ...["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"].map((n) => `bounty:${n}`),
+    ].map((id) => [id, 1]));
+    const jobs = ["fishing", "woodcutting", "mining", "smelting", "cooking", "iceSawing", "brewing"] as const;
+    const all = progressionTree(facts({
+      styleXp: allStyles(perElement(xpForLevel(99))), feats: { ...feats, "ffa:wins": 100, "ffa:streak": 5, beatDev: 1 },
+      counts: { kills: 1e6, bounties: 100, [COINS_EARNED]: 1e6, ...Object.fromEntries(KILLABLE_NPCS.map((n) => [killCounter(n), 100])), ...Object.fromEntries(jobs.map((j) => [`job:${j}`, 1000])) },
+      tutorial: Object.fromEntries(jobs.map((j) => [j, { made: 5, handedIn: 5 }])), quest: "done", spells: ELEMENTS, teleport: true, bankSlots: 140,
+      arena: { rating: 1700, wins: 100, losses: 0, draws: 0 }, matches: { duels: 50, duelWins: 50, stake: 10_000, streak: 10, underdog: 1, beatDev: 0, bestRating: 1700 },
+    }));
+    expect(every(all).filter((n) => n.goal > 0 && n.state !== "done").map((n) => n.id)).toEqual([]);
+    const { done, all: goals } = progressionCount(all);
+    expect(done).toBe(goals);
+  });
+
+  it("opens the steps of a goal one after the other", () => {
+    const coins = (n: number) => states(chain(sub(facts({ counts: { [COINS_EARNED]: n } }), "Fortune").kids[0]).slice(1));
+    expect(coins(0)).toEqual(["1,000 open", "10,000 locked", "100K locked", "1M locked"]);
+    expect(coins(1000)).toEqual(["1,000 done", "10,000 open", "100K locked", "1M locked"]);
+    expect(coins(14_200)).toEqual(["1,000 done", "10,000 done", "100K busy", "1M locked"]);
+  });
+
+  it("counts how many rankings a character was high in, by its best place", () => {
+    const feats = { [rankFeat("kills")]: 1, [rankFeat("kill:Goblin")]: 7, [rankFeat("kill:Wolf")]: 60, [rankFeat("deaths")]: 10 };
+    const [all, , kills] = sub(facts({ feats }), "High Scores").kids;
+    expect(all.kids.map((k) => k.now)).toEqual([1, 1, 1]);
+    expect(all.kids.map((k) => k.kids[0].now)).toEqual([4, 3, 1]);
+    expect(kills.kids.map((k) => `${k.name} ${k.state}, ${k.kids[0].name} ${k.kids[0].state}`)).toEqual(["Top 100 done, 3× done", "Top 10 done, 3× busy", "#1 done, 3× open"]);
+  });
+
+  it("does not tell what a secret is until it is found", () => {
+    const secret = (feats = {}) => sub(facts({ feats }), "Relics").kids[3];
+    expect([secret().name, secret().state, secret().icon]).toEqual(["???", "secret", "pic:lock"]);
+    expect(JSON.stringify(secret())).not.toContain("Ring");
+    expect(secret({ [itemFeat("giantsRing")]: 1 }).name).toBe("Giant's Ring");
+    expect(JSON.stringify(progressionTree(facts()))).not.toMatch(/[Pp]et\b|Outpost|Nest/);
+  });
+
+  it("has every kind of monster once in the Bestiary, with the kills of each", () => {
+    expect(ELEMENTS.flatMap(bestiaryOf).sort()).toEqual(KILLABLE_NPCS.filter((n) => !BOSSES.includes(n)).sort());
+    const fire = sub(facts({ counts: { [killCounter("Fire Imp")]: 4 } }), "Bestiary").kids[0];
+    expect(fire.npcs).toEqual([{ name: "Fire Imp", kills: 4 }, { name: "Fire Elemental", kills: 0 }]);
+    expect([fire.now, fire.goal, fire.state]).toEqual([1, 2, "busy"]);
+  });
+
+  it("has Frostpeak next to the other lands", () => {
+    expect(sub(facts(), "Lands").kids.map((k) => k.name)).toEqual(["Driftmoor Coast", "Eldergrove", "Stonecrown", "Frostpeak"]);
+  });
+
+  it("goes by the best rating for the leagues, only after the placement matches", () => {
+    const leagues = (f: Partial<ProgressionFacts>) => states(chain(sub(facts(f), "Ranked").kids[0]));
+    expect(leagues({ arena: { rating: 1100, wins: 2, losses: 0, draws: 0 } })[0]).toBe("Silver open");
+    expect(leagues({ matches: { ...NO_MATCHES, bestRating: 1210 }, arena: { rating: 950, wins: 5, losses: 5, draws: 0 } })).toEqual(["Silver done", "Gold done", "Platinum done", "Diamond open", "Master locked"]);
+  });
+});
+
+describe("the places of the board", () => {
+  it("are each in their land, and found by who stands there", () => {
+    for (const p of BOARD_PLACES) {
+      expect(placeNameAt("town", p.x * TILE_SIZE, p.y * TILE_SIZE), p.name).toBe(p.land);
+      expect(boardPlacesAt("town", p.x * TILE_SIZE, p.y * TILE_SIZE)).toEqual([p.land, p.name]);
+    }
+    expect(boardPlacesAt("frelyord", 8500, 9700)).toEqual([]);
+  });
+});
+
+it("reads saved feats back with only what is right", () => {
+  expect(parseFeats({ [FFA_STREAK]: 3, "place:Eldergrove": 1, "place:Nowhere": 1, beatDev: -1, "item:fish": 1, "rank:kills": 2.5 })).toEqual({ [FFA_STREAK]: 3, "place:Eldergrove": 1 });
+  expect(parseFeats(null)).toEqual({});
+});

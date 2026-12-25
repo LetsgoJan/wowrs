@@ -1412,7 +1412,7 @@ combat style. Armour does nothing yet and is not shown.
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-  A trophy button opens the leaderboard (see Leaderboard), a folded map the map of the world (see World map),
+  A trophy button opens the leaderboard (see Leaderboard), three dots tied to a middle one the progression board (see Progression), a folded map the map of the world (see World map),
   two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A target opens the bounties window (see Bounties). A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/rZuHaUaJa3, in a new tab.
@@ -2275,6 +2275,56 @@ The attack on the village:
     start; the kills, deaths, jobs and coins earned are counted from when the rankings came (they were not kept before).
 - Players in the game count as they are now, the others as they were saved. The rankings are made anew at most every
   2 seconds. On the title screen it only says to join the game first.
+
+## Progression
+- A window from the menu that fills almost the whole screen: a board with everything there is to do in the game, as a tree
+  that grows from the player in the middle, and how far the player is. It only shows progress: nothing on it gives a reward or
+  unlocks something. On the title screen it says to join the game first.
+- Drag to move over it, zoom with the wheel, two fingers or the buttons + and -; a third button shows the whole board. Above it
+  are the four branches with how many of their goals are done; choosing one goes there. Far away only the branches have a
+  picture and a name, and everything else is a dot.
+- Choosing a node tells what to do for it and how far the player is. A node is done (filled, with a tick), busy (its ring is as
+  full as it is far), open, locked (the one before it comes first) or a secret ("???": the board does not tell what it is
+  before it is found). The steps of one number (100, 500, 1,000) are a chain. Lines light up as far as the player came. No line crosses
+  another, and branches do not come together again.
+- Explorer (do everything once):
+  - Town Life: find each of the seven NPCs that teach a job, and hand in 5 for each (see Tutorial tasks).
+  - Quests: Forty Paces.
+  - Lands: set foot in Driftmoor Coast (Fishing Village, The Cape, a secret: the pirate outpost), Eldergrove (Forest Lake,
+    Lumber Camp, The Ruin, The Swamp, The Ancient Tree), Stonecrown (Mountain Lake, Abandoned Mine) and Frostpeak (The
+    Glacier, The Fortress, a secret: the dragon's nest).
+  - Frelyord: unlock teleporting, and the spell of each altar.
+  - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses). Choosing it lists them, with how
+    often each was defeated or "Not yet".
+  - The Hunt: the first bounty, and a bounty of each of the six kinds.
+  - Bosses: the Dragon, the Tide Warden and the Eldergrove Ancient.
+- Disciple (get better):
+  - Labour: each job done 100, 500 and 1,000 times.
+  - Total Level: 100, 250, 500, 1,000, 1,500 and 2,079 (everything at 99).
+  - Elements: level 25, 50, 75 and 99 in every element with every combat style.
+  - Highest Level: 25, 50, 75, 90 and 99, then level 99 in 3, 7 and all 21 levels.
+  - Base Level: the lowest level of the seven elements, per combat style: 10, 25, 50, 75 and 99.
+  - Slayer: 100, 1,000 and 10,000 kills, 10, 50 and 100 bounties, and each boss 10, 50 and 100 times.
+- Collector (have it all):
+  - High Scores: how many rankings of the leaderboard the player was in the top 100, the top 10 and the first of; for all rankings
+    together (1, 5, 10 and 25 times a top 100; 1, 3, 5 and 10 times a top 10 and a first place) and per group (1, 3 and 5
+    times; Bosses and Other, which have four rankings: 1, 2 and 4 times). The best place ever counts: it stays when the player drops again.
+  - Armoury: per element all five pieces of armour. Relics: the Water, Fire and Nature Talisman, and a secret (the Giant's Ring).
+    An item counts once the player had it, however it got it (also from a trade), and stays when it is gone.
+  - Fortune: 1,000, 10,000, 100,000 and 1,000,000 coins earned (see Leaderboard); a bank account, and all its 140 slots.
+- Gladiator (fight players in the arena):
+  - Free for All: the first, 25 and 100 players defeated; Untouched: 3 and 5 in a row without dying in a free for all. It counts for
+    who hit last.
+  - Duels: the first duel, then 1, 10 and 50 won; High Stakes: a duel won with a stake of 100, 1,000 and 10,000.
+  - Ranked: the leagues from Silver to Master, by the best rating after the placement matches; the 5 placement
+    matches, then 10, 50 and 100 ranked matches won.
+  - Feats: 3, 5 and 10 duels and ranked matches won in a row (a draw ends it), Underdog: win a ranked match against
+    a higher rating, and Beat the Dev: defeat StressLess, in any mode of the arena.
+- The server keeps what it needs and saves it with the character. What was kept before the board came counts too: levels, kills, jobs, coins, spells, the
+  bank, the matches in the arena, and items the player still has. Places, kinds of bounties, places on the leaderboard and free
+  for alls count from then on. The places on the leaderboard are looked at every 30 seconds while the player is in the game, and when it opens
+  the board. Developers are not on the leaderboard, so they have no High Scores.
+- Pets are not on the board: they are a secret.
 
 ## Admin
 - A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: every table of the database

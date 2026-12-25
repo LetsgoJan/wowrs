@@ -10,7 +10,7 @@ import { placeNameAt } from "./zones";
  */
 
 /** The kinds a bounty can be about. */
-const BOUNTY_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"];
+export const BOUNTY_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"];
 
 export const BOUNTY_KILLS = 10;
 /** The reward in coins: this percentage of the health of all the NPCs together. */

@@ -1,4 +1,4 @@
-import { parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
+import { parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@prymoris/shared";
@@ -34,6 +34,8 @@ export interface SavedProgress {
   bank?: Bank;
   /** What is counted for the rankings (nothing: nothing yet). */
   counts?: Counts;
+  /** What is kept for the progression board (nothing: nothing yet). */
+  feats?: Feats;
   /** The element of its pet (nothing: no pet). */
   pet?: Element;
   /** What it explored of Frelyord, as exploredToText makes it (nothing: nothing yet). */
@@ -143,6 +145,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const inventory = parseInventory(raw.inventory).map(stillExists);
   const equipment = parseEquipment(raw.equipment);
   const counts = parseCounts(raw.counts);
+  const feats = parseFeats(raw.feats);
   const tutorial = parseTutorial(raw.tutorial);
   const bounty = parseBounty(raw.bounty);
   const arena = parseArenaRecord(raw.arena);
@@ -153,6 +156,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(isElement(raw.pet) ? { pet: raw.pet } : {}),
     ...(typeof raw.explored === "string" && /^[0-9a-f]+$/.test(raw.explored) ? { explored: raw.explored } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
+    ...(Object.keys(feats).length > 0 ? { feats } : {}),
     ...(Object.keys(tutorial).length > 0 ? { tutorial } : {}),
     ...(bounty ? { bounty } : {}),
     ...(arena ? { arena } : {}),

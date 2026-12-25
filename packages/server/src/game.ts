@@ -22,6 +22,7 @@ import {
   worldSize,
   type CombatStyle,
   type Element,
+  type Feats,
   type ItemType,
   type EquipmentSlot,
   SHOP_NOTICES,
@@ -260,6 +261,11 @@ export class Game {
 
   progress(id: string): SavedProgress | undefined {
     return this.worldOf(id)?.progress(id);
+  }
+
+  /** What is kept of every living player for the progression board; it can be changed. */
+  playerFeats(): { name: string; feats: Feats }[] {
+    return Object.values(this.worlds).flatMap((world) => world.players().map((p) => ({ name: p.name, feats: (p.feats ??= {}) })));
   }
 
   /** The action key of jobs (E) pressed or released by a player. E at a door takes it through (see Insides of houses in docs/DESIGN.md). */

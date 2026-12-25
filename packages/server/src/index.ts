@@ -15,6 +15,7 @@ import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
 import { ArenaStore } from "./arenaStore";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
+import { matchFeats, noteRanks, progressionFacts } from "./progression";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
 import { SqliteCharacterStore } from "./characterStore";
@@ -293,6 +294,14 @@ wss.on("connection", (socket, req) => {
       }
       return;
     }
+    if (msg.type === "progressionAsk") {
+      const name = characters.characterOf(id);
+      if (name === undefined) return;
+      noteRanks(world.playerFeats().filter((p) => p.name === name), (ranking) => leaderboard.get(ranking));
+      const progress = characters.progressOf(id);
+      if (progress) send(socket, { type: "progression", facts: progressionFacts(progress, matchFeats(name, arenaStore.matchesOf(name))) });
+      return;
+    }
     if (msg.type === "leaderboard") {
       send(socket, leaderboardReply(msg.ranking, leaderboard.get(msg.ranking), msg.page, characters.characterOf(id)));
       return;
@@ -462,6 +471,7 @@ setInterval(() => {
 
 setInterval(() => {
   try {
+    noteRanks(world.playerFeats(), (ranking) => leaderboard.get(ranking));
     characters.saveAll(sockets.keys());
   } catch (err) {
     console.log(`saving failed: ${String(err)}`);

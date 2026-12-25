@@ -23,6 +23,7 @@ import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
 import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaMatches";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
+import type { ProgressionFacts } from "./progression";
 import type { PrivateBattle } from "./startingZone";
 import type { TutorialState } from "./tutorial";
 
@@ -202,6 +203,8 @@ export type ClientMessage =
   | { type: "arenaSet"; settings: ArenaSettings }
   /** Where the friends are (for a developer: everybody), for the world map. */
   | { type: "mapPlayers" }
+  /** What the progression board shows. */
+  | { type: "progressionAsk" }
   /** Space: drink a health potion from the inventory, if there is one. */
   | { type: "drinkPotion" }
   /** A developer turns its free camera on or off, or lets it watch something else (nothing: its own map; see Free camera in docs/DESIGN.md). */
@@ -302,6 +305,8 @@ export type ServerMessage =
   | ({ type: "arenaInfo" } & ArenaInfo)
   /** A page of the leaderboard, how many pages there are, and the own row (null outside the game or for a developer). */
   | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
+  /** Only to the player itself: what its progression board is made of. */
+  | { type: "progression"; facts: ProgressionFacts }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -457,6 +462,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     case "mapPlayers":
       return { type: "mapPlayers" };
+    case "progressionAsk":
+      return { type: "progressionAsk" };
     case "drinkPotion":
       return { type: "drinkPotion" };
     case "freeCamera": {
@@ -516,6 +523,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "arenaInfo" ||
     msg.type === "leaderboard" ||
     msg.type === "mapPlayers" ||
+    msg.type === "progression" ||
     (msg.type === "freeCamera" && typeof msg.on === "boolean") ||
     (typeof msg.type === "string" && /^(board|admin|friend)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")

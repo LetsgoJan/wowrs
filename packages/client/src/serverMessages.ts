@@ -27,6 +27,7 @@ import { controlText } from "./controlText";
 import type { LeaderboardWindow } from "./leaderboardWindow";
 import type { Menu } from "./menu";
 import type { PetsWindow } from "./petsWindow";
+import type { ProgressionWindow } from "./progressionWindow";
 import type { DialogPanel, QuestLog } from "./questPanels";
 import type { Session } from "./session";
 import { unlockedAtAltar } from "./spellUnlock";
@@ -67,6 +68,7 @@ export interface GameParts {
   admin: Pick<AdminWindow, "receive">;
   friends: Pick<FriendsWindow, "receive">;
   leaderboard: Pick<LeaderboardWindow, "receive">;
+  progression: Pick<ProgressionWindow, "receive">;
   worldMap: Pick<WorldMapWindow, "showPlayers">;
   pets: Pick<PetsWindow, "update">;
   bounties: Pick<BountiesWindow, "update">;
@@ -209,6 +211,9 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return;
     case "leaderboard":
       game.leaderboard.receive(msg);
+      return;
+    case "progression":
+      game.progression.receive(msg.facts);
       return;
   }
   if (isAdminReply(msg)) game.admin.receive(msg);

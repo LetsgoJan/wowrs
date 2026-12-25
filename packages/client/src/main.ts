@@ -68,6 +68,7 @@ import { AdminWindow } from "./adminWindow";
 import { ArenaWindow } from "./arenaWindow";
 import { nearArenaBoard } from "./arenaText";
 import { LeaderboardWindow } from "./leaderboardWindow";
+import { ProgressionWindow } from "./progressionWindow";
 import { FriendsWindow } from "./friendsWindow";
 import { TradeWindow } from "./tradeWindow";
 import { PetsWindow } from "./petsWindow";
@@ -198,6 +199,7 @@ const menu = new Menu(volumes, {
   onAdminOpen: () => admin.opened(),
   onFreeCamera: (on) => send({ type: "freeCamera", on }),
   onLeaderboardOpen: () => leaderboard.opened(session.myId !== null),
+  onProgressionOpen: () => progression.opened(session.myId !== null, session.me()?.element),
   onMapOpen: () => worldMap.opened(session.whereabouts(performance.now()), session.quests),
   onFriendsOpen: () => friends.opened(session.myId !== null),
   onFriendsClose: () => friends.closed(),
@@ -213,6 +215,9 @@ const worldMap = new WorldMapWindow(
 
 // The leaderboard (in the menu).
 const leaderboard = new LeaderboardWindow((message) => send(message));
+
+// The progression board (in the menu).
+const progression = new ProgressionWindow(() => send({ type: "progressionAsk" }));
 
 // Friends and their messages (in the menu).
 const friends = new FriendsWindow({
@@ -404,6 +409,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   admin.reset();
   friends.reset();
   worldMap.reset();
+  progression.reset();
   dialog.show(null);
   questLog.reset();
   closeChat();
@@ -447,6 +453,7 @@ const game: GameParts = {
   admin,
   friends,
   leaderboard,
+  progression,
   worldMap,
   pets,
   bounties,

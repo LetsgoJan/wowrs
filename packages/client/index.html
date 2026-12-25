@@ -276,6 +276,15 @@
             <path d="M-1.5 2.5H1.5V6H-1.5ZM-6 6.5H6V9.5H-6Z" fill="currentColor" />
           </svg>
         </button>
+        <button type="button" class="plank icon" data-window="progression" aria-label="Progression" title="Progression">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M0 0V-7M0 0L-7 5M0 0L7 5" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <circle r="3.4" fill="currentColor" />
+            <circle cy="-8" r="2.8" fill="currentColor" />
+            <circle cx="-7.6" cy="5.6" r="2.8" fill="currentColor" />
+            <circle cx="7.6" cy="5.6" r="2.8" fill="currentColor" />
+          </svg>
+        </button>
         <button type="button" class="plank icon" data-window="friends" aria-label="Friends" title="Friends">
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <circle cx="-4.2" cy="-4" r="3.6" fill="currentColor" />
@@ -396,6 +405,26 @@
             <span id="leaderboard-page"></span>
             <button type="button" class="plank small" id="leaderboard-next">Next</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="progression" class="panel window" role="dialog" aria-label="Progression" hidden>
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <header>
+        <h2>Progression</h2>
+        <nav id="progression-tabs" aria-label="Branches"></nav>
+      </header>
+      <div class="progression-body">
+        <canvas id="progression-board" role="img" aria-label="The progression board"></canvas>
+        <p id="progression-note"></p>
+        <aside id="progression-detail" aria-live="polite" hidden></aside>
+        <div class="progression-zoom">
+          <button type="button" id="progression-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="progression-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" id="progression-all" aria-label="The whole board" title="The whole board">
+            <svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7 -3V-7H-3M3 -7H7V-3M7 3V7H3M-3 7H-7V3" fill="none" stroke="currentColor" stroke-width="2.2" /></svg>
+          </button>
         </div>
       </div>
     </section>

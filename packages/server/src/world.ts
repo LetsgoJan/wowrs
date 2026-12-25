@@ -50,6 +50,7 @@ import { obstaclesNear } from "./obstacles";
 import { FightCredit } from "./fightCredit";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, tickArena } from "./arena";
+import { FEATS_INTERVAL_MS, noteFeats, noteFreeForAll } from "./progression";
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
 import { addDamage, floorDamage } from "./hazards";
@@ -131,6 +132,9 @@ export class World {
   private npcStates = new WeakMap<Ball, { version: string; state: BallState }>();
 
   /** `makeQuests`: other quests than those of the map (for a private battle). */
+  /** Since the last look at what the players have for the progression board. */
+  private msSinceFeats = 0;
+
   constructor(random: Random = Math.random, map: GameMap = FRELYORD_MAP, mapId: MapId = "frelyord", makeQuests?: (world: QuestWorld) => Quest[]) {
     this.map = map;
     this.mapId = mapId;
@@ -513,6 +517,7 @@ export class World {
       if (ball.isNpc) this.credit.countKill(ball);
       // A death in the arena costs nothing, and gives who did it nothing but the news.
       const arena = !ball.isNpc && inArena(this.mapId, ball.x, ball.y);
+      if (arena && !ball.fighting) noteFreeForAll(ball, ball.rival && this.player(ball.rival.id));
       if (arena && ball.rival) this.jobs.tell(ball.rival.id, { type: "questNews", text: `You defeated ${ball.name}!` });
       if (!ball.isNpc && !arena) count((ball.counts ??= {}), DEATHS);
       // A dead character keeps its progress, but starts on the player spawn (from the arena: in the barracks) with full health.
@@ -590,6 +595,11 @@ export class World {
     // Frozen balls (hit by a Yeti) cannot move or attack this tick.
     const frozen = thaw(all, dtMs);
     this.explore(players);
+    this.msSinceFeats += dtMs;
+    if (this.msSinceFeats >= FEATS_INTERVAL_MS) {
+      this.msSinceFeats = 0;
+      for (const player of players) noteFeats(player, this.mapId);
+    }
     // Players cannot move through NPCs, altars or blocking terrain.
     // NPCs with a slow (e.g. Ents) slow down the player they have aggro on; snow slows too.
     // Frozen players run their steps with speed 0: they stand still.

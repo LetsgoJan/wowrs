@@ -34,7 +34,7 @@ import {
   type Inventory,
   type MeleeSwing,
   type MoveInput,
-  type Stats, type Counts } from "@prymoris/shared";
+  type Stats, type Counts, type Feats } from "@prymoris/shared";
 
 /** An attack on a ball with a ward. */
 export interface WardedHit {
@@ -135,6 +135,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   debugStrong?: boolean;
   /** Only for players: what is counted for the rankings (kills, jobs, deaths, coins earned; see Leaderboard in docs/DESIGN.md). */
   counts?: Counts;
+  /** Players: what is kept for the progression board. */
+  feats?: Feats;
   /** Only for players that hold the mouse button: where they shoot or swing at. */
   aim?: { x: number; y: number };
   /** Only for players: where they pressed the mouse button since the last tick, so that a quick click is a swing or a shot too. */

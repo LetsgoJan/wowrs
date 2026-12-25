@@ -337,6 +337,11 @@ export class Characters {
     return this.nameOf(id);
   }
 
+  /** The progress of the character of connection `id` now, dead or alive; undefined outside the game. */
+  progressOf(id: string): SavedProgress | undefined {
+    return this.dead.get(id)?.progress ?? this.world.progress(id);
+  }
+
   /** The player of connection `id`, dead or alive, for the dev board; null when it is not in the game. */
   boardMember(id: string): BoardMember | null {
     const name = this.nameOf(id);

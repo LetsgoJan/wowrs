@@ -48,6 +48,7 @@ export function playerBall(id: string, name: string, map: GameMap, options: AddP
   if (progress?.pet) ball.pet = progress.pet;
   if (progress?.explored) ball.explored = exploredFromText(progress.explored, FRELYORD_MAP.width, FRELYORD_MAP.height);
   ball.counts = { ...progress?.counts };
+  ball.feats = { ...progress?.feats };
   ball.tutorial = tutorial;
   if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
   if (progress?.arena) ball.arena = { ...progress.arena };
@@ -76,6 +77,7 @@ export function progressOf(ball: Ball, mapId: MapId): SavedProgress {
     ...(Object.keys(ball.equipment ?? {}).length > 0 ? { equipment: { ...ball.equipment } } : {}),
     ...(ball.pet ? { pet: ball.pet } : {}),
     ...(Object.keys(ball.counts ?? {}).length > 0 ? { counts: { ...ball.counts } } : {}),
+    ...(Object.keys(ball.feats ?? {}).length > 0 ? { feats: { ...ball.feats } } : {}),
     ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
     ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
     ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),

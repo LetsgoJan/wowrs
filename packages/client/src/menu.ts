@@ -11,7 +11,7 @@ import { touchMode } from "./touchMode";
  * out the buttons for the settings and the help, which each open a window. The game goes on behind it.
  */
 
-type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties" | "chatSettings";
+type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties" | "progression" | "chatSettings";
 type TabName = "sound" | "keys" | "account" | "debug";
 
 /** The debug features, each with the action of the key that does the same (if there is one). */
@@ -45,6 +45,8 @@ export interface MenuHandlers {
   onFreeCamera(on: boolean): void;
   /** The leaderboard was opened. */
   onLeaderboardOpen(): void;
+  /** The progression board was opened. */
+  onProgressionOpen(): void;
   /** The map was opened. */
   onMapOpen(): void;
   /** The friends window was opened. */
@@ -66,6 +68,7 @@ export class Menu {
     friends: document.querySelector<HTMLElement>("#friends")!,
     pets: document.querySelector<HTMLElement>("#pets")!,
     bounties: document.querySelector<HTMLElement>("#bounties")!,
+    progression: document.querySelector<HTMLElement>("#progression")!,
     chatSettings: document.querySelector<HTMLElement>("#chat-settings")!,
   };
   private adminButton = this.root.querySelector<HTMLButtonElement>('[data-window="admin"]')!;
@@ -190,6 +193,7 @@ export class Menu {
     }
     if (name === "admin") this.handlers.onAdminOpen();
     if (name === "leaderboard") this.handlers.onLeaderboardOpen();
+    if (name === "progression") this.handlers.onProgressionOpen();
     if (name === "map") this.handlers.onMapOpen();
     if (name === "friends") this.handlers.onFriendsOpen();
     else if (friendsWereOpen) this.handlers.onFriendsClose();

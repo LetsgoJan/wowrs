@@ -51,6 +51,7 @@ function setup() {
     admin: { receive: spy() },
     friends: { receive: spy() },
     leaderboard: { receive: spy() },
+    progression: { receive: spy() },
     worldMap: { showPlayers: spy() },
     pets: { update: spy() },
     bounties: { update: spy() },
