@@ -134,5 +134,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "version": "0.0.26",
     "date": "2026-12-25",
     "text": "- Guests take their character along from the old address"
+  },
+  {
+    "version": "0.0.27",
+    "date": "2026-12-25",
+    "title": "Play on your phone",
+    "text": "You can now play Prymoris on your phone. Hold it sideways and use both thumbs.\n\nControls\n- Your left thumb walks, your right thumb attacks.\n- Tap on the right side to attack the closest enemy.\n- Zoom in and out with two fingers.\n- Buttons on the screen do what the keys do on a computer, like talking, fishing or drinking a health potion.\n\nInventory and shops\n- The inventory, the shops, the bank and all other windows fit on a small screen.\n- Hold your finger on an item to see what it does and what you can do with it.\n\nGood to know\n- Add the game to your home screen to open it like an app."
   }
 ];
