@@ -83,7 +83,7 @@ export class Projectiles {
       let hit: ProjectileHit | null = null;
       for (const b of balls) {
         if (b.id === projectile.shooterId || (b.isNpc && projectile.byNpc) || !canHit(projectile, b)) continue;
-        const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius);
+        const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius, b.tickStart);
         if (time === null) continue;
         if (!hit || time < hit.time) hit = { projectile, target: b, time };
       }

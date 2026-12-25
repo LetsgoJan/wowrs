@@ -57,7 +57,7 @@ export class FireSpitters {
       let hitTime = Infinity;
       let victim: Ball | null = null;
       for (const p of players) {
-        const t = bulletHitTime(shot, from, to, p.x, p.y);
+        const t = bulletHitTime(shot, from, to, p.x, p.y, p.tickStart);
         if (t !== null && t < hitTime) {
           hitTime = t;
           victim = p;

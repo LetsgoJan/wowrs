@@ -588,6 +588,7 @@ export class World {
   /** Advances the world by `dtMs` milliseconds: movement, combat, hazards and regeneration. */
   tick(dtMs: number): void {
     const all = [...this.balls.values()];
+    for (const b of all) b.tickStart = { x: b.x, y: b.y };
     const npcs = all.filter((b) => b.isNpc);
     const players = all.filter((b) => !b.isNpc);
     // A developer with its free camera on is not there for NPCs, fights and hazards.

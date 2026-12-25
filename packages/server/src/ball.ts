@@ -64,6 +64,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   steps?: { seq: number; input: MoveInput }[];
   /** Only for players: how many steps may still run (grows with the time that passes, see World.tick). */
   stepBudget?: number;
+  /** Where it was when this tick began: projectiles can hit it on its way from there (undefined: it was not there yet). */
+  tickStart?: { x: number; y: number };
   /** Time since the last damage (ms). */
   msSinceDamage: number;
   /** Only for NPCs: what they are doing and where they belong. */

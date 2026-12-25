@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { NPC_TYPES, PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@prymoris/shared";
-import { GOBLIN, mapFromRows } from "./testBalls";
+import { NO_INPUT, NPC_TYPES, PROJECTILES, TICK_MS, tileCenter, type NpcType } from "@prymoris/shared";
+import { Projectiles } from "./shooting";
+import { GOBLIN, mapFromRows, testGoblin, testPlayer } from "./testBalls";
+import { holdKeys } from "./testKeys";
 import { CENTER, EARTH_RANDOM, FULL, hp, pos, testWorld, walking, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
 
@@ -65,6 +67,30 @@ describe("World: shooting with ranged and magic", () => {
     ticks(world, 1000);
     expect(health(world, npc)).toBe(10_000);
     expect(world.takeProjectileEvents().projectiles).toEqual([]);
+  });
+
+  it("hits an NPC that walks through the line of fire just when the projectile comes by, not where it is after the tick", () => {
+    // The projectile (700 a second) gets to the NPC in the middle of a tick, in which the NPC walks sideways.
+    const hits = (fromY: number, toY: number) => {
+      const npc = testGoblin("n", 25, toY);
+      npc.tickStart = { x: 25, y: fromY };
+      const projectiles = new Projectiles();
+      projectiles.fire(testPlayer("p", 0, 0), "ranged", 25, 0, 0, 1, mapFromRows(["gggggggggP"]), []);
+      return projectiles.tick(0, TICK_MS, [npc], () => true).length;
+    };
+    expect(hits(-20, 20)).toBe(1); // in the way halfway the tick, past it at the end
+    expect(hits(55, 5)).toBe(0); // only in the way when the projectile is gone by
+  });
+
+  it("knows where everybody was when the tick began, and does not send it", () => {
+    const world = worldWithEarthPlayer();
+    holdKeys(world, "a", { ...NO_INPUT, right: true });
+    ticks(world, 500);
+    const before = pos(world);
+    world.tick(TICK_MS);
+    expect(pos(world).x).toBeGreaterThan(before.x);
+    expect(world.player("a")!.tickStart).toEqual(before);
+    expect(world.snapshot().some((b) => "tickStart" in b)).toBe(false);
   });
 
   it("stops when the mouse button is let go", () => {

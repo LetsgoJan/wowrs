@@ -421,7 +421,7 @@ export class EldergroveBoss implements Quest {
     this.bullets = this.bullets.flatMap((bullet) => {
       let hit: { player: Ball; time: number } | null = null;
       for (const p of everybody) {
-        const time = projectileHitTime(bullet.shot, from, to, p.x, p.y, p.radius);
+        const time = projectileHitTime(bullet.shot, from, to, p.x, p.y, p.radius, p.tickStart);
         if (time !== null && (!hit || time < hit.time)) hit = { player: p, time };
       }
       if (hit) {

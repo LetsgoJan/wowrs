@@ -1,4 +1,5 @@
 import { BALL_RADIUS } from "./constants";
+import { movingHitTime } from "./movingHit";
 
 /**
  * Fire spitters shoot fire bullets. These are the shared rules: where a bullet is at a given
@@ -45,26 +46,12 @@ export function bulletFlying(shot: BulletShot, time: number): boolean {
 }
 
 /**
- * When does the bullet, flying from server time `from` to `to`, first touch a ball at (bx, by)?
- * Returns that time, or null if it does not touch it in that interval. The ball is taken to
- * stand still during the interval.
+ * When does the bullet, flying from server time `from` to `to`, first touch a ball that is at (bx, by) at `to`?
+ * Returns that time, or null if it does not touch it in that interval. `was` is where the ball was at `from`: it moves
+ * in between. Without it the ball stands still.
  */
-export function bulletHitTime(shot: BulletShot, from: number, to: number, bx: number, by: number): number | null {
+export function bulletHitTime(shot: BulletShot, from: number, to: number, bx: number, by: number, was?: { x: number; y: number }): number | null {
   const start = Math.max(from, shot.firedAt);
   const end = Math.min(to, shot.firedAt + BULLET_LIFETIME_MS);
-  if (end < start) return null;
-  const p = bulletPosition(shot, start);
-  // Solve |p + d * s - b| = r for the distance s along the path, the first s >= 0.
-  const r = BALL_RADIUS + BULLET_RADIUS;
-  const fx = p.x - bx;
-  const fy = p.y - by;
-  const b = fx * shot.dx + fy * shot.dy;
-  const c = fx * fx + fy * fy - r * r;
-  if (c <= 0) return start; // already touching at the start
-  const disc = b * b - c;
-  if (disc < 0) return null;
-  const s = -b - Math.sqrt(disc);
-  if (s < 0) return null;
-  const time = start + (s / BULLET_SPEED) * 1000;
-  return time <= end ? time : null;
+  return movingHitTime(bulletPosition(shot, start), shot.dx * BULLET_SPEED, shot.dy * BULLET_SPEED, start, end, { x: bx, y: by }, was, from, to, BALL_RADIUS + BULLET_RADIUS);
 }

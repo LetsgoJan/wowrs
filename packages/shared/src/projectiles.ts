@@ -1,6 +1,7 @@
 import { PROJECTILES } from "./combatStyles";
 import type { Element } from "./elements";
 import { BLOCKING_TERRAINS, type GameMap } from "./map";
+import { movingHitTime } from "./movingHit";
 import { terrainAtPoint } from "./terrainShape";
 
 /**
@@ -119,16 +120,21 @@ function circleHit(fx: number, fy: number, dx: number, dy: number, r: number): n
 }
 
 /**
- * When does the projectile, flying from server time `from` to `to`, first touch a ball of radius `ballRadius` at
- * (bx, by)? Returns that time, or null. The ball is taken to stand still during the interval.
+ * When does the projectile, flying from server time `from` to `to`, first touch a ball of radius `ballRadius` that is at
+ * (bx, by) at `to`? Returns that time, or null. `was` is where the ball was at `from`: it moves in between. Without it
+ * the ball stands still.
  */
-export function projectileHitTime(shot: ProjectileShot, from: number, to: number, bx: number, by: number, ballRadius: number): number | null {
+export function projectileHitTime(
+  shot: ProjectileShot,
+  from: number,
+  to: number,
+  bx: number,
+  by: number,
+  ballRadius: number,
+  was?: { x: number; y: number },
+): number | null {
+  const { speed, radius } = PROJECTILES[shot.style];
   const start = Math.max(from, shot.firedAt);
   const end = Math.min(to, projectileEndTime(shot));
-  if (end < start) return null;
-  const p = projectilePosition(shot, start);
-  const s = circleHit(p.x - bx, p.y - by, shot.dx, shot.dy, ballRadius + PROJECTILES[shot.style].radius);
-  if (s === null) return null;
-  const time = start + (s / PROJECTILES[shot.style].speed) * 1000;
-  return time <= end ? time : null;
+  return movingHitTime(projectilePosition(shot, start), shot.dx * speed, shot.dy * speed, start, end, { x: bx, y: by }, was, from, to, ballRadius + radius);
 }

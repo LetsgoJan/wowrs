@@ -1224,6 +1224,8 @@ combat style. Armour does nothing yet and is not shown.
     terrain that blocks players, except water and lava: it flies over those. The gates of the town stop it too (see Starter town).
   - A projectile flies over every terrain that does not stop it, and hits on every terrain: a player can hit an NPC
     on another terrain, and an NPC a player.
+  - Who walks is hit where it is at that moment, also between two ticks of the server: what touches it on the screen
+    hits it. The same goes for fire bullets and the bullets of the Eldergrove Ancient.
   - While shooting (holding the button with ranged or magic) the player walks 30% slower; this adds to other slows.
   - An NPC hit by a projectile of a player is in a fight with that player: it chases it, also from outside its aggro
     range, and counts the player as one who fought it (kills, XP, drops). The same goes for an NPC that a player
