@@ -1,7 +1,6 @@
 import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
-  perElement,
   parseMap,
   type Element,
   type GameMap,
@@ -21,10 +20,10 @@ export function testNpcType(name: string, maxHealth: number, attack: number, cha
   return { ...type, stats: { ...type.stats, maxHealth, attack }, ...changes };
 }
 
-/** A Goblin with 50 max health and 5 attack, every element at level 1 (element earth), that fights in melee (the real one shoots). */
+/** A Goblin with 50 max health and 5 attack, level 1 (element earth), that fights in melee (the real one shoots). */
 export const GOBLIN: NpcType = (() => {
   const { style: _style, ...type } = testNpcType("Goblin", 50, 5);
-  return { ...type, stats: { ...type.stats, elementXp: perElement(0) } };
+  return { ...type, stats: { ...type.stats, level: 1 } };
 })();
 
 export function testPlayer(id: string, x: number, y: number, element: Element = "earth"): Ball {

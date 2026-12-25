@@ -24,7 +24,6 @@ import {
   projectileHitTime,
   projectilePosition,
   projectileReach,
-  xpForLevel,
   zoneAt,
   type CalledNpcType,
   type CombatStyle,
@@ -101,12 +100,12 @@ const CENTER = { x: GROVE.x, y: GROVE.y };
 
 export const ENT_TYPE: CalledNpcType = { ...NPC_TYPES.find((t) => t.name === "Elder Ent")!, name: ANCIENT_ENT };
 
-/** Level 153: 99 in nature and 9 in each of the six others. It does not regenerate. */
+/** Its level is far above that of any player: it is for a group. It does not regenerate. */
 const ANCIENT_TYPE: CalledNpcType = {
   name: ELDERGROVE_ANCIENT,
   radius: ANCIENT_RADIUS,
   element: "nature",
-  stats: { maxHealth: PHASE_HEALTH[0], regenPercent: 0, armour: 0, attack: 0, elementXp: { ...perElement(xpForLevel(9)), nature: xpForLevel(99) } },
+  stats: { maxHealth: PHASE_HEALTH[0], regenPercent: 0, armour: 0, attack: 0, elementXp: perElement(0), level: 250 },
   speed: 0,
   aggroRange: 0,
   leashRange: 0,

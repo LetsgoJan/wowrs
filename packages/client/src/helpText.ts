@@ -47,7 +47,6 @@ import {
   TALISMANS,
   armourItem,
   elementMatchups,
-  levelForXp,
   mapAltars,
   playerAttack,
   playerMaxHealth,
@@ -225,7 +224,7 @@ export const CREATURE_PLACES: readonly { place: string; text: string; types: rea
 })();
 
 function npcLevel(t: NpcType): number {
-  return levelForXp(t.stats.elementXp[t.element]);
+  return t.stats.level ?? 1;
 }
 
 function creatureTable(types: readonly NpcType[]): HelpBlock {

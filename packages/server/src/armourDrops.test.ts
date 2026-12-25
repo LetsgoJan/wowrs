@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyBank, emptyInventory, xpForLevel, type Bank, type Inventory } from "@prymoris/shared";
+import { ARMOUR_ITEMS, NPC_TYPES, TIDE_WARDEN, armourOf, emptyBank, emptyInventory, type Bank, type Inventory } from "@prymoris/shared";
 import { ArmourDrops } from "./armourDrops";
 import type { Ball } from "./ball";
 import type { JobEvent } from "./jobs";
@@ -12,7 +12,7 @@ function defeat(randoms: number[], players: Ball[], { name = "Goblin", element =
   const world = { random: () => randoms.shift() ?? 0, tell: (id: string, event: JobEvent) => told.push({ id, event }) } as unknown as QuestWorld;
   const npc = testGoblin("n", 0, 0, element);
   npc.name = name;
-  npc.elementXp[element] = xpForLevel(level);
+  npc.level = level;
   new ArmourDrops(world).defeated(npc, players);
   return told;
 }

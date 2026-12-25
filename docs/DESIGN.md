@@ -542,8 +542,8 @@
   volcanoes between the Cinderfields and the Ashen Peaks) keep them apart: a biome is only entered from the meadow,
   where a road of ground leads into each.
 - The altar of every element stands deep inside its biome, about 335 tiles from the middle. The altars are hard to
-  reach, each for its own reason, and it gets harder on the way: the NPCs at the edge of a biome have a total level of
-  about 26 to 38, those near the altar about 55 to 67 (in every biome the NPCs of each third of the way are stronger on
+  reach, each for its own reason, and it gets harder on the way: the NPCs at the edge of a biome have a level of
+  about 20 to 32, those near the altar about 49 to 61 (in every biome the NPCs of each third of the way are stronger on
   average than those of the third before). Players are meant to come here only a few times, to unlock their spells: it
   may be very hard. A higher level or health potions make it easier.
 - Every biome is a zone. Clockwise from the north:
@@ -610,11 +610,11 @@
 
 ### The Eldergrove Ancient
 - A boss for a group, in the open world: everybody can join. The ancient tree sleeps as long as three Ancient Ents live. They are as strong as an Elder Ent
-  (3,000 health, level 62) and stand on random places in the forest: at least 1,200 units from the grove and 1,000 from each other, with room
+  (3,000 health, level 56) and stand on random places in the forest: at least 1,200 units from the grove and 1,000 from each other, with room
   around them, and so far from the main path that who walks there is outside their aggro range. They do not respawn. Everybody in Eldergrove is
   told when one falls. 10 seconds after the last one the tree wakes up.
-- The boss: "Eldergrove Ancient", total level 153 (nature 99, every other element 9), radius 70. It does not regenerate and does not evade.
-  Its label shows its total level. The fight is in the grove: the light grass, in the shape it has on the map, and 50 units more on every side, so that nobody steps out of it by accident.
+- The boss: "Eldergrove Ancient", level 250, radius 70. It does not regenerate and does not evade.
+  The fight is in the grove: the light grass, in the shape it has on the map, and 50 units more on every side, so that nobody steps out of it by accident.
 - The element in its middle changes every 7 seconds, to a random other one. Only the element with the 50% bonus against it hurts it (1.5 times the damage; no combat
   style bonus); every other element deals nothing. The element at the moment of the shot counts (for melee: of the swing); the previous one still counts for 0.2 seconds.
 - Every phase has its own combat style, the only one that hurts it, and its own health bar:
@@ -682,39 +682,39 @@
   only visual.
 
 ## NPCs
-| NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+| NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth; earth level 20, every other element level 1 | 26 |
-| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water; water level 28, every other element level 1 | 34 |
-| Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature; nature level 30, every other element level 1 | 36 |
-| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | air; air level 22, every other element level 1 | 28 |
-| Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice; ice level 27, every other element level 1 | 33 |
-| Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth; earth level 28, every other element level 1 | 34 |
-| Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava; lava level 38, every other element level 1 | 44 |
-| Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth; earth level 40, every other element level 1 | 46 |
-| Giant | 26 | 100,000 | 5% | 0 | 500 | 300 | 200 | 400 | earth; earth level 99, every other element level 1 | 105 |
-| Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 200 | 400 | ice; ice level 24, every other element level 1 | 30 |
-| Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice; ice level 33, every other element level 1 | 39 |
-| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 150 | 300 | ice; ice level 38, every other element level 1 | 44 |
-| Mammoth | 20 | 3,405 | 5% | 0 | 45 | 110 | 30 | 450 | ice; ice level 57, every other element level 1 | 63 |
-| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 30 | 300 | water; water level 19, every other element level 1 | 25 |
-| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 35 | 300 | earth; earth level 26, every other element level 1 | 32 |
-| Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 60 | 350 | water; water level 34, every other element level 1 | 40 |
-| Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 200 | 350 | water; water level 40, every other element level 1 | 46 |
-| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 250 | 500 | water; water level 56, every other element level 1 | 62 |
-| Mosquito | 4 | 150 | 5% | 0 | 11 | 280 | 120 | 400 | nature; nature level 21, every other element level 1 | 27 |
-| Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water; water level 21, every other element level 1 | 27 |
-| Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 40 | 300 | nature; nature level 31, every other element level 1 | 37 |
-| Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth; earth level 42, every other element level 1 | 48 |
-| Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 200 | 300 | nature; nature level 61, every other element level 1 | 67 |
-| Fire Imp | 7 | 520 | 5% | 0 | 24 | 230 | 150 | 400 | fire; fire level 32, every other element level 1 | 38 |
-| Fire Elemental | 13 | 2,400 | 5% | 0 | 95 per hit | 130 | 150 | 350 | fire; fire level 56, every other element level 1 | 62 |
-| Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava; lava level 60, every other element level 1 | 66 |
-| Elder Ent | 17 | 3,000 | 5% | 0 | 40 | 120 | 200 | 300 | nature; nature level 56, every other element level 1 | 62 |
-| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 150 | 300 | earth; earth level 60, every other element level 1 | 66 |
+| Goblin | 8 | 385 | 5% | 0 | 15 | 150 | 100 | 300 | earth | 20 |
+| Frog | 8 | 270 | 5% | 0 | 50 | 300 | 150 | 300 | water | 28 |
+| Ent | 14 | 1,205 | 5% | 0 | 17 | 150 | 200 | 300 | nature | 30 |
+| Crow | 7 | 345 | 5% | 0 | 18 | 200 | 30 | 300 | air | 22 |
+| Wolf | 10 | 365 | 5% | 0 | 28 | 300 | 200 | 400 | ice | 27 |
+| Gollum | 10 | 655 | 5% | 0 | 89 per hit | 120 | 100 | 300 | earth | 28 |
+| Lava Gollum | 10 | 740 | 5% | 0 | 97 per hit | 120 | 100 | 300 | lava | 38 |
+| Baby Giant | 15 | 1,825 | 5% | 0 | 36 | 130 | 150 | 300 | earth | 40 |
+| Giant | 26 | 100,000 | 5% | 0 | 500 | 300 | 200 | 400 | earth | 1000 |
+| Snow Fox | 8 | 265 | 5% | 0 | 26 | 260 | 200 | 400 | ice | 24 |
+| Frost Wraith | 11 | 525 | 5% | 0 | 23 | 150 | 200 | 300 | ice | 33 |
+| Yeti | 14 | 925 | 5% | 0 | 101 per hit | 120 | 150 | 300 | ice | 38 |
+| Mammoth | 20 | 3,405 | 5% | 0 | 45 | 110 | 30 | 450 | ice | 57 |
+| Crab | 6 | 245 | 5% | 0 | 19 | 120 | 30 | 300 | water | 19 |
+| Turtle | 14 | 1,905 | 5% | 0 | 17 | 80 | 35 | 300 | earth | 26 |
+| Sea Lion | 12 | 655 | 5% | 0 | 30 | 220 | 60 | 350 | water | 34 |
+| Water Spirit | 10 | 350 | 5% | 0 | 60 | 170 | 200 | 350 | water | 40 |
+| Shark | 16 | 1,755 | 5% | 0 | 69 | 260 | 250 | 500 | water | 56 |
+| Mosquito | 4 | 150 | 5% | 0 | 11 | 280 | 120 | 400 | nature | 21 |
+| Leech | 6 | 325 | 5% | 0 | 12 | 100 | 60 | 300 | water | 21 |
+| Swamp Toad | 11 | 460 | 5% | 0 | 16 | 150 | 40 | 300 | nature | 31 |
+| Bog Troll | 14 | 1,240 | 5% | 0 | 46 | 120 | 100 | 300 | earth | 42 |
+| Hydra | 20 | 4,420 | 5% | 0 | 55 | 90 | 200 | 300 | nature | 61 |
+| Fire Imp | 7 | 520 | 5% | 0 | 24 | 230 | 150 | 400 | fire | 32 |
+| Fire Elemental | 13 | 2,400 | 5% | 0 | 95 per hit | 130 | 150 | 350 | fire | 56 |
+| Magma Golem | 16 | 3,200 | 5% | 0 | 130 per hit | 90 | 120 | 300 | lava | 60 |
+| Elder Ent | 17 | 3,000 | 5% | 0 | 40 | 120 | 200 | 300 | nature | 56 |
+| Granite Golem | 17 | 3,600 | 5% | 0 | 120 per hit | 80 | 150 | 300 | earth | 60 |
 
-- The NPCs of Frelyord get stronger on the way to the altars (see Frelyord): from a total level of about 26 at the edge
-  of a biome to about 67 near the altars. The last five of the table live only near the altars, in the hearts of the
+- The NPCs of Frelyord get stronger on the way to the altars (see Frelyord): from a level of about 20 at the edge
+  of a biome to about 61 near the altars. The last five of the table live only near the altars, in the hearts of the
   biomes. An NPC's level and stats were derived from the first, low
   level version of the table: new level = 20 + (old level - 1) x 0.75 (rounded), and its max health
   and attack were multiplied by how much a player's max health and attack grow from the old level
@@ -729,26 +729,26 @@
   Frelyord, for new players. They have the same specials as the grown-up version (the Baby Mosquito
   swarms like the Mosquito) and are drawn the same, 25% smaller.
 
-  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
   |---|---|---|---|---|---|---|---|---|---|---|
-  | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth; every element level 1 (0 XP) | 7 |
-  | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature; nature level 2, every other element level 1 | 8 |
-  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 300 | air; air level 3, every other element level 1 | 9 |
-  | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 30 | 300 | water; water level 4, every other element level 1 | 10 |
-  | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice; ice level 6, every other element level 1 | 12 |
+  | Baby Goblin | 6 | 50 | 5% | 0 | 5 | 150 | 100 | 300 | earth | 1 |
+  | Baby Mosquito | 3 | 25 | 5% | 0 | 4 | 280 | 120 | 400 | nature | 2 |
+  | Baby Crow | 5 | 70 | 5% | 0 | 7 | 200 | 30 | 300 | air | 3 |
+  | Baby Crab | 4.5 | 60 | 5% | 0 | 8 | 120 | 30 | 300 | water | 4 |
+  | Baby Snow Fox | 6 | 80 | 5% | 0 | 12 | 260 | 200 | 400 | ice | 6 |
 
 - The NPCs of the mountains, Stonecrown and Frostpeak (see Zones), live only there. They are meant for players with an average
   level of 40 to 55 in every element (the Dragon: see below):
 
-  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element (level) | Total level |
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
   |---|---|---|---|---|---|---|---|---|---|---|
-  | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 35 | 300 | earth; earth level 40, every other element level 1 | 46 |
-  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | air; air level 44, every other element level 1 | 50 |
-  | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 200 | 450 | ice; ice level 48, every other element level 1 | 54 |
-  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air; air level 52, every other element level 1 | 58 |
-  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature; nature level 52, every other element level 1 | 58 |
-  | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth; earth level 54, every other element level 1 | 60 |
-  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials); level 99 in both, every other element level 1 | 105 |
+  | Mountain Goat | 9 | 650 | 5% | 0 | 30 | 220 | 35 | 300 | earth | 40 |
+  | Harpy | 10 | 800 | 5% | 0 | 45 | 280 | 180 | 450 | air | 44 |
+  | Snow Leopard | 11 | 950 | 5% | 0 | 50 | 310 | 200 | 450 | ice | 48 |
+  | Storm Spirit | 11 | 1,100 | 5% | 0 | 60 | 190 | 200 | 350 | air | 52 |
+  | Mountain Troll | 16 | 2,000 | 5% | 0 | 45 | 130 | 150 | 300 | nature | 52 |
+  | Stone Golem | 17 | 2,800 | 5% | 0 | 110 per hit | 90 | 100 | 300 | earth | 54 |
+  | Dragon | 28 | 9,000 | 5% | 0 | 120 per hit | 140 | 400 | 800 | fire and lava in turn (see NPC specials) | 120 |
 
   Balance (a test plays out these fights, with players of that level in every element, in the combat style of the NPC, so
   without the bonus of the combat styles): from level 40
@@ -759,10 +759,11 @@
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
-- The level of an NPC, the number in its label, says roughly how hard it is to defeat, also for a player who keeps away from it
+- An NPC has one level, the number in its label. It is no level in an element and has nothing to do with XP. It says roughly how hard it is to defeat, also for a player who keeps away from it
   and uses the right element and combat style: a slow NPC has a lower level than a fast one with the same stats. Its health and damage do
-  not follow from it: those are set per type. An NPC that switches element (the Dragon) has the same level in each of
-  them, so that the number stays the same; that does not make it stronger, so it counts once in its total level.
+  not follow from it: those are set per type. It has no maximum: level 99 is only the highest for players. A boss for a group has
+  a level far above that, because it is very hard or impossible for one player: the Dragon 120, the Eldergrove Ancient 250 and
+  the Giant, that nobody can really defeat, 1000.
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
@@ -1111,7 +1112,7 @@ combat style. Armour does nothing yet and is not shown.
 - Every element has its own XP in every combat style (21 in all). A level follows from its XP with the RuneScape formula:
   total XP needed for level L = floor( 1/4 * sum over n = 1 .. L-1 of floor( n + 300 * 2^(n/7) ) ).
   Examples: level 2 = 83 XP, level 10 = 1,154 XP, level 99 = 13,034,431 XP.
-- Level 1 is the lowest level (0 XP); level 99 is the highest. XP keeps counting above
+- Level 1 is the lowest level (0 XP); level 99 is the highest (for players; NPCs have a level of their own, see NPCs). XP keeps counting above
   level 99, but the level stays 99.
 - XP is earned in combat by players only (NPCs never gain XP): 1 XP per point of damage dealt,
   to the player's active element in its active combat style only.
@@ -1703,7 +1704,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   1% less damage from fire while you wear it. Click to wear". Every piece is drawn in the color of its element with a
   lighter trim: a round helmet with a slit, a breastplate, two legs under a waistband, two gloves, two boots.
 - Elemental armour drops from NPCs that respawn (not those of quests, like the sea monsters), only of their own element.
-  When such an NPC is defeated it drops on average (level of its element) / 500 pieces: a level 5 NPC 1 in 100 times,
+  When such an NPC is defeated it drops on average (its level) / 500 pieces: a level 5 NPC 1 in 100 times,
   level 50 1 in 10 times, level 500 always one; above level 500 that many pieces for sure, and a chance of one more for
   the rest (level 750: one, and half of the times two). Every piece is a random one of the five, for one of the players
   who fought the NPC (dealt it damage and are still on the map), chosen at random, who is told so ("The Goblin dropped

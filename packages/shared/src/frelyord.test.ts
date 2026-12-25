@@ -8,9 +8,7 @@ import {
   MEADOW_RADIUS,
   NPC_TYPES,
   biomeAt,
-  elementLevels,
   terrainAt,
-  totalLevel,
   zoneAt,
   TILE_SIZE,
   type MapMarker,
@@ -21,7 +19,7 @@ const map = FRELYORD_MAP;
 const SIZE = map.width;
 const npcTypeOf = new Map(NPC_TYPES.map((t) => [t.spawnMarker as string, t]));
 const npcMarkers = map.markers.filter((m) => npcTypeOf.has(m.type));
-const levelOf = (m: MapMarker) => totalLevel(elementLevels(npcTypeOf.get(m.type)!.stats.elementXp));
+const levelOf = (m: MapMarker) => npcTypeOf.get(m.type)!.stats.level!;
 const spawn = map.markers.find((m) => m.type === "playerSpawn")!;
 const altar = (element: string) => map.markers.find((m) => m.type === `${element}Altar`)!;
 const biomeOf = (m: { tileX: number; tileY: number }) => biomeAt(m.tileX + 0.5, m.tileY + 0.5);
@@ -106,6 +104,7 @@ describe("Frelyord", () => {
       for (const m of npcMarkers) {
         const where = biomeOf(m);
         if (where.biome !== i) continue;
+        if (m.type === "giantSpawn") continue; // nobody can defeat him: his level says nothing about the way
         const depth = (where.distance - MEADOW_RADIUS) / (ALTAR_DISTANCE + 20 - MEADOW_RADIUS);
         thirds[Math.min(2, Math.floor(depth * 3))].push(levelOf(m));
       }

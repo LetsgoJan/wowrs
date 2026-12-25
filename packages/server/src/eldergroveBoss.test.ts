@@ -137,7 +137,7 @@ describe("the Ancient Ents", () => {
     expect(boss()).toBeUndefined();
     run(TICK_MS);
     expect(named(ANCIENT_TREE)).toHaveLength(0);
-    expect(boss()).toMatchObject({ totalLevel: 153, phase: 0, health: PHASE_HEALTH[0] });
+    expect(boss()).toMatchObject({ level: 250, phase: 0, health: PHASE_HEALTH[0] });
   });
 });
 

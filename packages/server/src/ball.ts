@@ -201,9 +201,10 @@ export function levelsOf(ball: Ball): PerElement {
   return ball.styleXp ? bestElementLevels(ball.styleXp) : elementLevels(ball.elementXp);
 }
 
-/** The total level: for a player of all 21 levels. */
+/** The total level: for a player of all 21 levels; for an NPC simply its level. */
 export function totalLevelOf(ball: Ball): number {
   if (ball.balanced) return BALANCED_TOTAL_LEVEL;
+  if (ball.level !== undefined) return ball.level;
   return ball.styleXp ? styleTotalLevel(ball.styleXp) : totalLevel(elementLevels(ball.elementXp));
 }
 

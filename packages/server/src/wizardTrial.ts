@@ -4,7 +4,6 @@ import {
   TRIAL_ELEMENT,
   WIZARD_NAME,
   perElement,
-  xpForLevel,
   type CalledNpcType,
 } from "@prymoris/shared";
 import type { Ball } from "./ball";
@@ -23,12 +22,12 @@ export const TRIAL_DISTANCE = 350;
 /** He gives this many times the XP of another NPC. */
 export const TRIAL_XP = 3;
 
-/** Level 10 (in fire, the number in his label). The level is only an indication. He is a real test for a new character: who stands still loses, who dodges his projectiles, and runs from him while he fights in melee, can win. */
+/** Level 10 (the number in his label). The level is only an indication. He is a real test for a new character: who stands still loses, who dodges his projectiles, and runs from him while he fights in melee, can win. */
 export const TRIAL_WIZARD: CalledNpcType = {
   name: WIZARD_NAME,
   radius: NEWCOMER_WIZARD_PLACE.radius,
   element: TRIAL_ELEMENT,
-  stats: { maxHealth: 500, regenPercent: 0, armour: 0, attack: 5, elementXp: { ...perElement(0), [TRIAL_ELEMENT]: xpForLevel(10) } },
+  stats: { maxHealth: 500, regenPercent: 0, armour: 0, attack: 5, elementXp: perElement(0), level: 10 },
   speed: 150,
   // The whole clearing: there is no running away from him.
   aggroRange: 3000,

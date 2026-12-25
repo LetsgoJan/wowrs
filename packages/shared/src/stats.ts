@@ -12,6 +12,11 @@ export interface Stats {
   attack: number;
   /** Current XP per element. Element levels are derived from this. */
   elementXp: PerElement;
+  /**
+   * Only for NPCs: how hard it is to defeat, the number in its label. It has nothing to do with XP and has no maximum
+   * (MAX_LEVEL is for players): bosses for a group are far above it.
+   */
+  level?: number;
 }
 
 /** A value per element, the same for every element. */

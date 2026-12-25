@@ -131,19 +131,16 @@ describe("World: stats", () => {
     expect(world.snapshot()[0].radius).toBe(BALL_RADIUS);
   });
 
-  it("gives Goblins their own stats: earth level 20, total level 26", () => {
+  it("gives Goblins their own stats, at level 20", () => {
     const goblin = npcOfType("Goblin");
-    expect(goblin).toMatchObject({ maxHealth: 385, regenPercent: 5, armour: 0, attack: 15, totalLevel: 26 });
-    expect(goblin.elementLevels.earth).toBe(20);
+    expect(goblin).toMatchObject({ maxHealth: 385, regenPercent: 5, armour: 0, attack: 15, level: 20 });
   });
 
-  it("gives Frogs water level 28 (total level 34) and Ents nature level 30 (total level 36)", () => {
+  it("gives Frogs level 28 and Ents level 30", () => {
     const frog = npcOfType("Frog");
-    expect(frog).toMatchObject({ element: "water", maxHealth: 270, attack: 50, armour: 0, totalLevel: 34 });
-    expect(frog.elementLevels.water).toBe(28);
+    expect(frog).toMatchObject({ element: "water", maxHealth: 270, attack: 50, armour: 0, level: 28 });
     const ent = npcOfType("Ent");
-    expect(ent).toMatchObject({ element: "nature", maxHealth: 1205, attack: 17, armour: 0, totalLevel: 36 });
-    expect(ent.elementLevels.nature).toBe(30);
+    expect(ent).toMatchObject({ element: "nature", maxHealth: 1205, attack: 17, armour: 0, level: 30 });
   });
 
   it("shares no stats objects between balls or with the snapshot", () => {

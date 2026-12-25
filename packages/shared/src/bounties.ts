@@ -1,4 +1,3 @@
-import { levelForXp } from "./levels";
 import { tileCenter } from "./map";
 import { MAPS } from "./maps";
 import { NPC_TYPES } from "./npcs";
@@ -30,7 +29,7 @@ export interface Bounty {
 /** A kind of NPC that a bounty can be about. */
 export interface BountyKind {
   npc: string;
-  /** The level of its element. */
+  /** Its level. */
   level: number;
   /** The coins for a whole bounty. */
   reward: number;
@@ -49,10 +48,10 @@ function kindOf(name: string): BountyKind {
     if (place) counts.set(place, (counts.get(place) ?? 0) + 1);
   }
   const places = [...counts].sort((a, b) => b[1] - a[1]).map(([place]) => place);
-  const { maxHealth, elementXp } = type.stats;
+  const { maxHealth, level } = type.stats;
   return {
     npc: name,
-    level: levelForXp(elementXp[type.element]),
+    level: level ?? 1,
     reward: Math.round((BOUNTY_KILLS * maxHealth * BOUNTY_REWARD_PERCENT) / 100),
     xp: Math.round((maxHealth * BOUNTY_XP_PERCENT) / 100),
     where: `in ${places.join(" and ")}`,

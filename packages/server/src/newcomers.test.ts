@@ -152,7 +152,7 @@ describe("the battle with the Wizard", () => {
     expect([...game.takeBattleStates().values()][0].private).toBe("trial");
     expect(wizards(game)).toHaveLength(1);
     expect(opponent(game)).toMatchObject({ element: "fire" });
-    expect(opponent(game)!.elementLevels.fire).toBe(10);
+    expect(opponent(game)!.level).toBe(10);
   });
 
   it("begins with the player further from the Wizard than anyone can shoot", () => {

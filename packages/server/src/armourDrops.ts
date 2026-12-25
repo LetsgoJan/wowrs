@@ -1,4 +1,4 @@
-import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, addToBank, armourDropCount, armourItem, emptyInventory, levelForXp } from "@prymoris/shared";
+import { ARMOUR_PIECES, ITEMS, NPC_TYPES, addItem, addToBank, armourDropCount, armourItem, emptyInventory } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
 
@@ -7,7 +7,7 @@ const DROPPING_NPCS: ReadonlySet<string> = new Set(NPC_TYPES.map((t) => t.name))
 
 /**
  * Elemental armour (see Equipment in docs/DESIGN.md): a defeated NPC drops pieces of the armour of its own element,
- * more often the higher the level of its element (see armourDropCount). Every piece is a random one of the five, for
+ * more often the higher its level (see armourDropCount). Every piece is a random one of the five, for
  * a random one of the players who fought it.
  */
 export class ArmourDrops implements Quest {
@@ -21,7 +21,7 @@ export class ArmourDrops implements Quest {
 
   defeated(npc: Ball, players: readonly Ball[]): void {
     if (!DROPPING_NPCS.has(npc.name) || players.length === 0) return;
-    const pieces = armourDropCount(levelForXp(npc.elementXp[npc.element]), this.world.random());
+    const pieces = armourDropCount(npc.level ?? 1, this.world.random());
     for (let i = 0; i < pieces; i++) {
       const { piece } = ARMOUR_PIECES[this.pick(ARMOUR_PIECES.length)];
       const item = armourItem(npc.element, piece);

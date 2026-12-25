@@ -15,7 +15,6 @@ import {
   addToBank,
   emptyInventory,
   perElement,
-  xpForLevel,
   type CalledNpcType,
   type Element,
 } from "@prymoris/shared";
@@ -42,7 +41,7 @@ function seaMonster(name: string, radius: number, maxHealth: number, attack: num
     name,
     radius,
     element,
-    stats: { maxHealth, regenPercent: 5, armour: 0, attack, elementXp: { ...perElement(0), [element]: xpForLevel(level) } },
+    stats: { maxHealth, regenPercent: 5, armour: 0, attack, elementXp: perElement(0), level },
     speed,
     aggroRange: AGGRO_RANGE,
     leashRange: LEASH_RANGE,

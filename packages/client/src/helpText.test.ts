@@ -50,7 +50,7 @@ describe("the topics", () => {
     expect(equipment).toContain('"Eldergrove Ancient","20% (1 in 5)"');
     for (const { name } of NPC_TYPES) expect(equipment).toContain(`"text":"${name}"`);
     expect(equipment).toContain('"text":"Baby Goblin"},"1",{"icon":{"element":"earth"},"text":"Earth"},"0.2%"');
-    expect(equipment).toContain('"text":"Dragon"},"99",{"icon":{"element":"fire"},"text":"Fire or Lava"},"19.8%"');
+    expect(equipment).toContain('"text":"Dragon"},"120",{"icon":{"element":"fire"},"text":"Fire or Lava"},"24%"');
   });
 
   it("have every creature once, with what is special about it", () => {

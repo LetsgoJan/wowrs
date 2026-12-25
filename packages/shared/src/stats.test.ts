@@ -3,6 +3,7 @@ import { BALL_RADIUS } from "./constants";
 import {
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
+  MAX_LEVEL,
   MOUNTAIN_NPCS,
   HEART_NPCS,
   cloneStats,
@@ -12,7 +13,6 @@ import {
   playerMaxHealth,
   regenPerSecond,
   totalLevel,
-  type Element,
 } from "./index";
 
 /** Every NPC type but those of Stonecrown and of the hearts of Frelyord, which have tests of their own below. */
@@ -65,14 +65,14 @@ describe("stats", () => {
     const goblin = NPC_TYPES.find((t) => t.name === "Goblin")!;
     expect(goblin.element).toBe("earth");
     expect(goblin.stats).toMatchObject({ maxHealth: 385, regenPercent: 5, armour: 0, attack: 15 });
-    expect(totalLevel(elementLevels(goblin.stats.elementXp))).toBe(26);
+    expect(goblin.stats.level).toBe(20);
   });
 
   it("baby NPCs: the weak first stats, 25% smaller, with the speed, ranges and specials of the grown-up version", () => {
     const type = (name: string) => NPC_TYPES.find((t) => t.name === name)!;
     const row = (name: string) => {
       const t = type(name);
-      return [t.stats.maxHealth, t.stats.attack, elementLevels(t.stats.elementXp)[t.element], t.radius, t.spawnMarker];
+      return [t.stats.maxHealth, t.stats.attack, t.stats.level, t.radius, t.spawnMarker];
     };
     expect(row("Baby Goblin")).toEqual([50, 5, 1, 6, "babyGoblinSpawn"]);
     expect(row("Baby Mosquito")).toEqual([25, 4, 2, 3, "babyMosquitoSpawn"]);
@@ -141,15 +141,14 @@ describe("stats", () => {
   it("the new NPC types have the agreed stats", () => {
     const row = (name: string) => {
       const t = NPC_TYPES.find((t) => t.name === name)!;
-      const levels = elementLevels(t.stats.elementXp);
-      return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, levels[t.element], t.spawnMarker];
+      return [t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.element, t.stats.level, t.spawnMarker];
     };
     expect(row("Crow")).toEqual([345, 18, 200, 30, "air", 22, "crowSpawn"]);
     expect(row("Wolf")).toEqual([365, 28, 300, 200, "ice", 27, "wolfSpawn"]);
     expect(row("Gollum")).toEqual([655, 89, 120, 100, "earth", 28, "gollumSpawn"]);
     expect(row("Lava Gollum")).toEqual([740, 97, 120, 100, "lava", 38, "lavaGollumSpawn"]);
     expect(row("Baby Giant")).toEqual([1825, 36, 130, 150, "earth", 40, "babyGiantSpawn"]);
-    expect(row("Giant")).toEqual([100_000, 500, 300, 200, "earth", 99, "giantSpawn"]);
+    expect(row("Giant")).toEqual([100_000, 500, 300, 200, "earth", 1000, "giantSpawn"]);
     expect(row("Snow Fox")).toEqual([265, 26, 260, 200, "ice", 24, "snowFoxSpawn"]);
     expect(row("Frost Wraith")).toEqual([525, 23, 150, 200, "ice", 33, "frostWraithSpawn"]);
     expect(row("Yeti")).toEqual([925, 101, 120, 150, "ice", 38, "yetiSpawn"]);
@@ -167,9 +166,6 @@ describe("stats", () => {
     for (const t of NPC_TYPES) {
       expect(t.stats.regenPercent).toBe(5);
       expect(t.stats.armour).toBe(0);
-      // Every other element at level 1.
-      const levels = elementLevels(t.stats.elementXp);
-      for (const [e, l] of Object.entries(levels)) if (e !== t.element && !t.switchesElement?.elements.includes(e as Element)) expect(l).toBe(1);
     }
   });
 
@@ -219,15 +215,14 @@ describe("stats", () => {
   it("the NPCs of the hearts of Frelyord have the agreed stats and specials", () => {
     const row = (name: string) => {
       const t = NPC_TYPES.find((t) => t.name === name)!;
-      const levels = elementLevels(t.stats.elementXp);
-      return [t.radius, t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.leashRange, t.element, levels[t.element], totalLevel(levels), t.hitIntervalMs, t.burn];
+      return [t.radius, t.stats.maxHealth, t.stats.attack, t.speed, t.aggroRange, t.leashRange, t.element, t.stats.level, t.hitIntervalMs, t.burn];
     };
     expect(HEART_NPCS.map(row)).toEqual([
-      [7, 520, 24, 230, 150, 400, "fire", 32, 38, undefined, undefined],
-      [13, 2400, 95, 130, 150, 350, "fire", 56, 62, 2000, { damagePerSecond: 25, durationMs: 4000 }],
-      [16, 3200, 130, 90, 120, 300, "lava", 60, 66, 3000, { damagePerSecond: 25, durationMs: 4000 }],
-      [17, 3000, 40, 120, 200, 300, "nature", 56, 62, undefined, undefined],
-      [17, 3600, 120, 80, 150, 300, "earth", 60, 66, 3000, undefined],
+      [7, 520, 24, 230, 150, 400, "fire", 32, undefined, undefined],
+      [13, 2400, 95, 130, 150, 350, "fire", 56, 2000, { damagePerSecond: 25, durationMs: 4000 }],
+      [16, 3200, 130, 90, 120, 300, "lava", 60, 3000, { damagePerSecond: 25, durationMs: 4000 }],
+      [17, 3000, 40, 120, 200, 300, "nature", 56, undefined, undefined],
+      [17, 3600, 120, 80, 150, 300, "earth", 60, 3000, undefined],
     ]);
     for (const name of HEART_NPCS) {
       const t = NPC_TYPES.find((t) => t.name === name)!;
@@ -253,18 +248,14 @@ describe("stats", () => {
     const frog = NPC_TYPES.find((t) => t.name === "Frog")!;
     expect(frog.element).toBe("water");
     expect(frog.stats).toMatchObject({ maxHealth: 270, regenPercent: 5, armour: 0, attack: 50 });
-    const levels = elementLevels(frog.stats.elementXp);
-    expect(levels).toEqual({ ...perElement(1), water: 28 });
-    expect(totalLevel(levels)).toBe(34);
+    expect(frog.stats.level).toBe(28);
   });
 
   it("Ent: 1205 max health, 5% regen, 0 armour, 17 attack, nature at level 30", () => {
     const ent = NPC_TYPES.find((t) => t.name === "Ent")!;
     expect(ent.element).toBe("nature");
     expect(ent.stats).toMatchObject({ maxHealth: 1205, regenPercent: 5, armour: 0, attack: 17 });
-    const levels = elementLevels(ent.stats.elementXp);
-    expect(levels).toEqual({ ...perElement(1), nature: 30 });
-    expect(totalLevel(levels)).toBe(36);
+    expect(ent.stats.level).toBe(30);
   });
 });
 
@@ -281,10 +272,10 @@ describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)"
   /** The levels that were changed later, to say how hard the NPC really is (its health and attack stayed the same). */
   const CHANGED: Record<string, number> = { Crab: 19, Leech: 21, Turtle: 26, Gollum: 28, Frog: 28, Yeti: 38, "Baby Giant": 40, Shark: 56 };
 
-  it("covers every grown-up NPC except the Giant, which stays at level 99", () => {
+  it("covers every grown-up NPC except the Giant, that nobody can defeat", () => {
     expect(grownUp).toHaveLength(Object.keys(FIRST).length);
     const giant = NPC_TYPES.find((t) => t.name === "Giant")!;
-    expect([giant.stats.maxHealth, giant.stats.attack, elementLevels(giant.stats.elementXp).earth]).toEqual([100_000, 500, 99]);
+    expect([giant.stats.maxHealth, giant.stats.attack, giant.stats.level]).toEqual([100_000, 500, 1000]);
   });
 
   it("new level = 20 + (old level - 1) x 0.75, unless it was changed later; max health and attack grow like a player's from the old level to the new", () => {
@@ -295,7 +286,7 @@ describe("the NPCs of Frelyord (balanced for a total level of about 175 to 280)"
       const [old, health, attack] = FIRST[t.name];
       const level = Math.round(20 + (old - 1) * 0.75);
       const expected = [CHANGED[t.name] ?? level, Math.round((health * playerHealth(level)) / playerHealth(old) / 5) * 5, Math.round((attack * playerHit(level)) / playerHit(old))];
-      expect([t.name, elementLevels(t.stats.elementXp)[t.element], t.stats.maxHealth, t.stats.attack]).toEqual([t.name, ...expected]);
+      expect([t.name, t.stats.level, t.stats.maxHealth, t.stats.attack]).toEqual([t.name, ...expected]);
     }
   });
 });
@@ -304,7 +295,7 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
   it("have the agreed stats and specials", () => {
     const rows = MOUNTAIN_NPCS.map((name) => {
       const { stats, speed, aggroRange, leashRange, element, name: _name, radius: _radius, spawnMarker: _marker, ...specials } = NPC_TYPES.find((t) => t.name === name)!;
-      return [name, element, elementLevels(stats.elementXp)[element], stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials];
+      return [name, element, stats.level, stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials];
     });
     expect(rows).toEqual([
       ["Mountain Goat", "earth", 40, 650, 30, 220, 35, 300, { herdRange: 150 }],
@@ -313,9 +304,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
       ["Storm Spirit", "air", 52, 1100, 60, 190, 200, 350, { style: "magic" }],
       ["Mountain Troll", "nature", 52, 2000, 45, 130, 150, 300, {}],
       ["Stone Golem", "earth", 54, 2800, 110, 90, 100, 300, { hitIntervalMs: 3000 }],
-      ["Dragon", "fire", 99, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 40, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2, switchesElement: { elements: ["fire", "lava"], everyMs: 3000 } }],
+      ["Dragon", "fire", 120, 9000, 120, 140, 400, 800, { hitIntervalMs: 2000, burn: { damagePerSecond: 40, durationMs: 4000 }, fullAttackOnEach: true, style: "ranged", shootingRangeFactor: 2, switchesElement: { elements: ["fire", "lava"], everyMs: 3000 } }],
     ]);
-    // The number in its label stays the same when it switches (the level is only an indication of its strength).
-    expect(elementLevels(NPC_TYPES.find((t) => t.name === "Dragon")!.stats.elementXp).lava).toBe(99);
+    // The Dragon is for a group: its level is above that of any player.
+    expect(NPC_TYPES.find((t) => t.name === "Dragon")!.stats.level).toBeGreaterThan(MAX_LEVEL);
   });
 });
