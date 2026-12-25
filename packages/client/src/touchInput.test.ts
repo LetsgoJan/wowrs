@@ -23,12 +23,14 @@ function setup() {
   const moves: MoveInput[] = [];
   const mouse: string[] = [];
   const freeCamera = { on: false };
+  const zooms: number[] = [];
   const touch = new TouchInput({
     canvas: { clientWidth: W, clientHeight: H } as HTMLCanvasElement,
     session,
     send: (msg) => void sent.push(msg),
     onMove: (input) => void moves.push(input),
     freeCamera,
+    viewZoom: { zoomBy: (_, factor) => void zooms.push(factor) },
     mouse: {
       hasControlAt: (_, y) => y > 350,
       move: (at) => void mouse.push(at ? "move" : "away"),
@@ -36,7 +38,7 @@ function setup() {
       releaseItem: (_, at) => void mouse.push(at ? "release" : "drop"),
     },
   });
-  return { session, sent, moves, mouse, freeCamera, touch };
+  return { session, sent, moves, mouse, freeCamera, zooms, touch };
 }
 
 const to = (at: { x: number; y: number }, dx: number, dy: number) => ({ x: at.x + dx, y: at.y + dy });
@@ -123,6 +125,30 @@ describe("TouchInput", () => {
     expect(t.moves.at(-1)).toEqual(NO_INPUT);
     t.touch.down(3, LEFT, 10);
     expect(t.touch.visible()).toEqual([]);
+  });
+
+  it("zooms with two fingers on the same half, and does not walk or attack then", () => {
+    t.touch.down(1, RIGHT, 0);
+    t.touch.down(2, to(RIGHT, 50, 0), 10);
+    expect(t.touch.visible()).toEqual([]);
+    t.touch.move(2, to(RIGHT, 100, 0));
+    t.touch.move(1, to(RIGHT, 50, 0));
+    t.touch.update(20);
+    expect(t.zooms).toEqual([2, 0.5]);
+    t.touch.up(2, to(RIGHT, 100, 0), 30);
+    t.touch.up(1, to(RIGHT, 50, 0), 40);
+    expect(t.sent).toEqual([]);
+    t.touch.down(3, LEFT, 50);
+    expect(t.touch.visible()).toHaveLength(1);
+  });
+
+  it("does not zoom with a second finger next to a stick that is pushed", () => {
+    t.touch.down(1, LEFT, 0);
+    t.touch.move(1, to(LEFT, 40, 0));
+    t.touch.down(2, to(LEFT, 0, 60), 10);
+    t.touch.move(2, to(LEFT, 0, 90));
+    expect(t.zooms).toEqual([]);
+    expect(t.touch.visible()).toHaveLength(1);
   });
 
   it("does not attack with the free camera", () => {

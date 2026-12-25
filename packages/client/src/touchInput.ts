@@ -4,6 +4,7 @@ import type { FreeCamera } from "./freeCamera";
 import type { MouseInput } from "./mouseInput";
 import type { Session } from "./session";
 import { Stick, keysTowards, type VisibleStick } from "./sticks";
+import type { ViewZoom } from "./viewZoom";
 
 interface Point {
   x: number;
@@ -22,11 +23,19 @@ export interface TouchParts {
   freeCamera: Pick<FreeCamera, "on">;
   /** A finger on a button or a panel of the game does what the mouse does there. */
   mouse: Pick<MouseInput, "hasControlAt" | "move" | "press" | "releaseItem">;
+  viewZoom: Pick<ViewZoom, "zoomBy">;
+}
+
+/** A finger that zooms, together with another one. */
+interface PinchFinger {
+  id: number;
+  at: Point;
 }
 
 /**
  * Playing on a touch screen (see Controls in docs/DESIGN.md): a stick for walking under a finger on the left half of the
  * game, one for attacking on the right half. Every finger does its own thing, so both work together.
+ * Two fingers that land on the same half zoom.
  */
 export class TouchInput {
   private parts: TouchParts;
@@ -34,6 +43,8 @@ export class TouchInput {
   private attacking: Stick | null = null;
   /** The finger on a button or a panel, that works like the mouse. */
   private pointing: number | null = null;
+  /** The two fingers that zoom, or null. */
+  private pinch: [PinchFinger, PinchFinger] | null = null;
   /** Its own, so that a mouse lying next to a touch screen does not aim too. */
   private aiming = new Aiming();
 
@@ -69,13 +80,30 @@ export class TouchInput {
       this.pointing = id;
       mouse.move(at);
       mouse.press(at.x, at.y, 0, false, now);
-    } else if (at.x < canvas.clientWidth / 2) this.walking ??= new Stick(id, at);
-    else this.attacking ??= new Stick(id, at);
+      return;
+    }
+    if (this.pinch) return;
+    const left = at.x < canvas.clientWidth / 2;
+    const stick = left ? this.walking : this.attacking;
+    if (!stick) {
+      if (left) this.walking = new Stick(id, at);
+      else this.attacking = new Stick(id, at);
+    } else if (!stick.pushed) {
+      // A second finger next to one that did nothing yet: they zoom.
+      this.lost(stick.pointerId);
+      this.pinch = [{ id: stick.pointerId, at: stick.middle }, { id, at }];
+    }
   }
 
   move(id: number, at: Point): void {
     if (this.pointing === id) this.parts.mouse.move(at);
     for (const stick of [this.walking, this.attacking]) if (stick?.pointerId === id) stick.move(at);
+    const finger = this.pinch?.find((f) => f.id === id);
+    if (!finger) return;
+    const before = this.pinchWidth();
+    finger.at = at;
+    const { session, viewZoom } = this.parts;
+    if (session.shownMapId) viewZoom.zoomBy(MAPS[session.shownMapId], this.pinchWidth() / before);
   }
 
   /** A finger left the screen. On the stick for attacking without pushing it, it was a tap: one attack, with help to aim. */
@@ -86,8 +114,15 @@ export class TouchInput {
     this.lost(id);
   }
 
+  /** How far the two fingers that zoom are apart (pixels). */
+  private pinchWidth(): number {
+    const [a, b] = this.pinch!;
+    return Math.max(1, Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y));
+  }
+
   /** The game lost this finger: it lets go, without a tap or a click. */
   lost(id: number): void {
+    if (this.pinch?.some((f) => f.id === id)) this.pinch = null;
     if (this.pointing === id) {
       this.pointing = null;
       this.parts.mouse.releaseItem(0, null, false);
@@ -105,6 +140,7 @@ export class TouchInput {
 
   /** Lets go of everything; fingers that are still down do nothing until they land again. */
   cancel(): void {
+    this.pinch = null;
     for (const id of [this.pointing, this.walking?.pointerId, this.attacking?.pointerId]) if (id !== null && id !== undefined) this.lost(id);
   }
 

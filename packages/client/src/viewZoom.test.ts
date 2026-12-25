@@ -67,6 +67,27 @@ describe("ViewZoom", () => {
     expect(zoom.on(MAPS.town)).toBeGreaterThan(first);
   });
 
+  it("zooms out by itself on a small screen, also inside the houses, and in from there", () => {
+    const zoom = new ViewZoom();
+    zoom.fit({ width: 844, height: 270 });
+    expect(settled(zoom)).toBe(0.5);
+    for (const id of INTERIOR_IDS) expect(zoom.on(MAPS[id])).toBe(1);
+    zoom.wheel(MAPS.town, -50 * NOTCH);
+    expect(settled(zoom)).toBe(1.5);
+    zoom.fit({ width: 1920, height: 1080 });
+    expect(settled(zoom)).toBe(3);
+  });
+
+  it("zooms with two fingers within the same limits, not inside a house", () => {
+    const zoom = new ViewZoom();
+    zoom.zoomBy(MAPS[INTERIOR_IDS[0]], 2);
+    expect(settled(zoom)).toBe(1);
+    zoom.zoomBy(MAPS.town, 2);
+    expect(settled(zoom)).toBe(2);
+    zoom.zoomBy(MAPS.town, 0.1);
+    expect(settled(zoom)).toBe(1);
+  });
+
   it("understands a wheel that counts in lines", () => {
     const [pixels, lines] = [new ViewZoom(), new ViewZoom()];
     pixels.wheel(MAPS.town, -99);

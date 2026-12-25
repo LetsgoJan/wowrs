@@ -1,8 +1,8 @@
-import { INTERIOR_IDS, MAPS, type GameMap } from "@prymoris/shared";
+import { INTERIOR_IDS, MAPS, normalZoom, type GameMap, type ViewSize } from "@prymoris/shared";
 
-/** Inside a house the camera zooms in (see World and view in docs/DESIGN.md): the world is drawn this many times bigger. */
+/** Inside a house the camera zooms in (see World and view in docs/DESIGN.md): the world is drawn this many times bigger than in the normal view. */
 export const INTERIOR_ZOOM = 2;
-/** On the big maps the player zooms with the mouse wheel: from the normal view to this many times bigger. */
+/** On the big maps the player zooms with the mouse wheel or two fingers: from the normal view to this many times bigger. */
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 3;
 /** Turning the wheel this far (in pixels; one notch is about 100) goes from the normal view to 2 times bigger. */
@@ -16,18 +16,30 @@ const CLOSE_ENOUGH = 0.002;
 
 const INTERIOR_MAPS: ReadonlySet<GameMap> = new Set(INTERIOR_IDS.map((id) => MAPS[id]));
 
-/** How far the camera is zoomed in: chosen with the mouse wheel on the big maps, fixed inside a house. */
+/** How far the camera is zoomed in: chosen with the mouse wheel or two fingers on the big maps, fixed inside a house. */
 export class ViewZoom {
   /** What the player chose, and what is shown now (it glides there). */
   private chosen = MIN_ZOOM;
   private shown = MIN_ZOOM;
   private updatedAt: number | null = null;
+  /** The normal view: less than 1 on a small screen. */
+  private normal = 1;
+
+  /** The size of the screen now: a small one zooms out by itself (see normalZoom). */
+  fit(screen: ViewSize): void {
+    this.normal = normalZoom(screen);
+  }
 
   /** The mouse wheel turned over the game: up (negative) zooms in. Inside a house it does nothing. */
   wheel(map: GameMap, deltaY: number, deltaMode = 0): void {
-    if (INTERIOR_MAPS.has(map)) return;
     const pixels = deltaY * (PIXELS_PER_DELTA_MODE[deltaMode] ?? 1);
-    this.chosen = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.chosen * 2 ** (-pixels / WHEEL_PER_DOUBLING)));
+    this.zoomBy(map, 2 ** (-pixels / WHEEL_PER_DOUBLING));
+  }
+
+  /** Zooms in (more than 1) or out by this factor, as two fingers do. Inside a house it does nothing. */
+  zoomBy(map: GameMap, factor: number): void {
+    if (INTERIOR_MAPS.has(map)) return;
+    this.chosen = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.chosen * factor));
   }
 
   /** Lets the view glide to the chosen zoom; once per frame. */
@@ -40,6 +52,6 @@ export class ViewZoom {
 
   /** How many times bigger the world is drawn on this map now. */
   on(map: GameMap): number {
-    return INTERIOR_MAPS.has(map) ? INTERIOR_ZOOM : this.shown;
+    return this.normal * (INTERIOR_MAPS.has(map) ? INTERIOR_ZOOM : this.shown);
   }
 }

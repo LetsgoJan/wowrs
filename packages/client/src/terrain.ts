@@ -257,6 +257,7 @@ export function drawTerrain(
   const view = ctx.getTransform();
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = view.a < 1; // drawn smaller, leaving pixels out would make the ground flicker while walking
   for (const { cx, cy } of visible) {
     const key = `${cx},${cy}`;
     let chunk = chunks.get(key);

@@ -9,6 +9,7 @@ import {
   type ClientMessage,
   type BallState,
   type MoveInput,
+  normalView,
   CHAT_MAX_LENGTH,
   deathAdvice,
   TRIANGLE_TEXT,
@@ -146,7 +147,7 @@ const tutorialPanel = new TutorialPanel(() => localStorage);
 let socket: WebSocket | null = null;
 /** What the client knows of the game being played. */
 const session = new Session();
-/** How far the camera is zoomed in, with the mouse wheel. */
+/** How far the camera is zoomed in, with the mouse wheel or two fingers. */
 const viewZoom = new ViewZoom();
 // The free camera of a developer (see Free camera in docs/DESIGN.md): while it is on, the movement keys move it.
 const freeCamera = new FreeCamera();
@@ -354,9 +355,12 @@ function send(msg: ClientMessage): void {
   if (socket?.readyState === WebSocket.OPEN && session.myId) socket.send(JSON.stringify(msg));
 }
 
-/** Tells the server how large the screen is: it sends only what is near it. */
+/** The size of the game on the page (CSS pixels). */
+const screenSize = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
+
+/** Tells the server how much of the world is on the screen: it sends only what is near it. */
 function sendView(): void {
-  if (canvas.clientWidth > 0 && canvas.clientHeight > 0) send({ type: "view", width: canvas.clientWidth, height: canvas.clientHeight });
+  if (canvas.clientWidth > 0 && canvas.clientHeight > 0) send({ type: "view", ...normalView(screenSize()) });
 }
 window.addEventListener("resize", sendView);
 
@@ -586,7 +590,7 @@ void loadKeyboardLayout();
 
 const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade });
 mouse.listen();
-const touch = new TouchInput({ canvas, session, send, onMove: walk, freeCamera, mouse });
+const touch = new TouchInput({ canvas, session, send, onMove: walk, freeCamera, mouse, viewZoom });
 touch.listen();
 
 /** Lets go of every held key and of the sticks on a touch screen. */
@@ -619,6 +623,7 @@ function frame() {
   if (session.myId && session.mapId && session.shownMapId) {
     const now = performance.now();
     const shownMap = MAPS[session.shownMapId];
+    viewZoom.fit(screenSize());
     viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
     if (session.fallen) session.stepBatcher.clear();
@@ -642,7 +647,7 @@ function frame() {
     canvas.style.cursor = mouse.cursor(me !== null);
     // Sounds are heard around the middle of the screen: the own ball, or the free camera.
     const heardFrom = freeCamera.position ?? me;
-    if (heardFrom) sounds.flush({ x: heardFrom.x, y: heardFrom.y, width: canvas.clientWidth, height: canvas.clientHeight }, now);
+    if (heardFrom) sounds.flush({ x: heardFrom.x, y: heardFrom.y, ...normalView(screenSize()) }, now);
     // Also when the free camera is far from the own ball.
     worldMap.update(session.whereabouts(now), session.quests);
     if (me) {

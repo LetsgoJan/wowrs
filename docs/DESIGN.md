@@ -6,6 +6,9 @@
 - The mouse wheel zooms the camera: up zooms in to at most 3 times, down zooms out again, never further than the
   normal view (1 time). About eight notches go all the way, and the view glides to the new zoom. A player starts at the
   normal view; the zoom stays the same between the big maps until the page is reloaded.
+- On a small screen (a phone) the normal view is zoomed out, so far that the player sees at least 540 units both in width and
+  height: a bit further than it can shoot. The zoom levels above and the 2 times inside a house count from there. On a
+  touch screen two fingers zoom (see Controls).
 - Inside a house (see Insides of houses) the camera zooms in 2 times: the world is drawn twice as big, so a player
   sees a part half as wide and half as high. The mouse wheel does nothing there; outside again the player has the zoom
   from before. However far the camera is zoomed in, the texts above the balls (names, what E does, speech, coins) and the
@@ -23,7 +26,7 @@
 - The server runs at 20 ticks per second (50 ms per tick). After every tick it sends each player only
   what is near it: the balls and the work objects (fishing bubbles, stumps, ore rocks) on its screen and
   up to 300 units outside it (on every side), and the fire bullets that can fly into that. A dead player gets what is near the place where it died. The
-  client tells how large its screen is (1920 x 1080 until then, at most 5120 x 2880).
+  client tells how many units its screen shows in the normal view (1920 x 1080 until then, at most 5120 x 2880).
   To save data, a message has only what changed since the previous one to that player: a ball is sent whole
   when it comes near, after that only its values that changed, and nothing while it stays the same.
   A work object is sent when it comes near or changes. When nothing changed for a player at a tick, it gets no message at all. Places and speeds are sent to
@@ -1549,6 +1552,8 @@ combat style. Armour does nothing yet and is not shown.
   - A tap on the right half, without pushing the stick, is one attack with help to aim: at the closest NPC that the attack
     reaches in the active combat style and that can be hurt, with nothing in between that stops it. Without one it goes in the direction the
     player faces. It never aims at other players, so in the arena there is no help.
+  - Two fingers that land on the same half zoom like the mouse wheel: apart zooms in, together zooms out. Next to a stick that is
+    already pushed a second finger does nothing.
   - A stick shows while it is held. Pushed less than 12 pixels it does nothing.
   - A finger on a spell, a combat style or an open screen of the game does what the left mouse button does there.
   - When the player dies, or a window or text field takes the keyboard, the sticks let go until a finger lands again.
@@ -2283,8 +2288,8 @@ The attack on the village:
 None now.
 
 ## To do (decided, but for later)
-- Playing on a phone, held sideways. Done: the sticks (see Controls). Still to do: the view zooms out by itself on a small screen and
-  zooms with two fingers; buttons on the screen for what now needs a key, and a layout of the interface that leaves room for the thumbs;
+- Playing on a phone, held sideways. Done: the sticks (see Controls), and the view on a small screen (see World and view).
+  Still to do: buttons on the screen for what now needs a key, and a layout of the interface that leaves room for the thumbs;
   inventory, shop and bank, with a long press instead of Shift + click and the tooltip; the windows and texts ("Tap to talk"); trying it on real
   phones, and opening it full screen from the home screen.
 - An inside for the brewery, like the smithy.
