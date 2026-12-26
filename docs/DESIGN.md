@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, and marshTerrain.cjs those of the Delta Marsh (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -81,6 +81,9 @@
   | #6b7430 | moss | yes |
   | #2f7d52 | field of ferns | yes |
   | #8e8882 | ash ground | yes |
+  | #35483f | swamp wood | no |
+  | #a3a03c | reed bed | yes |
+  | #7ea24a | duckweed water | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -213,7 +216,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient and charred), the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -256,6 +259,9 @@
   crowns of two to three times the ordinary size, with thick roots and bits of moss, and young trees between them. Charred wood has bare black trees on dark ash; here and there a trunk still glows.
 - Moss is soft green cushions with bare earth here and there. A field of ferns is covered with ferns. Ash ground is grey ash with burnt branches and young
   green shoots. All are walkable, drawn flat and have no effect.
+- Swamp wood blocks like the other woods: grey-green crowns with strands of hanging moss, and roots that stand in dark water. A reed bed is wet ground full of
+  reeds, with a cattail here and there. Duckweed water is still, dark water, mostly covered by green duckweed, with lily pads where it is open.
+  Reeds and duckweed water are walkable and have no effect.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -508,12 +514,14 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast and Eldergrove are laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast, Eldergrove and the Delta Marsh are laid out this way; the other zones are older and do not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
 - To the mountains: grass, dark grass, heath or forest, stone, mountain. To the snow: heath, stone, snow.
-- Bog lies in heath, around ponds.
+- Bog lies in heath, around ponds, or in the dark grass of the marsh.
+- Along a river in the marsh: water, shallow water, reeds, dark grass, swamp wood. Pools of duckweed lie in reeds, dark grass or swamp wood.
+- From the marsh to a forest: dark grass, then moss or forest. Swamp wood and bog never touch those.
 - Kinds of wood: between two of birch, pine, ancient and charred wood always lies ordinary forest.
   - From the fire: hot floor or rock, ash ground with charred wood, dark grass or forest.
   - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
@@ -593,7 +601,16 @@ The Driftmoor Coast and Eldergrove are laid out this way; the other zones are ol
   There are none near the ancient tree. Three Ancient Ents come on top of these (see below).
 
 ### Delta Marsh
-- Where the river splits into arms and meets the sea: dark grass, pools and clumps of trees, with wooden walkways.
+- Where the river splits into arms and meets the sea, with wooden walkways.
+- It is laid out in big areas (packages/shared/scripts/marshTerrain.cjs; the arms of the river, the places, walkways and creatures keep their own land):
+  - along the sea mudflats (which slow players, see Hazards), with salt marsh behind them and around the beaches;
+  - along the arms of the river reeds, the widest in the west and the east;
+  - in the middle the Black Bog (which slows players too) with swamp wood and a pool of duckweed, and three smaller bogs;
+  - some big pools of duckweed, and swamp wood by the sunken temple, around the pools and in the east;
+  - along Eldergrove its moss and forest run on into the marsh; between all these dark grass.
+- One can walk through the whole marsh from west to east: in the south over the shallow water and the open grass north of the Kraken's Deep, outside the
+  range in which the Kraken attacks, and then over a footbridge, the only crossing of the last arm but one. The walkways of the stilt village
+  and Crocodile Bank cross the outer arms.
 - Places: the stilt village, the sunken temple with Hydras, Crocodile Bank with Marsh Crocodiles and the Kraken's Deep with the Kraken.
 - NPCs: Frogs, Mosquitoes, Leeches, Swamp Toads, Bog Trolls, Marsh Crocodiles and Hydras.
 
