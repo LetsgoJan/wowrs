@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -74,6 +74,13 @@
   | #85745e | mudflat | yes (slows players, see Hazards) |
   | #8b8f5a | salt marsh | yes |
   | #e2ba50 | grain field | yes |
+  | #7d7a3a | birch wood | no |
+  | #1c4a3f | pine wood | no |
+  | #2d3b12 | ancient wood | no |
+  | #1a1614 | charred wood | no |
+  | #6b7430 | moss | yes |
+  | #2f7d52 | field of ferns | yes |
+  | #8e8882 | ash ground | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -206,7 +213,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient and charred), the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -244,6 +251,11 @@
   grass, so it is clear that it is wet. Both are walkable. The cushions have a faint shadow only, so they do not look like something that blocks.
 - A mudflat is brown mud with a wet shine and gullies. A salt marsh has low plants in grey-green, yellow-green and brown, a little sea lavender,
   and winding creeks. A grain field has rows of ripe grain, with stubble where it is cut. All are walkable and drawn flat, also the gullies and creeks.
+- The woods of Eldergrove block like the forest, and are drawn the same way: a floor, almost covered by trees that hang a little over the edge. Birch wood has light,
+  yellow-green crowns with white trunks that stick out below them. Pine wood has dark blue-green, star-shaped crowns on brown needles. Ancient wood has
+  crowns of two to three times the ordinary size, with thick roots and bits of moss, and young trees between them. Charred wood has bare black trees on dark ash; here and there a trunk still glows.
+- Moss is soft green cushions with bare earth here and there. A field of ferns is covered with ferns. Ash ground is grey ash with burnt branches and young
+  green shoots. All are walkable, drawn flat and have no effect.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -306,6 +318,8 @@
   | shingle | driftwood, starfish |
   | heath | stones, mossy stones |
   | mudflat | driftwood, starfish, pebbles |
+  | moss | mushrooms, mossy stones |
+  | ash ground | stones |
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
@@ -313,7 +327,7 @@
 
 - Trees only stand where nobody can walk, at least 2 tiles from the edge, mostly in groups: pines on rock, snowy pines on
   snowy mountains and dead trees on inactive volcanoes. They look different from the choppable trees (see Jobs).
-- At most one decoration per 4 x 4 tiles. It stays off the edges between terrains, 3 tiles from forest, rock, chalk cliffs, mountains and
+- At most one decoration per 4 x 4 tiles. It stays off the edges between terrains, 3 tiles from forest and the other woods, rock, chalk cliffs, mountains and
   volcanoes (whose crowns and boulders hang over their edge), and away from spawns, altars, work places and everything else
   that stands on the map.
 
@@ -494,14 +508,21 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast is laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast and Eldergrove are laid out this way; the other zones are older and do not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
 - To the mountains: grass, dark grass, heath or forest, stone, mountain. To the snow: heath, stone, snow.
 - Bog lies in heath, around ponds.
+- Kinds of wood: between two of birch, pine, ancient and charred wood always lies ordinary forest.
+  - From the fire: hot floor or rock, ash ground with charred wood, dark grass or forest.
+  - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
+  - From the meadows: grass, dark grass, birch wood, forest.
+  - To the heart of an old forest: grass, dark grass, moss with ancient wood.
+  - Behind a beach: sand, dunes, light grass, grass, dark grass, pine wood.
+  - Moss and fields of ferns touch dark grass and wood, never grass or ash ground.
 - A cold shore, below the snow: snow, stone, shingle, sea. No sand and no grass.
-- Never next to each other: grass and snow, forest and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
+- Never next to each other: fire and green, grass and snow, forest or another wood and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
 - What people made (roads, villages, fields) may lie in every landscape, and may have straight edges. Fields lie by a farm or a village.
 
 ### Driftmoor Coast
@@ -552,7 +573,15 @@ The Driftmoor Coast is laid out this way; the other zones are older and do not a
 
 ### Eldergrove
 - The great forest in the middle and the south of the map, from the Fire Lands to the town. The river runs through it.
-- Balls cannot walk through forest, so it is a maze: winding trails of grass and glades between dense trees. Roads of ground (about 5 tiles wide) go from the
+- It is laid out in big areas (packages/shared/scripts/eldergroveTerrain.cjs; the places, lairs, roads and creatures keep their own land):
+  - in the north-west, along the Fire Lands, the Burnt Reach: charred wood on wide plains of ash;
+  - in the north, below Stonecrown and along the river, pine wood;
+  - in the middle, around the ancient tree, the Old Heart: ancient wood on moss;
+  - in the east, by the town and around Goblin Village, light birch wood with open meadows, and some more by the Great Plain in the west;
+  - fields of ferns between the river and the Forgotten Graves, and by the Witch's Hut;
+  - on the south coast a beach, dunes and a strip of meadow, with pine wood behind them, and two open places of moss along the Delta Marsh;
+  - between all these the ordinary forest.
+- Balls cannot walk through the woods: winding trails and open places lie between dense trees. Roads of ground (about 5 tiles wide) go from the
   bridges to the mountain pass, the Great Plain and the Delta Marsh.
 - Places (only scenery, but for the ancient tree):
   - the ancient tree: one giant tree (radius 70) in the grove, an open place of light grass with a natural shape (43 to 50 tiles from the tree to its edge),
