@@ -41,10 +41,7 @@
   town from docs/town.png. Every pixel is one tile of 10 x 10 units. After changing an image, run
   `npm run generate:map -w @prymoris/shared`. The colors below hold for both maps. The image of Frelyord is not drawn
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
-  (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
-  packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it (`npm run generate:town -w @prymoris/shared`). It also draws
-  docs/sketches/map-update.svg: the map with a number and a name for every place.
+  (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map).
 - Pixel colors:
 
   | Color | Meaning | Walkable |
@@ -151,34 +148,6 @@
   | #9e9e9e | Granite Golem spawn | yes |
   | #8f6910 | high lamp (see Quests) | no (the lamp) |
   | #c49832 | low lamp (see Quests) | yes |
-  | #104081 | Salamander spawn | yes |
-  | #3587b6 | Lava Serpent spawn | yes |
-  | #5aceeb | Cave Bear spawn | yes |
-  | #7f61a8 | Dire Boar spawn | yes |
-  | #a4a8dd | Frost Archer spawn | yes |
-  | #c9ef9a | Marsh Crocodile spawn | yes |
-  | #2682cf | Griffin spawn | yes |
-  | #4bc98c | Hellhound spawn | yes |
-  | #705cc1 | Obsidian Knight spawn | yes |
-  | #95a3f6 | Basilisk spawn | yes |
-  | #baeab3 | Giant Spider spawn | yes |
-  | #177de8 | Ice Golem spawn | yes |
-  | #3cc4a5 | Siren spawn | yes |
-  | #6157da | Djinn spawn | yes |
-  | #869e97 | Phoenix spawn | yes |
-  | #abe5cc | Ember Wyrm spawn | yes |
-  | #d07889 | Burrower spawn | yes |
-  | #2dbfbe | Forest Guardian spawn | yes |
-  | #5252f3 | Sabertooth spawn | yes |
-  | #7799b0 | Sea Serpent spawn | yes |
-  | #9ce0e5 | Thunderbird spawn | yes |
-  | #c173a2 | Inferno Titan spawn | yes |
-  | #1ebad7 | Volcano Colossus spawn | yes |
-  | #434d94 | Mountain King spawn | yes |
-  | #6894c9 | Wyvern spawn | yes |
-  | #8ddb86 | Frost Giant spawn | yes |
-  | #b26ebb | Kraken spawn | yes |
-  | #d7b5f0 | Tempest Lord spawn | yes |
 
 - No terrain is drawn in its legend color: every terrain has its own texture, described below. The grass is drawn in calmer greens
   (dark grass #2e5a2b, grass #4c8b3a, light grass #8cc152) with a texture of small color
@@ -298,9 +267,11 @@
   that stands on the map.
 
 ## Starter town
-- The starter town is called Driftmoor. It is a settlement on the coast, on its own map (docs/town.png, 1960 x 1250 tiles). The
-  town lies right of the middle of the map (about tile (1449, 613)), with the forest lake and Eldergrove west and south of it, the Driftmoor Coast east
-  and south-east, and the mountains of Stonecrown and Frostpeak around it in the north (see Zones).
+- The starter town is called Driftmoor. It is a settlement on the coast, on its own map (docs/town.png, 980 x 1250 tiles). The
+  town and everything that belongs to it (described here) lie in 490 x 420 tiles on the right, from tile
+  row 400 down; south of it is the Driftmoor Coast, west of both is Eldergrove, and north of all are
+  Stonecrown and Frostpeak (see Zones). The beach of the town goes on to the north and then bends to the east,
+  where the sea leaves the map.
   The town itself is not rectangular: a wooden wall (2 tiles thick) follows an irregular, rounded
   outline of about 170 tiles across, with a bend outward around the arena in the north-west. Inside are about 16 big houses (roughly 12 to 30 tiles per
   side), in many shapes (rectangles, L, T, U, H and Z shapes, a house with an annex, houses with cut-off
@@ -315,19 +286,25 @@
   - A player in the town (inside the wall, or on a gate) never hurts an NPC outside it: not with a swing, and not with a
     projectile (also not one shot from outside before it came in). The NPC still fights back. Outside the town players
     fight as usual.
-  Outside the gates the streets go on: west to the fishing pier and over the river, to the middle of the map and the mountain pass; north between the
-  quarry and the frozen lake into the mountains; south into Eldergrove; east past the woodcutter to the coast road.
+  Outside the gates the streets go on: west past the woodcutter into Eldergrove, north to the
+  mountains, south to the Driftmoor Coast, east to the beach and the pier.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
   with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank, the General Store and the barracks lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
-- Just outside the west gate a wooden pier goes into the forest lake: the fishing spot.
+- From the beach a wide wooden pier (9 tiles) goes far into the sea, with 3 big ships along it
+  (about 26 to 42 tiles long, with a pointed bow).
 - Outside the wall lies grass of very different widths, with bays, tongues of forest and a few groves:
   the edge of the forest is nowhere a straight line.
-- East of the town and a little to the south a big clearing (about 130 x 140 tiles) with the woodcutter's
-  hut (a small house with a door) in the middle and 60 choppable trees around it; the east
-  street passes north of it on its way to the coast.
-- North of the town the north street goes up into the mountains, with a place on both sides: on the left the quarry, a large stone
-  clearing with 24 ore rocks; on the right the frozen lake (4 ice spots on it), at the end of a branch of the snowy mountains of Frostpeak.
+- West of the town and a little to the south, in the forest, a big clearing (about 130 x 140 tiles) with the woodcutter's
+  hut (a small house with a door) in the middle and 60 choppable trees around it; the west
+  street winds past the hut and goes on between the trees into Eldergrove.
+- North of the town, behind a strip of forest, a mountain range fills the map from west to the
+  coast: rock on the left (west), snowy mountains on the right (east). The north-south street
+  winds through the forest and enters the mountains between two places, with a side road to each:
+  to the left the quarry, a large stone clearing (about 96 x 74 tiles) with 24 ore rocks;
+  to the right and further north a snowy valley with the frozen lake (4 ice spots on it), with snowy
+  ground and patches of snow around it. The snowy mountains around the lake are a southern branch of
+  those of Frostpeak: there is no rock between them. Between the two a pass goes on to the north, into Stonecrown.
 - Landmarks, only to look at and to find the way, drawn from above with simple shapes:
   - a fountain (radius 45) in the middle of the square: a wide stone basin with a smaller basin on a pillar in the middle.
     Drops of water spout from it and fall into the basin, where they make rings that spread and fade (only visual,
@@ -336,16 +313,16 @@
     with striped awnings in 6 looks, each with its goods (fruit, fish on ice, rolls of cloth, pots, bread and cheese,
     flowers); neighbours never look the same. There is room for a ball between them;
   - a well on the grass in the north-west of the town, with a path of ground (3 tiles wide) to the north street;
-  - a lighthouse on the headland in the far east (with its light out to sea);
+  - a lighthouse at the end of the pier (with its light out to sea);
   - a campfire with logs to sit on by the woodcutter's hut;
   - a signpost just outside the north, south and west gates, beside the road, that points out along it, with where it
     goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
 - One house on the east side of the square is the bank (see Bank): "Bank" above its door, and the Banker
   inside (see Insides of houses). Its door is on its west side, 2 tiles south of the north-west corner.
-- The L-shaped house west of the square, next to the kitchen (from tile (1372, 631)), is the General Store (see General
+- The L-shaped house west of the square, next to the kitchen (from tile (690, 705)), is the General Store (see General
   Store): "General Store" above its door, and the Shopkeeper inside (see Insides of houses). Its door is on the north side
   of its north wing.
-- The big L-shaped house in the north-west of the town (from tile (1378, 549)) is the barracks (see Barracks): "Barracks"
+- The big L-shaped house in the north-west of the town (from tile (696, 623)) is the barracks (see Barracks): "Barracks"
   above its door on the south side, and the Captain inside (see Insides of houses). A back door in its north wall leads to
   the arena (see Arena), a hexagon of sand with its own wall, inside the wall of the town.
 - Three houses of the town have a job: the smithy (furnace), the kitchen (fireplace) and the
@@ -455,32 +432,31 @@
 - A zone is a named part of a map. When a player walks into a zone (or joins in it), its name shows big above the
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
-- On the map of the town there are nine zones: the Driftmoor Coast, the Rocky Shore, Eldergrove, the Delta Marsh, the Great Plain, Stonecrown, Frostpeak, the Fire Lands and the Lava Lands. Outside them, on the map of the
-  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". The four lands next to the town have their own music, the others that of the land they are most like (see Audio).
+- On the map of the town there are four zones: the Driftmoor Coast, Eldergrove, Stonecrown and Frostpeak. Outside them, on the map of the
+  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Each has its own music (see Audio).
   In Frelyord every biome is a zone (see Frelyord); the meadow in the middle is in none, and the zones of Frelyord have the music of Frelyord. A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
-  the mountains and towards the town. The town, the woodcutter's clearing, the quarry, the frozen lake
-  and the fishing pier are in no zone.
+  the mountains and towards the town. The town, the woodcutter's clearing, the quarry and the frozen lake
+  are in no zone.
 
-- One big river begins at the glacier of Frostpeak. It goes east, under the road, and then winds south: through the mountain lake, the
-  forest lake and Eldergrove, to the Delta Marsh, where it splits into many arms that end in the sea. It blocks as water; there are four
-  bridges over it: in Frostpeak, on the main road of Stonecrown, west of the town and in the south of Eldergrove.
-- Trails lead somewhere: to a place, to another trail, or to a lair. A lair is a clearing at the end of a trail where always the same kind of creature lives.
-- The most striking places have a drawing of their own over the tiles they are built of, only to look at (what blocks is in the tiles): the windmill with sails that turn, the tents of the
-  nomads, the skeletons of the whale, the dragon and the mammoths, the graves, the closed gate of the city, the lone oak, the gallows tree, giant mushrooms, the Moonwell, crystals, the
-  nest of the Phoenix, webs, two thrones, the obsidian altar, the old forge, the mark in the Titan's Arena, and steam above the hot spring and the geysers.
-- The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
-  Creatures of a lair stay at the end of their own trail.
+- A river connects two zones: it leaves the mountain lake in Stonecrown, crosses the main valley and the
+  southern valleys, runs through the forest lake of Eldergrove and past the ancient tree, and ends in the sea in
+  the south. It blocks as water, but wherever a road or trail crosses it there is a ford of shallow water.
 
 ### Driftmoor Coast
-- The land along the sea in the east, from Frostpeak down to the big island in the south-east,
+- The land south of the town, on the same map (from about tile row 830 down, tile column 490 to 980): about 400 x 400 tiles of land,
   where the quest Forty Paces takes place (see Quests).
-- A long beach with bays and headlands. In the south-west it goes over into the Rocky Shore. In the sea lie a big and a few small islands; a
-  sandbank of shallow water leads to the big one, the small ones cannot be reached.
-- The old coast road runs along the whole land from north to south: past the mill, the stone circle, the inn and the fishing village, and along the moor to the
-  Rocky Shore. The road from the east gate of the town and the one from the starting zone come out on it.
+- The beach of the town goes on to the south, and then winds in wide bays and headlands to the west, to
+  Eldergrove. Halfway a cape of stone and rock sticks out to the south, with sea on three sides. West of it
+  a big mass of rock lies in the sea, close to the beach: ships go through the pass between them. Both sides of the pass are
+  ragged: points and coves of stone with cliffs of rock, boulders in the sea in front of them, and beaches with patches of shallow water.
+  The pass itself is deep water, at least 16 tiles wide. Elsewhere the strip of shallow water is wider in some places. In the sea lie a big and a small island; a sandbank of shallow water
+  leads to the big one, the small one cannot be reached.
+- The south street of the town goes on as the old coast road: through the forest, past the fishing
+  village and along the moor to the beach west of the cape. From there the way to Eldergrove goes over the beach.
+  A side road goes to the cape; the way onto it is east of the rocks at its end.
 - The land is grass, with light meadows by the village, groves, ridges of rock and
-  ponds of deep water (they block). In the middle lies the moor (dark grass).
+  ponds of deep water (they block). In the middle lies the moor (dark grass). Forest closes the north and west side.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
@@ -489,71 +465,74 @@
     sea); everything walks over the nets, the buoys, the rope and the anchor. The three racks next to each other block as one rectangle;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
-  - the lighthouse, the windmill farm, the whale bones, the stone circle, the sunken harbour, the tide pools with crabs, the old inn and the gallows tree full of crows (only scenery for now);
-  - in the Rocky Shore, the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
-  - also there, two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
+  - the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
+  - two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the starting zone: a clearing in the forest in the north-west, where new characters begin (see The starting zone). A
     road leads from it to the coast road.
-- NPCs. In the starting zone: 6 Baby Goblins, 5 Baby Mosquitoes and 4 Baby Crows, away from where new characters
-  begin, from the Wizard and from the way between them. Further Baby creatures, Goblins, Crows and Crabs in the south; in the north also Turtles and Sea
-  Lions on the beaches. In the bay in the north-east lives the Sea Serpent. They live away from the roads.
-
-### Rocky Shore
-- The rocks between the Driftmoor Coast and Eldergrove, on both sides of the pass that ships sail through: a coast of stone and cliffs with small beaches, a cape with lamps, and a
-  big mass of rock in the sea. The pass itself is deep water and stays open.
-- Places: the cape, the smugglers' cave, the old watchtower and Sirens' Rock, where two Sirens live.
-- NPCs: Crabs, Turtles, Sea Lions, Gollums, Water Spirits and a few Sharks. None on the way of Forty Paces.
+- NPCs (71 in all). In the starting zone: 6 Baby Goblins, 5 Baby Mosquitoes and 4 Baby Crows, away from where new characters
+  begin, from the Wizard and from the way between them. Near the town, north of the fishing village: 6 Baby Goblins, 4 Baby Crows and 5 Baby
+  Mosquitoes on the grass and 7 Baby Crabs on the beach. Further on, to the west, NPCs of
+  Frelyord: 12 Goblins on the moor, 12 Crabs on the beaches and 10 Crows on the cape, the rocks and the beach in the west.
+  They live away from the roads: a player on the coast road, the beach to the west or the cape does not come
+  within their aggro range.
 
 ### Eldergrove
-- The great forest in the middle and the south of the map, from the Fire Lands to the town. The river runs through it.
-- Balls cannot walk through forest, so it is a maze: winding trails of grass and glades between dense trees. Roads of ground (about 5 tiles wide) go from the
-  bridges to the mountain pass, the Great Plain and the Delta Marsh.
-- Places (only scenery, but for the ancient tree):
-  - the ancient tree: one giant tree (radius 70) in the grove, an open place of light grass with a natural shape (43 to 50 tiles from the tree to its edge),
-    in the middle of the forest, west of the river. It can wake up (see The Eldergrove Ancient);
-  - the forest lake, with the fishing pier of the town, and the abandoned lumber camp, deep in the west;
-  - the Witch's Hut, Mushroom Hollow, the Fallen Giant, the Moonwell, the Forgotten Graves, the Scorched Grove and the Treehouses;
-  - the Webwood with Giant Spiders, the Seat of the Forest Guardian, the Boar Wallow with Dire Boars, and Goblin Village with ordinary Goblins, close to the town.
-- NPCs: near the town Baby creatures, Goblins, Mosquitoes, Crows and Frogs; further west Wolves, Ents, Bog Trolls, Dire Boars, Mountain Trolls and Elder Ents.
-  There are none near the ancient tree. Three Ancient Ents come on top of these (see below).
+- The great forest west of the town and the Driftmoor Coast, on the same map (about tile column 0 to 490, from tile row 510 down):
+  as large as both together, meant for a quest story later. Its places are only scenery for now.
+- Balls cannot walk through forest, so it is a maze: winding trails of grass and small glades between
+  dense trees. Every trail can be reached; some are dead ends. In the east the grass is green, deep in
+  the west it is dark grass; in between they run into each other.
+- There are two roads in: the west road of the town, past the woodcutter, and the beach of the
+  Driftmoor Coast, where a road goes into the forest. Besides these there are narrow passages of grass (about 4 tiles wide, not real paths) between the trees: one
+  to the grass around the town, north of the woodcutter's clearing, and two to the south of the Driftmoor Coast. The roads lead to the main path (ground, about 5 tiles wide), a large loop through
+  the forest. Narrower paths of ground lead from the loop to the places and to the beach.
+- Two passes lead north into Stonecrown: from the forest lake and from the dark north-west. In the north the forest ends at the rock of the mountains, in the south at a beach with quiet bays, which
+  goes on from the beach of the Driftmoor Coast. A small island and the rocks in the sea cannot be reached.
+- Places:
+  - the ancient tree: one giant tree (radius 70) in the middle of the grove, an open place of light grass with a
+    natural shape (43 to 55 tiles from the tree to its edge), at the heart of the loop. It can wake up (see The Eldergrove Ancient);
+  - the forest lake, in the north, with a small island that can be reached through a ford of
+    shallow water;
+  - the abandoned lumber camp: three huts around a bare yard, in the north-east;
+  - the ruin: broken stone walls around a floor of stones, in the north-west;
+  - the swamp: dark grass with pools of deep water (they block) and clumps of trees, deep in the west.
 
-### Delta Marsh
-- Where the river splits into arms and meets the sea: dark grass, pools and clumps of trees, with wooden walkways.
-- Places: the stilt village, the sunken temple with Hydras, Crocodile Bank with Marsh Crocodiles and the Kraken's Deep with the Kraken.
-- NPCs: Frogs, Mosquitoes, Leeches, Swamp Toads, Bog Trolls, Marsh Crocodiles and Hydras.
-
-### The Great Plain
-- Open grass in the south-west, down to the sea. It is quiet on purpose: few places and few creatures.
-- Places: the lone oak, the sleeping stones and the nomad camp; on its beach the net mender, and in the sea Treasure Island. Sandbanks lead to that and to Castaway Island.
-- NPCs: Mountain Goats, Crows, Wolves, Dire Boars and Griffins.
-
-### Fire Lands and Lava Lands
-- One range of dark mountains in the north-west. In its middle, against the north edge of the map, are the Lava Lands: the great volcanoes, with the most lava,
-  super hot floor and 14 fire spitters (see Hazards). Rivers of lava flow from there in all directions into the Fire Lands around it, with valleys of hot floor, many small volcanoes and much less lava.
-  A narrow edge of rock lies between the Fire Lands and the green lands, open only where a road goes through.
-- Places in the Fire Lands: the obsidian spires, the geyser field, the old forge, the dragon bones, the burnt village and the nest of the Phoenix. In the Lava Lands: the
-  arena of the Inferno Titan, the Volcano Colossus and a hidden obsidian altar.
-- NPCs: Fire Imps, Lava Gollums, Fire Elementals, Salamanders, Magma Golems and Lava Serpents, and in their lairs Hellhounds, the Ember Wyrm and the Obsidian Knight.
+- NPCs (59 in all), on the trails and in the glades. In the east: 6 Baby Goblins, 5 Baby Mosquitoes and 4
+  Baby Crows. In the middle: 10 Goblins, 10 Mosquitoes and 7 Crows. Deep in the west: 9 Wolves and 8 Ents.
+  All but the baby NPCs live away from the main path: a player on it does not come within their aggro
+  range. There are none near the ancient tree or on the island in the lake. Three Ancient Ents come on top of these (see below).
 
 ### Stonecrown
-- The rocky mountains between the Fire Lands and the town, and a second part between Frostpeak and the Driftmoor Coast. North of them, where the snow starts, is Frostpeak.
-- The mountain pass: a road from the middle of the map to the north edge. It ends at the wall of a city with a closed gate: that city comes later. Nobody can get past it.
-- Between the rocks is a network of valleys, ravines and glades, with grass, dark grass and stone. It is quieter than the forest.
-- Places (only scenery for now): the mountain lake, the abandoned mine, the ruin, the broken pass gate, the hall of the Mountain King and Thunder Peak with the Thunderbird.
-- NPCs: Mountain Goats, Harpies, Mountain Trolls, Stone Golems, Storm Spirits, Cave Bears, Granite Golems and Griffins, and in their lairs the Basilisk, the Burrower, a Djinn and
-  the Tempest Lord. On the roads inside the mountains, other than those of ground and the pass, players do come within the aggro range of NPCs.
+- The rocky mountains in the north (about tile row 210 to 400, and in the west and the middle to about 510, down
+  to Eldergrove). North of them, where the snow starts, is Frostpeak. Both are for
+  players with an average level of 40 to 55 in every element (total level 280 to 385).
+- There are three ways into the mountains, all into Stonecrown: the pass between the quarry and the frozen lake, from the end of the north
+  street of the town, and two passes from Eldergrove: a road north of the forest lake, and a trail deep in the west.
+- Between the rocks is a network of valleys, ravines (some are dead ends) and glades. They
+  have grass, dark grass and stone. A road makes a loop through the main
+  valleys of both zones: ground in Stonecrown, stone in Frostpeak. Narrower roads lead to the places.
+- Places (only scenery for now):
+  - the mountain lake, in the middle of the low valleys;
+  - the abandoned mine, in the south-west: a tunnel into the rock with wooden frames and planks.
+- The southern valleys, between the main valleys and Eldergrove: winding ravines between glades of grass, dark
+  grass and stone, with several dead ends and six connections to the valleys north of them.
+- NPCs (67): 23 Mountain Goats (mostly in pairs), 20 Harpies, 10 Snow Leopards, 8 Stone Golems by the mine and in
+  stony glades and 6 Mountain Trolls in the far west. Only the three passes are safe: no
+  NPC comes near them. On the roads inside the mountains players do come within the aggro range of NPCs.
 
 ### Frostpeak
-- The snowy mountains in the north-east, with a branch down to the frozen lake (which is in no zone itself).
+- The snowy mountains north of Stonecrown, over the whole width of the map (tile row 0 to about 210), and in the
+  east a branch down to the frozen lake (which is in no zone itself). For players of the same level as Stonecrown.
+- It can only be entered from Stonecrown, through the valleys and by the road.
 - The valleys have snowy ground, with drifts of snow (which slow players, see Hazards) along the sides.
 - Places (only scenery for now):
-  - the glacier, in the west: a large field of ice, where the river begins;
+  - the glacier, in the north-west: a large field of ice;
   - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
     gates in the north and the south;
   - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
-    rock with one way in;
-  - the crystal cave, the mammoth graveyard with Mammoths, the hot spring, the throne of the Frost Giant and the lookout of the Frost Archers above the town.
-- NPCs: Snow Foxes, Snow Leopards, Storm Spirits, Frost Wraiths, Yetis and Mammoths, the Dragon in its nest, and in their lairs the Sabertooth and the Ice Golem.
+    rock with one way in.
+- NPCs (43): 15 Storm Spirits on the glacier and the high snow, 9 Mountain Trolls, 9 Stone Golems in the
+  fortress and in stony glades, 7 Snow Leopards, 2 Mountain Goats and the Dragon in its nest.
 
 ## Frelyord
 - Frelyord is a magic land, a round island in the sea. In the middle is a safe meadow (radius 46 tiles) with
@@ -791,7 +770,8 @@
   takes most of their health without the element with the 50% bonus. The Dragon beats any single player; a group of 5 around level
   55, or 4 around level 65, with the 50% bonus (water while it is
   fire, air while it is lava) wins.
-- The strong NPCs of the lands around the town, for the middle of the game and later (where they live: see Zones). The strongest live alone in a lair or at a place of their own. Those for the middle of the game:
+- NPCs that come with the bigger map. They are made, but live nowhere yet, so players see them in no list (the help, the
+  Bestiary, the rankings); their names are already forbidden for players. Those for the middle of the game:
 
   | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
   |---|---|---|---|---|---|---|---|---|---|---|
@@ -1576,7 +1556,7 @@ combat style. Armour does nothing yet and is not shown.
 ### World map
 - The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole
   town map), like an old map in ink and soft colors: the land, roads, rivers and houses, with small trees, mountains and waves.
-  The Fire Lands and the Lava Lands have ash and lava colors. It is made from the map data, so it changes along with the world. It fits on a laptop screen without scrolling.
+  It is made from the map data, so it changes along with the world. It fits on a laptop screen without scrolling.
 - The window has two tabs: "Driftmoor" (the map above) and "Frelyord". It opens on the tab of the map the player is on
   (inside a house: Driftmoor; on the title screen: Driftmoor).
 - Frelyord has to be explored: its tab shows only what the player explored, the rest is bare parchment; the explored
@@ -1601,7 +1581,7 @@ combat style. Armour does nothing yet and is not shown.
 - Developers also see the living Ancient Ents (see The Eldergrove Ancient) on the Driftmoor tab, as orange dots with their name. The server sends
   their places to nobody else.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
-- Names on the map: Driftmoor, its nine zones, and the Woodcutter, the Quarry and the Frozen lake.
+- Names on the map: Driftmoor, its four zones, and the Woodcutter, the Quarry and the Frozen lake.
 - The map does not give away the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
   it shows the land around them instead.
 
@@ -2404,9 +2384,9 @@ The attack on the village:
 - Explorer (do everything once):
   - Town Life: find each of the seven NPCs that teach a job, and hand in 5 for each (see Tutorial tasks).
   - Quests: Forty Paces.
-  - Lands: set foot in Driftmoor Coast (Fishing Village, a secret: the pirate outpost), Rocky Shore (The Cape), Eldergrove (Forest Lake,
-    Lumber Camp, The Ancient Tree), Delta Marsh, The Great Plain, Stonecrown (Mountain Lake, Abandoned Mine, The Ruin), Frostpeak (The
-    Glacier, The Fortress, a secret: the dragon's nest), Fire Lands and Lava Lands. Who found The Swamp, that is gone, has found the Delta Marsh.
+  - Lands: set foot in Driftmoor Coast (Fishing Village, The Cape, a secret: the pirate outpost), Eldergrove (Forest Lake,
+    Lumber Camp, The Ruin, The Swamp, The Ancient Tree), Stonecrown (Mountain Lake, Abandoned Mine) and Frostpeak (The
+    Glacier, The Fortress, a secret: the dragon's nest).
   - Frelyord: unlock teleporting, and the spell of each altar.
   - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses, and
     without the Giant, who cannot really be defeated). Choosing it lists them, with how

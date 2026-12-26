@@ -3,7 +3,7 @@ import { meleeOnly } from "@prymoris/shared";
 import { DEFAULT_PLAYER_STATS, emptyInventory, perElement, playerMaxHealth, tileCenter, xpForLevel } from "@prymoris/shared";
 import { GOBLIN, mapFromRows, openMap } from "./testBalls";
 import { World } from "./world";
-import { TOWN_LAYOUT_2_SHIFT, TOWN_LAYOUT_3_SHIFT, TOWN_LAYOUT_4_SHIFT, TOWN_LAYOUT_5_SHIFT, toLayout6, parseProgress, serializeProgress, type SavedProgress } from "./progress";
+import { TOWN_LAYOUT_2_SHIFT, TOWN_LAYOUT_3_SHIFT, TOWN_LAYOUT_4_SHIFT, TOWN_LAYOUT_5_SHIFT, parseProgress, serializeProgress, type SavedProgress } from "./progress";
 
 const MAP = openMap(20);
 const SPAWN = { x: tileCenter(10), y: tileCenter(10) };
@@ -125,18 +125,13 @@ describe("parseProgress", () => {
 
   it("moves a position in the starter town saved before it grew to the same spot in the new town", () => {
     const old = JSON.stringify(saved({ mapId: "town", position: { x: 100, y: 200 } }));
-    expect(parseProgress(old, "water").position).toEqual(toLayout6({ x: 100 + TOWN_LAYOUT_2_SHIFT.x + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y + TOWN_LAYOUT_5_SHIFT.y }));
+    expect(parseProgress(old, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_2_SHIFT.x + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_2_SHIFT.y + TOWN_LAYOUT_5_SHIFT.y });
     const layout2 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 2 });
-    expect(parseProgress(layout2, "water").position).toEqual(toLayout6({ x: 100 + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_5_SHIFT.y }));
+    expect(parseProgress(layout2, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_3_SHIFT.x + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_5_SHIFT.y });
     const layout3 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 3 });
-    expect(parseProgress(layout3, "water").position).toEqual(toLayout6({ x: 100 + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_5_SHIFT.y }));
+    expect(parseProgress(layout3, "water").position).toEqual({ x: 100 + TOWN_LAYOUT_4_SHIFT.x, y: 200 + TOWN_LAYOUT_5_SHIFT.y });
     const layout4 = JSON.stringify({ ...saved({ mapId: "town", position: { x: 100, y: 200 } }), townLayout: 4 });
-    expect(parseProgress(layout4, "water").position).toEqual(toLayout6({ x: 100, y: 200 + TOWN_LAYOUT_5_SHIFT.y }));
-    // Layout 6: the town went its own way, and the rest of the land another.
-    const layout5 = (x: number, y: number) => parseProgress(JSON.stringify({ ...saved({ mapId: "town", position: { x, y } }), townLayout: 5 }), "water").position;
-    expect(layout5(7665, 7015)).toEqual({ x: 14485, y: 6275 }); // in front of the Wizard, on the square
-    expect(layout5(7165, 4855)).toEqual({ x: 14485, y: 4525 }); // the miner
-    expect(layout5(8565, 9685)).toEqual({ x: 18365, y: 9685 }); // the fishing village
+    expect(parseProgress(layout4, "water").position).toEqual({ x: 100, y: 200 + TOWN_LAYOUT_5_SHIFT.y });
     // Not in Frelyord, and not without a position.
     expect(parseProgress(JSON.stringify(saved({ mapId: "frelyord", position: { x: 100, y: 200 } })), "water").position).toEqual({ x: 100, y: 200 });
     // Saved on the map by its old name: the same spot in Frelyord.

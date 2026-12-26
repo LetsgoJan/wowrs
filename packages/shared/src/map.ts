@@ -119,34 +119,6 @@ export const MARKERS = [
   "graniteGolemSpawn",
   "highLamp",
   "lowLamp",
-  "salamanderSpawn",
-  "lavaSerpentSpawn",
-  "caveBearSpawn",
-  "direBoarSpawn",
-  "frostArcherSpawn",
-  "marshCrocodileSpawn",
-  "griffinSpawn",
-  "hellhoundSpawn",
-  "obsidianKnightSpawn",
-  "basiliskSpawn",
-  "giantSpiderSpawn",
-  "iceGolemSpawn",
-  "sirenSpawn",
-  "djinnSpawn",
-  "phoenixSpawn",
-  "emberWyrmSpawn",
-  "burrowerSpawn",
-  "forestGuardianSpawn",
-  "sabertoothSpawn",
-  "seaSerpentSpawn",
-  "thunderbirdSpawn",
-  "infernoTitanSpawn",
-  "volcanoColossusSpawn",
-  "mountainKingSpawn",
-  "wyvernSpawn",
-  "frostGiantSpawn",
-  "krakenSpawn",
-  "tempestLordSpawn",
 ] as const;
 export type Marker = (typeof MARKERS)[number];
 
@@ -293,34 +265,6 @@ export const MAP_LEGEND: readonly { item: MapItem; color: string; code: string }
   { item: "graniteGolemSpawn", color: "#9e9e9e", code: "Θ" },
   { item: "highLamp", color: "#8f6910", code: "Λ" },
   { item: "lowLamp", color: "#c49832", code: "Ξ" },
-  { item: "salamanderSpawn", color: "#104081", code: "Ā" },
-  { item: "lavaSerpentSpawn", color: "#3587b6", code: "Ă" },
-  { item: "caveBearSpawn", color: "#5aceeb", code: "Ą" },
-  { item: "direBoarSpawn", color: "#7f61a8", code: "Ć" },
-  { item: "frostArcherSpawn", color: "#a4a8dd", code: "Ĉ" },
-  { item: "marshCrocodileSpawn", color: "#c9ef9a", code: "Ċ" },
-  { item: "griffinSpawn", color: "#2682cf", code: "Č" },
-  { item: "hellhoundSpawn", color: "#4bc98c", code: "Ď" },
-  { item: "obsidianKnightSpawn", color: "#705cc1", code: "Đ" },
-  { item: "basiliskSpawn", color: "#95a3f6", code: "Ē" },
-  { item: "giantSpiderSpawn", color: "#baeab3", code: "Ĕ" },
-  { item: "iceGolemSpawn", color: "#177de8", code: "Ė" },
-  { item: "sirenSpawn", color: "#3cc4a5", code: "Ę" },
-  { item: "djinnSpawn", color: "#6157da", code: "Ě" },
-  { item: "phoenixSpawn", color: "#869e97", code: "Ĝ" },
-  { item: "emberWyrmSpawn", color: "#abe5cc", code: "Ğ" },
-  { item: "burrowerSpawn", color: "#d07889", code: "Ġ" },
-  { item: "forestGuardianSpawn", color: "#2dbfbe", code: "Ģ" },
-  { item: "sabertoothSpawn", color: "#5252f3", code: "Ĥ" },
-  { item: "seaSerpentSpawn", color: "#7799b0", code: "Ħ" },
-  { item: "thunderbirdSpawn", color: "#9ce0e5", code: "Ĩ" },
-  { item: "infernoTitanSpawn", color: "#c173a2", code: "Ī" },
-  { item: "volcanoColossusSpawn", color: "#1ebad7", code: "Ĭ" },
-  { item: "mountainKingSpawn", color: "#434d94", code: "Į" },
-  { item: "wyvernSpawn", color: "#6894c9", code: "İ" },
-  { item: "frostGiantSpawn", color: "#8ddb86", code: "Ĳ" },
-  { item: "krakenSpawn", color: "#b26ebb", code: "Ĵ" },
-  { item: "tempestLordSpawn", color: "#d7b5f0", code: "Ķ" },
 ];
 
 /** Colors to draw the terrain with (the colors of the legend). */
@@ -461,15 +405,6 @@ export function mapBounds(map: GameMap): Bounds {
  * player spawn, or is a gate in it; null when the player spawn is not inside a closed wall (a map without a town).
  */
 export function walledTiles(map: GameMap): Uint8Array | null {
-  let walled = knownWalled.get(map);
-  if (walled === undefined) knownWalled.set(map, (walled = findWalledTiles(map)));
-  return walled;
-}
-
-/** Worked out once per map. */
-const knownWalled = new WeakMap<GameMap, Uint8Array | null>();
-
-function findWalledTiles(map: GameMap): Uint8Array | null {
   const spawn = map.markers.find((m) => m.type === "playerSpawn");
   if (!spawn) return null;
   const inside = new Uint8Array(map.width * map.height);

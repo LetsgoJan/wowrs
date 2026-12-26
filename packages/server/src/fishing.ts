@@ -30,20 +30,11 @@ function isFishingPier(map: GameMap, x: number, y: number): boolean {
   return map !== TOWN_MAP || zoneAt("town", tileCenter(x), tileCenter(y)) === null;
 }
 
-const knownWaters = new WeakMap<GameMap, { x: number; y: number }[]>();
-
-/** The fishing waters of a map. Worked out once per map: a private battle has a world of its own on the map of the town. */
-export function fishingWaters(map: GameMap): { x: number; y: number }[] {
-  let waters = knownWaters.get(map);
-  if (!waters) knownWaters.set(map, (waters = findFishingWaters(map)));
-  return waters;
-}
-
 /**
  * Centers of the water tiles where bubble spots can appear: within FISHING.pierReach of a fishing pier tile, and
  * within FISHING.castRange of the center of a fishing pier tile where a ball can stand (not in the lighthouse).
  */
-function findFishingWaters(map: GameMap): { x: number; y: number }[] {
+export function fishingWaters(map: GameMap): { x: number; y: number }[] {
   const obstacles = landmarkObstacles(map);
   // A ball on the center of a tile reaches into the 8 tiles around it (BALL_RADIUS is one tile).
   const fitsBetweenTiles = (x: number, y: number) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => !isBlocked(map, x + dx, y + dy)));
@@ -61,18 +52,9 @@ function findFishingWaters(map: GameMap): { x: number; y: number }[] {
     return false;
   };
   const reachTiles = Math.ceil(FISHING.pierReach / TILE_SIZE) + 1;
-  // Only the tiles around the piers can be fishing waters: the map is big.
-  const piers = new Set<number>();
-  const near = new Set<number>();
-  map.terrain.forEach((t, i) => {
-    if (t !== "pier" || !isFishingPier(map, i % map.width, Math.floor(i / map.width))) return;
-    piers.add(i);
-    for (let dy = -reachTiles; dy <= reachTiles; dy++) for (let dx = -reachTiles; dx <= reachTiles; dx++) near.add(i + dy * map.width + dx);
-  });
-  const isPier = (x: number, y: number) => piers.has(y * map.width + x);
+  const isPier = (x: number, y: number) => isFishingPier(map, x, y);
   const out: { x: number; y: number }[] = [];
-  [...near].sort((a, b) => a - b).forEach((i) => {
-    const t = map.terrain[i];
+  map.terrain.forEach((t, i) => {
     if (t !== "water" && t !== "shallowWater") return;
     const tx = i % map.width;
     const ty = Math.floor(i / map.width);

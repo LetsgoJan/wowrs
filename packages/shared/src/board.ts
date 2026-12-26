@@ -11,10 +11,10 @@ import { TOWN_MAP } from "./maps";
 export type BoardKind = "dev" | "news";
 
 /** Where the dev board stands: on the square, north-west of the player spawn. Nothing can move through it. */
-export const BOARD_PLACE = { x: tileCenter(1437), y: tileCenter(602), radius: 20 };
+export const BOARD_PLACE = { x: tileCenter(755), y: tileCenter(676), radius: 20 };
 export const BOARD_HINT = "Press {action} to read the dev board";
 /** The news board: across the fountain from the dev board, north-east of the player spawn. */
-export const NEWS_BOARD_PLACE = { x: tileCenter(1460), y: tileCenter(602), radius: 20 };
+export const NEWS_BOARD_PLACE = { x: tileCenter(778), y: tileCenter(676), radius: 20 };
 export const NEWS_BOARD_HINT = "Press {action} to read the news board";
 
 /** The boards on a map, with what they are. */

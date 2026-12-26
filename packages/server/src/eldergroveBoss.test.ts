@@ -81,7 +81,7 @@ describe("the grove", () => {
     for (let y = -43; y <= 43; y++) {
       for (let x = -43; x <= 43; x++) {
         if (Math.hypot(x, y) > 42.5) continue;
-        expect([x, y, blockedForPlayers(terrainAt(MAPS.town, 842 + x, 824 + y)!)]).toEqual([x, y, false]);
+        expect([x, y, blockedForPlayers(terrainAt(MAPS.town, 270 + x, 830 + y)!)]).toEqual([x, y, false]);
       }
     }
   });
@@ -91,13 +91,13 @@ describe("the arena", () => {
   it("is all light grass of the grove and a bit more, but not much more", () => {
     // Nothing else around the grove is light grass, so every light tile here is part of it.
     const light: { x: number; y: number }[] = [];
-    for (let y = 740; y <= 920; y++) for (let x = 752; x <= 932; x++) if (terrainAt(MAPS.town, x, y) === "lightGrass") light.push({ x: (x + 0.5) * TILE_SIZE, y: (y + 0.5) * TILE_SIZE });
+    for (let y = 740; y <= 920; y++) for (let x = 180; x <= 360; x++) if (terrainAt(MAPS.town, x, y) === "lightGrass") light.push({ x: (x + 0.5) * TILE_SIZE, y: (y + 0.5) * TILE_SIZE });
     expect(light.length).toBeGreaterThan(5000);
     const directions = Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2);
     const from = (at: { x: number; y: number }, away: number) => directions.map((a) => ({ x: at.x + Math.cos(a) * away, y: at.y + Math.sin(a) * away }));
     for (const at of light) if (!from(at, GROVE_MARGIN).every(inGrove)) expect(at).toBe("at least the margin inside the arena");
     for (let y = 7400; y <= 9200; y += 20) {
-      for (let x = 7520; x <= 9320; x += 20) {
+      for (let x = 1800; x <= 3600; x += 20) {
         if (Math.hypot(x - GROVE.x, y - GROVE.y) <= GROVE.radius || !inGrove({ x, y })) continue;
         const near = light.some((l) => Math.hypot(l.x - x, l.y - y) <= GROVE_MARGIN + TILE_SIZE);
         if (!near) expect({ x, y }).toBe("near the light grass");

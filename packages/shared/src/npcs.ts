@@ -480,7 +480,7 @@ const GROWN_UP_NPC_TYPES: readonly NpcType[] = [
 /** The NPC types of the hearts of the biomes of Frelyord, near the altars. */
 export const HEART_NPCS: readonly string[] = ["Fire Imp", "Fire Elemental", "Magma Golem", "Elder Ent", "Granite Golem"];
 
-/** The names of the NPC types of the mountains, Stonecrown and Frostpeak, that do not live in Frelyord. */
+/** The names of the NPC types that live only in the mountains: Stonecrown and Frostpeak. */
 export const MOUNTAIN_NPCS: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
 
 /** How much smaller a baby NPC is than the grown-up version. */
@@ -520,8 +520,24 @@ export function npcStyle(type: Pick<NpcType, "style">): CombatStyle {
   return type.style ?? "melee";
 }
 
-/** The strong NPCs of the lands around the town: from the middle of the game to the strongest that one player can defeat. */
-export const FAR_NPC_TYPES: readonly NpcType[] = [
+/** All NPC types. Their names are forbidden as player names. */
+export const NPC_TYPES: readonly NpcType[] = [
+  ...GROWN_UP_NPC_TYPES,
+  baby("Goblin", npcStats(50, 5, 1), "babyGoblinSpawn"),
+  baby("Mosquito", npcStats(25, 4, 2), "babyMosquitoSpawn"),
+  baby("Crow", npcStats(70, 7, 3), "babyCrowSpawn"),
+  baby("Crab", npcStats(60, 8, 4), "babyCrabSpawn"),
+  baby("Snow Fox", npcStats(80, 12, 6), "babySnowFoxSpawn"),
+].map((t) => {
+  const style = NPC_STYLES[t.name.replace(/^Baby /, "")];
+  return style ? { ...t, style } : t;
+});
+
+/**
+ * NPCs that have no place on a map yet: they come with the bigger map. Until then they are in no list that players see
+ * (the help, the Bestiary, the rankings). Then they get a spawn marker and move to the types above.
+ */
+export const COMING_NPC_TYPES: readonly CalledNpcType[] = [
   // For players in the middle of the game. All of them are faster than a player who shoots, or shoot themselves.
   {
     name: "Salamander",
@@ -531,7 +547,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 215,
     aggroRange: 160,
     leashRange: 400,
-    spawnMarker: "salamanderSpawn",
   },
   {
     name: "Lava Serpent",
@@ -542,7 +557,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 200,
     leashRange: 400,
     style: "ranged",
-    spawnMarker: "lavaSerpentSpawn",
   },
   {
     name: "Cave Bear",
@@ -552,7 +566,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 230,
     aggroRange: 120,
     leashRange: 400,
-    spawnMarker: "caveBearSpawn",
   },
   {
     name: "Dire Boar",
@@ -562,7 +575,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 270,
     aggroRange: 150,
     leashRange: 450,
-    spawnMarker: "direBoarSpawn",
   },
   {
     name: "Frost Archer",
@@ -573,7 +585,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 220,
     leashRange: 400,
     style: "ranged",
-    spawnMarker: "frostArcherSpawn",
   },
   {
     name: "Marsh Crocodile",
@@ -583,7 +594,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 240,
     aggroRange: 120,
     leashRange: 400,
-    spawnMarker: "marshCrocodileSpawn",
   },
   {
     name: "Griffin",
@@ -593,7 +603,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 290,
     aggroRange: 180,
     leashRange: 500,
-    spawnMarker: "griffinSpawn",
   },
   // For strong players, on the way to the end of the game.
   {
@@ -605,7 +614,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 200,
     leashRange: 450,
     herdRange: 200,
-    spawnMarker: "hellhoundSpawn",
   },
   {
     name: "Obsidian Knight",
@@ -616,7 +624,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 160,
     leashRange: 400,
     hitIntervalMs: 2000,
-    spawnMarker: "obsidianKnightSpawn",
   },
   {
     name: "Basilisk",
@@ -629,7 +636,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     style: "magic",
     hitIntervalMs: 2000,
     aggroSlowPercent: 40,
-    spawnMarker: "basiliskSpawn",
   },
   {
     name: "Giant Spider",
@@ -641,7 +647,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 450,
     style: "ranged",
     poison: { damagePerSecond: 8, durationMs: 5000, maxStacks: 5, intervalMs: 1000 },
-    spawnMarker: "giantSpiderSpawn",
   },
   {
     name: "Ice Golem",
@@ -653,7 +658,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 400,
     hitIntervalMs: 3000,
     freezeMs: 1500,
-    spawnMarker: "iceGolemSpawn",
   },
   {
     name: "Siren",
@@ -665,7 +669,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 400,
     style: "magic",
     lifeStealPercent: 100,
-    spawnMarker: "sirenSpawn",
   },
   {
     name: "Djinn",
@@ -676,7 +679,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 200,
     leashRange: 450,
     style: "magic",
-    spawnMarker: "djinnSpawn",
   },
   // For the end of the game.
   {
@@ -689,7 +691,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 500,
     style: "ranged",
     burn: { damagePerSecond: 25, durationMs: 4000 },
-    spawnMarker: "phoenixSpawn",
   },
   {
     name: "Ember Wyrm",
@@ -702,7 +703,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     style: "magic",
     hitIntervalMs: 2000,
     burn: { damagePerSecond: 30, durationMs: 4000 },
-    spawnMarker: "emberWyrmSpawn",
   },
   {
     name: "Burrower",
@@ -712,7 +712,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     speed: 270,
     aggroRange: 120,
     leashRange: 450,
-    spawnMarker: "burrowerSpawn",
   },
   {
     name: "Forest Guardian",
@@ -724,7 +723,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 400,
     style: "magic",
     constantRegenPercent: 0.8,
-    spawnMarker: "forestGuardianSpawn",
   },
   {
     name: "Sabertooth",
@@ -735,7 +733,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 220,
     leashRange: 500,
     bloodlust: { belowHealthPercent: 50, bonusPercent: 100 },
-    spawnMarker: "sabertoothSpawn",
   },
   {
     name: "Sea Serpent",
@@ -746,7 +743,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 220,
     leashRange: 450,
     style: "ranged",
-    spawnMarker: "seaSerpentSpawn",
   },
   {
     name: "Thunderbird",
@@ -757,7 +753,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     aggroRange: 250,
     leashRange: 550,
     style: "ranged",
-    spawnMarker: "thunderbirdSpawn",
   },
   // The strongest that one player can defeat.
   {
@@ -771,7 +766,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     style: "magic",
     hitIntervalMs: 2000,
     burn: { damagePerSecond: 40, durationMs: 4000 },
-    spawnMarker: "infernoTitanSpawn",
   },
   {
     name: "Volcano Colossus",
@@ -783,7 +777,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 450,
     hitIntervalMs: 3000,
     burn: { damagePerSecond: 20, durationMs: 4000 },
-    spawnMarker: "volcanoColossusSpawn",
   },
   {
     name: "Mountain King",
@@ -795,7 +788,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 450,
     hitIntervalMs: 2500,
     fullAttackOnEach: true, // his hammer makes the ground shake all around him
-    spawnMarker: "mountainKingSpawn",
   },
   {
     name: "Wyvern",
@@ -807,7 +799,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 550,
     style: "ranged",
     poison: { damagePerSecond: 12, durationMs: 5000, maxStacks: 5, intervalMs: 1000 },
-    spawnMarker: "wyvernSpawn",
   },
   {
     name: "Frost Giant",
@@ -819,7 +810,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 450,
     hitIntervalMs: 3000,
     freezeMs: 1500,
-    spawnMarker: "frostGiantSpawn",
   },
   {
     name: "Kraken",
@@ -831,7 +821,6 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     leashRange: 450,
     fullAttackOnEach: true, // arms on all sides
     lifeStealPercent: 100,
-    spawnMarker: "krakenSpawn",
   },
   {
     name: "Tempest Lord",
@@ -844,24 +833,8 @@ export const FAR_NPC_TYPES: readonly NpcType[] = [
     style: "magic",
     shootingRangeFactor: 1.8,
     lifeStealPercent: 75,
-    spawnMarker: "tempestLordSpawn",
   },
 ];
-
-/** All NPC types. Their names are forbidden as player names. */
-export const NPC_TYPES: readonly NpcType[] = [
-  ...GROWN_UP_NPC_TYPES,
-  ...FAR_NPC_TYPES,
-  baby("Goblin", npcStats(50, 5, 1), "babyGoblinSpawn"),
-  baby("Mosquito", npcStats(25, 4, 2), "babyMosquitoSpawn"),
-  baby("Crow", npcStats(70, 7, 3), "babyCrowSpawn"),
-  baby("Crab", npcStats(60, 8, 4), "babyCrabSpawn"),
-  baby("Snow Fox", npcStats(80, 12, 6), "babySnowFoxSpawn"),
-].map((t) => {
-  const style = NPC_STYLES[t.name.replace(/^Baby /, "")];
-  return style ? { ...t, style } : t;
-});
-
 
 /** Is this one of the baby NPCs around the starter town? The Baby Giant is not: it is an NPC of Frelyord, that only has the name. */
 export function isBabyNpc(name: string): boolean {
@@ -871,6 +844,6 @@ export function isBabyNpc(name: string): boolean {
 /** Is this an NPC name? Case-insensitive. */
 export function isNpcName(name: string): boolean {
   const lower = name.toLowerCase();
-  const names = [WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...NPC_TYPES.map((t) => t.name), ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ...ELDERGROVE_BOSS_NAMES];
+  const names = [WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...NPC_TYPES.map((t) => t.name), ...COMING_NPC_TYPES.map((t) => t.name), ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ...ELDERGROVE_BOSS_NAMES];
   return names.some((n) => n.toLowerCase() === lower);
 }

@@ -7,12 +7,6 @@ export const ZONE_TUNES: Partial<Record<ZoneName, TuneId>> = {
   Eldergrove: "eldergrove",
   Stonecrown: "stonecrown",
   Frostpeak: "frostpeak",
-  // These have the tune of the land next to them that they are most like.
-  "Rocky Shore": "driftmoor",
-  "Delta Marsh": "eldergrove",
-  "The Great Plain": "driftmoor",
-  "Fire Lands": "stonecrown",
-  "Lava Lands": "stonecrown",
 };
 
 /** The private battle with the sea (see Forty Paces in docs/DESIGN.md): the sea monsters, or the Tide Warden himself; that with the Wizard of the starting zone; or the fight with the Eldergrove Ancient. */

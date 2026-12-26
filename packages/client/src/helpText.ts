@@ -24,8 +24,6 @@ import {
   JOB_NPCS,
   MAPS,
   MAX_LEVEL,
-  FAR_NPC_TYPES,
-  MOUNTAIN_NPCS,
   MAX_NAME_LENGTH,
   MAX_PIN_LENGTH,
   MIN_PIN_LENGTH,
@@ -210,19 +208,18 @@ export function specials(t: NpcType): string {
   return found.join(". ");
 }
 
+const MOUNTAIN_NPCS = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem", "Dragon"];
 /** The creatures by where they live. */
 export const CREATURE_PLACES: readonly { place: string; text: string; types: readonly NpcType[] }[] = (() => {
   const inMountains = (t: NpcType) => MOUNTAIN_NPCS.includes(t.name);
-  const isFar = (t: NpcType) => FAR_NPC_TYPES.some((far) => far.name === t.name);
   return [
     { place: "Near the town", text: "Around the town, and on the near parts of the Driftmoor Coast and Eldergrove.", types: NPC_TYPES.filter((t) => isBabyNpc(t.name)) },
     {
       place: "Frelyord",
-      text: "Many also live around the town: Goblins, Crabs, Turtles and Crows on the Driftmoor Coast, Mosquitoes, Wolves and Ents in Eldergrove, Leeches and Toads in the Delta Marsh, creatures of fire in the Fire Lands, and those of the snow in Frostpeak.",
-      types: NPC_TYPES.filter((t) => !isBabyNpc(t.name) && !inMountains(t) && !isFar(t)),
+      text: "Some also live closer to the town: Goblins, Crabs and Crows on the Driftmoor Coast, and Goblins, Mosquitoes, Crows, Wolves and Ents in Eldergrove.",
+      types: NPC_TYPES.filter((t) => !isBabyNpc(t.name) && !inMountains(t)),
     },
     { place: "Stonecrown and Frostpeak", text: "The mountains in the north.", types: NPC_TYPES.filter(inMountains) },
-    { place: "The far lands", text: "Strong creatures of the lands around the town. The strongest live alone, at the end of a trail.", types: NPC_TYPES.filter(isFar) },
   ].map((group) => ({ ...group, types: group.types.toSorted((a, b) => npcLevel(a) - npcLevel(b)) }));
 })();
 
@@ -435,15 +432,10 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
           head: ["Place", "Average level", "What is there"],
           rows: [
             ["The town", "Any", "Safe inside the wall. The Wizard, the smithy, the kitchen and the brewery. Outside the wall live small creatures"],
-            ["Driftmoor Coast", "1 to 30", "East and south-east of the town. Beaches, a moor, a mill and a fishing village. On the road you are safe"],
-            ["Eldergrove", "1 to 65", "South and west of the town. A great forest around a river. Weak creatures near the town, strong ones deep in the west"],
-            ["Rocky Shore", "25 to 60", "South of the Driftmoor Coast. Rocks around the way in for ships"],
-            ["Delta Marsh", "25 to 60", "Where the river meets the sea. A marsh full of leeches, toads and crocodiles"],
-            ["The Great Plain", "30 to 60", "Far in the west. Quiet, open grass"],
-            ["Stonecrown", "40 to 70", "North-west of the town. Valleys between the rocks, and a mountain pass with a closed city gate"],
-            ["Frostpeak", "40 to 80", "North of the town. Snow, a glacier, a fortress, and the nest of the Dragon"],
-            ["Fire Lands", "40 to 80", "In the north-west. Dark valleys with small volcanoes"],
-            ["Lava Lands", "50 to 95", "In the middle of the Fire Lands. Great volcanoes, rivers of lava, and fire that shoots at you"],
+            ["Driftmoor Coast", "1 to 25", "South of the town. A coast with a moor, a cape, a fishing village and an island with empty huts. On the road you are safe"],
+            ["Eldergrove", "1 to 35", "West of the town. A forest like a maze, harder the further west you go. On the main path you are safe"],
+            ["Stonecrown", "40 to 55", "North of the town. Valleys between the rocks. On the roads you are not safe"],
+            ["Frostpeak", "40 to 55", "North of Stonecrown. Snow, a glacier, a fortress, and the nest of the Dragon"],
             ["Frelyord", "30 to 60", "The other land, with the seven altars. Each lies deep inside a land of its own: a maze of forest, a swamp, burning fields, volcanoes that fire, canyons with a Giant, snowy passes and islands. The closer to an altar, the stronger the creatures"],
           ],
         },

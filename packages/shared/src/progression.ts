@@ -128,9 +128,8 @@ export function bestiaryOf(element: Element): string[] {
 
 const LAND_ICONS: Record<string, string> = {
   "Driftmoor Coast": "coast", Eldergrove: "forest", Stonecrown: "mountains", Frostpeak: "frost",
-  "Rocky Shore": "rocks", "Delta Marsh": "swamp", "The Great Plain": "plain", "Fire Lands": "fireLands", "Lava Lands": "volcano",
   "Fishing Village": "village", "The Cape": "cape", "Pirate Outpost": "outpost",
-  "Forest Lake": "lake", "Lumber Camp": "camp", "The Ruin": "ruin", "The Ancient Tree": "ancient",
+  "Forest Lake": "lake", "Lumber Camp": "camp", "The Ruin": "ruin", "The Swamp": "swamp", "The Ancient Tree": "ancient",
   "Mountain Lake": "mountainLake", "Abandoned Mine": "mine", "The Glacier": "glacier", "The Fortress": "fortress", "Dragon's Nest": "nest",
 };
 

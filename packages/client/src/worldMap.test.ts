@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@prymoris/shared";
 import { BANK_HOUSE, KITCHEN, SMITHY } from "@prymoris/shared";
-import { CELL, LANDS, exploredAt, entDots, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
+import { LANDS, exploredAt, entDots, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
 
 const rough = roughMap(TOWN_MAP);
 
@@ -30,7 +30,7 @@ describe("the pin", () => {
 
   it("comes with a line that tells where the player is", () => {
     expect(whereText({ mapId: "town", ...playerSpawnPoint(TOWN_MAP) })).toBe("You are here: Driftmoor");
-    expect(whereText({ mapId: "town", x: 842 * TILE_SIZE, y: 824 * TILE_SIZE })).toBe("You are here: Eldergrove");
+    expect(whereText({ mapId: "town", x: 270 * TILE_SIZE, y: 830 * TILE_SIZE })).toBe("You are here: Eldergrove");
     expect(whereText({ mapId: "frelyord", x: 0, y: 0 })).toMatch(/Frelyord/);
     expect(whereText(null)).toMatch(/Join the game/);
   });
@@ -57,19 +57,19 @@ describe("the rough map", () => {
   });
 
   it("shows the world as it is", () => {
-    expect(landAt(rough, 1945, 700)).toBe("sea");
-    expect(landAt(rough, 1449, 612)).toBe("stone"); // the square
-    expect(landAt(rough, 1432, 419)).toBe("stone"); // the quarry
-    expect(landAt(rough, 1572, 429)).toBe("ice"); // the frozen lake
-    expect(landAt(rough, 1130, 110)).toBe("ice"); // the glacier
-    expect(landAt(rough, 700, 900)).toBe("forest");
-    expect(landAt(rough, 1622, 730)).toBe("grass"); // the woodcutter's clearing
+    expect(landAt(rough, 960, 600)).toBe("sea");
+    expect(landAt(rough, 767, 686)).toBe("stone"); // the square
+    expect(landAt(rough, 700, 452)).toBe("stone"); // the quarry
+    expect(landAt(rough, 820, 415)).toBe("ice"); // the frozen lake
+    expect(landAt(rough, 150, 110)).toBe("ice"); // the glacier
+    expect(landAt(rough, 20, 570)).toBe("forest");
+    expect(landAt(rough, 560, 730)).toBe("grass"); // the woodcutter's clearing
     expect(landAt(rough, -1, 5)).toBeNull();
   });
 
   it("keeps the roads", () => {
-    expect(landAt(rough, 1448, 566)).toBe("road");
-    expect(landAt(rough, 1735, 680)).toBe("road");
+    expect(landAt(rough, 766, 640)).toBe("road");
+    expect(landAt(rough, 427, 860)).toBe("road");
   });
 
   it("does not give away the dragon's nest, the outpost and the wreck", () => {
@@ -78,11 +78,11 @@ describe("the rough map", () => {
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) lands.add(landAt(rough, x + dx, y + dy));
       return lands;
     };
-    expect([...around(1842, 84, 35)]).toEqual(["snow"]);
-    expect(around(1568, 960, 6)).toContain("road"); // the way out of the starting zone
+    expect([...around(862, 84, 35)]).toEqual(["snow"]);
+    expect(around(588, 960, 6)).toContain("road"); // the way out of the starting zone
     for (const built of ["house", "pier", "road", "stone"]) {
-      expect(around(1848, 1190, 45)).not.toContain(built);
-      expect(around(1572, 1070, 15)).not.toContain(built === "road" || built === "stone" ? "none" : built);
+      expect(around(868, 1190, 45)).not.toContain(built);
+      expect(around(592, 1070, 15)).not.toContain(built === "road" || built === "stone" ? "none" : built);
     }
   });
 });
@@ -91,9 +91,7 @@ describe("what is drawn on the map", () => {
   const names = mapNames();
 
   it("names the town, its zones and the places of the jobs outside the town", () => {
-    expect(names.map((n) => n.text).sort()).toEqual([
-      "Delta Marsh", "Driftmoor", "Driftmoor Coast", "Eldergrove", "Fire Lands", "Frostpeak", "Frozen lake", "Lava Lands", "Quarry", "Rocky Shore", "Stonecrown", "The Great Plain", "Woodcutter",
-    ]);
+    expect(names.map((n) => n.text).sort()).toEqual(["Driftmoor", "Driftmoor Coast", "Eldergrove", "Frostpeak", "Frozen lake", "Quarry", "Stonecrown", "Woodcutter"]);
   });
 
   it("writes the name of a zone in that zone", () => {
@@ -172,14 +170,12 @@ describe("the tab of Frelyord", () => {
     expect(frelyordText(reply, "frelyord")).toBe("");
   });
 
-  it("draws the lands of fire in colors of their own, on the town map not at the dragon's nest", () => {
+  it("draws the fire lands in colors of their own, which the town map does not (the dragon's nest)", () => {
     const frelyord = roughMap(FRELYORD_MAP);
     const lands = new Set(Array.from(frelyord.cells, (i) => LANDS[i]));
     expect(lands.has("lava")).toBe(true);
     expect(lands.has("ash")).toBe(true);
-    const fire = Array.from(rough.cells, (i, cell) => ({ land: LANDS[i], x: (cell % rough.width) * CELL })).filter(({ land }) => land === "lava" || land === "ash");
-    expect(fire.length).toBeGreaterThan(1000);
-    expect(fire.every(({ x }) => x < 900)).toBe(true);
+    expect(rough.cells.some((i) => LANDS[i] === "lava" || LANDS[i] === "ash")).toBe(false);
   });
 
   it("knows which places are explored", () => {

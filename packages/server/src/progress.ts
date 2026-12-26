@@ -1,4 +1,4 @@
-import { TILE_SIZE, parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
+import { parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@prymoris/shared";
@@ -53,10 +53,9 @@ export interface SavedProgress {
  * grew west and north) moved everything in the old town by TOWN_LAYOUT_2_SHIFT units; layout 3
  * (110 tiles more to the west) by TOWN_LAYOUT_3_SHIFT; layout 4 (490 tiles more to the west, for
  * Eldergrove) by TOWN_LAYOUT_4_SHIFT; layout 5 (400 tiles more to the north, for Stonecrown) by
- * TOWN_LAYOUT_5_SHIFT. Layout 6 (the map twice as wide) moved the town, its quarry, its frozen lake and its woodcutter
- * each their own way: see toLayout6.
+ * TOWN_LAYOUT_5_SHIFT.
  */
-export const TOWN_LAYOUT = 6;
+export const TOWN_LAYOUT = 5;
 export const TOWN_LAYOUT_2_SHIFT = { x: 600, y: 1500 };
 export const TOWN_LAYOUT_3_SHIFT = { x: 1100, y: 0 };
 export const TOWN_LAYOUT_4_SHIFT = { x: 4900, y: 0 };
@@ -68,21 +67,6 @@ const TOWN_LAYOUT_SHIFTS = [
   { layout: 4, shift: TOWN_LAYOUT_4_SHIFT },
   { layout: 5, shift: TOWN_LAYOUT_5_SHIFT },
 ];
-
-/** What went its own way in layout 6: where it was (tiles: from the left and top to the right and bottom), and how far it moved. */
-const LAYOUT_6_PARTS = [
-  { left: 670, top: 565, right: 880, bottom: 790, x: 682, y: -74 }, // the town
-  { left: 655, top: 420, right: 742, bottom: 492, x: 732, y: -33 }, // the quarry
-  { left: 795, top: 400, right: 836, bottom: 446, x: 752, y: 14 }, // the frozen lake
-  { left: 500, top: 650, right: 622, bottom: 782, x: 1062, y: 0 }, // the woodcutter
-];
-
-/** A place in layout 5 (units) in layout 6. All the other land is 980 tiles further east; where it changed the player may not be able to stand (see canStandAt). */
-export function toLayout6({ x, y }: { x: number; y: number }): { x: number; y: number } {
-  const [tileX, tileY] = [x / TILE_SIZE, y / TILE_SIZE];
-  const part = LAYOUT_6_PARTS.find((p) => tileX >= p.left && tileX < p.right && tileY >= p.top && tileY < p.bottom) ?? { x: 980, y: 0 };
-  return { x: x + part.x * TILE_SIZE, y: y + part.y * TILE_SIZE };
-}
 
 /** Saved progress as JSON, with the layout of the starter town it was saved in. */
 export function serializeProgress(progress: SavedProgress): string {
@@ -152,7 +136,6 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
       position.x += shift.x;
       position.y += shift.y;
     }
-    if (savedLayout < 6) Object.assign(position, toLayout6(position));
   }
 
   const quests = parseQuests(raw.quests);

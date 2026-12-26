@@ -18,11 +18,11 @@ const SMITHY_THINGS = ["furnace", "oreCrate", "barRack", "smithSpawn"];
 
 describe("the inside of the smithy", () => {
   it("has the shape of the house on the town map: walls on its edge, floorboards inside", () => {
-    // The house is an H of 24 x 14 tiles from tile (1483, 586) on the town map.
+    // The house is an H of 24 x 14 tiles from tile (801, 660) on the town map.
     expect([SMITHY_MAP.width, SMITHY_MAP.height]).toEqual([24, 14]);
     for (let y = 0; y < 14; y++) {
       for (let x = 0; x < 24; x++) {
-        const outside = terrainAt(TOWN_MAP, 1483 + x, 586 + y);
+        const outside = terrainAt(TOWN_MAP, 801 + x, 660 + y);
         const inside = terrainAt(SMITHY_MAP, x, y);
         if (outside !== "house") expect(inside, `${x},${y}`).toBe("innerWall");
         if (inside === "floorboards") expect(outside).toBe("house");
@@ -35,8 +35,8 @@ describe("the inside of the smithy", () => {
 
   it("has its door in the same place as outside", () => {
     expect([10, 11, 12].map((y) => terrainAt(SMITHY_MAP, 0, y))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
-    expect([10, 11, 12].map((y) => terrainAt(TOWN_MAP, 1482, 586 + y))).toEqual(["door", "door", "door"]);
-    expect(SMITHY.outside).toEqual({ x: tileCenter(1482), y: tileCenter(597), arrive: { x: tileCenter(1480), y: tileCenter(597) } });
+    expect([10, 11, 12].map((y) => terrainAt(TOWN_MAP, 800, 660 + y))).toEqual(["door", "door", "door"]);
+    expect(SMITHY.outside).toEqual({ x: tileCenter(800), y: tileCenter(671), arrive: { x: tileCenter(798), y: tileCenter(671) } });
     expect(SMITHY.inside).toEqual({ x: tileCenter(0), y: tileCenter(11), arrive: { x: tileCenter(2), y: tileCenter(11) } });
   });
 
@@ -72,14 +72,14 @@ function expectShapeOfHouse(map: typeof SMITHY_MAP, left: number, top: number, w
 const KITCHEN_THINGS = ["fireplace", "meatBarrel", "cookSpawn", "servingTable"];
 
 describe("the inside of the kitchen", () => {
-  it("has the shape of the house: a rectangle of 15 x 13 tiles from tile (1397, 626)", () => {
-    expectShapeOfHouse(KITCHEN_MAP, 1397, 626, 15, 13);
+  it("has the shape of the house: a rectangle of 15 x 13 tiles from tile (715, 700)", () => {
+    expectShapeOfHouse(KITCHEN_MAP, 715, 700, 15, 13);
   });
 
   it("has its door in the middle of the east side, the same as outside", () => {
     expect([5, 6, 7].map((y) => terrainAt(KITCHEN_MAP, 14, y))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
-    expect([631, 632, 633].map((y) => terrainAt(TOWN_MAP, 1412, y))).toEqual(["door", "door", "door"]);
-    expect(KITCHEN.outside).toEqual({ x: tileCenter(1412), y: tileCenter(632), arrive: { x: tileCenter(1414), y: tileCenter(632) } });
+    expect([705, 706, 707].map((y) => terrainAt(TOWN_MAP, 730, y))).toEqual(["door", "door", "door"]);
+    expect(KITCHEN.outside).toEqual({ x: tileCenter(730), y: tileCenter(706), arrive: { x: tileCenter(732), y: tileCenter(706) } });
     expect(KITCHEN.inside).toEqual({ x: tileCenter(14), y: tileCenter(6), arrive: { x: tileCenter(12), y: tileCenter(6) } });
   });
 
@@ -91,14 +91,14 @@ describe("the inside of the kitchen", () => {
 });
 
 describe("the inside of the bank", () => {
-  it("has the shape of the house: an L of 29 x 17 tiles from tile (1480, 630)", () => {
-    expectShapeOfHouse(BANK_MAP, 1480, 630, 29, 17);
+  it("has the shape of the house: an L of 29 x 17 tiles from tile (798, 704)", () => {
+    expectShapeOfHouse(BANK_MAP, 798, 704, 29, 17);
   });
 
   it("has its door on the west side, 2 tiles south of the corner, the same as outside", () => {
     expect([2, 3, 4].map((y) => terrainAt(BANK_MAP, 0, y))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
-    expect([632, 633, 634].map((y) => terrainAt(TOWN_MAP, 1479, y))).toEqual(["door", "door", "door"]);
-    expect(BANK_HOUSE.outside).toEqual({ x: tileCenter(1479), y: tileCenter(633), arrive: { x: tileCenter(1477), y: tileCenter(633) } });
+    expect([706, 707, 708].map((y) => terrainAt(TOWN_MAP, 797, y))).toEqual(["door", "door", "door"]);
+    expect(BANK_HOUSE.outside).toEqual({ x: tileCenter(797), y: tileCenter(707), arrive: { x: tileCenter(795), y: tileCenter(707) } });
     expect(BANK_HOUSE.inside).toEqual({ x: tileCenter(0), y: tileCenter(3), arrive: { x: tileCenter(2), y: tileCenter(3) } });
   });
 
@@ -111,14 +111,14 @@ describe("the inside of the bank", () => {
 });
 
 describe("the inside of the General Store", () => {
-  it("has the shape of the house: an L of 30 x 24 tiles from tile (1372, 631)", () => {
-    expectShapeOfHouse(STORE_MAP, 1372, 631, 30, 24);
+  it("has the shape of the house: an L of 30 x 24 tiles from tile (690, 705)", () => {
+    expectShapeOfHouse(STORE_MAP, 690, 705, 30, 24);
   });
 
   it("has its door on the north side of the north wing, the same as outside", () => {
     expect([6, 7, 8].map((x) => terrainAt(STORE_MAP, x, 0))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
-    expect([1378, 1379, 1380].map((x) => terrainAt(TOWN_MAP, x, 630))).toEqual(["door", "door", "door"]);
-    expect(STORE.outside).toEqual({ x: tileCenter(1379), y: tileCenter(630), arrive: { x: tileCenter(1379), y: tileCenter(628) } });
+    expect([696, 697, 698].map((x) => terrainAt(TOWN_MAP, x, 704))).toEqual(["door", "door", "door"]);
+    expect(STORE.outside).toEqual({ x: tileCenter(697), y: tileCenter(704), arrive: { x: tileCenter(697), y: tileCenter(702) } });
     expect(STORE.inside).toEqual({ x: tileCenter(7), y: tileCenter(0), arrive: { x: tileCenter(7), y: tileCenter(2) } });
   });
 
@@ -131,13 +131,13 @@ describe("the inside of the General Store", () => {
 });
 
 describe("the inside of the barracks", () => {
-  it("has the shape of the house: an L of 26 x 28 tiles from tile (1378, 549)", () => {
-    expectShapeOfHouse(BARRACKS_MAP, 1378, 549, 26, 28);
+  it("has the shape of the house: an L of 26 x 28 tiles from tile (696, 623)", () => {
+    expectShapeOfHouse(BARRACKS_MAP, 696, 623, 26, 28);
   });
 
   it("has its front door on the south side, the same as outside", () => {
     expect([1, 2, 3].map((x) => terrainAt(BARRACKS_MAP, x, 27))).toEqual(["innerDoor", "innerDoor", "innerDoor"]);
-    expect([1379, 1380, 1381].map((x) => terrainAt(TOWN_MAP, x, 577))).toEqual(["door", "door", "door"]);
+    expect([697, 698, 699].map((x) => terrainAt(TOWN_MAP, x, 651))).toEqual(["door", "door", "door"]);
     expect(BARRACKS.inside.arrive).toEqual({ x: tileCenter(2), y: tileCenter(25) });
   });
 

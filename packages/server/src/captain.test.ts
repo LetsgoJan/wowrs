@@ -39,7 +39,7 @@ describe("the Captain", () => {
     const { bounty, dialog } = world.ownState("a")!;
     expect(bounty).toEqual({ npc: "Mountain Goat", spawns: [] });
     expect(dialog!.text).toBe(
-      "Defeat 10 different Mountain Goats: each one counts only once. You find them in Stonecrown and The Great Plain. Every one that counts gives you 50% extra XP, and 650 coins are yours when it is done.",
+      "Defeat 10 different Mountain Goats: each one counts only once. You find them in Stonecrown and Frostpeak. Every one that counts gives you 50% extra XP, and 650 coins are yours when it is done.",
     );
   });
 

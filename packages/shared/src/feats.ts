@@ -31,9 +31,7 @@ export const RANK_KEPT = 100;
 export const COLLECTED_ITEMS: readonly ItemType[] = ITEM_TYPES.filter((i) => ARMOUR_ITEMS.some((a) => a === i) || i in TALISMAN_DROPS || i === "giantsRing");
 
 /** The lands around the town, each a zone. */
-export const BOARD_LANDS = [
-  "Driftmoor Coast", "Rocky Shore", "Eldergrove", "Delta Marsh", "The Great Plain", "Stonecrown", "Frostpeak", "Fire Lands", "Lava Lands",
-] as const;
+export const BOARD_LANDS = ["Driftmoor Coast", "Eldergrove", "Stonecrown", "Frostpeak"] as const;
 export type BoardLand = (typeof BOARD_LANDS)[number];
 
 export interface BoardPlace {
@@ -49,18 +47,19 @@ export interface BoardPlace {
 
 /** The places in the lands that count for the board. */
 export const BOARD_PLACES: readonly BoardPlace[] = [
-  { name: "Fishing Village", land: "Driftmoor Coast", x: 1830, y: 970, radius: 45 },
-  { name: "The Cape", land: "Rocky Shore", x: 1696, y: 1168, radius: 42 },
-  { name: "Pirate Outpost", land: "Driftmoor Coast", x: 1848, y: 1190, radius: 45, secret: true },
-  { name: "Forest Lake", land: "Eldergrove", x: 1285, y: 592, radius: 50 },
-  { name: "Lumber Camp", land: "Eldergrove", x: 560, y: 900, radius: 32 },
-  { name: "The Ruin", land: "Stonecrown", x: 1041, y: 661, radius: 28 },
+  { name: "Fishing Village", land: "Driftmoor Coast", x: 850, y: 970, radius: 45 },
+  { name: "The Cape", land: "Driftmoor Coast", x: 716, y: 1168, radius: 42 },
+  { name: "Pirate Outpost", land: "Driftmoor Coast", x: 868, y: 1190, radius: 45, secret: true },
+  { name: "Forest Lake", land: "Eldergrove", x: 320, y: 592, radius: 55 },
+  { name: "Lumber Camp", land: "Eldergrove", x: 437, y: 583, radius: 32 },
+  { name: "The Ruin", land: "Eldergrove", x: 61, y: 661, radius: 28 },
+  { name: "The Swamp", land: "Eldergrove", x: 60, y: 960, radius: 60 },
   { name: "The Ancient Tree", land: "Eldergrove", x: GROVE.x / TILE_SIZE, y: GROVE.y / TILE_SIZE, radius: 48 },
-  { name: "Mountain Lake", land: "Stonecrown", x: 1380, y: 237, radius: 52 },
-  { name: "Abandoned Mine", land: "Stonecrown", x: 1058, y: 309, radius: 42 },
-  { name: "The Glacier", land: "Frostpeak", x: 1125, y: 112, radius: 62 },
-  { name: "The Fortress", land: "Frostpeak", x: 1520, y: 163, radius: 32 },
-  { name: "Dragon's Nest", land: "Frostpeak", x: 1842, y: 84, radius: 42, secret: true },
+  { name: "Mountain Lake", land: "Stonecrown", x: 400, y: 237, radius: 52 },
+  { name: "Abandoned Mine", land: "Stonecrown", x: 78, y: 309, radius: 42 },
+  { name: "The Glacier", land: "Frostpeak", x: 145, y: 112, radius: 62 },
+  { name: "The Fortress", land: "Frostpeak", x: 540, y: 163, radius: 32 },
+  { name: "Dragon's Nest", land: "Frostpeak", x: 862, y: 84, radius: 42, secret: true },
 ];
 
 /** The names of the land and the places of the board where this is (units). */
@@ -88,10 +87,7 @@ const FEAT_IDS: ReadonlySet<string> = new Set([
 /** Reads saved feats: only whole numbers above 0, of feats that exist. */
 export function parseFeats(raw: unknown): Feats {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
-  // The Swamp in Eldergrove is gone since the big map: who had found it, has found the Delta Marsh.
-  const { [placeFeat("The Swamp")]: swamp, ...others } = raw as Record<string, unknown>;
-  const now = swamp ? { [placeFeat("Delta Marsh")]: swamp, ...others } : others;
-  return Object.fromEntries(Object.entries(now).filter(([id, n]) => FEAT_IDS.has(id) && Number.isSafeInteger(n) && (n as number) > 0)) as Feats;
+  return Object.fromEntries(Object.entries(raw).filter(([id, n]) => FEAT_IDS.has(id) && Number.isSafeInteger(n) && (n as number) > 0)) as Feats;
 }
 
 /** What the match history tells of a character for the board. */

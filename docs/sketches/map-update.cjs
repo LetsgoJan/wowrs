@@ -1,12 +1,8 @@
-/*
- * Draws docs/town.png, the map of Driftmoor and the lands around it, and docs/sketches/map-update.svg, the same with
- * names and a legend. It starts from town-before.png (the map before it became twice as wide) and is always the same.
- * Run with: npm run generate:town -w @prymoris/shared
- */
+// Draws the sketch of the bigger map from docs/town.png: node docs/sketches/map-update.cjs <folder for base.png> [svg]
 const fs=require('fs');const {PNG}=require('pngjs');
-const src=PNG.sync.read(fs.readFileSync(__dirname+'/town-before.png'));
+const src=PNG.sync.read(fs.readFileSync(__dirname+'/../town.png'));
 const OW=980,W=1960,H=1250,OX=980;
-const C={water:0x0072ff,ground:0x745e24,stone:0x484746,rock:0x000000,dark:0x093916,light:0x14e70f,grass:0x21a81e,forest:0x4e4a07,hot:0x3b0511,superHot:0x840823,ash:0x1f090e,volcano:0x843c26,lava:0xf17611,snowMt:0x818181,snow:0xffffff,snowGr:0xe0e0e0,sand:0xfffb00,shallow:0x4cc8b5,house:0xa0522d,wall:0x5d3a1a,pier:0xc19a6b,ship:0x6b4226,ice:0xa5f2f3,door:0x7b3f00,gate:0x8a5a2b};
+const C={water:0x0072ff,ground:0x745e24,stone:0x484746,rock:0x000000,dark:0x093916,light:0x14e70f,grass:0x21a81e,forest:0x4e4a07,hot:0x3b0511,superHot:0x840823,ash:0x1f090e,volcano:0x843c26,lava:0xf17611,snowMt:0x818181,snow:0xffffff,snowGr:0xe0e0e0,sand:0xfffb00,shallow:0x4cc8b5,house:0xa0522d,wall:0x5d3a1a,pier:0xc19a6b,ship:0x6b4226,ice:0xa5f2f3,door:0x7b3f00};
 const known=new Set(Object.values(C));
 const old=new Int32Array(OW*H);
 for(let i=0;i<OW*H;i++)old[i]=(src.data[i*4]<<16)|(src.data[i*4+1]<<8)|src.data[i*4+2];
@@ -257,7 +253,7 @@ const POI=[
  [365,190,'D','The Sleeping Colossus','a mountain that breathes'],
  [425,18,'S','The Obsidian Altar','behind the great volcanoes, nobody knows who made it'],
 ]]];
-const WALK=new Set([C.grass,C.dark,C.light,C.ground,C.stone,C.sand,C.shallow,C.pier,C.snow,C.snowGr,C.hot,C.superHot,C.ice,C.gate]);
+const WALK=new Set([C.grass,C.dark,C.light,C.ground,C.stone,C.sand,C.shallow,C.pier,C.snow,C.snowGr,C.hot,C.superHot,C.ice]);
 const flood=()=>{const m=new Uint8Array(W*H),q=[613*W+1449];m[q[0]]=1;while(q.length){const i=q.pop(),x=i%W;for(const j of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<W*H&&!m[j]&&WALK.has(g[j])){m[j]=1;q.push(j)}}return m};
 const FLOOR=n=>n.startsWith('FIRE')||n.startsWith('LAVA')?C.hot:n.startsWith('FROST')?C.snowGr:n.startsWith('STONE')||n.startsWith('ROCKY')?C.stone:n.startsWith('DELTA')?C.dark:C.grass;
 const ISLAND=new Set(['Pirate Outpost','Mountain Lake']);
@@ -438,11 +434,10 @@ skip.clear();console.log('again');link();
  box(x0,Y-4,x1-x0+1,6,C.rock);// the wall
  for(const x of[-62,-36,28,50])box(m+x,Y-7,9,12,C.rock);// towers
  for(const x of[-15,6]){box(m+x,Y-8,10,14,C.rock);box(m+x+3,Y-4,4,5,C.stone)}// the gatehouse
- box(m-5,Y-4,11,6,C.wall);box(m,Y-4,1,6,C.rock);// two closed doors
+ box(m-5,Y-4,11,6,C.door);box(m,Y-4,1,6,C.rock);// two closed doors
  const open=flood();for(let x=0;x<W;x++)for(let y=0;y<Y-8;y++)if(x>=x0&&x<=x1&&open[y*W+x])throw new Error('a way past the gate at '+x+','+y);console.log('gate at',m,Y,'closed')}
 const p=new PNG({width:W,height:H});for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255;p.data[i*4+3]=255}
-const buf=PNG.sync.write(p);// without the markers
-
+const buf=PNG.sync.write(p);fs.writeFileSync(process.argv[2]+'/base.png',buf);
 const L=[[615,62,'LAVA LANDS',32],[215,130,'FIRE LANDS',32],[640,410,'FIRE LANDS',28],[1100,40,'FROSTPEAK',34],[1090,390,'STONECROWN',34],[165,690,'THE GREAT PLAIN',34],[665,955,'ELDERGROVE',44],[1035,1155,'DELTA MARSH',26],[1449,595,'DRIFTMOOR',32],[1775,620,'DRIFTMOOR COAST',28],[1530,1045,'ROCKY SHORE',32],[1540,1108,'sailing pass',22],[1428,435,'Quarry',23],[1590,475,'Ice sawer',23],[1560,250,'Frostpeak spur',24],[1290,560,'Fishing',23],[1640,745,'Woodcutter',23],[842,858,'Ancient tree',22],[900,250,'Mountain pass',24],[1120,112,'Glacier',22],[1570,880,'Starting zone',22],[1850,985,'Fishing village',22],[1290,140,'River source',22]];
 
 const COL={L:'#ffd54f',D:'#ff5a4d',P:'#6ec6ff',S:'#d58bff'};
@@ -460,8 +455,4 @@ for(const k in SWAP){const l=LAIRS.find(l=>l[0]+','+l[1]===k);if(!l)throw new Er
 LAIRS.push([1888,352,'Sea Serpent','sea']);LAIRS.sort((a,b)=>a[2]<b[2]?-1:1);{const y0=bottom+14;legend+='<text x="22" y="'+y0+'" font-size="20" fill="#fff" font-weight="700">LAIRS WHERE A TRAIL ENDS: one kind of creature each</text>';LAIRS.forEach((l,i)=>{const c=i%7,q=i/7|0;legend+='<g text-anchor="middle" font-weight="700">'+lairPin(38+c*272,y0+30+q*32,62+i)+'</g><text x="'+(60+c*272)+'" y="'+(y0+36+q*32)+'" font-size="16" fill="#fff" font-weight="700">'+l[2]+'</text>'});bottom=y0+30+Math.ceil(LAIRS.length/7)*32}
 const key=[['L','landmark'],['D','lair of strong creatures'],['P','people, a safe place'],['S','secret'],['L','white edge: already in the game',1]].map(([k,t,o],i)=>'<g text-anchor="middle" font-weight="700">'+pin(38+i*250,H+32,k,'',o)+'</g><text x="'+(62+i*250)+'" y="'+(H+38)+'" font-size="17" fill="#fff">'+t+'</text>').join('');
 const T=bottom+6;
-fs.writeFileSync(__dirname+'/../../../docs/sketches/map-update.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+T+'" width="'+W+'" height="'+T+'"><rect width="'+W+'" height="'+T+'" fill="#20242b"/><image width="'+W+'" height="'+H+'" href="data:image/png;base64,'+buf.toString('base64')+'"/><g font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#fff" stroke="#101010" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+L.filter(l=>!HIDE.has(l[2])).map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" font-size="'+l[3]+'">'+l[2]+'</text>').join('')+'</g><g font-family="Segoe UI, Arial, sans-serif"><g text-anchor="middle" font-weight="700">'+POI.flatMap(a=>a[1]).map(p=>pin(p[0],p[1],p[2],p.n,p[5])).join('')+LAIRS.map((l,i)=>lairPin(l[0],l[1],62+i)).join('')+'</g>'+key+legend+'</g></svg>');
-
-require('./townMarkers.cjs')({g,W,H,C,OW,old,src,LAIRS,POI,wasInTown:(x,y)=>!!M[y*OW+x]});
-for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255}
-fs.writeFileSync(__dirname+'/../../../docs/town.png',PNG.sync.write(p));
+fs.writeFileSync(process.argv[3]||__dirname+'/../sketches/map-update.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+T+'" width="'+W+'" height="'+T+'"><rect width="'+W+'" height="'+T+'" fill="#20242b"/><image width="'+W+'" height="'+H+'" href="data:image/png;base64,'+buf.toString('base64')+'"/><g font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#fff" stroke="#101010" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+L.filter(l=>!HIDE.has(l[2])).map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" font-size="'+l[3]+'">'+l[2]+'</text>').join('')+'</g><g font-family="Segoe UI, Arial, sans-serif"><g text-anchor="middle" font-weight="700">'+POI.flatMap(a=>a[1]).map(p=>pin(p[0],p[1],p[2],p.n,p[5])).join('')+LAIRS.map((l,i)=>lairPin(l[0],l[1],62+i)).join('')+'</g>'+key+legend+'</g></svg>');

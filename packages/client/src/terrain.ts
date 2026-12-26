@@ -20,7 +20,6 @@ import { drawStation } from "./stationSprites";
 import { drawBoard } from "./boardSprite";
 import { drawFishingGear } from "./fishingGear";
 import { drawLandmarks } from "./landmarkSprites";
-import { drawScenery } from "./scenery";
 import { drawFurniture } from "./furnitureSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, gatePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
@@ -301,7 +300,6 @@ export function drawTerrain(
   for (const s of stationsOf(map)) drawStation(ctx, s);
   drawBoard(ctx, map);
   drawFishingGear(ctx, map, camX, camY, width, height);
-  drawScenery(ctx, map, camX, camY, width, height);
   drawLandmarks(ctx, map);
   drawPlaceLabels(ctx, map);
 }

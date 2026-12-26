@@ -23,10 +23,10 @@ describe("the kinds of the bounties", () => {
 
   it("say where they live, first where most of them live", () => {
     expect(["Mountain Goat", "Harpy", "Storm Spirit", "Mountain Troll"].map((n) => bountyKind(n)!.where)).toEqual([
-      "in Stonecrown and The Great Plain",
+      "in Stonecrown and Frostpeak",
       "in Stonecrown",
+      "in Frostpeak",
       "in Frostpeak and Stonecrown",
-      "in Stonecrown and Eldergrove",
     ]);
   });
 });
