@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, stoneTerrain.cjs those of Stonecrown, and rockyTerrain.cjs those of the Rocky Shore (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, stoneTerrain.cjs those of Stonecrown, rockyTerrain.cjs those of the Rocky Shore, and townLandTerrain.cjs the land, the roads and the lake around the town (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -382,14 +382,22 @@
   - A player in the town (inside the wall, or on a gate) never hurts an NPC outside it: not with a swing, and not with a
     projectile (also not one shot from outside before it came in). The NPC still fights back. Outside the town players
     fight as usual.
-  Outside the gates the streets go on: west to the fishing pier and over the river, to the middle of the map and the mountain pass; north between the
-  quarry and the frozen lake into the mountains; south into Eldergrove and to the starting zone; east past the woodcutter to the coast road.
+  Outside the gates the streets go on: west to the fishing pier and over the one bridge there, along the north bank to the middle of the map and the mountain pass;
+  north between the quarry and the frozen lake into the mountains; south into Eldergrove and to the starting zone; east past the woodcutter to the coast road.
+  A trail from the mountains comes down along the forest lake to the west road, and a road around the south-west of the wall links the bridge with the south road.
+  From the south road a trail goes west to Goblin Village, and further south a road to the Treehouses.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
   with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank, the General Store and the barracks lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
-- Just outside the west gate a wooden pier goes into the forest lake: the fishing spot.
-- Outside the wall lies grass of very different widths, with bays, tongues of forest and a few groves:
-  the edge of the forest is nowhere a straight line.
+- Just outside the west gate a long wooden pier, with a deck across its end, goes far into the forest lake: the fishing spot.
+- The land around the town, outside the wall (laid out by townLandTerrain.cjs, in big areas; the land of the zones around it comes in, so that no border of a zone shows):
+  - the Town Green: grass of very different widths around the wall, with flower meadows, most of them in the south-east;
+  - the Town Wood in the east and the Lake Wood by the lake: forest, with some pines;
+  - the Quarry Crags: mountain, layered rock and scree slopes around the quarry;
+  - the North Meadow: a mountain meadow with pines between the wall and the frozen lake;
+  - the Lake Fell: a rim of snow and then tundra around the frozen lake;
+  - the Archers' Wall: snowy mountains and snowy pines all around the camp of the Frost Archers, so that new players do not walk in. There is one way in, in the
+    north-east, away from the town. The archers do not see who walks past outside their wall.
 - East of the town and a little to the south a big clearing (about 130 x 140 tiles) with the woodcutter's
   hut (a small house with a door) in the middle and 60 choppable trees around it; the east
   street passes north of it on its way to the coast.
@@ -541,7 +549,7 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands, Frostpeak, Stonecrown and the Rocky Shore are laid out this way; the land around the town is older and does not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands, Frostpeak, Stonecrown, the Rocky Shore and the land around the town are laid out this way.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
@@ -711,7 +719,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - the glacier, in the west: a large field of ice, where the river begins;
   - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
     gates in the north and the south;
-  - the crystal cave, the mammoth graveyard with Mammoths, the hot spring, the throne of the Frost Giant and the lookout of the Frost Archers above the town.
+  - the crystal cave, the mammoth graveyard with Mammoths, the hot spring, the throne of the Frost Giant and the lookout of the Frost Archers above the town, closed in by mountains but for one way in.
 - NPCs: Snow Foxes, Snow Leopards, Storm Spirits, Frost Wraiths, Yetis and Mammoths, and in their lairs the Sabertooth and the Ice Golem.
 
 ## Frelyord
@@ -2280,9 +2288,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   copper ore an orange-brown lump, iron ore a dark grey lump, an iron bar a grey bar, raw meat a
   red steak, cooked meat a brown steak, an ice block a light blue cube, malt a small sack and a
   barrel of ale a barrel.
-- Fishing: bubble spots appear in the water within 40 units of the pier of the town (not by the piers in the
-  zones, such as those of the Driftmoor Coast), and only where a player can stand on that pier within
-  50 units of them (so not around its end, where the lighthouse leaves no room), at least 30 units apart.
+- Fishing: bubble spots appear in the water within 40 units of the pier of the town, also along its far end, which lies in Eldergrove (not by the
+  other piers, such as those of the Driftmoor Coast), and only where a player can stand on that pier within
+  50 units of them, at least 30 units apart.
   There are always 4 free bubble spots (nobody fishing on them), so they do not run out when many
   players fish: when one is taken or runs out, a new one appears right away. Each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8

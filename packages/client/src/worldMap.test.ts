@@ -63,7 +63,7 @@ describe("the rough map", () => {
     expect(landAt(rough, 1572, 429)).toBe("ice"); // the frozen lake
     expect(landAt(rough, 1130, 110)).toBe("ice"); // the glacier
     expect(landAt(rough, 700, 900)).toBe("forest");
-    expect(landAt(rough, 1622, 730)).toBe("grass"); // the woodcutter's clearing
+    expect(landAt(rough, 1590, 730)).toBe("grass"); // the woodcutter's clearing
     expect(landAt(rough, -1, 5)).toBeNull();
   });
 

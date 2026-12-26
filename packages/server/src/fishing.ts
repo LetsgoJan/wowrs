@@ -22,12 +22,17 @@ export const BUBBLE_SPOT_RADIUS = FISHING.castRange - BALL_RADIUS - JOB_START_RA
 const BUBBLE_SPACING = 30;
 
 /**
- * The pier tiles where people fish: on the map of the town only the pier of the town itself (outside the zones),
- * not the piers of the Driftmoor Coast, Stonecrown, ...
+ * The pier tiles where people fish: on the map of the town only the pier of the town itself, not the piers of the
+ * Driftmoor Coast, Stonecrown, ... That pier begins outside the zones, and its far end lies in Eldergrove.
  */
-function isFishingPier(map: GameMap, x: number, y: number): boolean {
-  if (x < 0 || y < 0 || x >= map.width || y >= map.height || map.terrain[y * map.width + x] !== "pier") return false;
-  return map !== TOWN_MAP || zoneAt("town", tileCenter(x), tileCenter(y)) === null;
+function fishingPier(map: GameMap): Set<number> {
+  const pier = new Set<number>();
+  map.terrain.forEach((t, i) => {
+    if (t === "pier" && (map !== TOWN_MAP || zoneAt("town", tileCenter(i % map.width), tileCenter(Math.floor(i / map.width))) === null)) pier.add(i);
+  });
+  // A set also visits what is added on the way: the rest of the planks.
+  for (const i of pier) for (const j of [i - 1, i + 1, i - map.width, i + map.width]) if (map.terrain[j] === "pier") pier.add(j);
+  return pier;
 }
 
 const knownWaters = new WeakMap<GameMap, { x: number; y: number }[]>();
@@ -45,10 +50,12 @@ export function fishingWaters(map: GameMap): { x: number; y: number }[] {
  */
 function findFishingWaters(map: GameMap): { x: number; y: number }[] {
   const obstacles = landmarkObstacles(map);
+  const piers = fishingPier(map);
+  const isPier = (x: number, y: number) => x >= 0 && x < map.width && piers.has(y * map.width + x);
   // A ball on the center of a tile reaches into the 8 tiles around it (BALL_RADIUS is one tile).
   const fitsBetweenTiles = (x: number, y: number) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => !isBlocked(map, x + dx, y + dy)));
   const canStand = (x: number, y: number) =>
-    isFishingPier(map, x, y) &&
+    isPier(x, y) &&
     fitsBetweenTiles(x, y) &&
     obstacles.every((o) => Math.hypot(tileCenter(x) - o.x, tileCenter(y) - o.y) >= o.radius + BALL_RADIUS);
   const castTiles = Math.ceil(FISHING.castRange / TILE_SIZE);
@@ -62,14 +69,10 @@ function findFishingWaters(map: GameMap): { x: number; y: number }[] {
   };
   const reachTiles = Math.ceil(FISHING.pierReach / TILE_SIZE) + 1;
   // Only the tiles around the piers can be fishing waters: the map is big.
-  const piers = new Set<number>();
   const near = new Set<number>();
-  map.terrain.forEach((t, i) => {
-    if (t !== "pier" || !isFishingPier(map, i % map.width, Math.floor(i / map.width))) return;
-    piers.add(i);
+  for (const i of piers) {
     for (let dy = -reachTiles; dy <= reachTiles; dy++) for (let dx = -reachTiles; dx <= reachTiles; dx++) near.add(i + dy * map.width + dx);
-  });
-  const isPier = (x: number, y: number) => piers.has(y * map.width + x);
+  }
   const out: { x: number; y: number }[] = [];
   [...near].sort((a, b) => a - b).forEach((i) => {
     const t = map.terrain[i];

@@ -22,9 +22,10 @@ describe("fishing waters", () => {
     const waters = fishingWaters(TOWN_MAP);
     const lighthouse = LANDMARKS.find((l) => l.type === "lighthouse")!;
 
-    it("are only along the pier of the town, not by the piers in the zones (Driftmoor Coast, ...)", () => {
-      expect(waters.length).toBeGreaterThan(100);
-      expect(waters.every((w) => placeNameAt("town", w.x, w.y) === TOWN_NAME)).toBe(true);
+    it("are along the whole pier of the town, also its far end in Eldergrove, and not by other piers or bridges", () => {
+      expect(waters.length).toBeGreaterThan(300);
+      expect(waters.every((w) => Math.abs(w.y - 6120) < 170 && w.x > 12900 && w.x < 13700)).toBe(true);
+      for (const place of [TOWN_NAME, "Eldergrove"]) expect(waters.filter((w) => placeNameAt("town", w.x, w.y) === place).length, place).toBeGreaterThan(100);
     });
 
     it("are not around the end of the pier, where the lighthouse leaves no room to stand", () => {
