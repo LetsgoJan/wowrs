@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, stoneTerrain.cjs those of Stonecrown, rockyTerrain.cjs those of the Rocky Shore, and townLandTerrain.cjs the land, the roads and the lake around the town (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, stoneTerrain.cjs those of Stonecrown, rockyTerrain.cjs those of the Rocky Shore, and townLandTerrain.cjs the land, the roads and the lake around the town, and at last mendRoads.cjs mends the roads (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -544,6 +544,7 @@
 - The most striking places have a drawing of their own over the tiles they are built of, only to look at (what blocks is in the tiles): the windmill with sails that turn, the tents of the
   nomads, the skeletons of the whale, the dragon and the mammoths, the graves, the closed gate of the city, the lone oak, the gallows tree, giant mushrooms, the Moonwell, crystals, the
   nest of the Phoenix, webs, two thrones, the obsidian altar, the old forge, the mark in the Titan's Arena, and steam above the hot spring and the geysers.
+- Roads are wide and narrow in turn, but have no gaps, no spurs and no loose bits, and stop before ice and water. A trail that ends in the wild fades out in loose patches.
 - The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
   Creatures of a lair stay at the end of their own trail.
 
