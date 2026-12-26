@@ -18,7 +18,8 @@ import { DUNE_COLOR, SHINGLE_COLOR, drawDuneGrass, dunePainter, shinglePainter }
 import { BOG_COLOR, HEATH_COLOR, bogPainter, drawMoorPlants, heathPainter } from "./moorTexture";
 import { GRAIN_COLOR, grainPainter } from "./grainTexture";
 import { MARSH_COLOR, MUD_COLOR, drawMarshPlants, mudflatPainter, saltMarshPainter } from "./tidalTexture";
-import { ASH_COLOR, DUCKWEED_COLOR, FERN_COLOR, MOSS_COLOR, REED_COLOR, ashPainter, drawFloorPlants, duckweedPainter, fernPainter, mossPainter, reedPainter } from "./woodFloorTexture";
+import { FLOWER_MEADOW_COLOR, STEPPE_COLOR, TALL_GRASS_COLOR, steppePainter } from "./plainTexture";
+import { ASH_COLOR, DUCKWEED_COLOR, FERN_COLOR, MOSS_COLOR, REED_COLOR, ashPainter, drawFloorPlants, duckweedPainter, fernPainter, meadowPainter, mossPainter, reedPainter, tallGrassPainter } from "./woodFloorTexture";
 import { WOOD_COLORS, drawWoods, woodPainter } from "./woodTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
@@ -114,6 +115,9 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   ashGround: ASH_COLOR,
   reedBed: REED_COLOR,
   duckweed: DUCKWEED_COLOR,
+  tallGrass: TALL_GRASS_COLOR,
+  drySteppe: STEPPE_COLOR,
+  flowerMeadow: FLOWER_MEADOW_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -186,6 +190,10 @@ const ashTilePainter = ashPainter();
 const swampTilePainter = woodPainter("swampWood");
 const reedTilePainter = reedPainter();
 const duckweedTilePainter = duckweedPainter();
+const thornTilePainter = woodPainter("thornScrub");
+const tallGrassTilePainter = tallGrassPainter();
+const steppeTilePainter = steppePainter();
+const meadowTilePainter = meadowPainter();
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -225,6 +233,10 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "swampWood" ? swampTilePainter
     : terrain === "reedBed" ? reedTilePainter
     : terrain === "duckweed" ? duckweedTilePainter
+    : terrain === "thornScrub" ? thornTilePainter
+    : terrain === "tallGrass" ? tallGrassTilePainter
+    : terrain === "drySteppe" ? steppeTilePainter
+    : terrain === "flowerMeadow" ? meadowTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter

@@ -24,7 +24,7 @@ export function tabFor(player: Whereabouts | null): MapTab {
 }
 
 /** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town: it would give away the dragon's nest. */
-export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
+export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "straw", "steppe", "flowers", "scrub", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
 export type Land = (typeof LANDS)[number];
 
 const LAND_OF: Record<Terrain, Land> = {
@@ -53,6 +53,10 @@ const LAND_OF: Record<Terrain, Land> = {
   swampWood: "swamp",
   reedBed: "reeds",
   duckweed: "reeds",
+  thornScrub: "scrub",
+  tallGrass: "straw",
+  drySteppe: "steppe",
+  flowerMeadow: "flowers",
   rock: "rock",
   stone: "stone",
   snowyMountain: "snow",
@@ -295,7 +299,7 @@ export interface MapSymbol {
   scale: number;
 }
 
-const SYMBOL_ON: Partial<Record<Land, MapSymbol["kind"]>> = { forest: "tree", birch: "tree", pines: "tree", oldWood: "tree", swamp: "tree", rock: "mountain", snow: "snowyMountain", sea: "wave" };
+const SYMBOL_ON: Partial<Record<Land, MapSymbol["kind"]>> = { forest: "tree", birch: "tree", pines: "tree", oldWood: "tree", swamp: "tree", scrub: "tree", rock: "mountain", snow: "snowyMountain", sea: "wave" };
 /** Tiles between the symbols of a kind, and the room (half the width, and the height) each needs. */
 const SYMBOL_ROOM: Record<MapSymbol["kind"], { every: number; half: number; height: number }> = {
   tree: { every: 24, half: 7, height: 13 },

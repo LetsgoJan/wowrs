@@ -5,16 +5,16 @@ import { BLACK, Stamp, shade } from "./stamps";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 
 /**
- * The woods besides the forest (see Map in docs/DESIGN.md): birch, pine, ancient and charred wood in Eldergrove, and swamp wood in the Delta Marsh.
+ * The woods besides the forest (see Map in docs/DESIGN.md): birch, pine, ancient and charred wood in Eldergrove, swamp wood in the Delta Marsh and thorn scrub on the Great Plain.
  * They block, like the forest. Everything is derived from the position. Every kind of tree is drawn a few times as a
  * stamp, and the stamps stand all over the wood.
  */
 
-export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood", "swampWood"] as const satisfies readonly Terrain[];
+export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood", "swampWood", "thornScrub"] as const satisfies readonly Terrain[];
 export type Wood = (typeof WOODS)[number];
 
 /** The colors of the low-detail map: roughly what the woods look like from far away. */
-export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28", swampWood: "#485a40" };
+export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28", swampWood: "#485a40", thornScrub: "#5d6239" };
 
 /** The two colors of the ground between the trees. Little of it shows, so it is simple. */
 const GROUND: Record<Wood, readonly [string, string]> = {
@@ -23,6 +23,7 @@ const GROUND: Record<Wood, readonly [string, string]> = {
   ancientWood: ["#26391f", "#3c4626"],
   charredWood: ["#363331", "#4c4845"],
   swampWood: ["#22362f", "#2f4a3e"], // dark water
+  thornScrub: ["#4b4527", "#5d5430"],
 };
 
 /** Paints a tile of the ground of a wood. */
@@ -214,6 +215,28 @@ function swampRoots(r: Random): Stamp {
   return s;
 }
 
+const SCRUB_COLORS = ["#6d7440", "#7c7a45", "#5d693c"].map(hexToRgb);
+const [THORN, BLOSSOM] = ["#574a31", "#d9cf9d"].map(hexToRgb);
+/** A thorn bush: thorny branches that stick out of clumps of dry leaves, with a few pale blossoms. */
+function thornBush(r: Random): Stamp {
+  const s = new Stamp(29);
+  const radius = 11.5 + r(1) * 5;
+  const color = pick(SCRUB_COLORS, r(2));
+  s.disc(3, 4, radius, BLACK, 0.35);
+  for (let k = 0; k < 17; k++) {
+    const a = k * 0.37 + r(3);
+    const length = radius * (0.95 + r(4 + k) * 0.35);
+    s.line([0, 0, Math.cos(a) * length, Math.sin(a) * length], 2.4, 0.5, THORN);
+  }
+  for (let k = 0; k < 6; k++) {
+    const a = k * 1.05 + r(30) * 6;
+    leaves(s, Math.cos(a) * radius * 0.5, Math.sin(a) * radius * 0.5, radius * 0.42, shade(color, 1 - (Math.cos(a) + Math.sin(a)) * 0.12), r(31 + k), 0.5);
+  }
+  leaves(s, -1, -1, radius * 0.4, shade(color, 1.12), r(38), 0.5);
+  for (let k = 0; k < 4; k++) if (r(50 + k) < 0.35) s.disc((r(54 + k) - 0.5) * radius * 1.4, (r(58 + k) - 0.5) * radius * 1.4, 1.3, BLOSSOM);
+  return s;
+}
+
 /** How many different trees of every kind there are. */
 const LOOKS = 24;
 /** The sizes (radius) of the ancient crowns: the deeper in the wood, the bigger. */
@@ -241,6 +264,7 @@ const KINDS: Record<Wood, Kind> = {
   ancientWood: { cell: 2, make: sapling },
   charredWood: { cell: 3, make: charredTree },
   swampWood: { cell: 3, make: swampTree, below: swampRoots },
+  thornScrub: { cell: 2, make: thornBush },
 };
 /** Ancient trees stand in squares of this many tiles. */
 const ANCIENT_CELL = 5;

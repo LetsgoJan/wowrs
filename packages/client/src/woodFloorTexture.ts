@@ -1,12 +1,14 @@
 import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
+import { flower, flowerGrows, flowerKindAt, meadowColor, meadowTuft, steppeTuft, steppeTuftGrows, strawColor, tallGrass, windAt } from "./plainTexture";
 import { valueNoise } from "./rockTexture";
 import { BLACK, Stamp, blend, shade } from "./stamps";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 import { visualTerrainAt } from "./terrainShape";
 
 /**
- * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). All can be walked on, so they stay flat: the
+ * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). It also draws the plants of
+ * the Great Plain (plainTexture.ts). All can be walked on, so they stay flat: the
  * plants have a faint shadow only. Everything is derived from the position.
  */
 
@@ -70,6 +72,8 @@ export const ashPainter = () => painter(ashColor);
 export const fernPainter = () => painter(fernGround);
 export const reedPainter = () => painter(reedGround);
 export const duckweedPainter = () => painter(duckweedColor);
+export const tallGrassPainter = () => painter(strawColor);
+export const meadowPainter = () => painter(meadowColor);
 
 type Random = (n: number) => number;
 
@@ -166,45 +170,58 @@ interface Plant {
   /** At most one in every square of this size (world units), with this chance. */
   cell: number;
   chance: number;
-  make: (r: Random) => Stamp;
+  /** Draws one of its looks. `kind` is what kindAt gave, in steps of KINDS_PER_PLANT (0 without kindAt). */
+  make: (r: Random, kind: number) => Stamp;
+  /** What the place does to it, from 0 to 1: the wind, or which flower it is. */
+  kindAt?: (x: number, y: number) => number;
   /** Where on its floor it grows; everywhere when left out. */
   grows?: (x: number, y: number) => boolean;
 }
 const LOOKS = 24;
+const KINDS_PER_PLANT = 8;
 export const FLOOR_PLANTS = {
   fern: { terrain: "fernField", cell: 12, chance: 0.95, make: fern },
   ashLitter: { terrain: "ashGround", cell: 28, chance: 0.75, make: ashLitter },
   reeds: { terrain: "reedBed", cell: 9, chance: 0.97, make: reeds },
   lilies: { terrain: "duckweed", cell: 22, chance: 0.6, make: lilies, grows: (x, y) => duckweedAt(x, y) < -0.08 },
+  tallGrass: { terrain: "tallGrass", cell: 7, chance: 1, make: tallGrass, kindAt: windAt },
+  steppeTuft: { terrain: "drySteppe", cell: 13, chance: 0.6, make: steppeTuft, grows: steppeTuftGrows },
+  meadowTuft: { terrain: "flowerMeadow", cell: 9, chance: 0.8, make: meadowTuft },
+  flower: { terrain: "flowerMeadow", cell: 6, chance: 0.5, make: flower, kindAt: flowerKindAt, grows: flowerGrows },
 } as const satisfies Record<string, Plant>;
 export type FloorPlant = keyof typeof FLOOR_PLANTS;
 
 /** The plant of a square, or null: it stands on its own floor. */
-export function floorPlantAt(map: GameMap, plant: FloorPlant, cellX: number, cellY: number): { x: number; y: number; look: number } | null {
-  const { terrain, cell, chance, grows }: Plant = FLOOR_PLANTS[plant];
+export function floorPlantAt(map: GameMap, plant: FloorPlant, cellX: number, cellY: number): { x: number; y: number; look: number; kind: number } | null {
+  const { terrain, cell, chance, grows, kindAt }: Plant = FLOOR_PLANTS[plant];
   const r = (n: number) => hash2(cellX, cellY, 1130 + n);
   if (r(0) >= chance) return null;
   const x = cellX * cell + Math.floor(r(1) * cell);
   const y = cellY * cell + Math.floor(r(2) * cell);
   if (terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) !== terrain || visualTerrainAt(map, x, y) !== terrain) return null;
   if (grows && !grows(x, y)) return null;
-  return { x, y, look: Math.floor(r(3) * LOOKS) };
+  const kind = kindAt ? Math.min(KINDS_PER_PLANT - 1, Math.floor(kindAt(x, y) * KINDS_PER_PLANT)) : 0;
+  return { x, y, look: Math.floor(r(3) * LOOKS), kind };
 }
 
 const stamps = new Map<string, Stamp>();
 const REACH = 24;
 
-/** Draws the ferns, the reeds, the lily pads, and what lies in the ash, on a chunk whose top-left corner is at world (originX, originY). They hang a little over the edge of their floor. */
+/** Draws all plants of the floors, and what lies in the ash, on a chunk whose top-left corner is at world (originX, originY). They hang a little over the edge of their floor. */
 export function drawFloorPlants(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+  const found = new Set<Terrain | null>();
+  const tile = (v: number) => Math.floor(v / TILE_SIZE);
+  for (let ty = tile(originY - REACH); ty <= tile(originY + chunk.height + REACH); ty++) for (let tx = tile(originX - REACH); tx <= tile(originX + chunk.width + REACH); tx++) found.add(terrainAt(map, tx, ty));
   for (const plant of Object.keys(FLOOR_PLANTS) as FloorPlant[]) {
-    const { cell, make } = FLOOR_PLANTS[plant];
+    const { cell, make, terrain }: Plant = FLOOR_PLANTS[plant];
+    if (!found.has(terrain)) continue;
     for (let cy = Math.floor((originY - REACH) / cell); cy * cell < originY + chunk.height + REACH; cy++) {
       for (let cx = Math.floor((originX - REACH) / cell); cx * cell < originX + chunk.width + REACH; cx++) {
         const at = floorPlantAt(map, plant, cx, cy);
         if (!at) continue;
-        const name = `${plant},${at.look}`;
+        const name = `${plant},${at.look},${at.kind}`;
         let stamp = stamps.get(name);
-        if (!stamp) stamps.set(name, (stamp = make((n) => hash2(n, at.look, 1140))));
+        if (!stamp) stamps.set(name, (stamp = make((n) => hash2(n, at.look, 1140), at.kind / KINDS_PER_PLANT)));
         stamp.drawOn(chunk, originX, originY, at.x, at.y);
       }
     }
