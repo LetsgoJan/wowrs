@@ -4,11 +4,11 @@ import {
   MOVE_SPEED,
   ACCELERATION_MS,
   NO_INPUT,
-  NPC_RESPAWN_MS,
   NPC_TYPES,
   FRELYORD_MAP,
   TICK_MS,
   tileCenter,
+  npcRespawnMs,
 } from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { mapFromRows, melee, testNpcType } from "./testBalls";
@@ -77,13 +77,13 @@ describe("World: NPC respawn", () => {
   const GOBLIN = melee(NPC_TYPES.find((t) => t.name === "Goblin")!);
   const npcs = (world: World) => world.snapshot().filter((b) => b.isNpc);
 
-  it("brings a dead NPC back after NPC_RESPAWN_MS, as a new NPC on its spawn position with full health", () => {
+  it("brings a dead NPC back after its respawn time, as a new NPC on its spawn position with full health", () => {
     const world = testWorld();
     const id = world.spawnNpcAt(GOBLIN, 500, 600);
     world.damage(id, GOBLIN.stats.maxHealth);
     expect(world.takeDeaths()).toEqual([id]);
 
-    world.tick(NPC_RESPAWN_MS - TICK_MS);
+    world.tick(npcRespawnMs(GOBLIN) - TICK_MS);
     expect(npcs(world)).toEqual([]);
 
     world.tick(TICK_MS);
@@ -102,23 +102,33 @@ describe("World: NPC respawn", () => {
 
     world.damage(id, GOBLIN.stats.maxHealth);
     world.removePlayer("a"); // so the new Goblin stays at home
-    world.tick(NPC_RESPAWN_MS);
+    world.tick(npcRespawnMs(GOBLIN));
     expect(npcs(world).map((n) => ({ x: n.x, y: n.y }))).toEqual([{ x: spawnX, y: CENTER }]);
   });
 
   it("respawns NPCs that die again", () => {
     const world = testWorld();
     world.damage(world.spawnNpcAt(GOBLIN, 500, 500), GOBLIN.stats.maxHealth);
-    world.tick(NPC_RESPAWN_MS);
+    world.tick(npcRespawnMs(GOBLIN));
     world.damage(npcs(world)[0].id, GOBLIN.stats.maxHealth);
-    world.tick(NPC_RESPAWN_MS);
+    world.tick(npcRespawnMs(GOBLIN));
     expect(npcs(world)).toHaveLength(1);
+  });
+
+  it("brings a weak NPC back sooner than a strong one", () => {
+    const world = testWorld();
+    const kraken = NPC_TYPES.find((t) => t.name === "Kraken")!;
+    for (const [type, x] of [[GOBLIN, 500], [kraken, 1500]] as const) world.damage(world.spawnNpcAt(type, x, 500), type.stats.maxHealth);
+    world.tick(npcRespawnMs(GOBLIN));
+    expect(npcs(world).map((n) => n.name)).toEqual(["Goblin"]);
+    world.tick(npcRespawnMs(kraken) - npcRespawnMs(GOBLIN));
+    expect(npcs(world).map((n) => n.name).sort()).toEqual(["Goblin", "Kraken"]);
   });
 
   it("does not bring back dead players", () => {
     const world = worldWithPlayerInCenter();
     world.damage("a", FULL);
-    world.tick(NPC_RESPAWN_MS * 2);
+    world.tick(npcRespawnMs(GOBLIN) * 2);
     expect(world.snapshot()).toEqual([]);
   });
 });

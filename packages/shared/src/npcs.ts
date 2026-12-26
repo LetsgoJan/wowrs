@@ -1,4 +1,13 @@
-import { DEFAULT_NPC_AGGRO_RANGE, DEFAULT_NPC_LEASH_RANGE, DEFAULT_NPC_SPEED } from "./constants";
+import {
+  BOSS_RESPAWN_MS,
+  DEFAULT_NPC_AGGRO_RANGE,
+  DEFAULT_NPC_LEASH_RANGE,
+  DEFAULT_NPC_SPEED,
+  MAX_NPC_RESPAWN_MS,
+  MIN_NPC_RESPAWN_MS,
+  NPC_RESPAWN_MS_PER_LEVEL,
+} from "./constants";
+import { isBoss } from "./bosses";
 import type { CombatStyle } from "./combatStyles";
 import type { Element } from "./elements";
 import { WIZARD_NAME } from "./spells";
@@ -518,6 +527,13 @@ export const NPC_STYLES: Readonly<Record<string, CombatStyle>> = {
 /** The combat style of an NPC type: melee unless it has another. */
 export function npcStyle(type: Pick<NpcType, "style">): CombatStyle {
   return type.style ?? "melee";
+}
+
+/** How long after its death an NPC of this type comes back: the higher its level, the longer. A boss always takes the same time. */
+export function npcRespawnMs(type: Pick<NpcType, "name" | "stats">): number {
+  if (isBoss(type.name)) return BOSS_RESPAWN_MS;
+  const ms = (type.stats.level ?? 1) * NPC_RESPAWN_MS_PER_LEVEL;
+  return Math.min(MAX_NPC_RESPAWN_MS, Math.max(MIN_NPC_RESPAWN_MS, ms));
 }
 
 /** The strong NPCs of the lands around the town: from the middle of the game to the strongest that one player can defeat. */

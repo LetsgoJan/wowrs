@@ -2,11 +2,11 @@ import {
   DEFAULT_PLAYER_STATS,
   JOBS,
   JOB_NPCS,
-  NPC_RESPAWN_MS,
   NPC_TYPES,
   WIZARD_NAME,
   keepInside,
   mapJobNpcs,
+  npcRespawnMs,
   npcStyle,
   tileCenter,
   type CalledNpcType,
@@ -149,11 +149,11 @@ export class NpcSpawns {
     return this.spawns.has(id);
   }
 
-  /** An NPC died at `timeMs`: it is back after NPC_RESPAWN_MS, when it can respawn. */
+  /** An NPC died at `timeMs`: it is back after npcRespawnMs, when it can respawn. */
   died(id: string, timeMs: number): void {
     const spawn = this.spawns.get(id);
     if (!spawn) return;
     this.spawns.delete(id);
-    this.waiting.push({ ...spawn, atMs: timeMs + NPC_RESPAWN_MS });
+    this.waiting.push({ ...spawn, atMs: timeMs + npcRespawnMs(spawn.type) });
   }
 }

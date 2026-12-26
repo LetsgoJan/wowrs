@@ -491,7 +491,7 @@ export class World {
 
   /**
    * Deals damage. At 0 health the ball dies and is removed from the world;
-   * a dead NPC respawns after NPC_RESPAWN_MS. An NPC with phases left goes on to the next one
+   * a dead NPC respawns after a time that follows from its level (npcRespawnMs). An NPC with phases left goes on to the next one
    * instead, with full health and behind its shield. Nothing hurts who is behind a shield.
    * `overTime`: all of it is damage over time (burning, ...), not a hit.
    */

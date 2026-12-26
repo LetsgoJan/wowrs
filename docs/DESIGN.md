@@ -949,9 +949,11 @@ The Driftmoor Coast and Eldergrove are laid out this way; the other zones are ol
 - All NPCs have 5% health regen by default.
 - When the server starts, exactly one NPC spawns on every spawn tile of its type (see Map),
   in the center of the tile.
-- Respawn: 15 seconds after an NPC dies, a new NPC of the same type spawns on the same spawn
+- Respawn: some time after an NPC dies, a new NPC of the same type spawns on the same spawn
   position (not where it died), with full health and at home, as at the start. This applies to
-  every NPC type. The Wizard never dies, and dead players do not respawn by themselves (see Health).
+  every NPC type. The time follows from its level: 0.6 seconds per level, at least 5 and at most 60 seconds (the babies 5, a Goblin
+  12, a Mountain Goat 24, a Kraken 55 seconds). The Dragon is the exception, because players defeat a boss many times in a row for its
+  drop: always 15 seconds. The other bosses do not respawn like this (see Forty Paces and The Eldergrove Ancient). The Wizard never dies, and dead players do not respawn by themselves (see Health).
 - Speed is in units per second. The default is 150, but it can differ per NPC type.
 - Aggro range and leash range are in units (center to center). The defaults are 100 and 300,
   but they can differ per NPC type.
@@ -1373,7 +1375,7 @@ combat style. Armour does nothing yet and is not shown.
 - Armour (the stat) does nothing yet. Elemental armour (see Equipment) takes 1% per worn piece off the damage from an
   opponent of its element, after the elemental bonus.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while being hit.
-- A dead NPC is removed from the world. 15 seconds later it respawns (see NPCs).
+- A dead NPC is removed from the world. It respawns after a time that follows from its level (see NPCs).
 - Players pass through each other and do not fight each other, except in the arena (see Arena).
 
 ## Combat styles

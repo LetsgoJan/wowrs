@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALL_RADIUS, NPC_RESPAWN_MS, REPEAT_XP_MS, TICK_MS, type NpcType } from "@prymoris/shared";
+import { BALL_RADIUS, REPEAT_XP_MS, TICK_MS, npcRespawnMs, type NpcType } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { CHEESE_MS } from "./npcBehaviour";
 import { RepeatXp } from "./repeatXp";
@@ -43,7 +43,7 @@ describe("World: repeat XP", () => {
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth); // dead: all its health is XP
     // Away while it respawns , then back to it.
     moveTo(world, CENTER - 1000);
-    ticks(world, NPC_RESPAWN_MS);
+    ticks(world, npcRespawnMs(GOBLIN));
     moveTo(world, CENTER);
     expect(notices(world)).toEqual([]);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth * 0.9);
@@ -51,7 +51,7 @@ describe("World: repeat XP", () => {
     // That kill started the 2 minutes over; after them, full XP again.
     clock.ms += REPEAT_XP_MS;
     moveTo(world, CENTER - 1000);
-    ticks(world, NPC_RESPAWN_MS);
+    ticks(world, npcRespawnMs(GOBLIN));
     moveTo(world, CENTER);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth);
     expect(notices(world)).toEqual([]);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { NO_INPUT, NPC_RESPAWN_MS } from "@prymoris/shared";
+import { NO_INPUT, npcRespawnMs } from "@prymoris/shared";
 import { holdKeys } from "./testKeys";
 import { GOBLIN } from "./testBalls";
 import { CENTER, FULL, hp, worldWithEarthPlayer } from "./testWorld";
@@ -8,7 +8,7 @@ import { CENTER, FULL, hp, worldWithEarthPlayer } from "./testWorld";
 function goblinBackOnPlayer(x = CENTER) {
   const world = worldWithEarthPlayer();
   world.damage(world.spawnNpcAt(GOBLIN, x, CENTER), GOBLIN.stats.maxHealth);
-  world.tick(NPC_RESPAWN_MS);
+  world.tick(npcRespawnMs(GOBLIN));
   const goblin = world.snapshot().find((b) => b.isNpc)!.id;
   return { world, goblin };
 }

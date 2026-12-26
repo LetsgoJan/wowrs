@@ -86,8 +86,12 @@ export const RECALL_MS = 3000;
 /** Unlocking a spell at its altar takes this long, standing still and without damage (as long as its animation grows). */
 export const ALTAR_UNLOCK_MS = 1300;
 
-/** A dead NPC comes back on its spawn position after this long. */
-export const NPC_RESPAWN_MS = 15000;
+/** A dead NPC comes back on its spawn position after this long for every level it has, within the minimum and maximum (see npcRespawnMs). */
+export const NPC_RESPAWN_MS_PER_LEVEL = 600;
+export const MIN_NPC_RESPAWN_MS = 5000;
+export const MAX_NPC_RESPAWN_MS = 60_000;
+/** A boss that lives on a spawn tile comes back after this long, whatever its level: players defeat it many times in a row for its drop. */
+export const BOSS_RESPAWN_MS = 15_000;
 
 /** Two balls count as touching when their distance is at most the sum of their radii plus this tolerance. */
 export const COMBAT_CONTACT_TOLERANCE = 0.5;
