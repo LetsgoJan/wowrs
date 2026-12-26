@@ -164,5 +164,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-26",
     "title": "Easy, normal and hard bounties",
     "text": "Bounties\n- The Captain in the barracks now has easy, normal and hard bounties. You choose how hard it may be.\n- Bounties can now be about 61 kinds of creatures from all over the world, instead of 6. There are easy ones for new players too.\n- For a hard bounty you get twice as many coins.\n- Some strong creatures are rare. You only have to defeat 5 of those, and the same one counts again when it comes back.\n- You cannot skip a bounty any more. Is it too hard? Then swap it for an easier one. An easy bounty cannot be swapped.\n- The Progression board has new goals: finish your first easy, normal and hard bounty.\n\nExperience\n- Defeating the same creature again and again now gives 10% less XP every time, instead of half the XP at once. After 10 times it gives nothing.\n- Leave it alone for 2 minutes and it gives full XP again."
+  },
+  {
+    "version": "0.0.32",
+    "date": "2026-12-26",
+    "title": "A new Eldergrove",
+    "text": "Eldergrove\n- The great forest looks completely new, with different woods in every part of it.\n- Walk through light birch woods near Driftmoor, dark pine woods by the mountains, and burnt woods on plains of ash by the Fire Lands.\n- Around the ancient tree stands a very old wood, with huge trees on soft moss. There are also wide fields of ferns.\n- The forest is more open than before. Roads, special places and creatures are where they were.\n- The world map shows the new woods in their own colors.\n\nCreatures\n- Weak creatures now come back sooner after you defeat them, the weakest after 5 seconds.\n- Strong creatures take longer to come back, up to a minute.\n- The Dragon still comes back quickly, so you can keep trying for its treasure."
   }
 ];
