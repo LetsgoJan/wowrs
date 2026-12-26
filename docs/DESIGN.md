@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, and plainTerrain.cjs those of the Great Plain (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, and fireTerrain.cjs those of the Fire Lands and the Lava Lands (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -88,6 +88,11 @@
   | #b3a14e | tall grass | yes |
   | #c9ac74 | dry steppe | yes |
   | #8fb04a | flower meadow | yes |
+  | #6f6d75 | basalt columns | no |
+  | #574b47 | cinder field | yes |
+  | #c4b13c | sulfur ground | yes |
+  | #2b2b36 | lava crust | yes |
+  | #4b3f78 | obsidian field | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -220,7 +225,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), thorn scrub, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), thorn scrub, basalt columns, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -269,6 +274,10 @@
 - Thorn scrub blocks: dense, low bushes in grey-green and yellow with thorny branches and a few pale blossoms. Tall grass is straw-colored and bends in waves, as in
   the wind. Dry steppe is cracked earth, partly under dry grass. A flower meadow is grass with small poppies, buttercups, daisies and lavender, each in its own part.
   Tall grass, steppe and flower meadows are walkable and have no effect.
+- Basalt columns block: grey six-sided pillars of different heights, seen a little from the front, higher further from the edge. They hang a little over what
+  is behind them. A cinder field is dark cinders in soft ripples, with red bits and lumps of lava on it. Sulfur ground is grey clay with yellow sulfur around dark vents,
+  some with a plume of steam. Lava crust is cooled lava in dark ropes, broken into slabs that here and there still glow in between: less than the super hot floor. An obsidian
+  field is plates of black glass that catch the light, with splinters. These four are walkable and have no effect, also the glow of the crust.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -337,7 +346,7 @@
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
-  | hot floor, super hot floor | basalt shards |
+  | hot floor, super hot floor, cinder field | basalt shards |
 
 - Trees only stand where nobody can walk, at least 2 tiles from the edge, mostly in groups: pines on rock, snowy pines on
   snowy mountains and dead trees on inactive volcanoes. They look different from the choppable trees (see Jobs).
@@ -522,7 +531,7 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove, the Delta Marsh and the Great Plain are laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands and the Lava Lands are laid out this way; the other zones are older and do not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
@@ -532,6 +541,9 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh and the Great Plain are laid ou
 - From the marsh to a forest: dark grass, then moss or forest. Swamp wood and bog never touch those.
 - Kinds of wood: between two of birch, pine, ancient and charred wood always lies ordinary forest.
   - From the fire: hot floor or rock, ash ground with charred wood, dark grass or forest.
+  - In the fire: lava, lava crust, then hot floor or obsidian. An active volcano, super hot floor, then hot floor or obsidian. Hot floor, then cinders or sulfur.
+    Basalt columns and inactive volcanoes stand in any of these.
+  - Out of the fire: hot floor or cinders, ash ground, then dark grass or steppe.
   - From the mountains or the fire to a plain: rock or ash ground, dry steppe, grass, then tall grass, a flower meadow or light grass. Thorn scrub stands in the
     steppe, or with dark grass around it.
   - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
@@ -638,7 +650,12 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh and the Great Plain are laid ou
 
 ### Fire Lands and Lava Lands
 - One range of dark mountains in the north-west. In its middle, against the north edge of the map, are the Lava Lands: the great volcanoes, with the most lava,
-  super hot floor and 14 fire spitters (see Hazards). Rivers of lava flow from there in all directions into the Fire Lands around it, with valleys of hot floor, many small volcanoes and much less lava.
+  super hot floor and 14 fire spitters (see Hazards). Rivers of lava flow from there in all directions into the Fire Lands around it, with many small volcanoes and much less lava.
+- The land is laid out in big areas (packages/shared/scripts/fireTerrain.cjs; the rivers of lava, the volcanoes, the places, roads and creatures keep their place):
+  - in the Fire Lands: the Cinder Flats in the north-west, between two rivers of lava; the Sulfur Fields around the geyser field; the Cinder Basin in the south-west; the Pillars,
+    basalt columns in the middle; the Ember Vale, open hot floor around the old forge and the nest of the Phoenix; and the Ashfall, ash around the burnt village;
+  - in the Lava Lands: the Black Glass, obsidian around the Volcano Colossus and the arena of the Inferno Titan; and the Burning Heart, super hot floor between the great volcanoes;
+  - a crust along all lava, and ranges of inactive volcanoes between the areas, with valleys through them.
   A narrow edge of rock lies between the Fire Lands and the green lands, open only where a road goes through.
 - Places in the Fire Lands: the obsidian spires, the geyser field, the old forge, the dragon bones, the burnt village and the nest of the Phoenix. In the Lava Lands: the
   arena of the Inferno Titan, the Volcano Colossus and a hidden obsidian altar.
