@@ -18,6 +18,8 @@ import { DUNE_COLOR, SHINGLE_COLOR, drawDuneGrass, dunePainter, shinglePainter }
 import { BOG_COLOR, HEATH_COLOR, bogPainter, drawMoorPlants, heathPainter } from "./moorTexture";
 import { GRAIN_COLOR, grainPainter } from "./grainTexture";
 import { MARSH_COLOR, MUD_COLOR, drawMarshPlants, mudflatPainter, saltMarshPainter } from "./tidalTexture";
+import { ASH_COLOR, FERN_COLOR, MOSS_COLOR, ashPainter, drawFloorPlants, fernPainter, mossPainter } from "./woodFloorTexture";
+import { WOOD_COLORS, drawWoods, woodPainter } from "./woodTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
@@ -106,6 +108,10 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   mudflat: MUD_COLOR,
   saltMarsh: MARSH_COLOR,
   grainField: GRAIN_COLOR,
+  ...WOOD_COLORS,
+  moss: MOSS_COLOR,
+  fernField: FERN_COLOR,
+  ashGround: ASH_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -168,6 +174,13 @@ const bogTilePainter = bogPainter();
 const mudflatTilePainter = mudflatPainter();
 const saltMarshTilePainter = saltMarshPainter();
 const grainTilePainter = grainPainter();
+const birchTilePainter = woodPainter("birchWood");
+const pineTilePainter = woodPainter("pineWood");
+const ancientTilePainter = woodPainter("ancientWood");
+const charredTilePainter = woodPainter("charredWood");
+const mossTilePainter = mossPainter();
+const fernTilePainter = fernPainter();
+const ashTilePainter = ashPainter();
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -197,6 +210,13 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "mudflat" ? mudflatTilePainter
     : terrain === "saltMarsh" ? saltMarshTilePainter
     : terrain === "grainField" ? grainTilePainter
+    : terrain === "birchWood" ? birchTilePainter
+    : terrain === "pineWood" ? pineTilePainter
+    : terrain === "ancientWood" ? ancientTilePainter
+    : terrain === "charredWood" ? charredTilePainter
+    : terrain === "moss" ? mossTilePainter
+    : terrain === "fernField" ? fernTilePainter
+    : terrain === "ashGround" ? ashTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter
@@ -241,10 +261,12 @@ export function renderChunkPixels(map: GameMap, cx: number, cy: number): ChunkPi
   drawDuneGrass(map, chunk, x0, y0);
   drawMoorPlants(map, chunk, x0, y0);
   drawMarshPlants(map, chunk, x0, y0);
+  drawFloorPlants(map, chunk, x0, y0);
   drawRockDetails(map, chunk, x0, y0, TERRAIN_DRAW_COLORS.rock);
   drawSnowyMountainDetails(map, chunk, x0, y0);
   drawVolcanoDetails(map, chunk, x0, y0);
   drawTrees(map, chunk, x0, y0);
+  drawWoods(map, chunk, x0, y0);
   return cropPixels(chunk, TILE_SIZE, TILE_SIZE, tilesX * TILE_SIZE, tilesY * TILE_SIZE);
 }
 
