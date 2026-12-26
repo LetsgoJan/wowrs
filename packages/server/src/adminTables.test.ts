@@ -85,10 +85,10 @@ describe("the admin tables: characters", () => {
   it("show and change the bounty", () => {
     const { tables } = setup();
     expect(tables.open("characters", "Alice")).toMatchObject({ bounty: "{}" });
-    tables.save("characters", "Alice", { bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
-    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
+    tables.save("characters", "Alice", { bounty: '{"npc":"Harpy","difficulty":"normal","spawns":["town:5,5"]}' });
+    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","difficulty":"normal","spawns":["town:5,5"]}' });
     tables.save("characters", "Alice", { coins: "3" });
-    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","spawns":["town:5,5"]}' });
+    expect(tables.open("characters", "Alice")).toMatchObject({ bounty: '{"npc":"Harpy","difficulty":"normal","spawns":["town:5,5"]}' });
     tables.save("characters", "Alice", { bounty: "{}" });
     expect(tables.open("characters", "Alice")).toMatchObject({ bounty: "{}" });
   });

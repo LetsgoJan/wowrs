@@ -42,8 +42,9 @@ describe("statsPanel", () => {
   });
 
   it("shows the bounty of the Captain, and where to go when it is done", () => {
-    expect(bountyLine({ npc: "Harpy", spawns: ["a", "b"] }).text).toBe("Harpies 2 / 10");
-    expect(bountyLine({ npc: "Harpy", spawns: Array.from({ length: 10 }, (_, i) => `${i}`) }).text).toBe("Bounty: see the Captain");
+    expect(bountyLine({ npc: "Harpy", difficulty: "normal", spawns: ["a", "b"] }).text).toBe("Harpies 2 / 10");
+    expect(bountyLine({ npc: "Kraken", difficulty: "hard", spawns: ["a", "a"] }).text).toBe("Krakens 2 / 5");
+    expect(bountyLine({ npc: "Harpy", difficulty: "normal", spawns: Array.from({ length: 10 }, (_, i) => `${i}`) }).text).toBe("Bounty: see the Captain");
   });
 
   it("expanded (inspect mode): shows all lines in the right order and colors, without the levels of the elements", () => {

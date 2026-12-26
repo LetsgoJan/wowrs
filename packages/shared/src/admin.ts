@@ -96,7 +96,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("pet", "Pet", "choice", { options: PET_CHOICES }),
     editable("counts", "Counts", "json", { max: ADMIN_JSON_MAX, note: 'The counters of the leaderboard, e.g. {"kills":3,"kill:Goblin":3}; {}: nothing counted.' }),
     editable("tutorial", "Tutorial", "json", { max: ADMIN_JSON_MAX, note: 'Per job what was made and handed in, e.g. {"fishing":{"made":2,"handedIn":1}}; {}: nothing yet.' }),
-    editable("bounty", "Bounty", "json", { max: ADMIN_JSON_MAX, note: 'The bounty of the Captain, e.g. {"npc":"Harpy","spawns":[]}, with the spawns of the ones it defeated; {}: none.' }),
+    editable("bounty", "Bounty", "json", { max: ADMIN_JSON_MAX, note: 'The bounty of the Captain, e.g. {"npc":"Harpy","difficulty":"normal","spawns":[]}, with the spawns of the ones it defeated; {}: none.' }),
     readOnly("explored", "Explored"),
     editable("reset_explored", "Reset explored", "choice", { options: YES_NO, note: "Yes: it has explored nothing of Frelyord again." }),
   ],

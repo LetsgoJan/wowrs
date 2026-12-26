@@ -2,11 +2,11 @@ import { LEAGUES, PLACEMENT_MATCHES, isPlaced, rankedMatches, type ArenaRecord }
 import { ARMOUR_PIECES, armourItem } from "./armour";
 import { BANK_MAX_SLOTS } from "./bank";
 import { BOSSES } from "./bosses";
-import { BOUNTY_NPCS } from "./bounties";
+import { BOUNTY_DIFFICULTIES } from "./bounties";
 import { COMBAT_STYLES, styleLevels, styleTotalLevel, type StyleXp } from "./combatStyles";
 import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { ELEMENTS, type Element } from "./elements";
-import { BEAT_DEV, BOARD_LANDS, BOARD_PLACES, FFA_STREAK, FFA_WINS, bountyFeat, itemFeat, placeFeat, rankFeat, type Feats, type MatchFeats } from "./feats";
+import { BEAT_DEV, BOARD_BOUNTIES, BOARD_LANDS, BOARD_PLACES, FFA_STREAK, FFA_WINS, bountyFeat, itemFeat, placeFeat, rankFeat, type Feats, type MatchFeats } from "./feats";
 import { ITEMS, type ItemType } from "./inventory";
 import { JOB_NPCS } from "./jobStations";
 import { JOB_IDS, type JobId } from "./jobs";
@@ -151,7 +151,11 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }:
     const npcs = bestiaryOf(e).map((name) => ({ name, kills: kills(name) }));
     return goal(cap(e), `element:${e}`, `Defeat every kind of monster of ${e}.`, npcs.filter((n) => n.kills > 0).length, npcs.length, { npcs });
   });
-  const hunt = BOUNTY_NPCS.map((npc) => goal(npc, `npc:${npc}`, `Finish a bounty on ${plural(npc)}.`, did((feats[bountyFeat(npc)] ?? 0) > 0), 1));
+  const hunted = (bounty: string) => did((feats[bountyFeat(bounty)] ?? 0) > 0);
+  const hunt = [
+    ...BOUNTY_DIFFICULTIES.map((d) => goal(`${cap(d)} bounty`, "pic:target", `Finish ${d === "easy" ? "an" : "a"} ${d} bounty.`, hunted(d), 1)),
+    ...BOARD_BOUNTIES.map((npc) => goal(npc, `npc:${npc}`, `Finish a bounty on ${plural(npc)}.`, hunted(npc), 1)),
+  ];
   const bosses = BOSSES.map((boss) => goal(boss, bossIcon(boss), `Defeat the ${boss}.`, did(kills(boss) > 0), 1));
   const questState = quest === "done" ? "done" : quest === "started" ? "busy" : "open";
   return [

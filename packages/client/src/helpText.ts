@@ -6,6 +6,7 @@ import {
   ARMOUR_DROP_LEVELS,
   ARMOUR_PIECES,
   BOUNTY_KILLS,
+  BOUNTY_RARE_KILLS,
   BULLET_DAMAGE,
   CHAT_HISTORY,
   CHAT_INTERVAL_MS,
@@ -400,7 +401,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     blocks: [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
-      `The Captain in the barracks, in the north-west of the town, pays you for hunting: he gives you a bounty to defeat ${BOUNTY_KILLS} different creatures of one kind in the mountains, Stonecrown and Frostpeak. Each one counts only once and gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins. How far you are stands below your health and under Bounties in the menu. You can always ask him for something else.`,
+      `The Captain in the barracks, in the north-west of the town, pays you for hunting: choose an easy, normal or hard bounty, and he asks you to defeat ${BOUNTY_KILLS} different creatures of one kind. Each one counts only once. Of rare creatures you defeat ${BOUNTY_RARE_KILLS}, and the same one may count again. Every one that counts gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins, and a hard bounty pays double. How far you are stands below your health and under Bounties in the menu. Is it too hard? Then swap it for an easier one. An easy bounty cannot be swapped.`,
       {
         keys: "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
         touch: "Tap an item to use it, or drag it to another slot. Hold your finger on it to read what it does and to drop it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",

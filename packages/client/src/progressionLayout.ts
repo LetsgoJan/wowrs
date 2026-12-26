@@ -76,7 +76,7 @@ const SUB_AT: Record<string, SubPlace> = {
   "Base Level": { at: [1310, -890], dir: "up", first: 150, via: [[110, -760], [880, -690]] },
   Slayer: { at: [1790, -840], dir: "up", row: 122, first: 150, via: [[160, -680], [1250, -600]] },
   Bosses: { at: [-1790, -760], dir: "up", row: 134, first: 150, via: [[-590, -720], [-1300, -620]] },
-  "The Hunt": { at: [-2300, -590], dir: "up", row: 114, first: 150, via: [[-650, -660], [-1500, -520]] },
+  "The Hunt": { at: [-2475, -590], dir: "up", row: 114, first: 150, via: [[-650, -660], [-1500, -520]] },
   Frelyord: { at: [-1480, -310], dir: "up", row: 108, first: 150, via: [[-740, -80], [-1100, -300]] },
   Bestiary: { at: [-1480, 130], dir: "left", row: 106, first: 250, via: [[-760, 40], [-1100, 120]] },
   Quests: { at: [-1060, 470], dir: "left", first: 200, via: [[-650, 260], [-800, 465]] },

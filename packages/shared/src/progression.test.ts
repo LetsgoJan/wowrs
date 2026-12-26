@@ -32,7 +32,7 @@ describe("the progression board", () => {
       ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat), ...RANKINGS.map((r) => rankFeat(r.id)),
       ...ELEMENTS.flatMap((e) => ["Helmet", "Armour", "Leggings", "Gloves", "Boots"].map((p) => `item:${e}${p}`)),
       ...(["waterTalisman", "fireTalisman", "natureTalisman", "giantsRing"] as const).map(itemFeat),
-      ...["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"].map((n) => `bounty:${n}`),
+      ...["easy", "normal", "hard", "Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"].map((n) => `bounty:${n}`),
     ].map((id) => [id, 1]));
     const jobs = ["fishing", "woodcutting", "mining", "smelting", "cooking", "iceSawing", "brewing"] as const;
     const all = progressionTree(facts({

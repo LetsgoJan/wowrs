@@ -1,13 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, type Bounty } from "@prymoris/shared";
+import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, bountyReward, type Bounty } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { openMap } from "./testBalls";
 import { parseProgress, serializeProgress } from "./progress";
 import { World } from "./world";
 
 const HARPY = NPC_TYPES.find((t) => t.name === "Harpy")!;
+const HARPY_COINS = bountyReward(bountyKind("Harpy")!, "normal");
+const CHOICES = ["Give me an easy bounty", "Give me a normal bounty", "Give me a hard bounty", "Goodbye"];
 /** A bounty for Harpies with this many defeated. */
-const harpies = (kills: number): Bounty => ({ npc: "Harpy", spawns: Array.from({ length: kills }, (_, i) => `town:${i},0`) });
+const harpies = (kills: number): Bounty => ({ npc: "Harpy", difficulty: "normal", spawns: Array.from({ length: kills }, (_, i) => `town:${i},0`) });
 
 /** The real inside of the barracks, with Alice next to the Captain. */
 function setup(more: { bounty?: Bounty; away?: boolean } = {}) {
@@ -34,32 +36,50 @@ describe("the Captain", () => {
 
   it("gives a bounty that fits the level, and says where and for how much", () => {
     const world = setup();
-    expect(talk(world)).toMatchObject({ speaker: CAPTAIN, text: expect.stringContaining("extra XP"), options: ["Give me a bounty", "Goodbye"] });
+    expect(talk(world)).toMatchObject({ speaker: CAPTAIN, text: expect.stringContaining("extra XP"), options: CHOICES });
     world.answer("a", 0);
     const { bounty, dialog } = world.ownState("a")!;
-    expect(bounty).toEqual({ npc: "Mountain Goat", spawns: [] });
+    expect(bounty).toEqual({ npc: "Baby Goblin", difficulty: "easy", spawns: [] });
     expect(dialog!.text).toBe(
-      "Defeat 10 different Mountain Goats: each one counts only once. You find them in Stonecrown and The Great Plain. Every one that counts gives you 50% extra XP, and 650 coins are yours when it is done.",
+      "Defeat 10 different Baby Goblins: each one counts only once. You find them in Driftmoor Coast and Eldergrove. Every one that counts gives you 50% extra XP, and 50 coins are yours when it is done.",
     );
   });
 
   it("tells how far it is, and pays nothing before it is done", () => {
     const world = setup({ bounty: harpies(4) });
     expect(talk(world).text).toBe(
-      `You have defeated 4 of the 10 Harpies. You find them in Stonecrown. Look for others every time: each one counts only once. ${bountyKind("Harpy")!.reward} coins are waiting here for you.`,
+      `You have defeated 4 of the 10 Harpies. You find them in Stonecrown. Look for others every time: each one counts only once. ${HARPY_COINS} coins are waiting here for you.`,
     );
     expect(world.possessions("a")!.coins).toBe(5);
   });
 
-  it("gives another kind on request, after asking when kills would be lost", () => {
+  it("swaps a bounty only for an easier one, after asking", () => {
+    const world = setup({ bounty: harpies(4) });
+    expect(talk(world).options).toEqual(["I'm on it", "Swap it for an easy bounty"]);
+    world.answer("a", 1);
+    const own = world.ownState("a")!;
+    expect(own.bounty).toEqual(harpies(4));
+    expect(own.dialog!.text).toBe("Then the 4 Harpies you defeated will not count any more, and you cannot go back to a harder one before the new one is done. Are you sure?");
+    world.answer("a", 0);
+    expect(world.ownState("a")!.bounty).toEqual({ npc: "Baby Goblin", difficulty: "easy", spawns: [] });
+    world.answer("a", 0);
+    expect(talk(world).options).toEqual(["I'm on it"]); // an easy one cannot be swapped
+  });
+
+  it("keeps the bounty when the player does not want to swap after all", () => {
     const world = setup({ bounty: harpies(4) });
     talk(world);
     world.answer("a", 1);
+    world.answer("a", 1);
     expect(world.ownState("a")!.bounty).toEqual(harpies(4));
-    world.answer("a", 0);
-    const { bounty } = world.ownState("a")!;
-    expect(bounty!.npc).not.toBe("Harpy");
-    expect(bounty!.spawns.length).toBe(0);
+  });
+
+  it("offers a normal and an easy one for a hard one, and says that rare ones may count again", () => {
+    const world = setup({ bounty: { npc: "Kraken", difficulty: "hard", spawns: ["town:1,1", "town:1,1"] } });
+    expect(talk(world)).toMatchObject({
+      text: "You have defeated 2 of the 5 Krakens. You find them in Delta Marsh. There are only a few, so the same one may count again. 8100 coins are waiting here for you.",
+      options: ["I'm on it", "Swap it for a normal bounty", "Swap it for an easy bounty"],
+    });
   });
 
   it("pays once when it is done, and has another one right away", () => {
@@ -67,23 +87,24 @@ describe("the Captain", () => {
     world.jobKey("a", true);
     world.jobKey("a", false);
     const own = world.ownState("a")!;
-    expect(own.dialog!.options).toEqual(["Give me another bounty", "Goodbye"]);
-    expect(world.possessions("a")!.coins).toBe(5 + bountyKind("Harpy")!.reward);
-    expect(world.progress("a")!.counts).toEqual({ coinsEarned: bountyKind("Harpy")!.reward, bounties: 1 });
+    expect(own.dialog!.options).toEqual(CHOICES);
+    expect(world.possessions("a")!.coins).toBe(5 + HARPY_COINS);
+    expect(world.progress("a")!.counts).toEqual({ coinsEarned: HARPY_COINS, bounties: 1 });
+    expect(world.progress("a")!.feats).toMatchObject({ "bounty:normal": 1, "bounty:Harpy": 1 });
     expect(own.bounty).toBeUndefined();
-    expect(own.events).toContainEqual({ type: "coins", coins: bountyKind("Harpy")!.reward });
+    expect(own.events).toContainEqual({ type: "coins", coins: HARPY_COINS });
     world.answer("a", 0);
     expect(world.ownState("a")!.bounty!.spawns.length).toBe(0);
     talk(world);
-    expect(world.possessions("a")!.coins).toBe(5 + bountyKind("Harpy")!.reward);
+    expect(world.possessions("a")!.coins).toBe(5 + HARPY_COINS);
   });
 });
 
 describe("the kills of a bounty", () => {
   /** An open map with players that each have this bounty, all attacking one weak Harpy. */
-  function hunt(bounties: Record<string, Bounty>, prepare: (world: World) => void = () => {}) {
+  function hunt(bounties: Record<string, Bounty>, prepare: (world: World) => void = () => {}, name = "Harpy") {
     const world = new World(() => 0, openMap(100));
-    const weak = { ...HARPY, stats: { ...HARPY.stats, maxHealth: 20, attack: 0 } }; // more than one swing
+    const weak = { ...HARPY, name, stats: { ...HARPY.stats, maxHealth: 20, attack: 0 } }; // more than one swing
     let i = 0;
     for (const [id, bounty] of Object.entries(bounties)) {
       world.addPlayer(id, `Player ${id}`, { progress: { ...parseProgress("{}", "fire"), mapId: "frelyord", position: { x: 500 + (i++ === 0 ? -1 : 1) * (HARPY.radius + BALL_RADIUS), y: 500 }, bounty } });
@@ -92,9 +113,18 @@ describe("the kills of a bounty", () => {
     prepare(world);
     for (const id of Object.keys(bounties)) world.aim(id, { x: 500, y: 500 });
     for (let t = 0; t < 2500; t += TICK_MS) world.tick(TICK_MS);
-    expect(world.snapshot().some((b) => b.name === "Harpy")).toBe(false);
+    expect(world.snapshot().some((b) => b.name === name)).toBe(false);
     return world;
   }
+
+  it("of a rare kind count every time, also when it is the same one", () => {
+    const spawn = "frelyord:500,500";
+    const basilisk = (kills: number): Bounty => ({ npc: "Basilisk", difficulty: "hard", spawns: Array<string>(kills).fill(spawn) });
+    const own = hunt({ a: basilisk(3) }, undefined, "Basilisk").ownState("a")!;
+    expect(own.bounty!.spawns).toEqual(Array(4).fill(spawn));
+    const last = hunt({ a: basilisk(4) }, undefined, "Basilisk").ownState("a")!;
+    expect(last.events).toContainEqual({ type: "questNews", text: "Your bounty is done! Collect your coins from the Captain in the barracks." });
+  });
 
   it("count for everybody who fought along, only for the right kind", () => {
     const world = hunt({ a: harpies(4), b: harpies(0) });
@@ -119,7 +149,7 @@ describe("the kills of a bounty", () => {
   });
 
   it("count each NPC only once, also when it came back", () => {
-    const world = hunt({ a: { npc: "Harpy", spawns: ["frelyord:500,500"] } });
+    const world = hunt({ a: { npc: "Harpy", difficulty: "normal", spawns: ["frelyord:500,500"] } });
     const own = world.ownState("a")!;
     expect(own.bounty!.spawns).toEqual(["frelyord:500,500"]);
     expect(own.events).toContainEqual({ type: "questNews", text: "This Harpy already counted for your bounty. Look for another one." });
@@ -137,7 +167,7 @@ describe("the kills of a bounty", () => {
   });
 
   it("do not give full XP again when the NPC already counted", () => {
-    const world = hunt({ a: { npc: "Harpy", spawns: ["frelyord:500,500"] } }, (w) => w.repeatXp.mark("Player a", "town:7,7", "killed"));
+    const world = hunt({ a: { npc: "Harpy", difficulty: "normal", spawns: ["frelyord:500,500"] } }, (w) => w.repeatXp.mark("Player a", "town:7,7", "killed"));
     expect(["town:7,7", "frelyord:500,500"].map((spawn) => world.repeatXp.check("Player a", spawn)?.reason)).toEqual(["killed", "killed"]);
   });
 

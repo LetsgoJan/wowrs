@@ -1,6 +1,6 @@
 import { ARMOUR_ITEMS } from "./armour";
 import { TALISMAN_DROPS } from "./bosses";
-import { BOUNTY_NPCS } from "./bounties";
+import { BOUNTY_DIFFICULTIES } from "./bounties";
 import { TILE_SIZE } from "./constants";
 import { GROVE } from "./eldergroveBoss";
 import { ITEM_TYPES, type ItemType } from "./inventory";
@@ -22,7 +22,10 @@ export const FFA_STREAK_NOW = "ffa:streakNow";
 export const BEAT_DEV = "beatDev";
 export const placeFeat = (place: string): string => `place:${place}`;
 export const itemFeat = (item: ItemType): string => `item:${item}`;
-export const bountyFeat = (npc: string): string => `bounty:${npc}`;
+/** The kinds of the mountains that the board has a goal for: a bounty of each. */
+export const BOARD_BOUNTIES: readonly string[] = ["Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"];
+/** It finished a bounty of this difficulty, or on this kind of BOARD_BOUNTIES. */
+export const bountyFeat = (bounty: string): string => `bounty:${bounty}`;
 /** Its best place ever in a ranking, only from RANK_KEPT up. */
 export const rankFeat = (ranking: string): string => `rank:${ranking}`;
 export const RANK_KEPT = 100;
@@ -81,7 +84,7 @@ const FEAT_IDS: ReadonlySet<string> = new Set([
   BEAT_DEV,
   ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat),
   ...COLLECTED_ITEMS.map(itemFeat),
-  ...BOUNTY_NPCS.map(bountyFeat),
+  ...[...BOUNTY_DIFFICULTIES, ...BOARD_BOUNTIES].map(bountyFeat),
   ...RANKINGS.map((r) => rankFeat(r.id)),
 ]);
 

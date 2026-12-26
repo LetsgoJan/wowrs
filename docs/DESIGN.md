@@ -1884,23 +1884,38 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   He gives bounties. A back door leads to the arena, and a board next to it has the settings of the arena (see Arena).
 
 ### Bounties
-- A bounty is to defeat 10 different NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
-- Only six kinds, all of the mountains: Mountain Goat, Harpy, Snow Leopard, Storm Spirit, Mountain Troll and Stone
-  Golem. Stonecrown and Frostpeak together always have at least 15 of each.
-- He picks a random kind of which the level (of its element) is at most 5 above the average level of the player (over
-  the seven elements, in its active combat style); when all are stronger, the weakest.
-- He says in which of the two zones they live, that each one counts only once, and that a bounty gives extra XP.
-- A kill counts for every player that fought the NPC, like for the leaderboard. Every NPC counts once per bounty: one
-  that respawned does not count again, and the player is told: "This Harpy already counted for your bounty. Look for another one."
-  A next bounty starts anew. After the tenth: "Your bounty is done! Collect your coins from the Captain in the barracks."
+- A bounty is to defeat a number of NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
+- The player chooses how hard it is. The level of the NPC says for which it is; they overlap:
+
+  | Bounty | Levels of the NPCs | Reward: of the health of the NPCs together, in coins |
+  |---|---|---|
+  | Easy | 1 to 38 | 10% |
+  | Normal | 30 to 61 | 10% |
+  | Hard | 52 to 93 | 20% |
+
+- All kinds of NPCs of these levels, on both maps, except bosses, the Giant and NPCs that do not respawn. How many live in the
+  world (both maps together) decides what he asks:
+  - Common kinds (at least 15): defeat 10 different ones. Every NPC counts once per bounty: one that respawned does not count again,
+    and the player is told: "This Harpy already counted for your bounty. Look for another one."
+  - Rare kinds (fewer than 15, such as everything from level 67 up): defeat 5, and the same one counts again when it has respawned. Only
+    hard bounties are about rare kinds.
+- He picks a random kind of the chosen difficulty of which the level is at most 5 above the average level of the player (over
+  the seven elements, in its active combat style); when all are stronger, one of the weakest.
+- Baby NPCs only for players with an average level below 20. A player that did not unlock teleporting to Frelyord only gets kinds of
+  which enough live on the map of the town (10, or 1 of a rare kind).
+- He says where they live (the two places of the map of the town and the place of Frelyord with the most of them), if each one counts only once, and that a bounty gives extra XP.
+- A kill counts for every player that fought the NPC, like for the leaderboard. After the last one: "Your bounty is done!
+  Collect your coins from the Captain in the barracks."
 - Every kill that counts gives extra XP at once: 50% of the health of the NPC, in the active element and combat style.
 - Every kill that counts also ends the 50% of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
   the one it just killed, and from then on for one it is still fighting. A kill that does not count (another kind, one that already
-  counted, or after the tenth) does not.
-- The reward is 10% of the health of the 10 NPCs together, in coins: 650 for Mountain Goats, 1100 for Storm Spirits.
+  counted, or after the last) does not.
+- The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).
   Talking to the Captain pays it, and he has a new one right away.
-- "Give me something else" gives another kind for free; the kills so far are lost (he asks first when there are any).
-- The bounties window (see Menu) shows the kind, how far it is with a bar, where they live and the reward; without a
+- A bounty cannot be skipped, only swapped for an easier one: a hard one for a normal or an easy one, a normal one for an easy one. An
+  easy one cannot be swapped. It is never the same kind again, the kills so far are lost, and he always asks first.
+- A bounty from before the difficulties is a normal one.
+- The bounties window (see Menu) shows the kind, the difficulty, how far it is with a bar, where they live and the reward; without a
   bounty where the Captain is. Its Highscore button opens the ranking Bounties done (see Leaderboard).
 - How far it is also stands as the last line of the stats panel ("Harpies 4 / 10"; done: "Bounty: see the Captain"). It is saved
   with the character, and dying does not change it.
@@ -2460,7 +2475,8 @@ The attack on the village:
   - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses, and
     without the Giant, who cannot really be defeated). Choosing it lists them, with how
     often each was defeated or "Not yet".
-  - The Hunt: the first bounty, and a bounty of each of the six kinds.
+  - The Hunt: the first bounty, the first easy, normal and hard one, and a bounty of each of six kinds of the mountains (Mountain Goat, Harpy, Snow Leopard,
+    Storm Spirit, Mountain Troll and Stone Golem).
   - Bosses: the Dragon, the Tide Warden and the Eldergrove Ancient.
 - Disciple (get better):
   - Labour: each job done 100, 500 and 1,000 times.

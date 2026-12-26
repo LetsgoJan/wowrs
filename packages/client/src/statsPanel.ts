@@ -1,4 +1,4 @@
-import { BOUNTY_KILLS, plural, type Bounty, regenPerSecond, type BallState } from "@prymoris/shared";
+import { bountyKind, plural, type Bounty, regenPerSecond, type BallState } from "@prymoris/shared";
 import type { Rect } from "./rect";
 
 const MARGIN = 12;
@@ -47,8 +47,9 @@ export function statLines(p: BallState, expanded: boolean): StatLine[] {
 
 /** The bounty of the Captain: "Goblins 4 / 10", or where to go when it is done. */
 export function bountyLine(bounty: Bounty): StatLine {
-  const done = bounty.spawns.length >= BOUNTY_KILLS;
-  return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.spawns.length} / ${BOUNTY_KILLS}`, color: COLORS.bounty };
+  const goal = bountyKind(bounty.npc)?.kills ?? 0;
+  const done = bounty.spawns.length >= goal;
+  return { text: done ? "Bounty: see the Captain" : `${plural(bounty.npc)} ${bounty.spawns.length} / ${goal}`, color: COLORS.bounty };
 }
 
 const linesOf = (p: BallState, expanded: boolean, bounty: Bounty | null) => [...statLines(p, expanded), ...(bounty ? [bountyLine(bounty)] : [])];
