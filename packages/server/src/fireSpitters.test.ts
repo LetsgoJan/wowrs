@@ -86,3 +86,8 @@ describe("World with a fire spitter", () => {
     expect(world.time).toBe(500);
   });
 });
+
+it("a fire spitter does not shoot forever in one tick when the random number is 0", () => {
+  const spitters = new FireSpitters([{ x: 0, y: 0 }], () => 0);
+  expect(spitters.tick(0, 50, []).size).toBe(0);
+});

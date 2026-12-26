@@ -956,7 +956,7 @@ a.plank.icon {
   font-size: 19px;
 }
 
-/* The map: as big as fits on the screen without scrolling (the map is 980 x 1250 tiles). */
+/* The map: as big as fits on the screen without scrolling (the map is 1960 x 1250 tiles). */
 #world-map {
   --around: 220px;
   width: fit-content;
@@ -991,14 +991,14 @@ a.plank.icon {
 
 .world-map-sheet {
   position: relative;
-  width: min(calc((100vh - var(--around)) * 0.784), calc(100vw - 80px), 700px);
+  width: min(calc((100vh - var(--around)) * 1.568), calc(100vw - 80px), 1250px);
   border: 2px solid #3b250a;
 }
 
 #world-map-canvas {
   display: block;
   width: 100%;
-  aspect-ratio: 980 / 1250;
+  aspect-ratio: 1960 / 1250;
 }
 
 /* Frelyord is 800 x 800 tiles: square, as high as the town map. */

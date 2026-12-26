@@ -112,7 +112,14 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
     for (let x = 670; x < 880; x++) if (old[y * OW + x] === C.wall || old[y * OW + x] === C.gate) g[(y - 74) * W + x + 682] = old[y * OW + x];
   }
   // The starting zone is closed by its forest.
-  for (let y = 776; y < 980; y++) for (let x = 466; x < 694; x++) if (old[y * OW + x] === C.forest) g[y * W + x + 980] = C.forest;
+  const wave = (v, k) => 7 * Math.sin(v / 13 + k) + 5 * Math.sin(v / 5.3 + 2 * k) + 3 * Math.sin(v / 2.9 + 3 * k); // so no edge of it is straight
+  for (let y = 750; y < 1010; y++) {
+    for (let x = 440; x < 720; x++) {
+      const inside = y > 770 + wave(x, 1) && y < 984 + wave(x, 2) && x > 460 + wave(y, 3) && x < 700 + wave(y, 4);
+      const cleared = LAIRS.some(([u, v]) => Math.hypot(u - x - 980, v - y) < 26); // the clearing of a lair stays open
+      if (inside && !cleared && old[y * OW + x] === C.forest && (![C.ground, C.house, C.wall].includes(g[y * W + x + 980]) || (y >= 776 && y < 976 && x >= 466 && x < 694))) g[y * W + x + 980] = C.forest;
+    }
+  }
   // The lighthouse is a landmark (see src/landmarks.ts): it stands on open ground.
   for (let y = 446; y < 462; y++) for (let x = 1921; x < 1937; x++) if (Math.hypot(x - 1928, y - 454) < 7.5) g[y * W + x] = C.stone;
   // The gallows tree itself.
@@ -211,7 +218,8 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
   }
   const random = randomFrom(7);
   const npc = (name) => NPC_TYPES.find((t) => t.name === name);
-  const reachedTile = (x, y) => reached[y * W + x] === 1;
+  /** Reached, and not in the starting zone. */
+  const reachedTile = (x, y) => reached[y * W + x] === 1 && !(x >= 1448 && x <= 1672 && y >= 778 && y <= 977);
   /** `count` of a kind close together around a place. */
   const group = (x, y, name, count) => {
     const { spawnMarker } = npc(name);
@@ -243,6 +251,8 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
   const guarded = [...LAIRS, ...AT_PLACES, [842, 805], [842, 844], [822, 824], [862, 824]].map(([x, y]) => [x, y]); // and the grove
   const floors = [C.grass, C.dark, C.light, C.stone, C.sand, C.snow, C.snowGr, C.hot, C.ice, C.shallow];
   // The free places per zone: every second tile is enough.
+  /** How far a place is from the starting zone: it has its own creatures, and no strong ones live where new players come out of it. */
+  const fromStart = (x, y) => Math.hypot(Math.max(1446 - x, 0, x - 1674), Math.max(776 - y, 0, y - 980));
   const spotsOf = {};
   for (let y = 4; y < H - 4; y += 2) {
     for (let x = 4; x < W - 4; x += 2) {
@@ -254,11 +264,11 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
   }
   for (const [zone, spots] of Object.entries(spotsOf)) {
     for (const [name, count, left = 0, right = W] of IN_ZONES[zone] ?? []) {
-      const { spawnMarker, aggroRange } = npc(name);
+      const { spawnMarker, aggroRange, stats } = npc(name);
       const clear = aggroRange / 10 + 3;
       const beach = ON_BEACH.has(name);
       const good = ([x, y]) =>
-        x >= left && x <= right && toRoad[y * W + x] > clear && beach === (at(x, y) === C.sand) && (zone !== "Driftmoor Coast" || y < 780) &&
+        x >= left && x <= right && fromStart(x, y) > (stats.level <= 30 ? 0 : 70) && toRoad[y * W + x] > clear && beach === (at(x, y) === C.sand) && (zone !== "Driftmoor Coast" || y < 780) &&
         people.every(([u, v]) => Math.hypot(u - x, v - y) > 24 + clear) && guarded.every(([u, v]) => Math.hypot(u - x, v - y) > 28);
       let open = spots.filter(good).filter(([x, y]) => placed.every((p) => Math.hypot(p.x - x, p.y - y) >= (isBaby(p.item) ? 23 : 14)));
       let n = 0;
