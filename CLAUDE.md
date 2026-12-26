@@ -68,6 +68,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
   (also a coast, a mountain edge or a snow line) runs straight for long.
 - No recognizable shapes in nature: no squares, rectangles, circles or ovals. Only what people built may have them.
 - Areas reach into each other in all directions, with both big and small spurs, bays and loose patches on both sides.
+- Trails lead somewhere: a point of interest, the lair of a rare or specific NPC, or another trail. Avoid dead ends.
 - Look at the whole map before showing it, and check these rules.
 
 ## Game specification
