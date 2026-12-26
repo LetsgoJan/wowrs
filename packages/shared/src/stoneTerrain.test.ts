@@ -21,12 +21,12 @@ function borders(a: readonly Terrain[], b: readonly Terrain[]): string[] {
   return found;
 }
 
-/** The sizes of the patches of a terrain, the biggest first. */
+/** The sizes of the patches of a terrain that begin in Stonecrown, the biggest first. */
 function patches(kind: Terrain): number[] {
   const seen = new Uint8Array(width * height);
   const sizes: number[] = [];
   for (let start = 0; start < width * height; start++) {
-    if (seen[start] || terrain[start] !== kind) continue;
+    if (!own[start] || seen[start] || terrain[start] !== kind) continue;
     const tiles = [start];
     seen[start] = 1;
     for (let k = 0; k < tiles.length; k++) for (const j of beside(tiles[k])) if (!seen[j] && terrain[j] === kind) (seen[j] = 1), tiles.push(j);

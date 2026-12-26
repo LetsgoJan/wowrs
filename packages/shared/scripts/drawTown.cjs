@@ -451,6 +451,7 @@ const {addPlain}=require('./plainTerrain.cjs');
 const {addFire}=require('./fireTerrain.cjs');
 const {addFrost}=require('./frostTerrain.cjs');
 const {addStone}=require('./stoneTerrain.cjs');
+const {addRocky}=require('./rockyTerrain.cjs');
 const toPng=m=>{for(let i=0;i<W*H;i++){p.data[i*4]=m[i]>>16;p.data[i*4+1]=(m[i]>>8)&255;p.data[i*4+2]=m[i]&255}return PNG.sync.write(p)};
 
 // fireTerrain.cjs moves the nest of the Dragon to the Fire Lands
@@ -480,6 +481,7 @@ addMarsh({g,W,H,C});
 addPlain({g,W,H,C});
 addFire({g,W,H,C});
 addFrost({g,W,H,C});
-const buf=toPng(addStone({g,W,H,C}));// the sketch has the new land, without the markers
+addStone({g,W,H,C});
+const buf=toPng(addRocky({g,W,H,C}));// the sketch has the new land, without the markers
 fs.writeFileSync(__dirname+'/../../../docs/sketches/map-update.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+T+'" width="'+W+'" height="'+T+'"><rect width="'+W+'" height="'+T+'" fill="#20242b"/><image width="'+W+'" height="'+H+'" href="data:image/png;base64,'+buf.toString('base64')+'"/><g font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#fff" stroke="#101010" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+L.filter(l=>!HIDE.has(l[2])).map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" font-size="'+l[3]+'">'+l[2]+'</text>').join('')+'</g><g font-family="Segoe UI, Arial, sans-serif"><g text-anchor="middle" font-weight="700">'+POI.flatMap(a=>a[1]).map(p=>pin(p[0],p[1],p[2],p.n,p[5])).join('')+LAIRS.map((l,i)=>lairPin(l[0],l[1],62+i)).join('')+'</g>'+key+legend+'</g></svg>');
 fs.writeFileSync(__dirname+'/../../../docs/town.png',toPng(g));

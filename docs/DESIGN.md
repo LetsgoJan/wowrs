@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, and stoneTerrain.cjs those of Stonecrown (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, stoneTerrain.cjs those of Stonecrown, and rockyTerrain.cjs those of the Rocky Shore (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -541,7 +541,7 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands, Frostpeak and Stonecrown are laid out this way; the other land is older and does not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands, Frostpeak, Stonecrown and the Rocky Shore are laid out this way; the land around the town is older and does not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
@@ -565,6 +565,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - To the heart of an old forest: grass, dark grass, moss with ancient wood.
   - Behind a beach: sand, dunes, light grass, grass, dark grass, pine wood.
   - Moss and fields of ferns touch dark grass and wood, never grass or ash ground.
+- A rocky shore: deep water, shallow water, shingle or sand, stone, then heath. Or cliffs: deep water, rock or layered rock, then stone or heath. No grass and no wood at the sea.
+  To the forest: stone or heath, dark grass with pines, forest.
 - A cold shore, below the snow: snow, stone, shingle, sea. No sand and no grass.
 - Never next to each other, anywhere on the map: snow (also ice, snowy mountains and snowy pines) and grass or a green wood. Between them lies tundra or rock.
 - Never next to each other: fire and green, forest or another wood and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
@@ -613,6 +615,12 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 ### Rocky Shore
 - The rocks between the Driftmoor Coast and Eldergrove, on both sides of the pass that ships sail through: a coast of stone and cliffs with small beaches, a cape with lamps, and a
   big mass of rock in the sea. The pass itself is deep water and stays open.
+- The land is laid out in big areas (packages/shared/scripts/rockyTerrain.cjs; the pass, the roads, the places and the creatures keep their place):
+  - in the north-west the Pilot's Wood, forest with dark grass along the road, and below it the Pine Rise, pines on dark grass, that go over into Eldergrove;
+  - in the middle the Watch Moor, one big heath below the Old Watchtower, that goes over into the moor of the Driftmoor Coast;
+  - along the pass the Long Shingle and the Wreck Strand, beaches of shingle and sand on both sides of the Grey Gull;
+  - in the east the Cape Heath, with an edge of shingle around the smugglers' cave and the lamps;
+  - in the sea the Black Cliffs, layered rock with heath on top (the Gull Moor). Nobody can get there.
 - Places: the cape, the smugglers' cave, the old watchtower and Sirens' Rock, where two Sirens live.
 - NPCs: Crabs, Turtles, Sea Lions, Gollums, Water Spirits and a few Sharks. None on the way of Forty Paces.
 
