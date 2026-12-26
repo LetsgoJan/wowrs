@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, and marshTerrain.cjs those of the Delta Marsh (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, and plainTerrain.cjs those of the Great Plain (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -84,6 +84,10 @@
   | #35483f | swamp wood | no |
   | #a3a03c | reed bed | yes |
   | #7ea24a | duckweed water | yes |
+  | #5e6a2a | thorn scrub | no |
+  | #b3a14e | tall grass | yes |
+  | #c9ac74 | dry steppe | yes |
+  | #8fb04a | flower meadow | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -216,7 +220,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), thorn scrub, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -262,6 +266,9 @@
 - Swamp wood blocks like the other woods: grey-green crowns with strands of hanging moss, and roots that stand in dark water. A reed bed is wet ground full of
   reeds, with a cattail here and there. Duckweed water is still, dark water, mostly covered by green duckweed, with lily pads where it is open.
   Reeds and duckweed water are walkable and have no effect.
+- Thorn scrub blocks: dense, low bushes in grey-green and yellow with thorny branches and a few pale blossoms. Tall grass is straw-colored and bends in waves, as in
+  the wind. Dry steppe is cracked earth, partly under dry grass. A flower meadow is grass with small poppies, buttercups, daisies and lavender, each in its own part.
+  Tall grass, steppe and flower meadows are walkable and have no effect.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -326,6 +333,7 @@
   | mudflat | driftwood, starfish, pebbles |
   | moss | mushrooms, mossy stones |
   | ash ground | stones |
+  | dry steppe | stones, low shrubs |
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
@@ -514,7 +522,7 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove and the Delta Marsh are laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh and the Great Plain are laid out this way; the other zones are older and do not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
@@ -524,6 +532,8 @@ The Driftmoor Coast, Eldergrove and the Delta Marsh are laid out this way; the o
 - From the marsh to a forest: dark grass, then moss or forest. Swamp wood and bog never touch those.
 - Kinds of wood: between two of birch, pine, ancient and charred wood always lies ordinary forest.
   - From the fire: hot floor or rock, ash ground with charred wood, dark grass or forest.
+  - From the mountains or the fire to a plain: rock or ash ground, dry steppe, grass, then tall grass, a flower meadow or light grass. Thorn scrub stands in the
+    steppe, or with dark grass around it.
   - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
   - From the meadows: grass, dark grass, birch wood, forest.
   - To the heart of an old forest: grass, dark grass, moss with ancient wood.
@@ -615,7 +625,14 @@ The Driftmoor Coast, Eldergrove and the Delta Marsh are laid out this way; the o
 - NPCs: Frogs, Mosquitoes, Leeches, Swamp Toads, Bog Trolls, Marsh Crocodiles and Hydras.
 
 ### The Great Plain
-- Open grass in the south-west, down to the sea. It is quiet on purpose: few places and few creatures.
+- Wide, open land in the south-west, from the Fire Lands down to the sea. It is quiet on purpose: few places and few creatures.
+- It is laid out in a few vast areas, each of one kind of land (packages/shared/scripts/plainTerrain.cjs; the places, islands, roads and creatures keep their own land):
+  - in the north the Scorched Steppe: dry steppe from the dragon bones to the lone oak and on along the mountains, with ash where it touches the fire;
+  - in the west the Sea of Grass: tall grass from the lone oak almost to the net mender;
+  - in the middle the Open Plain: light grass around the nomad camp and the sleeping stones;
+  - in the east the Quiet Green: dark grass with two birch woods, up to Eldergrove;
+  - in the south the Flower Fields: one big flower meadow;
+  - a beach, dunes and light grass along the sea, ordinary grass between the areas, and four thorn scrubs at their edges.
 - Places: the lone oak, the sleeping stones and the nomad camp; on its beach the net mender, and in the sea Treasure Island. Sandbanks lead to that and to Castaway Island.
 - NPCs: Mountain Goats, Crows, Wolves, Dire Boars and Griffins.
 
