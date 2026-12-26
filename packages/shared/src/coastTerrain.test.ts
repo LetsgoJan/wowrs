@@ -6,6 +6,8 @@ import { zoneAt } from "./zones";
 const { width, height, terrain } = TOWN_MAP;
 /** The tiles with a terrain. */
 const tilesOf = (kind: Terrain) => terrain.flatMap((t, i) => (t === kind ? [[i % width, Math.floor(i / width)] as const] : []));
+/** Does the tile lie in the zone? */
+const onCoast = (i: number) => i % width > 1400 && zoneAt("town", (i % width) * 10 + 5, Math.floor(i / width) * 10 + 5)?.name === "Driftmoor Coast";
 const near = (x: number, y: number, reach: number, kinds: readonly Terrain[]) => {
   for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) if (kinds.includes(terrainAt(TOWN_MAP, x + dx, y + dy)!)) return true;
   return false;
@@ -13,7 +15,7 @@ const near = (x: number, y: number, reach: number, kinds: readonly Terrain[]) =>
 
 describe("the terrains of the Driftmoor Coast", () => {
   it("only the cliffs block", () => {
-    expect((["dune", "shingle", "heath", "bog", "chalkCliff"] as const).map((t) => BLOCKING_TERRAINS.has(t))).toEqual([false, false, false, false, true]);
+    expect((["dune", "shingle", "heath", "bog", "mudflat", "saltMarsh", "grainField", "chalkCliff"] as const).filter((t) => BLOCKING_TERRAINS.has(t))).toEqual(["chalkCliff"]);
   });
 
   it("lie along the beach, not by the fishing village", () => {
@@ -32,6 +34,62 @@ describe("the terrains of the Driftmoor Coast", () => {
     expect(bog.length).toBeGreaterThan(500);
     expect(tilesOf("heath").length).toBeGreaterThan(4 * bog.length);
     for (const [x, y] of bog) if (near(x, y, 4, ["ground"])) expect([x, y]).toBe("bog away from the road");
+  });
+
+  it("the mudflat lies by the sea, with the salt marsh behind it, away from the roads", () => {
+    const mud = tilesOf("mudflat");
+    const marsh = tilesOf("saltMarsh");
+    expect(mud.length).toBeGreaterThan(1000);
+    expect(marsh.length).toBeGreaterThan(2000);
+    const meanX = (tiles: typeof mud) => tiles.reduce((sum, [x]) => sum + x, 0) / tiles.length;
+    expect(meanX(marsh)).toBeLessThan(meanX(mud));
+    expect(mud.some(([x, y]) => near(x, y, 1, ["shallowWater"]))).toBe(true);
+    for (const [x, y] of [...mud, ...marsh]) if (near(x, y, 1, ["ground"])) expect([x, y]).toBe("away from the road");
+  });
+
+  it("grain grows by the windmill farm and the fishing village", () => {
+    const grain = tilesOf("grainField");
+    expect(grain.filter(([, y]) => y < 620).length).toBeGreaterThan(1000);
+    expect(grain.filter(([, y]) => y > 1000).length).toBeGreaterThan(400);
+  });
+
+  // See "Order of landscapes" in docs/DESIGN.md.
+  it("border on each other in the order of landscapes", () => {
+    const beach = ["sand", "shingle", "dune", "chalkCliff", "mudflat"] as const;
+    const grass = ["grass", "lightGrass", "darkGrass"] as const;
+    const snow = ["snow", "snowyGround", "snowyMountain"] as const;
+    const pairsOf = (a: readonly Terrain[], b: readonly Terrain[]) => a.flatMap((p) => b.map((q) => [p, q].sort().join("|")));
+    const never = new Set([...pairsOf(["forest"], beach), ...pairsOf(grass, snow), ...pairsOf(["sand", "dune"], snow), ...pairsOf(["heath", "bog"], beach)]);
+    // These may touch at a few tiles, where there is no room for the strip between them.
+    const rarely = new Set([...pairsOf(["heath"], ["grass", "lightGrass"]), ...pairsOf(["darkGrass"], ["lightGrass", "dune", "shingle"]), ...pairsOf(["saltMarsh"], ["grass", "lightGrass"])]);
+    const wrong: string[] = [];
+    let rare = 0;
+    for (let i = 0; i < width * (height - 1); i++) {
+      if (!onCoast(i)) continue;
+      for (const j of [i + 1, i + width]) {
+        const pair = [terrain[i], terrain[j]].sort().join("|");
+        if (never.has(pair)) wrong.push(`${pair} at ${i % width}, ${Math.floor(i / width)}`);
+        else if (rarely.has(pair)) rare++;
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(rare).toBeLessThan(60);
+  });
+
+  it("have hardly any loose scraps of land", () => {
+    const kinds = new Set<Terrain>(["grass", "lightGrass", "darkGrass", "forest", "heath", "dune", "saltMarsh"]);
+    const seen = new Uint8Array(width * height);
+    let scraps = 0;
+    for (let start = 0; start < width * height; start++) {
+      // The starting zone has loose trees in its clearing, and the places have their own details.
+      const [x, y] = [start % width, Math.floor(start / width)];
+      if (seen[start] || !kinds.has(terrain[start]) || !onCoast(start) || (x < 1662 && y > 780)) continue;
+      const tiles = [start];
+      seen[start] = 1;
+      for (let k = 0; k < tiles.length; k++) for (const j of [tiles[k] - 1, tiles[k] + 1, tiles[k] - width, tiles[k] + width]) if (!seen[j] && terrain[j] === terrain[start]) (seen[j] = 1), tiles.push(j);
+      if (tiles.length < 60) scraps++;
+    }
+    expect(scraps).toBeLessThan(60);
   });
 
   it("leave a way for a ball from the coast road to every creature on the coast", () => {

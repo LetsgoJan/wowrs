@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath and bog (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -71,6 +71,9 @@
   | #f4f0e4 | chalk cliff | no |
   | #96628f | heath | yes |
   | #3a2d22 | bog | yes (slows players, see Hazards) |
+  | #85745e | mudflat | yes (slows players, see Hazards) |
+  | #8b8f5a | salt marsh | yes |
+  | #e2ba50 | grain field | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -202,7 +205,7 @@
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
-  no effect, except the super hot floor, snow and bog (see Hazards).
+  no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
 - Balls cannot move through water, rock, chalk cliffs, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
@@ -239,6 +242,8 @@
   grey cracks that run down, white boulders at its foot (which stick out over the beach) and a shadow to the lower right.
 - Heath is dark soil under low, soft cushions of heather in muted purple, grey-green and brown. Bog is dark peat with green and brown-red moss, black pools and white cotton
   grass, so it is clear that it is wet. Both are walkable. The cushions have a faint shadow only, so they do not look like something that blocks.
+- A mudflat is brown mud with a wet shine and gullies. A salt marsh has low plants in grey-green, yellow-green and brown, a little sea lavender,
+  and winding creeks. A grain field has rows of ripe grain, with stubble where it is cut. All are walkable and drawn flat, also the gullies and creeks.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -300,6 +305,7 @@
   | dune | low shrubs, driftwood, stones |
   | shingle | driftwood, starfish |
   | heath | stones, mossy stones |
+  | mudflat | driftwood, starfish, pebbles |
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
@@ -486,6 +492,18 @@
 - The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
   Creatures of a lair stay at the end of their own trail.
 
+### Order of landscapes
+Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
+The Driftmoor Coast is laid out this way; the other zones are older and do not all follow it yet.
+- From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
+- From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
+- From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
+- To the mountains: grass, dark grass, heath or forest, stone, mountain. To the snow: heath, stone, snow.
+- Bog lies in heath, around ponds.
+- A cold shore, below the snow: snow, stone, shingle, sea. No sand and no grass.
+- Never next to each other: grass and snow, forest and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
+- What people made (roads, villages, fields) may lie in every landscape, and may have straight edges. Fields lie by a farm or a village.
+
 ### Driftmoor Coast
 - The land along the sea in the east, from Frostpeak down to the big island in the south-east,
   where the quest Forty Paces takes place (see Quests).
@@ -497,9 +515,18 @@
   packages/shared/scripts/coastTerrain.cjs puts them on the map, after the creatures have their places.
 - The old coast road runs along the whole land from north to south: past the mill, the stone circle, the inn and the fishing village, and along the moor to the
   Rocky Shore. The road from the east gate of the town and a side road from the starting zone come out on it.
-- The land is grass, with light meadows by the village, groves, ridges of rock and
-  ponds of deep water (they block). West of the fishing village lies the moor: heath, with dark grass at its edges and bog (which slows
-  players, see Hazards) around its ponds. A second heath lies in the north-west, below the mountains. The roads keep an edge of grass, and no bog lies close to them.
+- The land is laid out in big areas (see Order of landscapes), from north to south:
+  - a cold shore of stone and shingle below the snow of Frostpeak, and high heath between the snow and the grass;
+  - the windmill farm in a light meadow, with its fields of grain next to each other east of it;
+  - the headland of the lighthouse, all shingle and stone, with chalk cliffs south of it;
+  - along the mountains in the west heath, then a pine wood on the slope, with the stone circle in an open meadow below it;
+  - the whale bones on a beach with wide dunes, without trees;
+  - the bay of the sunken harbour: a mudflat (which slows players, see Hazards), with a salt marsh between it and the coast road;
+  - the old wood around the inn, which goes on to the starting zone;
+  - the fishing village in a light meadow, with a grove and fields of grain south of it;
+  - the moor west of the village: one big heath, with bog (which slows players, see Hazards) around its ponds, that goes over into the stone of the Rocky Shore.
+- Between these areas lies grass with a few groves and ponds of deep water (they block). The roads keep an edge of grass, and no bog lies close to them.
+  People made the fields, so they have straight edges.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
@@ -641,6 +668,7 @@
 - Snow: a player whose center is on snow moves 30% slower. This multiplies with other slows (e.g. an
   Frost Wraith's: 0.7 x 0.5 = 35% of the speed). NPCs are not slowed by it.
 - Bog: a player whose center is on bog moves 30% slower, just like on snow. NPCs are not slowed by it.
+- Mudflat: a player whose center is on a mudflat moves 15% slower. NPCs are not slowed by it.
 - Fire spitters: every fire spitter fires 6.3 fire bullets per second on average, at random moments
   and in random directions. A bullet flies at 256 units per second over all terrain and disappears
   after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 300
@@ -1746,7 +1774,7 @@ combat style. Armour does nothing yet and is not shown.
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
   ball glides a little before it goes the new way. The top speed is 200 units per second;
   diagonal is as fast as straight.
-- Slows (snow, bog, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
+- Slows (snow, bog, mudflat, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
   speed at the same rate (0.2 s from full speed to standing still). Frozen: the velocity is 0 right
   away, and after thawing the ball accelerates from 0 again. After a teleport the ball stands still.
 - Running into a wall or an NPC stops the velocity in that direction; along a slanted wall the ball

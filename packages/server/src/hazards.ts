@@ -1,4 +1,4 @@
-import { BOG_SLOW_PERCENT, SNOW_SLOW_PERCENT, SUPER_HOT_FLOOR_DAMAGE_PERCENT, terrainAtPoint, type GameMap } from "@prymoris/shared";
+import { BOG_SLOW_PERCENT, MUD_SLOW_PERCENT, SNOW_SLOW_PERCENT, SUPER_HOT_FLOOR_DAMAGE_PERCENT, terrainAtPoint, type GameMap, type Terrain } from "@prymoris/shared";
 import type { Ball } from "./ball";
 
 function floorUnder(b: Ball, map: GameMap) {
@@ -19,14 +19,16 @@ export function floorDamage(balls: readonly Ball[], map: GameMap, dtMs: number):
   return damage;
 }
 
+/** How many percent slower a player is on a floor. */
+const FLOOR_SLOW: Partial<Record<Terrain, number>> = { snow: SNOW_SLOW_PERCENT, bog: BOG_SLOW_PERCENT, mudflat: MUD_SLOW_PERCENT };
+
 /**
- * Factor for a player's movement speed from the floor under their center: snow slows by
- * SNOW_SLOW_PERCENT, bog by BOG_SLOW_PERCENT. It multiplies with other slows. NPCs are not slowed.
+ * Factor for a player's movement speed from the floor under their center (see FLOOR_SLOW). It multiplies with other slows. NPCs are not slowed.
  */
 export function floorSpeedFactor(b: Ball, map: GameMap): number {
   if (b.isNpc) return 1;
   const floor = floorUnder(b, map);
-  const slow = floor === "snow" ? SNOW_SLOW_PERCENT : floor === "bog" ? BOG_SLOW_PERCENT : 0;
+  const slow = (floor && FLOOR_SLOW[floor]) ?? 0;
   return 1 - slow / 100;
 }
 

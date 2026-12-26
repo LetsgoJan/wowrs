@@ -57,6 +57,7 @@ const KINDS: Partial<Record<Terrain, { chance: number; types: readonly Decoratio
   dune: { chance: 0.1, types: ["shrub", "driftwood", "stones"] },
   shingle: { chance: 0.14, types: ["driftwood", "driftwood", "starfish"] },
   heath: { chance: 0.12, types: ["stones", "mossyStone"] },
+  mudflat: { chance: 0.1, types: ["driftwood", "starfish", "pebbles"] },
   shallowWater: { chance: 0.2, types: ["seaweed"] },
   stone: { chance: 0.16, types: ["moss", "moss", "stones"] },
   snow: { chance: 0.16, types: ["snowyStone", "snowyShrub"] },

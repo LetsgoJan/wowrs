@@ -26,7 +26,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
   about 50 seconds: run them at the end of a step.
 - npm run generate:map -w @prymoris/shared (after changing docs/frelyord.png or docs/town.png)
 - npm run generate:town -w @prymoris/shared: draws docs/town.png with scripts/drawTown.cjs (the land) and scripts/townMarkers.cjs (spawns and
-  creatures) and scripts/coastTerrain.cjs (dunes, shingle, cliffs, heath and bog), then generates the map data (about 45 seconds). Change the scripts, not the image
+  creatures) and scripts/coastTerrain.cjs (dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields), then generates the map data (about 45 seconds). Change the scripts, not the image
 - npm run generate:frelyord -w @prymoris/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
   generated, not drawn by hand: change the script, not the image), then generates the map data
 - npm run generate:icons -w @prymoris/shared: draws the icon of the game for phones (packages/client/public) in code
@@ -71,7 +71,21 @@ TypeScript everywhere. Monorepo with npm workspaces.
 - No recognizable shapes in nature: no squares, rectangles, circles or ovals. Only what people built may have them.
 - Areas reach into each other in all directions, with both big and small spurs, bays and loose patches on both sides.
 - Trails lead somewhere: a point of interest, the lair of a rare or specific NPC, or another trail. Avoid dead ends.
+- Landscapes that belong together lie together, in a few big areas instead of many small ones. What borders on what follows
+  the order of landscapes in docs/DESIGN.md ("Order of landscapes"): no grass straight into snow, no forest on the beach.
+- Small patches only as a transition, close to a bigger area of the same kind. Never a loose bit of grass in the middle of rock.
+- Muted colors for big areas.
 - Look at the whole map before showing it, and check these rules.
+
+## Changing a map
+Do every bigger change of a map in this order:
+1. Measure the map of now with a script: which landscapes touch each other and how often, and how many loose patches there are.
+2. Lay out big areas that fit the places in them (a farm in a meadow, a marsh behind a mudflat), and put the transitions between them by
+   rule. Do not repair spot by spot. Roads, buildings, special places and creatures stay where they are, unless I ask otherwise.
+3. Make a sketch in docs/sketches/ of now and the plan next to each other, with the names of the areas and a legend. Measure it in the same
+   way, look at it, and improve it until it is right.
+4. Show me the sketch with the areas, the transitions and the numbers before and after, and wait for my approval. Do not touch the real map before.
+5. Build it in the script that draws the map, with tests for the forbidden transitions and that every creature can still be reached.
 
 ## Game specification
 The full game rules are in docs/DESIGN.md. Do not read it whole: list its table of contents

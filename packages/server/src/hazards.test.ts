@@ -67,6 +67,14 @@ describe("floorSpeedFactor", () => {
     expect(floorSpeedFactor(testGoblin("n", tileCenter(0), tileCenter(0)), moor)).toBe(1);
   });
 
+  it("slows a player on a mudflat by 15%, but not in the salt marsh or a grain field, and no NPCs", () => {
+    const shore = mapFromRows(["БДЗP"]);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(0), tileCenter(0)), shore)).toBeCloseTo(0.85);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(1), tileCenter(0)), shore)).toBe(1);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(2), tileCenter(0)), shore)).toBe(1);
+    expect(floorSpeedFactor(testGoblin("n", tileCenter(0), tileCenter(0)), shore)).toBe(1);
+  });
+
   it("does not slow on other floors, or NPCs", () => {
     expect(floorSpeedFactor(testPlayer("p", tileCenter(1), tileCenter(0)), snowMap)).toBe(1);
     expect(floorSpeedFactor(testPlayer("p", tileCenter(2), tileCenter(0)), snowMap)).toBe(1);

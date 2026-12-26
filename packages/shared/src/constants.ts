@@ -136,3 +136,6 @@ export const SNOW_SLOW_PERCENT = 30;
 
 /** A player whose center is on bog moves this percentage slower. */
 export const BOG_SLOW_PERCENT = 30;
+
+/** A player whose center is on a mudflat moves this percentage slower. */
+export const MUD_SLOW_PERCENT = 15;
