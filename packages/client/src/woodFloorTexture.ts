@@ -2,6 +2,7 @@ import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shar
 import { STEAM_REACH, VENT_CELL, cinderBits, glassShards, lavaBomb, steam } from "./fireTexture";
 import { tundraBerry, tundraIsBare, tundraStone } from "./frostTexture";
 import { hash2 } from "./grassTexture";
+import { meadowStone, mountainFlowers, mountainFlowersGrow } from "./mountainTexture";
 import { flower, flowerGrows, flowerKindAt, meadowColor, meadowTuft, steppeTuft, steppeTuftGrows, strawColor, tallGrass, windAt } from "./plainTexture";
 import { valueNoise } from "./rockTexture";
 import { BLACK, Stamp, blend, shade } from "./stamps";
@@ -10,7 +11,7 @@ import { visualTerrainAt } from "./terrainShape";
 
 /**
  * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). It also draws the plants of
- * the Great Plain (plainTexture.ts) and what lies on the floors of the Fire Lands and the Lava Lands (fireTexture.ts) and on the tundra (frostTexture.ts). All can be walked on, so they stay flat: the
+ * the Great Plain (plainTexture.ts) and what lies on the floors of the Fire Lands and the Lava Lands (fireTexture.ts) and on the tundra (frostTexture.ts), and on the meadows of Stonecrown (mountainTexture.ts). All can be walked on, so they stay flat: the
  * plants have a faint shadow only. Everything is derived from the position.
  */
 
@@ -197,6 +198,8 @@ export const FLOOR_PLANTS = {
   glassShards: { terrain: "obsidianField", cell: 40, chance: 0.55, make: glassShards },
   tundraBerry: { terrain: "tundra", cell: 12, chance: 0.35, make: tundraBerry, grows: tundraIsBare },
   tundraStone: { terrain: "tundra", cell: 26, chance: 0.5, make: tundraStone, grows: tundraIsBare },
+  meadowStone: { terrain: "mountainMeadow", cell: 30, chance: 0.55, make: meadowStone },
+  mountainFlowers: { terrain: "mountainMeadow", cell: 24, chance: 0.6, make: mountainFlowers, grows: mountainFlowersGrow },
   steam: { terrain: "sulfurGround", cell: VENT_CELL, chance: 0.7, make: steam, reach: STEAM_REACH },
 } as const satisfies Record<string, Plant>;
 export type FloorPlant = keyof typeof FLOOR_PLANTS;

@@ -18,7 +18,7 @@ const blank = (width: number, height: number): ChunkPixels => ({ width, height, 
 describe("the woods of Eldergrove", () => {
   it("block, and their floors do not", () => {
     for (const wood of WOODS) expect(BLOCKING_TERRAINS.has(wood), wood).toBe(true);
-    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow", "cinderField", "sulfurGround", "lavaCrust", "obsidianField", "tundra"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
+    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow", "cinderField", "sulfurGround", "lavaCrust", "obsidianField", "tundra", "screeSlope", "mountainMeadow"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
   });
 
   it.each(WOODS)("%s: trees stand in it, all over it, and cover its edge", (wood) => {
@@ -102,7 +102,7 @@ describe("the floors of the Great Plain", () => {
 });
 
 describe("chunks", () => {
-  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"], ["swamp wood", "Ы"], ["reeds", "Ь"], ["duckweed", "Є"], ["thorn scrub", "Џ"], ["tall grass", "Ґ"], ["steppe", "Ї"], ["flowers", "Ў"], ["snowy pines", "Қ"], ["tundra", "Њ"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
+  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"], ["swamp wood", "Ы"], ["reeds", "Ь"], ["duckweed", "Є"], ["thorn scrub", "Џ"], ["tall grass", "Ґ"], ["steppe", "Ї"], ["flowers", "Ў"], ["snowy pines", "Қ"], ["tundra", "Њ"], ["mountain meadow", "Ғ"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
     const map = block(code);
     const whole = blank(400, 400);
     const part = blank(130, 90);
