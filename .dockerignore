@@ -8,3 +8,9 @@ docs
 exports
 video
 old-address
+# Recordings and other loose files in the folder of the project
+/1
+/2
+*.mkv
+*.txt
+thumbnail.png

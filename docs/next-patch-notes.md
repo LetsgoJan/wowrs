@@ -9,6 +9,10 @@ The world
 - New players now have a short, safe road from where they begin to the south gate of Driftmoor.
 - If you were somewhere that no longer exists, you begin in Driftmoor.
 
+The Driftmoor Coast
+- The land by the sea looks completely new, with dunes, pebble beaches, white cliffs, purple-brown heath, a salt marsh and fields of grain.
+- You walk slower in the bog on the heath and in the mud by the sunken harbour. Stay on the road if you are in a hurry.
+
 Creatures
 - 28 new creatures live in the wild, from the Cave Bear to the Volcano Colossus. Most of them are for strong players.
 - The strongest live alone, at the end of a trail or at a special place.
