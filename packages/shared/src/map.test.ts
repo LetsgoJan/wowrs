@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   MAP_LEGEND,
   NPC_TYPES,
+  FAR_NPC_TYPES,
   MOUNTAIN_NPCS,
   TILE_SIZE,
   FRELYORD_MAP,
@@ -142,6 +143,34 @@ describe("map legend", () => {
       graniteGolemSpawn: "#9e9e9e",
       highLamp: "#8f6910",
       lowLamp: "#c49832",
+      salamanderSpawn: "#104081",
+      lavaSerpentSpawn: "#3587b6",
+      caveBearSpawn: "#5aceeb",
+      direBoarSpawn: "#7f61a8",
+      frostArcherSpawn: "#a4a8dd",
+      marshCrocodileSpawn: "#c9ef9a",
+      griffinSpawn: "#2682cf",
+      hellhoundSpawn: "#4bc98c",
+      obsidianKnightSpawn: "#705cc1",
+      basiliskSpawn: "#95a3f6",
+      giantSpiderSpawn: "#baeab3",
+      iceGolemSpawn: "#177de8",
+      sirenSpawn: "#3cc4a5",
+      djinnSpawn: "#6157da",
+      phoenixSpawn: "#869e97",
+      emberWyrmSpawn: "#abe5cc",
+      burrowerSpawn: "#d07889",
+      forestGuardianSpawn: "#2dbfbe",
+      sabertoothSpawn: "#5252f3",
+      seaSerpentSpawn: "#7799b0",
+      thunderbirdSpawn: "#9ce0e5",
+      infernoTitanSpawn: "#c173a2",
+      volcanoColossusSpawn: "#1ebad7",
+      mountainKingSpawn: "#434d94",
+      wyvernSpawn: "#6894c9",
+      frostGiantSpawn: "#8ddb86",
+      krakenSpawn: "#b26ebb",
+      tempestLordSpawn: "#d7b5f0",
     });
   });
 
@@ -248,8 +277,8 @@ describe("FRELYORD_MAP", () => {
     expect(FRELYORD_MAP.height).toBe(800);
   });
 
-  it("has a spawn marker for every NPC type, except the baby NPCs and the NPCs of Stonecrown", () => {
-    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name);
+  it("has a spawn marker for every NPC type, except the baby NPCs and those that only live around the town", () => {
+    const elsewhere = (name: string) => (name.startsWith("Baby ") && name !== "Baby Giant") || MOUNTAIN_NPCS.includes(name) || FAR_NPC_TYPES.some((t) => t.name === name);
     for (const t of NPC_TYPES) expect([t.name, count(t.spawnMarker) > 0]).toEqual([t.name, !elsewhere(t.name)]);
   });
 
@@ -267,8 +296,8 @@ describe("the maps of the game", () => {
     }
   });
 
-  it("the map of the starter town is 980 x 1250 tiles, with houses, a wooden wall, a pier and ships", () => {
-    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([980, 1250]);
+  it("the map of the starter town is 1960 x 1250 tiles, with houses, a wooden wall, a pier and ships", () => {
+    expect([TOWN_MAP.width, TOWN_MAP.height]).toEqual([1960, 1250]);
     for (const t of ["house", "woodenWall", "pier", "ship"] as const) expect(TOWN_MAP.terrain).toContain(t);
     expect(STARTER_MAP).toBe("town");
   });
@@ -277,10 +306,10 @@ describe("the maps of the game", () => {
     // Without the zones around it (see zones.test.ts).
     const hostile = TOWN_MAP.markers.filter((m) => !zoneAt("town", tileCenter(m.tileX), tileCenter(m.tileY)) && NPC_TYPES.some((t) => t.spawnMarker === m.type));
     const count = (type: string) => hostile.filter((m) => m.type === type).length;
-    expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([4, 4, 3, 4, 2]);
-    expect(hostile).toHaveLength(17);
+    expect(["babyGoblinSpawn", "babyCrowSpawn", "babyMosquitoSpawn", "babyCrabSpawn", "babySnowFoxSpawn"].map(count)).toEqual([2, 3, 5, 0, 2]);
+    expect(hostile).toHaveLength(12);
     const floor = { babyGoblinSpawn: "grass", babyCrowSpawn: "grass", babyMosquitoSpawn: "grass", babyCrabSpawn: "sand", babySnowFoxSpawn: "snowyGround" } as Record<string, string>;
-    for (const m of hostile) expect([m.type, TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX]]).toEqual([m.type, floor[m.type]]);
+    for (const m of hostile) expect([m.type, TOWN_MAP.terrain[m.tileY * TOWN_MAP.width + m.tileX].replace("lightGrass", "grass")]).toEqual([m.type, floor[m.type]]);
     // Inside the wall: a wall tile in all four diagonal directions (straight lines run out through the gates).
     const isWall = (x: number, y: number) => TOWN_MAP.terrain[y * TOWN_MAP.width + x] === "woodenWall";
     const wallTowards = (x: number, y: number, dx: number, dy: number) => {

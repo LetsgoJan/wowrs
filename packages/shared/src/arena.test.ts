@@ -31,8 +31,8 @@ describe("the arena", () => {
   it("inArena is true on its whole floor, and nowhere outside its wall", () => {
     const tiles = floor();
     for (const i of tiles) expect(inArena("town", tileCenter(i % T.width), tileCenter(Math.floor(i / T.width)))).toBe(true);
-    for (let y = 570; y < 660; y++) {
-      for (let x = 670; x < 750; x++) {
+    for (let y = 496; y < 586; y++) {
+      for (let x = 1352; x < 1432; x++) {
         if (!inArena("town", tileCenter(x), tileCenter(y)) || tiles.has(y * T.width + x)) continue;
         expect(["woodenWall", "door"], `${x},${y}`).toContain(terrainAt(T, x, y));
       }
@@ -44,7 +44,7 @@ describe("the arena", () => {
     const walled = walledTiles(T)!;
     expect([...floor()].some((i) => walled[i] !== 1)).toBe(false);
     // All around its wall is town.
-    for (const [x, y] of [[709, 582], [684, 604], [735, 604], [693, 590], [726, 590]]) expect(walled[y * T.width + x], `${x},${y}`).toBe(1);
+    for (const [x, y] of [[1391, 508], [1366, 530], [1417, 530], [1375, 516], [1408, 516]]) expect(walled[y * T.width + x], `${x},${y}`).toBe(1);
   });
 
   it("is only reached through the back door in the middle of the north wall of the barracks", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ANCIENT_BRANCH, ANCIENT_ENT, BANKER, CAPTAIN, COMING_NPC_TYPES, SHOPKEEPER, JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@prymoris/shared";
+import { ANCIENT_BRANCH, ANCIENT_ENT, BANKER, CAPTAIN, SHOPKEEPER, JOB_NPC_NAMES, NPC_TYPES, QUEST_NPC_NAMES, WIZARD_NAME } from "@prymoris/shared";
 import { NPC_DRAWINGS, npcDrawing, phaseColor, type Shapes } from "./npcSprites";
 
 /** Records the points a drawing covers (shape centers and edges, line points). */
@@ -37,7 +37,7 @@ function record(name: string) {
 }
 
 /** Every NPC type, the Wizard, the Banker, the Shopkeeper, the Captain, the job NPCs and the people of the quests. */
-const DRAWN = [...NPC_TYPES.map((t) => t.name), ...COMING_NPC_TYPES.map((t) => t.name), WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ANCIENT_ENT, ANCIENT_BRANCH].map((name) => ({ name }));
+const DRAWN = [...NPC_TYPES.map((t) => t.name), WIZARD_NAME, BANKER, SHOPKEEPER, CAPTAIN, ...JOB_NPC_NAMES, ...QUEST_NPC_NAMES, ANCIENT_ENT, ANCIENT_BRANCH].map((name) => ({ name }));
 
 describe("NPC_DRAWINGS", () => {
   it("has a drawing for every NPC type, the Wizard and the job NPCs", () => {

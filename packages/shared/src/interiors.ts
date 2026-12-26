@@ -152,8 +152,8 @@ const piece = (type: Furniture["type"], tileX: number, tileY: number, width = 1,
 /** The smithy (see Insides of houses in docs/DESIGN.md): the west wing is the forge, the east wing the shop. */
 export const SMITHY_PLAN: InteriorPlan = {
   label: "Smithy",
-  houseTileX: 812,
-  houseTileY: 666,
+  houseTileX: 1494,
+  houseTileY: 592,
   places: [
     { type: "furnace", tileX: 2, tileY: 6 },
     { type: "oreCrate", tileX: 2, tileY: 2 },
@@ -175,8 +175,8 @@ export const SMITHY_PLAN: InteriorPlan = {
 /** The kitchen; its door is in the middle of its east side. */
 export const KITCHEN_PLAN: InteriorPlan = {
   label: "Kitchen",
-  houseTileX: 722,
-  houseTileY: 706,
+  houseTileX: 1404,
+  houseTileY: 632,
   places: [
     // The hearth in the middle of the west wall, facing the door, with the cook beside it.
     { type: "fireplace", tileX: 1, tileY: 6 },
@@ -197,8 +197,8 @@ export const KITCHEN_PLAN: InteriorPlan = {
 /** The bank. The Banker is no marker (see BANKER_PLACE). */
 export const BANK_PLAN: InteriorPlan = {
   label: "Bank",
-  houseTileX: 806,
-  houseTileY: 712,
+  houseTileX: 1488,
+  houseTileY: 638,
   places: [],
   furniture: [
     // The counter from wall to wall, the Banker behind it; in front of it the carpet, a bench and plants.
@@ -225,8 +225,8 @@ export const BANK_PLAN: InteriorPlan = {
  */
 export const STORE_PLAN: InteriorPlan = {
   label: "General Store",
-  houseTileX: 690,
-  houseTileY: 705,
+  houseTileX: 1372,
+  houseTileY: 631,
   places: [],
   furniture: [
     // From the door a carpet to the counter; armour on stands and a table, goods on a shelf.
@@ -256,8 +256,8 @@ export const STORE_PLAN: InteriorPlan = {
  */
 export const BARRACKS_PLAN: InteriorPlan = {
   label: "Barracks",
-  houseTileX: 696,
-  houseTileY: 623,
+  houseTileX: 1378,
+  houseTileY: 549,
   // To the arena (see arena.ts).
   backDoor: { dx: 0, dy: -1 },
   places: [],

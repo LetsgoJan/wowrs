@@ -94,7 +94,7 @@ describe("the attack on the village", () => {
   it("the Tide Warden gets health back when nobody fights him, but never more than the health bar of his phase", () => {
     let attack!: VillageAttack;
     const world = new World(() => 0.5, BATTLE_MAP, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
-    addFighter(world, 60, 0, 8095, 10195); // too far away for him to come
+    addFighter(world, 60, 0, 17895, 10195); // too far away for him to come
     const runWorld = (ms: number) => {
       for (let t = 0; t < ms; t += 50) world.tick(50);
     };
@@ -234,7 +234,7 @@ describe("the attack on the village", () => {
   it("his sailors come out of the sea, not out of him, and go right at the player, also when it is far away", () => {
     let attack!: VillageAttack;
     const world = new World(() => 0.5, BATTLE_MAP, "town", (w) => [(attack = new VillageAttack(w, "a"))]);
-    addFighter(world, 60, 0, 8205, 9555); // further from the sea than they can see, with no house in between
+    addFighter(world, 60, 0, 18005, 9555); // further from the sea than they can see, with no house in between
     const named = (name: string) => world.snapshot().filter((b) => b.name === name);
     attack.start();
     for (const b of world.snapshot()) if (b.isNpc) world.damage(b.id, 1e6);

@@ -296,7 +296,7 @@ describe("Forty Paces: the plunder", () => {
   /** Everybody has room of its own, and they stay together. Only checked while all of them are on the road. */
   const expectGroup = (world: World): boolean => {
     const walkers = walkersOf(world);
-    if (!walkers.every((w) => w.x > 6450 && w.x < 8050)) return false;
+    if (!walkers.every((w) => w.x > 16250 && w.x < 17850)) return false;
     for (const a of walkers) {
       for (const b of walkers) {
         if (a === b) continue;
@@ -522,7 +522,7 @@ describe("the places of Forty Paces", () => {
       let [onRoad, all] = [0, 0];
       for (let along = 0; along < polylineLength(way); along += 5) {
         const { x, y } = pointAlong(way, along);
-        if (x < 6600 || y < 9800) continue; // the beach and the village
+        if (x < 16400 || y < 9800) continue; // the beach and the village
         all++;
         if (terrainAtPoint(MAPS.town, x, y) === "ground") onRoad++;
       }

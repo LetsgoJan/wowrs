@@ -143,7 +143,7 @@ describe("state messages", () => {
         // Everybody on another map, in a busy place; c stays behind in the town.
         for (const id of ids) game.removePlayer(id);
         const mapId = tick % 300 === 0 ? "frelyord" : "town";
-        ids.forEach((id, i) => game.addPlayer(id, `Player ${id}`, { progress: { ...progressAt(mapId, 6705 + i * 20, 4365), ...(i === 2 ? { mapId: "town" } : {}) } }));
+        ids.forEach((id, i) => game.addPlayer(id, `Player ${id}`, { progress: { ...progressAt(mapId, (mapId === "town" ? 14025 : 6705) + i * 20, mapId === "town" ? 4035 : 4365), ...(i === 2 ? { mapId: "town" } : {}) } }));
       }
       for (const c of clients) for (let i = 0; i < 3; i++) game.setInput(c.id, { up: tick % 80 < 20, down: tick % 80 > 60, left: tick % 50 < 25, right: tick % 50 >= 25 }, ++c.seq);
       game.tick(50);

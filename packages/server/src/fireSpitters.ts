@@ -34,7 +34,8 @@ export class FireSpitters {
 
   /** Time until the next shot of a spitter (ms). */
   private waitMs(): number {
-    return (-Math.log(1 - this.random()) / FIRE_SPITTER_SHOTS_PER_SECOND) * 1000;
+    // At least 1 ms: with a random number of 0 it would never stop shooting.
+    return Math.max(1, (-Math.log(1 - this.random()) / FIRE_SPITTER_SHOTS_PER_SECOND) * 1000);
   }
 
   /**

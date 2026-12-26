@@ -14,66 +14,147 @@ export interface Zone {
 }
 
 /*
- * The borders between the zones follow the land: mountains that run into the forest, strips of
- * forest that run into the mountains and towards the town. Zones share these lines, so there is
- * no gap and no overlap between them.
+ * The borders between the zones follow the land, which reaches from one zone into the other. Zones share these lines, so
+ * there is no gap and no overlap between them.
  */
 
-/** Stonecrown (north) and Eldergrove (south), from west to east: the foot of the mountains. */
+/** The Lava Lands and the Fire Lands around them, from the north edge of the map around the great volcanoes and back. */
+const LAVA_FIRE: readonly Point[] = [
+  [350, 0], [335, 40], [315, 110], [275, 150], [262, 205], [300, 238], [345, 215], [388, 245], [420, 300], [470, 262],
+  [520, 268], [570, 300], [618, 262], [632, 190], [660, 160], [690, 110], [712, 60], [668, 30], [640, 0],
+];
+
+/** The Fire Lands (north) and the Great Plain (south), from the west edge of the map to the forest. */
+const FIRE_PLAIN: readonly Point[] = [
+  [0, 262], [38, 222], [78, 218], [92, 262], [118, 300], [140, 345], [142, 395], [112, 440], [120, 466], [180, 452],
+  [240, 470], [268, 525], [225, 560], [195, 590], [200, 650], [240, 680], [290, 684],
+];
+
+/** The Fire Lands and Eldergrove, from the Great Plain to the mountains. */
+const FIRE_ELDERGROVE: readonly Point[] = [
+  [290, 684], [345, 665], [362, 625], [395, 590], [436, 560], [438, 480], [440, 425], [490, 428], [530, 455], [575, 470],
+  [600, 490], [590, 520], [612, 545], [605, 600], [625, 650], [632, 725], [668, 742], [720, 712], [765, 662], [772, 610],
+];
+
+/** The Fire Lands (west) and Stonecrown (east), from the forest to the north edge of the map. */
+const FIRE_STONECROWN: readonly Point[] = [
+  [772, 610], [750, 560], [765, 500], [748, 430], [712, 360], [700, 320], [740, 300], [775, 345], [800, 330], [848, 268],
+  [800, 225], [765, 195], [712, 215], [690, 170], [700, 110], [760, 80], [800, 50], [775, 0],
+];
+
+/** The Great Plain (west) and Eldergrove (east), from the Fire Lands to the sea. */
+const PLAIN_ELDERGROVE: readonly Point[] = [
+  [290, 684], [318, 700], [325, 740], [352, 758], [395, 745], [430, 765], [455, 775], [490, 730], [560, 728], [608, 745],
+  [618, 790], [636, 830], [600, 846], [548, 858], [512, 882], [500, 915], [478, 935], [430, 925], [395, 925], [372, 950],
+  [350, 975], [345, 1000], [352, 1020], [410, 1030], [425, 1048], [455, 1085], [470, 1250],
+];
+
+/** Stonecrown (north) and Eldergrove (south), from the Fire Lands to the land of the town: the forest goes up along the river. */
 const STONECROWN_ELDERGROVE: readonly Point[] = [
-  [0, 512], [35, 508], [58, 490], [72, 468], [88, 466], [100, 490], [122, 512], [138, 534], [152, 550], [168, 540],
-  [182, 512], [215, 505], [232, 524], [246, 546], [260, 526], [275, 500], [292, 468], [312, 452], [332, 462], [340, 490],
-  [352, 512], [385, 516], [405, 500], [428, 488], [450, 498], [468, 520], [500, 540], [525, 570], [552, 582], [580, 572],
-  [600, 548],
+  [772, 610], [768, 558], [815, 580], [855, 595], [868, 640], [852, 668], [880, 688], [925, 700], [950, 682], [985, 690],
+  [1000, 730], [1035, 705], [1075, 735], [1110, 725], [1140, 690], [1160, 640], [1135, 610], [1165, 575], [1180, 545], [1165, 500],
+  [1195, 470], [1190, 425], [1215, 385], [1208, 330], [1235, 290], [1275, 285], [1300, 330], [1335, 360], [1305, 400], [1310, 450],
+  [1345, 495],
 ];
 
-/** Frostpeak (north) and Stonecrown (south), from west to east: where the snow starts, and down along the branch of snowy mountains to the pass. */
-const FROSTPEAK_STONECROWN: readonly Point[] = [
-  [0, 240], [18, 245], [34, 226], [44, 216], [75, 212], [122, 213], [128, 200], [156, 203], [172, 206], [178, 221],
-  [190, 224], [198, 214], [204, 209], [240, 210], [258, 214], [276, 222], [290, 218], [303, 214], [307, 240], [318, 238],
-  [326, 222], [333, 208], [350, 208], [362, 208], [375, 203], [400, 203], [430, 206], [436, 198], [460, 196], [476, 199],
-  [495, 205], [512, 208], [532, 218], [546, 222], [553, 212], [580, 213], [590, 200], [612, 192], [622, 200], [640, 210],
-  [676, 212], [692, 226], [735, 228], [745, 205], [766, 200], [776, 203], [782, 214], [790, 232], [806, 228], [812, 208],
-  [840, 200], [852, 193], [866, 202], [866, 222], [856, 240], [850, 256], [842, 262], [838, 284], [812, 300], [804, 316],
-  [784, 340], [768, 370], [762, 386], [768, 400],
+/** Stonecrown and Frostpeak, west of the branch of snowy mountains that comes down to the frozen lake: where the snow starts. */
+const STONECROWN_FROSTPEAK: readonly Point[] = [
+  [898, 0], [905, 60], [930, 90], [925, 150], [945, 170], [985, 185], [1010, 240], [1015, 275], [1045, 240], [1100, 250],
+  [1130, 200], [1140, 165], [1215, 170], [1222, 235], [1240, 262], [1280, 276], [1304, 296], [1318, 250], [1335, 205], [1385, 185], [1395, 110],
+  [1440, 100], [1455, 180], [1480, 235], [1490, 300], [1478, 345], [1500, 370], [1492, 392],
 ];
 
-/** Stonecrown and the land of the town: around the quarry and over the pass. */
+/** Stonecrown and the land of the town: around the quarry. */
 const STONECROWN_TOWN: readonly Point[] = [
-  [600, 548], [625, 528], [636, 505], [638, 440], [650, 412], [700, 402], [742, 400], [768, 400],
+  [1345, 495], [1362, 470], [1368, 425], [1388, 392], [1425, 385], [1462, 398], [1492, 392],
 ];
 
-/** Frostpeak and the land of the town: over the frozen lake, and along the beach. */
+/** Frostpeak and the land of the town: around the frozen lake, and down to the lookout above the town. */
 const FROSTPEAK_TOWN: readonly Point[] = [
-  [768, 400], [774, 384], [806, 380], [862, 380], [868, 350], [880, 326], [898, 306], [922, 291], [945, 280], [980, 276],
+  [1492, 392], [1530, 384], [1565, 378], [1608, 386], [1632, 415], [1615, 452], [1575, 468], [1522, 474], [1512, 512], [1535, 545],
+  [1560, 562],
 ];
 
-/** Eldergrove and the land of the town, from north to south: around the woodcutter's clearing, with two strips towards the town. */
+/** Frostpeak and the eastern part of Stonecrown, from the town to the coast. */
+const FROSTPEAK_STONECROWN_EAST: readonly Point[] = [
+  [1560, 562], [1590, 505], [1632, 460], [1638, 395], [1655, 330], [1650, 300], [1600, 262], [1598, 205], [1650, 185], [1700, 150],
+  [1760, 150], [1795, 165], [1815, 200], [1808, 255], [1770, 275], [1755, 305], [1755, 335],
+];
+
+/** Frostpeak and the Driftmoor Coast, to the east edge of the map. */
+const FROSTPEAK_COAST: readonly Point[] = [
+  [1755, 335], [1762, 350], [1800, 365], [1835, 342], [1868, 340], [1885, 312], [1925, 290], [1960, 283],
+];
+
+/** The eastern part of Stonecrown and the Driftmoor Coast. */
+const STONECROWN_COAST: readonly Point[] = [
+  [1755, 335], [1715, 350], [1725, 385], [1700, 400], [1680, 370], [1665, 385], [1655, 430], [1650, 480], [1645, 525], [1655, 560],
+  [1660, 600], [1640, 640], [1610, 655],
+];
+
+/** The eastern part of Stonecrown and the land of the town. */
+const STONECROWN_TOWN_EAST: readonly Point[] = [
+  [1560, 562], [1572, 590], [1578, 625], [1610, 655],
+];
+
+/** The land of the town and the Driftmoor Coast: around the woodcutter's clearing. */
+const TOWN_COAST: readonly Point[] = [
+  [1610, 655], [1655, 640], [1690, 655], [1722, 700], [1708, 745], [1690, 790], [1640, 812], [1590, 796], [1545, 772],
+];
+
+/** Eldergrove and the land of the town, with the fishing lake. */
 const ELDERGROVE_TOWN: readonly Point[] = [
-  [600, 548], [612, 572], [640, 582], [652, 598], [640, 612], [612, 636], [590, 636], [584, 622], [540, 622], [508, 632],
-  [494, 650], [482, 682], [486, 712], [498, 745], [490, 772], [500, 786], [545, 787], [590, 786], [618, 784], [648, 780],
-  [660, 792], [648, 808],
+  [1345, 495], [1328, 535], [1320, 556], [1318, 575], [1322, 592], [1317, 622], [1311, 640], [1322, 654], [1345, 668], [1368, 700],
+  [1400, 722], [1440, 714], [1482, 716], [1505, 742], [1545, 772],
 ];
 
-/** Eldergrove and the Driftmoor Coast, from north to south, ending in the sea. */
-const ELDERGROVE_DRIFTMOOR: readonly Point[] = [
-  // Around the starting zone, which is all on the side of the coast.
-  [648, 808], [628, 802], [600, 791], [545, 791], [500, 796], [480, 815], [474, 835], [474, 862], [498, 890], [498, 900], [484, 925], [488, 965], [498, 1000],
-  [490, 1030], [476, 1052], [480, 1090], [494, 1115], [490, 1140], [482, 1165], [490, 1200], [490, 1250],
+/** Eldergrove and the Driftmoor Coast: around the starting zone, which is all on the side of the coast. */
+const ELDERGROVE_COAST: readonly Point[] = [
+  [1545, 772], [1525, 791], [1480, 796], [1460, 815], [1454, 835], [1454, 862], [1478, 890], [1470, 905],
 ];
 
-/** The land of the town and the Driftmoor Coast, from west to east. */
-const TOWN_DRIFTMOOR: readonly Point[] = [
-  [648, 808], [676, 822], [708, 812], [738, 826], [765, 838], [800, 822], [838, 814], [868, 826], [900, 838], [980, 834],
+/** Eldergrove and the Rocky Shore, ending in the sea. */
+const ELDERGROVE_SHORE: readonly Point[] = [
+  [1470, 905], [1440, 910], [1408, 915], [1400, 960], [1412, 1000], [1370, 1010], [1345, 1040], [1365, 1075], [1340, 1120], [1300, 1125],
+  [1272, 1150], [1268, 1200], [1262, 1250],
+];
+
+/** The Driftmoor Coast and the Rocky Shore, ending in the sea. */
+const COAST_SHORE: readonly Point[] = [
+  [1470, 905], [1500, 978], [1545, 981], [1580, 978], [1618, 988], [1640, 1030], [1690, 1048], [1725, 1085], [1770, 1095], [1778, 1140],
+  [1760, 1190], [1755, 1250],
+];
+
+/** Eldergrove and the Delta Marsh, from sea to sea. */
+const ELDERGROVE_MARSH: readonly Point[] = [
+  [760, 1250], [755, 1180], [790, 1120], [850, 1095], [915, 1060], [935, 1020], [1000, 1000], [1035, 985], [1075, 1000], [1110, 1010],
+  [1145, 1060], [1200, 1062], [1232, 1115], [1240, 1170], [1245, 1250],
 ];
 
 const reversed = (line: readonly Point[]) => [...line].reverse();
 
 export const ZONES = [
-  { name: "Driftmoor Coast", mapId: "town", outline: [...TOWN_DRIFTMOOR, [980, 1250], ...reversed(ELDERGROVE_DRIFTMOOR)] },
-  { name: "Eldergrove", mapId: "town", outline: [...STONECROWN_ELDERGROVE, ...ELDERGROVE_TOWN, ...ELDERGROVE_DRIFTMOOR, [0, 1250]] },
-  { name: "Stonecrown", mapId: "town", outline: [...FROSTPEAK_STONECROWN, ...reversed(STONECROWN_TOWN), ...reversed(STONECROWN_ELDERGROVE)] },
-  { name: "Frostpeak", mapId: "town", outline: [[0, 0], [980, 0], ...reversed(FROSTPEAK_TOWN), ...reversed(FROSTPEAK_STONECROWN)] },
+  { name: "Driftmoor Coast", mapId: "town", outline: [...FROSTPEAK_COAST, [1960, 1250], ...reversed(COAST_SHORE), ...reversed(ELDERGROVE_COAST), ...reversed(TOWN_COAST), ...reversed(STONECROWN_COAST)] },
+  { name: "Rocky Shore", mapId: "town", outline: [...COAST_SHORE, ...reversed(ELDERGROVE_SHORE)] },
+  {
+    name: "Eldergrove",
+    mapId: "town",
+    outline: [
+      ...FIRE_ELDERGROVE, ...STONECROWN_ELDERGROVE, ...ELDERGROVE_TOWN, ...ELDERGROVE_COAST, ...ELDERGROVE_SHORE, ...reversed(ELDERGROVE_MARSH), ...reversed(PLAIN_ELDERGROVE),
+    ],
+  },
+  { name: "Delta Marsh", mapId: "town", outline: ELDERGROVE_MARSH },
+  { name: "The Great Plain", mapId: "town", outline: [...FIRE_PLAIN, ...PLAIN_ELDERGROVE, [0, 1250]] },
+  { name: "Lava Lands", mapId: "town", outline: LAVA_FIRE },
+  { name: "Fire Lands", mapId: "town", outline: [[0, 0], ...LAVA_FIRE, ...reversed(FIRE_STONECROWN), ...reversed(FIRE_ELDERGROVE), ...reversed(FIRE_PLAIN)] },
+  // Stonecrown has two parts: the branch of Frostpeak comes down between them.
+  { name: "Stonecrown", mapId: "town", outline: [...STONECROWN_FROSTPEAK, ...reversed(STONECROWN_TOWN), ...reversed(STONECROWN_ELDERGROVE), ...FIRE_STONECROWN] },
+  { name: "Stonecrown", mapId: "town", outline: [...FROSTPEAK_STONECROWN_EAST, ...STONECROWN_COAST, ...reversed(STONECROWN_TOWN_EAST)] },
+  {
+    name: "Frostpeak",
+    mapId: "town",
+    outline: [[1960, 0], ...reversed(FROSTPEAK_COAST), ...reversed(FROSTPEAK_STONECROWN_EAST), ...reversed(FROSTPEAK_TOWN), ...reversed(STONECROWN_FROSTPEAK)],
+  },
   // Frelyord: every biome is a zone, from the meadow in the middle out to sea (see frelyordLayout.ts).
   ...FRELYORD_BIOMES.map((b, i) => ({ name: b.zone, mapId: "frelyord" as const, outline: biomeOutline(i) })),
 ] as const satisfies readonly Zone[];

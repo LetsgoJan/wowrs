@@ -98,7 +98,7 @@ describe("fighting in the arena", () => {
 
   it("outside the arena players do not hurt each other, not with melee and not with projectiles", () => {
     const game = setup();
-    const place = { mapId: "town" as const, x: 7090, y: 5820 }; // on the grass north of it
+    const place = { mapId: "town" as const, x: 13910, y: 5080 }; // on the grass north of it
     add(game, "a", place);
     add(game, "b", { ...place, x: place.x + 15 });
     game.setStyle("b", "ranged");
@@ -134,8 +134,8 @@ describe("the size of a swing", () => {
 
   it("is normal elsewhere", () => {
     const game = setup();
-    add(game, "a", { mapId: "town", x: 7090, y: 5820 }); // on the grass north of it
-    game.aim("a", { x: 7105, y: 5820 });
+    add(game, "a", { mapId: "town", x: 13910, y: 5080 }); // on the grass north of it
+    game.aim("a", { x: 13925, y: 5080 });
     game.tick(TICK_MS);
     expect(game.worlds.town.takeSwings().map((s) => s.range)).toEqual([MELEE_RANGE]);
   });
@@ -150,7 +150,7 @@ describe("healing in the arena", () => {
     run(game, REGEN_DELAY_MS + 2000);
     expect(see(game, "a").health).toBe(health);
     const ball = game.worlds.town.takePlayer("a")!;
-    game.worlds.town.putPlayerOnSpawn(ball, { x: 7090, y: 5820 });
+    game.worlds.town.putPlayerOnSpawn(ball, { x: 13910, y: 5080 });
     run(game, REGEN_DELAY_MS + 1000);
     expect(see(game, "a").health).toBeGreaterThan(health);
   });

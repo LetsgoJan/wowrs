@@ -8,7 +8,7 @@ describe("the bounties window", () => {
     const text = bountyText({ npc: "Mountain Goat", spawns: spawns(4) });
     expect([text.title, text.kills]).toEqual(["Mountain Goats", 4]);
     expect(text.lines).toEqual([
-      "You find them in Stonecrown and Frostpeak.",
+      "You find them in Stonecrown and The Great Plain.",
       "Each one counts only once: look for another one every time.",
       "Reward: 650 coins, and 325 extra XP for every one that counts.",
     ]);

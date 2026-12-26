@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { COMING_NPC_TYPES, NPC_TYPES, type CalledNpcType } from "@prymoris/shared";
+import { FAR_NPC_TYPES, NPC_TYPES, type CalledNpcType } from "@prymoris/shared";
 import { bestFight, levelNeeded, skilledFight } from "./testFights";
 
 /**
- * The balance of the NPCs that come with the bigger map, against a player who plays well (see testFights.ts): the older
+ * The balance of the NPCs of the lands around the town, against a player who plays well (see testFights.ts): the older
  * NPCs of the middle of the game are slow, and hardly touch a player who keeps walking away.
  */
-const MID = COMING_NPC_TYPES.filter((t) => t.stats.level! < 60);
-const MID_LATE = COMING_NPC_TYPES.filter((t) => t.stats.level! >= 60 && t.stats.level! < 75);
-const LATE = COMING_NPC_TYPES.filter((t) => t.stats.level! >= 79 && t.stats.level! < 90);
-const TOP = COMING_NPC_TYPES.filter((t) => t.stats.level! >= 90);
+const MID = FAR_NPC_TYPES.filter((t) => t.stats.level! < 60);
+const MID_LATE = FAR_NPC_TYPES.filter((t) => t.stats.level! >= 60 && t.stats.level! < 75);
+const LATE = FAR_NPC_TYPES.filter((t) => t.stats.level! >= 79 && t.stats.level! < 90);
+const TOP = FAR_NPC_TYPES.filter((t) => t.stats.level! >= 90);
 const npcType = (name: string): CalledNpcType => NPC_TYPES.find((t) => t.name === name)!;
 
 describe("a player who plays well", () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { BALL_RADIUS } from "./constants";
 import {
-  COMING_NPC_TYPES,
+  FAR_NPC_TYPES,
   DEFAULT_PLAYER_STATS,
   NPC_TYPES,
   MAX_LEVEL,
@@ -17,8 +17,8 @@ import {
   totalLevel,
 } from "./index";
 
-/** Every NPC type but those of Stonecrown and of the hearts of Frelyord, which have tests of their own below. */
-const ELSEWHERE = NPC_TYPES.filter((t) => !MOUNTAIN_NPCS.includes(t.name) && !HEART_NPCS.includes(t.name));
+/** Every NPC type but those of Stonecrown, of the hearts of Frelyord and of the far lands, which have tests of their own below. */
+const ELSEWHERE = NPC_TYPES.filter((t) => !MOUNTAIN_NPCS.includes(t.name) && !HEART_NPCS.includes(t.name) && !FAR_NPC_TYPES.some((far) => far.name === t.name));
 
 describe("stats", () => {
   it("gives players 100 max health, 5% regen, 0 armour, 10 attack and 0 XP in every element by default", () => {
@@ -313,9 +313,9 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
   });
 });
 
-describe("the NPCs that come with the bigger map", () => {
+describe("the strong NPCs of the lands around the town", () => {
   it("have the agreed stats and specials", () => {
-    const rows = COMING_NPC_TYPES.map(({ stats, speed, aggroRange, leashRange, element, name, radius, ...specials }) => [
+    const rows = FAR_NPC_TYPES.map(({ stats, speed, aggroRange, leashRange, element, name, radius, spawnMarker: _, ...specials }) => [
       name, element, stats.level, radius, stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials,
     ]);
     expect(rows).toEqual([
@@ -350,7 +350,7 @@ describe("the NPCs that come with the bigger map", () => {
     ]);
   });
 
-  it("are in no list of players yet, but no player can take their names", () => {
-    for (const { name } of COMING_NPC_TYPES) expect([name, NPC_TYPES.some((t) => t.name === name), isNpcName(name)]).toEqual([name, false, true]);
+  it("no player can take their names", () => {
+    for (const { name } of FAR_NPC_TYPES) expect([name, isNpcName(name)]).toEqual([name, true]);
   });
 });

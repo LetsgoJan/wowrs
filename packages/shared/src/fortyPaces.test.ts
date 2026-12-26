@@ -9,8 +9,8 @@ const direction = (from: QuestPlace, to: QuestPlace) => Math.atan2(to.y - from.y
 describe("the leading lights", () => {
   it("are two pairs on the map, and nothing moves through the high lamps", () => {
     expect(leadingLights(TOWN_MAP)).toEqual([WESTERN_LIGHTS, CAPE_LIGHTS]);
-    expect(WESTERN_LIGHTS).toMatchObject({ high: { x: tileCenter(502), y: tileCenter(1078) }, low: { x: tileCenter(492), y: tileCenter(1088) } });
-    expect(CAPE_LIGHTS).toMatchObject({ high: { x: tileCenter(717), y: tileCenter(1200) }, low: { x: tileCenter(702), y: tileCenter(1194) } });
+    expect(WESTERN_LIGHTS).toMatchObject({ high: { x: tileCenter(1482), y: tileCenter(1078) }, low: { x: tileCenter(1472), y: tileCenter(1088) } });
+    expect(CAPE_LIGHTS).toMatchObject({ high: { x: tileCenter(1697), y: tileCenter(1200) }, low: { x: tileCenter(1682), y: tileCenter(1194) } });
     expect(questObstacles(TOWN_MAP)).toEqual([WESTERN_LIGHTS.high, CAPE_LIGHTS.high]);
   });
 

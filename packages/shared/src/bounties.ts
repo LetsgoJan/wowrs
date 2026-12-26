@@ -35,7 +35,7 @@ export interface BountyKind {
   reward: number;
   /** The extra XP for every kill that counts. */
   xp: number;
-  /** Where it lives, to say after "You find them": "in Stonecrown and Frostpeak", first where most of them live. */
+  /** Where it lives, to say after "You find them": "in Stonecrown and Frostpeak", the one or two places where most of them live. */
   where: string;
 }
 
@@ -47,7 +47,7 @@ function kindOf(name: string): BountyKind {
     const place = placeNameAt("town", tileCenter(m.tileX), tileCenter(m.tileY));
     if (place) counts.set(place, (counts.get(place) ?? 0) + 1);
   }
-  const places = [...counts].sort((a, b) => b[1] - a[1]).map(([place]) => place);
+  const places = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([place]) => place);
   const { maxHealth, level } = type.stats;
   return {
     npc: name,

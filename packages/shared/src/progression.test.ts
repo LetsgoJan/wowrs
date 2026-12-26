@@ -73,12 +73,12 @@ describe("the progression board", () => {
     expect(ELEMENTS.flatMap(bestiaryOf).sort()).toEqual(KILLABLE_NPCS.filter((n) => !BOSSES.includes(n) && n !== "Giant").sort());
     expect(bestiaryOf("earth")).toContain("Baby Giant");
     const fire = sub(facts({ counts: { [killCounter("Fire Imp")]: 4 } }), "Bestiary").kids[0];
-    expect(fire.npcs).toEqual([{ name: "Fire Imp", kills: 4 }, { name: "Fire Elemental", kills: 0 }]);
-    expect([fire.now, fire.goal, fire.state]).toEqual([1, 2, "busy"]);
+    expect(fire.npcs).toEqual([{ name: "Fire Imp", kills: 4 }, { name: "Fire Elemental", kills: 0 }, ...["Salamander", "Hellhound", "Phoenix", "Inferno Titan"].map((name) => ({ name, kills: 0 }))]);
+    expect([fire.now, fire.goal, fire.state]).toEqual([1, 6, "busy"]);
   });
 
-  it("has Frostpeak next to the other lands", () => {
-    expect(sub(facts(), "Lands").kids.map((k) => k.name)).toEqual(["Driftmoor Coast", "Eldergrove", "Stonecrown", "Frostpeak"]);
+  it("has every land around the town", () => {
+    expect(sub(facts(), "Lands").kids.map((k) => k.name)).toEqual([...BOARD_LANDS]);
   });
 
   it("goes by the best rating for the leagues, only after the placement matches", () => {
@@ -101,4 +101,6 @@ describe("the places of the board", () => {
 it("reads saved feats back with only what is right", () => {
   expect(parseFeats({ [FFA_STREAK]: 3, "place:Eldergrove": 1, "place:Nowhere": 1, beatDev: -1, "item:fish": 1, "rank:kills": 2.5 })).toEqual({ [FFA_STREAK]: 3, "place:Eldergrove": 1 });
   expect(parseFeats(null)).toEqual({});
+  // The Swamp became the Delta Marsh.
+  expect(parseFeats({ "place:The Swamp": 1 })).toEqual({ "place:Delta Marsh": 1 });
 });
