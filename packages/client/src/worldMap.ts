@@ -24,7 +24,7 @@ export function tabFor(player: Whereabouts | null): MapTab {
 }
 
 /** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town: it would give away the dragon's nest. */
-export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "straw", "steppe", "flowers", "scrub", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
+export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "straw", "steppe", "flowers", "scrub", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava", "cinder", "sulfur", "basalt", "glass"] as const;
 export type Land = (typeof LANDS)[number];
 
 const LAND_OF: Record<Terrain, Land> = {
@@ -57,6 +57,11 @@ const LAND_OF: Record<Terrain, Land> = {
   tallGrass: "straw",
   drySteppe: "steppe",
   flowerMeadow: "flowers",
+  basaltColumns: "basalt",
+  cinderField: "cinder",
+  sulfurGround: "sulfur",
+  lavaCrust: "ash",
+  obsidianField: "glass",
   rock: "rock",
   stone: "stone",
   snowyMountain: "snow",

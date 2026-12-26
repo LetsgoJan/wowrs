@@ -66,6 +66,7 @@ const KINDS: Partial<Record<Terrain, { chance: number; types: readonly Decoratio
   snow: { chance: 0.16, types: ["snowyStone", "snowyShrub"] },
   snowyGround: { chance: 0.2, types: ["snowyStone", "snowyShrub"] },
   hotFloor: { chance: 0.16, types: ["shards"] },
+  cinderField: { chance: 0.06, types: ["shards"] },
   superHotFloor: { chance: 0.12, types: ["shards"] },
   rock: { chance: 0.75, types: ["pine"] },
   snowyMountain: { chance: 0.7, types: ["snowyPine"] },
@@ -80,7 +81,7 @@ const LONE_TREE_CHANCE = 0.06;
 export const LOW_MARGIN_TILES = 1;
 export const TREE_MARGIN_TILES = 2;
 /** Tree crowns and boulders at the edge of these hang over the terrain next to it: low decoration stays this many tiles away. */
-export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "swampWood", "thornScrub", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano"]);
+export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "swampWood", "thornScrub", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano", "basaltColumns"]);
 export const OVERHANG_TILES = 3;
 /** Shallow water with dark grass within this many tiles is a marsh: it has lily pads. */
 const MARSH_TILES = 6;

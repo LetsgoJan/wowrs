@@ -18,7 +18,7 @@ const blank = (width: number, height: number): ChunkPixels => ({ width, height, 
 describe("the woods of Eldergrove", () => {
   it("block, and their floors do not", () => {
     for (const wood of WOODS) expect(BLOCKING_TERRAINS.has(wood), wood).toBe(true);
-    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
+    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow", "cinderField", "sulfurGround", "lavaCrust", "obsidianField"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
   });
 
   it.each(WOODS)("%s: trees stand in it, all over it, and cover its edge", (wood) => {

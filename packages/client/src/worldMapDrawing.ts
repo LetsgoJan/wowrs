@@ -44,6 +44,10 @@ const LAND_COLORS: Record<Land, string> = {
   pier: "#8a6238",
   ash: "#8e7f72",
   lava: "#d9905a",
+  cinder: "#a08a7c",
+  sulfur: "#cdb873",
+  basalt: "#77726f",
+  glass: "#736a80",
 };
 const WET: readonly Land[] = ["sea", "shallow"];
 

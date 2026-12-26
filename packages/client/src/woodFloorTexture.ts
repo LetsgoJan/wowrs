@@ -1,4 +1,5 @@
 import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
+import { STEAM_REACH, VENT_CELL, cinderBits, glassShards, lavaBomb, steam } from "./fireTexture";
 import { hash2 } from "./grassTexture";
 import { flower, flowerGrows, flowerKindAt, meadowColor, meadowTuft, steppeTuft, steppeTuftGrows, strawColor, tallGrass, windAt } from "./plainTexture";
 import { valueNoise } from "./rockTexture";
@@ -8,7 +9,7 @@ import { visualTerrainAt } from "./terrainShape";
 
 /**
  * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). It also draws the plants of
- * the Great Plain (plainTexture.ts). All can be walked on, so they stay flat: the
+ * the Great Plain (plainTexture.ts) and what lies on the floors of the Fire Lands and the Lava Lands (fireTexture.ts). All can be walked on, so they stay flat: the
  * plants have a faint shadow only. Everything is derived from the position.
  */
 
@@ -176,6 +177,8 @@ interface Plant {
   kindAt?: (x: number, y: number) => number;
   /** Where on its floor it grows; everywhere when left out. */
   grows?: (x: number, y: number) => boolean;
+  /** How far its looks reach from its middle, when that is more than REACH. */
+  reach?: number;
 }
 const LOOKS = 24;
 const KINDS_PER_PLANT = 8;
@@ -188,6 +191,10 @@ export const FLOOR_PLANTS = {
   steppeTuft: { terrain: "drySteppe", cell: 13, chance: 0.6, make: steppeTuft, grows: steppeTuftGrows },
   meadowTuft: { terrain: "flowerMeadow", cell: 9, chance: 0.8, make: meadowTuft },
   flower: { terrain: "flowerMeadow", cell: 6, chance: 0.5, make: flower, kindAt: flowerKindAt, grows: flowerGrows },
+  cinderBits: { terrain: "cinderField", cell: 9, chance: 0.5, make: cinderBits },
+  lavaBomb: { terrain: "cinderField", cell: 46, chance: 0.6, make: lavaBomb },
+  glassShards: { terrain: "obsidianField", cell: 40, chance: 0.55, make: glassShards },
+  steam: { terrain: "sulfurGround", cell: VENT_CELL, chance: 0.7, make: steam, reach: STEAM_REACH },
 } as const satisfies Record<string, Plant>;
 export type FloorPlant = keyof typeof FLOOR_PLANTS;
 
@@ -206,17 +213,18 @@ export function floorPlantAt(map: GameMap, plant: FloorPlant, cellX: number, cel
 
 const stamps = new Map<string, Stamp>();
 const REACH = 24;
+const MOST_REACH = Math.max(REACH, STEAM_REACH);
 
 /** Draws all plants of the floors, and what lies in the ash, on a chunk whose top-left corner is at world (originX, originY). They hang a little over the edge of their floor. */
 export function drawFloorPlants(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
   const found = new Set<Terrain | null>();
   const tile = (v: number) => Math.floor(v / TILE_SIZE);
-  for (let ty = tile(originY - REACH); ty <= tile(originY + chunk.height + REACH); ty++) for (let tx = tile(originX - REACH); tx <= tile(originX + chunk.width + REACH); tx++) found.add(terrainAt(map, tx, ty));
+  for (let ty = tile(originY - MOST_REACH); ty <= tile(originY + chunk.height + MOST_REACH); ty++) for (let tx = tile(originX - MOST_REACH); tx <= tile(originX + chunk.width + MOST_REACH); tx++) found.add(terrainAt(map, tx, ty));
   for (const plant of Object.keys(FLOOR_PLANTS) as FloorPlant[]) {
-    const { cell, make, terrain }: Plant = FLOOR_PLANTS[plant];
+    const { cell, make, terrain, reach = REACH }: Plant = FLOOR_PLANTS[plant];
     if (!found.has(terrain)) continue;
-    for (let cy = Math.floor((originY - REACH) / cell); cy * cell < originY + chunk.height + REACH; cy++) {
-      for (let cx = Math.floor((originX - REACH) / cell); cx * cell < originX + chunk.width + REACH; cx++) {
+    for (let cy = Math.floor((originY - reach) / cell); cy * cell < originY + chunk.height + reach; cy++) {
+      for (let cx = Math.floor((originX - reach) / cell); cx * cell < originX + chunk.width + reach; cx++) {
         const at = floorPlantAt(map, plant, cx, cy);
         if (!at) continue;
         const name = `${plant},${at.look},${at.kind}`;
