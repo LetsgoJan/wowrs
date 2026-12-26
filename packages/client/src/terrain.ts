@@ -15,6 +15,7 @@ import {
 } from "./snowTexture";
 import { CHALK_COLOR, chalkPainter, drawChalkCliffs } from "./chalkTexture";
 import { DUNE_COLOR, SHINGLE_COLOR, drawDuneGrass, dunePainter, shinglePainter } from "./coastTexture";
+import { BOG_COLOR, HEATH_COLOR, bogPainter, drawMoorPlants, heathPainter } from "./moorTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
@@ -98,6 +99,8 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   dune: DUNE_COLOR,
   shingle: SHINGLE_COLOR,
   chalkCliff: CHALK_COLOR,
+  heath: HEATH_COLOR,
+  bog: BOG_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -155,6 +158,8 @@ const shallowWaterTilePainter = shallowWaterPainter(TERRAIN_DRAW_COLORS.shallowW
 const duneTilePainter = dunePainter(TERRAIN_DRAW_COLORS.dune);
 const shingleTilePainter = shinglePainter();
 const chalkTilePainter = chalkPainter(TERRAIN_DRAW_COLORS.chalkCliff);
+const heathTilePainter = heathPainter();
+const bogTilePainter = bogPainter();
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -179,6 +184,8 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "dune" ? duneTilePainter
     : terrain === "shingle" ? shingleTilePainter
     : terrain === "chalkCliff" ? chalkTilePainter
+    : terrain === "heath" ? heathTilePainter
+    : terrain === "bog" ? bogTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter
@@ -221,6 +228,7 @@ export function renderChunkPixels(map: GameMap, cx: number, cy: number): ChunkPi
   drawGrassBorders(map, chunk, x0, y0);
   drawChalkCliffs(map, chunk, x0, y0);
   drawDuneGrass(map, chunk, x0, y0);
+  drawMoorPlants(map, chunk, x0, y0);
   drawRockDetails(map, chunk, x0, y0, TERRAIN_DRAW_COLORS.rock);
   drawSnowyMountainDetails(map, chunk, x0, y0);
   drawVolcanoDetails(map, chunk, x0, y0);

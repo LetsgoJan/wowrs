@@ -42,6 +42,7 @@ import {
   RECALL_MS,
   REGEN_DELAY_MS,
   SAVE_INTERVAL_MS,
+  BOG_SLOW_PERCENT,
   SNOW_SLOW_PERCENT,
   SUPER_HOT_FLOOR_DAMAGE_PERCENT,
   TALISMAN_DROPS,
@@ -472,7 +473,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     blocks: [
       `Super hot floor, the red ground near a volcano, takes ${SUPER_HOT_FLOOR_DAMAGE_PERCENT}% of your health per second.`,
       `Fire spitters, the yellow balls in the lava, shoot in all directions. Each bullet that hits you does ${BULLET_DAMAGE} damage.`,
-      `In snow you walk ${SNOW_SLOW_PERCENT}% slower. Slows of creatures come on top of that.`,
+      `In snow you walk ${SNOW_SLOW_PERCENT}% slower, and in the bog of the Driftmoor Coast ${BOG_SLOW_PERCENT}%. Slows of creatures come on top of that.`,
     ],
   },
   {

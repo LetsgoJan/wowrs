@@ -13,7 +13,7 @@ const near = (x: number, y: number, reach: number, kinds: readonly Terrain[]) =>
 
 describe("the terrains of the Driftmoor Coast", () => {
   it("only the cliffs block", () => {
-    expect((["dune", "shingle", "chalkCliff"] as const).map((t) => BLOCKING_TERRAINS.has(t))).toEqual([false, false, true]);
+    expect((["dune", "shingle", "heath", "bog", "chalkCliff"] as const).map((t) => BLOCKING_TERRAINS.has(t))).toEqual([false, false, false, false, true]);
   });
 
   it("lie along the beach, not by the fishing village", () => {
@@ -25,6 +25,13 @@ describe("the terrains of the Driftmoor Coast", () => {
       }
     }
     for (const [x, y] of tilesOf("chalkCliff")) if (!near(x, y, 14, ["sand", "shingle"])) expect([x, y]).toBe("a cliff above the beach");
+  });
+
+  it("the moor is heath with some bog, which stays away from the roads", () => {
+    const bog = tilesOf("bog");
+    expect(bog.length).toBeGreaterThan(500);
+    expect(tilesOf("heath").length).toBeGreaterThan(4 * bog.length);
+    for (const [x, y] of bog) if (near(x, y, 4, ["ground"])) expect([x, y]).toBe("bog away from the road");
   });
 
   it("leave a way for a ball from the coast road to every creature on the coast", () => {

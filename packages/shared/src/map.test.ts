@@ -56,6 +56,8 @@ describe("map legend", () => {
       dune: "#d9b85c",
       shingle: "#a39c92",
       chalkCliff: "#f4f0e4",
+      heath: "#96628f",
+      bog: "#3a2d22",
       shallowWater: "#4cc8b5",
       house: "#a0522d",
       woodenWall: "#5d3a1a",

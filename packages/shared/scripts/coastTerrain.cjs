@@ -1,12 +1,14 @@
 /*
  * Gives the Driftmoor Coast its own terrains (see Driftmoor Coast in docs/DESIGN.md): dunes behind the beach, shingle
- * around the headlands and chalk cliffs above the beach. It is the last step of drawTown.cjs, when the creatures have their
+ * around the headlands, chalk cliffs above the beach, and heath with bog on the moor. It is the last step of drawTown.cjs, when the creatures have their
  * places: a special point keeps its pixel, and takes the terrain around it. A cliff blocks, so it stays away from them, and
  * it never closes off a place that a ball could reach.
  */
 const DUNE = 0xd9b85c;
 const SHINGLE = 0xa39c92;
 const CHALK = 0xf4f0e4;
+const HEATH = 0x96628f;
+const BOG = 0x3a2d22;
 
 /** The part of the map where the coast is (tiles). */
 const [LEFT, TOP, RIGHT, BOTTOM] = [1740, 385, 1960, 1130];
@@ -16,6 +18,10 @@ const SHINGLE_AT = [[1925, 455, 46, 50], [1897, 588, 22, 22], [1906, 1060, 28, 4
 const CLIFFS = [[496, 541, 1840], [554, 592, 1840], [1028, 1049, 1862], [1060, 1088, 1862]];
 /** The fishing village and its beach stay as they are: the sea attacks there in the quest Forty Paces. [middle x, y, half width, half height] */
 const VILLAGE = [1838, 972, 58, 52];
+/** Heath: [middle x, y, half width, half height, how far into the green around it] of the moor and a strip below the mountains. The dark grass there becomes heath. */
+const HEATH_AT = [[1722, 1000, 78, 72, 0.8], [1680, 470, 34, 82, 0.75]];
+/** Bog lies on the heath: around the ponds of the moor, and in these places. */
+const BOG_AT = [[1716, 948, 17, 10], [1768, 1018, 12, 17], [1690, 1040, 12, 9]];
 /** No cliff within this many tiles of a special point. */
 const POINT_ROOM = 6;
 
@@ -39,13 +45,12 @@ const noise = (x, y, size, s) => {
 
 function addCoast({ g, W, H, C }) {
   const green = new Set([C.grass, C.light, C.dark]);
-  const terrains = new Set([...Object.values(C), DUNE, SHINGLE, CHALK]);
-  const inCoast = (x, y) => x >= LEFT && x < RIGHT && y >= TOP && y < BOTTOM;
+  const terrains = new Set([...Object.values(C), DUNE, SHINGLE, CHALK, HEATH, BOG]);
   /** Steps to the nearest tile with this color, up to 40. */
   const stepsTo = (test) => {
     const steps = new Float32Array(W * H).fill(99);
     let line = [];
-    for (let y = TOP - 40; y < BOTTOM + 40; y++) for (let x = LEFT - 40; x < W; x++) if (test(g[y * W + x])) (steps[y * W + x] = 0), line.push(y * W + x);
+    for (let y = TOP - 40; y < BOTTOM + 40; y++) for (let x = 1580; x < W; x++) if (test(g[y * W + x])) (steps[y * W + x] = 0), line.push(y * W + x);
     for (let n = 1; n <= 40; n++) {
       const next = [];
       for (const i of line) {
@@ -59,9 +64,10 @@ function addCoast({ g, W, H, C }) {
   const toSand = stepsTo((c) => c === C.sand);
   const toRoad = stepsTo((c) => c === C.ground);
   const toPoint = stepsTo((c) => !terrains.has(c));
+  const toPond = stepsTo((c) => c === C.water);
   const toGreen = stepsTo((c) => green.has(c));
 
-  const WALK = new Set([...green, C.ground, C.stone, C.sand, C.shallow, C.pier, C.snow, C.snowGr, C.hot, C.superHot, C.ice, C.gate, DUNE, SHINGLE]);
+  const WALK = new Set([...green, C.ground, C.stone, C.sand, C.shallow, C.pier, C.snow, C.snowGr, C.hot, C.superHot, C.ice, C.gate, DUNE, SHINGLE, HEATH, BOG]);
   const walkable = (i) => WALK.has(g[i]) || !terrains.has(g[i]);
   /** Where a ball can get to in and around the coast, from the coast road: every tile it covers. */
   const reach = () => {
@@ -110,6 +116,19 @@ function addCoast({ g, W, H, C }) {
   }
   for (const [i, c] of changes) g[i] = c;
 
+  // The moor. The roads keep an edge of grass, and bog stays further away from them: who follows a road is not slowed.
+  for (let y = TOP; y < 1075; y++) {
+    for (let x = 1630; x < 1800; x++) {
+      const i = y * W + x;
+      if (!green.has(g[i]) || toRoad[i] <= 3 + (noise(x, y, 20, 40) + 1) * 3) continue;
+      const [u, v] = [x + noise(x, y, 46, 41) * 24, y + noise(x, y, 46, 42) * 24];
+      const place = HEATH_AT.find(([cx, cy, a, b, far]) => Math.hypot((u - cx) / a, (v - cy) / b) + noise(x, y, 22, 43) * 0.3 < (g[i] === C.dark ? 1 : far));
+      if (!place || noise(x, y, 26, 44) > 0.62) continue; // some patches of grass stay open
+      const wet = toPond[i] < 8 + noise(x, y, 17, 45) * 7 || BOG_AT.some(([cx, cy, a, b]) => Math.hypot((x + noise(x, y, 18, 46) * 9 - cx) / a, (y + noise(x, y, 18, 47) * 9 - cy) / b) < 1);
+      g[i] = wet && place === HEATH_AT[0] && toRoad[i] > 8 ? BOG : HEATH;
+    }
+  }
+
   // What a cliff closes off becomes cliff too when it is small, and is a mistake when it is not.
   const after = reach();
   let closed = 0;
@@ -123,7 +142,7 @@ function addCoast({ g, W, H, C }) {
   }
   if (closed > 300) throw new Error(`the cliffs close off ${closed} tiles`);
   const count = (color) => g.reduce((n, c) => n + (c === color ? 1 : 0), 0);
-  console.log("coast: dunes", count(DUNE), "shingle", count(SHINGLE), "chalk", count(CHALK), "closed off", closed);
+  console.log("coast: dunes", count(DUNE), "shingle", count(SHINGLE), "chalk", count(CHALK), "closed off", closed, "heath", count(HEATH), "bog", count(BOG));
 }
 
 module.exports = { addCoast };

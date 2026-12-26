@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle and cliffs (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath and bog (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -69,6 +69,8 @@
   | #d9b85c | dune | yes |
   | #a39c92 | shingle | yes |
   | #f4f0e4 | chalk cliff | no |
+  | #96628f | heath | yes |
+  | #3a2d22 | bog | yes (slows players, see Hazards) |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -200,7 +202,7 @@
   (#3fa7d6) at the shore and turns deep blue (#0e4f99) gradually, over about 30 tiles from the shore, with soft ripples and a
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
-  no effect, except the super hot floor and snow (see Hazards).
+  no effect, except the super hot floor, snow and bog (see Hazards).
 - Balls cannot move through water, rock, chalk cliffs, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
@@ -235,6 +237,8 @@
   round pebbles in greys and browns, darker (wet) close to the water. Both are walkable, so they stay flat, and have no effect.
   A chalk cliff is a white wall (#ece8dc) that drops from the land to the beach: a thin edge of grass at the top, layers that run along it,
   grey cracks that run down, white boulders at its foot (which stick out over the beach) and a shadow to the lower right.
+- Heath is dark soil under low, soft cushions of heather in muted purple, grey-green and brown. Bog is dark peat with green and brown-red moss, black pools and white cotton
+  grass, so it is clear that it is wet. Both are walkable. The cushions have a faint shadow only, so they do not look like something that blocks.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -295,6 +299,7 @@
   | sand | beach grass, starfish, driftwood, pebbles |
   | dune | low shrubs, driftwood, stones |
   | shingle | driftwood, starfish |
+  | heath | stones, mossy stones |
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
@@ -493,7 +498,8 @@
 - The old coast road runs along the whole land from north to south: past the mill, the stone circle, the inn and the fishing village, and along the moor to the
   Rocky Shore. The road from the east gate of the town and a side road from the starting zone come out on it.
 - The land is grass, with light meadows by the village, groves, ridges of rock and
-  ponds of deep water (they block). In the middle lies the moor (dark grass).
+  ponds of deep water (they block). West of the fishing village lies the moor: heath, with dark grass at its edges and bog (which slows
+  players, see Hazards) around its ponds. A second heath lies in the north-west, below the mountains. The roads keep an edge of grass, and no bog lies close to them.
 - Places:
   - the fishing village: five houses around a small square, with a pier of which the far
     end is broken off in the sea. Eleven people live there (see Quests), and no monsters. Rowing boats lie on the beach and by
@@ -634,6 +640,7 @@
   NPCs are not hurt by it.
 - Snow: a player whose center is on snow moves 30% slower. This multiplies with other slows (e.g. an
   Frost Wraith's: 0.7 x 0.5 = 35% of the speed). NPCs are not slowed by it.
+- Bog: a player whose center is on bog moves 30% slower, just like on snow. NPCs are not slowed by it.
 - Fire spitters: every fire spitter fires 6.3 fire bullets per second on average, at random moments
   and in random directions. A bullet flies at 256 units per second over all terrain and disappears
   after 600 units. It only hits players: the first player it touches (bullet radius 4) takes 300
@@ -1739,7 +1746,7 @@ combat style. Armour does nothing yet and is not shown.
   down to standing still in 0.2 s. Changing direction turns the velocity at the same rate, so the
   ball glides a little before it goes the new way. The top speed is 200 units per second;
   diagonal is as fast as straight.
-- Slows (snow, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
+- Slows (snow, bog, Ents, Frost Wraiths) lower the top speed; a faster ball slows down to the new top
   speed at the same rate (0.2 s from full speed to standing still). Frozen: the velocity is 0 right
   away, and after thawing the ball accelerates from 0 again. After a teleport the ball stands still.
 - Running into a wall or an NPC stops the velocity in that direction; along a slanted wall the ball

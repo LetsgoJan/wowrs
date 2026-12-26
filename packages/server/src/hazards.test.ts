@@ -60,6 +60,13 @@ describe("floorSpeedFactor", () => {
     expect(floorSpeedFactor(testPlayer("q", 10 + 0.1, tileCenter(0)), snowMap)).toBe(1);
   });
 
+  it("slows a player on bog by 30%, but not on heath, and no NPCs", () => {
+    const moor = mapFromRows(["ЯЮgP"]);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(0), tileCenter(0)), moor)).toBeCloseTo(0.7);
+    expect(floorSpeedFactor(testPlayer("p", tileCenter(1), tileCenter(0)), moor)).toBe(1);
+    expect(floorSpeedFactor(testGoblin("n", tileCenter(0), tileCenter(0)), moor)).toBe(1);
+  });
+
   it("does not slow on other floors, or NPCs", () => {
     expect(floorSpeedFactor(testPlayer("p", tileCenter(1), tileCenter(0)), snowMap)).toBe(1);
     expect(floorSpeedFactor(testPlayer("p", tileCenter(2), tileCenter(0)), snowMap)).toBe(1);
