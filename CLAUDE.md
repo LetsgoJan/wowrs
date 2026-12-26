@@ -26,7 +26,7 @@ TypeScript everywhere. Monorepo with npm workspaces.
   about 50 seconds: run them at the end of a step.
 - npm run generate:map -w @prymoris/shared (after changing docs/frelyord.png or docs/town.png)
 - npm run generate:town -w @prymoris/shared: draws docs/town.png with scripts/drawTown.cjs (the land) and scripts/townMarkers.cjs (spawns and
-  creatures), then generates the map data (about 45 seconds). Change the scripts, not the image
+  creatures) and scripts/coastTerrain.cjs (dunes, shingle and cliffs), then generates the map data (about 45 seconds). Change the scripts, not the image
 - npm run generate:frelyord -w @prymoris/shared: draws docs/frelyord.png with scripts/generateFrelyord.ts (Frelyord is
   generated, not drawn by hand: change the script, not the image), then generates the map data
 - npm run generate:icons -w @prymoris/shared: draws the icon of the game for phones (packages/client/public) in code

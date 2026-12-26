@@ -24,13 +24,16 @@ export function tabFor(player: Whereabouts | null): MapTab {
 }
 
 /** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town: it would give away the dragon's nest. */
-export const LANDS = ["sea", "shallow", "sand", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
+export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
 export type Land = (typeof LANDS)[number];
 
 const LAND_OF: Record<Terrain, Land> = {
   water: "sea",
   shallowWater: "shallow",
   sand: "sand",
+  dune: "dune",
+  shingle: "shingle",
+  chalkCliff: "chalk",
   grass: "grass",
   lightGrass: "meadow",
   darkGrass: "moor",
@@ -73,7 +76,7 @@ const FRELYORD_LAND_OF: Record<Terrain, Land> = {
 const FIRE_WEST = 900;
 
 /** Narrow things (roads, the river, houses) count for more, or the land around them would swallow them. */
-const WEIGHT: Partial<Record<Land, number>> = { road: 2.4, sea: 1.5, stone: 1.5, house: 1.6, pier: 1.6 };
+const WEIGHT: Partial<Record<Land, number>> = { road: 2.4, sea: 1.5, stone: 1.5, house: 1.6, pier: 1.6, chalk: 1.6 };
 
 /** Places of the quest, and the nest of the dragon, that the map does not give away (tiles): everything in `hide` within `radius` of the line becomes the land around it. */
 const SECRETS: readonly { from: readonly [number, number]; to: readonly [number, number]; radius: number; hide: readonly Land[]; as: Land }[] = [

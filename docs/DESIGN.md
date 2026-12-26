@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle and cliffs (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -66,6 +66,9 @@
   | #ffffff | snow | yes (slows players, see Hazards) |
   | #e0e0e0 | snowy ground | yes |
   | #fffb00 | sand | yes |
+  | #d9b85c | dune | yes |
+  | #a39c92 | shingle | yes |
+  | #f4f0e4 | chalk cliff | no |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -198,7 +201,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor and snow (see Hazards).
-- Balls cannot move through water, rock, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -228,6 +231,10 @@
   Shallow water is clear turquoise water (#4fc6bf) over a sandy bottom that shows through more in
   some places than in others, with a network of thin, bright, wavering light lines (caustics).
   Both are walkable, so they stay flat.
+- Dunes are pale sand (#dcc88f) in soft hills, lit from the upper left, with patches of marram grass. Shingle is a beach of small
+  round pebbles in greys and browns, darker (wet) close to the water. Both are walkable, so they stay flat, and have no effect.
+  A chalk cliff is a white wall (#ece8dc) that drops from the land to the beach: a thin edge of grass at the top, layers that run along it,
+  grey cracks that run down, white boulders at its foot (which stick out over the beach) and a shadow to the lower right.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -286,6 +293,8 @@
   | dark grass | ferns, mushrooms, mossy stones |
   | ground | pebbles, dry grass |
   | sand | beach grass, starfish, driftwood, pebbles |
+  | dune | low shrubs, driftwood, stones |
+  | shingle | driftwood, starfish |
   | shallow water | seaweed; lily pads within 6 tiles of dark grass |
   | snow, snowy ground | snowy stones, snowy shrubs (half of them with red berries) |
   | stone | moss, stones |
@@ -293,7 +302,7 @@
 
 - Trees only stand where nobody can walk, at least 2 tiles from the edge, mostly in groups: pines on rock, snowy pines on
   snowy mountains and dead trees on inactive volcanoes. They look different from the choppable trees (see Jobs).
-- At most one decoration per 4 x 4 tiles. It stays off the edges between terrains, 3 tiles from forest, rock, mountains and
+- At most one decoration per 4 x 4 tiles. It stays off the edges between terrains, 3 tiles from forest, rock, chalk cliffs, mountains and
   volcanoes (whose crowns and boulders hang over their edge), and away from spawns, altars, work places and everything else
   that stands on the map.
 
@@ -477,6 +486,10 @@
   where the quest Forty Paces takes place (see Quests).
 - A long beach with bays and headlands. In the south-west it goes over into the Rocky Shore. In the sea lie a big and a few small islands; a
   sandbank of shallow water leads to the big one, the small ones cannot be reached.
+- Between the beach and the grass lie dunes, wide in some places and gone in others, with loose dunes on the beach. The beach is shingle around
+  the lighthouse and on the headland south of the fishing village. North of the whale bones and on that headland the land ends in chalk
+  cliffs above the beach, with ways down between them. The fishing village and its beach have none of these.
+  packages/shared/scripts/coastTerrain.cjs puts them on the map, after the creatures have their places.
 - The old coast road runs along the whole land from north to south: past the mill, the stone circle, the inn and the fishing village, and along the moor to the
   Rocky Shore. The road from the east gate of the town and a side road from the starting zone come out on it.
 - The land is grass, with light meadows by the village, groves, ridges of rock and
@@ -496,7 +509,7 @@
     road leads from it to the south gate of the town, with a side road to the coast road.
 - NPCs. In the starting zone: 6 Baby Goblins, 5 Baby Mosquitoes and 4 Baby Crows, away from where new characters
   begin, from the Wizard and from the way between them. Further Baby creatures, Goblins, Crows and Crabs in the south; in the north also Turtles and Sea
-  Lions on the beaches. In the bay in the north-east lives the Sea Serpent. They live away from the roads.
+  Lions on the beaches (of sand and shingle, and in the dunes). In the bay in the north-east lives the Sea Serpent. They live away from the roads.
 
 ### Rocky Shore
 - The rocks between the Driftmoor Coast and Eldergrove, on both sides of the pass that ships sail through: a coast of stone and cliffs with small beaches, a cape with lamps, and a

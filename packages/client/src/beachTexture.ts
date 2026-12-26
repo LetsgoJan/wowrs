@@ -38,7 +38,7 @@ export function sandShade(x: number, y: number): number {
  * Distances (pixels) from the pixels of tile (tileX, tileY) to the nearest water tile within
  * two tiles, or null when there is none (then no pixel of the tile is wet).
  */
-function waterNearby(map: GameMap, tileX: number, tileY: number): { x0: number; y0: number; x1: number; y1: number }[] | null {
+export function waterNearby(map: GameMap, tileX: number, tileY: number): { x0: number; y0: number; x1: number; y1: number }[] | null {
   const tiles: { x0: number; y0: number; x1: number; y1: number }[] = [];
   for (let dy = -2; dy <= 2; dy++) {
     for (let dx = -2; dx <= 2; dx++) {
@@ -57,7 +57,8 @@ export function sandWetness(map: GameMap, x: number, y: number): number {
   return tiles ? wetness(tiles, x, y) : 0;
 }
 
-function wetness(tiles: { x0: number; y0: number; x1: number; y1: number }[], x: number, y: number): number {
+/** How wet the pixel at world (x, y) is, given the water tiles near its tile (see waterNearby). */
+export function wetness(tiles: { x0: number; y0: number; x1: number; y1: number }[], x: number, y: number): number {
   const px = x + 0.5;
   const py = y + 0.5;
   let d = Infinity;

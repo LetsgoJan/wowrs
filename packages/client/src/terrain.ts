@@ -13,6 +13,8 @@ import {
   snowPainter,
   snowyGroundPainter,
 } from "./snowTexture";
+import { CHALK_COLOR, chalkPainter, drawChalkCliffs } from "./chalkTexture";
+import { DUNE_COLOR, SHINGLE_COLOR, drawDuneGrass, dunePainter, shinglePainter } from "./coastTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
@@ -93,6 +95,9 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   snowyMountain: SNOWY_MOUNTAIN_STONE_COLOR,
   sand: SAND_COLOR,
   shallowWater: SHALLOW_WATER_COLOR,
+  dune: DUNE_COLOR,
+  shingle: SHINGLE_COLOR,
+  chalkCliff: CHALK_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -147,6 +152,9 @@ const snowyGroundTilePainter = snowyGroundPainter(TERRAIN_DRAW_COLORS.snowyGroun
 const snowyMountainTilePainter = rockPainter(TERRAIN_DRAW_COLORS.snowyMountain);
 const sandTilePainter = sandPainter(TERRAIN_DRAW_COLORS.sand);
 const shallowWaterTilePainter = shallowWaterPainter(TERRAIN_DRAW_COLORS.shallowWater);
+const duneTilePainter = dunePainter(TERRAIN_DRAW_COLORS.dune);
+const shingleTilePainter = shinglePainter();
+const chalkTilePainter = chalkPainter(TERRAIN_DRAW_COLORS.chalkCliff);
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -168,6 +176,9 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "snowyMountain" ? snowyMountainTilePainter
     : terrain === "sand" ? sandTilePainter
     : terrain === "shallowWater" ? shallowWaterTilePainter
+    : terrain === "dune" ? duneTilePainter
+    : terrain === "shingle" ? shingleTilePainter
+    : terrain === "chalkCliff" ? chalkTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter
@@ -208,6 +219,8 @@ export function renderChunkPixels(map: GameMap, cx: number, cy: number): ChunkPi
   drawWater(map, chunk, x0, y0);
   drawGrassTufts(map, chunk, x0, y0);
   drawGrassBorders(map, chunk, x0, y0);
+  drawChalkCliffs(map, chunk, x0, y0);
+  drawDuneGrass(map, chunk, x0, y0);
   drawRockDetails(map, chunk, x0, y0, TERRAIN_DRAW_COLORS.rock);
   drawSnowyMountainDetails(map, chunk, x0, y0);
   drawVolcanoDetails(map, chunk, x0, y0);
