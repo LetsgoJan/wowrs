@@ -46,8 +46,9 @@ function add(game: Game, id: string, level = 20, name = `Player ${id}`, at: { x:
   expect(added.ok).toBe(true);
 }
 
-function run(game: Game, ms: number) {
-  for (let t = 0; t < ms; t += TICK_MS) game.tick(TICK_MS);
+/** `step`: how much time passes per tick. A long time goes faster in bigger steps. */
+function run(game: Game, ms: number, step = TICK_MS) {
+  for (let t = 0; t < ms; t += step) game.tick(step);
 }
 
 const see = (game: Game, id: string) => game.worldOf(id)!.snapshot().find((b) => b.id === id)!;
@@ -266,7 +267,7 @@ describe("a duel", () => {
 
   it("has no time limit", () => {
     const game = fighting({ ...DUEL, stake: 0 });
-    run(game, 6 * 60_000);
+    run(game, 6 * 60_000, 10 * TICK_MS);
     expect(game.arena.isFighting("a")).toBe(true);
   });
 });

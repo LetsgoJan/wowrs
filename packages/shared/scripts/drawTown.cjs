@@ -440,6 +440,9 @@ skip.clear();console.log('again');link();
  for(const x of[-15,6]){box(m+x,Y-8,10,14,C.rock);box(m+x+3,Y-4,4,5,C.stone)}// the gatehouse
  box(m-5,Y-4,11,6,C.wall);box(m,Y-4,1,6,C.rock);// two closed doors
  const open=flood();for(let x=0;x<W;x++)for(let y=0;y<Y-8;y++)if(x>=x0&&x<=x1&&open[y*W+x])throw new Error('a way past the gate at '+x+','+y);console.log('gate at',m,Y,'closed')}
+// The road for new players: from the way out of the starting zone around its forest to the south gate of the town. Last, so it changes nothing else.
+// It stays west of x = 1446: townMarkers.cjs closes the forest there.
+road([[1571,984],[1546,992],[1520,988],[1496,1001],[1466,990],[1441,966],[1435,936],[1437,904],[1431,870],[1434,836],[1439,806],[1434,774],[1441,741]]);
 const p=new PNG({width:W,height:H});for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255;p.data[i*4+3]=255}
 const buf=PNG.sync.write(p);// without the markers
 
@@ -455,7 +458,7 @@ cols.forEach((ids,c)=>{let y=H+88;for(const id of ids){const[area,list]=POI[id];
  for(const p of list){legend+='<g text-anchor="middle" font-weight="700">'+pin(c*CW+38,y-1,p[2],p.n,p[5])+'</g><text x="'+(c*CW+62)+'" y="'+(y-3)+'" font-size="16" fill="#fff" font-weight="700">'+esc(p[3])+'</text><text x="'+(c*CW+62)+'" y="'+(y+14)+'" font-size="13" fill="#c8ccd2">'+esc(p[4])+'</text>';y+=39}y+=22}bottom=Math.max(bottom,y)});
 L.push([978,62,'City gate (closed)',20]);
 // nothing strong lives near the town and the starting zone
-const SWAP={'1717,944':'Goblin','1480,1038':'Crow','1479,777':'Wolf','1359,799':'Wolf','753,446':'Tempest Lord','1198,566':'Djinn','775,1091':'Wyvern'};
+const SWAP={'1717,944':'Goblin','1480,1038':'Crow','1479,777':'Goblin','1359,799':'Wolf','753,446':'Tempest Lord','1198,566':'Djinn','775,1091':'Wyvern'};
 for(const k in SWAP){const l=LAIRS.find(l=>l[0]+','+l[1]===k);if(!l)throw new Error('no lair at '+k);l[2]=SWAP[k]}
 LAIRS.push([1888,352,'Sea Serpent','sea']);LAIRS.sort((a,b)=>a[2]<b[2]?-1:1);{const y0=bottom+14;legend+='<text x="22" y="'+y0+'" font-size="20" fill="#fff" font-weight="700">LAIRS WHERE A TRAIL ENDS: one kind of creature each</text>';LAIRS.forEach((l,i)=>{const c=i%7,q=i/7|0;legend+='<g text-anchor="middle" font-weight="700">'+lairPin(38+c*272,y0+30+q*32,62+i)+'</g><text x="'+(60+c*272)+'" y="'+(y0+36+q*32)+'" font-size="16" fill="#fff" font-weight="700">'+l[2]+'</text>'});bottom=y0+30+Math.ceil(LAIRS.length/7)*32}
 const key=[['L','landmark'],['D','lair of strong creatures'],['P','people, a safe place'],['S','secret'],['L','white edge: already in the game',1]].map(([k,t,o],i)=>'<g text-anchor="middle" font-weight="700">'+pin(38+i*250,H+32,k,'',o)+'</g><text x="'+(62+i*250)+'" y="'+(H+38)+'" font-size="17" fill="#fff">'+t+'</text>').join('');

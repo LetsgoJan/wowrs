@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TILE_SIZE } from "./constants";
 import { isBlocked, playerSpawnPoint, tileCenter } from "./map";
 import { FRELYORD_MAP, TOWN_MAP } from "./maps";
-import { NPC_TYPES } from "./npcs";
+import { NPC_TYPES, isBabyNpc } from "./npcs";
 import { NEWCOMER_WIZARD_PLACE, ROAD_DEATH_TEXT, STARTING_ZONE, STARTING_ZONE_MAP, TRIAL_DEATH_TEXT, deathAdvice, mapForNewcomer, spawnPointFor } from "./startingZone";
 import { zoneAt } from "./zones";
 
@@ -32,7 +32,40 @@ function walkable(): Set<number> {
   return seen;
 }
 
+/** The shortest way over the road from the start to the south gate of Driftmoor (tiles), or null when no road goes there. */
+function roadToDriftmoor(): { x: number; y: number }[] | null {
+  const { width, terrain } = TOWN_MAP;
+  const [townX, townY] = [playerSpawnPoint(TOWN_MAP).x / TILE_SIZE, playerSpawnPoint(TOWN_MAP).y / TILE_SIZE];
+  const first = Math.floor(START.y / TILE_SIZE) * width + Math.floor(START.x / TILE_SIZE);
+  const from = new Map([[first, first]]);
+  const queue = [first];
+  for (const i of queue) {
+    const [x, y] = [i % width, Math.floor(i / width)];
+    if (terrain[i] === "gate") {
+      if (Math.abs(x - townX) > 20 || y < townY) return null; // the first gate it comes to is another one
+      const way = [];
+      for (let j = i; j !== first; j = from.get(j)!) way.push({ x: j % width, y: Math.floor(j / width) });
+      return way;
+    }
+    for (const n of [i - 1, i + 1, i - width, i + width]) {
+      if (from.has(n) || (terrain[n] !== "ground" && terrain[n] !== "gate")) continue;
+      from.set(n, i);
+      queue.push(n);
+    }
+  }
+  return null;
+}
+
 describe("the starting zone", () => {
+  it("has a road to the south gate of Driftmoor, where only baby NPCs attack", () => {
+    const way = roadToDriftmoor();
+    expect(way).not.toBeNull();
+    expect(way!.length).toBeLessThan(700); // no detour along the coast
+    const strong = TOWN_MAP.markers.flatMap((m) => NPC_TYPES.filter((t) => t.spawnMarker === m.type && !isBabyNpc(t.name)).map((npc) => ({ npc, ...m })));
+    const danger = strong.filter((m) => way!.some(({ x, y }) => Math.hypot(m.tileX - x, m.tileY - y) * TILE_SIZE <= m.npc.aggroRange));
+    expect(danger.map((m) => [m.npc.name, m.tileX, m.tileY])).toEqual([]);
+  });
+
   it("is closed by forest, but for the road where the wall is", () => {
     const tiles = walkable();
     expect(tiles.has(Math.floor(NEWCOMER_WIZARD_PLACE.y / TILE_SIZE) * TOWN_MAP.width + Math.floor(NEWCOMER_WIZARD_PLACE.x / TILE_SIZE))).toBe(true);

@@ -6,6 +6,7 @@ The world
 - One long river runs from the snow of Frostpeak through the forest to the sea.
 - There are dozens of new places to find, such as a windmill, a stone circle, a burnt village and a sunken temple.
 - A road goes north through the mountains to the gate of a new city. The gate is still closed.
+- New players now have a short, safe road from where they begin to the south gate of Driftmoor.
 - If you were somewhere that no longer exists, you begin in Driftmoor.
 
 Creatures

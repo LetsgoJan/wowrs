@@ -316,7 +316,7 @@
     projectile (also not one shot from outside before it came in). The NPC still fights back. Outside the town players
     fight as usual.
   Outside the gates the streets go on: west to the fishing pier and over the river, to the middle of the map and the mountain pass; north between the
-  quarry and the frozen lake into the mountains; south into Eldergrove; east past the woodcutter to the coast road.
+  quarry and the frozen lake into the mountains; south into Eldergrove and to the starting zone; east past the woodcutter to the coast road.
 - Every house has a closed door (3 tiles wide, against the house, on the side nearest to a street),
   with a narrow path (3 tiles wide) from the door to the nearest street. The doors of the smithy, the kitchen, the bank, the General Store and the barracks lead inside (see Insides of houses); the others do nothing yet:
   they cannot be opened and block like the house.
@@ -478,7 +478,7 @@
 - A long beach with bays and headlands. In the south-west it goes over into the Rocky Shore. In the sea lie a big and a few small islands; a
   sandbank of shallow water leads to the big one, the small ones cannot be reached.
 - The old coast road runs along the whole land from north to south: past the mill, the stone circle, the inn and the fishing village, and along the moor to the
-  Rocky Shore. The road from the east gate of the town and the one from the starting zone come out on it.
+  Rocky Shore. The road from the east gate of the town and a side road from the starting zone come out on it.
 - The land is grass, with light meadows by the village, groves, ridges of rock and
   ponds of deep water (they block). In the middle lies the moor (dark grass).
 - Places:
@@ -493,7 +493,7 @@
   - in the Rocky Shore, the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
   - also there, two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the starting zone: a clearing in the forest in the north-west, where new characters begin (see The starting zone). A
-    road leads from it to the coast road.
+    road leads from it to the south gate of the town, with a side road to the coast road.
 - NPCs. In the starting zone: 6 Baby Goblins, 5 Baby Mosquitoes and 4 Baby Crows, away from where new characters
   begin, from the Wizard and from the way between them. Further Baby creatures, Goblins, Crows and Crabs in the south; in the north also Turtles and Sea
   Lions on the beaches. In the bay in the north-east lives the Sea Serpent. They live away from the roads.
@@ -1002,7 +1002,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
    starting zone are done with it.
 
 ### The starting zone
-- A clearing in the forest on the Driftmoor Coast, closed by forest except for one road. The road begins at the door of a small house and passes the newcomer spawn and the Wizard;
+- A clearing in the forest on the Driftmoor Coast, closed by forest except for one road. Outside the forest the road goes west and north around it to the south gate of Driftmoor, and no
+  NPC but the babies attacks who stays on it; a side road goes to the coast. The road begins at the door of a small house and passes the newcomer spawn and the Wizard;
   in the clearing are a pond, ten small groups of trees and a small house north of the spawn (only decoration: nobody can enter it). A new character has two first steps:
   it defeats the Wizard here, and then talks to the Wizard in Driftmoor. The task list shows them (see Tutorial tasks).
 - Until both are done:

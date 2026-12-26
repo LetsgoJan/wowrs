@@ -36,7 +36,7 @@ const IN_ZONES = {
   "Driftmoor Coast": [["Goblin", 5, 1700, 1960], ["Crow", 7, 1680, 1960], ["Crab", 7, 1700, 1960], ["Turtle", 6, 1700, 1960], ["Sea Lion", 5, 1700, 1960]],
   "Rocky Shore": [["Crab", 7], ["Turtle", 5], ["Gollum", 6], ["Sea Lion", 4], ["Water Spirit", 5], ["Shark", 3]],
   Eldergrove: [
-    ["Mosquito", 14, 1000, 1400], ["Frog", 12, 1000, 1400], ["Goblin", 10, 1100, 1450], ["Crow", 10, 1000, 1400], ["Wolf", 24, 480, 1150], ["Ent", 22, 380, 1080],
+    ["Mosquito", 14, 1000, 1400], ["Frog", 12, 1000, 1400], ["Goblin", 10, 1100, 1450], ["Crow", 10, 1000, 1400], ["Wolf", 28, 480, 1150], ["Ent", 22, 380, 1080],
     ["Bog Troll", 10, 380, 1000], ["Dire Boar", 9, 330, 760], ["Elder Ent", 7, 380, 900], ["Mountain Troll", 5, 440, 800],
   ],
   "Delta Marsh": [["Frog", 9], ["Mosquito", 9], ["Leech", 14], ["Swamp Toad", 13], ["Bog Troll", 9], ["Marsh Crocodile", 5], ["Hydra", 3]],
