@@ -6,7 +6,7 @@ import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from
 import { visualTerrainAt } from "./terrainShape";
 
 /**
- * The floors of the woods of Eldergrove: moss, a field of ferns and ash. All can be walked on, so they stay flat: the
+ * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). All can be walked on, so they stay flat: the
  * plants have a faint shadow only. Everything is derived from the position.
  */
 
@@ -14,6 +14,8 @@ import { visualTerrainAt } from "./terrainShape";
 export const MOSS_COLOR = "#566a34";
 export const FERN_COLOR = "#3f5f30";
 export const ASH_COLOR = "#6b6662";
+export const REED_COLOR = "#74803f";
+export const DUCKWEED_COLOR = "#6c8a45";
 
 /** Light from the upper left on soft hills of about this size: about -1 to 1. */
 function light(x: number, y: number, size: number, seed: number): number {
@@ -43,6 +45,21 @@ const [FERN_DARK, FERN_LIGHT] = ["#26401f", "#35502a"].map(hexToRgb);
 /** The dark ground below the ferns. */
 const fernGround = (x: number, y: number): Rgb => shade(blend(FERN_DARK, FERN_LIGHT, 0.5 + valueNoise(x, y, 16, 1121).v), 1 + (hash2(x, y, 1122) - 0.5) * 0.14);
 
+const [WET_DARK, WET_LIGHT] = ["#26382f", "#3c4630"].map(hexToRgb);
+/** The wet ground between the reeds. */
+const reedGround = (x: number, y: number): Rgb => shade(blend(WET_DARK, WET_LIGHT, 0.5 + valueNoise(x, y, 22, 1151).v), 1 + (hash2(x, y, 1152) - 0.5) * 0.1);
+
+/** Above 0 duckweed covers the water. */
+const duckweedAt = (x: number, y: number) => valueNoise(x, y, 46, 1161).v + valueNoise(x, y, 15, 1162).v * 0.6 + valueNoise(x, y, 5, 1163).v * 0.25 + 0.22;
+const [POOL_DARK, POOL_LIGHT, WEED_DARK, WEED_LIGHT] = ["#2b5a55", "#3d766a", "#6b8538", "#8a9c48"].map(hexToRgb);
+/** Dark, still water with a green cover of duckweed over most of it. */
+function duckweedColor(x: number, y: number): Rgb {
+  const weed = duckweedAt(x, y);
+  if (weed <= 0) return shade(blend(POOL_DARK, POOL_LIGHT, 0.5 + valueNoise(x, y, 24, 1164).v), 0.975 + hash2(x, y, 1165) * 0.05);
+  const speckle = 0.83 + hash2(Math.floor(x / 2), Math.floor(y / 2), 1166) * 0.34;
+  return shade(blend(WEED_DARK, WEED_LIGHT, 0.5 + valueNoise(x, y, 12, 1167).v), speckle * (weed < 0.05 ? 0.85 : 1));
+}
+
 const painter = (colorAt: (x: number, y: number) => Rgb): TilePainter => (_map, tileX, tileY, chunk, px0, py0) => {
   for (let ly = 0; ly < TILE_SIZE; ly++) {
     for (let lx = 0; lx < TILE_SIZE; lx++) setPixel(chunk, px0 + lx, py0 + ly, ...colorAt(tileX * TILE_SIZE + lx, tileY * TILE_SIZE + ly));
@@ -51,6 +68,8 @@ const painter = (colorAt: (x: number, y: number) => Rgb): TilePainter => (_map, 
 export const mossPainter = () => painter(mossColor);
 export const ashPainter = () => painter(ashColor);
 export const fernPainter = () => painter(fernGround);
+export const reedPainter = () => painter(reedGround);
+export const duckweedPainter = () => painter(duckweedColor);
 
 type Random = (n: number) => number;
 
@@ -107,35 +126,75 @@ function ashLitter(r: Random): Stamp {
   return s;
 }
 
+const [REED_DARK, REED_LIGHT, REED_STEM, CATTAIL] = ["#5d7340", "#8f9554", "#7c7440", "#5b3a22"].map(hexToRgb);
+/** A tuft of reeds, sometimes with a cattail. */
+function reeds(r: Random): Stamp {
+  const s = new Stamp(24);
+  const color = blend(REED_DARK, REED_LIGHT, r(1));
+  for (let k = 0; k < 8; k++) {
+    const [x, y, length, lean] = [r(2 + k) * 12 - 6, r(12 + k) * 8 - 4, 11 + r(22 + k) * 8, (r(32 + k) - 0.4) * 8];
+    const leaf = shade(color, 0.8 + r(42 + k) * 0.35);
+    s.line([x, y, x + lean * 0.35, y - length * 0.6], 1.6, 1.3, shade(leaf, 0.8));
+    s.line([x + lean * 0.35, y - length * 0.6, x + lean, y - length], 1.3, 0.4, leaf);
+  }
+  if (r(60) < 0.16) {
+    s.line([0, 0, 1, -21], 1, 1, REED_STEM);
+    s.line([1, -15, 1.3, -21], 3.2, 3.2, CATTAIL);
+  }
+  return s;
+}
+
+const [LILY, LILY_FLOWER, LILY_HEART] = ["#5f8f4a", "#ddd3d6", "#d3b354"].map(hexToRgb);
+/** A few lily pads with a notch in them, sometimes with a flower. */
+function lilies(r: Random): Stamp {
+  const s = new Stamp(22);
+  for (let k = 0; k < 3; k++) {
+    const angle = r(1 + k) * 2 * Math.PI;
+    const [x, y, radius, notch] = [Math.cos(angle) * 5.4 * k, Math.sin(angle) * 5.4 * k, 4 + r(5 + k) * 2.5, (r(9 + k) - 0.5) * 2 * Math.PI];
+    s.disc(x + 1, y + 1.5, radius, BLACK, 0.2);
+    s.shape(x, y, radius, (a) => (Math.cos(a - notch) > 0.955 ? 0 : radius), (dx, dy) => shade(LILY, 1 - (dx + dy) * 0.02));
+  }
+  if (r(20) < 0.35) {
+    s.disc(0, 0, 2.6, LILY_FLOWER);
+    s.disc(0, 0, 1, LILY_HEART);
+  }
+  return s;
+}
+
 interface Plant {
   terrain: Terrain;
   /** At most one in every square of this size (world units), with this chance. */
   cell: number;
   chance: number;
   make: (r: Random) => Stamp;
+  /** Where on its floor it grows; everywhere when left out. */
+  grows?: (x: number, y: number) => boolean;
 }
 const LOOKS = 24;
 export const FLOOR_PLANTS = {
   fern: { terrain: "fernField", cell: 12, chance: 0.95, make: fern },
   ashLitter: { terrain: "ashGround", cell: 28, chance: 0.75, make: ashLitter },
+  reeds: { terrain: "reedBed", cell: 9, chance: 0.97, make: reeds },
+  lilies: { terrain: "duckweed", cell: 22, chance: 0.6, make: lilies, grows: (x, y) => duckweedAt(x, y) < -0.08 },
 } as const satisfies Record<string, Plant>;
 export type FloorPlant = keyof typeof FLOOR_PLANTS;
 
 /** The plant of a square, or null: it stands on its own floor. */
 export function floorPlantAt(map: GameMap, plant: FloorPlant, cellX: number, cellY: number): { x: number; y: number; look: number } | null {
-  const { terrain, cell, chance } = FLOOR_PLANTS[plant];
+  const { terrain, cell, chance, grows }: Plant = FLOOR_PLANTS[plant];
   const r = (n: number) => hash2(cellX, cellY, 1130 + n);
   if (r(0) >= chance) return null;
   const x = cellX * cell + Math.floor(r(1) * cell);
   const y = cellY * cell + Math.floor(r(2) * cell);
   if (terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE)) !== terrain || visualTerrainAt(map, x, y) !== terrain) return null;
+  if (grows && !grows(x, y)) return null;
   return { x, y, look: Math.floor(r(3) * LOOKS) };
 }
 
 const stamps = new Map<string, Stamp>();
-const REACH = 20;
+const REACH = 24;
 
-/** Draws the ferns, and what lies in the ash, on a chunk whose top-left corner is at world (originX, originY). They hang a little over the edge of their floor. */
+/** Draws the ferns, the reeds, the lily pads, and what lies in the ash, on a chunk whose top-left corner is at world (originX, originY). They hang a little over the edge of their floor. */
 export function drawFloorPlants(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
   for (const plant of Object.keys(FLOOR_PLANTS) as FloorPlant[]) {
     const { cell, make } = FLOOR_PLANTS[plant];

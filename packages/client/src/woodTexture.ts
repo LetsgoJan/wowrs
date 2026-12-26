@@ -5,16 +5,16 @@ import { BLACK, Stamp, shade } from "./stamps";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 
 /**
- * The woods of Eldergrove besides the forest (see Eldergrove in docs/DESIGN.md): birch, pine, ancient and charred wood.
+ * The woods besides the forest (see Map in docs/DESIGN.md): birch, pine, ancient and charred wood in Eldergrove, and swamp wood in the Delta Marsh.
  * They block, like the forest. Everything is derived from the position. Every kind of tree is drawn a few times as a
  * stamp, and the stamps stand all over the wood.
  */
 
-export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood"] as const satisfies readonly Terrain[];
+export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood", "swampWood"] as const satisfies readonly Terrain[];
 export type Wood = (typeof WOODS)[number];
 
 /** The colors of the low-detail map: roughly what the woods look like from far away. */
-export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28" };
+export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28", swampWood: "#485a40" };
 
 /** The two colors of the ground between the trees. Little of it shows, so it is simple. */
 const GROUND: Record<Wood, readonly [string, string]> = {
@@ -22,6 +22,7 @@ const GROUND: Record<Wood, readonly [string, string]> = {
   pineWood: ["#3a2f20", "#4a3a26"],
   ancientWood: ["#26391f", "#3c4626"],
   charredWood: ["#363331", "#4c4845"],
+  swampWood: ["#22362f", "#2f4a3e"], // dark water
 };
 
 /** Paints a tile of the ground of a wood. */
@@ -180,6 +181,39 @@ function ancientRoots(radius: number, r: Random): Stamp {
   return s;
 }
 
+const SWAMP_COLORS = ["#56683f", "#4b6046", "#64704a"].map(hexToRgb);
+const HANGING_MOSS = hexToRgb("#a3a88a");
+/** A round crown with strands of moss that hang down from it. */
+function swampTree(r: Random): Stamp {
+  const s = new Stamp(38);
+  const radius = 16 + r(1) * 6;
+  const color = pick(SWAMP_COLORS, r(2));
+  s.disc(4, 6, radius * 0.95, BLACK, 0.35);
+  for (let k = 0; k < 8; k++) {
+    const a = k * 0.785 + r(3);
+    leaves(s, Math.cos(a) * radius * 0.55, Math.sin(a) * radius * 0.55, radius * 0.45, shade(color, 0.92 - (Math.cos(a) + Math.sin(a)) * 0.11), r(10 + k), 0.35);
+  }
+  leaves(s, -1, -1, radius * 0.45, shade(color, 1.13), r(4), 0.35);
+  for (let k = 0; k < 9; k++) {
+    const [x, y] = [(r(20 + k) - 0.5) * radius * 1.7, (r(30 + k) - 0.1) * radius * 0.75];
+    for (let q = 0; q < 3; q++) s.line([x + q * 1.7, y, x + q * 1.7 + 0.5, y + 6 + r(40 + k + q) * 7], 1.5, 0.6, shade(HANGING_MOSS, 0.72 + q * 0.12), 0.85);
+  }
+  return s;
+}
+
+/** The roots of a swamp tree, that stand in the water around it. */
+function swampRoots(r: Random): Stamp {
+  const s = new Stamp(38);
+  for (let k = 0; k < 8; k++) {
+    const a = k * 0.785 + r(50);
+    const length = 22 + r(51 + k) * 11;
+    const [x, y] = [Math.cos(a) * length, Math.sin(a) * length];
+    s.line([0, 0, x, y], 6, 1.6, ROOT);
+    s.line([-1, -1, x - 1, y - 1], 2, 0.7, shade(ROOT_LIT, 1.05));
+  }
+  return s;
+}
+
 /** How many different trees of every kind there are. */
 const LOOKS = 24;
 /** The sizes (radius) of the ancient crowns: the deeper in the wood, the bigger. */
@@ -198,12 +232,15 @@ interface Kind {
   /** Every square of this many tiles with some of the wood in it has a tree. */
   cell: number;
   make: (r: Random) => Stamp;
+  /** What lies below all the crowns, such as roots. */
+  below?: (r: Random) => Stamp;
 }
 const KINDS: Record<Wood, Kind> = {
   birchWood: { cell: 2, make: birch },
   pineWood: { cell: 2, make: pine },
   ancientWood: { cell: 2, make: sapling },
   charredWood: { cell: 3, make: charredTree },
+  swampWood: { cell: 3, make: swampTree, below: swampRoots },
 };
 /** Ancient trees stand in squares of this many tiles. */
 const ANCIENT_CELL = 5;
@@ -270,9 +307,13 @@ export function drawWoods(map: GameMap, chunk: ChunkPixels, originX: number, ori
     const ancient = wood === "ancientWood" ? all(ANCIENT_CELL, (cx, cy) => ancientTreeAt(map, cx, cy)).sort(byHeight) : [];
     const name = (t: { look: number; size: number }) => `${t.size},${t.look}`;
     const seed = (t: { look: number; size: number }) => 100 + t.size * ANCIENT_LOOKS + t.look;
-    for (const t of all(KINDS[wood].cell, (cx, cy) => woodTreeAt(map, wood, cx, cy)).sort(byHeight)) {
+    const { cell, make, below } = KINDS[wood];
+    const trees = all(cell, (cx, cy) => woodTreeAt(map, wood, cx, cy)).sort(byHeight);
+    const look = (t: WoodTree) => WOODS.indexOf(wood) * LOOKS + t.look;
+    if (below) for (const t of trees) stamp(`below ${wood},${t.look}`, look(t), below).drawOn(chunk, originX, originY, t.x, t.y);
+    for (const t of trees) {
       if (ancient.some((a) => Math.hypot(a.x - t.x, a.y - t.y) < ANCIENT_SIZES[a.size] * 0.6)) continue; // hidden below its crown
-      stamp(`${wood},${t.look}`, WOODS.indexOf(wood) * LOOKS + t.look, KINDS[wood].make).drawOn(chunk, originX, originY, t.x, t.y);
+      stamp(`${wood},${t.look}`, look(t), make).drawOn(chunk, originX, originY, t.x, t.y);
     }
     for (const t of ancient) stamp(`roots,${name(t)}`, seed(t), (r) => ancientRoots(ANCIENT_SIZES[t.size], r)).drawOn(chunk, originX, originY, t.x, t.y);
     for (const t of ancient) stamp(`crown,${name(t)}`, seed(t), (r) => ancientCrown(ANCIENT_SIZES[t.size], r)).drawOn(chunk, originX, originY, t.x, t.y);

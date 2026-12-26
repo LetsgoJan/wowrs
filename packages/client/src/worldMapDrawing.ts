@@ -29,6 +29,8 @@ const LAND_COLORS: Record<Land, string> = {
   burntWood: "#7a6c61",
   moss: "#a9ad68",
   ferns: "#9fba7c",
+  swamp: "#8a9a72",
+  reeds: "#bdb67c",
   rock: "#b5a58c",
   stone: "#d0c3a8",
   snow: "#e9e5d8",

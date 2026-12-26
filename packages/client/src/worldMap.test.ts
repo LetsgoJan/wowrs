@@ -104,7 +104,7 @@ describe("what is drawn on the map", () => {
 
   it("puts symbols on their own land, always the same", () => {
     const symbols = mapSymbols(rough, names);
-    const on = { tree: ["forest", "birch", "pines", "oldWood"], mountain: ["rock"], snowyMountain: ["snow"], wave: ["sea"] };
+    const on = { tree: ["forest", "birch", "pines", "oldWood", "swamp"], mountain: ["rock"], snowyMountain: ["snow"], wave: ["sea"] };
     for (const kind of Object.keys(on)) expect(symbols.filter((s) => s.kind === kind).length).toBeGreaterThan(5);
     for (const s of symbols) expect(on[s.kind]).toContain(landAt(rough, s.x, s.y));
     expect(mapSymbols(rough, names)).toEqual(symbols);

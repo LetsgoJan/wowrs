@@ -12,18 +12,18 @@ const block = (code: string) => {
   for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) codes += x >= 8 && x < 32 && y >= 8 && y < 32 ? code : "g";
   return parseMap(SIDE, SIDE, `${codes.slice(0, -1)}P`);
 };
-const CODES = { birchWood: "И", pineWood: "Л", ancientWood: "Ц", charredWood: "Ф" } as const;
+const CODES = { birchWood: "И", pineWood: "Л", ancientWood: "Ц", charredWood: "Ф", swampWood: "Ы" } as const;
 const blank = (width: number, height: number): ChunkPixels => ({ width, height, pixels: new Uint8ClampedArray(new ArrayBuffer(width * height * 4)).fill(200) });
 
 describe("the woods of Eldergrove", () => {
   it("block, and their floors do not", () => {
     for (const wood of WOODS) expect(BLOCKING_TERRAINS.has(wood), wood).toBe(true);
-    for (const floor of ["moss", "fernField", "ashGround"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
+    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
   });
 
   it.each(WOODS)("%s: trees stand in it, all over it, and cover its edge", (wood) => {
     const map = block(CODES[wood]);
-    const cell = wood === "charredWood" ? 3 : 2;
+    const cell = wood === "charredWood" || wood === "swampWood" ? 3 : 2;
     for (let cy = 0; cy * cell < SIDE; cy++) {
       for (let cx = 0; cx * cell < SIDE; cx++) {
         let some = false;
@@ -48,7 +48,7 @@ describe("the woods of Eldergrove", () => {
         else if (out > 45) far++;
       }
     }
-    expect(covered / 240 ** 2).toBeGreaterThan(wood === "charredWood" ? 0.6 : 0.9);
+    expect(covered / 240 ** 2).toBeGreaterThan(wood === "charredWood" ? 0.6 : wood === "swampWood" ? 0.85 : 0.9);
     expect(far).toBe(0);
   });
 
@@ -70,8 +70,22 @@ describe("the floors of the woods", () => {
   });
 });
 
+describe("the floors of the marsh", () => {
+  it("reeds stand all over their bed, lily pads only here and there on the water", () => {
+    const count = (code: string, plant: "reeds" | "lilies", cells: number) => {
+      const map = block(code);
+      const plants = Array.from({ length: cells * cells }, (_, i) => floorPlantAt(map, plant, i % cells, Math.floor(i / cells))).filter((p) => p !== null);
+      for (const { x, y } of plants) expect(terrainAt(map, Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))).toBe(plant === "reeds" ? "reedBed" : "duckweed");
+      return plants.length;
+    };
+    expect(count("Ь", "reeds", 45)).toBeGreaterThan(550);
+    expect(count("Є", "lilies", 19)).toBeGreaterThan(3);
+    expect(count("Є", "lilies", 19)).toBeLessThan(60);
+  });
+});
+
 describe("chunks", () => {
-  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
+  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"], ["swamp wood", "Ы"], ["reeds", "Ь"], ["duckweed", "Є"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
     const map = block(code);
     const whole = blank(400, 400);
     const part = blank(130, 90);

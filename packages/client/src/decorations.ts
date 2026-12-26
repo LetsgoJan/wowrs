@@ -79,7 +79,7 @@ const LONE_TREE_CHANCE = 0.06;
 export const LOW_MARGIN_TILES = 1;
 export const TREE_MARGIN_TILES = 2;
 /** Tree crowns and boulders at the edge of these hang over the terrain next to it: low decoration stays this many tiles away. */
-export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano"]);
+export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "swampWood", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano"]);
 export const OVERHANG_TILES = 3;
 /** Shallow water with dark grass within this many tiles is a marsh: it has lily pads. */
 const MARSH_TILES = 6;

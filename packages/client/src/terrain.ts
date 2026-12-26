@@ -18,7 +18,7 @@ import { DUNE_COLOR, SHINGLE_COLOR, drawDuneGrass, dunePainter, shinglePainter }
 import { BOG_COLOR, HEATH_COLOR, bogPainter, drawMoorPlants, heathPainter } from "./moorTexture";
 import { GRAIN_COLOR, grainPainter } from "./grainTexture";
 import { MARSH_COLOR, MUD_COLOR, drawMarshPlants, mudflatPainter, saltMarshPainter } from "./tidalTexture";
-import { ASH_COLOR, FERN_COLOR, MOSS_COLOR, ashPainter, drawFloorPlants, fernPainter, mossPainter } from "./woodFloorTexture";
+import { ASH_COLOR, DUCKWEED_COLOR, FERN_COLOR, MOSS_COLOR, REED_COLOR, ashPainter, drawFloorPlants, duckweedPainter, fernPainter, mossPainter, reedPainter } from "./woodFloorTexture";
 import { WOOD_COLORS, drawWoods, woodPainter } from "./woodTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
@@ -112,6 +112,8 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   moss: MOSS_COLOR,
   fernField: FERN_COLOR,
   ashGround: ASH_COLOR,
+  reedBed: REED_COLOR,
+  duckweed: DUCKWEED_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -181,6 +183,9 @@ const charredTilePainter = woodPainter("charredWood");
 const mossTilePainter = mossPainter();
 const fernTilePainter = fernPainter();
 const ashTilePainter = ashPainter();
+const swampTilePainter = woodPainter("swampWood");
+const reedTilePainter = reedPainter();
+const duckweedTilePainter = duckweedPainter();
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -217,6 +222,9 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "moss" ? mossTilePainter
     : terrain === "fernField" ? fernTilePainter
     : terrain === "ashGround" ? ashTilePainter
+    : terrain === "swampWood" ? swampTilePainter
+    : terrain === "reedBed" ? reedTilePainter
+    : terrain === "duckweed" ? duckweedTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter
