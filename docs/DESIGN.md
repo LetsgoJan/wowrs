@@ -684,7 +684,14 @@
   flames. Obsidian Knight: sharp plates of black glass with glowing seams, a horned helmet and a huge sword. Basilisk: a heavy
   stone-colored lizard with six legs and big yellow eyes. Giant Spider: eight long legs and a green mark on its back. Ice
   Golem: a giant of clear blue ice with spikes on its shoulders. Siren: a woman with long sea green hair and the tail of a
-  fish. Djinn: a blue spirit with a turban, on a trail of smoke.
+  fish. Djinn: a blue spirit with a turban, on a trail of smoke. Phoenix: a bird of fire with three long tail feathers. Ember Wyrm: a
+  black, winding dragon with embers and small ragged wings. Burrower: a round, armoured beetle with huge digging claws and a ring
+  of teeth. Forest Guardian: a mossy giant with antlers and a glowing green heart. Sabertooth: a heavy, pale cat with stripes and
+  two very long teeth. Sea Serpent: a long, winding blue snake with fins. Thunderbird: a great dark blue bird with lightning on
+  its wings. Inferno Titan: a giant of burning coal with a crown of flames and burning fists. Volcano Colossus: a walking mountain
+  with a crater full of lava on its back. Mountain King: a huge dwarf with a red cloak, a golden crown and two hammers. Wyvern: a
+  green dragon with big wings and a purple sting. Frost Giant: a blue giant in white fur with a beard of icicles and two axes of
+  ice. Kraken: eight arms with suckers around a purple head. Tempest Lord: a king in a cloak of clouds with a crown of lightning.
 - Players and NPCs face the direction they last moved in (down before they have moved). This is
   only visual.
 
@@ -802,6 +809,38 @@
 
   Balance (the same test): at level 50 this player loses against each of them; at their own level it wins, and loses 55% to 92%
   of its health.
+
+  Those for the end of the game; the last seven are the strongest that one player can defeat:
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Phoenix | 15 | 6,500 | 5% | 0 | 50 | 230 | 220 | 500 | fire | 82 |
+  | Ember Wyrm | 19 | 6,100 | 5% | 0 | 370 per hit | 180 | 220 | 450 | lava | 80 |
+  | Burrower | 16 | 5,700 | 5% | 0 | 74 | 270 | 120 | 450 | earth | 79 |
+  | Forest Guardian | 20 | 6,400 | 5% | 0 | 145 | 150 | 200 | 400 | nature | 81 |
+  | Sabertooth | 15 | 5,500 | 5% | 0 | 58 | 300 | 220 | 500 | ice | 80 |
+  | Sea Serpent | 18 | 6,100 | 5% | 0 | 102 | 230 | 220 | 450 | water | 81 |
+  | Thunderbird | 17 | 5,800 | 5% | 0 | 108 | 300 | 250 | 550 | air | 80 |
+  | Inferno Titan | 24 | 8,500 | 5% | 0 | 360 per hit | 150 | 220 | 450 | fire | 92 |
+  | Volcano Colossus | 25 | 9,500 | 5% | 0 | 130 per hit | 190 | 180 | 450 | lava | 93 |
+  | Mountain King | 21 | 8,800 | 5% | 0 | 165 per hit | 210 | 180 | 450 | earth | 91 |
+  | Wyvern | 20 | 7,500 | 5% | 0 | 44 | 280 | 250 | 550 | nature | 90 |
+  | Frost Giant | 24 | 8,900 | 5% | 0 | 130 per hit | 215 | 180 | 450 | ice | 92 |
+  | Kraken | 24 | 8,100 | 5% | 0 | 49 | 215 | 180 | 450 | water | 91 |
+  | Tempest Lord | 17 | 8,200 | 5% | 0 | 150 | 200 | 300 | 650 | air | 92 |
+
+  - Phoenix: burns 25 per second for 4 seconds. Ember Wyrm: one hit every 2 seconds, that burns 30 per second.
+  - Inferno Titan: one hit every 2 seconds, that burns 40 per second. Volcano Colossus: one hit every 3 seconds, that burns 20 per second.
+  - Forest Guardian: regenerates 0.8% of its max health per second (51.2) at all times, like the Bog Troll.
+  - Sabertooth: bloodlust like the Shark, but 100% more damage.
+  - Mountain King: one hit every 2.5 seconds, that hits everybody around him.
+  - Wyvern: poisons like the Swamp Toad: 12 damage per second for 5 seconds, at most 5 stacks (60 per second).
+  - Frost Giant: one hit every 3 seconds, that freezes for 1.5 seconds.
+  - Kraken: hits everybody around it like the Hydra, and steals 100% of its damage as life.
+  - Tempest Lord: shoots 1.8 times as far as other magic NPCs (396 units, and stands at 360), and steals 75% of its damage as life.
+
+  Balance (the same test): the first seven need about level 73, the last seven about level 83 to 87. Even at level 99 the last seven cost
+  this player more than half of its health.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
@@ -830,9 +869,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 
 | Style | NPCs |
 |---|---|
-| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon, Lava Serpent, Frost Archer, Giant Spider |
-| magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler, Basilisk, Siren, Djinn |
-| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute, Salamander, Cave Bear, Dire Boar, Marsh Crocodile, Griffin, Hellhound, Obsidian Knight, Ice Golem |
+| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon, Lava Serpent, Frost Archer, Giant Spider, Phoenix, Sea Serpent, Thunderbird, Wyvern |
+| magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler, Basilisk, Siren, Djinn, Ember Wyrm, Forest Guardian, Inferno Titan, Tempest Lord |
+| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute, Salamander, Cave Bear, Dire Boar, Marsh Crocodile, Griffin, Hellhound, Obsidian Knight, Ice Golem, Burrower, Sabertooth, Volcano Colossus, Mountain King, Frost Giant, Kraken |
 
 ### NPC specials
 - Everybody sees the effects of a fight, drawn with simple shapes: flames on who burns, green bubbles around who is poisoned (more for

@@ -333,6 +333,20 @@ describe("the NPCs that come with the bigger map", () => {
       ["Ice Golem", "ice", 68, 18, 4500, 150, 195, 150, 400, { hitIntervalMs: 3000, freezeMs: 1500 }],
       ["Siren", "water", 69, 11, 4300, 130, 180, 220, 400, { style: "magic", lifeStealPercent: 100 }],
       ["Djinn", "air", 67, 13, 4200, 175, 220, 200, 450, { style: "magic" }],
+      ["Phoenix", "fire", 82, 15, 6500, 50, 230, 220, 500, { style: "ranged", burn: { damagePerSecond: 25, durationMs: 4000 } }],
+      ["Ember Wyrm", "lava", 80, 19, 6100, 370, 180, 220, 450, { style: "magic", hitIntervalMs: 2000, burn: { damagePerSecond: 30, durationMs: 4000 } }],
+      ["Burrower", "earth", 79, 16, 5700, 74, 270, 120, 450, {}],
+      ["Forest Guardian", "nature", 81, 20, 6400, 145, 150, 200, 400, { style: "magic", constantRegenPercent: 0.8 }],
+      ["Sabertooth", "ice", 80, 15, 5500, 58, 300, 220, 500, { bloodlust: { belowHealthPercent: 50, bonusPercent: 100 } }],
+      ["Sea Serpent", "water", 81, 18, 6100, 102, 230, 220, 450, { style: "ranged" }],
+      ["Thunderbird", "air", 80, 17, 5800, 108, 300, 250, 550, { style: "ranged" }],
+      ["Inferno Titan", "fire", 92, 24, 8500, 360, 150, 220, 450, { style: "magic", hitIntervalMs: 2000, burn: { damagePerSecond: 40, durationMs: 4000 } }],
+      ["Volcano Colossus", "lava", 93, 25, 9500, 130, 190, 180, 450, { hitIntervalMs: 3000, burn: { damagePerSecond: 20, durationMs: 4000 } }],
+      ["Mountain King", "earth", 91, 21, 8800, 165, 210, 180, 450, { hitIntervalMs: 2500, fullAttackOnEach: true }],
+      ["Wyvern", "nature", 90, 20, 7500, 44, 280, 250, 550, { style: "ranged", poison: { damagePerSecond: 12, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } }],
+      ["Frost Giant", "ice", 92, 24, 8900, 130, 215, 180, 450, { hitIntervalMs: 3000, freezeMs: 1500 }],
+      ["Kraken", "water", 91, 24, 8100, 49, 215, 180, 450, { fullAttackOnEach: true, lifeStealPercent: 100 }],
+      ["Tempest Lord", "air", 92, 17, 8200, 150, 200, 300, 650, { style: "magic", shootingRangeFactor: 1.8, lifeStealPercent: 75 }],
     ]);
   });
 

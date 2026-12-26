@@ -745,6 +745,246 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.line([-0.2, 0.2, 0.12, -0.2], 0.05, "#cfd8dc");
     s.circle(0.26, 0, 0.09, "#e53935");
   },
+  // The NPCs for the end of the game (see COMING_NPC_TYPES).
+  Phoenix: (s) => {
+    // A bird of fire: wings of red, orange and yellow feathers, three long tail feathers and a golden head.
+    for (const y of [-0.36, 0, 0.36]) {
+      s.line([-0.4, y * 0.3, -1.1, y], 0.12, "#ff6d00");
+      s.circle(-1.12, y, 0.11, "#ffd54f");
+    }
+    bothSides((side) => {
+      s.poly([0.35, side * 0.1, 0.45, side * 0.7, 0.2, side * 1.25, 0.05, side * 1, -0.15, side * 1.1, -0.2, side * 0.8, -0.45, side * 0.8, -0.4, side * 0.1], "#d32f2f");
+      s.poly([0.28, side * 0.1, 0.32, side * 0.65, 0.12, side * 0.95, -0.25, side * 0.62, -0.3, side * 0.1], "#ff8f00");
+      s.poly([0.2, side * 0.1, 0.2, side * 0.5, -0.1, side * 0.5, -0.2, side * 0.1], "#ffd54f");
+    });
+    s.ellipse(-0.05, 0, 0.5, 0.24, "#ff6d00");
+    s.circle(0.48, 0, 0.23, "#ffb300");
+    for (const y of [-0.12, 0, 0.12]) s.line([0.4, y * 0.6, 0.12, y * 1.6], 0.06, "#fff176");
+    s.poly([0.64, -0.1, 0.95, 0, 0.64, 0.1], "#5d4037");
+    bothSides((side) => s.circle(0.54, side * 0.12, 0.045, "#111"));
+  },
+  "Ember Wyrm": (s) => {
+    // A long winged dragon of the volcanoes: a black, winding tail with embers, small ragged wings and glowing jaws.
+    const body = Array.from({ length: 13 }, (_, i) => ({ x: -1.12 + i * 0.12, y: Math.sin((i / 12) * Math.PI * 2) * 0.34 * (1 - i / 12) ** 0.5 }));
+    const points = body.flatMap((p) => [p.x, p.y]);
+    s.line(points.slice(0, 14), 0.24, "#2e1c1a");
+    s.line(points.slice(8), 0.42, "#2e1c1a");
+    for (const i of [1, 3, 5, 7, 9]) s.circle(body[i].x, body[i].y, 0.07, "#ff7a00");
+    bothSides((side) => {
+      s.poly([0.4, side * 0.15, 0.55, side * 0.95, 0.25, side * 0.75, 0.1, side * 1.05, -0.05, side * 0.7, -0.3, side * 0.75, 0, side * 0.15], "#8c2f1b");
+      s.line([0.35, side * 0.15, 0.52, side * 0.9], 0.06, "#ff7a00");
+    });
+    s.ellipse(0.4, 0, 0.35, 0.26, "#452a26");
+    s.poly([0.6, -0.24, 1.2, -0.16, 0.95, 0, 1.2, 0.16, 0.6, 0.24], "#452a26");
+    s.poly([0.92, 0, 1.15, -0.1, 1.15, 0.1], "#ffb300");
+    bothSides((side) => {
+      s.line([0.6, side * 0.2, 0.3, side * 0.42], 0.08, "#d7c4a3");
+      s.circle(0.74, side * 0.13, 0.06, "#ffeb3b");
+    });
+  },
+  Burrower: (s) => {
+    // An armoured beetle of the deep: a round shell in plates, two huge digging claws and a ring of teeth.
+    for (const x of [0.15, -0.2, -0.55]) bothSides((side) => s.line([x, side * 0.5, x - 0.12, side * 0.98], 0.11, "#4e3b2a"));
+    bothSides((side) => {
+      s.line([0.35, side * 0.4, 0.65, side * 0.68], 0.22, "#5d4632");
+      s.poly([0.5, side * 0.55, 0.75, side * 0.92, 1.12, side * 0.62, 1.18, side * 0.3, 0.92, side * 0.5, 0.72, side * 0.46], "#d8c7a0");
+    });
+    s.ellipse(-0.25, 0, 0.8, 0.66, "#6d5138");
+    for (const x of [-0.75, -0.45, -0.12]) s.line([x, -0.5 - x * 0.12, x + 0.13, 0, x, 0.5 + x * 0.12], 0.07, "#3d2d1f");
+    s.circle(0.5, 0, 0.34, "#8a6a4a");
+    s.circle(0.62, 0, 0.2, "#2a1a16");
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      s.circle(0.62 + Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.045, "#f5ecd7");
+    }
+  },
+  "Forest Guardian": (s) => {
+    // A mossy giant with the antlers of a deer, stones on its shoulders and a glowing green heart.
+    bothSides((side) => {
+      s.line([0, side * 0.7, 0.55, side * 0.8, 0.85, side * 0.55], 0.26, "#5d4a33");
+      s.circle(0.9, side * 0.5, 0.17, "#4a7a35");
+      s.circle(-0.1, side * 0.78, 0.34, "#7c8578");
+      s.circle(-0.15, side * 0.8, 0.2, "#6aa84f");
+    });
+    s.ellipse(-0.15, 0, 0.55, 0.75, "#3f6b2e");
+    s.circle(-0.4, 0, 0.2, "#c6ff6b");
+    s.ellipse(0.2, 0, 0.3, 0.24, "#6d5539");
+    bothSides((side) => {
+      s.line([0.15, side * 0.16, 0.3, side * 0.45, 0.65, side * 0.42], 0.08, "#e0cfa8");
+      s.line([0.3, side * 0.45, 0.2, side * 0.68], 0.07, "#e0cfa8");
+      s.circle(0.36, side * 0.1, 0.05, "#c6ff6b");
+    });
+    for (const [x, y] of [[-0.3, 0.42], [-0.3, -0.42], [0, 0.5], [0, -0.5]]) s.circle(x, y, 0.08, "#f48fb1");
+  },
+  Sabertooth: (s) => {
+    // A heavy, tawny white cat with dark stripes, a short tail and two very long teeth.
+    s.line([-0.75, 0, -1.05, 0], 0.16, "#c9bda6");
+    bothSides((side) => {
+      s.ellipse(0.38, side * 0.42, 0.26, 0.15, "#d8ccb4");
+      s.ellipse(-0.5, side * 0.4, 0.26, 0.15, "#d8ccb4");
+    });
+    s.ellipse(-0.12, 0, 0.75, 0.46, "#e9dfca");
+    for (const x of [-0.6, -0.35, -0.1, 0.15]) bothSides((side) => s.line([x, side * 0.12, x - 0.08, side * 0.36], 0.08, "#8a7759"));
+    bothSides((side) => s.circle(0.48, side * 0.28, 0.12, "#c9bda6"));
+    s.circle(0.64, 0, 0.33, "#f1e9d8");
+    bothSides((side) => {
+      s.poly([0.84, side * 0.08, 1.28, side * 0.12, 0.84, side * 0.22], "#ffffff");
+      s.circle(0.7, side * 0.16, 0.06, "#29b6f6");
+    });
+    s.circle(0.94, 0, 0.07, "#5d4037");
+  },
+  "Sea Serpent": (s) => {
+    // A long blue snake of the sea: it winds forward, with a green fin on its back and a head with wide frills.
+    const body = Array.from({ length: 21 }, (_, i) => ({ x: -1.12 + i * 0.085, y: Math.sin((i / 20) * Math.PI * 4) * 0.5 * (1 - (i / 20) ** 6) }));
+    const points = body.flatMap((p) => [p.x, p.y]);
+    s.line(points.slice(0, 14), 0.18, "#1565a8");
+    s.line(points.slice(8, 28), 0.28, "#1565a8");
+    s.line(points.slice(22), 0.36, "#1565a8");
+    s.line(points.slice(2), 0.1, "#4dd0b8");
+    bothSides((side) => s.poly([0.5, side * 0.1, 0.35, side * 0.62, 0.6, side * 0.5, 0.72, side * 0.64, 0.85, side * 0.15], "#4dd0b8"));
+    s.poly([0.45, -0.22, 0.8, -0.24, 1.22, -0.1, 1.22, 0.1, 0.8, 0.24, 0.45, 0.22], "#1e7ac4");
+    bothSides((side) => s.circle(0.86, side * 0.14, 0.07, "#ffeb3b"));
+  },
+  Thunderbird: (s) => {
+    // A great dark blue bird with bolts of lightning along its wings, a white crest and a yellow beak.
+    s.poly([-0.3, -0.14, -1.05, -0.42, -0.9, -0.14, -1.12, 0, -0.9, 0.14, -1.05, 0.42, -0.3, 0.14], "#27366b");
+    bothSides((side) => {
+      s.poly([0.35, side * 0.1, 0.55, side * 0.75, 0.35, side * 1.22, 0.15, side * 1.05, 0, side * 1.18, -0.12, side * 0.95, -0.32, side * 1, -0.35, side * 0.7, -0.3, side * 0.1], "#27366b");
+      s.poly([0.28, side * 0.1, 0.36, side * 0.65, 0.05, side * 0.72, -0.2, side * 0.5, -0.2, side * 0.1], "#3f569e");
+      s.line([0.1, side * 0.25, 0.25, side * 0.5, 0.08, side * 0.58, 0.28, side * 0.98], 0.07, "#ffee58");
+    });
+    s.ellipse(-0.05, 0, 0.5, 0.25, "#3f569e");
+    s.circle(0.5, 0, 0.25, "#27366b");
+    for (const y of [-0.13, 0, 0.13]) s.line([0.5, y * 0.8, 0.15, y * 1.7], 0.07, "#eceff1");
+    s.poly([0.68, -0.12, 1.02, 0, 0.68, 0.12], "#ffca28");
+    bothSides((side) => s.circle(0.58, side * 0.14, 0.05, "#fff59d"));
+  },
+  "Inferno Titan": (s) => {
+    // A giant of burning coal: a crown of flames, cracks full of fire and two burning fists.
+    bothSides((side) => {
+      s.line([-0.05, side * 0.75, 0.55, side * 0.85], 0.32, "#33201c");
+      s.circle(0.75, side * 0.72, 0.32, "#ff6d00");
+      s.circle(0.77, side * 0.72, 0.19, "#ffd54f");
+      s.circle(-0.1, side * 0.7, 0.38, "#4a2b24");
+      s.line([-0.3, side * 0.6, -0.05, side * 0.78, 0.12, side * 0.65], 0.07, "#ff8f00");
+    });
+    s.ellipse(-0.1, 0, 0.5, 0.75, "#33201c");
+    s.line([-0.42, -0.35, -0.3, 0, -0.42, 0.35], 0.09, "#ff6d00");
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      s.poly([0.1 + Math.cos(a - 0.4) * 0.3, Math.sin(a - 0.4) * 0.3, 0.1 + Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0.1 + Math.cos(a + 0.4) * 0.3, Math.sin(a + 0.4) * 0.3], "#ff9100");
+    }
+    s.circle(0.1, 0, 0.36, "#4a2b24");
+    bothSides((side) => s.circle(0.3, side * 0.13, 0.08, "#fff176"));
+  },
+  "Volcano Colossus": (s) => {
+    // A walking mountain: a broad back of dark rock with a crater full of lava, streams running down and fists of stone.
+    bothSides((side) => {
+      s.poly([0.4, side * 0.45, 0.85, side * 0.42, 1.12, side * 0.62, 1, side * 0.8, 0.7, side * 0.98, 0.38, side * 0.85], "#5a4a45");
+      s.line([0.6, side * 0.55, 0.85, side * 0.75], 0.07, "#ff6d00");
+    });
+    s.poly([-0.95, -0.25, -0.75, -0.75, -0.25, -1, 0.3, -0.88, 0.58, -0.45, 0.62, 0, 0.58, 0.45, 0.3, 0.88, -0.25, 1, -0.75, 0.75, -0.95, 0.25], "#3d312e");
+    s.poly([-0.65, 0, -0.5, -0.5, -0.1, -0.62, 0.22, -0.4, 0.3, 0, 0.22, 0.4, -0.1, 0.62, -0.5, 0.5], "#574641");
+    bothSides((side) => s.line([-0.2, side * 0.2, -0.25, side * 0.55, -0.1, side * 0.85], 0.12, "#ff6d00"));
+    s.line([-0.4, 0, -0.85, 0], 0.12, "#ff6d00");
+    s.circle(-0.18, 0, 0.34, "#ff6d00");
+    s.circle(-0.18, 0, 0.21, "#ffc400");
+    s.poly([0.4, -0.26, 0.75, -0.2, 0.85, 0, 0.75, 0.2, 0.4, 0.26], "#6d5a54");
+    bothSides((side) => s.circle(0.7, side * 0.1, 0.06, "#ffeb3b"));
+  },
+  "Mountain King": (s) => {
+    // A king of the dwarves as big as a giant: a red cloak, a golden crown, a long grey beard and a hammer in each hand.
+    s.poly([0.1, -0.75, -0.95, -0.6, -1.05, 0, -0.95, 0.6, 0.1, 0.75], "#8e2430");
+    bothSides((side) => {
+      s.line([0.35, side * 0.78, 1, side * 0.78], 0.09, "#6d4c2f");
+      s.poly([0.82, side * 0.55, 1.08, side * 0.55, 1.08, side * 0.72, 0.82, side * 0.98], "#9aa3ab");
+      s.circle(0.45, side * 0.76, 0.18, SKIN);
+      s.circle(0, side * 0.7, 0.32, "#8d969e");
+      s.circle(0, side * 0.7, 0.14, "#e0b030");
+    });
+    s.ellipse(0, 0, 0.45, 0.68, "#5f6870");
+    s.poly([0.2, -0.32, 0.6, -0.22, 0.85, 0, 0.6, 0.22, 0.2, 0.32], "#cfd3d6");
+    s.circle(0.08, 0, 0.4, SKIN);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      s.circle(0.02 + Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.09, "#ffca28");
+    }
+    s.circle(0.02, 0, 0.32, "#ffca28");
+    s.circle(0.02, 0, 0.21, "#8a929a");
+  },
+  Wyvern: (s) => {
+    // A green dragon without front legs: big leathery wings, and a long tail that ends in a purple, poisonous sting.
+    s.line([-0.3, 0, -0.6, 0.14, -0.82, -0.08, -1, 0], 0.17, "#4b7d3a");
+    s.poly([-0.95, -0.13, -1.28, 0, -0.95, 0.13], "#9c4dcc");
+    bothSides((side) => {
+      s.poly([0.35, side * 0.12, 0.6, side * 1.05, 0.25, side * 0.85, 0.1, side * 1.22, -0.12, side * 0.85, -0.42, side * 1.02, -0.4, side * 0.55, -0.3, side * 0.12], "#7a9e4a");
+      for (const [x, y] of [[0.6, 1.05], [0.1, 1.22], [-0.42, 1.02]]) s.line([0.2, side * 0.15, x, side * y], 0.06, "#3f6b30");
+    });
+    s.ellipse(-0.02, 0, 0.52, 0.25, "#4b7d3a");
+    for (const x of [-0.35, -0.12, 0.1]) s.circle(x, 0, 0.07, "#9c4dcc");
+    s.poly([0.4, -0.18, 0.75, -0.18, 1.12, -0.08, 1.12, 0.08, 0.75, 0.18, 0.4, 0.18], "#5c9447");
+    bothSides((side) => {
+      s.line([0.62, side * 0.14, 0.38, side * 0.34], 0.07, "#e6dcc0");
+      s.circle(0.78, side * 0.11, 0.05, "#ffeb3b");
+    });
+  },
+  "Frost Giant": (s) => {
+    // A blue-skinned giant in white fur, with a beard of icicles, a helmet and an axe of ice in each hand.
+    s.line([0.1, 0.8, 1, 0.8], 0.1, "#6d5a48");
+    s.line([0.1, -0.8, 1, -0.8], 0.1, "#6d5a48");
+    bothSides((side) => {
+      s.poly([0.78, side * 0.76, 0.7, side * 0.5, 0.95, side * 0.42, 1.15, side * 0.5, 1.03, side * 0.76], "#b3e5fc");
+      s.circle(0.4, side * 0.78, 0.2, "#7fb2d6");
+      s.circle(-0.05, side * 0.72, 0.36, "#eef3f7");
+    });
+    s.ellipse(-0.12, 0, 0.5, 0.78, "#dfe8ef");
+    s.ellipse(-0.22, 0, 0.28, 0.5, "#c4d3df");
+    for (const y of [-0.2, -0.07, 0.07, 0.2]) s.poly([0.36, y - 0.08, 0.78 - Math.abs(y) * 0.8, y, 0.36, y + 0.08], "#e1f5fe");
+    s.circle(0.12, 0, 0.38, "#7fb2d6");
+    s.circle(0.02, 0, 0.36, "#607d8b");
+    bothSides((side) => {
+      s.poly([-0.05, side * 0.3, 0.1, side * 0.62, 0.15, side * 0.26], "#f5efe0");
+      s.circle(0.4, side * 0.12, 0.05, "#e1f5fe");
+    });
+  },
+  Kraken: (s) => {
+    // Eight thick arms with suckers all around a big purple head, with two large eyes.
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      const bend = Math.sin(a) > 0 ? 0.32 : -0.32;
+      s.line([Math.cos(a) * 0.4, Math.sin(a) * 0.4, Math.cos(a) * 0.82, Math.sin(a) * 0.82, Math.cos(a - bend) * 1.16, Math.sin(a - bend) * 1.16], 0.22, "#6a3b78");
+      s.circle(Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0.07, "#e1a9d0");
+      s.circle(Math.cos(a - bend * 0.7) * 1.02, Math.sin(a - bend * 0.7) * 1.02, 0.05, "#e1a9d0");
+    }
+    s.ellipse(-0.12, 0, 0.62, 0.52, "#7d4a8d");
+    s.ellipse(-0.3, 0, 0.32, 0.3, "#9661a6");
+    bothSides((side) => {
+      s.circle(0.3, side * 0.24, 0.14, "#ffe082");
+      s.circle(0.35, side * 0.24, 0.06, "#111");
+    });
+  },
+  "Tempest Lord": (s) => {
+    // A king of the storm: a cloak of whirling clouds, a white robe, a crown of lightning and a bolt in each hand.
+    s.translucent();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI * 0.5 + (i / 5) * Math.PI;
+      s.circle(Math.cos(a) * 0.65 - 0.1, Math.sin(a) * 0.65, 0.42, i % 2 ? "#90a4ae" : "#b0bec5");
+    }
+    s.opaque();
+    bothSides((side) => {
+      s.line([0.55, side * 0.7, 0.8, side * 0.85, 0.82, side * 0.6, 1.12, side * 0.62], 0.09, "#ffee58");
+      s.line([0, side * 0.6, 0.45, side * 0.72], 0.2, "#eceff1");
+      s.circle(0.52, side * 0.7, 0.13, "#9fb6d9");
+    });
+    s.ellipse(-0.1, 0, 0.42, 0.68, "#eceff1");
+    s.ellipse(-0.15, 0, 0.26, 0.42, "#37508f");
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      s.poly([0.08 + Math.cos(a - 0.3) * 0.28, Math.sin(a - 0.3) * 0.28, 0.08 + Math.cos(a) * 0.54, Math.sin(a) * 0.54, 0.08 + Math.cos(a + 0.3) * 0.28, Math.sin(a + 0.3) * 0.28], "#ffee58");
+    }
+    s.circle(0.08, 0, 0.32, "#9fb6d9");
+    bothSides((side) => s.circle(0.26, side * 0.12, 0.06, "#ffffff"));
+  },
   "Ancient Ent": (s) => {
     // Like an Elder Ent, with four arms, moss of gold and a glowing heart.
     bothSides((side) => {
