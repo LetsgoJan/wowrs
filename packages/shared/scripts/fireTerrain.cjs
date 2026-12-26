@@ -5,7 +5,8 @@
  * - in the Fire Lands the Cinder Flats, the Sulfur Fields, the Cinder Basin, the Pillars (basalt columns), the Ember Vale (hot
  *   floor) and the Ashfall; in the Lava Lands the Black Glass (obsidian) and the Burning Heart (super hot floor);
  * - a crust along all lava, and ash where the fire touches the land of the neighbours;
- * - ranges of dead volcanoes between them, with valleys to every creature.
+ * - ranges of dead volcanoes between them, with valleys to every creature;
+ * - the nest of the Dragon, a crater in the middle of the Fire Lands. The Dragon comes from Frostpeak, where townMarkers.cjs puts it.
  */
 const { zoneAt } = require("../src/zones.ts");
 const { soft, inPatch, stepsOver, reachOf, withoutPoints } = require("./landTools.cjs");
@@ -40,6 +41,12 @@ const ASH_AT = [[695, 640, 80, 110], [650, 560, 50, 40]];
 /** The special places keep their floor: [middle x, y, half width, half height]. The geyser field lies in the sulfur. */
 const GEYSERS = [245, 425, 32, 24];
 const PLACES = [[165, 300, 33, 26], GEYSERS, [590, 350, 29, 22], [60, 253, 36, 21], [715, 235, 28, 21], [690, 598, 37, 29], [525, 232, 33, 26], [365, 190, 33, 25], [425, 18, 22, 13]];
+/** The nest of the Dragon: its middle, and how far its floor reaches (tiles); a wall of dead volcano lies around it. */
+const NEST = { x: 360, y: 486, floor: 32, wall: 8 };
+/** The pools of lava in the nest: [middle x, y, half width, half height]. */
+const NEST_POOLS = [[341, 472, 7, 5], [377, 466, 6, 4], [385, 492, 4, 6], [345, 506, 6, 4], [369, 510, 4, 3]];
+/** The color of the special point of the Dragon (see map.ts). */
+const DRAGON = 0xc1121f;
 /** All of it lies in this corner of the map (tiles). */
 const [EAST, SOUTH] = [880, 800];
 /** Pools of lava smaller than this, that are no crater, go (tiles); so do loose rocks smaller than ROCKS in the mountains. */
@@ -50,6 +57,11 @@ const ROCKS = 60;
 function addFire({ g: map, W, H, C }) {
   const SIZE = W * H;
   const DEAD = C.ash; // the inactive volcano
+  const dragon = NEST.y * W + NEST.x + 6;
+  const old = map.indexOf(DRAGON);
+  if (old < 0 || map.indexOf(DRAGON, old + 1) >= 0) throw new Error("there has to be one Dragon");
+  map[old] = map[old + 1];
+  map[dragon] = DRAGON;
   const { g, points } = withoutPoints(map, new Set([...Object.values(C), BIRCH, CHARRED, ASH, STEPPE, BASALT, CINDER, SULFUR, CRUST, OBSIDIAN, ...OTHERS]), W);
   const was = g.slice();
   const blocks = new Set([C.water, C.rock, C.volcano, DEAD, C.lava, C.snowMt, C.forest, C.house, C.wall, C.ship, C.door, BIRCH, CHARRED, BASALT, ...OTHER_BLOCKS]);
@@ -185,13 +197,23 @@ function addFire({ g: map, W, H, C }) {
     const [toSulfur, toGlass] = [toKind(SULFUR), toKind(OBSIDIAN)];
     paint((c, i, n) => (([CINDER, ASH].includes(c) && toSulfur[i] < 3 + n) || ([CINDER, SULFUR, ASH].includes(c) && toGlass[i] < 3 + n) ? C.hot : undefined));
     const toFlow = stepsTo((i) => g[i] === C.lava && !place[i] && !beside(i).every((j) => g[j] === C.lava || g[j] === C.volcano), 4);
-    paint((c, i) => (toFlow[i] < 3 && !hard.has(c) ? CRUST : undefined));
+    paint((c, i) => (toFlow[i] < 3 && c !== C.lava && !hard.has(c) ? CRUST : undefined));
   };
   for (let round = 0; round < 3; round++) smooth();
   joinScraps(200);
   for (let round = 0; round < 2; round++) addStrips(), joinScraps(160);
 
-  // 3. A valley to every creature that is closed in: a winding one, that goes around the thickest parts.
+  // 3. The nest of the Dragon.
+  for (let i = 0; i < LAST; i++) {
+    const [x, y] = [xOf(i), yOf(i)];
+    const far = Math.hypot(x - NEST.x, y - NEST.y) + soft(x, y, 26, 91) * 10 + soft(x, y, 9, 92) * 4;
+    if (far >= NEST.floor + NEST.wall || [C.ground, C.volcano].includes(g[i])) continue;
+    mine[i] = 1;
+    g[i] = far >= NEST.floor ? DEAD : NEST_POOLS.some((p, k) => inPatch(x, y, p, 95 + k * 3, 0.4, 6)) ? C.lava : C.hot;
+  }
+  before[dragon] = 1;
+
+  // 4. A valley to every creature that is closed in: a winding one, that goes around the thickest parts.
   for (let round = 0; round < 60; round++) {
     const now = reach();
     const lost = points.find((i) => before[i] && !now[i] && toFire[i] < 14 && yOf(i) < SOUTH);
@@ -225,7 +247,7 @@ function addFire({ g: map, W, H, C }) {
   addStrips();
   joinScraps(130);
 
-  // 4. The geysers lie in the sulfur; and the green land of the neighbours starts with ash and dark grass.
+  // 5. The geysers lie in the sulfur; and the green land of the neighbours starts with ash and dark grass.
   for (let i = 0; i < LAST; i++) if (place[i] && g[i] === C.hot && Math.hypot(xOf(i) - GEYSERS[0], yOf(i) - GEYSERS[1]) < 40) g[i] = SULFUR;
   const toHeat = toKind(C.hot, C.superHot, DEAD, C.lava, CINDER, CRUST);
   for (let i = 0; i < LAST; i++) if (xOf(i) < EAST && !isPoint[i] && (green.has(g[i]) || g[i] === C.forest) && toFire[i] < 18 && toHeat[i] < 3) g[i] = ASH;

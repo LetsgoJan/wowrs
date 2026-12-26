@@ -78,7 +78,7 @@ describe("the rough map", () => {
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) lands.add(landAt(rough, x + dx, y + dy));
       return lands;
     };
-    expect([...around(1842, 84, 35)]).toEqual(["snow"]);
+    expect([...around(360, 486, 26)]).toEqual(["ash"]);
     expect(around(1568, 960, 6)).toContain("road"); // the way out of the starting zone
     for (const built of ["house", "pier", "road", "stone"]) {
       expect(around(1848, 1190, 45)).not.toContain(built);
@@ -104,7 +104,7 @@ describe("what is drawn on the map", () => {
 
   it("puts symbols on their own land, always the same", () => {
     const symbols = mapSymbols(rough, names);
-    const on = { tree: ["forest", "birch", "pines", "oldWood", "swamp", "scrub"], mountain: ["rock"], snowyMountain: ["snow"], wave: ["sea"] };
+    const on = { tree: ["forest", "birch", "pines", "oldWood", "swamp", "scrub", "whitePines"], mountain: ["rock"], snowyMountain: ["snow"], wave: ["sea"] };
     for (const kind of Object.keys(on)) expect(symbols.filter((s) => s.kind === kind).length).toBeGreaterThan(5);
     for (const s of symbols) expect(on[s.kind]).toContain(landAt(rough, s.x, s.y));
     expect(mapSymbols(rough, names)).toEqual(symbols);

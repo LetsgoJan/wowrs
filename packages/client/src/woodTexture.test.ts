@@ -12,13 +12,13 @@ const block = (code: string) => {
   for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) codes += x >= 8 && x < 32 && y >= 8 && y < 32 ? code : "g";
   return parseMap(SIDE, SIDE, `${codes.slice(0, -1)}P`);
 };
-const CODES = { birchWood: "И", pineWood: "Л", ancientWood: "Ц", charredWood: "Ф", swampWood: "Ы", thornScrub: "Џ" } as const;
+const CODES = { birchWood: "И", pineWood: "Л", ancientWood: "Ц", charredWood: "Ф", swampWood: "Ы", thornScrub: "Џ", snowyPineWood: "Қ" } as const;
 const blank = (width: number, height: number): ChunkPixels => ({ width, height, pixels: new Uint8ClampedArray(new ArrayBuffer(width * height * 4)).fill(200) });
 
 describe("the woods of Eldergrove", () => {
   it("block, and their floors do not", () => {
     for (const wood of WOODS) expect(BLOCKING_TERRAINS.has(wood), wood).toBe(true);
-    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow", "cinderField", "sulfurGround", "lavaCrust", "obsidianField"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
+    for (const floor of ["moss", "fernField", "ashGround", "reedBed", "duckweed", "tallGrass", "drySteppe", "flowerMeadow", "cinderField", "sulfurGround", "lavaCrust", "obsidianField", "tundra"] as const) expect(BLOCKING_TERRAINS.has(floor), floor).toBe(false);
   });
 
   it.each(WOODS)("%s: trees stand in it, all over it, and cover its edge", (wood) => {
@@ -102,7 +102,7 @@ describe("the floors of the Great Plain", () => {
 });
 
 describe("chunks", () => {
-  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"], ["swamp wood", "Ы"], ["reeds", "Ь"], ["duckweed", "Є"], ["thorn scrub", "Џ"], ["tall grass", "Ґ"], ["steppe", "Ї"], ["flowers", "Ў"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
+  it.each([["birch wood", "И"], ["ancient wood", "Ц"], ["charred wood", "Ф"], ["ferns", "Э"], ["ash", "Ъ"], ["swamp wood", "Ы"], ["reeds", "Ь"], ["duckweed", "Є"], ["thorn scrub", "Џ"], ["tall grass", "Ґ"], ["steppe", "Ї"], ["flowers", "Ў"], ["snowy pines", "Қ"], ["tundra", "Њ"]])("%s looks the same whichever chunk it is drawn in", (_name, code) => {
     const map = block(code);
     const whole = blank(400, 400);
     const part = blank(130, 90);

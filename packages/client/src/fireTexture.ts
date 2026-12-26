@@ -52,7 +52,7 @@ const pieceAt = (cx: number, cy: number, size: number, jitter: number, seed: num
   id: hash2(cx, cy, seed + 2),
 });
 /** The pieces that can be the nearest one somewhere in a square of `side` world units, or within `bend` of it. */
-function piecesNear(left: number, top: number, side: number, bend: number, size: number, jitter: number, seed: number): Piece[] {
+export function piecesNear(left: number, top: number, side: number, bend: number, size: number, jitter: number, seed: number): Piece[] {
   const pieces: Piece[] = [];
   for (let cy = Math.floor((top - bend) / size) - 1; cy <= Math.floor((top + side + bend) / size) + 1; cy++) {
     for (let cx = Math.floor((left - bend) / size) - 1; cx <= Math.floor((left + side + bend) / size) + 1; cx++) pieces.push(pieceAt(cx, cy, size, jitter, seed));
@@ -60,7 +60,7 @@ function piecesNear(left: number, top: number, side: number, bend: number, size:
   return pieces;
 }
 /** The nearest piece, how far the border with the next one is, and whether that border is on its lit side (below 0) or not. */
-function nearest(pieces: readonly Piece[], x: number, y: number): { piece: Piece; gap: number; side: number } {
+export function nearest(pieces: readonly Piece[], x: number, y: number): { piece: Piece; gap: number; side: number } {
   let [first, second] = [Infinity, Infinity];
   let [piece, next] = [pieces[0], pieces[0]];
   for (const p of pieces) {
@@ -73,7 +73,7 @@ function nearest(pieces: readonly Piece[], x: number, y: number): { piece: Piece
 }
 
 /** Paints every pixel of a tile with the color that `colorOf` gives for its place; `colorOf` is made once for every tile. */
-const painter = (tileColors: (left: number, top: number) => (x: number, y: number) => Rgb): TilePainter => (_map, tileX, tileY, chunk, px0, py0) => {
+export const painter = (tileColors: (left: number, top: number) => (x: number, y: number) => Rgb): TilePainter => (_map, tileX, tileY, chunk, px0, py0) => {
   const [left, top] = [tileX * TILE_SIZE, tileY * TILE_SIZE];
   const colorOf = tileColors(left, top);
   for (let ly = 0; ly < TILE_SIZE; ly++) for (let lx = 0; lx < TILE_SIZE; lx++) setPixel(chunk, px0 + lx, py0 + ly, ...colorOf(left + lx, top + ly));

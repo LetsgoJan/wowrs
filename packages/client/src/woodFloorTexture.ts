@@ -1,5 +1,6 @@
 import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { STEAM_REACH, VENT_CELL, cinderBits, glassShards, lavaBomb, steam } from "./fireTexture";
+import { tundraBerry, tundraIsBare, tundraStone } from "./frostTexture";
 import { hash2 } from "./grassTexture";
 import { flower, flowerGrows, flowerKindAt, meadowColor, meadowTuft, steppeTuft, steppeTuftGrows, strawColor, tallGrass, windAt } from "./plainTexture";
 import { valueNoise } from "./rockTexture";
@@ -9,7 +10,7 @@ import { visualTerrainAt } from "./terrainShape";
 
 /**
  * The floors of the woods of Eldergrove (moss, a field of ferns and ash) and of the Delta Marsh (reeds and duckweed). It also draws the plants of
- * the Great Plain (plainTexture.ts) and what lies on the floors of the Fire Lands and the Lava Lands (fireTexture.ts). All can be walked on, so they stay flat: the
+ * the Great Plain (plainTexture.ts) and what lies on the floors of the Fire Lands and the Lava Lands (fireTexture.ts) and on the tundra (frostTexture.ts). All can be walked on, so they stay flat: the
  * plants have a faint shadow only. Everything is derived from the position.
  */
 
@@ -194,6 +195,8 @@ export const FLOOR_PLANTS = {
   cinderBits: { terrain: "cinderField", cell: 9, chance: 0.5, make: cinderBits },
   lavaBomb: { terrain: "cinderField", cell: 46, chance: 0.6, make: lavaBomb },
   glassShards: { terrain: "obsidianField", cell: 40, chance: 0.55, make: glassShards },
+  tundraBerry: { terrain: "tundra", cell: 12, chance: 0.35, make: tundraBerry, grows: tundraIsBare },
+  tundraStone: { terrain: "tundra", cell: 26, chance: 0.5, make: tundraStone, grows: tundraIsBare },
   steam: { terrain: "sulfurGround", cell: VENT_CELL, chance: 0.7, make: steam, reach: STEAM_REACH },
 } as const satisfies Record<string, Plant>;
 export type FloorPlant = keyof typeof FLOOR_PLANTS;

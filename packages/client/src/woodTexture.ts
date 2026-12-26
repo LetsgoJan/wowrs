@@ -1,20 +1,20 @@
 import { TILE_SIZE, terrainAt, type GameMap, type Terrain } from "@prymoris/shared";
 import { hash2 } from "./grassTexture";
 import { valueNoise } from "./rockTexture";
-import { BLACK, Stamp, shade } from "./stamps";
+import { BLACK, Stamp, blend, shade } from "./stamps";
 import { hexToRgb, setPixel, type ChunkPixels, type Rgb, type TilePainter } from "./terrainChunks";
 
 /**
- * The woods besides the forest (see Map in docs/DESIGN.md): birch, pine, ancient and charred wood in Eldergrove, swamp wood in the Delta Marsh and thorn scrub on the Great Plain.
+ * The woods besides the forest (see Map in docs/DESIGN.md): birch, pine, ancient and charred wood in Eldergrove, swamp wood in the Delta Marsh, thorn scrub on the Great Plain and snowy pine wood in Frostpeak.
  * They block, like the forest. Everything is derived from the position. Every kind of tree is drawn a few times as a
  * stamp, and the stamps stand all over the wood.
  */
 
-export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood", "swampWood", "thornScrub"] as const satisfies readonly Terrain[];
+export const WOODS = ["birchWood", "pineWood", "ancientWood", "charredWood", "swampWood", "thornScrub", "snowyPineWood"] as const satisfies readonly Terrain[];
 export type Wood = (typeof WOODS)[number];
 
 /** The colors of the low-detail map: roughly what the woods look like from far away. */
-export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28", swampWood: "#485a40", thornScrub: "#5d6239" };
+export const WOOD_COLORS: Record<Wood, string> = { birchWood: "#66733f", pineWood: "#1f4035", ancientWood: "#34522d", charredWood: "#2f2a28", swampWood: "#485a40", thornScrub: "#5d6239", snowyPineWood: "#9db0b0" };
 
 /** The two colors of the ground between the trees. Little of it shows, so it is simple. */
 const GROUND: Record<Wood, readonly [string, string]> = {
@@ -24,6 +24,7 @@ const GROUND: Record<Wood, readonly [string, string]> = {
   charredWood: ["#363331", "#4c4845"],
   swampWood: ["#22362f", "#2f4a3e"], // dark water
   thornScrub: ["#4b4527", "#5d5430"],
+  snowyPineWood: ["#a3afb9", "#c3cdd5"],
 };
 
 /** Paints a tile of the ground of a wood. */
@@ -102,6 +103,34 @@ function pine(r: Random): Stamp {
     s.shape(0, 0, size, edge, (dx, dy, a) => {
       const rib = Math.cos((a + turn + k * 0.33) * spikes) * 0.09;
       return shade(color, 0.84 + k * 0.16 - ((dx + dy) / (size * Math.SQRT2)) * 0.24 + rib + noiseAt(dx + 99, dy + 99, 1, 1011) * 0.2);
+    });
+  });
+  return s;
+}
+
+const SNOWY_PINE_COLORS = ["#38564f", "#2f4c47", "#43615a"].map(hexToRgb);
+const [CROWN_SNOW, SNOW_SHADOW] = ["#dfe6eb", "#33414d"].map(hexToRgb);
+/** A pine with snow on its branches: most on the ends and on the side of the light. */
+function snowyPine(r: Random): Stamp {
+  const s = new Stamp(28);
+  const radius = 14 + r(1) * 5;
+  const color = pick(SNOWY_PINE_COLORS, r(2));
+  const spikes = 9 + Math.floor(r(3) * 3);
+  const star = (size: number, turn: number) => (a: number) => {
+    const part = ((((a + turn) * spikes) / (2 * Math.PI)) % 1 + 1) % 1;
+    return size * (0.66 + 0.68 * Math.abs(part - 0.5));
+  };
+  const turn = r(4) * 6;
+  s.shape(4, 5, radius, star(radius, turn), () => SNOW_SHADOW, 0.42);
+  [1, 0.74, 0.5, 0.27].forEach((part, k) => {
+    const size = radius * part;
+    const edge = star(size, turn + k * 0.33);
+    if (k > 0) s.shape(1, 2, size, edge, () => BLACK, 0.25);
+    s.shape(0, 0, size, edge, (dx, dy) => {
+      const lit = -(dx + dy) / (size * Math.SQRT2);
+      const out = Math.hypot(dx, dy) / size;
+      const snow = lit * 0.55 + (out - 0.62) * 0.9 + valueNoise(dx + 50 + r(5) * 99, dy + 50, 6, 1012).v * 0.5 + (k === 3 ? 0.35 : 0);
+      return blend(shade(color, 0.9 + k * 0.16 + lit * 0.22), shade(CROWN_SNOW, 0.95 + lit * 0.08), snow * 5);
     });
   });
   return s;
@@ -265,6 +294,7 @@ const KINDS: Record<Wood, Kind> = {
   charredWood: { cell: 3, make: charredTree },
   swampWood: { cell: 3, make: swampTree, below: swampRoots },
   thornScrub: { cell: 2, make: thornBush },
+  snowyPineWood: { cell: 2, make: snowyPine },
 };
 /** Ancient trees stand in squares of this many tiles. */
 const ANCIENT_CELL = 5;

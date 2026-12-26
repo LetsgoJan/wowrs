@@ -54,7 +54,7 @@ describe("zones", () => {
     const places: [string, number, number][] = [
       ["Driftmoor Coast", 1830, 970], ["Driftmoor Coast", 1570, 880], ["Driftmoor Coast", 1928, 457], ["Rocky Shore", 1530, 985], ["Rocky Shore", 1700, 1105],
       ["Eldergrove", 842, 824], ["Eldergrove", 1290, 770], ["Eldergrove", 560, 900], ["Delta Marsh", 985, 1085], ["The Great Plain", 250, 800],
-      ["Stonecrown", 860, 455], ["Stonecrown", 1713, 381], ["Stonecrown", 1380, 237], ["Frostpeak", 1125, 112], ["Frostpeak", 1842, 84], ["Fire Lands", 590, 350], ["Lava Lands", 525, 232],
+      ["Stonecrown", 860, 455], ["Stonecrown", 1713, 381], ["Stonecrown", 1380, 237], ["Frostpeak", 1125, 112], ["Frostpeak", 1842, 84], ["Fire Lands", 590, 350], ["Fire Lands", 360, 486], ["Lava Lands", 525, 232],
     ];
     for (const [name, x, y] of places) expect([x, y, zoneOf(x, y)]).toEqual([x, y, name]);
     expect(new Set(places.map(([name]) => name))).toEqual(new Set(TOWN_ZONES));
@@ -174,10 +174,11 @@ describe("the creatures of the lands around the town", () => {
   });
 
   it("belong to their land", () => {
-    const fire = ["Ember Wyrm", "Fire Elemental", "Fire Imp", "Hellhound", "Inferno Titan", "Lava Gollum", "Lava Serpent", "Magma Golem", "Obsidian Knight", "Phoenix", "Salamander", "Volcano Colossus"];
+    const fire = ["Dragon", "Ember Wyrm", "Fire Elemental", "Fire Imp", "Hellhound", "Inferno Titan", "Lava Gollum", "Lava Serpent", "Magma Golem", "Obsidian Knight", "Phoenix", "Salamander", "Volcano Colossus"];
     for (const zone of ["Fire Lands", "Lava Lands"]) for (const kind of kindsIn(zone)) expect([zone, fire.includes(kind)]).toEqual([zone, true]);
     expect(kindsIn("Delta Marsh")).toEqual(["Bog Troll", "Frog", "Hydra", "Kraken", "Leech", "Marsh Crocodile", "Mosquito", "Swamp Toad"]);
-    expect(kindsIn("Frostpeak")).toContain("Dragon");
+    expect(kindsIn("Fire Lands")).toContain("Dragon");
+    expect(kindsIn("Frostpeak")).not.toContain("Dragon");
     for (const zone of TOWN_ZONES) expect([zone, spawns.filter((m) => m.zone === zone).length > 15]).toEqual([zone, true]);
   });
 

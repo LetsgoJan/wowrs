@@ -69,6 +69,17 @@ describe("the land of the Fire Lands and the Lava Lands", () => {
     expect(borders(["superHotFloor"], ["cinderField", "sulfurGround", "ashGround"])).toEqual([]);
   });
 
+  it("has the nest of the Dragon, a wide floor with a wall around it", () => {
+    const dragons = TOWN_MAP.markers.filter((m) => m.type === "dragonSpawn");
+    expect(dragons.map((m) => [m.tileX, m.tileY])).toEqual([[366, 486]]);
+    const around = (radius: number, wanted: readonly Terrain[]) => {
+      const kinds = Array.from({ length: 72 }, (_, k) => terrain[Math.round(486 + radius * Math.sin((k * Math.PI) / 36)) * width + Math.round(360 + radius * Math.cos((k * Math.PI) / 36))]);
+      return kinds.filter((t) => wanted.includes(t)).length / kinds.length;
+    };
+    expect(around(12, ["hotFloor"])).toBe(1);
+    expect(Math.max(...[33, 34, 35, 36, 37].map((r) => around(r, ["inactiveVolcano"])))).toBeGreaterThan(0.6);
+  });
+
   it("leaves a way for a ball from the town to every creature, to most of them without burning floor", () => {
     const around = [-width - 1, -width, -width + 1, -1, 0, 1, width - 1, width, width + 1];
     /** The tiles that a ball from the town covers when it does not go over the floors in `not`. */
@@ -87,7 +98,7 @@ describe("the land of the Fire Lands and the Lava Lands", () => {
       return covered;
     };
     const creatures = TOWN_MAP.markers.filter((m) => zone[m.tileY * width + m.tileX] && NPC_TYPES.some((t) => t.spawnMarker === m.type));
-    expect(creatures.length).toBeGreaterThanOrEqual(133);
+    expect(creatures.length).toBeGreaterThanOrEqual(134);
     const all = reach([]);
     expect(creatures.filter((m) => !all[m.tileY * width + m.tileX]).map((m) => `${m.type} ${m.tileX}, ${m.tileY}`)).toEqual([]);
     const cool = reach(["superHotFloor"]);

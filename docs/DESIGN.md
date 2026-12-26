@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, and fireTerrain.cjs those of the Fire Lands and the Lava Lands (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, and frostTerrain.cjs those of Frostpeak (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -93,6 +93,9 @@
   | #c4b13c | sulfur ground | yes |
   | #2b2b36 | lava crust | yes |
   | #4b3f78 | obsidian field | yes |
+  | #9c8466 | tundra | yes |
+  | #5b8a80 | snowy pine wood | no |
+  | #5a9fc4 | icefall | no |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -225,7 +228,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, ancient, charred and swamp wood), thorn scrub, basalt columns, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, snowy pine, ancient, charred and swamp wood), thorn scrub, basalt columns, icefalls, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -278,6 +281,8 @@
   is behind them. A cinder field is dark cinders in soft ripples, with red bits and lumps of lava on it. Sulfur ground is grey clay with yellow sulfur around dark vents,
   some with a plume of steam. Lava crust is cooled lava in dark ropes, broken into slabs that here and there still glow in between: less than the super hot floor. An obsidian
   field is plates of black glass that catch the light, with splinters. These four are walkable and have no effect, also the glow of the crust.
+- Tundra is low moss and heather in dull green and red-brown, with patches of old snow, small stones and berries. It is walkable and has no effect: the old snow slows nobody.
+  Snowy pine wood is pine wood with snow on its branches. An icefall is a wall of broken glacier ice: pale blue blocks with deep blue cracks, partly under snow, that throws a shadow. Both block.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -531,11 +536,11 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands and the Lava Lands are laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands and Frostpeak are laid out this way; the other zones are older and do not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
-- To the mountains: grass, dark grass, heath or forest, stone, mountain. To the snow: heath, stone, snow.
+- To the mountains: grass, dark grass, heath or forest, stone, mountain. To the snow: heath, stone or dark grass, then tundra, snowy ground, snow drift.
 - Bog lies in heath, around ponds, or in the dark grass of the marsh.
 - Along a river in the marsh: water, shallow water, reeds, dark grass, swamp wood. Pools of duckweed lie in reeds, dark grass or swamp wood.
 - From the marsh to a forest: dark grass, then moss or forest. Swamp wood and bog never touch those.
@@ -544,6 +549,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - In the fire: lava, lava crust, then hot floor or obsidian. An active volcano, super hot floor, then hot floor or obsidian. Hot floor, then cinders or sulfur.
     Basalt columns and inactive volcanoes stand in any of these.
   - Out of the fire: hot floor or cinders, ash ground, then dark grass or steppe.
+  - In the snow: ice of a glacier, then an icefall or snowy ground. Snowy pines stand in snowy ground or tundra, snowy mountains in any of these.
+    Roads of stone may lie in the snow.
   - From the mountains or the fire to a plain: rock or ash ground, dry steppe, grass, then tall grass, a flower meadow or light grass. Thorn scrub stands in the
     steppe, or with dark grass around it.
   - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
@@ -552,7 +559,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - Behind a beach: sand, dunes, light grass, grass, dark grass, pine wood.
   - Moss and fields of ferns touch dark grass and wood, never grass or ash ground.
 - A cold shore, below the snow: snow, stone, shingle, sea. No sand and no grass.
-- Never next to each other: fire and green, grass and snow, forest or another wood and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
+- Never next to each other, anywhere on the map: snow (also ice, snowy mountains and snowy pines) and grass or a green wood. Between them lies tundra or rock.
+- Never next to each other: fire and green, forest or another wood and beach (sand, shingle, dunes, cliffs, mudflat), light grass and dark grass, heath and light grass.
 - What people made (roads, villages, fields) may lie in every landscape, and may have straight edges. Fields lie by a farm or a village.
 
 ### Driftmoor Coast
@@ -657,9 +665,10 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - in the Lava Lands: the Black Glass, obsidian around the Volcano Colossus and the arena of the Inferno Titan; and the Burning Heart, super hot floor between the great volcanoes;
   - a crust along all lava, and ranges of inactive volcanoes between the areas, with valleys through them.
   A narrow edge of rock lies between the Fire Lands and the green lands, open only where a road goes through.
-- Places in the Fire Lands: the obsidian spires, the geyser field, the old forge, the dragon bones, the burnt village and the nest of the Phoenix. In the Lava Lands: the
+- Places in the Fire Lands: the obsidian spires, the geyser field, the old forge, the dragon bones, the burnt village, the nest of the Phoenix and the nest of the Dragon: a crater of hot floor with pools of lava in the middle of the Fire Lands,
+  inside a wall of inactive volcano with one narrow way in. In the Lava Lands: the
   arena of the Inferno Titan, the Volcano Colossus and a hidden obsidian altar.
-- NPCs: Fire Imps, Lava Gollums, Fire Elementals, Salamanders, Magma Golems and Lava Serpents, and in their lairs Hellhounds, the Ember Wyrm and the Obsidian Knight.
+- NPCs: Fire Imps, Lava Gollums, Fire Elementals, Salamanders, Magma Golems and Lava Serpents, the Dragon in its nest, and in their lairs Hellhounds, the Ember Wyrm and the Obsidian Knight.
 
 ### Stonecrown
 - The rocky mountains between the Fire Lands and the town, and a second part between Frostpeak and the Driftmoor Coast. North of them, where the snow starts, is Frostpeak.
@@ -671,15 +680,18 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 
 ### Frostpeak
 - The snowy mountains in the north-east, with a branch down to the frozen lake (which is in no zone itself).
-- The valleys have snowy ground, with drifts of snow (which slow players, see Hazards) along the sides.
+- The land is laid out in big areas (packages/shared/scripts/frostTerrain.cjs; the river, the lakes, the roads, the places and the creatures keep their place):
+  - the Icefall, walls of ice north and south of the glacier; the Snowfields between the glacier and the fortress; the Mammoth Plain in the north-east;
+    the Frozen Valley from the fortress to the south; and the Giant's Snow around the throne in the east;
+  - woods of snowy pines and ranges of mountains between them, the High Ridges along the north edge of the map;
+  - tundra along the south: around the hot spring, the frozen lake and the lookout, and above the Driftmoor Coast.
+- Here and there lies a drift of snow (which slows players, see Hazards), never on a road.
 - Places (only scenery for now):
   - the glacier, in the west: a large field of ice, where the river begins;
   - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
     gates in the north and the south;
-  - the dragon's nest, in the north-east: a round crater of hot floor with pools of lava, inside a wall of
-    rock with one way in;
   - the crystal cave, the mammoth graveyard with Mammoths, the hot spring, the throne of the Frost Giant and the lookout of the Frost Archers above the town.
-- NPCs: Snow Foxes, Snow Leopards, Storm Spirits, Frost Wraiths, Yetis and Mammoths, the Dragon in its nest, and in their lairs the Sabertooth and the Ice Golem.
+- NPCs: Snow Foxes, Snow Leopards, Storm Spirits, Frost Wraiths, Yetis and Mammoths, and in their lairs the Sabertooth and the Ice Golem.
 
 ## Frelyord
 - Frelyord is a magic land, a round island in the sea. In the middle is a safe meadow (radius 46 tiles) with
@@ -2552,7 +2564,7 @@ The attack on the village:
   - Quests: Forty Paces.
   - Lands: set foot in Driftmoor Coast (Fishing Village, a secret: the pirate outpost), Rocky Shore (The Cape), Eldergrove (Forest Lake,
     Lumber Camp, The Ancient Tree), Delta Marsh, The Great Plain, Stonecrown (Mountain Lake, Abandoned Mine, The Ruin), Frostpeak (The
-    Glacier, The Fortress, a secret: the dragon's nest), Fire Lands and Lava Lands. Who found The Swamp, that is gone, has found the Delta Marsh.
+    Glacier, The Fortress), Fire Lands (a secret: the dragon's nest) and Lava Lands. Who found The Swamp, that is gone, has found the Delta Marsh.
   - Frelyord: unlock teleporting, and the spell of each altar.
   - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses, and
     without the Giant, who cannot really be defeated). Choosing it lists them, with how

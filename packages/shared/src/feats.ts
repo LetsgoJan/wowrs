@@ -63,7 +63,7 @@ export const BOARD_PLACES: readonly BoardPlace[] = [
   { name: "Abandoned Mine", land: "Stonecrown", x: 1058, y: 309, radius: 42 },
   { name: "The Glacier", land: "Frostpeak", x: 1125, y: 112, radius: 62 },
   { name: "The Fortress", land: "Frostpeak", x: 1520, y: 163, radius: 32 },
-  { name: "Dragon's Nest", land: "Frostpeak", x: 1842, y: 84, radius: 42, secret: true },
+  { name: "Dragon's Nest", land: "Fire Lands", x: 360, y: 486, radius: 38, secret: true },
 ];
 
 /** The names of the land and the places of the board where this is (units). */

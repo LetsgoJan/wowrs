@@ -23,8 +23,8 @@ export function tabFor(player: Whereabouts | null): MapTab {
   return player?.mapId === "frelyord" ? "frelyord" : "town";
 }
 
-/** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town: it would give away the dragon's nest. */
-export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "straw", "steppe", "flowers", "scrub", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava", "cinder", "sulfur", "basalt", "glass"] as const;
+/** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town. */
+export const LANDS = ["sea", "shallow", "sand", "dune", "shingle", "chalk", "grass", "meadow", "moor", "heath", "bog", "mud", "marsh", "field", "forest", "birch", "pines", "oldWood", "burntWood", "moss", "ferns", "swamp", "reeds", "straw", "steppe", "flowers", "scrub", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava", "cinder", "sulfur", "basalt", "glass", "tundra", "whitePines"] as const;
 export type Land = (typeof LANDS)[number];
 
 const LAND_OF: Record<Terrain, Land> = {
@@ -62,6 +62,9 @@ const LAND_OF: Record<Terrain, Land> = {
   sulfurGround: "sulfur",
   lavaCrust: "ash",
   obsidianField: "glass",
+  tundra: "tundra",
+  snowyPineWood: "whitePines",
+  icefall: "ice",
   rock: "rock",
   stone: "stone",
   snowyMountain: "snow",
@@ -107,8 +110,8 @@ const SECRETS: readonly { from: readonly [number, number]; to: readonly [number,
   // The pirate outpost, with its pier and ship.
   { from: [1802, 1165], to: [1875, 1190], radius: 32, hide: ["road", "stone", "meadow", "house"], as: "grass" },
   { from: [1860, 1190], to: [1925, 1195], radius: 14, hide: ["pier"], as: "sea" },
-  // The nest of the dragon.
-  { from: [1842, 84], to: [1843, 84], radius: 48, hide: ["rock", "stone"], as: "snow" },
+  // The nest of the dragon, with its pools of lava.
+  { from: [360, 486], to: [361, 486], radius: 34, hide: ["lava"], as: "ash" },
   // The wreck on the beach.
   { from: [1555, 1070], to: [1590, 1070], radius: 22, hide: ["pier", "house"], as: "sand" },
 ];
@@ -304,7 +307,7 @@ export interface MapSymbol {
   scale: number;
 }
 
-const SYMBOL_ON: Partial<Record<Land, MapSymbol["kind"]>> = { forest: "tree", birch: "tree", pines: "tree", oldWood: "tree", swamp: "tree", scrub: "tree", rock: "mountain", snow: "snowyMountain", sea: "wave" };
+const SYMBOL_ON: Partial<Record<Land, MapSymbol["kind"]>> = { forest: "tree", birch: "tree", pines: "tree", oldWood: "tree", swamp: "tree", scrub: "tree", whitePines: "tree", rock: "mountain", snow: "snowyMountain", sea: "wave" };
 /** Tiles between the symbols of a kind, and the room (half the width, and the height) each needs. */
 const SYMBOL_ROOM: Record<MapSymbol["kind"], { every: number; half: number; height: number }> = {
   tree: { every: 24, half: 7, height: 13 },
