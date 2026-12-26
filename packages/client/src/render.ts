@@ -38,6 +38,7 @@ import { drawStatsPanel } from "./statsPanel";
 import { drawBattleWall } from "./battleWall";
 import { drawTerrain } from "./terrain";
 import { drawFountainWater } from "./landmarkSprites";
+import { drawMovingScenery } from "./scenery";
 import { drawLabels } from "./labels";
 import type { Obstacle } from "./labelLayout";
 import { FacingTracker, NPC_OUTLINE, PLAYER_OUTLINE, drawFigure } from "./figure";
@@ -181,6 +182,7 @@ export function render(
   if (work) drawWork(ctx, work, timeMs);
   drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
   drawFountainWater(ctx, map, timeMs);
+  drawMovingScenery(ctx, map, camX, camY, width / zoom, height / zoom, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, world.width, world.height);

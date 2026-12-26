@@ -466,6 +466,9 @@
   forest lake and Eldergrove, to the Delta Marsh, where it splits into many arms that end in the sea. It blocks as water; there are four
   bridges over it: in Frostpeak, on the main road of Stonecrown, west of the town and in the south of Eldergrove.
 - Trails lead somewhere: to a place, to another trail, or to a lair. A lair is a clearing at the end of a trail where always the same kind of creature lives.
+- The most striking places have a drawing of their own over the tiles they are built of, only to look at (what blocks is in the tiles): the windmill with sails that turn, the tents of the
+  nomads, the skeletons of the whale, the dragon and the mammoths, the graves, the closed gate of the city, the lone oak, the gallows tree, giant mushrooms, the Moonwell, crystals, the
+  nest of the Phoenix, webs, two thrones, the obsidian altar, the old forge, the mark in the Titan's Arena, and steam above the hot spring and the geysers.
 - The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
   Creatures of a lair stay at the end of their own trail.
 

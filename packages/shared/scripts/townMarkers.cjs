@@ -115,6 +115,8 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
   for (let y = 776; y < 980; y++) for (let x = 466; x < 694; x++) if (old[y * OW + x] === C.forest) g[y * W + x + 980] = C.forest;
   // The lighthouse is a landmark (see src/landmarks.ts): it stands on open ground.
   for (let y = 446; y < 462; y++) for (let x = 1921; x < 1937; x++) if (Math.hypot(x - 1928, y - 454) < 7.5) g[y * W + x] = C.stone;
+  // The gallows tree itself.
+  for (let y = 994; y < 1005; y++) for (let x = 1660; x < 1671; x++) if (Math.hypot(x - 1665, y - 999) < 2.7) g[y * W + x] = C.forest;
   // A pond is deep: shallow water only lies along deep water.
   const seen = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) {
