@@ -43,7 +43,7 @@
   by hand: a script (packages/shared/scripts/generateFrelyord.ts) draws it, always the same from the same seed
   (`npm run generate:frelyord -w @prymoris/shared` draws it and generates the map). The image of the town is made the same way:
   packages/shared/scripts/drawTown.cjs draws the land, starting from the map as it was before it grew (town-before.png), and
-  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, and frostTerrain.cjs those of Frostpeak (`npm run generate:town -w @prymoris/shared`). It also draws
+  townMarkers.cjs puts the special points and the creatures on it, and coastTerrain.cjs gives the coast its dunes, shingle, cliffs, heath, bog, mudflat, salt marsh and grain fields, and eldergroveTerrain.cjs lays out the woods and floors of Eldergrove, marshTerrain.cjs those of the Delta Marsh, plainTerrain.cjs those of the Great Plain, fireTerrain.cjs those of the Fire Lands and the Lava Lands, frostTerrain.cjs those of Frostpeak, and stoneTerrain.cjs those of Stonecrown (`npm run generate:town -w @prymoris/shared`). It also draws
   docs/sketches/map-update.svg: the map with a number and a name for every place.
 - Pixel colors:
 
@@ -96,6 +96,9 @@
   | #9c8466 | tundra | yes |
   | #5b8a80 | snowy pine wood | no |
   | #5a9fc4 | icefall | no |
+  | #b8a68e | scree slope | yes |
+  | #86a860 | mountain meadow | yes |
+  | #7a5c48 | layered rock | no |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -228,7 +231,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, snowy pine, ancient, charred and swamp wood), thorn scrub, basalt columns, icefalls, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, snowy pine, ancient, charred and swamp wood), thorn scrub, basalt columns, icefalls, layered rock, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -283,6 +286,8 @@
   field is plates of black glass that catch the light, with splinters. These four are walkable and have no effect, also the glow of the crust.
 - Tundra is low moss and heather in dull green and red-brown, with patches of old snow, small stones and berries. It is walkable and has no effect: the old snow slows nobody.
   Snowy pine wood is pine wood with snow on its branches. An icefall is a wall of broken glacier ice: pale blue blocks with deep blue cracks, partly under snow, that throws a shadow. Both block.
+- A scree slope is loose, sharp stones of two sizes, lighter than the floor of stone. A mountain meadow is short, pale grass with bare stone, small stones and small flowers.
+  Both are walkable and have no effect. Layered rock is brown rock in steps, with a flat, cracked top; it blocks and throws a shadow.
 - The edges between terrains do not follow the square tiles: tiles are connected diagonally
   where possible. A corner of a tile is cut off when the two tiles beside that corner (e.g. the
   one above and the one to the right) have the same other terrain and the tile diagonally across
@@ -536,7 +541,7 @@
 
 ### Order of landscapes
 Which landscape may border on which. New maps and changes of a map follow it (see "Changing a map" in CLAUDE.md).
-The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands and Frostpeak are laid out this way; the other zones are older and do not all follow it yet.
+The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Lands, the Lava Lands, Frostpeak and Stonecrown are laid out this way; the other land is older and does not all follow it yet.
 - From the sea to the land: deep water, shallow water, sand or shingle, dunes, light grass, grass. Cliffs stand between beach and light grass.
 - From the sea into a bay: shallow water, mudflat, salt marsh, dark grass, grass.
 - From grass to something darker: a strip of dark grass lies between grass and forest, heath, salt marsh or stone.
@@ -554,6 +559,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - From the mountains or the fire to a plain: rock or ash ground, dry steppe, grass, then tall grass, a flower meadow or light grass. Thorn scrub stands in the
     steppe, or with dark grass around it.
   - From the mountains: rock, pine wood, dark grass or forest. Pines may stand right against the rock.
+  - In the mountains: rock or layered rock, scree, then stone or a mountain meadow. Between a meadow and stone lies scree.
+  - Out of the mountains: scree or a mountain meadow, dark grass, then forest or grass. To the fire: scree, then ash ground or hot floor. To the snow: scree or a meadow, tundra, snowy ground.
   - From the meadows: grass, dark grass, birch wood, forest.
   - To the heart of an old forest: grass, dark grass, moss with ancient wood.
   - Behind a beach: sand, dunes, light grass, grass, dark grass, pine wood.
@@ -673,7 +680,13 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 ### Stonecrown
 - The rocky mountains between the Fire Lands and the town, and a second part between Frostpeak and the Driftmoor Coast. North of them, where the snow starts, is Frostpeak.
 - The mountain pass: a road from the middle of the map to the north edge. It ends at the wall of a city with a closed gate: that city comes later. Nobody can get past it.
-- Between the rocks is a network of valleys, ravines and glades, with grass, dark grass and stone. It is quieter than the forest.
+- The land is laid out in big areas, with ranges of mountains and layered rock between them (packages/shared/scripts/stoneTerrain.cjs; the river, the lake, the roads, the places and
+  the creatures keep their place). It is quieter than the forest.
+  - West of the river: the Thunder Crags (layered rock and scree) around Thunder Peak, with the Goat Meadows below them; the Grey Slopes, one big slope of scree on both sides of the pass;
+    the King's Stone around the hall of the Mountain King; two mountain meadows, the Mine Slopes and the High Pastures; and in the south the Pine Foot, dark grass with
+    pines around the ruin, that goes over into Eldergrove.
+  - The part with the lake: the Lake Vale, a mountain meadow on both sides of the river.
+  - The eastern part: the Eastern Shelf, a meadow between layered rocks, and the Heath Edge, a narrow slope of scree along the heath of the Driftmoor Coast, with closed mountains south of it.
 - Places (only scenery for now): the mountain lake, the abandoned mine, the ruin, the broken pass gate, the hall of the Mountain King and Thunder Peak with the Thunderbird.
 - NPCs: Mountain Goats, Harpies, Mountain Trolls, Stone Golems, Storm Spirits, Cave Bears, Granite Golems and Griffins, and in their lairs the Basilisk, the Burrower, a Djinn and
   the Tempest Lord. On the roads inside the mountains, other than those of ground and the pass, players do come within the aggro range of NPCs.

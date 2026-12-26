@@ -444,7 +444,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
             ["Rocky Shore", "25 to 60", "South of the Driftmoor Coast. Rocks around the way in for ships"],
             ["Delta Marsh", "25 to 60", "Where the river meets the sea. A marsh full of leeches, toads and crocodiles"],
             ["The Great Plain", "30 to 60", "Far in the west. Quiet, open grass"],
-            ["Stonecrown", "40 to 70", "North-west of the town. Valleys between the rocks, and a mountain pass with a closed city gate"],
+            ["Stonecrown", "40 to 70", "North-west of the town. Slopes of loose stones and meadows between the mountains, and a mountain pass with a closed city gate"],
             ["Frostpeak", "40 to 80", "North of the town. Snow, a glacier, a frozen lake and an old fortress"],
             ["Fire Lands", "40 to 80", "In the north-west. Dark land with rivers of lava and small volcanoes, and the nest of the Dragon"],
             ["Lava Lands", "50 to 95", "In the middle of the Fire Lands. Great volcanoes, rivers of lava, and fire that shoots at you"],

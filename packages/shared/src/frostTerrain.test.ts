@@ -9,7 +9,7 @@ const beside = (i: number) => [i % width > 0 ? i - 1 : i, i % width < width - 1 
 
 const SNOW = ["snow", "snowyGround", "snowyMountain", "frozenLake", "snowyPineWood", "icefall"] as const;
 const GREEN = [
-  "grass", "lightGrass", "darkGrass", "tallGrass", "flowerMeadow", "moss", "fernField", "saltMarsh", "reedBed",
+  "grass", "lightGrass", "darkGrass", "tallGrass", "flowerMeadow", "moss", "fernField", "saltMarsh", "reedBed", "mountainMeadow",
   "forest", "birchWood", "pineWood", "ancientWood", "swampWood", "thornScrub",
 ] as const;
 
