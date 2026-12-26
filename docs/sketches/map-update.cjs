@@ -2,7 +2,7 @@
 const fs=require('fs');const {PNG}=require('pngjs');
 const src=PNG.sync.read(fs.readFileSync(__dirname+'/../town.png'));
 const OW=980,W=1960,H=1250,OX=980;
-const C={water:0x0072ff,ground:0x745e24,stone:0x484746,rock:0x000000,dark:0x093916,light:0x14e70f,grass:0x21a81e,forest:0x4e4a07,hot:0x3b0511,superHot:0x840823,ash:0x1f090e,volcano:0x843c26,lava:0xf17611,snowMt:0x818181,snow:0xffffff,snowGr:0xe0e0e0,sand:0xfffb00,shallow:0x4cc8b5,house:0xa0522d,wall:0x5d3a1a,pier:0xc19a6b,ship:0x6b4226,ice:0xa5f2f3};
+const C={water:0x0072ff,ground:0x745e24,stone:0x484746,rock:0x000000,dark:0x093916,light:0x14e70f,grass:0x21a81e,forest:0x4e4a07,hot:0x3b0511,superHot:0x840823,ash:0x1f090e,volcano:0x843c26,lava:0xf17611,snowMt:0x818181,snow:0xffffff,snowGr:0xe0e0e0,sand:0xfffb00,shallow:0x4cc8b5,house:0xa0522d,wall:0x5d3a1a,pier:0xc19a6b,ship:0x6b4226,ice:0xa5f2f3,door:0x7b3f00};
 const known=new Set(Object.values(C));
 const old=new Int32Array(OW*H);
 for(let i=0;i<OW*H;i++)old[i]=(src.data[i*4]<<16)|(src.data[i*4+1]<<8)|src.data[i*4+2];
@@ -421,6 +421,21 @@ skip.clear();console.log('again');link();
  const f=wideFlood();for(const[x,y,name]of[...POI.flatMap(a=>a[1].map(p=>[p[0],p[1],p[3]])),...LAIRS]){let o=0;for(let b=-16;b<=16;b++)for(let a=-16;a<=16;a++)if(f[(y+b)*W+x+a])o++;if(o<25)console.log('NOT REACHED',name,o)}}
 
 }
+// the wall of a city that comes later, with a closed gate: the end of the road through the pass
+{const box=(x,y,w,h,c)=>{for(let b=0;b<h;b++)for(let a=0;a<w;a++)set(x+a,y+b,c)},Y=24;let l=1e9,r=0;
+ for(let x=930;x<1030;x++)if(get(x,Y+3)===C.ground){l=Math.min(l,x);r=Math.max(r,x)}
+ // the side trail joins the pass in front of the gate instead of behind it
+ for(let y=0;y<30;y++)for(let x=918;x<968;x++)if(get(x,y)===C.snowGr||get(x,y)===C.snow)set(x,y,C.snowMt);
+ stroke([[908,33],[916,42],[928,47],[940,49]],2.6,c=>(c===C.snowMt||c===C.rock)?C.snowGr:null);
+ const m=(l+r)>>1,x0=m-62,x1=m+58;
+ for(let y=0;y<Y+4;y++)for(let x=x0;x<=x1;x++)if(y<Y)set(x,y,C.stone);
+ box(m-3,0,7,Y,C.ground);
+ for(const[x,y,w,h]of[[-52,3,13,9],[-33,2,11,12],[-17,5,9,8],[9,3,12,10],[27,5,10,8],[42,2,11,11]])box(m+x,y,w,h,C.house);
+ box(x0,Y-4,x1-x0+1,6,C.rock);// the wall
+ for(const x of[-62,-36,28,50])box(m+x,Y-7,9,12,C.rock);// towers
+ for(const x of[-15,6]){box(m+x,Y-8,10,14,C.rock);box(m+x+3,Y-4,4,5,C.stone)}// the gatehouse
+ box(m-5,Y-4,11,6,C.door);box(m,Y-4,1,6,C.rock);// two closed doors
+ const open=flood();for(let x=0;x<W;x++)for(let y=0;y<Y-8;y++)if(x>=x0&&x<=x1&&open[y*W+x])throw new Error('a way past the gate at '+x+','+y);console.log('gate at',m,Y,'closed')}
 const p=new PNG({width:W,height:H});for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255;p.data[i*4+3]=255}
 const buf=PNG.sync.write(p);fs.writeFileSync(process.argv[2]+'/base.png',buf);
 const L=[[615,62,'LAVA LANDS',32],[215,130,'FIRE LANDS',32],[640,410,'FIRE LANDS',28],[1100,40,'FROSTPEAK',34],[1090,390,'STONECROWN',34],[165,690,'THE GREAT PLAIN',34],[665,955,'ELDERGROVE',44],[1035,1155,'DELTA MARSH',26],[1449,595,'DRIFTMOOR',32],[1775,620,'DRIFTMOOR COAST',28],[1530,1045,'ROCKY SHORE',32],[1540,1108,'sailing pass',22],[1428,435,'Quarry',23],[1590,475,'Ice sawer',23],[1560,250,'Frostpeak spur',24],[1290,560,'Fishing',23],[1640,745,'Woodcutter',23],[842,858,'Ancient tree',22],[900,250,'Mountain pass',24],[1120,112,'Glacier',22],[1570,880,'Starting zone',22],[1850,985,'Fishing village',22],[1290,140,'River source',22]];
@@ -433,6 +448,7 @@ const HIDE=new Set(['Ancient tree','Glacier','Fishing village','River source']);
 const cols=[[0],[1,2],[3,4,5],[6,7,8]],CW=W/4;let legend='',bottom=0;
 cols.forEach((ids,c)=>{let y=H+88;for(const id of ids){const[area,list]=POI[id];legend+='<text x="'+(c*CW+22)+'" y="'+y+'" font-size="20" fill="#fff" font-weight="700">'+esc(area)+'</text>';y+=32;
  for(const p of list){legend+='<g text-anchor="middle" font-weight="700">'+pin(c*CW+38,y-1,p[2],p.n,p[5])+'</g><text x="'+(c*CW+62)+'" y="'+(y-3)+'" font-size="16" fill="#fff" font-weight="700">'+esc(p[3])+'</text><text x="'+(c*CW+62)+'" y="'+(y+14)+'" font-size="13" fill="#c8ccd2">'+esc(p[4])+'</text>';y+=39}y+=22}bottom=Math.max(bottom,y)});
+L.push([978,62,'City gate (closed)',20]);
 // nothing strong lives near the town and the starting zone
 const SWAP={'1717,944':'Goblin','1480,1038':'Crow','1479,777':'Wolf','1359,799':'Wolf','753,446':'Tempest Lord','1198,566':'Djinn','775,1091':'Wyvern'};
 for(const k in SWAP){const l=LAIRS.find(l=>l[0]+','+l[1]===k);if(!l)throw new Error('no lair at '+k);l[2]=SWAP[k]}
