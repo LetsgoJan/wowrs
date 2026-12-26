@@ -170,5 +170,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-26",
     "title": "A new Eldergrove",
     "text": "Eldergrove\n- The great forest looks completely new, with different woods in every part of it.\n- Walk through light birch woods near Driftmoor, dark pine woods by the mountains, and burnt woods on plains of ash by the Fire Lands.\n- Around the ancient tree stands a very old wood, with huge trees on soft moss. There are also wide fields of ferns.\n- The forest is more open than before. Roads, special places and creatures are where they were.\n- The world map shows the new woods in their own colors.\n\nCreatures\n- Weak creatures now come back sooner after you defeat them, the weakest after 5 seconds.\n- Strong creatures take longer to come back, up to a minute.\n- The Dragon still comes back quickly, so you can keep trying for its treasure."
+  },
+  {
+    "version": "0.0.33",
+    "date": "2026-12-26",
+    "title": "The whole world looks new",
+    "text": "The lands\n- After Eldergrove, all the other lands around Driftmoor look new too. Each has its own kinds of land, in big areas that flow into each other.\n- The Delta Marsh has reeds, swamp woods and pools full of duckweed. A new footbridge in the south helps you across the river.\n- The Great Plain goes from dry steppe in the north to tall grass and fields of flowers.\n- The Fire Lands and the Lava Lands have fields of cinders, yellow sulfur, black glass and columns of basalt.\n- Frostpeak has snowy pines, frozen waterfalls and open tundra between the snow and the green lands.\n- Stonecrown has mountain meadows, slopes of loose stones and cliffs in layers. The Rocky Shore has a wide moor and beaches of pebbles.\n- The world map shows all of this in new colors.\n\nAround Driftmoor\n- The lake outside the west gate is bigger. You can fish along the whole new pier.\n- Mountains now stand around the camp of the Frost Archers, so you do not walk in by accident.\n\nRoads\n- Roads have no more gaps or odd loose ends, and the roads at the town gates fit.\n- More trails now lead somewhere, such as to the mountain lake.\n\nCreatures\n- The Dragon has left the snow. Its new nest is somewhere much hotter."
   }
 ];
