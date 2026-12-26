@@ -1273,14 +1273,14 @@ combat style. Armour does nothing yet and is not shown.
   Damage does not have to be a whole number, so XP does not either.
 - Only damage actually dealt counts. When more damage comes in than the target has health left,
   the attackers share the remaining health proportionally to their damage.
-- Repeat XP (against killing the same NPCs over and over, or hurting them and letting them reset): a player gets only
-  50% of the XP from an NPC of a spawn where, in the last 2 minutes, it killed one (it was one of those that fought it),
-  or one reset after a fight with it. A reset is an NPC that goes home without dying after the player damaged it: it
+- Repeat XP (against killing the same NPCs over and over, or hurting them and letting them reset): every time a
+  player killed the NPC of a spawn (it was one of those that fought it), or it reset after a fight with the player, the player gets
+  10% less XP from the next one there: 100% from the first, 90% from the second, 10% from the tenth, and nothing after that. A reset is an NPC that goes home without dying after the player damaged it: it
   ran back home (leash), it evaded (see Evading), or it was stuck on its way home (see NPC behaviour). "The same NPC"
-  is its spawn: the NPC that respawns there counts too, an NPC of the same type on another spawn does not. Every new
-  kill or reset starts the 2 minutes over; it does not stack (it stays 50%). Whether a player gets 50% is decided at its
+  is its spawn: the NPC that respawns there counts too, an NPC of the same type on another spawn does not. It
+  ends 2 minutes after the last kill or reset there: then the player gets full XP again, and it starts anew. How much XP a player gets is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
-  recently: you get only 50% XP from it for 1 more minute.". Only XP is halved: kills, drops and quests are not.
+  recently: you get only 90% XP from it for 1 more minute." or "... you get no XP from it ...". Only XP gets less: kills, drops and quests are not.
   NPCs that do not respawn (of quests), bosses (see NPCs) and the baby NPCs around the starter town (not the Baby Giant) always
   give full XP. A kill that counts for its bounty (see
   Bounties) ends it at once for all NPCs, for that player. It is kept per character (also when it leaves and comes
@@ -1907,7 +1907,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - A kill counts for every player that fought the NPC, like for the leaderboard. After the last one: "Your bounty is done!
   Collect your coins from the Captain in the barracks."
 - Every kill that counts gives extra XP at once: 50% of the health of the NPC, in the active element and combat style.
-- Every kill that counts also ends the 50% of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
+- Every kill that counts also ends the lower XP of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
   the one it just killed, and from then on for one it is still fighting. A kill that does not count (another kind, one that already
   counted, or after the last) does not.
 - The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).

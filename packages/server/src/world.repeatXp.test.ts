@@ -37,7 +37,7 @@ function setup() {
 }
 
 describe("World: repeat XP", () => {
-  it("a player gets half the XP from the next NPC of a spawn it killed in the last 2 minutes, and is told why", () => {
+  it("a player gets 10% less XP from the next NPC of a spawn it killed in the last 2 minutes, and is told why", () => {
     const { world, clock } = setup();
     world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth); // dead: all its health is XP
@@ -46,8 +46,8 @@ describe("World: repeat XP", () => {
     ticks(world, NPC_RESPAWN_MS);
     moveTo(world, CENTER);
     expect(notices(world)).toEqual([]);
-    expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth / 2);
-    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 50% XP from it for 2 more minutes."]);
+    expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth * 0.9);
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 90% XP from it for 2 more minutes."]);
     // That kill started the 2 minutes over; after them, full XP again.
     clock.ms += REPEAT_XP_MS;
     moveTo(world, CENTER - 1000);
@@ -55,6 +55,16 @@ describe("World: repeat XP", () => {
     moveTo(world, CENTER);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth);
     expect(notices(world)).toEqual([]);
+  });
+
+  it("the NPC of a spawn the player killed 10 times gives no XP any more, and the player is told", () => {
+    const { world } = setup();
+    const id = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+    const spawn = (world as unknown as { npcs: { spawnKey(id: string): string } }).npcs.spawnKey(id);
+    for (let i = 0; i < 10; i++) world.repeatXp.mark(balls(world).get("a")!.name, spawn, "killed");
+    expect(gained(world, 10_000)).toBe(0);
+    expect(balls(world).get("a")!.counts!["kill:Goblin"]).toBe(1);
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get no XP from it for 2 more minutes."]);
   });
 
   it("an NPC that is home again after a fight forgets who fought it: only who kills it later gets the kill", () => {
@@ -77,18 +87,18 @@ describe("World: repeat XP", () => {
     expect(balls(world).get("a")!.counts?.["kill:Goblin"]).toBeUndefined();
   });
 
-  it("after it evades (a reset), the player that fought it gets half the XP from it", () => {
+  it("after it evades (a reset), the player that fought it gets 10% less XP from it", () => {
     const { world } = setup();
     world.spawnNpcAt({ ...DUMMY, speed: 0 }, CENTER + TOUCH, CENTER);
     const full = gained(world, 1000);
     expect(full).toBeGreaterThan(0);
     // It deals no damage and does not move: it evades, and is home (and whole) right away.
     ticks(world, CHEESE_MS);
-    expect(gained(world, 1000)).toBeCloseTo(full / 2);
-    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 50% XP from it for 2 more minutes."]);
+    expect(gained(world, 1000)).toBeCloseTo(full * 0.9);
+    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 90% XP from it for 2 more minutes."]);
   });
 
-  it("after it ran home without dying (leash), the player that fought it gets half the XP from it; another player full XP", () => {
+  it("after it ran home without dying (leash), the player that fought it gets 10% less XP from it; another player full XP", () => {
     const { world } = setup();
     world.addPlayer("b", "Bob");
     balls(world).get("b")!.x = CENTER - 1000;
@@ -99,7 +109,7 @@ describe("World: repeat XP", () => {
     moveTo(world, CENTER - 1000);
     ticks(world, 200);
     moveTo(world, CENTER);
-    expect(gained(world, 1000)).toBeCloseTo(full / 2);
+    expect(gained(world, 1000)).toBeCloseTo(full * 0.9);
     expect(notices(world)).toHaveLength(1);
     // Bob never fought it: he gets full XP from it.
     moveTo(world, CENTER - 1000);
@@ -121,12 +131,12 @@ describe("World: repeat XP", () => {
     expect(notices(world)).toEqual([]);
   });
 
-  it("the Baby Giant is not one of the babies: half the XP after a reset", () => {
+  it("the Baby Giant is not one of the babies: 10% less XP after a reset", () => {
     const { world } = setup();
     world.spawnNpcAt({ ...DUMMY, name: "Baby Giant", speed: 0 }, CENTER + TOUCH, CENTER);
     const full = gained(world, 1000);
     ticks(world, CHEESE_MS);
-    expect(gained(world, 1000)).toBeCloseTo(full / 2);
+    expect(gained(world, 1000)).toBeCloseTo(full * 0.9);
   });
 
   it("an NPC that does not respawn (of a quest) always gives full XP", () => {

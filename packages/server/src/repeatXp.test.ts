@@ -12,7 +12,7 @@ describe("RepeatXp", () => {
     const c = clock();
     const r = new RepeatXp(c.now);
     r.mark("Alice", "frelyord:10,20", "killed");
-    expect(r.check("Alice", "frelyord:10,20")).toEqual({ reason: "killed", msLeft: REPEAT_XP_MS });
+    expect(r.check("Alice", "frelyord:10,20")).toEqual({ reason: "killed", percent: 90, msLeft: REPEAT_XP_MS });
     expect(r.check("Alice", "frelyord:10,21")).toBeNull();
     expect(r.check("Bob", "frelyord:10,20")).toBeNull();
     c.ms = REPEAT_XP_MS - 1;
@@ -28,7 +28,21 @@ describe("RepeatXp", () => {
     c.ms = REPEAT_XP_MS - 60_000;
     r.mark("Alice", "s", "reset");
     c.ms = 2 * (REPEAT_XP_MS - 60_000);
-    expect(r.check("Alice", "s")).toEqual({ reason: "reset", msLeft: 60_000 });
+    expect(r.check("Alice", "s")).toEqual({ reason: "reset", percent: 80, msLeft: 60_000 });
+  });
+
+  it("gives 10% less every time, nothing after 10 times, and full XP again when the time ran out", () => {
+    const c = clock();
+    const r = new RepeatXp(c.now);
+    const percents = Array.from({ length: 12 }, () => {
+      r.mark("Alice", "s", "killed");
+      return r.check("Alice", "s")!.percent;
+    });
+    expect(percents).toEqual([90, 80, 70, 60, 50, 40, 30, 20, 10, 0, 0, 0]);
+    c.ms = REPEAT_XP_MS;
+    expect(r.check("Alice", "s")).toBeNull();
+    r.mark("Alice", "s", "killed");
+    expect(r.check("Alice", "s")!.percent).toBe(90);
   });
 
   it("clear: the player gets full XP everywhere again, others do not", () => {
@@ -51,11 +65,11 @@ describe("RepeatXp", () => {
 
 describe("the repeat XP notice", () => {
   it("says why, and how many minutes are left (rounded up)", () => {
-    expect(repeatXpNotice("Goblin", { reason: "killed", msLeft: 2 * 60_000 + 1 })).toBe(
-      "You killed this Goblin recently: you get only 50% XP from it for 3 more minutes.",
+    expect(repeatXpNotice("Goblin", { reason: "killed", percent: 90, msLeft: 2 * 60_000 + 1 })).toBe(
+      "You killed this Goblin recently: you get only 90% XP from it for 3 more minutes.",
     );
-    expect(repeatXpNotice("Wolf", { reason: "reset", msLeft: 30_000 })).toBe(
-      "This Wolf reset after a fight with you recently: you get only 50% XP from it for 1 more minute.",
+    expect(repeatXpNotice("Wolf", { reason: "reset", percent: 0, msLeft: 30_000 })).toBe(
+      "This Wolf reset after a fight with you recently: you get no XP from it for 1 more minute.",
     );
   });
 });

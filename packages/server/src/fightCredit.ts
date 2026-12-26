@@ -1,6 +1,6 @@
 import { ANCIENT_BRANCH, KILLABLE_NPCS, KILLS, count, isBabyNpc, isBoss, killCounter } from "@prymoris/shared";
 import type { Ball } from "./ball";
-import { REPEAT_XP_FACTOR, repeatXpNotice, type RepeatReason, type RepeatXp } from "./repeatXp";
+import { repeatXpNotice, type RepeatReason, type RepeatXp } from "./repeatXp";
 
 /** What the credit for fights needs of the world. */
 interface CreditWorld {
@@ -29,7 +29,7 @@ export class FightCredit {
     if (known) return known.factor;
     const spawn = this.world.spawnKey(npc.id);
     const repeat = spawn ? this.world.repeatXp().check(player.name, spawn) : null;
-    const factor = repeat ? REPEAT_XP_FACTOR : 1;
+    const factor = repeat ? repeat.percent / 100 : 1;
     (npc.xpFighters ??= new Map()).set(player.id, { name: player.name, factor });
     if (repeat) this.world.tell(player.id, repeatXpNotice(npc.name, repeat));
     return factor;

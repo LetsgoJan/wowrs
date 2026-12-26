@@ -171,7 +171,7 @@ describe("the kills of a bounty", () => {
     expect(["town:7,7", "frelyord:500,500"].map((spawn) => world.repeatXp.check("Player a", spawn)?.reason)).toEqual(["killed", "killed"]);
   });
 
-  it("give full XP from then on from another NPC that the player is fighting at half XP", () => {
+  it("give full XP from then on from another NPC that the player is fighting at less XP", () => {
     let other = "";
     const factor = (w: World) => (w as unknown as { balls: Map<string, Ball> }).balls.get(other)?.xpFighters?.get("a")?.factor;
     const world = hunt({ a: harpies(4) }, (w) => {
@@ -180,7 +180,7 @@ describe("the kills of a bounty", () => {
       w.repeatXp.mark("Player a", "frelyord:440,500", "killed");
       w.aim("a", { x: 440, y: 500 });
       w.tick(TICK_MS);
-      expect(factor(w)).toBe(0.5);
+      expect(factor(w)).toBe(0.9);
     });
     expect(factor(world)).toBe(1);
   });
