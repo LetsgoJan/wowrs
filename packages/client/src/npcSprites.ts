@@ -641,6 +641,110 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.poly([0.7, -0.14, 1.08, 0, 0.7, 0.14], "#f2a71b");
     bothSides((side) => s.circle(0.6, side * 0.15, 0.05, "#1a1a1a"));
   },
+  // The NPCs for strong players (see COMING_NPC_TYPES).
+  Hellhound: (s) => {
+    // A black hound with a mane of flames, a burning tail and glowing eyes.
+    for (const [y, c] of [[0, "#ff6d00"], [0, "#ffc400"]] as const) s.poly([-0.55, y - (c === "#ffc400" ? 0.07 : 0.15), c === "#ffc400" ? -1 : -1.25, y, -0.55, y + (c === "#ffc400" ? 0.07 : 0.15)], c);
+    bothSides((side) => {
+      s.ellipse(0.35, side * 0.34, 0.24, 0.11, "#1c1614");
+      s.ellipse(-0.45, side * 0.34, 0.24, 0.11, "#1c1614");
+    });
+    s.ellipse(-0.1, 0, 0.68, 0.34, "#2b211e");
+    for (const x of [-0.5, -0.25, 0]) s.line([x, -0.2, x + 0.1, 0, x, 0.2], 0.05, "#ff6d00");
+    bothSides((side) => s.poly([0.55, side * 0.05, 0.4, side * 0.5, 0.2, side * 0.3, 0, side * 0.42, 0.05, side * 0.05], "#ff6d00"));
+    bothSides((side) => s.poly([0.5, side * 0.05, 0.35, side * 0.32, 0.2, side * 0.05], "#ffc400"));
+    s.poly([0.4, -0.24, 0.7, -0.22, 1.15, -0.09, 1.15, 0.09, 0.7, 0.22, 0.4, 0.24], "#2b211e");
+    bothSides((side) => s.poly([0.5, side * 0.2, 0.32, side * 0.4, 0.62, side * 0.24], "#1c1614"));
+    bothSides((side) => s.circle(0.75, side * 0.12, 0.06, "#ffeb3b"));
+  },
+  "Obsidian Knight": (s) => {
+    // Sharp plates of black glass with glowing seams, a horned helmet and a huge sword held in front with both hands.
+    s.poly([0.55, -0.1, 1.18, -0.1, 1.3, 0, 1.18, 0.1, 0.55, 0.1], "#4b3b5a");
+    s.line([0.6, 0, 1.2, 0], 0.05, "#ff7a00");
+    s.line([0.55, -0.26, 0.55, 0.26], 0.09, "#8a7a4a");
+    bothSides((side) => {
+      s.line([0, side * 0.7, 0.42, side * 0.12], 0.2, "#1d1722");
+      s.poly([0.3, side * 0.45, 0.2, side * 0.95, -0.1, side * 1.15, -0.45, side * 0.8, -0.3, side * 0.35], "#2a2132");
+      s.line([-0.2, side * 0.5, -0.05, side * 0.95], 0.05, "#ff7a00");
+    });
+    s.poly([0.3, -0.45, 0.42, 0, 0.3, 0.45, -0.4, 0.5, -0.6, 0, -0.4, -0.5], "#382c43");
+    bothSides((side) => s.poly([0.1, side * 0.28, 0.3, side * 0.62, -0.12, side * 0.34], "#d9cfe6"));
+    s.poly([0.4, 0, 0.22, 0.32, -0.22, 0.32, -0.36, 0, -0.22, -0.32, 0.22, -0.32], "#1d1722");
+    s.line([0.24, -0.16, 0.3, 0, 0.24, 0.16], 0.07, "#ff9100");
+  },
+  Basilisk: (s) => {
+    // A heavy lizard the color of stone, with six legs, a comb of spikes and big yellow eyes that hold who looks at them.
+    s.poly([-0.4, -0.3, -1.28, 0, -0.4, 0.3], "#6f6650");
+    for (const x of [0.3, -0.1, -0.5]) bothSides((side) => s.line([x, side * 0.3, x + 0.02, side * 0.68, x + 0.2, side * 0.76], 0.15, "#5d5542"));
+    s.ellipse(-0.12, 0, 0.66, 0.44, "#857a60");
+    for (const [x, y] of [[-0.45, 0.22], [-0.2, -0.28], [0.12, 0.27], [-0.42, -0.2]]) s.circle(x, y, 0.08, "#a89c7e");
+    for (const x of [-0.95, -0.7, -0.45, -0.2, 0.05]) s.poly([x + 0.22, -0.1, x, 0, x + 0.22, 0.1], "#b5542b");
+    s.poly([0.4, -0.34, 0.75, -0.36, 1.1, -0.14, 1.1, 0.14, 0.75, 0.36, 0.4, 0.34], "#93876a");
+    bothSides((side) => {
+      s.circle(0.74, side * 0.2, 0.14, "#ffee58");
+      s.ellipse(0.76, side * 0.2, 0.035, 0.1, "#111111");
+    });
+  },
+  "Giant Spider": (s) => {
+    // Eight long bent legs, a big back with a green mark, and a small head with many eyes and fangs.
+    bothSides((side) => {
+      for (const [kneeX, footX] of [[0.5, 0.95], [0.18, 0.4], [-0.18, -0.35], [-0.5, -0.9]]) {
+        s.line([0.15, side * 0.15, kneeX, side * 0.68, footX, side * (Math.abs(footX) > 0.5 ? 0.82 : 1.15)], 0.1, "#2a2430");
+      }
+    });
+    s.ellipse(-0.45, 0, 0.52, 0.46, "#3a3142");
+    s.poly([-0.75, 0, -0.5, 0.18, -0.25, 0, -0.5, -0.18], "#8bc34a");
+    s.circle(0.2, 0, 0.29, "#4a3f54");
+    bothSides((side) => {
+      s.line([0.42, side * 0.1, 0.72, side * 0.07], 0.08, "#c5e1a5");
+      s.circle(0.38, side * 0.08, 0.055, "#d32f2f");
+      s.circle(0.3, side * 0.18, 0.045, "#d32f2f");
+    });
+  },
+  "Ice Golem": (s) => {
+    // A giant of clear blue ice: fists of crystals, spikes on its shoulders and a frozen core.
+    bothSides((side) => {
+      s.poly([0.4, side * 0.45, 0.85, side * 0.5, 1.05, side * 0.72, 0.8, side * 0.95, 0.45, side * 0.92, 0.28, side * 0.68], "#81d4fa");
+      s.poly([-0.4, side * 0.35, 0.25, side * 0.4, 0.3, side * 0.85, -0.1, side * 1.05, -0.45, side * 0.8], "#4fb3e0");
+      s.poly([-0.3, side * 0.75, -0.42, side * 1.2, -0.05, side * 0.95], "#e1f5fe");
+      s.poly([0, side * 0.8, 0.12, side * 1.22, 0.25, side * 0.8], "#e1f5fe");
+    });
+    s.poly([-0.65, -0.35, -0.2, -0.6, 0.35, -0.48, 0.5, 0, 0.35, 0.48, -0.2, 0.6, -0.65, 0.35], "#a5dcf7");
+    s.poly([-0.45, 0, -0.2, 0.28, 0.05, 0, -0.2, -0.28], "#0288d1");
+    s.poly([0.08, -0.24, 0.4, -0.24, 0.55, 0, 0.4, 0.24, 0.08, 0.24], "#e1f5fe");
+    bothSides((side) => s.circle(0.4, side * 0.11, 0.06, "#01579b"));
+  },
+  Siren: (s) => {
+    // The upper body of a woman with long sea green hair, and the tail of a fish with a wide fin behind her.
+    s.poly([-0.85, 0, -1.22, -0.4, -1.06, 0, -1.22, 0.4], "#4dd0b8");
+    s.poly([0, -0.4, -0.95, -0.08, -0.95, 0.08, 0, 0.4], "#26a08c");
+    for (const x of [-0.7, -0.5, -0.3]) s.line([x, -0.09 - (x + 0.8) * 0.2, x - 0.07, 0, x, 0.09 + (x + 0.8) * 0.2], 0.05, "#a7ffeb");
+    bothSides((side) => s.line([0.05, side * 0.4, 0.45, side * 0.68, 0.82, side * 0.45], 0.14, "#f0c9ae"));
+    s.ellipse(0.05, 0, 0.3, 0.5, "#f0c9ae");
+    bothSides((side) => s.line([0.1, side * 0.3, -0.3, side * 0.5, -0.65, side * 0.42], 0.2, "#00796b"));
+    s.circle(0.1, 0, 0.4, "#00897b");
+    s.circle(0.24, 0, 0.28, "#f7d9c4");
+    bothSides((side) => s.circle(0.38, side * 0.1, 0.05, "#004d40"));
+    for (const y of [-0.2, 0, 0.2]) s.circle(-0.12, y, 0.07, "#ffd54f");
+  },
+  Djinn: (s) => {
+    // A blue spirit with gold bracelets, a turban with a jewel and a trail of whirling smoke instead of legs.
+    s.translucent();
+    for (const [x, r] of [[-1.05, 0.14], [-0.82, 0.24], [-0.52, 0.36]]) s.circle(x, 0, r, "#b3c7f0");
+    s.opaque();
+    bothSides((side) => {
+      s.line([-0.05, side * 0.65, 0.4, side * 0.85, 0.78, side * 0.55], 0.24, "#5c7fd6");
+      s.line([0.52, side * 0.62, 0.7, side * 0.78], 0.09, "#ffca28");
+      s.circle(0.82, side * 0.5, 0.15, "#5c7fd6");
+    });
+    s.ellipse(-0.05, 0, 0.42, 0.78, "#5c7fd6");
+    s.ellipse(-0.1, 0, 0.3, 0.5, "#8e3b8a");
+    s.circle(0.1, 0, 0.36, "#6f90e3");
+    s.circle(0, 0, 0.35, "#f5f5f5");
+    s.line([-0.2, -0.2, 0.12, 0.2], 0.05, "#cfd8dc");
+    s.line([-0.2, 0.2, 0.12, -0.2], 0.05, "#cfd8dc");
+    s.circle(0.26, 0, 0.09, "#e53935");
+  },
   "Ancient Ent": (s) => {
     // Like an Elder Ent, with four arms, moss of gold and a glowing heart.
     bothSides((side) => {

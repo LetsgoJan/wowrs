@@ -680,7 +680,11 @@
   pale granite with blue eyes. Salamander: a black lizard with orange spots. Lava Serpent: a winding snake of dark rock
   with a glowing stripe. Cave Bear: a massive brown bear with claws. Dire Boar: a dark, bristly pig with tusks. Frost
   Archer: a hooded figure in pale blue with a bow of ice. Marsh Crocodile: a long green body with scales and a toothed
-  snout. Griffin: the golden body of a lion with the wings and the white head of an eagle.
+  snout. Griffin: the golden body of a lion with the wings and the white head of an eagle. Hellhound: a black hound with a mane of
+  flames. Obsidian Knight: sharp plates of black glass with glowing seams, a horned helmet and a huge sword. Basilisk: a heavy
+  stone-colored lizard with six legs and big yellow eyes. Giant Spider: eight long legs and a green mark on its back. Ice
+  Golem: a giant of clear blue ice with spikes on its shoulders. Siren: a woman with long sea green hair and the tail of a
+  fish. Djinn: a blue spirit with a turban, on a trail of smoke.
 - Players and NPCs face the direction they last moved in (down before they have moved). This is
   only visual.
 
@@ -772,10 +776,32 @@
   | Marsh Crocodile | 16 | 2,500 | 5% | 0 | 80 | 240 | 120 | 400 | water | 56 |
   | Griffin | 15 | 2,200 | 5% | 0 | 70 | 290 | 180 | 500 | air | 55 |
 
-  They have no specials. Balance (a test plays out these fights, with a player who plays well: the right element and combat style,
+  These have no specials. Balance (a test plays out these fights, with a player who plays well: the right element and combat style,
   walking away while shooting, and stepping aside half of the time): unlike the slow golems, nobody gets away from them without
   damage, because they are faster than a player or shoot. At their own level such a player wins and loses 40% to 80% of
   their health; they are about as hard as a Shark.
+
+  Those for strong players, before the end of the game:
+
+  | NPC | Radius | Max health | Health regen | Armour | Attack | Speed | Aggro range | Leash range | Element | Level |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Hellhound | 13 | 3,700 | 5% | 0 | 85 | 280 | 200 | 450 | fire | 68 |
+  | Obsidian Knight | 14 | 4,600 | 5% | 0 | 145 per hit | 210 | 160 | 400 | lava | 69 |
+  | Basilisk | 17 | 4,500 | 5% | 0 | 325 per hit | 150 | 200 | 400 | earth | 68 |
+  | Giant Spider | 15 | 4,200 | 5% | 0 | 60 | 230 | 180 | 450 | nature | 67 |
+  | Ice Golem | 18 | 4,500 | 5% | 0 | 150 per hit | 195 | 150 | 400 | ice | 68 |
+  | Siren | 11 | 4,300 | 5% | 0 | 130 | 180 | 220 | 400 | water | 69 |
+  | Djinn | 13 | 4,200 | 5% | 0 | 175 | 220 | 200 | 450 | air | 67 |
+
+  - Hellhound: hunts in a pack, like the Mammoth herd: it calls the Hellhounds within 200 units.
+  - Obsidian Knight: one hit of 145 every 2 seconds.
+  - Basilisk: its look slows the player it has aggro on by 40%, and it casts one heavy hit of 325 every 2 seconds, that can be dodged.
+  - Giant Spider: poisons like the Swamp Toad: 8 damage per second for 5 seconds, at most 5 stacks (40 per second).
+  - Ice Golem: one hit of 150 every 3 seconds, that freezes for 1.5 seconds like that of the Yeti.
+  - Siren: steals 100% of the damage it deals as life.
+
+  Balance (the same test): at level 50 this player loses against each of them; at their own level it wins, and loses 55% to 92%
+  of its health.
 - Sea monsters are a race: NPCs of water (and the sailors that the Tide Warden calls: lava) from the bottom of the sea, drawn in dark sea colors with coral and eyes
   that glow green. They live nowhere: the quest
   Forty Paces calls them (see Quests), and they do not respawn. They are the Tide Warden, the Drowned Sailors, the Deep Crawlers and the Tide Brutes.
@@ -804,9 +830,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 
 | Style | NPCs |
 |---|---|
-| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon, Lava Serpent, Frost Archer |
-| magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler |
-| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute, Salamander, Cave Bear, Dire Boar, Marsh Crocodile, Griffin |
+| ranged | Goblin, Frog, Crow, Snow Fox, Sea Lion, Mosquito, Swamp Toad, Harpy, Drowned Sailor, Dragon, Lava Serpent, Frost Archer, Giant Spider |
+| magic | Ent, Elder Ent, Frost Wraith, Water Spirit, Storm Spirit, Fire Imp, Fire Elemental, Deep Crawler, Basilisk, Siren, Djinn |
+| melee | all others: Wolf, Gollum, Lava Gollum, Giant, Yeti, Mammoth, Crab, Turtle, Shark, Leech, Bog Troll, Hydra, Mountain Goat, Snow Leopard, Mountain Troll, Stone Golem, Magma Golem, Granite Golem, Tide Warden, Tide Brute, Salamander, Cave Bear, Dire Boar, Marsh Crocodile, Griffin, Hellhound, Obsidian Knight, Ice Golem |
 
 ### NPC specials
 - Everybody sees the effects of a fight, drawn with simple shapes: flames on who burns, green bubbles around who is poisoned (more for

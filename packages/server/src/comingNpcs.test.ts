@@ -7,6 +7,7 @@ import { bestFight, levelNeeded, skilledFight } from "./testFights";
  * NPCs of the middle of the game are slow, and hardly touch a player who keeps walking away.
  */
 const MID = COMING_NPC_TYPES.filter((t) => t.stats.level! < 60);
+const MID_LATE = COMING_NPC_TYPES.filter((t) => t.stats.level! >= 60 && t.stats.level! < 80);
 const npcType = (name: string): CalledNpcType => NPC_TYPES.find((t) => t.name === name)!;
 
 describe("a player who plays well", () => {
@@ -30,5 +31,23 @@ describe("the new NPCs for the middle of the game", () => {
 
   it.each(MID)("$name: as hard as a Shark, give or take a few levels", (type) => {
     expect(Math.abs(levelNeeded(type) - levelNeeded(npcType("Shark")))).toBeLessThanOrEqual(7);
+  });
+});
+
+describe("the new NPCs for strong players", () => {
+  it("are one of every element", () => {
+    expect(MID_LATE.map((t) => t.element).sort()).toEqual(["air", "earth", "fire", "ice", "lava", "nature", "water"]);
+  });
+
+  it.each(MID_LATE)("$name: a hard fight at its own level, that the player just wins", (type) => {
+    const { won, lost } = bestFight(type, type.stats.level!);
+    expect(won).toBe(true);
+    expect(lost).toBeGreaterThan(0.55);
+    expect(lost).toBeLessThan(0.92);
+  });
+
+  it.each(MID_LATE)("$name: needs a higher level than any NPC of the middle of the game", (type) => {
+    expect(bestFight(type, 50).won).toBe(false);
+    expect(levelNeeded(type)).toBeGreaterThan(Math.max(...MID.map(levelNeeded)));
   });
 });

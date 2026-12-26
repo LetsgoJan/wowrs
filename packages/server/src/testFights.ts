@@ -31,8 +31,11 @@ import { World } from "./world";
 export type Tactic = "trade" | "kite" | "sidestep";
 const TACTICS: readonly Tactic[] = ["trade", "kite", "sidestep"];
 
-/** The player steps aside this long, and then stands still this long (ms). */
-const SIDESTEP_MS = 1000;
+/**
+ * The player steps aside this long, and then stands still this long (ms). Not a round number: with 1000 it would dodge every
+ * shot of an NPC that shoots every 2 seconds.
+ */
+const SIDESTEP_MS = 1150;
 /** The player stays this far from the middle of the open test map, so it never runs into the edge. */
 const ROOM = 600;
 

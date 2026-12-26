@@ -314,7 +314,7 @@ describe("the NPCs of Stonecrown and Frostpeak", () => {
 });
 
 describe("the NPCs that come with the bigger map", () => {
-  it("have the agreed stats, and no specials", () => {
+  it("have the agreed stats and specials", () => {
     const rows = COMING_NPC_TYPES.map(({ stats, speed, aggroRange, leashRange, element, name, radius, ...specials }) => [
       name, element, stats.level, radius, stats.maxHealth, stats.attack, speed, aggroRange, leashRange, specials,
     ]);
@@ -326,6 +326,13 @@ describe("the NPCs that come with the bigger map", () => {
       ["Frost Archer", "ice", 55, 10, 2200, 85, 180, 220, 400, { style: "ranged" }],
       ["Marsh Crocodile", "water", 56, 16, 2500, 80, 240, 120, 400, {}],
       ["Griffin", "air", 55, 15, 2200, 70, 290, 180, 500, {}],
+      ["Hellhound", "fire", 68, 13, 3700, 85, 280, 200, 450, { herdRange: 200 }],
+      ["Obsidian Knight", "lava", 69, 14, 4600, 145, 210, 160, 400, { hitIntervalMs: 2000 }],
+      ["Basilisk", "earth", 68, 17, 4500, 325, 150, 200, 400, { style: "magic", hitIntervalMs: 2000, aggroSlowPercent: 40 }],
+      ["Giant Spider", "nature", 67, 15, 4200, 60, 230, 180, 450, { style: "ranged", poison: { damagePerSecond: 8, durationMs: 5000, maxStacks: 5, intervalMs: 1000 } }],
+      ["Ice Golem", "ice", 68, 18, 4500, 150, 195, 150, 400, { hitIntervalMs: 3000, freezeMs: 1500 }],
+      ["Siren", "water", 69, 11, 4300, 130, 180, 220, 400, { style: "magic", lifeStealPercent: 100 }],
+      ["Djinn", "air", 67, 13, 4200, 175, 220, 200, 450, { style: "magic" }],
     ]);
   });
 
