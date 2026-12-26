@@ -550,7 +550,7 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.circle(0, 0, 0.5, "#2e7d32");
     for (const [x, y] of [[0.3, -0.5], [-0.5, 0.3], [0.1, 0.6]]) s.circle(x, y, 0.1, "#e65100");
   },
-  // The NPCs for the middle of the game (see COMING_NPC_TYPES).
+  // The NPCs for the middle of the game (see FAR_NPC_TYPES).
   Salamander: (s) => {
     // A black lizard with fiery orange spots, a thick curved-out tail and four short legs with toes.
     s.poly([-0.4, -0.24, -1.25, 0, -0.4, 0.24], "#2b2320");
@@ -641,7 +641,7 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.poly([0.7, -0.14, 1.08, 0, 0.7, 0.14], "#f2a71b");
     bothSides((side) => s.circle(0.6, side * 0.15, 0.05, "#1a1a1a"));
   },
-  // The NPCs for strong players (see COMING_NPC_TYPES).
+  // The NPCs for strong players (see FAR_NPC_TYPES).
   Hellhound: (s) => {
     // A black hound with a mane of flames, a burning tail and glowing eyes.
     for (const [y, c] of [[0, "#ff6d00"], [0, "#ffc400"]] as const) s.poly([-0.55, y - (c === "#ffc400" ? 0.07 : 0.15), c === "#ffc400" ? -1 : -1.25, y, -0.55, y + (c === "#ffc400" ? 0.07 : 0.15)], c);
@@ -745,7 +745,7 @@ export const NPC_DRAWINGS: Record<string, NpcDrawing> = {
     s.line([-0.2, 0.2, 0.12, -0.2], 0.05, "#cfd8dc");
     s.circle(0.26, 0, 0.09, "#e53935");
   },
-  // The NPCs for the end of the game (see COMING_NPC_TYPES).
+  // The NPCs for the end of the game (see FAR_NPC_TYPES).
   Phoenix: (s) => {
     // A bird of fire: wings of red, orange and yellow feathers, three long tail feathers and a golden head.
     for (const y of [-0.36, 0, 0.36]) {

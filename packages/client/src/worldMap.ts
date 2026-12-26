@@ -23,7 +23,7 @@ export function tabFor(player: Whereabouts | null): MapTab {
   return player?.mapId === "frelyord" ? "frelyord" : "town";
 }
 
-/** The kinds of land on the rough map. Ash and lava are only in Frelyord: in the town they would give away the dragon's nest. */
+/** The kinds of land on the rough map. Fire is only drawn west of FIRE_WEST on the map of the town: it would give away the dragon's nest. */
 export const LANDS = ["sea", "shallow", "sand", "grass", "meadow", "moor", "forest", "rock", "stone", "snow", "ice", "road", "house", "pier", "ash", "lava"] as const;
 export type Land = (typeof LANDS)[number];
 
@@ -59,7 +59,7 @@ const LAND_OF: Record<Terrain, Land> = {
   activeVolcano: "rock",
 };
 
-/** In Frelyord the fire lands have colors of their own. */
+/** In Frelyord, and in the Fire Lands and the Lava Lands, the land of fire has colors of its own. */
 const FRELYORD_LAND_OF: Record<Terrain, Land> = {
   ...LAND_OF,
   hotFloor: "ash",
@@ -69,18 +69,21 @@ const FRELYORD_LAND_OF: Record<Terrain, Land> = {
   lava: "lava",
 };
 
+/** The Fire Lands and the Lava Lands are west of this column (tile) of the map of the town. */
+const FIRE_WEST = 900;
+
 /** Narrow things (roads, the river, houses) count for more, or the land around them would swallow them. */
 const WEIGHT: Partial<Record<Land, number>> = { road: 2.4, sea: 1.5, stone: 1.5, house: 1.6, pier: 1.6 };
 
 /** Places of the quest, and the nest of the dragon, that the map does not give away (tiles): everything in `hide` within `radius` of the line becomes the land around it. */
 const SECRETS: readonly { from: readonly [number, number]; to: readonly [number, number]; radius: number; hide: readonly Land[]; as: Land }[] = [
   // The pirate outpost, with its pier and ship.
-  { from: [822, 1165], to: [895, 1190], radius: 32, hide: ["road", "stone", "meadow", "house"], as: "grass" },
-  { from: [880, 1190], to: [945, 1195], radius: 14, hide: ["pier"], as: "sea" },
+  { from: [1802, 1165], to: [1875, 1190], radius: 32, hide: ["road", "stone", "meadow", "house"], as: "grass" },
+  { from: [1860, 1190], to: [1925, 1195], radius: 14, hide: ["pier"], as: "sea" },
   // The nest of the dragon.
-  { from: [862, 84], to: [863, 84], radius: 48, hide: ["rock", "stone"], as: "snow" },
+  { from: [1842, 84], to: [1843, 84], radius: 48, hide: ["rock", "stone"], as: "snow" },
   // The wreck on the beach.
-  { from: [575, 1070], to: [610, 1070], radius: 22, hide: ["pier", "house"], as: "sand" },
+  { from: [1555, 1070], to: [1590, 1070], radius: 22, hide: ["pier", "house"], as: "sand" },
 ];
 
 /** A map of land in cells of CELL x CELL tiles, row by row (indexes of LANDS). */
@@ -104,8 +107,10 @@ function distanceToLine(x: number, y: number, [x0, y0]: readonly [number, number
 /** The land of every tile as the map shows it (indexes of LANDS). */
 function shownLand(map: GameMap): Uint8Array {
   const index = Object.fromEntries(LANDS.map((land, i) => [land, i])) as Record<Land, number>;
-  const landOf = map === FRELYORD_MAP ? FRELYORD_LAND_OF : LAND_OF;
-  const tiles = Uint8Array.from(map.terrain, (t) => index[landOf[t]]);
+  const [cold, fire] = [LAND_OF, FRELYORD_LAND_OF].map((of) => Object.fromEntries(Object.entries(of).map(([t, land]) => [t, index[land]])));
+  const fireWest = map === TOWN_MAP ? FIRE_WEST : map.width;
+  const tiles = new Uint8Array(map.terrain.length);
+  for (let i = 0; i < tiles.length; i++) tiles[i] = (i % map.width < fireWest ? fire : cold)[map.terrain[i]];
   if (map !== TOWN_MAP) return tiles;
   for (const { from, to, radius, hide, as } of SECRETS) {
     for (let y = Math.min(from[1], to[1]) - radius; y <= Math.max(from[1], to[1]) + radius; y++) {
@@ -238,23 +243,29 @@ export interface MapName {
 
 /** Where the name of every zone stands (tiles). */
 const ZONE_NAMES: Partial<Record<ZoneName, readonly [x: number, y: number]>> = {
-  Frostpeak: [330, 165],
-  Stonecrown: [300, 390],
-  Eldergrove: [290, 910],
-  "Driftmoor Coast": [735, 880],
+  Frostpeak: [1560, 235],
+  Stonecrown: [1090, 390],
+  Eldergrove: [665, 955],
+  "Driftmoor Coast": [1790, 620],
+  "Rocky Shore": [1530, 1035],
+  "Delta Marsh": [1035, 1155],
+  "The Great Plain": [185, 700],
+  "Fire Lands": [470, 345],
+  "Lava Lands": [500, 110],
 };
 /** The places of the jobs outside the town. The rest of the town is too small to name. */
 const PLACE_NAMES: readonly string[] = ["Woodcutter", "Quarry", "Frozen lake"];
 
 export function mapNames(): MapName[] {
-  const zones = ZONES.filter((z) => z.mapId === WORLD_MAP_ID).flatMap(({ name }): MapName[] => {
+  // A zone can have more than one part, but its name stands on the map once.
+  const zones = [...new Set(ZONES.filter((z) => z.mapId === WORLD_MAP_ID).map((z) => z.name))].flatMap((name): MapName[] => {
     const at = ZONE_NAMES[name];
     return at ? [{ text: name, x: at[0], y: at[1], size: "land" }] : [];
   });
   const places = mapPlaceLabels(TOWN_MAP)
     .filter((l) => PLACE_NAMES.includes(l.text))
     .map(({ text, x, y }): MapName => ({ text, x: x / TILE_SIZE, y: y / TILE_SIZE - (text === "Frozen lake" ? 42 : 0), size: "place" })); // above the lake: the name would cover it
-  return [...zones, { text: "Driftmoor", x: 767, y: 556, size: "land" }, ...places];
+  return [...zones, { text: "Driftmoor", x: 1449, y: 482, size: "land" }, ...places];
 }
 
 /** A small drawing on the map, standing on a place in tiles. */

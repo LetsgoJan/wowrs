@@ -22,7 +22,7 @@ export const ANCIENT_WAKE_MS = 10_000;
 export const ANCIENT_ELEMENT_MS = 7000;
 
 /** The open place around the tree: the light grass has its own shape, but this circle is open everywhere. The tree walks in it. */
-export const GROVE = { x: 270.5 * TILE_SIZE, y: 830.5 * TILE_SIZE, radius: 43 * TILE_SIZE } as const;
+export const GROVE = { x: 842.5 * TILE_SIZE, y: 824.5 * TILE_SIZE, radius: 43 * TILE_SIZE } as const;
 /** Who fights is on the light grass of the grove or at most this far from it, so that nobody steps out of the fight by accident. */
 export const GROVE_MARGIN = 50;
 /** The radius of the tree, asleep and awake. */

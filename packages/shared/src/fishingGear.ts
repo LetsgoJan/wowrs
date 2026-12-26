@@ -33,33 +33,33 @@ const [BLUE, RED, GREEN, WHITE] = ["#3f6f94", "#a5473a", "#4f7d5a", "#d9d3c3"];
 
 export const FISHING_GEAR: readonly Gear[] = [
   // Pulled up onto the beach, with the bow to the village.
-  at("boat", 883, 951, 205, BLUE),
-  at("boat", 880, 961, 190, WHITE),
-  at("boat", 881, 1000, 160, GREEN),
+  at("boat", 1863, 951, 205, BLUE),
+  at("boat", 1860, 961, 190, WHITE),
+  at("boat", 1861, 1000, 160, GREEN),
   // In the water, tied to the pier.
-  at("boat", 898, 973, 4, RED),
-  at("boat", 899, 985, 176, BLUE),
-  at("buoy", 902, 966),
-  at("buoy", 906, 990),
-  at("buoy", 903, 996),
+  at("boat", 1878, 973, 4, RED),
+  at("boat", 1879, 985, 176, BLUE),
+  at("buoy", 1882, 966),
+  at("buoy", 1886, 990),
+  at("buoy", 1883, 996),
   // Nets: hung up to dry on the beach, and spread on the grass to mend.
-  at("netRack", 876, 968, 80),
-  at("netRack", 872, 987, 70),
-  at("net", 837, 992, 12),
-  at("net", 854, 946, -8),
+  at("netRack", 1856, 968, 80),
+  at("netRack", 1852, 987, 70),
+  at("net", 1817, 992, 12),
+  at("net", 1834, 946, -8),
   // Fish that dry in the wind.
-  at("fishRack", 825, 965, 90),
-  at("fishRack", 830, 965, 90),
-  at("fishRack", 835, 965, 90),
+  at("fishRack", 1805, 965, 90),
+  at("fishRack", 1810, 965, 90),
+  at("fishRack", 1815, 965, 90),
   // With room for the Tide Warden all around it, so that nobody is safe from him behind it.
-  at("fishRack", 856, 980),
+  at("fishRack", 1836, 980),
   // On the beach and the pier. The way of the sea monsters from the sea to the village stays free.
-  at("pots", 902, 978),
-  at("baskets", 870, 981),
-  at("baskets", 846, 963, 30),
-  at("baskets", 872, 995, 90),
-  at("rope", 892, 977),
-  at("anchor", 859, 957, 35),
+  at("pots", 1882, 978),
+  at("baskets", 1850, 981),
+  at("baskets", 1826, 963, 30),
+  at("baskets", 1852, 995, 90),
+  at("rope", 1872, 977),
+  at("anchor", 1839, 957, 35),
 ];
 
 /**
@@ -83,7 +83,7 @@ export function gearShape(g: Gear): Circle[] {
  * The space between the three racks with fish that stand next to each other blocks too: together they are one rectangle.
  * A player fits between them and the Tide Warden does not, so it would be safe from him there.
  */
-const BETWEEN_RACKS = [826.25, 827.5, 828.75, 831.25, 832.5, 833.75].flatMap((tileX) => gearShape(at("fishRack", tileX, 965, 90)));
+const BETWEEN_RACKS = [1806.25, 1807.5, 1808.75, 1811.25, 1812.5, 1813.75].flatMap((tileX) => gearShape(at("fishRack", tileX, 965, 90)));
 
 /** The gear that blocks, also in the copy of the village where a player fights the sea. */
 export function gearObstacles(map: GameMap): Circle[] {

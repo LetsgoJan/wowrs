@@ -89,7 +89,7 @@ describe("the starting zone", () => {
   });
 
   it("cannot be left before the Wizard is defeated: a wall stops the player, and he calls it back once each time", () => {
-    const game = newcomer({ x: 5900, y: STARTING_ZONE.bottom - 150 });
+    const game = newcomer({ x: 15700, y: STARTING_ZONE.bottom - 150 });
     const heard: string[] = [];
     const listen = () => heard.push(...game.ownState("a")!.events.flatMap((e) => (e.type === "speech" ? [e.text] : [])));
     game.tick(50);
@@ -108,7 +108,7 @@ describe("the starting zone", () => {
   });
 
   it("is open for who defeated the Wizard, and he is gone from there", () => {
-    const game = newcomer({ x: 5900, y: STARTING_ZONE.bottom - 50 }, (p) => (p.tutorial = { newcomer: "road" }));
+    const game = newcomer({ x: 15700, y: STARTING_ZONE.bottom - 50 }, (p) => (p.tutorial = { newcomer: "road" }));
     walkFor(game, { down: true }, 1500);
     expect(ball(game).y).toBeGreaterThan(STARTING_ZONE.bottom);
     expect(wizards(game)).toHaveLength(1);

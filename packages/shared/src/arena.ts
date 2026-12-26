@@ -7,7 +7,7 @@ import type { MapId } from "./maps";
  */
 
 /** Its middle (units), and the distance from there to a corner, wall included. */
-export const ARENA = { x: 709.5 * TILE_SIZE, y: (623 - 11 * Math.sqrt(3)) * TILE_SIZE, radius: 22 * TILE_SIZE } as const;
+export const ARENA = { x: 1391.5 * TILE_SIZE, y: (549 - 11 * Math.sqrt(3)) * TILE_SIZE, radius: 22 * TILE_SIZE } as const;
 
 /** Who comes in cannot be hurt for this long, or until it attacks. */
 export const ARENA_SAFE_MS = 3000;

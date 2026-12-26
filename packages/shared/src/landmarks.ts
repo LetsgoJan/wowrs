@@ -38,7 +38,7 @@ const at = (type: LandmarkType, tileX: number, tileY: number, label?: string): L
 });
 
 /** The middle of the square of the town (in units): the fountain stands there. */
-export const SQUARE_CENTER = { x: 7670, y: 6870 };
+export const SQUARE_CENTER = { x: 14490, y: 6130 };
 
 /**
  * The market: stalls on the grass around the square, three between every two streets, facing the square, each with
@@ -61,14 +61,14 @@ const MARKET: Landmark[] = [0, 1, 2, 3].flatMap((quarter) =>
 
 export const LANDMARKS: readonly Landmark[] = [
   { type: "fountain", ...SQUARE_CENTER, radius: RADIUS.fountain, blocking: true },
-  at("well", 757, 642),
+  at("well", 1439, 568),
   ...MARKET,
-  at("lighthouse", 967, 685),
-  at("campfire", 550, 713),
+  at("lighthouse", 1928, 454),
+  at("campfire", 1612, 713),
   // Just outside the gates, beside the road.
-  at("signpost", 774, 569, "Stonecrown"),
-  at("signpost", 774, 778, "Driftmoor Coast"),
-  at("signpost", 682, 679, "Eldergrove"),
+  at("signpost", 1465, 497, "Stonecrown"),
+  at("signpost", 1457, 709, "Driftmoor Coast"),
+  at("signpost", 1358, 602, "Eldergrove"),
 ];
 
 export function mapLandmarks(map: GameMap): readonly Landmark[] {
