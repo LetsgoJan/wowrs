@@ -445,9 +445,8 @@ skip.clear();console.log('again');link();
 road([[1571,984],[1546,992],[1520,988],[1496,1001],[1466,990],[1441,966],[1435,936],[1437,904],[1431,870],[1434,836],[1439,806],[1434,774],[1441,741]]);
 const p=new PNG({width:W,height:H});for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255;p.data[i*4+3]=255}
 const {addCoast}=require('./coastTerrain.cjs');
-const sketch=g.slice();addCoast({g:sketch,W,H,C});// the sketch has the new coast, without the markers
-for(let i=0;i<W*H;i++){p.data[i*4]=sketch[i]>>16;p.data[i*4+1]=(sketch[i]>>8)&255;p.data[i*4+2]=sketch[i]&255}
-const buf=PNG.sync.write(p);
+const {addEldergrove}=require('./eldergroveTerrain.cjs');
+const toPng=m=>{for(let i=0;i<W*H;i++){p.data[i*4]=m[i]>>16;p.data[i*4+1]=(m[i]>>8)&255;p.data[i*4+2]=m[i]&255}return PNG.sync.write(p)};
 
 const L=[[615,62,'LAVA LANDS',32],[215,130,'FIRE LANDS',32],[640,410,'FIRE LANDS',28],[1100,40,'FROSTPEAK',34],[1090,390,'STONECROWN',34],[165,690,'THE GREAT PLAIN',34],[665,955,'ELDERGROVE',44],[1035,1155,'DELTA MARSH',26],[1449,595,'DRIFTMOOR',32],[1775,620,'DRIFTMOOR COAST',28],[1530,1045,'ROCKY SHORE',32],[1540,1108,'sailing pass',22],[1428,435,'Quarry',23],[1590,475,'Ice sawer',23],[1560,250,'Frostpeak spur',24],[1290,560,'Fishing',23],[1640,745,'Woodcutter',23],[842,858,'Ancient tree',22],[900,250,'Mountain pass',24],[1120,112,'Glacier',22],[1570,880,'Starting zone',22],[1850,985,'Fishing village',22],[1290,140,'River source',22]];
 
@@ -466,9 +465,9 @@ for(const k in SWAP){const l=LAIRS.find(l=>l[0]+','+l[1]===k);if(!l)throw new Er
 LAIRS.push([1888,352,'Sea Serpent','sea']);LAIRS.sort((a,b)=>a[2]<b[2]?-1:1);{const y0=bottom+14;legend+='<text x="22" y="'+y0+'" font-size="20" fill="#fff" font-weight="700">LAIRS WHERE A TRAIL ENDS: one kind of creature each</text>';LAIRS.forEach((l,i)=>{const c=i%7,q=i/7|0;legend+='<g text-anchor="middle" font-weight="700">'+lairPin(38+c*272,y0+30+q*32,62+i)+'</g><text x="'+(60+c*272)+'" y="'+(y0+36+q*32)+'" font-size="16" fill="#fff" font-weight="700">'+l[2]+'</text>'});bottom=y0+30+Math.ceil(LAIRS.length/7)*32}
 const key=[['L','landmark'],['D','lair of strong creatures'],['P','people, a safe place'],['S','secret'],['L','white edge: already in the game',1]].map(([k,t,o],i)=>'<g text-anchor="middle" font-weight="700">'+pin(38+i*250,H+32,k,'',o)+'</g><text x="'+(62+i*250)+'" y="'+(H+38)+'" font-size="17" fill="#fff">'+t+'</text>').join('');
 const T=bottom+6;
-fs.writeFileSync(__dirname+'/../../../docs/sketches/map-update.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+T+'" width="'+W+'" height="'+T+'"><rect width="'+W+'" height="'+T+'" fill="#20242b"/><image width="'+W+'" height="'+H+'" href="data:image/png;base64,'+buf.toString('base64')+'"/><g font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#fff" stroke="#101010" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+L.filter(l=>!HIDE.has(l[2])).map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" font-size="'+l[3]+'">'+l[2]+'</text>').join('')+'</g><g font-family="Segoe UI, Arial, sans-serif"><g text-anchor="middle" font-weight="700">'+POI.flatMap(a=>a[1]).map(p=>pin(p[0],p[1],p[2],p.n,p[5])).join('')+LAIRS.map((l,i)=>lairPin(l[0],l[1],62+i)).join('')+'</g>'+key+legend+'</g></svg>');
 
 require('./townMarkers.cjs')({g,W,H,C,OW,old,src,LAIRS,POI,wasInTown:(x,y)=>!!M[y*OW+x]});
 addCoast({g,W,H,C});// after the creatures have their places, so none of them moves
-for(let i=0;i<W*H;i++){p.data[i*4]=g[i]>>16;p.data[i*4+1]=(g[i]>>8)&255;p.data[i*4+2]=g[i]&255}
-fs.writeFileSync(__dirname+'/../../../docs/town.png',PNG.sync.write(p));
+const buf=toPng(addEldergrove({g,W,H,C,lairs:LAIRS}));// the sketch has the new land, without the markers
+fs.writeFileSync(__dirname+'/../../../docs/sketches/map-update.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+T+'" width="'+W+'" height="'+T+'"><rect width="'+W+'" height="'+T+'" fill="#20242b"/><image width="'+W+'" height="'+H+'" href="data:image/png;base64,'+buf.toString('base64')+'"/><g font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#fff" stroke="#101010" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+L.filter(l=>!HIDE.has(l[2])).map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" font-size="'+l[3]+'">'+l[2]+'</text>').join('')+'</g><g font-family="Segoe UI, Arial, sans-serif"><g text-anchor="middle" font-weight="700">'+POI.flatMap(a=>a[1]).map(p=>pin(p[0],p[1],p[2],p.n,p[5])).join('')+LAIRS.map((l,i)=>lairPin(l[0],l[1],62+i)).join('')+'</g>'+key+legend+'</g></svg>');
+fs.writeFileSync(__dirname+'/../../../docs/town.png',toPng(g));
