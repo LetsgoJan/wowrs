@@ -1,6 +1,5 @@
-import { blocksWay, type GameMap } from "@prymoris/shared";
+import { obstaclesNear, blocksWay, type GameMap } from "@prymoris/shared";
 import type { Ball } from "./ball";
-import { obstaclesNear } from "./obstacles";
 import { gaveUp, moveNpc, spares, teleportHome, type NpcBrain } from "./npcBehaviour";
 
 /** What moving NPCs needs of the world. */
@@ -22,15 +21,14 @@ interface NpcMovementWorld {
  */
 export function moveNpcs(npcs: readonly Ball[], all: readonly Ball[], targets: readonly Ball[], dtMs: number, world: NpcMovementWorld): Ball[] {
   const solid = all.filter(blocksWay);
-  const obstacles = [...solid, ...world.obstacles];
   const stuck: Ball[] = [];
   for (const npc of npcs) {
     const brain = npc.brain;
     if (!brain || brain.mode === "home") continue; // most NPCs stand still
     // A friend of the Giant cannot hold him back either: they walk through each other.
-    const inTheWay = brain.spares ? [...solid.filter((b) => b.isNpc || !spares(brain, b)), ...world.obstacles] : obstacles;
+    const inTheWay = brain.spares ? solid.filter((b) => b.isNpc || !spares(brain, b)) : solid;
     const returning = brain.mode === "returning";
-    moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, inTheWay), world.map, (target) => world.clearShot(npc, target));
+    moveNpc(npc, brain, dtMs, targets, obstaclesNear(npc, (brain.speed * dtMs) / 1000, world.obstacles, inTheWay), world.map, (target) => world.clearShot(npc, target));
     // Home again after a fight: it reset (an evading NPC already did when it started to evade).
     if (returning && (brain.mode as NpcBrain["mode"]) === "home") world.resetFight(npc); // moveNpc changed the mode
     // An evading NPC that is stuck is put at home; another one is gone and back at home as a new NPC.

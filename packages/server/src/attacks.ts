@@ -1,4 +1,5 @@
 import {
+  obstaclesNear,
   ARENA_SWING_FACTOR,
   PROJECTILES,
   TILE_SIZE,
@@ -18,7 +19,6 @@ import type { FightCredit } from "./fightCredit";
 import { callHerd } from "./herd";
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { spares } from "./npcBehaviour";
-import { obstaclesNear } from "./obstacles";
 import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type ProjectileHit } from "./shooting";
 import type { World } from "./world";
 

@@ -99,6 +99,9 @@
   | #b8a68e | scree slope | yes |
   | #86a860 | mountain meadow | yes |
   | #7a5c48 | layered rock | no |
+  | #5f5d62 | masonry | no |
+  | #8a867c | flagstones | yes |
+  | #5c4028 | ploughed field | yes |
   | #4cc8b5 | shallow water | yes |
   | #d900ff | nature altar | yes |
   | #991fb1 | air altar | yes |
@@ -231,7 +234,7 @@
   line of foam along the shore, which follows the diagonal edges described below; this is only
   visual, the water tiles themselves are what blocks. Apart from blocking, terrain has
   no effect, except the super hot floor, snow, bog and mudflat (see Hazards).
-- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, snowy pine, ancient, charred and swamp wood), thorn scrub, basalt columns, icefalls, layered rock, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
+- Balls cannot move through water, rock, chalk cliffs, forest and the other woods (birch, pine, snowy pine, ancient, charred and swamp wood), thorn scrub, basalt columns, icefalls, layered rock, walls of masonry, the volcanoes (inactive and active), lava or snowy mountains (see Collisions).
 - The ground is drawn earthy brown (#7a6236) with soft patches, a fine grain and small light and
   dark pebbles. The hot floor is dark charred rock (#2e2220) with a network of thin, dimly glowing
   dark red cracks. The super hot floor is warmer rock (#3d1d15) with a network of wide, bright
@@ -331,8 +334,8 @@
 
   The wooden wall is drawn as a row of dark brown (#5d3a1a) round posts, the pier as light brown
   planks (#c19a6b) with thin dark seams across, and a ship tile as brown wood (#6b4226) with a
-  lighter deck; on the middle tile of every ship (a group of ship tiles) a round mast with a white
-  sail seen from above.
+  lighter deck. Masonry is the top of a wall of cut blocks, with a lit edge and a shadow; snow lies on it in the snow, and soot in the ash.
+  Flagstones are a floor of cut stone, and a ploughed field has furrows with sprouts.
 
 ### Decoration
 - Both big maps have some simple decoration, only to look at: it blocks nothing, does nothing and cannot be used. It is
@@ -411,7 +414,7 @@
     with striped awnings in 6 looks, each with its goods (fruit, fish on ice, rolls of cloth, pots, bread and cheese,
     flowers); neighbours never look the same. There is room for a ball between them;
   - a well on the grass in the north-west of the town, with a path of ground (3 tiles wide) to the north street;
-  - a lighthouse on the headland in the far east (with its light out to sea);
+  - a lighthouse (radius 50) on the headland in the far east, whose light turns around;
   - a campfire with logs to sit on by the woodcutter's hut;
   - a signpost just outside the north, south and west gates, beside the road, that points out along it, with where it
     goes above it: "Stonecrown" (north), "Driftmoor Coast" (south) and "Eldergrove" (west). They block like work objects, except the campfire, and leave room for a ball around them.
@@ -541,9 +544,13 @@
   forest lake and Eldergrove, to the Delta Marsh, where it splits into many arms that end in the sea. It blocks as water; there are four
   bridges over it: in Frostpeak, on the main road of Stonecrown, west of the town and in the south of Eldergrove.
 - Trails lead somewhere: to a place, to another trail, or to a lair. A lair is a clearing at the end of a trail where always the same kind of creature lives.
-- The most striking places have a drawing of their own over the tiles they are built of, only to look at (what blocks is in the tiles): the windmill with sails that turn, the tents of the
-  nomads, the skeletons of the whale, the dragon and the mammoths, the graves, the closed gate of the city, the lone oak, the gallows tree, giant mushrooms, the Moonwell, crystals, the
-  nest of the Phoenix, webs, two thrones, the obsidian altar, the old forge, the mark in the Titan's Arena, and steam above the hot spring and the geysers.
+- Every place is built of its own objects (packages/shared/src/scenery.ts): huts, tents, wrecks, statues, skeletons, crystals, mushrooms and many more, about 140 types, most with several
+  looks. Where they stand is in packages/shared/src/sceneryPlaces.ts, the ground under them in packages/shared/scripts/placesTerrain.cjs (which draws last, over all other land), and how they
+  are drawn in packages/client/src/scenery/. They are only scenery: nothing can be done with them.
+  - Big and high objects block, with circles that follow their shape (see Collisions). Flat and small things (flowers, bones, rugs, webs, planks) do not.
+  - They never stand where a creature or a person appears, and never close anything off: whatever could be reached without them can be reached with them.
+  - Nothing of it blocks in the fishing village, around the ancient tree and on Frelyord: there people fight and walk in quests.
+  - Some of it moves, only visual: the sails of the windmill, fire, smoke, steam, and light that swells.
 - Roads are wide and narrow in turn, but have no gaps, no spurs and no loose bits, and stop before ice and water. A trail that ends in the wild fades out in loose patches.
 - The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
   Creatures of a lair stay at the end of their own trail.
@@ -780,7 +787,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - Terrain blocks in the shape it is drawn (see Map: the cut corners), so a ball slides evenly along a
   slanted wall or shore instead of bumping on the tiles.
 - Players are blocked by blocking terrain, by NPCs (but not by the Giant when they wear his ring), by altars and by other
-  solid objects (e.g. the boats in the fishing village). Players pass through each other.
+  solid objects (e.g. the boats in the fishing village and the objects of the places). Players pass through each other.
 - NPCs are blocked by blocking terrain, by the gates of the town, by players, by other NPCs, by altars and by other solid objects.
 
 ## Hazards

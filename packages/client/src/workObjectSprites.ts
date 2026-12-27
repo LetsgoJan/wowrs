@@ -173,12 +173,19 @@ function drawFireplace(ctx: CanvasRenderingContext2D, o: WorkObject): void {
 /** A big copper kettle with brown brew and foam inside, and a wooden paddle. */
 function drawKettle(ctx: CanvasRenderingContext2D, o: WorkObject): void {
   const r = o.radius;
-  circle(ctx, o.x + 4, o.y + 4, r, SHADOW);
-  circle(ctx, o.x, o.y, r, "#b87333", "#5e3511", 2);
-  circle(ctx, o.x, o.y, r - 3, "#6b3f1a");
-  circle(ctx, o.x, o.y, r - 5, "#8a5a2b");
-  for (const [dx, dy, br] of [[-4, -2, 2.5], [3, 3, 2], [2, -5, 1.6], [-2, 5, 1.8]] as const) {
-    circle(ctx, o.x + dx, o.y + dy, br, "#e8d9b5");
+  circle(ctx, o.x + 5, o.y + 6, r + 2, SHADOW);
+  // Stones and embers under it.
+  for (let i = 0; i < 16; i++) circle(ctx, o.x + Math.cos((i / 16) * Math.PI * 2) * (r + 2), o.y + Math.sin((i / 16) * Math.PI * 2) * (r + 2), r * 0.16, i % 3 ? "#8a857d" : "#e8722a", OUTLINE, 1);
+  // The rim of copper with rivets and a lit side, and the brew with foam.
+  circle(ctx, o.x, o.y, r, "#a8622a", "#4a2810", 2);
+  circle(ctx, o.x - r * 0.03, o.y - r * 0.03, r * 0.94, "#d08a4a");
+  circle(ctx, o.x, o.y, r * 0.84, "#4a2810");
+  circle(ctx, o.x, o.y, r * 0.8, "#8f5a22");
+  circle(ctx, o.x - r * 0.12, o.y - r * 0.1, r * 0.58, "#a86f2e");
+  for (let i = 0; i < 12; i++) circle(ctx, o.x + Math.cos((i / 12) * Math.PI * 2) * r * 0.9, o.y + Math.sin((i / 12) * Math.PI * 2) * r * 0.9, r * 0.025, "#5e3511");
+  for (let i = 0; i < 26; i++) {
+    const [a, d] = [i * 2.4, r * 0.76 * Math.sqrt(((i * 7) % 26) / 26)];
+    circle(ctx, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, r * (0.03 + ((i * 5) % 7) * 0.011), i % 3 ? "#f0e2c0" : "#d9c08c");
   }
   // The paddle.
   ctx.strokeStyle = "#8b5a2b";

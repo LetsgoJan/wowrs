@@ -5,6 +5,7 @@ import { MELEE_RANGE } from "./melee";
 import { NPC_TYPES } from "./npcs";
 import { clearShot } from "./projectiles";
 import type { BallState } from "./protocol";
+import { obstaclesNear } from "./obstacles";
 import { mapObstacles } from "./workObjects";
 
 /**
@@ -25,7 +26,7 @@ export function closestTarget(
     .filter((b) => canBeFought(b, equipment) && distance(b) <= range + width + b.radius)
     .sort((a, b) => distance(a) - distance(b));
   if (close.length === 0) return null;
-  const obstacles = mapObstacles(map);
+  const obstacles = obstaclesNear(me, range, mapObstacles(map));
   return close.find((b) => clearShot(map, obstacles, me, b, range, width)) ?? null;
 }
 

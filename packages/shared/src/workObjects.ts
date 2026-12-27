@@ -1,9 +1,11 @@
 import { tileCenter, type GameMap, type Marker } from "./map";
+import type { Circle } from "./movement";
 import { mapAltars } from "./spells";
 import type { JobId } from "./jobs";
 import { mapStations } from "./jobStations";
 import { questObstacles } from "./fortyPaces";
 import { gearObstacles } from "./fishingGear";
+import { sceneryObstacles } from "./scenery";
 import { boardObstacles, mapBoards } from "./board";
 import { landmarkObstacles, mapLandmarks } from "./landmarks";
 import { INTERIOR_IDS, INTERIORS, TOWN_MAP } from "./maps";
@@ -47,8 +49,15 @@ export function mapWorkObjects(map: GameMap): WorkObject[] {
   );
 }
 
-/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests, the gear of the fishing village, the dev board and the landmarks. */
-export function mapObstacles(map: GameMap): { x: number; y: number; radius: number }[] {
+/** Everything round on a map that balls cannot move through: the altars, the blocking work objects, the supply and deposit objects, the objects of the quests, the gear of the fishing village, the dev board, the landmarks and the scenery. */
+export function mapObstacles(map: GameMap): readonly Circle[] {
+  let all = obstacles.get(map);
+  if (!all) obstacles.set(map, (all = allObstacles(map)));
+  return all;
+}
+const obstacles = new WeakMap<GameMap, readonly Circle[]>();
+
+function allObstacles(map: GameMap): Circle[] {
   const work = mapWorkObjects(map).filter((o) => o.blocking);
   return [
     ...mapAltars(map).map(({ x, y, radius }) => ({ x, y, radius })),
@@ -58,6 +67,7 @@ export function mapObstacles(map: GameMap): { x: number; y: number; radius: numb
     ...gearObstacles(map),
     ...boardObstacles(map),
     ...landmarkObstacles(map),
+    ...sceneryObstacles(map),
   ];
 }
 

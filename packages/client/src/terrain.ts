@@ -24,6 +24,7 @@ import { LAYERED_ROCK_COLOR, MOUNTAIN_MEADOW_COLOR, SCREE_COLOR, drawLayeredRock
 import { FLOWER_MEADOW_COLOR, STEPPE_COLOR, TALL_GRASS_COLOR, steppePainter } from "./plainTexture";
 import { ASH_COLOR, DUCKWEED_COLOR, FERN_COLOR, MOSS_COLOR, REED_COLOR, ashPainter, drawFloorPlants, duckweedPainter, fernPainter, meadowPainter, mossPainter, reedPainter, tallGrassPainter } from "./woodFloorTexture";
 import { WOOD_COLORS, drawWoods, woodPainter } from "./woodTexture";
+import { FLAGSTONE_COLOR, FURROW_COLOR, MASONRY_COLOR, drawMasonry, flagstonePainter, masonryPainter, ploughedPainter } from "./masonryTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
 import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
@@ -131,6 +132,9 @@ export const TERRAIN_DRAW_COLORS: Record<Terrain, string> = {
   screeSlope: SCREE_COLOR,
   mountainMeadow: MOUNTAIN_MEADOW_COLOR,
   layeredRock: LAYERED_ROCK_COLOR,
+  masonry: MASONRY_COLOR,
+  flagstones: FLAGSTONE_COLOR,
+  ploughedField: FURROW_COLOR,
   ground: GROUND_COLOR,
   hotFloor: HOT_FLOOR_COLOR,
   superHotFloor: SUPER_HOT_FLOOR_COLOR,
@@ -218,6 +222,8 @@ const icefallTilePainter = icefallPainter();
 const screeTilePainter = screePainter();
 const mountainMeadowTilePainter = mountainMeadowPainter();
 const layeredRockTilePainter = layeredRockPainter();
+const flagstoneTilePainter = flagstonePainter();
+const ploughedTilePainter = ploughedPainter();
 const groundTilePainter = groundPainter(TERRAIN_DRAW_COLORS.ground);
 const hotFloorTilePainter = hotFloorPainter(TERRAIN_DRAW_COLORS.hotFloor);
 const superHotFloorTilePainter = superHotFloorPainter(TERRAIN_DRAW_COLORS.superHotFloor);
@@ -272,6 +278,9 @@ export const chunkPainter: TilePainter = (map, tileX, tileY, chunk, px0, py0) =>
     : terrain === "screeSlope" ? screeTilePainter
     : terrain === "mountainMeadow" ? mountainMeadowTilePainter
     : terrain === "layeredRock" ? layeredRockTilePainter
+    : terrain === "masonry" ? masonryPainter
+    : terrain === "flagstones" ? flagstoneTilePainter
+    : terrain === "ploughedField" ? ploughedTilePainter
     : terrain === "ground" ? groundTilePainter
     : terrain === "hotFloor" ? hotFloorTilePainter
     : terrain === "superHotFloor" ? superHotFloorTilePainter
@@ -319,6 +328,7 @@ export function renderChunkPixels(map: GameMap, cx: number, cy: number): ChunkPi
   drawMoorPlants(map, chunk, x0, y0);
   drawMarshPlants(map, chunk, x0, y0);
   drawFloorPlants(map, chunk, x0, y0);
+  drawMasonry(map, chunk, x0, y0);
   drawRockDetails(map, chunk, x0, y0, TERRAIN_DRAW_COLORS.rock);
   drawIcefallShadow(map, chunk, x0, y0);
   drawLayeredRockDetails(map, chunk, x0, y0);
@@ -394,6 +404,13 @@ export function drawTerrain(
 
   drawTownDetails(ctx, map);
 
+  drawFurniture(ctx, map);
+  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
+  for (const s of stationsOf(map)) drawStation(ctx, s);
+  drawBoard(ctx, map);
+  drawFishingGear(ctx, map, camX, camY, width, height);
+  drawScenery(ctx, map, camX, camY, width, height);
+  drawLandmarks(ctx, map);
   for (const m of map.markers) {
     const x = tileCenter(m.tileX);
     const y = tileCenter(m.tileY);
@@ -410,14 +427,6 @@ export function drawTerrain(
       ctx.stroke();
     }
   }
-
-  drawFurniture(ctx, map);
-  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
-  for (const s of stationsOf(map)) drawStation(ctx, s);
-  drawBoard(ctx, map);
-  drawFishingGear(ctx, map, camX, camY, width, height);
-  drawScenery(ctx, map, camX, camY, width, height);
-  drawLandmarks(ctx, map);
   drawPlaceLabels(ctx, map);
 }
 

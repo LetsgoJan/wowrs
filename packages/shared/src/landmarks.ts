@@ -26,7 +26,7 @@ export interface Landmark {
 /** How many different market stalls there are. */
 export const MARKET_STALL_LOOKS = 6;
 
-const RADIUS: Record<LandmarkType, number> = { fountain: 45, well: 16, marketStall: 20, lighthouse: 30, campfire: 16, signpost: 11 };
+const RADIUS: Record<LandmarkType, number> = { fountain: 45, well: 16, marketStall: 20, lighthouse: 50, campfire: 16, signpost: 11 };
 
 const at = (type: LandmarkType, tileX: number, tileY: number, label?: string): Landmark => ({
   type,

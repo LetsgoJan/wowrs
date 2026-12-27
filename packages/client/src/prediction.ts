@@ -4,6 +4,7 @@ import {
   FRELYORD_MAP,
   NPC_TYPES,
   mapObstacles,
+  obstaclesNear,
   stepPlayer,
   blocksWay,
   type BallState,
@@ -49,6 +50,9 @@ function held(input: MoveInput): boolean {
   return input.up || input.down || input.left || input.right;
 }
 
+/** The ball does not move further than this before the next state of the server (units). Nothing changes: no state, so it can walk on for a while. */
+const UNTIL_NEXT_STATE = 1500;
+
 export class Predictor {
   private seq = 0;
   /** Steps the server has not run yet, oldest first. */
@@ -63,7 +67,7 @@ export class Predictor {
   private speedFactor = 1;
   private obstacles: Circle[] = [];
   /** Altars and blocking work objects. */
-  private fixedObstacles: Circle[];
+  private fixedObstacles: readonly Circle[];
   private map: GameMap;
   private offset = { x: 0, y: 0 };
   private offsetAt = 0;
@@ -150,7 +154,7 @@ export class Predictor {
       const item = FRIEND_ITEMS.get(npc.name);
       return item !== undefined && wears(item, equipment);
     };
-    this.obstacles = [...balls.filter((b) => b.isNpc && blocksWay(b) && !isFriend(b)), ...this.fixedObstacles];
+    this.obstacles = obstaclesNear(me, UNTIL_NEXT_STATE, this.fixedObstacles, balls.filter((b) => b.isNpc && blocksWay(b) && !isFriend(b)));
     // Steps the server has run are done: forget them.
     this.history = this.history.filter((s) => s.seq > me.inputSeq);
     // A new ball (joined, teleported) has had no step yet: its steps start from here.

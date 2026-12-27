@@ -19,7 +19,7 @@ describe("the roads of the town map (see scripts/mendRoads.cjs)", () => {
 
   it("go on without gaps", () => {
     const places = {
-      "the north gate": [1449, 498], "the quarry road": [1458, 487], "the road north": [1498, 400], "the east gate": [1559, 615], "the coast road": [1743, 688],
+      "the north gate": [1449, 498], "the quarry road": [1458, 487], "the road north": [1498, 400], "the east gate": [1560, 611], "the coast road": [1743, 688],
       "the trail from the Ruin": [1058, 697], "the pass": [985, 425], "the Fire Lands": [800, 250], "the Lone Oak": [87, 560], "the starting zone": [1571, 984],
       "the Treehouses": [1254, 1006], "the bridge of the crocodiles": [1157, 1024],
     } as const;
@@ -30,6 +30,27 @@ describe("the roads of the town map (see scripts/mendRoads.cjs)", () => {
     // The road through the snow, without the way around.
     const snow = over(["stone"], [1700, 108]);
     expect(snow.has(at(1789, 162))).toBe(true);
+  });
+
+  it("fill every gate and go on straight outside it", () => {
+    /** The gates: [left, top, right, bottom], and if the road goes through from north to south. */
+    const gates = [[1445, 502, 1451, 507, 1], [1445, 692, 1451, 697, 1], [1550, 608, 1555, 614, 0], [1372, 608, 1378, 615, 0]];
+    for (const [left, top, right, bottom, northSouth] of gates) {
+      const beyond: number[] = [];
+      if (northSouth) for (let x = left; x <= right; x++) beyond.push(at(x, top - 1), at(x, top - 2), at(x, bottom + 1), at(x, bottom + 2));
+      else for (let y = top; y <= bottom; y++) beyond.push(at(left - 1, y), at(left - 2, y), at(right + 1, y), at(right + 2, y));
+      for (const i of beyond) expect(terrain[i], `${i % width}, ${Math.floor(i / width)}`).toBe("ground");
+      expect(terrain[at(left, top)]).toBe("gate");
+      expect(terrain[at(right, bottom)]).toBe("gate");
+    }
+  });
+
+  it("meet the bridges over their whole width", () => {
+    // The first tiles past both ends of each bridge, in the middle and at both sides.
+    const ends = [[1279, 156], [1282, 156], [1285, 156], [1279, 175], [1282, 175], [1285, 175], [1361, 337], [1361, 340], [1390, 336], [1390, 339], [1129, 884], [1132, 884], [1134, 884], [1130, 917], [1134, 917], [1231, 640], [1268, 661]];
+    for (const [x, y] of ends) expect(["ground", "stone"], `${x}, ${y}`).toContain(terrain[at(x, y)]);
+    // No road ends in the river beside the bridge of Frostpeak.
+    for (let x = 1286; x < 1292; x++) for (let y = 154; y < 162; y++) expect(terrain[at(x, y)], `${x}, ${y}`).not.toBe("stone");
   });
 
   it("do not run onto the ice", () => {
@@ -48,7 +69,7 @@ describe("the roads of the town map (see scripts/mendRoads.cjs)", () => {
       const [x, y] = [i % width, Math.floor(i / width)];
       if (terrain[i] !== "ground" || other.some(([left, top, right, bottom]) => x >= left && x <= right && y >= top && y <= bottom)) continue;
       let near = 0;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (GROUND.includes(terrain[i + b * width + a])) near++;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if ([...GROUND, "stone"].includes(terrain[i + b * width + a])) near++;
       if (near < 4) spikes.push(`${x}, ${y}`);
     }
     expect(spikes).toEqual([]);

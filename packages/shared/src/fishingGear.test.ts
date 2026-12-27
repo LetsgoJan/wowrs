@@ -6,6 +6,7 @@ import { FRELYORD_MAP, TOWN_MAP } from "./maps";
 import { stepPlayer, type Mover } from "./movement";
 import { NO_INPUT } from "./protocol";
 import { isBlockedAt, terrainAtPoint } from "./terrainShape";
+import { obstaclesNear } from "./obstacles";
 import { mapObstacles } from "./workObjects";
 
 const WATER = ["water", "shallowWater"];
@@ -69,11 +70,12 @@ describe("the gear of the fishing village", () => {
     expect(racks).toHaveLength(3);
     const [left, right] = [Math.min(...racks.map((g) => g.x)), Math.max(...racks.map((g) => g.x))];
     const { y } = racks[0];
+    const around = obstaclesNear({ x: (left + right) / 2, y, radius: BALL_RADIUS }, right - left + 200, mapObstacles(TOWN_MAP));
     for (let x = left; x <= right; x += 2) {
       for (const way of ["down", "up"] as const) {
         const side = way === "down" ? -1 : 1;
         const player: Mover = { x, y: y + side * 50, radius: BALL_RADIUS, vx: 0, vy: 0 };
-        for (let i = 0; i < 100; i++) stepPlayer(player, { ...NO_INPUT, [way]: true }, mapObstacles(TOWN_MAP), TOWN_MAP);
+        for (let i = 0; i < 100; i++) stepPlayer(player, { ...NO_INPUT, [way]: true }, around, TOWN_MAP);
         const between = player.x > left && player.x < right;
         if (between) expect((player.y - y) * side, `from ${x} ${way}`).toBeGreaterThan(30);
       }

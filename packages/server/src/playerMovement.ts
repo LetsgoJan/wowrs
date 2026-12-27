@@ -1,7 +1,6 @@
-import { blocksWay, SHOOTING_SLOW_PERCENT, mapForNewcomer, DEBUG_FAST_FACTOR, MAX_LATE_STEPS, MOVE_SPEED, MOVE_STEP_MS, TICK_MS, stepPlayer, type MoveInput } from "@prymoris/shared";
+import { obstaclesNear, blocksWay, SHOOTING_SLOW_PERCENT, mapForNewcomer, DEBUG_FAST_FACTOR, MAX_LATE_STEPS, MOVE_SPEED, MOVE_STEP_MS, TICK_MS, stepPlayer, type MoveInput } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { isWalking } from "./altarUnlocks";
-import { obstaclesNear } from "./obstacles";
 import { floorSpeedFactor } from "./hazards";
 import { playerSpeedFactor, spares } from "./npcBehaviour";
 import type { JobSystems } from "./jobGames";
@@ -61,7 +60,7 @@ export class PlayerMovement {
       const hidden = this.world.hiddenFrom(p.id);
       const map = mapForNewcomer(this.world.map, p.tutorial?.newcomer);
       const reach = (count * MOVE_SPEED * Math.max(1, factor) * MOVE_STEP_MS) / 1000;
-      const obstacles = obstaclesNear(p, reach, [...npcs.filter((npc) => blocksWay(npc) && !hidden.has(npc.id) && !spares(npc.brain, p)), ...this.obstacles]);
+      const obstacles = obstaclesNear(p, reach, this.obstacles, npcs.filter((npc) => blocksWay(npc) && !hidden.has(npc.id) && !spares(npc.brain, p)));
       for (const step of steps.splice(0, count)) {
         stepPlayer(p, step.input, obstacles, map, factor);
         this.work.moved(p, step.input);

@@ -54,7 +54,7 @@ describe("the landmarks of the starter town", () => {
     expect(new Set(stalls.map((l) => l.look)).size).toBe(MARKET_STALL_LOOKS);
     for (let i = 0; i < stalls.length; i++) expect(stalls[i].look).not.toBe(stalls[(i + 1) % stalls.length].look);
     const fountain = LANDMARKS.find((l) => l.type === "fountain")!;
-    expect(terrainAtPoint(TOWN_MAP, fountain.x, fountain.y)).toBe("stone");
+    expect(terrainAtPoint(TOWN_MAP, fountain.x, fountain.y)).toBe("flagstones");
     for (const l of stalls) expect(terrainAtPoint(TOWN_MAP, l.x, l.y)).toBe("lightGrass");
   });
 

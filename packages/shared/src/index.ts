@@ -35,6 +35,8 @@ export * from "./spells";
 export * from "./quests";
 export * from "./fortyPaces";
 export * from "./fishingGear";
+export * from "./obstacles";
+export * from "./scenery";
 export * from "./board";
 export * from "./bank";
 export * from "./generalStore";

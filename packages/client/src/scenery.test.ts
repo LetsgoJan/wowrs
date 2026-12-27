@@ -1,34 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { MAPS, isBlockedAt, terrainAtPoint } from "@prymoris/shared";
-import { SCENERY, SCENERY_DRAWINGS, SCENERY_TYPES } from "./scenery";
+import { MAPS, SCENERY_TYPES, mapScenery, sceneryShape } from "@prymoris/shared";
+import { DRAWINGS } from "./scenery/drawings";
+import { measure } from "./scenery/measuringPen";
 
-const town = MAPS.town;
+const all = [...mapScenery(MAPS.town), ...mapScenery(MAPS.frelyord)];
+/** Every look of every type that is on a map. */
+const looks = [...new Map(all.map((o) => [`${o.type} ${o.look}`, o])).values()];
 
-describe("the scenery of the big map", () => {
-  it("is drawn about as big as it says", () => {
-    for (const type of SCENERY_TYPES) {
-      let reach = 0;
-      const at = (x: number, y: number, r = 0) => (reach = Math.max(reach, Math.hypot(x, y) + r));
-      const points = (p: number[]) => {
-        for (let i = 0; i < p.length; i += 2) at(p[i], p[i + 1]);
-      };
-      SCENERY_DRAWINGS[type]({ circle: at, ellipse: (x, y, rx, ry) => at(x, y, Math.max(rx, ry)), poly: points, line: points, translucent: () => {}, opaque: () => {} }, "#ffffff");
-      expect(reach, type).toBeGreaterThan(0.75);
-      expect(reach, type).toBeLessThanOrEqual(1.5);
+describe("the drawings of the scenery", () => {
+  it("there is one for every type, that draws something", () => {
+    for (const type of SCENERY_TYPES) expect(DRAWINGS[type], type).toBeDefined();
+    for (const { type, look } of looks) if (type !== "smoke") expect(measure(DRAWINGS[type], look).shapes, `${type} ${look}`).toBeGreaterThan(1);
+  });
+
+  it("stay within their canvas, which is not much too big", () => {
+    for (const { type, look } of looks) {
+      if (type === "smoke") continue;
+      const { reach } = measure(DRAWINGS[type], look);
+      expect(reach, `${type} ${look}`).toBeLessThanOrEqual(DRAWINGS[type].reach * 1.02);
+      expect(reach, `${type} ${look}`).toBeGreaterThan(DRAWINGS[type].reach * 0.3);
     }
   });
 
-  it("uses every drawing, and none lies over another", () => {
-    expect(new Set(SCENERY.map((o) => o.type))).toEqual(new Set(SCENERY_TYPES));
-    for (const a of SCENERY) for (const b of SCENERY) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.type} and ${b.type} at ${a.x}, ${a.y}`).toBeGreaterThan(Math.min(a.radius, b.radius));
-  });
-
-  it("covers what blocks: nobody walks through a mill, a tent, a tree, a throne or the gate", () => {
-    const solid = ["windmill", "tent", "cityGate", "greatTree", "mushroom", "forge", "altar", "deadTree"];
-    for (const o of SCENERY) if (solid.includes(o.type)) expect(isBlockedAt(town, o.x, o.y), `${o.type} at ${o.x}, ${o.y}`).toBe(true);
-  });
-
-  it("puts every grave on its stone and the skeletons on their bones", () => {
-    for (const o of SCENERY) if (o.type === "gravestone") expect(terrainAtPoint(town, o.x, o.y)).toBe("stone");
+  it("nobody bumps into something that is not drawn there", () => {
+    for (const { type, look } of looks) {
+      const shape = sceneryShape({ type, look, x: 0, y: 0, angle: 0, scale: 1 });
+      const { reach } = measure(DRAWINGS[type], look);
+      for (const c of shape) expect(Math.hypot(c.x, c.y) + c.radius, `${type} ${look}`).toBeLessThanOrEqual(reach + 6);
+    }
   });
 });

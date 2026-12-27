@@ -1,4 +1,4 @@
-import { DEATHS, type TutorialState, emptyExplored, explore, exploredToText, count, type CombatStyle, type ProjectileShot } from "@prymoris/shared";
+import { obstaclesNear, type Circle, DEATHS, type TutorialState, emptyExplored, explore, exploredToText, count, type CombatStyle, type ProjectileShot } from "@prymoris/shared";
 import { type PlacedEnd } from "./shooting";
 import {
   newcomerRegenPercent,
@@ -46,7 +46,6 @@ import { NpcSpawns } from "./npcSpawns";
 import { PlayerItems } from "./playerItems";
 import { burnDamage, lustsFor, poisonDamage, thaw } from "./combat";
 import { Attacks } from "./attacks";
-import { obstaclesNear } from "./obstacles";
 import { FightCredit } from "./fightCredit";
 import { FireSpitters } from "./fireSpitters";
 import { arriveInArena, tickArena } from "./arena";
@@ -104,7 +103,7 @@ export class World {
   private damageLog = new DamageLog();
   private altarUnlocks: AltarUnlocks;
   /** Everything round nothing can move through: the altars and the blocking work objects of the jobs. */
-  private obstacles: { x: number; y: number; radius: number }[];
+  private obstacles: readonly Circle[];
   /** Server time: the sum of all ticks (ms). */
   private timeMs = 0;
   private npcs: NpcSpawns;
@@ -414,7 +413,7 @@ export class World {
     const away = Math.hypot(to.x - ball.x, to.y - ball.y);
     const step = Math.min(distance, away);
     if (step <= 0) return;
-    const obstacles = obstaclesNear(ball, step, [...this.balls.values(), ...this.obstacles]);
+    const obstacles = obstaclesNear(ball, step, this.obstacles, [...this.balls.values()]);
     moveBy(ball, ((to.x - ball.x) / away) * step, ((to.y - ball.y) / away) * step, { map: this.map, obstacles, blocks: blockedForPlayers });
   }
 

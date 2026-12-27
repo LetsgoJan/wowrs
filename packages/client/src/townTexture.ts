@@ -1,9 +1,9 @@
-import { TILE_SIZE, terrainAt, tileCenter, walledTiles, type GameMap, type Terrain } from "@prymoris/shared";
+import { TILE_SIZE, terrainAt, walledTiles, type GameMap, type Terrain } from "@prymoris/shared";
 import { hexToRgb, setPixel, type TilePainter } from "./terrainChunks";
 
 /**
  * The starter town's tiles, seen from above: the wooden wall as a row of posts, the gates as a threshold of planks, the
- * pier as planks, and ships as a hull with a deck. The mast and sail of every ship, and the open doors of every gate,
+ * pier as planks, and ships as a hull with a deck. The open doors of every gate
  * are drawn on top by drawTownDetails. The houses and their doors are in houseRoofs.ts.
  */
 
@@ -224,10 +224,9 @@ export function terrainGroups(map: GameMap, terrain: Terrain): TileGroup[] {
   return groups;
 }
 
-const shipCache = new WeakMap<GameMap, TileGroup[]>();
 const gateCache = new WeakMap<GameMap, GateLayout[]>();
 
-/** Draws the mast and sail of every ship and the doors of every gate, in world coordinates. */
+/** Draws the doors of every gate, in world coordinates. */
 export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap, timeMs = performance.now()): void {
   let gates = gateCache.get(map);
   if (!gates) {
@@ -235,27 +234,4 @@ export function drawTownDetails(ctx: CanvasRenderingContext2D, map: GameMap, tim
     gateCache.set(map, gates);
   }
   for (const g of gates) drawGate(ctx, g, timeMs);
-  let ships = shipCache.get(map);
-  if (!ships) {
-    ships = terrainGroups(map, "ship");
-    shipCache.set(map, ships);
-  }
-  for (const s of ships) {
-    const cx = (tileCenter(s.x0) + tileCenter(s.x1)) / 2;
-    const cy = (tileCenter(s.y0) + tileCenter(s.y1)) / 2;
-    const wide = s.x1 - s.x0 >= s.y1 - s.y0;
-    // The sail: a white bar across the ship, seen from above, with the mast in its middle.
-    const half = ((wide ? s.y1 - s.y0 : s.x1 - s.x0) + 1) * TILE_SIZE * 0.6;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, wide ? 3 : half, wide ? half : 3, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#f4f1e8";
-    ctx.fill();
-    ctx.strokeStyle = "#8f8a7c";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#3b2410";
-    ctx.fill();
-  }
 }

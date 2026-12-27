@@ -37,7 +37,7 @@ import { drawZoneTitle } from "./zoneTitle";
 import { drawStatsPanel } from "./statsPanel";
 import { drawBattleWall } from "./battleWall";
 import { drawTerrain } from "./terrain";
-import { drawFountainWater } from "./landmarkSprites";
+import { drawFountainWater, drawMovingLandmarks } from "./landmarkSprites";
 import { drawMovingScenery } from "./scenery";
 import { drawLabels } from "./labels";
 import type { Obstacle } from "./labelLayout";
@@ -182,6 +182,7 @@ export function render(
   if (work) drawWork(ctx, work, timeMs);
   drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
   drawFountainWater(ctx, map, timeMs);
+  drawMovingLandmarks(ctx, map, timeMs);
   drawMovingScenery(ctx, map, camX, camY, width / zoom, height / zoom, timeMs);
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1;

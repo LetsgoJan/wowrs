@@ -9,6 +9,8 @@ import {
   WORN_SPOT,
   mapLandmarks,
   mapObstacles,
+  mapScenery,
+  sceneryShape,
   terrainAt,
   tileCenter,
   type GameMap,
@@ -81,7 +83,7 @@ const LONE_TREE_CHANCE = 0.06;
 export const LOW_MARGIN_TILES = 1;
 export const TREE_MARGIN_TILES = 2;
 /** Tree crowns and boulders at the edge of these hang over the terrain next to it: low decoration stays this many tiles away. */
-export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "swampWood", "thornScrub", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano", "basaltColumns", "snowyPineWood", "icefall", "layeredRock"]);
+export const OVERHANGING: ReadonlySet<Terrain> = new Set<Terrain>(["forest", "swampWood", "thornScrub", "birchWood", "pineWood", "ancientWood", "charredWood", "rock", "chalkCliff", "snowyMountain", "inactiveVolcano", "activeVolcano", "basaltColumns", "snowyPineWood", "icefall", "layeredRock", "masonry"]);
 export const OVERHANG_TILES = 3;
 /** Shallow water with dark grass within this many tiles is a marsh: it has lily pads. */
 const MARSH_TILES = 6;
@@ -111,7 +113,7 @@ export function keptFree(map: GameMap): Circle[] {
         radius: m.type === "ancientTree" ? ANCIENT_RADIUS + OBJECT_SPACE : MARKER_SPACE,
       })),
       // The rest only stands on the town map, but a circle too many on another map does no harm.
-      ...[...mapObstacles(map), ...mapLandmarks(map), HOLD_PLACE, BODY_PLACE, CART_PLACE, WORN_SPOT].map(({ x, y, radius }) => ({
+      ...[...mapObstacles(map), ...mapScenery(map).filter((o) => !sceneryShape(o).length).map(({ x, y, scale }) => ({ x, y, radius: 20 * scale })), ...mapLandmarks(map), HOLD_PLACE, BODY_PLACE, CART_PLACE, WORN_SPOT].map(({ x, y, radius }) => ({
         x,
         y,
         radius: radius + OBJECT_SPACE,
