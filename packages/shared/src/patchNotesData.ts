@@ -176,5 +176,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-26",
     "title": "The whole world looks new",
     "text": "The lands\n- After Eldergrove, all the other lands around Driftmoor look new too. Each has its own kinds of land, in big areas that flow into each other.\n- The Delta Marsh has reeds, swamp woods and pools full of duckweed. A new footbridge in the south helps you across the river.\n- The Great Plain goes from dry steppe in the north to tall grass and fields of flowers.\n- The Fire Lands and the Lava Lands have fields of cinders, yellow sulfur, black glass and columns of basalt.\n- Frostpeak has snowy pines, frozen waterfalls and open tundra between the snow and the green lands.\n- Stonecrown has mountain meadows, slopes of loose stones and cliffs in layers. The Rocky Shore has a wide moor and beaches of pebbles.\n- The world map shows all of this in new colors.\n\nAround Driftmoor\n- The lake outside the west gate is bigger. You can fish along the whole new pier.\n- Mountains now stand around the camp of the Frost Archers, so you do not walk in by accident.\n\nRoads\n- Roads have no more gaps or odd loose ends, and the roads at the town gates fit.\n- More trails now lead somewhere, such as to the mountain lake.\n\nCreatures\n- The Dragon has left the snow. Its new nest is somewhere much hotter."
+  },
+  {
+    "version": "0.0.34",
+    "date": "2026-12-27",
+    "title": "Special places built anew",
+    "text": "Special places\n- Almost every special place in the world looks new: villages, camps, ruins, caves, altars and many more.\n- Each place has its own objects now, such as huts, statues, skeletons, crystals and thrones.\n- Shipwrecks look like ships that really broke in two.\n- Some things move: the sails of the windmill turn, fires burn and hot springs steam.\n- Roads now fit the bridges and gates they lead to.\n\nGood to know\n- Most big objects now stop you, creatures and shots. Use them as cover in a fight.\n- Small things, such as flowers and bones, do not stop you.\n\nQuest: Forty Paces\n- The Grey Gull is a whole new shipwreck. Search her where she broke in two: her hold is open there."
   }
 ];
