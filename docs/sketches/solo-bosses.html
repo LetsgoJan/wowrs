@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eight solo bosses</title>
+<meta name="claude:search" content="Ideas for eight solo bosses of the top-down browser game Prymoris: two of lava, two of air, two of stone and two of ice. Every boss makes one player switch between elements and combat styles in its own way, and has a moving sketch with three moments of the fight to click through. A game design concept page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#1b1512;color:#f6efe2;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,52px)}
+h2{font-size:clamp(34px,4.4vw,48px)}
+h3{font-size:18px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}
+canvas{display:block;width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
+.top{padding:clamp(20px,3vw,40px) max(4vw,16px) 22px}
+.top p{margin-top:10px;font-size:19px}
+.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.line a{position:relative;display:block;text-decoration:none}
+.line span{position:absolute;left:4px;right:4px;bottom:10px;text-align:center;font:600 clamp(18px,2.2vw,27px)/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000,0 0 10px #000}
+.line a:hover span{text-decoration:underline}
+.boss{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.in{max-width:1320px;margin:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.pic{position:sticky;top:16px}
+.pic canvas{border:3px solid #0008;border-radius:6px}
+.moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+button{font:700 16px/1.2 "Alegreya Sans",system-ui,sans-serif;color:#fff;background:#0005;border:2px solid #fff3;border-radius:6px;min-height:46px;padding:6px 8px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#1b1512;border-color:#fff}
+.cap{min-height:3.1em;margin:10px 0 0}
+.one{font-size:20px;line-height:1.35;margin:8px 0 6px}
+ul{margin:0;padding-left:1.1em}
+li{margin:5px 0;max-width:66ch}
+.sw{background:#0004;border-radius:6px;padding:12px 14px;margin:16px 0 0}
+.sw h3{margin:0 0 2px}
+.sw ul{list-style:none;padding:0;margin:8px 0 0}
+.sw li{display:flex;align-items:center;gap:10px;margin:6px 0;line-height:1.25}
+.sw li b{margin-left:auto;text-align:right;font-weight:700}
+.sw svg,.key svg{width:30px;height:30px;flex:none}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;padding:14px max(4vw,16px);background:#0d0a08}
+.key span{display:flex;align-items:center;gap:7px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:16px 0 0;padding-top:12px;border-top:2px solid #fff3}
+dt{font-weight:700}dd{margin:0}
+.end{background:#f1e6cf;color:#2a1f14;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.end .cols{max-width:1320px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.end h2{margin-bottom:12px}
+@media(max-width:860px){.in,.end .cols{grid-template-columns:minmax(0,1fr)}.pic{position:static}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.cap{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Eight solo bosses</h1>
+<p>Two of lava, two of air, two of stone, two of ice, each for one player. In every fight you keep switching element and combat style, and every boss has its own reason why. All of this is an idea: nothing is in the game yet.</p>
+</header>
+<nav class="line" id="line" aria-label="The bosses"></nav>
+<div class="key" id="key"></div>
+<main id="main"></main>
+<section class="end"><div class="cols">
+<div>
+<h2>What they share</h2>
+<ul>
+<li>You wake the boss in the open world, by yourself. Then the screen gets black and the fight goes on in a private battle, like that against the Tide Warden. Nobody can help and nobody can spoil it.</li>
+<li>The panel in the corner of the sketches shows what hurts the boss at that moment: a color for the element, a sign for the combat style. A wrong element or style does nothing.</li>
+<li>As with the Ancient, the right element is the one with +50% against that of the boss, so who knows the circle can work it out alone. The right style is the one with +30%, unless the boss has a rule of its own for it.</li>
+<li>Dying or walking away ends the battle. You can wake the boss again right after.</li>
+</ul>
+</div>
+<div>
+<h2>To decide first</h2>
+<ul>
+<li><b>Locked spells.</b> These fights need all seven. Proposal: inside the battle every spell is unlocked, as it is near a Wizard.</li>
+<li><b>Weak combinations.</b> A player has 21 levels, and few are high. Proposal: in these battles every combination hits with at least 60% of the attack of your best one. Switching then always helps, and training wide still pays.</li>
+<li><b>Rewards.</b> The game has no talisman yet for lava, air, earth and ice. Each pair can be the source of one.</li>
+<li><b>Numbers.</b> Health and levels are a first guess, set against the Tide Warden: 3 x 1,400 health, beaten from about level 37.</li>
+</ul>
+</div>
+<div>
+<h2>Where to begin</h2>
+<ul>
+<li><b>First: The Cinder Hermit.</b> Ordinary moving and hitting, with four sets of attacks. It teaches the switching to everybody.</li>
+<li><b>Then: The Basalt Organ, The Living Wire and The Cloud Shepherd.</b> Each needs one new system, on a flat floor.</li>
+<li><b>Later: The Aurora Stag and The Wrong Skeleton.</b> Walls that come and go, and a boss put together from loose parts.</li>
+<li><b>Last: The Grandmaster and The Stopped Hour.</b> They change how time works. A private battle makes that possible, but it touches the tick of the server.</li>
+</ul>
+</div>
+</div></section>
+<script>
+{
+const TAU = Math.PI * 2, W = 720, H = 460;
+const { sin, cos, PI, abs, min, max, hypot, atan2, floor } = Math;
+const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const mix = (a, b, t) => a + (b - a) * t;
+const rnd = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+let c; // the context that is drawn on now
+
+// ---- simple shapes ----
+function disc(x, y, r, fill, line, w = 2) { c.beginPath(); c.arc(x, y, max(0, r), 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } }
+function oval(x, y, a, b, rot, fill, line, w = 2) { c.beginPath(); c.ellipse(x, y, a, b, rot, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } }
+function shape(pts, fill, line, w = 2, open) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (!open) c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.lineJoin = c.lineCap = "round"; c.stroke(); } }
+function rough(x, y, r, n, seed, fill, line, w, sx = 1, sy = 1) { const q = rnd(seed); shape(Array.from({ length: n }, (_, i) => { const a = i / n * TAU, d = r * (.82 + q() * .3); return [x + cos(a) * d * sx, y + sin(a) * d * sy]; }), fill, line, w); }
+function glow(x, y, r, color) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, color.slice(0, 7) + "00"); disc(x, y, r, g); }
+function at(x, y, rot, s, f) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); f(); c.restore(); }
+function bar(x, y, w, v, color = "#e53935") { c.fillStyle = "#000a"; c.fillRect(x - w / 2 - 2, y - 2, w + 4, 10); c.fillStyle = color; c.fillRect(x - w / 2, y, w * clamp(v), 6); }
+function say(text, x, y, size = 17, color = "#fff") { c.font = `700 ${size}px "Alegreya Sans",sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#000b"; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); }
+function dust(n, seed, colors, a, b, w = W, h = H) { const q = rnd(seed); for (let i = 0; i < n; i++) disc(q() * w, q() * h, mix(a, b, q()), colors[floor(q() * colors.length)]); }
+
+// ---- players, as in the game ----
+const COL = { fire: "#e53935", lava: "#8b0000", earth: "#8d5524", nature: "#43a047", ice: "#81d4fa", water: "#1e63d6", air: "#9e9e9e" };
+function man(x, y, a, el, alpha = 1) {
+  c.save(); c.globalAlpha *= alpha; oval(x + 3, y + 4, 12, 10, 0, "#0004");
+  c.translate(x, y); c.rotate(a); c.scale(1.2, 1.2);
+  for (const s of [-1, 1]) disc(8, s * 10, 3.4, "#f1c27d", "#000", 1.4);
+  oval(0, 0, 7, 12.5, 0, COL[el] || el, "#000", 1.8); disc(0, 0, 5.4, "#f1c27d", "#000", 1.6); c.restore();
+}
+function swing(x, y, a, el, t) { const p = (t * 1.0) % 1; if (p > .35) return; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 44, a - .4, a + .4); c.closePath(); c.fillStyle = COL[el] + "77"; c.fill(); const s = a - .4 + p / .35 * .8; shape([[x + cos(s) * 12, y + sin(s) * 12], [x + cos(s) * 46, y + sin(s) * 46]], 0, "#eee", 4, 1); }
+/** Shots that fly from a to b, one every `every` seconds. */
+function shots(ax, ay, bx, by, el, t, every = .5, speed = 330, r = 4) { const d = hypot(bx - ax, by - ay), life = d / speed; for (let k = floor((t - life) / every); k <= t / every; k++) { const u = (t - k * every) / life; if (k >= 0 && u > .08 && u < 1) disc(mix(ax, bx, u), mix(ay, by, u), r, COL[el] || el, "#fff", 1.4); } }
+function sparks(x, y, t, color, n = 8, r = 26) { const p = (t * 2) % 1; for (let i = 0; i < n; i++) { const a = i * 2.4 + floor(t * 2); disc(x + cos(a) * r * p, y + sin(a) * r * p, 3.5 * (1 - p), color); } }
+
+// ---- still backgrounds, drawn once ----
+const still = {};
+function ground(key, draw) { if (!still[key]) { const k = document.createElement("canvas"); k.width = W * 2; k.height = H * 2; const old = c; c = k.getContext("2d"); c.scale(2, 2); draw(); c = old; still[key] = k; } c.drawImage(still[key], 0, 0, W, H); }
+
+// ---- elements, styles and the player ----
+const BEATS = { ice: "fire", earth: "ice", air: "earth", lava: "air", nature: "lava", water: "nature", fire: "water" }; // what has +50% against it
+const LIGHT = { fire: "#ff6b5e", lava: "#d0302a", earth: "#c08a4e", nature: "#66d36b", ice: "#a5e4ff", water: "#5b95ff", air: "#d5dadd" };
+function glyph(style) {
+  if (style === "melee") { shape([[-6, 6], [7, -7]], 0, "#fff", 3, 1); shape([[-6, -1], [1, 6]], 0, "#fff", 2.4, 1); }
+  if (style === "ranged") { shape([[-7, 7], [7, -7]], 0, "#fff", 2, 1); shape([[0, -7.5], [7.5, -7.5], [7.5, 0]], 0, "#fff", 2.4, 1); }
+  if (style === "magic") { disc(0, 0, 7.5, 0, "#fff", 1.8); disc(0, 0, 3.8, "#fff"); }
+}
+function chip(x, y, el, style, r = 14, dim) { c.save(); c.globalAlpha *= dim ? .28 : 1; disc(x, y, r, COL[el] || "#555", "#fff", 2); c.translate(x, y); c.scale(r / 14, r / 14); if (style) { c.shadowColor = "#000"; c.shadowBlur = 3; glyph(style); } c.restore(); }
+/** The panel in the corner: a text and signs of [element, style, done]. */
+function need(label, list) { c.font = '700 16px "Alegreya Sans",sans-serif'; const tw = c.measureText(label).width, w = tw + 22 + list.length * 32, x = W - w - 10; c.fillStyle = "#000b"; c.beginPath(); c.roundRect(x, 8, w, 38, 8); c.fill(); c.fillStyle = "#fff"; c.textAlign = "left"; c.fillText(label, x + 10, 32); list.forEach(([e, s, d], i) => chip(x + tw + 32 + i * 32, 27, e, s, 13, d)); }
+function title(name, v, color) { say(name, 130, 26); bar(130, 34, 190, v, color); }
+/** The place at second t on a way of [second, x, y]. */
+function key(t, K) { let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (i === K.length - 1) return [K[i][1], K[i][2]]; const u = ease((t - K[i][0]) / (K[i + 1][0] - K[i][0])); return [mix(K[i][1], K[i + 1][1], u), mix(K[i][2], K[i + 1][2], u)]; }
+/** The player, with what it holds. */
+function fighter(x, y, a, el, st) { c.save(); c.translate(x, y); c.rotate(a); if (st === "melee") { shape([[12, 12], [40, 7]], 0, "#111", 6, 1); shape([[12, 12], [40, 7]], 0, "#eceff1", 3.4, 1); shape([[15, 6], [17, 17]], 0, "#5d4037", 3, 1); } if (st === "ranged") { c.beginPath(); c.arc(8, 0, 17, -1.1, 1.1); c.lineWidth = 4; c.strokeStyle = "#5d4037"; c.stroke(); shape([[15.7, -15], [10, 0], [15.7, 15]], 0, "#fff", 1.2, 1); } if (st === "magic") { c.restore(); glow(x + cos(a) * 22, y + sin(a) * 22, 15, LIGHT[el] + "cc"); disc(x + cos(a) * 22, y + sin(a) * 22, 5, COL[el], "#fff", 1.5); c.save(); } c.restore(); man(x, y, a, el); }
+/** The player with its combinations [second, element, style, hits?], aimed at a place. A ring shows a switch. */
+function hero(t, x, y, tx, ty, steps) { let i = 0; while (i < steps.length - 1 && t >= steps[i + 1][0]) i++; const [t0, el, st, on = 1] = steps[i], a = atan2(ty - y, tx - x), s = t - t0; if (on && st === "melee") swing(x, y, a, el, s); if (on && st === "ranged") shots(x, y, tx, ty, el, s, .25, 620, 3.6); if (on && st === "magic") shots(x, y, tx, ty, el, s, .8, 330, 9); fighter(x, y, a, el, st); if (i && s < .6) { disc(x, y, 16 + s * 50, 0, LIGHT[el], 5 * (1 - s / .6)); } }
+function face(x, y, tx, ty) { return atan2(ty - y, tx - x); }
+function burst(x, y, u, colors, n = 12, r = 80) { if (u <= 0 || u >= 1) return; for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * u * (.6 + (i * 7 % 5) / 9); rough(x + cos(a) * d, y + sin(a) * d, (5 + i % 4 * 3) * (1 - u) + 1, 6, i + 3, colors[i % colors.length], "#0006", 1); } }
+
+const S = {};
+
+// ================= 1. The Cinder Hermit =================
+function glass() { ground("glass", () => { c.fillStyle = "#332c38"; c.fillRect(0, 0, W, H); const q = rnd(21); for (let i = 0; i < 60; i++) { const x = q() * W, y = q() * H, r = 20 + q() * 50; shape([[x, y], [x + r, y + q() * 20 - 10], [x + r * .7, y + r * .6], [x - r * .2, y + r * .4]], ["#3b3342", "#2c2631", "#40384a"][i % 3]); } for (let i = 0; i < 26; i++) { const x = q() * W, y = q() * H; shape([[x, y], [x + 16 + q() * 22, y - 8 - q() * 10]], 0, "#6d6280", 2, 1); } for (const [x, y, a] of [[-10, 420, -.25], [730, 90, 2.9]]) { let l = [[x, y]], b = a; for (let k = 0; k < 7; k++) { b += (q() - .5) * .9; const p = l[l.length - 1]; l.push([p[0] + cos(b) * 28, p[1] + sin(b) * 28]); } shape(l, 0, "#7a2410", 13, 1); shape(l, 0, "#ff7a1a", 6, 1); } }); }
+const SHELL = {
+  volcano: { el: "lava", st: "magic", draw(t) { rough(0, 0, 50, 15, 4, "#4a312c", "#1a0f0d", 3); rough(-2, -2, 36, 13, 8, "#66463d"); for (const a of [.5, 2.2, 4]) shape([[cos(a) * 14, sin(a) * 14], [cos(a + .2) * 30, sin(a + .2) * 30], [cos(a) * 44, sin(a) * 44]], 0, "#ff7a1a", 5, 1); disc(0, 0, 17, "#ff7a1a", "#1a0f0d", 2.5); disc(0, 0, 10 + sin(t * 4) * 1.5, "#ffd54f"); } },
+  skull: { el: "ice", st: "melee", draw() { for (const k of [-1, 1]) { c.beginPath(); c.moveTo(26, k * 20); c.quadraticCurveTo(74, k * 46, 84, k * 8); c.lineWidth = 11; c.lineCap = "round"; c.strokeStyle = "#5a6b78"; c.stroke(); c.lineWidth = 7; c.strokeStyle = "#eef6fb"; c.stroke(); } oval(0, 0, 50, 40, 0, "#dcebf2", "#5a6b78", 3); oval(-10, -8, 30, 20, .2, "#f3fafd"); for (const k of [-1, 1]) oval(22, k * 17, 9, 7, 0, "#33424e"); oval(36, 0, 7, 10, 0, "#33424e"); } },
+  cauldron: { el: "water", st: "ranged", draw(t) { for (const k of [-1, 1]) disc(0, k * 52, 9, 0, "#17191c", 5); disc(0, 0, 49, "#3c4147", "#17191c", 3); disc(-2, -2, 42, "#565d66"); disc(0, 0, 37, "#1a4fae", "#17191c", 2.5); for (let i = 0; i < 6; i++) { const u = (t * 1.2 + i / 6) % 1; disc(cos(i * 2.4) * 22, sin(i * 2.4) * 22, 7 * u, `rgba(190,220,255,${1 - u})`); } } },
+  bell: { el: "earth", st: "melee", draw() { disc(0, 0, 50, "#7a4a1c", "#2b1808", 3); disc(-1, -1, 43, "#a86a2a"); disc(-3, -3, 31, "#bd7f38", "#7a4a1c", 2.5); disc(-4, -4, 19, "#d39a52"); disc(0, 0, 9, "#7a4a1c", "#2b1808", 2.5); } },
+};
+function shell(kind, x, y, s, t, rot = 0) { at(x, y, rot, s, () => { oval(6, 9, 52, 48, 0, "#0006"); SHELL[kind].draw(t); }); }
+function crab(x, y, rot, s, t, kind, tint = "#f0885a", walk = 1) {
+  at(x, y, rot, s, () => { const w = t * 13 * walk; oval(2, 9, 54, 40, 0, "#0005");
+    for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { const m = sin(w + i * 2 + k) * 6 * (walk ? 1 : .1); shape([[8 - i * 11, k * 14], [16 - i * 20 + m, k * 42], [22 - i * 26 + m, k * 60]], 0, "#3b1710", 9, 1); shape([[8 - i * 11, k * 14], [16 - i * 20 + m, k * 42], [22 - i * 26 + m, k * 60]], 0, tint, 5, 1); }
+    if (!kind) { for (let i = 0; i < 5; i++) disc(-8 - i * 11, sin(i * .8 + t * 5) * i * 1.8, 18 - i * 2.6, i % 2 ? "#ffd2b8" : "#ffc2a2", "#3b1710", 2); }
+    for (const [k, b] of [[-1, 1.35], [1, .85]]) at(34, k * 30, k * (.25 + sin(t * 4 + k) * .12), b, () => { shape([[-16, -k * 14], [0, 0]], 0, "#3b1710", 10, 1); oval(10, 0, 18, 13, 0, tint, "#3b1710", 2.4); shape([[20, -9], [40, -6], [28, 1]], tint, "#3b1710", 2.4); shape([[20, 9], [40, 7], [28, 2]], tint, "#3b1710", 2.4); });
+    oval(18, 0, 22, 24, 0, tint, "#3b1710", 2.6); oval(14, -5, 12, 12, 0, "#ffffff30");
+    for (const k of [-1, 1]) { shape([[32, k * 7], [44, k * 10]], 0, "#3b1710", 4, 1); disc(46, k * 10, 5.4, "#fff", "#3b1710", 2); disc(48, k * 10, 2.4, "#111"); }
+    if (kind) at(-16, 0, 0, 1, () => SHELL[kind].draw(t)); });
+}
+S.hermit = (t, m) => {
+  glass();
+  if (m === 0) {
+    const x = mix(110, 372, ease(t / 4.4)), up = ease((t - 4.8) / .8); shell("cauldron", x, 250, 1, t, x / 50); const [hx, hy] = key(t, [[0, 60, 252], [4.4, 310, 252], [5.2, 300, 330], [8, 290, 360]]);
+    if (up > 0) crab(590 - up * 74, 235, PI, 1, t, "volcano", undefined, up < 1 ? 1 : 0); else shell("volcano", 590, 235, 1, t, PI); if (t < 4.6 && t % 1.6 < .5) disc(590, 235 - 20 - (t % 1.6) * 70, 8, "#ffffff66");
+    fighter(hx, hy, t < 4.8 ? 0 : -.6, "fire", t < 4.8 ? 0 : "melee"); say(t < 4.8 ? "An old cauldron, rolled to a small volcano" : "It would like to try that one on", 360, 432, 19); return;
+  }
+  if (m === 1) {
+    const [x, y] = key(t, [[0, 380, 240], [.5, 380, 240], [2.3, 230, 160], [3.1, 230, 160], [5.4, 560, 325]]), on = t > 5.5, i = floor(t / 1.8) % 3, els = ["fire", "nature", "ice"], el = els[i]; burst(380, 240, t / 1.2, ["#4a312c", "#66463d", "#ff7a1a"], 14, 130);
+    shell("skull", 160, 112, .95, t, .7); if (!on) shell("bell", 590, 335, 1, t); fighter(163, 116, .75, "air", 0); shell("cauldron", 600, 110, .8, t);
+    crab(x, y, t < 2.6 ? face(x, y, 160, 112) : on ? PI + .4 : face(x, y, 590, 335), 1, t, on ? "bell" : 0, on ? undefined : LIGHT[el], on ? 0 : 1); if (t > 2.3 && t < 3.1) say("Taken!", 262, 92, 22, "#ffd54f"); if (on) disc(560, 325, 50 + (t - 5.5) * 60, 0, `rgba(255,224,150,${clamp(1 - (t - 5.5) / 1.3)})`, 5);
+    need("Works now", on ? [["ice", "magic"]] : [[BEATS[el], 0]]); title("The Cinder Hermit", .75); say(on ? "Dressed again: now it is a bell" : "Naked, and in a hurry", 360, 436, 19); return;
+  }
+  const B = t < 4 ? "volcano" : "skull", out = t > 4 && t < 4.7, [bx, by] = t < 4 ? [480, 215] : key(t, [[4, 480, 215], [4.8, 530, 300], [5.4, 530, 300], [6.4, 360, 300], [8, 380, 280]]), [hx, hy] = key(t, [[0, 210, 180], [1.4, 210, 180], [2.2, 190, 300], [3.8, 200, 310], [6, 220, 130], [8, 190, 150]]);
+  if (t < 4) for (const [t0, x, y] of [[.2, 210, 180], [1.8, 300, 330], [2.7, 190, 310]]) { const u = (t - t0) / 1.3; if (u > 0 && u < 1) { disc(x, y, 38, "#ff174422", "#ff5252", 2.5); const h = sin(u * PI) * 90; rough(mix(480, x, u), mix(215, y, u) - h, 13, 8, 5, "#4a312c", "#ff7a1a", 3); } else if (u >= 1 && u < 1.5) burst(x, y, (u - 1) * 2, ["#ff7a1a", "#ffd54f"], 9, 50); }
+  shell("bell", 620, 90, .8, t); if (t < 4.8) shell("skull", 555, 325, .95, t, PI); if (t > 4) burst(480, 215, (t - 4) / 1.1, ["#4a312c", "#66463d", "#ff7a1a"], 14, 110);
+  crab(bx, by, t < 4 ? face(bx, by, hx, hy) : out ? .8 : face(bx, by, hx, hy), 1, t, out ? 0 : B, undefined, t > 4 ? 1 : 0); hero(t, hx, hy, bx, by, [[0, "air", "ranged"], [4.05, "nature", "ranged"], [4.8, "fire", "magic"]]);
+  need("Works now", t < 4 ? [["air", "ranged"]] : out ? [["nature", 0]] : [["fire", "magic"]]); title("The Cinder Hermit", t < 4 ? .5 - t * .06 : .25 - (t - 4) * .02); say(t < 4 ? "A volcano throws rocks" : "A mammoth skull charges", 360, 436, 19);
+};
+
+// ================= 2. The Basalt Organ =================
+const PIPE = ["fire", "lava", "earth", "nature", "ice", "water", "air"], pipeAt = i => [96 + i * 88, 218 + 38 * sin(PI * i / 6)];
+const hexa = (x, y, r, fill, line, w) => shape(Array.from({ length: 6 }, (_, k) => [x + cos(k * PI / 3) * r, y + sin(k * PI / 3) * r]), fill, line, w);
+function organ(t, lung, open) {
+  ground("pillars", () => { c.fillStyle = "#4b3733"; c.fillRect(0, 0, W, H); const q = rnd(3); for (let y = 0, r = 0; y < H + 30; y += 26, r++) for (let x = r % 2 * 45; x < W + 40; x += 90) hexa(x, y, 28.5, ["#52403b", "#463430", "#5a453f", "#4d3a35"][floor(q() * 4)], "#33241f", 2); });
+  oval(360, 82, 300, 74, 0, "#0005"); for (let i = 0; i < 21; i++) { const x = 90 + i * 27, h = 52 + sin(i * .15 * PI) * 34 + (i % 3) * 6; hexa(x, h, 25, ["#3f3f47", "#4b4b55", "#36363d"][i % 3], "#19191d", 2.5); hexa(x, h - 34, 23, ["#4b4b55", "#3f3f47", "#55555f"][i % 3], "#19191d", 2.5); }
+  for (let i = 0; i < 7; i++) { const [x, y] = pipeAt(i); shape([[360 + (x - 360) * .5, 110], [x, y]], 0, "#19191d", 17, 1); shape([[360 + (x - 360) * .5, 110], [x, y]], 0, "#5c5c68", 10, 1); }
+  const b = 1 + lung * .16; at(360, 88, 0, b, () => { if (open) glow(0, 0, 130, "#ff8f00bb"); oval(0, 0, 96, 50, 0, open ? "#ff8f00" : "#8e3324", "#19191d", 4); if (open) { oval(0, 0, 70, 33, 0, "#ffd54f"); oval(0, 0, 40, 17, 0, "#fff8e1"); } else for (let i = -4; i <= 4; i++) { c.beginPath(); c.ellipse(i * 19, 0, 7, 46 * Math.sqrt(1 - (i / 5.2) ** 2), 0, -PI / 2, PI / 2); c.lineWidth = 4; c.strokeStyle = "#5e1e14"; c.stroke(); } });
+  for (const k of [-1, 1]) { disc(360 + k * 128, 82, 14, "#19191d"); disc(360 + k * 128, 84, 8, "#ffb300"); }
+}
+function pipe(i, lit) { const [x, y] = pipeAt(i), e = PIPE[i]; oval(x + 5, y + 8, 34, 32, 0, "#0005"); hexa(x, y, 33, "#4b4b55", "#19191d", 3); hexa(x, y, 25, COL[e], "#19191d", 2.5); disc(x, y, 12, "#19191d"); if (lit > 0) { glow(x, y, 75, LIGHT[e] + "cc"); hexa(x, y, 25, LIGHT[e], "#fff", 3); disc(x, y, 12, "#fff"); disc(x, y, 36 + (1 - lit) * 40, 0, LIGHT[e], 5 * lit); } }
+const SONG = [["ice", "ranged"], ["fire", "melee"], ["nature", "magic"], ["water", "ranged"]];
+S.organ = (t, m) => {
+  if (m === 0) {
+    const step = min(6, floor(t / 1)), P = [[200, 355], [360, 385], [520, 355]], order = [0, 1, 2, 0, 1, 2, 2]; organ(t, clamp(t / 6) + sin(t * PI * 2) * .12); for (let i = 0; i < 7; i++) pipe(i, t > 6.2 ? clamp(1 - abs(t - 6.3 - i * .18) * 2.5) : 0);
+    P.forEach(([x, y], i) => { const dn = order[step] === i && t < 6 && t % 1 > .55; disc(x + 3, y + 6, 40, "#0005"); disc(x, y, dn ? 34 : 38, "#8e3324", "#19191d", 4); disc(x, y, dn ? 20 : 25, "#a94735"); if (dn) for (const k of [-1, 1]) disc(x + k * (45 + (t % 1) * 20), y - 8, 6, "#ffffff66"); });
+    const k = clamp((t % 1) / .55), A = P[order[max(0, step - 1)]], B = P[order[step]], u = ease(k), hop = t < 6 ? sin(u * PI) * 26 : 0; oval(mix(A[0], B[0], u), mix(A[1], B[1], u), 12, 9, 0, "#0004"); fighter(mix(A[0], B[0], u), mix(A[1], B[1], u) - hop, t < 6 ? face(A[0], A[1], B[0] + .1, B[1]) : -PI / 2, "ice", 0); say(t < 6 ? "Jump on the bellows, in the beat" : "It breathes by itself", 360, 444, 19); return;
+  }
+  organ(t, sin(t * 3) * .4, m === 2 && t < 5);
+  if (m === 1) {
+    const play = i => clamp(1 - (t - .3 - i * .72) / .6) * (t > .3 + i * .72), hit = i => clamp(1 - (t - 3.9 - i * 1.1) / .7) * (t > 3.9 + i * 1.1);
+    for (let i = 0; i < 7; i++) { const n = SONG.findIndex(q => q[0] === PIPE[i]); pipe(i, n < 0 ? 0 : max(play(n), hit(n))); } SONG.forEach(([e, s], n) => { const [x, y] = pipeAt(PIPE.indexOf(e)); if (play(n) > 0) chip(x, y - 34 - (1 - play(n)) * 30, e, s, 17); });
+    const [hx, hy] = key(t, [[0, 360, 380], [3.2, 360, 380], [3.7, 390, 370], [4.1, 390, 370], [4.8, 108, 268], [5.2, 108, 268], [5.9, 330, 370], [6.4, 330, 370], [7, 490, 360]]), n = clamp(floor((t - 3.35) / 1.1), 0, 3), [e, s] = SONG[n], [px, py] = pipeAt(PIPE.indexOf(e)); hero(t, hx, hy, t < 3.3 ? 360 : px, t < 3.3 ? 100 : py, SONG.map(([a, b], i) => [i ? 3.35 + i * 1.1 : 0, a, b, t > 3.35]));
+    need(t < 3.3 ? "Listen" : "Play it back", SONG.map((q, i) => [...q, t < 3.3 ? t < .3 + i * .72 : t > 4.1 + i * 1.1])); title("The Basalt Organ", .7); say(t < 3.3 ? "It plays four notes" : "Each pipe wants its own element and style", 360, 444, 19);
+  } else {
+    for (let i = 0; i < 7; i++) pipe(i, 0); const [hx, hy] = key(t, [[0, 490, 350], [.9, 412, 168], [4.6, 408, 166], [5.6, 404, 350], [6.6, 316, 380]]);
+    if (t < 5) { for (let i = 0; i < 6; i++) { const u = (t * .8 + i / 6) % 1; disc(300 + i * 24, 70 - u * 50, 5 + u * 12, `rgba(255,236,200,${.5 * (1 - u)})`); } } else for (const i of [1, 3, 5]) { const [x, y] = pipeAt(i), u = t - 5.2; c.fillStyle = u < 1 ? "#ff174433" : "#ff7a00"; c.fillRect(x - 26, y + 28, 52, u < 1 ? 230 : 230 * clamp((u - 1) * 4)); if (u >= 1) { c.fillStyle = "#ffe082"; c.fillRect(x - 11, y + 28, 22, 230 * clamp((u - 1) * 4)); } }
+    hero(t, hx, hy, 385, t < 5 ? 100 : 60, [[0, "water", "ranged", 0], [.8, "nature", "melee"], [5, "nature", "melee", 0]]); if (t > 1 && t < 5) sparks(385, 118, t, "#fff8e1", 8, 34); need(t < 5 ? "Works now" : "Shut", t < 5 ? [["nature", "melee"]] : []); title("The Basalt Organ", .7 - clamp((t - 1) / 4) * .2); say(t < 5 ? "Its lung is open, in the sound of the last note" : "Shut again. Leave the red lanes", 360, 444, 19);
+  }
+};
+
+// ================= 3. The Cloud Shepherd =================
+const RING = Array.from({ length: 10 }, (_, i) => [400 + cos(i / 10 * TAU + .2) * 250, 240 + sin(i / 10 * TAU + .2) * 165]);
+function plain() { ground("plain", () => { c.fillStyle = "#93995a"; c.fillRect(0, 0, W, H); dust(90, 23, ["#8a9153", "#9da364", "#878c4f"], 20, 70); const q = rnd(41); for (let i = 0; i < 240; i++) { const x = q() * W, y = q() * H; shape([[x - 4, y - 7], [x, y], [x + 4, y - 8]], 0, i % 3 ? "#7b8347" : "#b3b877", 2, 1); } RING.forEach(([x, y], i) => { rough(x + 6, y + 8, 22, 9, i + 3, "#0004"); rough(x, y, 22, 9, i + 3, "#8c8a83", "#44423d", 2.5); rough(x - 4, y - 5, 12, 8, i + 9, "#a9a79f"); }); }); }
+function cloud(x, y, r, el, t, a = 1, drop = 1) { c.save(); c.globalAlpha *= a; if (drop) { rough(x + r * .25, y + r * .5, r * 1.02, 12, 6, COL[el] + "66"); for (let i = 0; i < 9; i++) { const u = (t * 1.3 + i * .37) % 1; disc(x + r * .25 + cos(i * 2.4) * r * .7, y + r * .5 + sin(i * 2.4) * r * .6, 3 * (1 - u) + 1, LIGHT[el]); } } const b = sin(t * 1.4 + r) * 2, P = [[-.62, .12, .5], [.6, .1, .52], [-.2, -.32, .55], [.3, -.28, .5], [0, .22, .6]]; for (const [px, py, pr] of P) disc(x + px * r, y + py * r + b, pr * r + 3, LIGHT[el]); for (const [px, py, pr] of P) disc(x + px * r, y + py * r + b, pr * r, "#ffffffee"); disc(x, y + b, r * .3, LIGHT[el] + "aa"); c.restore(); }
+/** h: how high he stands above the ground. */
+function shepherd(x, y, h, t, a = 0, s = 1) { oval(x + 10 + h * .5, y + 14 + h * .8, 36 - h * .06, 32 - h * .06, 0, "#0005"); at(x, y, a, s * (1 + h * .0035), () => { for (let i = 0; i < 7; i++) { const b = PI + (i - 3) * .28; oval(cos(b) * 30, sin(b) * 30, 19, 10, b + sin(t * 3 + i) * .1, i % 2 ? "#c5d3da" : "#dde7ec", "#5b6b74", 1.8); } oval(0, 0, 25, 42, 0, "#dde7ec", "#5b6b74", 2.6); for (const k of [-1, 1]) disc(24, k * 36, 8, "#c99e78", "#4a3524", 2); c.beginPath(); c.moveTo(-26, 36); c.lineTo(66, 36); c.arc(66, 24, 12, PI / 2, -PI / 2 - .7, true); c.lineWidth = 8; c.lineCap = "round"; c.strokeStyle = "#3a2514"; c.stroke(); c.lineWidth = 4.5; c.strokeStyle = "#9a6b3a"; c.stroke(); disc(0, 0, 31, "#d8b45e", "#5f4717", 2.6); for (let i = 0; i < 14; i++) shape([[cos(i * .449) * 16, sin(i * .449) * 16], [cos(i * .449) * 29, sin(i * .449) * 29]], 0, "#b8913f", 1.8, 1); disc(-1, -1, 15, "#e8c878", "#8c6a26", 2.4); }); }
+S.shepherd = (t, m) => {
+  plain();
+  if (m === 0) {
+    const E = ["fire", "nature", "ice", "water", "lava"]; E.forEach((e, i) => { const [x, y] = key(t, [[0, 210 - (i % 2) * 90, 110 + i * 62], [1 + i * .5, 240 - (i % 2) * 70, 110 + i * 62], [4 + i * .5, 350 + (i % 3) * 62, 165 + i * 38]]); cloud(x + sin(t * 2 + i) * 5, y, 27, e, t, 1, 0); }); const [hx, hy] = key(t, [[0, 60, 110], [1.6, 60, 370], [3, 90, 150], [4.4, 190, 380], [6, 210, 235]]); fighter(hx, hy, face(hx, hy, 400, 240), "air", 0);
+    if (t > 6.2) { c.globalAlpha = clamp((t - 6.2) * 1.4); shepherd(600, 240, 200 * (1 - ease((t - 6.2) / 1.5)), t, PI); c.globalAlpha = 1; } say(t < 6.2 ? "Bring the lost clouds home, without a blow" : "Somebody comes to fetch them", 360, 444, 19); return;
+  }
+  if (m === 1) {
+    const bx = 430, by = 235, [hx, hy] = key(t, [[0, 385, 285], [3.2, 385, 285], [4, 170, 330], [5.6, 170, 330], [6.6, 382, 290]]), push = ease((t - 4.6) / 1.4); shepherd(bx, by, 0, t, face(bx, by, hx, hy)); cloud(mix(430, 640, ease((t - 2.6) / 1.4)), mix(200, 90, ease((t - 2.6) / 1.4)), 62, "fire", t, .5); cloud(mix(270, 425, push), mix(265, 200, push), 62, "nature", t, .5);
+    if (t > 4) shots(170, 330, 262, 270, "air", t - 4, .8, 330, 9); hero(t, hx, hy, t > 3.4 && t < 5.8 ? 270 : bx, t > 3.4 && t < 5.8 ? 260 : by, [[0, "water", "melee"], [3, "air", "magic", 0], [5.9, "lava", "melee", t > 6.4]]);
+    need(t < 3 ? "Works now" : t < 5.7 ? "Nothing works" : "Works now", t < 3 ? [["water", "melee"]] : t < 5.7 ? [] : [["lava", "melee"]]); title("The Cloud Shepherd", .9 - t * .02); say(t < 3 ? "A cloud of fire hangs over him" : t < 5.7 ? "No cloud, no weak spot: blow one towards him" : "Now he is soaked with nature", 360, 444, 19); return;
+  }
+  const h = t < 2.4 ? 0 : t < 5.2 ? 55 * ease((t - 2.4) / .7) : 55 + 60 * ease((t - 5.2) / .7), bx = 430, by = 225, [hx, hy] = key(t, [[0, 385, 275], [2.3, 385, 275], [3.2, 220, 330], [5, 220, 330], [6, 270, 370]]); if (h > 0) cloud(bx, by + 6, 74, "ice", t, .95); shepherd(bx, by, h, t, face(bx, by, hx, hy)); if (h === 0) cloud(bx, by - 30, 66, "ice", t, .45);
+  if (h > 60) for (let i = 0; i < 3; i++) { const u = (t * .7 + i / 3) % 1, x = 170 + i * 105, y = 300 + (i % 2) * 70; disc(x, y, 24, "#ff174422", "#ff5252", 2); at(x, y - (1 - u) * 90, PI / 2, .5 + u * .3, () => shape([[-22, -6], [18, 0], [-22, 6]], "#d6f1fd", "#2b6f92", 2)); }
+  hero(t, hx, hy, bx, by, [[0, "fire", "melee"], [2.6, "fire", "ranged"], [5.4, "fire", "magic"]]); const st = h < 20 ? "melee" : h < 80 ? "ranged" : "magic"; need("Works now", [["fire", st]]); title("The Cloud Shepherd", .5 - t * .02); say({ melee: "On the ground: sword", ranged: "One cloud high: arrows. His shadow moves away", magic: "Two clouds high: only magic reaches him" }[st], 360, 444, 19);
+};
+
+// ================= 4. The Living Wire =================
+const POST = [[165, 165], [265, 330], [365, 150], [465, 330], [560, 165]], RODS = [[62, 270], [658, 270]], ORDER = ["fire", "ice", "earth", "air", "lava"], HOW = ["melee", "ranged", "magic", "ranged", "magic"];
+function crag(t, dark = .25) { ground("crag", () => { c.fillStyle = "#4d5765"; c.fillRect(0, 0, W, H); const q = rnd(61); for (let i = 0; i < 42; i++) rough(q() * W, q() * H, 24 + q() * 50, 9, i + 2, ["#56606f", "#454e5b", "#5d6877"][i % 3]); for (let i = 0; i < 30; i++) { const x = q() * W, y = q() * H; shape([[x, y], [x + 20 + q() * 20, y + 8], [x + 44 + q() * 20, y - 4]], 0, "#39414c", 3, 1); } }); c.fillStyle = `rgba(12,18,40,${dark})`; c.fillRect(0, 0, W, H); c.beginPath(); for (let i = 0; i < 60; i++) { const x = (i * 97 + t * 160) % (W + 60) - 20, y = (i * 53 + t * 620) % (H + 40) - 20; c.moveTo(x, y); c.lineTo(x + 5, y + 17); } c.lineWidth = 1.4; c.strokeStyle = "#cfe0ff55"; c.stroke(); }
+function jag(a, b, t, w = 5, col = "#fff59d") { const q = rnd(floor(t * 22) * 31 + floor(a[0]) + 7), n = 8, l = [a]; for (let i = 1; i < n; i++) l.push([mix(a[0], b[0], i / n) + (q() - .5) * 26, mix(a[1], b[1], i / n) + (q() - .5) * 26]); l.push(b); shape(l, 0, col + "55", w * 3.4, 1); shape(l, 0, col, w, 1); shape(l, 0, "#fff", w * .4, 1); }
+function rod([x, y], lit) { oval(x + 6, y + 10, 32, 26, 0, "#0006"); disc(x, y, 28, "#38404b", "#14181d", 3); disc(x, y, 18, "#6c7683", "#14181d", 2.5); if (lit) glow(x, y, 80, "#fff59dcc"); disc(x, y, 9, lit ? "#fff" : "#a9b4c0", "#14181d", 2); }
+function post([x, y], el, spent) { oval(x + 4, y + 7, 22, 18, 0, "#0006"); disc(x, y, 20, "#8a4f2b", "#2c170b", 3); disc(x, y, 13, el ? COL[el] : "#454e5b", "#2c170b", 2); if (el && !spent) { disc(x, y, 20, 0, LIGHT[el], 3); disc(x - 3, y - 4, 4, "#fff9"); } }
+function bolt(x, y, s, t, calm = 0) { glow(x, y, 85 * s, "#fff59d99"); at(x, y, 0, s, () => { const q = rnd(floor(t * 18) + 3), P = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * TAU, r = i % 2 ? 19 : 34 + q() * (calm ? 8 : 26); return [cos(a) * r, sin(a) * r]; }); shape(P, "#ffee58", "#f57f17", 3); disc(0, 0, 18, "#fffde7"); for (const k of [-1, 1]) if (calm) { shape([[k * 8 - 4, -5], [k * 8 + 4, 3]], 0, "#3e2723", 2.6, 1); shape([[k * 8 + 4, -5], [k * 8 - 4, 3]], 0, "#3e2723", 2.6, 1); } else oval(k * 8, -1, 3.4, 5.5, 0, "#3e2723"); oval(0, 9, 4, calm ? 2 : 3, 0, "#3e2723"); }); }
+S.wire = (t, m) => {
+  if (m === 0) { crag(t, .45); const hit = t > 5; rod(RODS[0]); rod(RODS[1]); const k = clamp(t / 5); if (hit && t < 5.7) { c.fillStyle = `rgba(255,255,255,${.8 * (1 - (t - 5) / .7)})`; c.fillRect(0, 0, W, H); jag([420, -20], [366, 236], t, 10); } fighter(360, 262, -PI / 2, "water", "melee"); if (!hit) { glow(367, 224, 14 + 34 * k + sin(t * 20) * 5 * k, "#fff59dcc"); for (let i = 0; i < 4 * k; i++) jag([367, 226], [367 + cos(i * 2 + t) * 50 * k, 226 + sin(i * 2 + t) * 50 * k], t + i, 1.6); say("Hold E: sword up", 360, 318); bar(360, 326, 130, k, "#ffd54f"); } else { bolt(mix(366, 470, ease((t - 5.4) / .8)), mix(236, 180, ease((t - 5.4) / .8)), clamp((t - 5.1) * 2), t); bar(360, 300, 60, .1); } say(hit ? "Struck. And it does not leave" : "In a thunderstorm, on the highest bare rock", 360, 444, 19); return; }
+  const at_ = i => .7 + i * 1.35;
+  if (m === 1) {
+    crag(t); rod(RODS[0], 1); rod(RODS[1]); const n = ORDER.filter((_, i) => t > at_(i) + .35).length; for (let i = 0; i < n - 1; i++) shape([POST[i], POST[i + 1]], 0, "#fff59d88", 3, 1); if (n) shape([RODS[0], POST[0]], 0, "#fff59d88", 3, 1); if (n === 5) shape([POST[4], RODS[1]], 0, "#fff59d88", 3, 1);
+    POST.forEach((p, i) => { post(p, i < n && ORDER[i]); if (i < n) { const v = 1 - (t - at_(i)) / 14; c.beginPath(); c.arc(...p, 27, -PI / 2, -PI / 2 + TAU * v); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke(); } }); const bx = 62 + cos(t * 5) * 8, by = 270 + sin(t * 7) * 8; bolt(bx, by, .72, t);
+    const [hx, hy] = key(t, [[0, 135, 215], [1, 135, 215], [1.7, 215, 245], [2.4, 230, 250], [3.1, 300, 235], [3.8, 320, 240], [4.6, 410, 250], [5.2, 420, 250], [6, 510, 270]]), cur = clamp(floor((t - at_(0) + .7) / 1.35), 0, 4); if (t % 2.7 > 1.8 && t < 7) jag([bx, by], [hx + 34, hy + 34], t, 2.5); hero(t, hx, hy, ...POST[cur], ORDER.map((e, i) => [i ? at_(i) - .7 : 0, e, HOW[i], t < at_(i) + .5])); need("Next post", n < 5 ? [[ORDER[n], HOW[n]]] : []); title("The Living Wire", .6); say(n < 5 ? "Every post must beat the next one" : "The wire is closed", 360, 444, 19); return;
+  }
+  crag(t); rod(RODS[0]); rod(RODS[1], t < 2); const way = [RODS[0], ...POST, RODS[1]], u = clamp(t / 1.7) * 6, i = min(5, floor(u)), [ax, ay] = way[i], [bx, by] = way[i + 1], out = t > 1.9; for (let k = 0; k < (out ? 0 : i); k++) jag(way[k], way[k + 1], t, 4); POST.forEach((p, k) => post(p, t < 6.6 && ORDER[k], u > k + 1)); const [zx, zy] = out ? key(t, [[1.9, 658, 270], [2.4, 520, 265], [6.6, 520, 265], [7.2, 400, 230]]) : [mix(ax, bx, u - i), mix(ay, by, u - i)]; if (!out) jag([ax, ay], [zx, zy], t, 7); const down = t > 2.2 && t < 6.6; if (down) for (let k = 0; k < 3; k++) { const a = t * 3 + k * 2.1; disc(zx + cos(a) * 44, zy - 28 + sin(a) * 12, 4, "#fff"); }
+  bolt(zx, zy, out ? 1.1 : .6, t, down); const [hx, hy] = key(t, [[0, 420, 262], [2, 340, 270], [6.6, 335, 275], [7.4, 230, 260]]); hero(t, hx, hy, zx, zy, [[0, "lava", "magic", 0], [2, "air", "ranged", down]]); if (down) sparks(zx - 14, zy, t, "#fff", 8, 40); need(down ? "Works now" : out ? "Paint again" : "Closed", down ? [["air", "ranged"]] : []); title("The Living Wire", .6 - clamp((t - 2.2) / 4.4) * .25); say(!out ? "Five links: the longer the wire, the harder it hits itself" : down ? "It comes out as the last post: lava, magic" : "Awake again, and all posts are blank", 360, 444, 19);
+};
+
+// ================= 5. The Grandmaster =================
+const tile = (i, j) => [63 + 66 * i + 33, 62 + 66 * j + 33];
+function board() { ground("board", () => { c.fillStyle = "#5d574e"; c.fillRect(0, 0, W, H); dust(200, 5, ["#665f55", "#544f46", "#6e675c"], 5, 20); c.fillStyle = "#2b2824"; c.fillRect(55, 54, 610, 346); const q = rnd(2); for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const [x, y] = tile(i, j); c.fillStyle = (i + j) % 2 ? "#8d8576" : "#b8ae9a"; c.fillRect(x - 31, y - 31, 62, 62); shape([[x - 20 + q() * 20, y - 25 + q() * 20], [x + q() * 20, y + q() * 20]], 0, "#0000001c", 2, 1); } }); }
+function king(x, y, s, t, el, a = 0, awake = 1) { oval(x + 6, y + 9, 36 * s, 34 * s, 0, "#0006"); at(x, y, 0, s, () => { rough(0, 0, 33, 14, 5, "#6f675b", "#26221d", 3); disc(0, 0, 25, "#8b8272", "#26221d", 2.5); for (let i = 0; i < 8; i++) { const b = i / 8 * TAU; shape([[cos(b - .2) * 17, sin(b - .2) * 17], [cos(b) * 29, sin(b) * 29], [cos(b + .2) * 17, sin(b + .2) * 17]], "#d9a63a", "#26221d", 1.8); } disc(0, 0, 17, "#a59b88", "#26221d", 2.2); shape([[-3, -12], [3, -12], [3, -4], [10, -4], [10, 3], [3, 3], [3, 12], [-3, 12], [-3, 3], [-10, 3], [-10, -4], [-3, -4]], awake ? LIGHT[el] || "#ffd54f" : "#5d574e", "#26221d", 1.8); }); }
+function piece(x, y, kind, light) { const a = light ? "#e4dac4" : "#4a443b", b = light ? "#fff8e6" : "#665e52"; oval(x + 4, y + 6, 22, 20, 0, "#0005"); disc(x, y, 21, a, "#1c1916", 2.5); if (kind === "rook") { disc(x, y, 14, b, "#1c1916", 2); for (let i = 0; i < 4; i++) disc(x + cos(i * PI / 2 + .78) * 14, y + sin(i * PI / 2 + .78) * 14, 5, b, "#1c1916", 1.6); } if (kind === "pawn") disc(x, y, 9, b, "#1c1916", 2); if (kind === "knight") shape([[x - 9, y + 11], [x - 8, y - 6], [x + 2, y - 13], [x + 12, y - 2], [x + 3, y + 1], [x + 8, y + 11]], b, "#1c1916", 2); }
+const danger = (list, a) => { for (const [i, j] of list) { const [x, y] = tile(i, j); c.fillStyle = `rgba(229,40,40,${a})`; c.fillRect(x - 31, y - 31, 62, 62); shape([[x - 12, y - 12], [x + 12, y + 12]], 0, `rgba(255,220,220,${a})`, 4, 1); shape([[x + 12, y - 12], [x - 12, y + 12]], 0, `rgba(255,220,220,${a})`, 4, 1); } };
+const row = (j, skip = []) => Array.from({ length: 9 }, (_, i) => [i, j]).filter(([i]) => !skip.includes(i)), col = (i, skip = []) => Array.from({ length: 5 }, (_, j) => [i, j]).filter(([, j]) => !skip.includes(j));
+// Every turn: place of the king, his seal, what he will hit, where the player goes and with what.
+const TURNS = [
+  { k: [5, 1], seal: "fire", bad: [...row(3), [0, 2], [2, 2]], from: [1, 3], to: [1, 1], use: ["water", "ranged"] },
+  { k: [5, 2], seal: "nature", bad: [...row(1), ...col(5, [1, 2, 3])], from: [1, 1], to: [3, 2], use: ["lava", "magic"] },
+];
+const FAST = [
+  { k: [4, 2], seal: "ice", bad: row(3), from: [2, 3], to: [3, 2], use: ["fire", "melee"] }, { k: [4, 2], seal: "earth", bad: [[3, 1], [3, 2], [3, 3], [4, 1], [4, 3], [5, 1], [5, 2], [5, 3]], from: [3, 2], to: [1, 2], use: ["ice", "ranged"] },
+  { k: [3, 1], seal: "air", bad: [...row(2), ...col(1, [2])], from: [1, 2], to: [3, 3], use: ["earth", "magic"] }, { k: [3, 1], seal: "water", bad: [...row(3), ...row(4)], from: [3, 3], to: [4, 2], use: ["nature", "melee"] },
+];
+function turn(T, u, t) { const [kx, ky] = tile(...T.k), go = ease((u - .74) / .13), act = clamp((u - .87) / .13), A = tile(...T.from), B = tile(...T.to), x = mix(A[0], B[0], go), y = mix(A[1], B[1], go), [e, s] = T.use; danger(T.bad, u < .87 ? .38 : .95 * (1 - act)); if (u < .74) { c.setLineDash([7, 6]); shape([A, B], 0, "#fff", 3, 1); c.setLineDash([]); c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeRect(B[0] - 30, B[1] - 30, 60, 60); } king(kx, ky, 1, t, T.seal); c.beginPath(); c.arc(kx, ky, 42, -PI / 2, -PI / 2 + TAU * clamp(1 - u / .74)); c.lineWidth = 6; c.strokeStyle = "#ffd54f"; c.stroke(); const a = face(x, y, kx, ky); if (act > 0) { if (s === "melee") { c.beginPath(); c.moveTo(x, y); c.arc(x, y, 62, a - .5, a + .5); c.closePath(); c.fillStyle = LIGHT[e] + "aa"; c.fill(); } else disc(mix(x, kx, min(1, act * 1.6)), mix(y, ky, min(1, act * 1.6)), s === "magic" ? 13 : 7, COL[e], "#fff", 2.5); if (act > .55) sparks(kx, ky, t, LIGHT[e], 9, 50); } const ready = u > .3; fighter(x, y, a, ready ? e : COL.air, ready ? s : 0); if (ready && u < .42) disc(x, y, 16 + (u - .3) * 280, 0, LIGHT[e], 4); }
+S.master = (t, m) => {
+  board();
+  if (m === 0) { const u = ease((t - .8) / 3.4), [rx] = [mix(tile(1, 3)[0], tile(4, 3)[0], u)], ry = tile(4, 3)[1], up = t > 5; for (const [i, j, k, l] of [[3, 0, "pawn", 0], [5, 0, "rook", 0], [3, 1, "pawn", 0], [5, 1, "knight", 1], [7, 2, "pawn", 1], [8, 4, "rook", 1], [6, 3, "pawn", 0]]) piece(...tile(i, j), k, l); if (up) { c.fillStyle = "#ffd54f55"; for (let j = 0; j < 4; j++) { const [x, y] = tile(4, j); c.fillRect(x - 31, y - 31, 62, 62); } } king(...tile(4, 0), up ? 1 + .15 * ease((t - 5) / .6) : .85, t, "", 0, up); piece(rx, ry, "rook", 1); fighter(rx - 38, ry, 0, "earth", 0); say(up ? "Mate. He does not take it well" : "An old game, one move from the end", 360, 432, 19); return; }
+  const T = m === 1 ? TURNS : FAST, d = 8 / T.length, i = min(T.length - 1, floor(t / d)), u = (t - i * d) / d, q = T[i]; turn(q, u, t); need("Works now", [q.use]); title("The Grandmaster", (m === 1 ? .85 : .3) - i * .06); say(u >= .74 ? "Now everything happens at once" : { melee: "Sword: from a tile beside him", ranged: "Arrow: from anywhere on his row or column", magic: "Magic: from exactly two tiles away" }[q.use[1]], 360, 436, 19);
+};
+
+// ================= 6. The Wrong Skeleton =================
+function dig() { ground("dig", () => { c.fillStyle = "#8a7356"; c.fillRect(0, 0, W, H); dust(260, 27, ["#7f694d", "#957d5e", "#786247"], 4, 26); c.save(); rough(360, 235, 205, 24, 13, "#6b563d", "#4a3a28", 4, 1.5, .92); rough(362, 240, 190, 24, 13, "#745f45", 0, 0, 1.5, .92); c.restore(); dust(120, 71, ["#5f4c36", "#8d775a"], 2, 5); for (const x of [130, 245, 475, 590]) shape([[x, 0], [x, H]], 0, "#e8dcc055", 1.5, 1); for (const y of [110, 350]) shape([[0, y], [W, y]], 0, "#e8dcc055", 1.5, 1); }); }
+const BONE = "#efe5cd";
+const PART = {
+  skull: { el: "nature", st: "magic", draw(t) { shape([[8, -20], [50, -11], [58, 0], [50, 11], [8, 20]], BONE, "#4a3a28", 3); oval(-4, 0, 28, 25, 0, BONE, "#4a3a28", 3); for (let i = 0; i < 4; i++) for (const k of [-1, 1]) shape([[18 + i * 9, k * (17 - i * 2)], [22 + i * 9, k * (24 - i * 2)], [26 + i * 9, k * (15 - i * 2)]], "#fff", "#4a3a28", 1.5); for (const k of [-1, 1]) { oval(6, k * 12, 8, 6, k * .4, "#2b2016"); disc(7, k * 12, 3.4, LIGHT.nature); } } },
+  ribs: { el: "earth", st: "ranged", draw() { for (let i = -2; i <= 2; i++) for (const k of [-1, 1]) { c.beginPath(); c.moveTo(i * 15, 0); c.quadraticCurveTo(i * 15 + 4, k * 34, i * 15 - 16, k * (40 - abs(i) * 6)); c.lineWidth = 9; c.lineCap = "round"; c.strokeStyle = "#4a3a28"; c.stroke(); c.lineWidth = 5; c.strokeStyle = BONE; c.stroke(); } for (let i = -3; i <= 3; i++) disc(i * 13, 0, 8.5, BONE, "#4a3a28", 2.2); } },
+  hips: { el: "earth", st: "ranged", draw() { for (const k of [-1, 1]) oval(-4, k * 15, 20, 12, k * .5, BONE, "#4a3a28", 2.6); for (let i = -2; i <= 2; i++) disc(i * 13, 0, 8, BONE, "#4a3a28", 2.2); } },
+  claw: { el: "ice", st: "melee", draw() { shape([[-34, 0], [4, 0]], 0, "#4a3a28", 14, 1); shape([[-34, 0], [4, 0]], 0, BONE, 9, 1); disc(-34, 0, 8.5, BONE, "#4a3a28", 2.2); disc(6, 0, 11, BONE, "#4a3a28", 2.4); for (const a of [-.6, 0, .6]) at(6, 0, a, 1, () => shape([[8, -5], [36, 4], [8, 6]], "#d6f1fd", "#33596d", 2.2)); } },
+  leg: { el: "fire", st: "melee", draw() { shape([[-28, 0], [6, 6], [24, -2]], 0, "#4a3a28", 13, 1); shape([[-28, 0], [6, 6], [24, -2]], 0, BONE, 8, 1); for (const q of [-28, 24]) disc(q, q > 0 ? -2 : 0, 8, BONE, "#4a3a28", 2.2); } },
+  tail: { el: "water", st: "ranged", draw(t) { for (let i = 7; i >= 0; i--) { const y = sin(i * .6 - t * 3) * i * 1.6; if (i > 2) for (const k of [-1, 1]) shape([[i * 12 - 5, y], [i * 12 + 2, y + k * (22 - i)], [i * 12 + 6, y]], "#9cc0f5", "#28456e", 1.8); disc(i * 12, y, 11 - i, BONE, "#4a3a28", 2.2); } } },
+};
+// The bones: kind, place as a beast, place as a snake.
+const BONES = [["leg", [-70, -62, -2.1], [-30, 30, .1]], ["leg", [-70, 62, 2.1], [-80, 12, .5]], ["claw", [82, -74, -.35], [0, 0, 0]], ["claw", [82, 74, .35], [0, 0, 0]], ["tail", [-112, 0, PI], [-122, -20, PI + .2]], ["hips", [-58, 0, 0], [28, 26, -.5]], ["ribs", [22, 0, 0], [86, -14, -.45]], ["skull", [108, 0, 0], [156, -34, -.1]]];
+function bone(kind, x, y, r, t, s = 1, mark = 1) { at(x, y, r, s, () => { oval(4, 8, 32, 16, 0, "#0004"); PART[kind].draw(t); }); if (mark) disc(x, y, 6 * s, COL[PART[kind].el], "#fff", 1.6); }
+S.bones = (t, m) => {
+  dig(); const X = 380, Y = 235;
+  if (m === 0) { const order = [7, 6, 5, 4, 2, 3, 0, 1], L = [[60, 60], [660, 80], [650, 400], [60, 390], [360, 40], [600, 420], [130, 420], [240, 50]]; BONES.forEach(([k, p]) => disc(X + p[0], Y + p[1], 15, "#00000026", "#e8dcc077", 2)); order.forEach((b, i) => { const u = ease((t - .2 - i * .72) / .7), [k, p] = BONES[b]; bone(k, mix(L[i][0], X + p[0], u), mix(L[i][1], Y + p[1], u), mix(i, p[2], u), 0, .92, 0); }); const n = clamp(floor((t - .2) / .72), 0, 7), u = ease((t - .2 - n * .72) / .7), p = BONES[order[n]][1], hx = mix(L[n][0], X + p[0], u) - 34, hy = mix(L[n][1], Y + p[1], u) + 24; if (t < 6) fighter(hx, hy, face(hx, hy, X, Y), "nature", 0); else fighter(150, 330, -.4, "nature", 0); say(t < 6 ? "You dig it up, and you decide where a bone goes" : "Nobody knows what it was. It gets up", 360, 444, 19); return; }
+  if (m === 1) { const off = t > 3.6, r = sin(t * 1.4) * .08, sw = t % 1.8; const hurt = off ? "skull" : "claw", put = (p, i) => { const z = i === 2 || i === 3 ? sin(t * 3.5 + i) * .25 : 0; return [X + p[0] * cos(r) - p[1] * sin(r), Y + p[0] * sin(r) + p[1] * cos(r), p[2] + r + z]; }; BONES.forEach(([k, p], i) => { let [x, y, a] = put(p, i); if (k === "claw" && off) { const u = ease((t - 3.6) / .8); x += u * 60; y += (i === 2 ? -1 : 1) * u * 70; a += u * 4; c.globalAlpha = 1 - clamp((t - 5) / 1) * .6; } bone(k, x, y, a, t, 1); c.globalAlpha = 1; });
+    const [hx, hy] = key(t, [[0, 560, 345], [3.4, 560, 345], [4.6, 655, 215], [8, 650, 250]]), [cx, cy] = put(BONES[3][1], 3), [sx, sy] = put(BONES[7][1], 7); if (off) { const u = (t * .8) % 1; disc(mix(sx + 50, hx, u), mix(sy, hy, u), 10, COL.nature, "#fff", 2); } bar(off ? sx : cx + 10, (off ? sy : cy) + (off ? 34 : 38), 60, off ? 1 - (t - 4.4) / 6 : 1 - t / 3.6); hero(t, hx, hy, off ? sx : cx + 20, off ? sy : cy, [[0, "fire", "magic"], [4.2, "lava", "ranged"]]); need("Works on", off ? [["lava", "ranged"]] : [["fire", "magic"]]); title("The Wrong Skeleton", off ? .72 : .85); say(off ? "The claws are off. Now the skull, that spits magic" : "Every bone has its own health, element and style", 360, 444, 19); return; }
+  const u = ease((t - .5) / 1.3), s = t > 1.8 ? 1 : 0, wx = s * sin((t - 1.8) * .8) * 40, wy = s * sin((t - 1.8) * 1.6) * 16; BONES.forEach(([k, p, q], i) => { if (k === "claw") return; const w = s * sin(t * 3 - q[0] * .02) * 9, spin = sin(u * PI) * 3; bone(k, X + mix(p[0], q[0], u) + wx, Y + mix(p[1], q[1], u) + wy + w, mix(p[2], q[2] + (abs(p[2] - q[2]) > 4 ? TAU : 0), u) + spin * (i % 2 ? 1 : -1), t, 1); }); const [hx, hy] = key(t, [[0, 640, 330], [2, 300, 390], [2.8, 215, 285], [8, 205, 290]]), tx = X - 160 + wx, ty = Y - 25 + wy; hero(t, hx, hy, tx, ty, [[0, "lava", "ranged", 0], [2.4, "nature", "melee"]]); if (t > 2.6) { bar(tx - 10, ty - 46, 60, 1 - (t - 2.6) / 7); sparks(tx, ty + 8, t, "#fff", 7, 26); } need("Works on", t > 1.8 ? [["nature", "melee"]] : []); title("The Wrong Skeleton", .5 - t * .01); say(t < 1.8 ? "What is left falls apart, and tries something else" : "Now it is a snake. Get to its tail", 360, 444, 19);
+};
+
+// ================= 7. The Stopped Hour =================
+function court() { ground("court", () => { c.fillStyle = "#a9bccb"; c.fillRect(0, 0, W, H); const q = rnd(12); for (let y = 0, r = 0; y < H; y += 40, r++) for (let x = -(r % 2) * 30; x < W; x += 62) { c.fillStyle = ["#9fb2c1", "#b0c2d0", "#a5b8c7"][floor(q() * 3)]; c.fillRect(x + 1.5, y + 1.5, 59, 37); } for (let i = 0; i < 16; i++) { const e = i % 2; rough(q() * W, e ? q() * 30 : H - q() * 30, 50, 11, i + 3, "#eef6fb", 0, 0, 1.7, .6); } disc(360, 232, 196, "#7e95a8", "#465a6b", 5); disc(360, 232, 180, "#c4d5e1", "#465a6b", 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, L = i % 3 ? 14 : 26; at(360, 232, a, 1, () => { c.fillStyle = "#465a6b"; c.fillRect(172 - L, i % 3 ? -3 : -6, L, i % 3 ? 6 : 12); }); } }); }
+function hourman(x, y, t, a = 0, s = 1) { oval(x + 8, y + 12, 44, 40, 0, "#0004"); at(x, y, a, s, () => { at(0, 0, t * .7 - a, 1, () => { for (let i = 0; i < 12; i++) at(0, 0, i / 12 * TAU, 1, () => shape([[42, -7], [54, -5], [54, 5], [42, 7]], "#b9862e", "#3c2a0c", 2)); disc(0, 0, 45, "#d9a63a", "#3c2a0c", 2.6); disc(0, 0, 34, "#6f8ba0", "#3c2a0c", 2.4); }); oval(0, 0, 21, 36, 0, "#e3f3fc", "#2f5469", 2.6); for (const k of [-1, 1]) disc(17, k * 31, 7, "#bfe3f5", "#2f5469", 2); at(18, 31, sin(t * 3) * .7, 1, () => { shape([[0, 0], [58, 0]], 0, "#3c2a0c", 6, 1); shape([[0, 0], [58, 0]], 0, "#d9a63a", 3, 1); disc(64, 0, 12, "#d9a63a", "#3c2a0c", 2.5); }); disc(0, 0, 16, "#f7fcff", "#2f5469", 2.4); shape([[0, 0], [cos(t * .5) * 11, sin(t * .5) * 11]], 0, "#2f5469", 2.6, 1); shape([[0, 0], [cos(t * 3) * 13, sin(t * 3) * 13]], 0, "#c62828", 1.8, 1); }); }
+const SHIELD = [[-2.5, "fire", "magic"], [-.55, "water", "ranged"], [.6, "lava", "magic"], [2.55, "earth", "melee"]];
+function guard(i, broken = 0) { const [a, e, s] = SHIELD[i]; if (broken >= 1) return; if (broken > 0) { burst(360 + cos(a) * 74, 232 + sin(a) * 74, broken, ["#d6f1fd", "#a7dcf5", LIGHT[e]], 11, 70); return; } c.beginPath(); c.arc(360, 232, 74, a - .5, a + .5); c.lineWidth = 17; c.lineCap = "butt"; c.strokeStyle = "#2f5469"; c.stroke(); c.lineWidth = 12; c.strokeStyle = "#d6f1fd"; c.stroke(); chip(360 + cos(a) * 74, 232 + sin(a) * 74, e, s, 13); }
+const HANG = [[0, .9], [1, 2.2], [2, 3.6], [3, 5]]; // which shield, and when the player attacks it
+const spot = i => { const a = SHIELD[i][0], r = SHIELD[i][2] === "melee" ? 122 : 168; return [360 + cos(a) * r, 232 + sin(a) * r]; };
+function hang(i, d) { const [a, e, s] = SHIELD[i], x = 360 + cos(a) * d, y = 232 + sin(a) * d; if (s === "melee") { const [px, py] = spot(i); c.beginPath(); c.moveTo(px, py); c.arc(px, py, 48, a + PI - .5, a + PI + .5); c.closePath(); c.fillStyle = LIGHT[e] + "aa"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke(); } else { glow(x, y, s === "magic" ? 26 : 16, LIGHT[e] + "aa"); disc(x, y, s === "magic" ? 10 : 6, COL[e], "#fff", 2); } }
+const SHARD = [[.05, 150], [-1.4, 140], [1.6, 135], [-3, 150]];
+S.hour = (t, m) => {
+  court();
+  if (m === 0) { const u = ease(t / 5.4), a = mix(-2.6, -.9, u), b = 2.1, there = t > 5.6; at(360, 232, b, 1, () => shape([[-20, -7], [96, -9], [118, 0], [96, 9], [-20, 7]], "#3f566a", "#1f2f3c", 2.5)); at(360, 232, a, 1, () => shape([[-24, -5], [150, -6], [170, 0], [150, 6], [-24, 5]], "#3f566a", "#1f2f3c", 2.5)); disc(360, 232, 13, "#d9a63a", "#3c2a0c", 2.5); const px = 360 + cos(a - .16) * 145, py = 232 + sin(a - .16) * 145; fighter(px, py, a + PI / 2, "lava", 0); if (there) { c.globalAlpha = clamp((t - 5.6) * 1.2); hourman(360, 232, t, .5); c.globalAlpha = 1; } say(there ? "Somebody was waiting inside that minute" : "Push the hands back to the hour it stopped", 360, 450, 19); return; }
+  const go = m === 1 ? 0 : clamp(t / .8), run = m === 1 ? 0 : t, T = m === 1 ? 2.2 : 2.2 + run; if (m === 2 && t > .75) for (let i = 0; i < 4; i++) guard(i, (t - .75) / .8 || .01); else for (let i = 0; i < 4; i++) guard(i); hourman(360, 232, T, 0);
+  for (const [a, d] of SHARD) { const e = d + go * 330; if (m === 2 && e > 440) continue; if (m === 1) { c.setLineDash([6, 7]); shape([[360 + cos(a) * d, 232 + sin(a) * d], [360 + cos(a) * 320, 232 + sin(a) * 320]], 0, "#ff5252", 3, 1); c.setLineDash([]); } at(360 + cos(a) * e, 232 + sin(a) * e, a, 1, () => shape([[-20, -8], [24, 0], [-20, 8]], "#e9faff", "#2b6f92", 2.4)); }
+  if (m === 1) { c.fillStyle = "#6d8fb844"; c.fillRect(0, 0, W, H); const K = [[0, 150, 130]]; HANG.forEach(([i, s]) => { const p = spot(i); K.push([s - .1, ...p], [s + .35, ...p]); }); const [hx, hy] = key(t, K), done = HANG.filter(q => t > q[1]).length; HANG.forEach(([i, s]) => { if (t > s) hang(i, mix(158, 124, clamp((t - s) / .3))); }); const n = min(3, done), i = HANG[n][0]; hero(t, hx, hy, 360, 232, HANG.map(([k, s], j) => [j ? HANG[j - 1][1] + .35 : 0, SHIELD[k][1], SHIELD[k][2], 0])); need("One of each", HANG.map(([k], j) => [SHIELD[k][1], SHIELD[k][2], j < done])); title("The Stopped Hour", .8); say(`Time stands still: ${max(0, 7 - t).toFixed(1)}`, 360, 450, 19); return; }
+  if (t < .8) for (let i = 0; i < 4; i++) if (i < 3 || t < .3) hang(i, mix(124, 82, clamp(t / .75))); const [hx, hy] = key(t, [[0, ...spot(3)], [1.2, ...spot(3)], [2.2, 220, 250]]); hero(t, hx, hy, 360, 232, [[0, "earth", "melee", 0], [1.5, "fire", "magic"]]); if (t > 2.2) sparks(330, 236, t, "#ffd9a0", 8, 34); need(t < 1.3 ? "Tick" : "Works now", t < 1.3 ? [] : [["fire", "magic"]]); title("The Stopped Hour", .8 - clamp((t - 2) / 6) * .22); say(t < 1.3 ? "Time goes on, and everything lands in one second" : "All shields down: ten seconds to hurt him", 360, 450, 19);
+};
+
+// ================= 8. The Aurora Stag =================
+function snow() { ground("snow", () => { c.fillStyle = "#7f97b8"; c.fillRect(0, 0, W, H); dust(80, 29, ["#89a1c0", "#768eb0", "#91a8c6"], 20, 80); const q = rnd(55); for (let i = 0; i < 50; i++) { const x = q() * W, y = q() * H; c.beginPath(); c.arc(x, y, 16 + q() * 20, -2.6, -.9); c.lineWidth = 3; c.strokeStyle = "#a9bdd6"; c.stroke(); } for (const [x, y] of [[30, 120], [690, 420], [40, 430], [675, 90]]) { oval(x + 8, y + 12, 32, 28, 0, "#0003"); for (const [r, f] of [[34, "#2f4f4a"], [24, "#4c716a"], [14, "#dfeaf5"]]) rough(x, y, r, 12, floor(x + r), f, "#1d3330", 1.5); } }); }
+function ribbon(P, el, t, a = 1) { if (P.length < 2) return; c.save(); c.globalAlpha *= a; for (const [w, o] of [[40, "30"], [24, "66"], [11, "cc"]]) shape(P, 0, LIGHT[el] + o, w + sin(t * 3) * 2, 1); shape(P, 0, "#ffffffdd", 3, 1); c.restore(); }
+function stag(x, y, rot, s, t, el, run = 1) { oval(x + 7, y + 11, 44 * s, 20 * s, rot, "#0004"); at(x, y, rot, s, () => { const w = t * 12 * run; for (const [lx, k, p] of [[20, -1, 0], [20, 1, PI], [-26, -1, PI], [-26, 1, 0]]) { const m = sin(w + p) * 13 * (run ? 1 : 0); shape([[lx, k * 10], [lx + m, k * 19]], 0, "#2f4766", 8, 1); shape([[lx, k * 10], [lx + m, k * 19]], 0, "#dfeefa", 4.5, 1); } oval(-4, 0, 38, 16, 0, "#f3f9ff", "#2f4766", 2.6); for (let i = 0; i < 4; i++) disc(-24 + i * 12, (i % 2 ? 5 : -5), 3, "#b9cfe6"); oval(-44, 0, 8, 5, 0, "#fff", "#2f4766", 2); oval(36, 0, 14, 9, 0, "#e4f0fb", "#2f4766", 2.4); for (const k of [-1, 1]) { const A = [[[42, k * 6], [34, k * 26], [44, k * 46], [66, k * 54]], [[36, k * 28], [18, k * 40]], [[44, k * 46], [36, k * 62]], [[38, k * 34], [60, k * 32]]]; for (const l of A) shape(l, 0, "#2f4766", 6.5, 1); for (const l of A) shape(l, 0, "#fff", 3.2, 1); for (const l of A) { const e = l[l.length - 1]; glow(...e, 15, LIGHT[el] + "ee"); disc(...e, 4.6, LIGHT[el], "#fff", 1.4); } } oval(54, 0, 15, 9.5, 0, "#f3f9ff", "#2f4766", 2.6); disc(66, 0, 3.4, "#2f4766"); for (const k of [-1, 1]) disc(55, k * 6, 2.3, "#16273c"); }); }
+const loop = t => { const s = .78 * t - 2.6; return [365 + cos(s) * 235, 235 + sin(s) * 135]; };
+S.stag = (t, m) => {
+  snow();
+  if (m === 0) { const way = u => [90 + u * 500, 300 - sin(u * 5.2) * 95]; for (let i = 0; i < 26; i++) { const [x, y] = way(i / 25), [a, b] = way(i / 25 + .01), r = atan2(b - y, a - x), k = i % 2 ? 1 : -1; for (const j of [-3, 3]) at(x - sin(r) * k * 9, y + cos(r) * k * 9, r, 1, () => oval(0, j, 7, 2.6, 0, i / 25 < t / 6.2 ? "#ffd54f" : "#4f6789")); } const u = min(1, t / 6), [x, y] = way(u), [a, b] = way(u + .01); fighter(x, y, t < 6.3 ? atan2(b - y, a - x) : PI - .2, "air", 0); if (t > 5.2) { c.globalAlpha = clamp((t - 5.2) * 1.3); const [sx, sy] = [mix(330, 440, ease((t - 5.2) / 1.8)), 150]; stag(sx, sy, face(sx, sy, x, y), 1, t, "ice", t < 7 ? 1 : 0); c.globalAlpha = 1; } say(t < 6.2 ? "Walk exactly in its tracks" : "They end where you stand. It is behind you", 360, 444, 19); return; }
+  if (m === 1) { const COLS = ["fire", "nature", "water"], cur = min(2, floor(t / 2.7)); COLS.forEach((e, i) => { const P = []; for (let s = i * 2.7; s <= min(t, (i + 1) * 2.7) + .02; s += .06) P.push(loop(s)); ribbon(P, e, t); }); const [x, y] = loop(t), [a, b] = loop(t + .05); stag(x, y, atan2(b - y, a - x), 1, t, COLS[cur]); const [hx, hy] = key(t, [[0, 260, 34], [2.6, 262, 40], [4.4, 262, 40], [5.8, 330, 210], [8, 350, 235]]), in_ = t > 5.4; hero(t, hx, hy, x, y, [[0, "water", "ranged", t < 1.2], [3.4, "fire", "ranged", 0], [5.6, BEATS[COLS[cur]], "ranged"]]); if (t > 4.6 && t < 5.5) disc(hx, hy, 26, 0, "#fff", 2.5); need(in_ ? "Works now" : t < 2.6 ? "Works now" : "To pass red", in_ ? [[BEATS[COLS[cur]], "ranged"]] : t < 2.6 ? [["water", "ranged"]] : [["fire", 0]]); title("The Aurora Stag", .85 - (in_ ? (t - 5.4) * .03 : 0)); say(in_ ? "It gallops: arrows" : t < 2.6 ? "Its light stays behind as a wall" : "Only fire walks through a wall of fire", 360, 444, 19); return; }
+  const W3 = ["fire", "nature", "water"], pt = i => { const a = i / 60 * TAU - 2, r = 1 + .13 * sin(a * 3 + 1); return [390 + cos(a) * 185 * r, 228 + sin(a) * 128 * r]; }; W3.forEach((e, k) => ribbon(Array.from({ length: 21 }, (_, i) => pt(k * 20 + i)), e, t)); const up = t > 4.6, [sx, sy] = up ? key(t, [[4.6, 420, 225], [5.6, 380, 180], [6.8, 450, 270], [8, 440, 215]]) : [420, 225], [hx, hy] = key(t, [[0, 120, 300], [.5, 120, 300], [2, 352, 250], [4.6, 352, 250], [5.6, 290, 275], [8, 300, 230]]); stag(sx, sy, up ? face(sx, sy, hx, hy) : 2.6, 1, t * .6, "nature", up ? 1 : 0); if (!up) { const v = (t * 1.2) % 1; disc(sx - 62, sy + 32 - v * 12, 4 + v * 9, `rgba(255,255,255,${.6 * (1 - v)})`); } hero(t, hx, hy, sx, sy, [[0, "water", "melee", 0], [1.9, "lava", "melee"], [4.8, "lava", "magic"]]); if (t > 2.1 && t < 4.6) sparks(sx - 20, sy + 8, t, "#fff", 8, 32); need(t < 1.8 ? "To pass blue" : "Works now", t < 1.8 ? [["water", 0]] : [["lava", up ? "magic" : "melee"]]); title("The Aurora Stag", .5 - clamp((t - 2) / 6) * .22); say(t < 1.8 ? "Shut in by its own light" : up ? "Back on its feet, it trots: magic" : "Out of breath, it stands still: sword", 360, 444, 19);
+};
+
+// ================= texts =================
+const B = [
+ { id: "hermit", name: "The Cinder Hermit", bg: "#54272a", tile: "#5b2f2c", one: "A hermit crab as big as a cart, that lives in whatever fits. Break its house and it runs for the next one.", place: "Lava Lands, on the Black Glass", wake: "One small volcano on the Black Glass is not a volcano. In the burnt village lies an old cauldron: roll it all the way to that spot. The crab cannot resist a better house.",
+  fight: ["Around you lie four houses. Each gives it other attacks: the volcano throws rocks on marked circles, the skull charges, the bell stuns in rings, the cauldron spits boiling water.", "When a house breaks, the crab is naked. Its soft body changes color every 2 seconds and takes double damage, in any style. It lasts as long as its run to the next house.", "You can climb into an empty house yourself with E. You cannot attack there, but the crab finds it taken and has to run on. So you make the run longer, and you choose what it wears next.", "After 3 seconds it pulls you out and throws you across the glass.", "In the last quarter it stacks two houses on top of each other, and you have to break the upper one first."],
+  sw: ["Its house decides element and style.", [["Volcano", "air", "ranged"], ["Mammoth skull", "fire", "magic"], ["Cauldron", "nature", "melee"], ["Bell", "ice", "magic"]]],
+  moments: [["A better house", "You offer it a cauldron. It comes out to have a look."], ["Naked", "You hide in the skull, so it has to run all the way to the bell. Its color shows what works."], ["Another house", "The volcano breaks and it takes the skull. Everything you were doing is wrong now."]], nums: ["Lava", "70", "4 houses of 1,100"] },
+ { id: "organ", name: "The Basalt Organ", bg: "#4a2c28", tile: "#4b3733", one: "It plays you a melody. You play it back with your spells, on its own pipes, and it hates to hear that done well.", place: "Fire Lands, in the Pillars", wake: "Three old bellows lie in front of a wall of pillars. Jump from one to the next in the beat of the geysers, six times without a miss, and the wall draws a breath.",
+  fight: ["Seven pipes stand in front of it, one for every element. It plays a melody: a pipe lights up, and a sign shows how that note must be hit: with a sword, an arrow or magic.", "Play the melody back by hitting the same pipes in the same order, each in its own element and style.", "All notes right: its lung swings open for 8 seconds, and you can hurt it. The lung has the element and style of the last note.", "A wrong note: the pipes blow lava over marked lanes, and the melody begins again.", "It starts with three notes, and every round adds one, up to seven. Between the notes it blows single lanes, so you play while you walk.", "In the last round it does not show the signs any more. You only hear them: short, sharp or long."],
+  sw: ["Every note is a switch, and you know them in advance.", [["Note 1: ice pipe, arrow", "ice", "ranged"], ["Note 2: fire pipe, sword", "fire", "melee"], ["Note 3: nature pipe, magic", "nature", "magic"], ["Note 4: water pipe, arrow", "water", "ranged"], ["Then the lung, as note 4", "nature", "melee"]]],
+  moments: [["The bellows", "Three bellows, one beat. The organ fills up with air."], ["Play it back", "First it plays four notes, then you do. The signs go out one by one."], ["The lung", "Run in between the pipes and strike, and be gone before it shuts."]], nums: ["Lava", "85", "5 rounds of 1,000"] },
+ { id: "shepherd", name: "The Cloud Shepherd", bg: "#50562f", tile: "#93995a", one: "He herds the weather. He has no element of his own: he has that of the cloud that hangs over him.", place: "The Great Plain, the ring of the sleeping stones", wake: "Now and then five small clouds are lost on the Open Plain. They drift away from you, so walk behind them and drive them into the ring of stones. One blow and they scatter. When all five are home, somebody comes to count them.",
+  fight: ["Clouds of all colors drift over the ring. Only under a cloud can he be hurt, with the element that beats that cloud.", "Air magic pushes a cloud. So you choose which one hangs over him, and which one hangs over you.", "Under a cloud it rains its element: 5% of your health per second, unless your own spell is that same element.", "His height decides the style. On the ground he strikes with his crook, one cloud high he throws hail, two clouds high he calls lightning. His shadow shows how high he is.", "At a quarter of his health he whistles, and all clouds melt into one great storm that changes its element every 4 seconds."],
+  sw: ["The cloud gives the element, his height the style.", [["Fire cloud, on the ground", "water", "melee"], ["Nature cloud, on the ground", "lava", "melee"], ["Ice cloud, one cloud high", "fire", "ranged"], ["Ice cloud, two clouds high", "fire", "magic"], ["To push a cloud", "air", "magic"]]],
+  moments: [["Drive the clouds", "Five lost clouds, and no hurry at all. That is the hard part."], ["Blow one over", "The fire cloud drifts off. A push of air brings the nature cloud, and you switch again."], ["Climbing", "Sword, arrows, magic: the same cloud, but he gets higher every time."]], nums: ["Air", "65", "5,500"] },
+ { id: "wire", name: "The Living Wire", bg: "#2c3547", tile: "#4d5765", one: "A bolt of lightning that did not leave. It is too fast to hit, so you build the wire that catches it.", place: "Stonecrown, the Thunder Crags near Thunder Peak", wake: "Wait for a thunderstorm over the Crags. Stand on the highest bare rock with full health, hold up your sword with E, and stay there for 20 seconds. The strike takes 90% of your health.",
+  fight: ["It jumps between two iron rods, with five copper posts in between. A post takes the element of what hits it last, and keeps that for 14 seconds.", "Lightning only goes from a post to the next when the first beats the second in the circle of elements: fire, ice, earth, air, lava, nature, water, and fire again.", "Each post also shows a sign: it only takes a charge from a sword, an arrow or magic. The signs change every round.", "Close the wire and the bolt has to go through it. It loses health for every link, and lies stunned for 5 seconds at the far end, in the element and style of the last post.", "Two or three posts are enough to close a short wire. Five hurt it far more, if you are quick enough.", "Meanwhile it strikes at where you stand still. In the end it hits your posts too, and repaints them."],
+  sw: ["You build a chain of switches in the order of the circle.", [["Post 1", "fire", "melee"], ["Post 2, beaten by fire", "ice", "ranged"], ["Post 3, beaten by ice", "earth", "magic"], ["Post 4, beaten by earth", "air", "ranged"], ["Post 5, beaten by air", "lava", "magic"], ["The stunned bolt, as post 5", "air", "ranged"]]],
+  moments: [["Get struck", "Nobody does this by accident."], ["Build the wire", "Five posts, five combinations. The white rings show how long each charge lasts."], ["Close it", "It shoots through all five posts and rolls out stunned."]], nums: ["Air", "80", "5,000"] },
+ { id: "master", name: "The Grandmaster", bg: "#3d3831", tile: "#8d8576", one: "The only fight in the game that is played in turns. You both think at the same time, and then everything happens at once.", place: "Stonecrown, the ruin in the Pine Foot", wake: "On the floor of the ruin stands a stone game, abandoned one move before the end. Push the right piece to the right tile. There is a new puzzle every day, and a wrong move sets all pieces back.",
+  fight: ["The floor is a board of 9 by 5 tiles. A turn takes 4 seconds. In that time you see which tiles he will hit, and the seal on his chest shows his element.", "You choose a tile at most two steps away, an element and a style. When the ring around him is empty, all moves and blows happen together.", "Where you stand decides which style reaches him. A sword needs a tile beside him, an arrow his row or column, and magic a tile exactly two steps away.", "Often only one style is possible from the safe tiles. That is the puzzle of every turn.", "At two thirds he puts pawns on the board, that block arrows and walk one tile per turn. Every blow costs him a pawn first.", "Turns get shorter: 4 seconds, 3, 2, and for the last tenth he plays without turns."],
+  sw: ["His seal gives the element, your tile gives the style.", [["Fire seal, you on his row", "water", "ranged"], ["Nature seal, two tiles away", "lava", "magic"], ["Ice seal, beside him", "fire", "melee"], ["Earth seal, on his row", "ice", "ranged"]]],
+  moments: [["One move left", "Rook to the king's column. The king has waited long for somebody to see it."], ["Think, then act", "Red tiles are hit this turn. The dashed line is your plan; the yellow ring is your time."], ["Two seconds", "Near the end there is hardly time to look."]], nums: ["Earth", "75", "24 good hits"] },
+ { id: "bones", name: "The Wrong Skeleton", bg: "#4d3c29", tile: "#8a7356", one: "You dig up the bones and put them together. Whatever you make of it gets up and is angry about it.", place: "Stonecrown, a new dig near the abandoned mine", wake: "Eight bones lie under the scree, in spots where the ground sounds hollow. Dig them out with a pickaxe and lay them in the pit. Four are enough to wake it.",
+  fight: ["Every bone has its own health bar, element, style and attack. Claws strike, the skull spits magic, the tail throws its spikes, the ribs shut around you.", "You decide how hard it gets. Four bones is a short fight; with all eight the reward is best.", "Break a bone and that attack is gone for good. The rest falls apart and builds itself into something else: a beast, a snake, a bird that hops on its ribs.", "In a new form other bones are within reach, so your order counts. Keep the skull for last and you fight it alone, rolling and biting.", "Loose bones lie on the ground for 8 seconds before they are gone. Pick one up with E and throw it: it does heavy damage, in its own element."],
+  sw: ["Every bone needs its own combination, and you choose the order.", [["Claws, ice and melee", "fire", "magic"], ["Skull, nature and magic", "lava", "ranged"], ["Tail, water and ranged", "nature", "melee"], ["Ribs and hips, earth and ranged", "ice", "melee"], ["Legs, fire and melee", "water", "magic"]]],
+  moments: [["Put it together", "All eight bones, for who dares. The colored dots of the fight show their elements."], ["Bone by bone", "The claws break off first. Then the skull becomes the danger."], ["Something else", "Without claws it cannot be a beast any more. So it tries a snake."]], nums: ["Earth", "60 to 90", "4 to 8 bones of 700"] },
+ { id: "hour", name: "The Stopped Hour", bg: "#33485a", tile: "#a9bccb", one: "He stops the time, but not for you. Whatever you shoot hangs still in the air, until the clock ticks on.", place: "Frostpeak, the square of the ruined fortress", wake: "A great clock lies in the floor of the square. Push its two hands to the hour at which the fortress fell. The shadow of the broken tower on the wall still shows it.",
+  fight: ["Ice shields turn around him, each with a sign: what element and style breaks it. A broken shield grows back after one second, so hitting them one by one is useless.", "Then he stops the time for 7 seconds. You can walk and attack, but your arrows, magic and even the swing of your sword stay hanging in the air.", "So you walk around him and hang up one attack for each shield. When the time goes on, they all land in the same second.", "All shields broken: he is open for 10 seconds. One missed, and they all grow back.", "His own splinters hang in the air too. Red lines show where they will fly, so mind where you stand at the last tick.", "It begins with two shields and ends with seven. Later he turns the clock back once: your last attack comes back at you."],
+  sw: ["One volley with all combinations in it, in 7 seconds.", [["Ice and melee shield", "fire", "magic"], ["Fire and magic shield", "water", "ranged"], ["Nature and melee shield", "lava", "magic"], ["Air and ranged shield", "earth", "melee"], ["He himself, open", "fire", "magic"]]],
+  moments: [["Set the clock", "The hands are as heavy as they look."], ["Time stands still", "Four attacks, each in another combination, hang around him and wait."], ["Tick", "Everything lands at once, his splinters too."]], nums: ["Ice", "95", "6,000"] },
+ { id: "stag", name: "The Aurora Stag", bg: "#2f4164", tile: "#7f97b8", one: "Its light stays behind in the air as colored walls. Only who has the color of a wall can walk through it.", place: "Frostpeak, the Snowfields, when there is northern light", wake: "When the northern light is out, a trail of hooves appears in the snow. Walk exactly in it, without a step beside it, to the end. The trail ends under your own feet, and something breathes behind you.",
+  fight: ["It never stops running, and draws a ribbon of light in the color of its antlers. The color changes every 3 seconds. A ribbon stays for 40 seconds.", "A ribbon stops you and your shots, unless your spell has the same element. Then you walk through as if it were not there.", "So you switch twice all the time: one element to get through, another to hurt it.", "The stag cannot cross its own ribbons either. It turns away from you, so you can drive it until it shuts itself in.", "Shut in, it stands still for 6 seconds, out of breath. That is your big chance, if you can get in.", "Touching a wall in the wrong color burns. In the last part the walls slowly close in."],
+  sw: ["One element to pass, another to hurt. Its gait gives the style.", [["Through a red wall", "fire", 0], ["Through a blue wall", "water", 0], ["Nature antlers, galloping", "lava", "ranged"], ["Nature antlers, trotting", "lava", "magic"], ["Nature antlers, standing", "lava", "melee"]]],
+  moments: [["In its tracks", "Yellow is where you walked. One step beside it and the trail fades."], ["Walls of light", "You are on the wrong side of a red wall. Switch to fire, walk through, and switch again."], ["Shut in", "It ran into its own light. Pass the blue wall, and use the seconds you have."]], nums: ["Ice", "70", "5,500"] },
+];
+const LOOK = {
+  hermit: t => crab(118, 104, .35, 1.35, t, "volcano", undefined, .15), organ: t => { at(-56, 0, 0, .49, () => organ(t, sin(t * 2) * .5)); at(-56, 0, 0, .49, () => { for (let i = 0; i < 7; i++) pipe(i, clamp(1 - abs(t * 1.6 % 7 - i - .5) * 1.4)); }); }, shepherd: t => { cloud(120, 122, 82, "ice", t, .95, 0); shepherd(112, 98, 20, t, .3, 1.25); }, wire: t => { jag([-10, 40], [120, 105], t, 4); jag([120, 105], [250, 150], t + 1, 4); bolt(120, 105, 1.5, t); },
+  master: t => { for (let i = -1; i < 5; i++) for (let j = -1; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#8d8576" : "#b8ae9a"; c.fillRect(i * 62 - 4, j * 62 + 6, 60, 60); } piece(28, 160, "rook", 1); piece(208, 54, "knight", 0); king(120, 98, 1.75, t, PIPE[floor(t / 2) % 7]); }, bones: t => at(112, 104, .12, .82, () => BONES.forEach(([k, p], i) => bone(k, p[0], p[1], p[2] + sin(t * 2 + i) * .06, t, 1))), hour: t => hourman(112, 102, t, .4, 1.45), stag: t => { ribbon([[-10, 190], [40, 150], [60, 90], [20, 40], [70, -10]], "nature", t); ribbon([[250, 180], [190, 200], [130, 185], [80, 230]], "fire", t); stag(108, 108, -.35, 1.35, t, PIPE[floor(t / 3) % 7], .5); },
+};
+
+// ================= page =================
+const $ = s => document.querySelector(s), still_ = matchMedia("(prefers-reduced-motion:reduce)").matches, LONG = 8;
+const SIGN = { melee: '<path d="M9 21 22 8M9 14l7 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>', ranged: '<path d="M8 22 22 8M15 8h7v7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>', magic: '<circle cx="15" cy="15" r="7.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="3.6" fill="#fff"/>', 0: "" };
+const sign = (e, s) => `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="${COL[e] || "#3a322c"}" stroke="#fff" stroke-width="2"/>${SIGN[s]}</svg>`;
+$("#key").innerHTML = [["", "melee", "sword"], ["", "ranged", "arrow"], ["", "magic", "magic"], ...PIPE.map(e => [e, 0, e])].map(([e, s, n]) => `<span>${sign(e, s)}${n}</span>`).join("");
+$("#line").innerHTML = B.map(b => `<a href="#${b.id}"><canvas data-look="${b.id}" width="480" height="440"></canvas><span>${b.name}</span></a>`).join("");
+$("#main").innerHTML = B.map(b => `<section class="boss" id="${b.id}" style="background:${b.bg}"><div class="in"><div class="pic"><canvas data-scene="${b.id}" width="${W * 2}" height="${H * 2}" role="img" aria-label="Moving sketch of ${b.name}"></canvas><div class="moments">${b.moments.map((q, i) => `<button id="${b.id}-${i + 1}" aria-pressed="${!i}">${q[0]}</button>`).join("")}</div><p class="cap">${b.moments[0][1]}</p></div><div><h2>${b.name}</h2><p class="one">${b.one}</p><h3>How it begins</h3><p>${b.wake}</p><h3>The fight</h3><ul>${b.fight.map(f => `<li>${f}</li>`).join("")}</ul><div class="sw"><h3>What makes you switch</h3>${b.sw[0]}<ul>${b.sw[1].map(([l, e, s]) => `<li>${l}<b>${e}${s ? ", " + s : ""}</b>${sign(e, s)}</li>`).join("")}</ul></div><dl>${[["Place", b.place], ["Element", b.nums[0]], ["Level", b.nums[1]], ["Health", b.nums[2]]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div></div></section>`).join("");
+const looks = [...document.querySelectorAll("[data-look]")].map(el => ({ el, g: el.getContext("2d"), b: B.find(b => b.id === el.dataset.look), on: true }));
+const scenes = [...document.querySelectorAll("[data-scene]")].map(el => { const s = { el, g: el.getContext("2d"), b: B.find(b => b.id === el.dataset.scene), m: 0, t: 0, on: false, held: false }, box = el.parentElement, btn = [...box.querySelectorAll("button")]; s.go = m => { s.m = m; s.t = still_ ? 3 : 0; btn.forEach((x, i) => x.setAttribute("aria-pressed", i === m)); box.querySelector(".cap").textContent = s.b.moments[m][1]; }; btn.forEach((x, i) => x.onclick = () => { s.held = true; s.go(i); drawScene(s); }); if (still_) s.t = 3; return s; });
+function drawScene(s) { c = s.g; c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; c.save(); S[s.b.id](s.t, s.m); c.restore(); }
+function drawLook(k, t) { c = k.g; c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; c.fillStyle = k.b.tile; c.fillRect(0, 0, 240, 220); dust(26, 7 + k.b.id.length, ["#ffffff0c", "#0000000e"], 5, 18, 240, 220); c.save(); LOOK[k.b.id](t); c.restore(); }
+const seen = new IntersectionObserver(es => es.forEach(e => { const s = [...looks, ...scenes].find(q => q.el === e.target); s.on = e.isIntersecting; }), { rootMargin: "80px" }); [...looks, ...scenes].forEach(s => seen.observe(s.el));
+let last = 0;
+function frame(now) { const dt = min(.05, (now - last) / 1000); last = now; for (const k of looks) if (k.on) drawLook(k, now / 1000); for (const s of scenes) if (s.on) { s.t += dt; if (s.t > LONG) s.held ? s.t = 0 : s.go((s.m + 1) % 3); drawScene(s); } requestAnimationFrame(frame); }
+const all = () => { looks.forEach(k => drawLook(k, 1)); scenes.forEach(drawScene); };
+all(); if (!still_) requestAnimationFrame(frame); document.fonts?.ready.then(() => still_ && all());
+/** For checking: draws one moment of one boss at one second. */
+window.sketch = (id, m, t) => { const s = scenes.find(q => q.b.id === id); s.m = m; s.t = t; drawScene(s); return s.el; };
+}
+</script>
+</body>
+</html>
