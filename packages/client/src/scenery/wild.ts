@@ -215,7 +215,7 @@ export const WILD: Record<string, Drawing> = {
     p.glow(0, 0, 44, "#d8c65a", 0.6).of("rock").high(2);
     const crust: number[] = [];
     const random = randomOf(look + 33);
-    around(22, (a, i) => { const r = i % 2 ? 15 + random() * 6 : 21 + random() * 12; crust.push(Math.cos(a) * r, Math.sin(a) * r * 0.9); });
+    around(13, (a) => { const [b, r] = [a + random() * 0.3, 16 + random() ** 2 * 20]; crust.push(Math.cos(b) * r, Math.sin(b) * r * 0.9); });
     p.smooth(crust, "#b7a35c", 0.16).high(0).of();
     around(9, (a, i) => p.line([Math.cos(a) * 9, Math.sin(a) * 8, Math.cos(a + 0.12) * (17 + (i % 3) * 3), Math.sin(a + 0.12) * (15 + (i % 3) * 3)], 1.6, see(i % 2 ? "#c9822f" : "#efe6b4", 0.55)));
     p.blob(-1, -1, 9, 7.4, "#33291c", look + 7, 0.24, 0.1).glow(0, 0.6, 6.5, "#63c3dc", 0.85);
@@ -278,8 +278,7 @@ export const WILD: Record<string, Drawing> = {
   // The way into a wall of ice (of the map): from above only the floor in front of it shows, that gets dark where it goes under the edge.
   // It opens to the right; blocks that fell off the edge lie beside it.
   iceCave: { reach: 100, draw: (p) => {
-    p.of("ice").high(0).smooth([-30, -20, -14, -31, 20, -30, 52, -37, 76, -26, 82, 4, 72, 30, 44, 36, 14, 29, -16, 30, -32, 18, -36, 0], C.ICE, 0.05).of();
-    p.within([-60, -60, 40, -60, 40, 60, -60, 60], () => p.glow(-22, 0, 58, "#0b2c44", 1).glow(-22, 0, 44, "#04121e", 1));
+    p.within([-40, -26, 0, -30, 40, -34, 46, 0, 40, 32, 0, 28, -40, 24], () => p.glow(-22, 0, 58, "#0b2c44", 1).glow(-22, 0, 44, "#04121e", 1));
     // The edge that hangs over it, broken in blocks: it goes over in the ice around it.
     p.of("iceBlocks").high(12).smooth([-84, -30, -62, -44, -34, -46, 2, -48, 14, -36, -2, -27, -14, -18, -22, -6, -23, 6, -17, 16, -4, 24, 14, 32, 4, 46, -32, 46, -64, 42, -86, 26, -92, 0], "#a9cbd9", 0.05);
     for (const [x, y, r] of [[22, -41, 9], [36, -45, 6], [24, 40, 8], [40, 41, 5], [54, -41, 4]]) p.high(4).blob(x, y, r, r * 0.8, "#a9cbd9", x, 0.18, 0.2);
