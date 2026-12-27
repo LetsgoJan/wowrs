@@ -34,8 +34,10 @@ describe("the spell under the mouse", () => {
 describe("elementBarLayout", () => {
   const slots = elementBarLayout(1600, 900);
 
-  it("has the 7 elements in order", () => {
-    expect(slots.map((s) => s.element)).toEqual([...ELEMENTS]);
+  it("has the 7 elements in the circle of +50% damage, from earth on", () => {
+    const order = slots.map((s) => s.element);
+    expect(order).toEqual(["earth", "air", "lava", "nature", "water", "fire", "ice"]);
+    order.forEach((e, i) => expect(matchupPercent(e, order[(i + 1) % order.length])).toBe(50));
   });
 
   it("is horizontally centered", () => {

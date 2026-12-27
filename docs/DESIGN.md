@@ -846,13 +846,15 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 ## Elements (7 kinds of characters)
 | Key | Element | Color |
 |---|---|---|
-| 1 | fire | red |
-| 2 | lava | dark red |
-| 3 | earth | brown |
+| 1 | earth | brown |
+| 2 | air | grey |
+| 3 | lava | dark red |
 | 4 | nature | green |
-| 5 | ice | light blue |
-| 6 | water | blue |
-| 7 | air | grey |
+| 5 | water | blue |
+| 6 | fire | red |
+| 7 | ice | light blue |
+
+This is the order of the circle of +50% damage (see Combat), from earth on: each is strong against the next one.
 
 ## Player or NPC
 - A player is drawn as a very simple figure seen from above, made of simple shapes: shoulders
@@ -1572,7 +1574,7 @@ combat style. Armour does nothing yet and is not shown.
   Near a Wizard a second tooltip above it tells what T does: "Press T to teleport". It is greyed out as long
   as teleporting is locked (see Elemental spells).
   Coin popups and speech bubbles above the player's own ball go above the hints.
-- Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown as balls
+- Elemental spells: at the bottom center of the screen, the 7 elemental spells are shown (in the order of their keys, see Elements) as balls
   with a radius of 40, in the color of their element. Inside each ball, from top to bottom: the
   symbol of its element (the same as on its altar) on a small round grey stone, and its key.
   They have a white border; the active spell has a wider white border. A thin black outline

@@ -9,7 +9,7 @@ export const KEY_GROUPS: readonly { title: string; debug?: boolean; actions: rea
   { title: "Combat styles", actions: [["melee", "Melee"], ["ranged", "Ranged"], ["magic", "Magic"]] },
   {
     title: "Elements",
-    actions: [["fire", "Fire"], ["lava", "Lava"], ["earth", "Earth"], ["nature", "Nature"], ["ice", "Ice"], ["water", "Water"], ["air", "Air"]],
+    actions: [["earth", "Earth"], ["air", "Air"], ["lava", "Lava"], ["nature", "Nature"], ["water", "Water"], ["fire", "Fire"], ["ice", "Ice"]],
   },
   {
     title: "Other",

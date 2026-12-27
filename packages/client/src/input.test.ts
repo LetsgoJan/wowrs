@@ -68,6 +68,6 @@ describe("the keyboard", () => {
     expect(calls).toEqual(["onAnswer 2"]);
     const outside = keyboard();
     outside.down("Digit2");
-    expect(outside.calls).toEqual(['onElement "lava"']);
+    expect(outside.calls).toEqual(['onElement "air"']);
   });
 });

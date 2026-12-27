@@ -35,14 +35,17 @@ export const STRONG_DAMAGE_MULTIPLIER = 1.5;
 export const GOOD_DAMAGE_MULTIPLIER = 1.25;
 
 /** The elements in a circle: each is strong against (+50% damage) the next one, and the last against the first. */
-export function elementCircle(): Element[] {
-  const circle: Element[] = [ELEMENTS[0]];
+export function elementCircle(first: Element = ELEMENTS[0]): Element[] {
+  const circle: Element[] = [first];
   for (;;) {
     const next = ELEMENT_ADVANTAGES[circle[circle.length - 1]].strong;
     if (circle.includes(next)) return circle;
     circle.push(next);
   }
 }
+
+/** The elemental spells from left to right on the screen, and on the keys 1 to 7: the circle, from earth on. */
+export const SPELL_ORDER: readonly Element[] = elementCircle("earth");
 
 const percent = (multiplier: number) => `${Math.round((multiplier - 1) * 100)}%`;
 

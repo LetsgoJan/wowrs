@@ -1,4 +1,4 @@
-import { COMBAT_STYLES, ELEMENTS, ELEMENT_COLORS, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@prymoris/shared";
+import { COMBAT_STYLES, ELEMENT_COLORS, SPELL_ORDER, elementDamageMultiplier, levelProgress, type CombatStyle, type Element, type PerElement } from "@prymoris/shared";
 import { keys } from "./keyBindings";
 import { drawStyleIcon } from "./styleIcons";
 import { drawSymbolStone } from "./altars";
@@ -46,21 +46,21 @@ export interface ElementSlot {
 }
 
 /**
- * Positions of the 7 element balls, centered at the bottom of the screen.
+ * Positions of the 7 element balls, in the order of the circle of +50% damage, centered at the bottom of the screen.
  * Room for the XP bar is always reserved, so the balls do not jump when it appears.
  */
 export function elementBarLayout(screenWidth: number, screenHeight: number): ElementSlot[] {
   const step = (ELEMENT_BAR_RADIUS * 2 + GAP) * spellScale();
-  const left = screenWidth / 2 - ((ELEMENTS.length - 1) / 2) * step;
+  const left = screenWidth / 2 - ((SPELL_ORDER.length - 1) / 2) * step;
   if (touchMode.on) {
     const xpBarY = screenHeight - MARGIN_BOTTOM - TOUCH_XP_BAR_HEIGHT;
     const y = xpBarY - XP_GAP - (ACTIVE_BORDER / 2) * TOUCH_SCALE - spellRadius();
-    return ELEMENTS.map((element, i) => ({ element, x: left + TOUCH_SPELLS_SHIFT + i * step, y, levelY: xpBarY + TOUCH_XP_BAR_HEIGHT / 2, xpBarY }));
+    return SPELL_ORDER.map((element, i) => ({ element, x: left + TOUCH_SPELLS_SHIFT + i * step, y, levelY: xpBarY + TOUCH_XP_BAR_HEIGHT / 2, xpBarY }));
   }
   const xpBarY = screenHeight - MARGIN_BOTTOM - XP_BAR_HEIGHT;
   const levelY = xpBarY - XP_GAP - LEVEL_TEXT_HEIGHT / 2;
   const y = levelY - LEVEL_TEXT_HEIGHT / 2 - XP_GAP - ACTIVE_BORDER / 2 - ELEMENT_BAR_RADIUS;
-  return ELEMENTS.map((element, i) => ({ element, x: left + i * step, y, levelY, xpBarY }));
+  return SPELL_ORDER.map((element, i) => ({ element, x: left + i * step, y, levelY, xpBarY }));
 }
 
 /** The top of the elemental spells. */
@@ -73,7 +73,7 @@ export const RECALL_RADIUS = 18;
 const RECALL_COLOR = "#78909c";
 
 export function recallSpellPosition(screenWidth: number, screenHeight: number): { x: number; y: number } {
-  const last = elementBarLayout(screenWidth, screenHeight)[ELEMENTS.length - 1];
+  const last = elementBarLayout(screenWidth, screenHeight)[SPELL_ORDER.length - 1];
   return { x: last.x + spellRadius() + GAP + RECALL_RADIUS, y: last.y };
 }
 
