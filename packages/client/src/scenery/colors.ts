@@ -1,12 +1,12 @@
-/** The materials that the scenery is made of. */
-export const WOOD = "#8a6039";
-export const DARK_WOOD = "#5c3f26";
-export const PALE_WOOD = "#b48c5b";
+/** The colors that the scenery is made of. Wood and stone have those of the terrain: hull, deck and pier, walls and cobbles. */
+export const WOOD = "#9a6a3e";
+export const DARK_WOOD = "#6b4226";
+export const PALE_WOOD = "#c19a6b";
 export const GREY_WOOD = "#857868";
 export const BARK = "#5a4530";
 export const CHAR = "#2b2523";
-export const STONE = "#9c968a";
-export const DARK_STONE = "#6b665f";
+export const STONE = "#8f8a80";
+export const DARK_STONE = "#5b5852";
 export const MARBLE = "#d9d6cc";
 export const IRON = "#565d65";
 export const STEEL = "#a9b2ba";
@@ -22,7 +22,7 @@ export const PURPLE = "#79509b";
 export const MOSS = "#6c8939";
 export const LEAF = "#4a8637";
 export const SNOW = "#eff5fa";
-export const ICE = "#a9dcf0";
+export const ICE = "#bfe6f0";
 export const DARK = "#1d1712";
 export const FIRE = "#ff8a24";
-export const OBSIDIAN = "#372d4c";
+export const OBSIDIAN = "#2f2b3b";

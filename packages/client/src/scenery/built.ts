@@ -1,5 +1,5 @@
 import * as C from "./colors";
-import { around, randomOf, see, tinted, type Pen } from "./pen";
+import { around, blobPoints, randomOf, see, tinted, type Pen } from "./pen";
 
 /** A drawing: how far it reaches from its middle (world units, with its shadow), and how it is drawn. `look` picks a variant. */
 export interface Drawing {
@@ -46,8 +46,14 @@ const wheel = (p: Pen, x: number, y: number, r = 9) => p.high(2).box(x, y, r * 2
 const pole = (p: Pen, x: number, y: number, r: number, color = C.DARK_WOOD) => p.high(6).ball(x, y, r, color).high(0);
 const TENTS = [C.CLOTH, "#b8543a", "#4c7d86", "#87589b", "#6f8f4a", "#8c6a45", "#b9c4cc", "#3d3a42"];
 const FLAGS = [C.RED, C.BLUE, C.GOLD, C.PURPLE, "#2b2a2e", "#d9e4ea", "#3f7a45"];
-export const flag = (p: Pen, x: number, y: number, long: number, high: number, color: string) => {
-  p.high(4).smooth([x, y - high / 2, x, y - high / 2, x + long * 0.35, y - high * 0.62, x + long * 0.7, y - high * 0.4, x + long, y - high * 0.55, x + long, y - high * 0.55, x + long * 0.82, y, x + long, y + high * 0.42, x + long, y + high * 0.42, x + long * 0.7, y + high * 0.55, x + long * 0.35, y + high * 0.38, x, y + high / 2, x, y + high / 2], color, 0.28).high(0);
+/** A flag in the wind, from above: only its upper edge shows, in waves, with a shadow far below it. */
+export const flag = (p: Pen, x: number, y: number, long: number, color: string) => {
+  const wave = (t: number) => Math.sin(t * Math.PI * 2.3) * (0.8 + t * 3.4);
+  const at = (t: number) => [x + long * t, y + wave(t)];
+  const cloth = Array.from({ length: 13 }, (_, i) => at(i / 12)).flat();
+  p.high(9).line(cloth, 4.6, tinted(color, 0.55)).high(0).line(cloth, 3.4, color);
+  // The folds that turn to the light.
+  for (const [from, to] of [[0.02, 0.18], [0.42, 0.6], [0.84, 0.98]]) p.line([...at(from), ...at((from + to) / 2), ...at(to)], 1.5, tinted(color, 1.5));
 };
 /** A campfire: a ring of stones, logs and embers. The flames move (see moving.ts). */
 export const fireplace = (p: Pen, r: number) => {
@@ -61,7 +67,7 @@ export const fireplace = (p: Pen, r: number) => {
 export const BUILT = {
   // A red and white tower, seen from above: every ring is narrower and higher; a gallery and the lamp on top.
   lighthouse: { reach: 72, draw: (p) => {
-    p.high(4).disc(0, 0, 50, C.DARK_STONE);
+    p.of("rock").high(4).disc(0, 0, 50, C.STONE).of();
     around(22, (a) => p.high(0).line([Math.cos(a) * 43, Math.sin(a) * 43, Math.cos(a) * 50, Math.sin(a) * 50], 0.8, see("#1c1814", 0.6)));
     p.high(14).disc(0, 0, 42, "#ece7dc", 0.26);
     ["#b43a2e", "#ece7dc", "#b43a2e"].forEach((color, i) => p.high(3).disc(-1.5 * (i + 1), -1.5 * (i + 1), 37 - i * 5, color, 0.3));
@@ -177,12 +183,12 @@ export const BUILT = {
     for (const s of [-1, 1]) p.high(3).rod([-25, s * 25, 25, s * 25], 3, C.PALE_WOOD).rod([-25, s * 25, -25, 0], 3, C.PALE_WOOD);
     for (const y of [-5, 5]) p.high(1).rod([22, y, 44, y], 2, C.PALE_WOOD);
     for (let x = 27; x < 44; x += 5) p.high(0).line([x, -5, x, 5], 1.6, C.PALE_WOOD);
-    if (look === 1) flag(p, -22, -22, 24, 13, C.BLUE);
+    if (look === 1) flag(p, -22, -22, 26, C.BLUE);
     else p.high(5).ball(-8, 2, 7, "#5b636b").high(0).disc(-8, 2, 4.5, "#2a1c16").glow(-8, 2, 9, C.FIRE, 0.9);
   } },
   // A round tower of old stone, broken on one side: its inside is dark, with rubble.
   tower: { reach: 92, draw: (p, look) => {
-    p.high(12).blob(0, 0, 60, 60, look === 1 ? "#5a524c" : C.DARK_STONE, 5, 0.05).high(0);
+    p.of("rock").high(12).blob(0, 0, 60, 60, look === 1 ? "#5a524c" : C.DARK_STONE, 5, 0.05).high(0);
     for (const [r, count, light] of [[53, 18, 1.02], [40, 14, 1.14]] as const) {
       around(count, (a, i) => {
         const wide = (r * Math.PI * 2) / count / 2 - 0.7;
@@ -192,17 +198,17 @@ export const BUILT = {
         p.part(Math.cos(a) * r, Math.sin(a) * r, a + Math.PI / 2, 1, () => p.box(0, 0, wide * 2, 12.5, tinted(look === 1 ? "#6d625a" : C.STONE, light * (0.88 + ((i * 7) % 5) * 0.05)), 0, 0.16));
       });
     }
-    p.high(0).disc(0, 0, 32, "#2b2620").glow(-6, -6, 30, "#000000", 0.55);
+    p.of().high(0).disc(0, 0, 32, "#2b2620").glow(-6, -6, 30, "#000000", 0.55);
     for (const [x, y, r] of [[4, 8, 9], [16, -2, 7], [-6, 17, 6], [12, 18, 8], [44, 38, 9], [62, 30, 6], [54, 52, 7], [36, 60, 5]]) p.high(3).rock(x, y, r, C.STONE, x + 70);
     p.high(2).rod([-26, -12, 12, -20], 4, C.DARK_WOOD).rod([-20, 10, 4, -26], 4, C.DARK_WOOD);
     p.high(3).leaves(-48, 28, 12, "#5f7f36", 6).leaves(-34, 48, 9, "#6b8a3c", 7).high(0);
   } },
   // The house of the dead: a roof of stone with a ridge, pillars in front and stairs into the dark.
   crypt: { reach: 74, draw: (p) => {
-    p.high(3).box(0, 0, 100, 84, C.DARK_STONE);
+    p.of("masonry").high(3).box(0, 0, 100, 84, C.STONE);
     p.high(11).box(0, -8, 88, 60, "#827d78").high(0).box(0, -23, 88, 30, "#9f9a93", 0, 0.12).box(0, 7, 88, 30, "#6f6a66", 0, 0.12);
     for (let x = -36; x <= 36; x += 12) p.line([x, -37, x, 21], 0.7, see("#25211e", 0.5));
-    p.high(3).box(0, -8, 92, 6, "#5d5955").high(3).box(0, -8, 7, 26, "#b9b3a8").box(0, -13, 20, 6, "#b9b3a8").high(0);
+    p.of("rock").high(3).box(0, -8, 92, 6, "#6d6964").of().high(0);
     p.box(0, 32, 26, 20, "#0e0b0b");
     for (let i = 0; i < 4; i++) p.box(0, 40 - i * 5, 26, 4.6, tinted("#8d8780", 1 - i * 0.24), 0, 0.05);
     for (const x of [-32, -20, 20, 32]) p.high(6).ball(x, 30, 5.5, "#aba59b");
@@ -222,7 +228,7 @@ export const BUILT = {
     for (const a of [0.8, 2.35, 3.93, 5.5]) p.high(5).rod([Math.cos(a) * 26, Math.sin(a) * 26, 0, 0], 5, C.WOOD);
     p.high(9).disc(-20, 0, 12, C.WOOD).high(0);
     around(8, (a) => p.line([-20, 0, -20 + Math.cos(a) * 12, Math.sin(a) * 12], 1.4, C.DARK_WOOD));
-    p.high(5).box(66, 0, 20, 20, "#b3ab9d", 0.2).high(0).line([56, 0, 76, 0], 1.4, C.ROPE).line([66, -10, 66, 10], 1.4, C.ROPE);
+    p.of("rock").high(5).box(66, 0, 20, 20, C.STONE, 0.2).of().high(0).line([56, 0, 76, 0], 1.4, C.ROPE).line([66, -10, 66, 10], 1.4, C.ROPE);
     p.high(16).rod([-26, 0, 66, 0], 6.5, C.PALE_WOOD).high(0).line([-20, 0, 66, 0], 1, C.ROPE).ball(66, 0, 4, C.IRON);
   } },
   // Two closed doors of heavy planks with bands of iron and a beam across.
@@ -270,9 +276,9 @@ export const YARD = {
   } },
   // Sharp stakes in the ground, 60 long, that point up on the screen when it is not turned.
   spikes: { reach: 40, draw: (p) => {
-    p.high(3).rod([-30, 6, 30, 6], 4, C.DARK_WOOD);
-    for (let i = 0; i < 9; i++) p.high(5).horn(-28 + i * 7, 9, -29 + i * 7.3, -13 - (i % 3) * 3, 5.5, 0.6, i % 2 ? C.WOOD : C.PALE_WOOD);
-    p.high(0);
+    // They lean outward over a beam: from above their feet and their points show.
+    for (let i = 0; i < 9; i++) p.high(7).horn(-28 + i * 7, 9, -29 + i * 7.3, -6 - (i % 3) * 2.4, 6, 0.8, i % 2 ? C.WOOD : C.PALE_WOOD).high(0).disc(-28 + i * 7, 9.4, 2.8, C.PALE_WOOD).disc(-28 + i * 7, 9.4, 1.1, C.WOOD);
+    p.high(3).rod([-31, 3, 31, 3], 3, C.DARK_WOOD).high(0);
   } },
   // A bridge of planks on ropes, high between two platforms, 100 long.
   ropeBridge: { reach: 64, draw: (p) => {
@@ -377,7 +383,7 @@ export const YARD = {
     p.high(0);
   } },
   bench: { reach: 24, draw: (p, look) => {
-    if (look === 1) return void p.high(4).rock(-10, 0, 8, C.STONE, 2).rock(10, 0, 8, C.STONE, 3).high(5).box(0, 0, 38, 12, "#b0a99c").high(0);
+    if (look === 1) return void p.high(4).rock(-10, 0, 8, C.STONE, 2).rock(10, 0, 8, C.STONE, 3).of("rock").high(5).box(0, 0, 38, 12, tinted(C.STONE, 1.1)).of().high(0);
     p.high(4).planks(0, 0, 38, 12, C.WOOD, 3, 5).high(3).box(0, -8, 38, 3, C.DARK_WOOD).high(0);
   } },
   // A lantern on a pole. 0 warm, 1 blue, 2 green.
@@ -400,16 +406,15 @@ export const YARD = {
     p.high(0).glow(0, 0, 24, "#ffb03a", 0.95);
   } },
   signpost: { reach: 30, draw: (p) => {
-    p.high(7).poly([-6, -7, 20, -8, 26, -3, 20, 2, -6, 1], C.PALE_WOOD).poly([6, 2, -17, 4, -23, 9, -17, 13, 6, 11], C.WOOD).high(0);
-    p.line([0, -3, 16, -3], 1, C.DARK_WOOD).line([-14, 8, 0, 7], 1, C.DARK_WOOD).high(4).ball(0, 1, 4, C.DARK_WOOD).high(0);
+    // Two boards on a post, each pointing somewhere else: from above their upper edges show.
+    p.part(0, 0, 0.5, 1, () => void p.high(6).poly([4, -2, -18, -2, -23, 0, -18, 2, 4, 2], C.WOOD));
+    p.high(9).poly([-5, -2.2, 20, -2.2, 26, 0, 20, 2.2, -5, 2.2], C.PALE_WOOD).high(3).ball(0, 0, 4, C.DARK_WOOD).high(0);
   } },
-  // A pole with a long flag in the wind to the right. The look is its color (see FLAGS); 4 has a skull.
-  banner: { reach: 44, draw: (p, look) => {
-    p.high(3).rock(0, 0, 6, C.DARK_STONE, 3);
-    flag(p, 2, 0, 38, 20, FLAGS[look % FLAGS.length]);
-    if (look === 4) p.ball(18, -1, 4.6, C.BONE).box(22.5, -1, 3, 5, C.BONE).disc(18.6, -3, 1.1, C.DARK).disc(18.6, 1, 1.1, C.DARK);
-    else p.disc(17, -1, 4, see2(FLAGS[look % FLAGS.length]));
-    p.high(4).ball(0, 0, 3, C.GOLD).high(0);
+  // A pole with a long flag in the wind to the right. The look is its color (see FLAGS).
+  banner: { reach: 48, draw: (p, look) => {
+    p.high(3).rock(0, 0, 6.5, C.DARK_STONE, 3);
+    flag(p, 1, 0, 36, FLAGS[look % FLAGS.length]);
+    p.high(6).ball(0, 0, 3, C.GOLD).high(0);
   } },
   // 0 red, 1 blue, 2 fur.
   rug: { reach: 34, draw: (p, look) => {
@@ -425,13 +430,13 @@ export const YARD = {
     ["#f0ead8", C.RED, "#f0ead8", C.RED].forEach((c, i) => p.box(-5.6, 0, 3, 30 - i * 8, c));
     for (const [y, a] of [[-3, 0.1], [5, -0.12], [1, 0.02]]) p.high(3).line([-6, y, -24, y + a * 40], 1.3, C.PALE_WOOD).line([-21, y + a * 34, -25, y + a * 42], 3, "#d8e6ec").high(0);
   } },
-  // A beam with swords, an axe and a spear against it.
+  // A low rack of two beams with swords and an axe laid across it.
   weaponRack: { reach: 36, draw: (p) => {
-    p.high(5).rod([-26, 0, 26, 0], 4, C.WOOD);
-    for (const x of [-26, 26]) pole(p, x, 0, 4);
+    for (const x of [-27, 27]) p.high(4).rod([x, -9, x, 9], 4, C.DARK_WOOD);
+    for (const y of [-7, 7]) p.high(5).rod([-30, y, 30, y], 3.4, C.WOOD);
     [[-17, C.STEEL], [-7, C.STEEL], [4, C.PALE_WOOD], [15, C.STEEL]].forEach(([x, c], i) => {
       const at = x as number;
-      p.high(4).horn(at, 12, at + 2, -17, 3.4, 1.4, c as string);
+      p.high(2).horn(at, 13, at + 1, -16, 3.4, 1.4, c as string);
       if (i === 2) p.poly([at - 2, -10, at + 7, -14, at + 7, -3, at - 1, -6], C.STEEL);
       else p.box(at, 8, 9, 2.4, i === 1 ? C.GOLD : C.DARK_WOOD);
     });
@@ -444,8 +449,7 @@ export const YARD = {
     p.high(4).ball(0, 0, 6.4, "#e0c078").high(3).disc(5, 17, 7.5, C.RED).disc(5, 17, 2.6, C.STEEL).high(0);
   } },
   flowerBed: { reach: 34, draw: (p, look) => {
-    p.high(2).blob(0, 0, 27, 16, C.STONE, 6, 0.07).high(0).blob(0, 0, 23, 12.5, "#4d3724", 7, 0.07);
-    p.dots(0, 0, 0.1, 1, 0.1, [C.LEAF]);
+    p.of("rock").high(2).blob(0, 0, 27, 16, C.STONE, 6, 0.07).of("ground").high(0).blob(0, 0, 23, 12.5, "#5d4829", 7, 0.07).of();
     const random = randomOf(look + 9);
     for (let i = 0; i < 34; i++) {
       const [x, y] = [(random() - 0.5) * 40 * 0.98, (random() - 0.5) * 18];
@@ -455,16 +459,16 @@ export const YARD = {
   } },
   // Rows of vegetables in a bed with a wooden edge.
   garden: { reach: 48, draw: (p, look) => {
-    p.high(2).box(0, 0, 72, 46, C.WOOD).high(0).box(0, 0, 66, 40, "#4f3825");
+    p.high(2).box(0, 0, 72, 46, C.WOOD).high(0).of("ground").box(0, 0, 66, 40, "#6b4d33", 0, 0.08).of();
     for (let row = 0; row < 4; row++) {
       const y = -15 + row * 10;
       p.line([-30, y + 4, 30, y + 4], 1.6, "#3a2717");
       for (let x = -28; x <= 28; x += 9) {
         const kind = (row + look) % 4;
         if (kind === 0) p.high(2).leaves(x, y, 4.6, "#74ad4a", x + 50, 0.4);
-        else if (kind === 1) p.high(2).ball(x, y, 3.8, "#d8772a").high(0).disc(x, y - 2.4, 1.2, C.LEAF);
+        else if (kind === 1) p.high(2).ball(x, y, 3.8, "#d8772a").high(0).disc(x, y, 1.2, C.LEAF);
         else if (kind === 2) p.high(1).leaves(x, y, 4, "#3f7d35", x + 80, 0.4).high(0).disc(x + 1, y, 1.4, C.RED);
-        else for (const k of [-1, 0, 1]) p.line([x, y + 2, x + k * 2.6, y - 4], 1.2, "#8cc152");
+        else around(6, (a) => p.line([x, y, x + Math.cos(a) * 4, y + Math.sin(a) * 4], 1.2, "#8cc152"), 0.3);
       }
     }
     p.high(0);
@@ -478,18 +482,28 @@ export const YARD = {
     for (const [x, y, r] of [[-4, -3, 2.6], [4, 2, 3.2], [-1, 6, 1.8], [5, -6, 1.6]]) p.ball(x, y, r, look === 1 ? "#d8995a" : "#c6ff93");
     p.high(4).rod([4, -2, 19, -15], 2.6, C.PALE_WOOD).high(0);
   } },
-  // A carved pole with a face, horns and feathers.
-  totem: { reach: 34, draw: (p, look) => {
-    for (const s of [-1, 1]) p.high(8).horn(s * 8, -4, s * 23, -14, 8, 2, look ? C.BONE : C.RED, s * 6);
-    p.high(10).blob(0, 0, 14, 14, C.WOOD, 3, 0.05).high(3).blob(0, -1, 10.5, 10.5, ["#a9713e", "#8f9a4a", "#6f7f9a"][look % 3], 4, 0.05).high(0);
-    for (const s of [-1, 1]) p.disc(s * 4, -2.6, 3, "#f0e4c0").disc(s * 4, -2.2, 1.5, C.DARK).line([s * 7, -6, s * 1.5, -5.4], 1.6, C.DARK);
-    p.poly([-5.5, 4, 5.5, 4, 4, 8, -4, 8], C.DARK);
-    for (const x of [-3, 0, 3]) p.poly([x - 1.2, 4, x + 1.2, 4, x, 6.6], C.BONE);
+  // A high carved pole from above: the end of the trunk, with a painted rim, two wooden wings and a beak that sticks out.
+  totem: { reach: 40, draw: (p, look) => {
+    const paint = [C.RED, "#8f9a4a", "#5f7f9a"][look % 3];
+    for (const s of [-1, 1]) {
+      p.high(12).smooth([s * 6, -6, s * 18, -8, s * 28, -3, s * 27, 2, s * 17, 4, s * 6, 5], C.WOOD, 0.25).high(0);
+      for (const x of [13, 18, 23]) p.line([s * x, -6 + (x - 13) * 0.25, s * (x + 1), 3 - (x - 13) * 0.2], 2, paint);
+    }
+    p.high(9).poly([-4, 7, 4, 7, 1.4, 18, -1.4, 18], "#d9a441").high(12).disc(0, 0, 12, tinted(C.WOOD, 0.8)).high(0).disc(0, 0, 10.6, paint).disc(0, 0, 8, C.PALE_WOOD);
+    for (const r of [5.6, 3.2, 1.2]) {
+      p.ctx.beginPath();
+      p.ctx.arc(-0.4, 0.3, r, 0, Math.PI * 2);
+      p.ctx.lineWidth = 0.8;
+      p.ctx.strokeStyle = see("#5a3b1d", 0.7);
+      p.ctx.stroke();
+    }
+    p.line([0, 0, 5, -6], 0.9, see("#3a2513", 0.8));
   } },
+  // A skull on a stake, from above: the top of the head, with the brow and the nose in front.
   skullPole: { reach: 20, draw: (p) => {
-    p.high(2).rod([0, 0, 0, 13], 3.4, C.DARK_WOOD).high(7).ball(0, 0, 7, C.BONE).box(0, 6.4, 7, 4.4, C.BONE).high(0);
-    for (const s of [-1, 1]) p.disc(s * 2.8, 1, 1.9, C.DARK);
-    p.line([-2, 5.4, -2, 8.4], 0.7, C.DARK).line([0, 5.4, 0, 8.4], 0.7, C.DARK).line([2, 5.4, 2, 8.4], 0.7, C.DARK);
+    p.high(3).ball(1.5, 5, 2.6, C.DARK_WOOD).high(7).oval(0, 5.6, 4, 3, tinted(C.BONE, 0.9)).oval(0, -0.6, 6.2, 7.4, C.BONE).high(0).glow(-2, -3, 4.5, "#ffffff", 0.5);
+    p.line([0, -7, 0.5, -3, -0.4, 0], 0.6, see("#6d6048", 0.8)).line([-4.4, 0.6, 0, -0.4, 4.4, 0.6], 0.6, see("#6d6048", 0.6));
+    for (const s of [-1, 1]) p.oval(s * 3, 5, 1.5, 0.8, C.DARK, s * 0.25);
   } },
   // A frame with a hide that dries on it.
   hideRack: { reach: 36, draw: (p, look) => {
@@ -514,19 +528,22 @@ export const YARD = {
     for (const x of [-36, 36]) pole(p, x, -8, 4), pole(p, x, 8, 4);
     p.high(6).rod([-38, -8, 38, -8], 2.6, C.WOOD).high(0);
   } },
-  // Fish that hang to dry.
+  // Fish that dry in the sun, laid across the bars of a low rack.
   fishRack: { reach: 42, draw: (p) => {
-    for (const x of [-30, 30]) p.high(5).rod([x, -13, x, 13], 3.6, C.DARK_WOOD);
-    for (const y of [-7, 7]) p.high(6).rod([-33, y, 33, y], 2.8, C.WOOD);
-    for (let x = -25; x <= 25; x += 7) for (const y of [-7, 7]) p.high(3).smooth([x - 2.6, y - 5, x, y - 7, x + 2.6, y - 5, x + 1.8, y + 4, x + 3, y + 8, x - 3, y + 8, x - 1.8, y + 4], x % 2 ? "#a7b7bd" : "#c4b9a4", 0.3);
-    p.high(0);
+    for (const x of [-30, 0, 30]) p.high(4).rod([x, -14, x, 14], 3.4, C.DARK_WOOD);
+    for (const y of [-11, -4, 4, 11]) p.high(4).rod([-34, y, 34, y], 1.8, C.WOOD);
+    for (let i = 0; i < 6; i++) p.part(-24 + i * 9.6, (i % 2) * 2 - 1, (((i * 7) % 5) - 2) * 0.05, 1, () => {
+      const color = i % 3 === 1 ? "#b9a98c" : "#93a7af";
+      p.high(2).poly([-1.4, 7, -4, 13, 0, 11, 4, 13, 1.4, 7], tinted(color, 0.85)).smooth([0, -13, 3, -9, 3.6, -2, 1.8, 7, 0, 9, -1.8, 7, -3.6, -2, -3, -9], color, 0.35).high(0);
+      p.line([0, -7, 0.4, 0, 0, 7], 0.8, tinted(color, 0.62)).disc(-1.7, -9, 0.7, C.DARK).disc(1.7, -9, 0.7, C.DARK).line([-2.6, -6.6, 0, -5.6, 2.6, -6.6], 0.6, tinted(color, 0.6));
+    });
   } },
   // A round well of stone with a bucket.
   well: { reach: 32, draw: (p) => {
-    p.high(5).disc(0, 0, 21, C.DARK_STONE).high(0);
-    around(12, (a, i) => p.part(Math.cos(a) * 17, Math.sin(a) * 17, a, 1, () => p.high(1).box(0, 0, 8, 8.4, i % 2 ? C.STONE : "#b0a99c")));
-    p.high(0).disc(0, 0, 12.5, "#14222b").disc(1.5, 1.5, 9.5, "#28607f").line([-5, -3, 2, -5], 1.2, see("#ffffff", 0.6));
-    p.high(8).rod([-24, 0, 24, 0], 4.4, C.DARK_WOOD).high(0).line([0, 0, 0, 6], 1.2, C.ROPE).high(4).disc(0, 9, 4.6, C.WOOD).high(0).disc(0, 9, 3, "#28607f");
+    p.of("rock").high(5).disc(0, 0, 21, C.DARK_STONE).high(0);
+    around(12, (a, i) => p.part(Math.cos(a) * 17, Math.sin(a) * 17, a, 1, () => p.high(1).box(0, 0, 8, 8.4, tinted(C.STONE, i % 2 ? 0.95 : 1.12))));
+    p.of().high(0).disc(0, 0, 12.5, "#14222b").pool(blobPoints(0.8, 0.8, 10.4, 10.4, 1, 0), "water").glow(-5, -5, 13, "#0a1a28", 0.6);
+    p.high(8).rod([-24, 0, 24, 0], 4.4, C.DARK_WOOD).high(0).line([0, 0, 0, 6], 1.2, C.ROPE).high(4).disc(0, 9, 4.6, C.WOOD).high(0).disc(0, 9, 3, "#3fa7d6");
   } },
   // Rails on sleepers, 80 long.
   rails: { reach: 44, draw: (p) => {
@@ -551,11 +568,12 @@ export const YARD = {
   } },
   // Blocks cut out of the rock (0) or out of the ice (1), in a stack.
   cutBlocks: { reach: 38, draw: (p, look) => {
-    const color = look === 1 ? "#a7dbee" : "#b3ab9d";
+    const color = look === 1 ? C.ICE : C.STONE;
+    p.of(look === 1 ? "ice" : "rock");
     for (const [x, y, h] of [[-14, -11, 5], [12, -11, 5], [-14, 9, 5], [12, 10, 5], [-6, -3, 12]]) {
       p.high(h).box(x, y, 24, 18, color, ((x * y) % 5) * 0.02, 0.16).high(0).line([x - 9, y - 6, x + 8, y - 6], 1, see("#ffffff", 0.5));
-      if (look === 1) p.line([x - 6, y + 4, x + 2, y - 3], 1.6, see("#ffffff", 0.65));
     }
+    p.of();
   } },
   ladder: { reach: 34, draw: (p) => {
     for (const y of [-6, 6]) p.high(4).rod([-30, y, 30, y], 3, C.PALE_WOOD);
@@ -564,12 +582,15 @@ export const YARD = {
   } },
   // A rope between two poles with laundry.
   clothesline: { reach: 44, draw: (p) => {
-    p.line([-36, 0, 0, 4, 36, 0], 0.9, C.ROPE);
+    // From above the laundry is as narrow as its folds over the rope.
+    p.high(6).line([-36, 0, 36, 0], 1, C.ROPE);
     for (const x of [-36, 36]) pole(p, x, 0, 3);
-    [["#e9e4d6", -22, 14], [C.BLUE, -4, 11], [C.RED, 11, 12], ["#e9e4d6", 25, 9]].forEach(([c, x, w]) => p.high(5).box(x as number, 5.5, w as number, 8, c as string, 0, 0.12));
-    p.high(0);
+    [["#e9e4d6", -22, 14], [C.BLUE, -4, 11], [C.RED, 11, 12], ["#e9e4d6", 25, 9]].forEach(([c, x, w]) => {
+      const [at, wide, color] = [x as number, w as number, c as string];
+      p.high(8).smooth([at - wide / 2, -1.6, at - wide / 4, -2.6, at, -1.5, at + wide / 4, -2.5, at + wide / 2, -1.6, at + wide / 2, 1.8, at + wide / 4, 1.2, at, 2.7, at - wide / 4, 1.5, at - wide / 2, 2.2], color, 0.2).high(0).line([at - wide / 2, 0, at + wide / 2, 0], 0.7, tinted(color, 0.7));
+    });
   } },
-  trough: { reach: 32, draw: (p) => p.high(4).box(0, 0, 46, 18, C.DARK_WOOD).high(0).box(0, 0, 40, 12.5, "#4f8fae").line([-15, -3, 4, -3], 1.2, see("#ffffff", 0.6)) && undefined },
+  trough: { reach: 32, draw: (p) => p.high(4).box(0, 0, 46, 18, C.DARK_WOOD).high(0).pool([-20, -6.4, -20, -6.4, 20, -6.4, 20, -6.4, 20, 6.4, 20, 6.4, -20, 6.4, -20, 6.4], "water") && undefined },
   // A horse that grazes; its head is on the right. 0 brown, 1 grey, 2 black.
   horse: { reach: 40, draw: (p, look) => {
     const coat = ["#8a5a35", "#b9b2a6", "#3f3733"][look % 3];
@@ -581,8 +602,9 @@ export const YARD = {
   } },
   // Steps into the wall of a pit or the water: 0 wood, 1 stone.
   stairs: { reach: 34, draw: (p, look) => {
-    for (let i = 0; i < 6; i++) p.high(3 - i * 0.4).box(-22 + i * 9, 0, 9.4, 38, tinted(look === 1 ? "#a8a193" : C.WOOD, 1.1 - i * 0.12), 0, 0.08);
-    p.high(0);
+    if (look === 1) p.of("rock");
+    for (let i = 0; i < 6; i++) p.high(3 - i * 0.4).box(-22 + i * 9, 0, 9.4, 38, tinted(look === 1 ? C.STONE : C.WOOD, 1.15 - i * 0.12), 0, 0.08);
+    p.high(0).of();
   } },
   // Knocked over and split: what is left of a fence, a wagon or a wall. 0 wood, 1 burnt.
   brokenPlanks: { reach: 34, draw: (p, look) => {
@@ -592,4 +614,3 @@ export const YARD = {
   } },
 } satisfies Record<string, Drawing>;
 const BARKS = [C.BARK, "#7a6146"];
-const see2 = (color: string) => tinted(color, 1.45);

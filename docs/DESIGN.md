@@ -549,7 +549,10 @@
   are drawn in packages/client/src/scenery/. They are only scenery: nothing can be done with them.
   - Big and high objects block, with circles that follow their shape (see Collisions). Flat and small things (flowers, bones, rugs, webs, planks) do not.
   - They never stand where a creature or a person appears, and never close anything off: whatever could be reached without them can be reached with them.
-  - Nothing of it blocks in the fishing village, around the ancient tree and on Frelyord: there people fight and walk in quests.
+  - Nothing of it blocks around the ancient tree and on Frelyord. In the fishing village stands none of it: it has its own boats, racks and nets.
+  - All of it is drawn from straight above: a flag is a narrow strip, a rack shows what lies over it, a gravestone is a thin bar.
+  - It is made of the same materials as the land: water, ice, lava, mud, rock and masonry look like those tiles. Water that belongs to a place is real water of the map.
+  - A ship that broke is drawn whole first and then broken: at the break things are missing, and nothing is added.
   - Some of it moves, only visual: the sails of the windmill, fire, smoke, steam, and light that swells.
 - Roads are wide and narrow in turn, but have no gaps, no spurs and no loose bits, and stop before ice and water. A trail that ends in the wild fades out in loose patches.
 - The roads of ground, the mountain pass and the villages are safe: nobody on them comes within the aggro range of a creature that lives spread over a zone.
@@ -620,7 +623,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
   - the lighthouse, the windmill farm, the whale bones, the stone circle, the sunken harbour, the tide pools with crabs, the old inn and the gallows tree full of crows (only scenery for now);
-  - in the Rocky Shore, the Grey Gull: a wreck broken in two on the beach of the bay west of the cape;
+  - in the Rocky Shore, the Grey Gull: a ship broken in two on the beach of the bay west of the cape, half in the water, with her hold open between the halves;
   - also there, two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the starting zone: a clearing in the forest in the north-west, where new characters begin (see The starting zone). A
     road leads from it to the south gate of the town, with a side road to the coast road.
@@ -2402,7 +2405,7 @@ What happened (no single person tells all of this):
 The steps:
 1. The village is awake and wet, and everybody has an excuse. Aldous, on the cape, asks whether anybody is alive on the Grey Gull. The quest
    begins when the player promises to look.
-2. The ship is empty. On the beach next to it lies a young woman, with an unfinished letter. Above it is a row of little gulls: there are thirteen, but nobody says so yet. Taking the
+2. The ship is empty: the player looks into her hold, at the break. On the beach next to it lies a young woman, with an unfinished letter. Above it is a row of little gulls: there are thirteen, but nobody says so yet. Taking the
    letter puts it in the inventory (it needs a free slot).
 3. Aldous counts the gulls: he has eleven at home. The player reads him the letter and gives it to him: it leaves the
    inventory. Without the letter he only asks whether the player looked on the beach. When the talk is over he leaves his lamps:
@@ -2477,7 +2480,7 @@ The attack on the village:
   stays in the quest log. Who is at that step without it can take it on the beach again.
 - The letter with twelve gulls is not an item: Aldous keeps it. Its text is in the quest log after step 4.
 - The crate of the Grey Gull takes a slot. Who loses it can take another from the hold. It only exists during step 5 and 6.
-- Everybody sees the lamps, the two worn spots and the hatch of the Grey Gull, also without the quest. The high lamps (radius 8) are round and nothing
+- Everybody sees the lamps, the two worn spots and the open hold of the Grey Gull, also without the quest. The high lamps (radius 8) are round and nothing
   can move through them. The lamps stand on their markers on the map image. The other worn spot is where the low lamp of the cape leads ships onto the beach of the
   Grey Gull.
 - This quest replaced The Drowned Bell. Who did that one, or was busy with it, can do this one from the beginning; its items are gone,

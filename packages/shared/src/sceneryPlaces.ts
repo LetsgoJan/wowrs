@@ -28,12 +28,6 @@ function ring(type: SceneryType, count: number, radius: number, { from = 0, look
 }
 
 const COAST: Place[] = [
-  // Only things that nobody bumps into: the sea monsters and the people of Forty Paces walk everywhere here.
-  ["Fishing village", [1822, 975], [
-    ["garden", 10, -35, 0, 0, 0.9], ["garden", -17, 25, 2], ["garden", -28, 11, 1, 90, 0.75],
-    ["flowers", -7, -18], ["flowers", 11, -14, 1], ["flowers", -9, 1], ["flowers", 8, 13, 2], ["flowers", 24, -18, 0], ["flowers", 22, 14, 1], ["flowers", -26, 2, 2],
-    ["shells", 40, -11], ["shells", 37, 14, 0, 40], ["shells", 33, 33, 0, 100], ["brokenPlanks", 43, 27, 0, 20, 0.7], ["net", 33, -24, 1, 25],
-  ]],
   ["Pirate outpost", [1845, 1185], [
     ["pirateShip", 66, 14.5, 0, 0, 1.08],
     ["digSite", -44, -12], ["shells", 30, 26], ["shells", -38, 6], ["bones", 42, -9], ["rug", 2, 9, 2, 80],
@@ -53,11 +47,11 @@ const COAST: Place[] = [
   ["Windmill farm", [1800, 455], [
     ...fenced(-33, 6, -9, 18, [1]), ...fenced(3, 8, 27, 20, [2]),
     ["windmill", -3.5, -14.5], ["scarecrow", -20, 12], ["scarecrow", 15, 14],
-    ["hayBale", 12, -5, 1], ["hayBale", 16.5, -6, 1, 0, 0.85], ["hayBale", 15, -2, 0, 20], ["cart", -13, -4, 1, 15], ["trough", 26, -5, 0, 90], ["horse", 30, -7, 0, 100], ["horse", 33, -1, 1, 220],
+    ["hayBale", 12, -5, 1], ["hayBale", 16.5, -6, 1, 0, 0.85], ["hayBale", 15, -2, 0, 20], ["cart", -13, -4, 1, 15],
     ["barrels", 7, -8], ["crate", 4, -9, 0, 10], ["flowerBed", -20, -8.5], ["garden", -29, -14, 1, 90, 0.9], ["log", 1, 2, 0, 12], ["wagon", 32, 4.5, 0, 195], ["tree", -28, -24, 0], ["tree", 28, -25, 3], ["tree", 6, -24, 1, 0, 0.9],
   ]],
   ["Whale bones", [1855, 655], [
-    ["bones", -14, -11], ["shells", 13, -9], ["shells", -20, 8], ["feathers", 2, -14, 0], ["whale", 0, 3.5, 0, 3, 1.05], ["rowboat", 13, 14, 4, 150], ["boulder", -26, -9, 3, 0, 0.8], ["fishRack", -20, 14, 0, 10], ["campfire", -27, 8, 0, 0, 0.8],
+    ["bones", -14, -11], ["shells", 13, -9], ["shells", -20, 8], ["feathers", 2, -14, 0], ["whale", 0, 3.5, 0, 3, 1.05], ["rowboat", 13, 14, 4, 150], ["boulder", -26, -9, 3, 0, 0.8], ["campfire", -27, 8, 0, 0, 0.8],
   ]],
   ["Stone circle", [1720, 575], [
     ["flowers", -16, 5, 1], ["flowers", 6, -17], ["flowers", 15, 11, 1], ["flowers", -4, 18],
@@ -70,8 +64,8 @@ const COAST: Place[] = [
     ["cannon", -8, 7, 0, 5], ["rubble", -11, -12], ["rubble", -10, 12, 0, 80, 0.8], ["ribs", 34, 11, 0, 20, 0.8], ["seaRock", 37, -12], ["cairn", -13, 4, 0, 0, 0.7],
   ]],
   ["Tide pools", [1893, 890], [
-    ["tidePool", -3, -11.5, 0], ["tidePool", 6.5, -3, 1, 20, 1.1], ["tidePool", -6, 6, 2, -15], ["tidePool", 4, 15, 3, 10, 1.15], ["tidePool", 4.5, 6, 4, 60, 0.7], ["tidePool", -9.5, -3, 5, 0, 0.6], ["tidePool", 11, 9.5, 6, 30, 0.55],
-    ["shells", 14, -9], ["shells", 1, 0.5, 0, 50], ["shells", -11, 12, 0, 100], ["pebbles", 12, 2], ["pebbles", -2, 20], ["boulder", -14, -8, 4, 0, 0.7], ["boulder", 14, 17, 4, 70, 0.8], ["boulder", -14, 9, 4, 200, 0.6],
+    ["seaLife", -9, -10], ["seaLife", -3.5, -14, 1, 40, 0.7], ["seaLife", -1, -6, 2, 0, 0.8], ["seaLife", 9.5, -4, 3, 80, 0.8], ["seaLife", -8, 6.5, 4, 0, 0.8], ["seaLife", 1, 13, 1, 200, 0.8], ["seaLife", 8, 13, 2, 90, 0.8],
+    ["shells", 15, -9], ["shells", 1, 2, 0, 50], ["shells", -12, 12, 0, 100], ["pebbles", 12, 4, 0, 0, 0.8], ["pebbles", -4, 19, 0, 0, 0.8], ["boulder", -14, -8, 4, 0, 0.7], ["boulder", 14, 17, 4, 70, 0.8], ["boulder", -14, 9, 4, 200, 0.6],
   ]],
   ["Old inn", [1690, 840], [
     ["signpost", 27, 4], ["table", -9, 5], ["table", 0, 7, 3, 12], ["table", 8, 5, 0, -8], ["lantern", -13, 2], ["lantern", 7.5, -1], ["lantern", 19, 4],
@@ -90,7 +84,7 @@ const COAST: Place[] = [
     ["palm", -7, -14], ["palm", 0, -17, 1], ["palm", 10, -13], ["palm", 18, -9, 1, 30], ["palm", 19, 4, 0, 60], ["palm", 15, 12, 1], ["palm", -7, 1, 0, 100], ["palm", -5, 12, 1], ["bush", 0, 12], ["bush", 14, -8, 1],
   ]],
   ["Treasure island", [160, 1160], [
-    ["redCross", -2, -1, 0, 8, 1.5], ["digSite", 9, -5], ["gold", 14, 1, 0, 0, 0.8], ["body", 5, 6, 1, 200], ["shells", -16, 5], ["shells", 18, 6, 0, 60], ["chest", 13.5, -2, 1, 12], ["skullPole", -7, -5], ["skullPole", 4, -7],
+    ["digSite", 9, -5], ["gold", 14, 1, 0, 0, 0.8], ["body", 5, 6, 1, 200], ["shells", -16, 5], ["shells", 18, 6, 0, 60], ["chest", 13.5, -2, 1, 12], ["skullPole", -7, -5], ["skullPole", 4, -7],
     ["rowboat", -17, -3, 4, 200], ["banner", 9, 9, 4], ["palm", -11, -7], ["palm", 14, -9, 1], ["palm", 1, -12, 0, 50], ["palm", -10, 5, 1, 20], ["palm", -4, 11, 0, 80], ["palm", 19, 2, 1, 90], ["boulder", 21, -5, 3, 0, 0.7],
   ]],
   ["Broken galleon", [455, 1062], [
@@ -189,12 +183,14 @@ const ROCKY_SHORE: Place[] = [
     ["rubble", 1, 11, 0, 0, 1.1], ["rubble", -17, 11, 0, 70], ["rubble", 1, 17, 0, 200, 0.8], ["tower", -8, 14], ["brokenPlanks", 4, 15, 0, 0, 0.9], ["statue", -11, -4], ["bench", -6.5, -3, 1, 90], ["rubble", -13, 0, 0, 40, 0.6], ["cart", 9, 12, 0, 200], ["banner", -1, 8.5, 0, 20], ["bush", -19, 16], ["bush", 5, 10, 1], ["stump", -20, 13, 1], ["gravestone", 12, 15, 0, 10], ["gravestone", 15, 14, 1, -8],
   ]],
   ["Sirens' rock", [1340, 1165], [
-    ["shells", -5, 5], ["shells", 4, 7, 0, 70], ["shells", -13, 1, 0, 30], ["shells", -19, -9], ["tidePool", -16, -12, 1, 0, 0.9], ["harp", 0, -5, 0, 0, 1.35], ["gold", 4, -3], ["chest", 7, -4, 1, 25], ["body", -11, -6, 1, 60], ["bones", 11, 1, 1], ["bones", -3, 9], ["fallenMast", 9, 11, 2, 200, 0.8],
+    ["shells", -5, 5], ["shells", 4, 7, 0, 70], ["shells", -13, 1, 0, 30], ["shells", -20, -8], ["seaLife", -16, -12, 1, 0, 0.8], ["harp", 0, -5, 0, 0, 1.35], ["gold", 4, -3], ["chest", 7, -4, 1, 25], ["body", -11, -6, 1, 60], ["bones", 11, 1, 1], ["bones", -3, 9], ["fallenMast", 9, 11, 2, 200, 0.8],
     ["wreckBow", 20, 11, 1, -25, 1.15], ["wreckStern", -17, 12, 1, 18, 1.15], ["brokenPlanks", -6, 13, 0, 0], ["barrel", -8, 9], ["barrels", 12, 5], ["boulder", 12, -9, 4], ["boulder", -9, -13, 4, 80, 0.8], ["cairn", 15, -3, 0, 0, 0.8], ["seaRock", 4, 21, 0, 0, 1.2], ["seaRock", 13, 21, 1, 0, 0.9], ["seaRock", -4, 23, 2, 0, 0.9], ["seaRock", 31, 9, 1, 0, 1.1],
   ]],
-  // The wreck of Forty Paces is made of tiles; this is what lies on it and around it.
+  // The wreck of Forty Paces: she broke in two on the sand, and between the halves her hold stands open (see HOLD_PLACE).
   ["Grey gull", [1578, 1068], [
-    ["brokenPlanks", -1, 9, 0, 0, 1.1], ["brokenPlanks", 12, 13, 0, 80], ["brokenPlanks", -26, 14, 0, 40, 0.8], ["fallenMast", -8, 10, 0, 38, 1.05], ["cannon", -10, 3.5, 0, -80], ["cannon", -20, 10, 0, 110], ["barrel", -21, 5], ["barrel", -19.5, 4], ["crate", -6, 13, 0, 25], ["barrels", 6, 14, 0, 40], ["cannon", 3, 11, 0, 200], ["net", 18, 2, 1, 30], ["shells", 14, 6], ["shells", -30, 4, 0, 40], ["seaRock", 14, 20, 0, 0, 0.8], ["seaRock", -28, 20, 1, 0, 0.9], ["bones", 22, 6, 1],
+    ["brokenPlanks", 1, 7.5, 0, 20], ["brokenPlanks", -3, 16, 0, 100], ["brokenPlanks", 23, 11, 0, 60], ["fallenMast", 9, 3, 0, 24, 0.95],
+    ["wreckStern", -14.5, 9.5, 0, 14, 1.4], ["wreckBow", 11, 13, 0, -9, 1.4],
+    ["barrel", 0, 5], ["crate", -5.5, 0.5, 0, 25], ["barrels", 21, 7, 0, 40], ["cannon", -28, -1, 0, 200], ["net", 18, -1, 1, 30], ["shells", 14, 3], ["shells", -30, 4, 0, 40], ["seaRock", 30, 20, 0, 0, 0.8], ["seaRock", -30, 19, 1, 0, 0.9], ["bones", 24, 4, 1],
   ]],
 ];
 
@@ -223,7 +219,7 @@ const GREAT_PLAIN: Place[] = [
     ["flowers", -11, 6], ["flowers", 5, -13, 1], ["flowers", -9, -11, 2], ["pebbles", 7, 9], ["oak", -1, 0], ["bench", -11, -3, 0, 90], ["mushrooms", -7, 9, 2], ["bush", 9, -9], ["bush", -14, 9, 1], ["signpost", 7, 13, 0, 200], ["bones", -15, -7, 1, 0, 0.8],
   ]],
   ["Sleeping stones", [205, 905], [
-    ["flowers", -4, 9], ["flowers", 18, 8, 1], ["stoneFace", -8, 1, 0, -8, 1.1], ["stoneHand", 2, -9, 0, 20, 0.95], ["stoneHand", 1, 11, 0, 160, 0.95], ["stoneFace", 16, -4, 0, 24, 0.85], ["stoneHand", 23, 4, 0, 200, 0.75],
+    ["flowers", -4, 9], ["flowers", 18, 8, 1], ["stoneFace", -8, 1, 0, -8, 1.1], ["stoneFace", 16, -4, 1, 24, 0.85], ["boulder", 3, -9, 0, 20, 0.8], ["boulder", 1, 12, 0, 130, 0.65], ["boulder", 23, 5, 0, 200, 0.6],
     ["menhir", -21, -7, 0, 0, 1.2], ["menhir", -22, 6, 1, 0, 1.1], ["cairn", 8, 1], ["bush", -14, -11, 1], ["bush", 11, 9], ["lantern", -1, 2], ["pebbles", 9, -12], ["pebbles", -18, 11],
   ]],
   ["Nomad camp", [250, 800], [
@@ -244,8 +240,8 @@ const STONECROWN: Place[] = [
     ["reeds", -40, -4], ["reeds", -38, 4, 1], ["reeds", -31, 13, 2], ["reeds", 34, 9], ["reeds", 36, -4, 1], ["reeds", 28, 18, 2], ["reeds", -24, -19], ["reeds", 24, -17, 1], ["lilies", -29, 8], ["lilies", 26, 12, 1], ["lilies", -22, -13, 1], ["boulder", 32, -18, 0], ["boulder", 0, 25, 0, 50, 0.7], ["seaRock", -14, 3, 0, 0, 0.9], ["seaRock", 21, -6, 1, 0, 0.8], ["cairn", 29, 25],
   ]],
   ["Pass gate", [985, 515], [
-    ["rubble", -8, -1], ["rubble", -6, 4, 0, 80, 0.8], ["brokenPlanks", 14, 5, 0, 30, 1.1], ["brokenPlanks", 25, -11, 0, 100], ["brazier", 14, -8], ["brazier", 23, 3], ["banner", 12, -10, 1, 0, 1.2], ["banner", 38, -4, 1, 0, 1.2], ["statue", 9, 9, 0, 0, 1.1], ["statue", 22, 9, 0, 0, 1.1],
-    ["fallenColumn", 0, -13, 0, 30], ["cannon", 6, -10, 0, -90], ["column", -12, -9, 4], ["column", 5, -17, 4], ["rubble", 1, 8, 0, 200, 0.7], ["cart", 9, 17, 0, 140], ["weaponRack", -2, 6, 0, 10], ["cairn", 21, 14], ["boulder", -13, 7, 1],
+    ["rubble", -8, -1], ["rubble", -6, 4, 0, 80, 0.8], ["brokenPlanks", 14, 5, 0, 30, 1.1], ["brokenPlanks", 25, -11, 0, 100], ["brazier", 14, -8], ["brazier", 23, 3], ["banner", 12, -10, 1, 0, 1.2], ["banner", 38, -4, 1, 0, 1.2], ["statue", 5.5, 6.5, 0, 180, 1.1], ["statue", 22, 9, 0, 180, 1.1],
+    ["fallenColumn", 0, -13, 0, 30], ["cannon", 6, -10, 0, -90], ["column", -12, -9, 4], ["column", 5, -17, 4], ["rubble", 0, 9, 0, 200, 0.7], ["cart", 15.5, 15, 0, 110], ["weaponRack", -2, 6, 0, 10], ["cairn", 21, 14], ["boulder", -13, 7, 1],
   ]],
   ["Hall of the mountain king", [860, 447], [
     ["rug", 0, -2, 0, 90, 1.4], ["throne", 0, -9.5, 0, 0, 1.25], ["gold", -9, -11, 1, 0, 0.75], ["gold", 9, -11, 1, 90, 0.75], ["chest", -12, -8, 1, 20], ["chest", 12, -8, 1, -20], ...[-10, 11].flatMap((x): Spot[] => [["column", x, -4.5, 4, 0, 1.2], ["column", x, 11, 4, 0, 1.2], ["column", x, 18, 4, 0, 1.2]]),
@@ -259,30 +255,31 @@ const STONECROWN: Place[] = [
 
 const FROSTPEAK: Place[] = [
   ["City gate", [970, 30], [
-    ["gateDoors", 0.5, -7], ["statue", -10, 9, 0, 0, 1.4], ["statue", 11, 6, 0, 0, 1.4], ["brazier", -7, 4, 1], ["brazier", 8, 1.5, 1], ["banner", -12, 3, 1, 0, 1.5], ["banner", 13, 3, 1, 0, 1.5], ["banner", -32, 0, 1, 0, 1.4], ["banner", 35, -2, 1, 0, 1.4], ["cannon", -21, -10, 0, 90], ["cannon", 25, -10, 0, 90], ["cannon", -44, -9, 0, 90], ["cannon", 46, -9, 0, 90],
+    ["gateDoors", 0.5, -7], ["statue", -10, 9, 0, 180, 1.4], ["statue", 11, 6, 0, 180, 1.4], ["brazier", -7, 4, 1], ["brazier", 8, 1.5, 1], ["banner", -12, 3, 1, 0, 1.5], ["banner", 13, 3, 1, 0, 1.5], ["banner", -32, 0, 1, 0, 1.4], ["banner", 35, -2, 1, 0, 1.4], ["cannon", -21, -10, 0, 90], ["cannon", 25, -10, 0, 90], ["cannon", -44, -9, 0, 90], ["cannon", 46, -9, 0, 90],
     ["wagon", 9, 16, 0, 110], ["crate", 14, 14, 1, 20], ["barrels", 13, 19], ["campfire", -22, 14], ["tent", -29, 14, 3, 20], ["tent", -24, 21, 1, -40], ["log", -17, 17, 0, 70], ["signpost", -7, 24, 0, 260],
   ]],
   ["Glacier", [1110, 115], [
     ["crevasse", -12, -20, 0, 20, 1.3], ["crevasse", 8, -4, 0, -15, 1.4], ["crevasse", -30, 6, 0, 50, 1.3], ["crevasse", 30, 6, 0, 10, 1.3], ["crevasse", -8, 14, 0, 100], ["crevasse", 38, -28, 0, 70, 1.2], ["crevasse", -46, -20, 0, 100], ["crevasse", 16, -34, 0, 0, 1.2],
-    ["iceCave", 62, 21, 0, 90, 1.4], ["frozenMammoth", 0, -9, 0, 14, 1.5], ["crystals", -22, -8, 4, 0, 1.3], ["crystals", 24, -14, 4, 60, 1.2], ["crystals", 45, 6, 4, 100, 1.4], ["crystals", -38, 18, 4, 160, 1.2], ["crystals", 10, 26, 4, 30], ["crystals", -20, 30, 4, 80, 1.3], ["crystals", 34, 22, 4, 0, 0.9],
+    ["iceCave", 57, 15, 0, 165, 1.3], ["frozenMammoth", 0, -9, 0, 14, 1.5], ["crystals", -22, -8, 4, 0, 1.3], ["crystals", 24, -14, 4, 60, 1.2], ["crystals", 45, 6, 4, 100, 1.4], ["crystals", -38, 18, 4, 160, 1.2], ["crystals", 10, 26, 4, 30], ["crystals", -20, 30, 4, 80, 1.3], ["crystals", 34, 22, 4, 0, 0.9],
     ["tent", -52, 24, 3, 30], ["tent", -46, 30, 1, 0], ["campfire", -50, 31], ["crate", -56, 30, 0, 20], ["cart", -43, 24, 1, 20], ["banner", -57, 22, 0], ["body", 20, 9, 0, 30],
   ]],
   ["Fortress", [1520, 163], [
-    ["rosette", 1, 13, 1, 0, 0.6], ["well", -17, 14], ["brazier", -4, 11, 1], ["brazier", 5, 11, 1], ["statue", -8, 13, 0], ["statue", 10, 13, 0], ["banner", -6, 9.5, 1], ["banner", 7, 9.5, 1], ["banner", -4, 23, 1, 0, 1.3], ["banner", 5, 23, 1, 0, 1.3], ["banner", -4, -16, 1, 0, 1.3], ["banner", 5, -16, 1, 0, 1.3],
-    ["target", -21, -13, 0, 180], ["target", -21, -9, 0, 180], ["dummy", -16, -14], ["weaponRack", 18, -15], ["weaponRack", 12, -15], ["tent", 19, 1, 1, 180], ["tent", 19, 8, 3, 180], ["campfire", 14, 5, 1], ["barrels", -20, -1], ["crate", -20, 3, 1, 10], ["crate", -18, 5, 0, 40], ["cannon", -27, 0, 0, 180], ["cannon", 27, -6], ["cutBlocks", 18, 15], ["table", -5, -8, 2], ["chest", 7, -8, 0], ["bench", -8, 3, 1, 90], ["cart", -18, 8, 1, 90],
+    ["rosette", 0, 14, 1, 0, 0.6], ["brazier", -5.5, 7, 1], ["brazier", 5.5, 7, 1], ["statue", -10, 9, 0, 180, 1.1], ["statue", 10, 9, 0, 180, 1.1], ["rug", 0, -9, 1, 90], ["table", 0, -11, 2], ["chest", 11, -12, 0], ["bench", -11, -8, 1, 90],
+    ["banner", -8, 27, 1, 0, 1.3], ["banner", 8, 27, 1, 0, 1.3], ["banner", -8, -28, 1, 0, 1.3], ["banner", 8, -28, 1, 0, 1.3], ["cannon", -36, -2, 0, 180], ["cannon", 36, -2], ["cannon", -36, 12, 0, 180], ["cannon", 36, 12],
+    ["target", -30, -17, 0, 180], ["target", -30, -11, 0, 180], ["weaponRack", -23, -22], ["well", -25, 15], ["tent", 27, 4, 1, 180], ["tent", 27, 13, 3, 180], ["campfire", 20, 9], ["barrels", 28, -20], ["crate", 24, -21, 1, 10], ["cart", -27, 3, 1, 90],
   ]],
   ["Crystal cave", [1225, 45], [
     ["crystals", -9, -6, 1, 0, 1.15], ["crystals", 8, -8, 0, 60, 1.1], ["crystals", -5, 6, 2, 120, 1.15], ["crystals", 8, 6, 4, 200, 0.9], ["crystals", -17, 2, 0, 30, 0.7], ["crystals", 16, -1, 2, 80, 0.75], ["crystals", 0, -13, 4, 0, 0.7], ["crystals", 2, 14, 1, 250, 0.7],
     ["crystalShards", 0, 0, 1], ["crystalShards", -11, 0, 0, 90], ["crystalShards", 3, 11, 2], ["crystalShards", 11, -5, 4], ["crystalShards", -16, -3, 2, 40], ["minecart", 11, 12, 3, 50], ["ladder", -15, 10, 0, 60], ["lantern", 9, 13, 1], ["weaponRack", 13, 8, 0, 80, 0.8],
   ]],
   ["Mammoth graveyard", [1690, 55], [
-    ["mammoth", -18, -5, 0, 8, 1.25], ["mammoth", 17, -9, 0, 190, 1.2], ["mammoth", 9, 13, 0, -12, 1.15], ["mammoth", -14, 10, 0, 170, 0.85], ["tusk", -4, -10, 0, 30, 1.2], ["tusk", 0, -14, 0, 160, 1.2], ["tusk", 26, 2, 0, 80], ["tusk", -3, 13, 0, 220], ["tusk", -28, 4, 0, 10], ["bones", 3, -4], ["bones", 23, 4, 1], ["bones", -26, -11], ["bones", 28, -7, 1, 70], ["cairn", -31, -3, 0, 0, 1.2], ["totem", -3, 19, 1, 0, 1.2], ["feathers", -9, 3, 2],
+    ["mammoth", -18, -5, 0, 8, 1.25], ["mammoth", 17, -9, 0, 190, 1.2], ["mammoth", 9, 13, 0, -12, 1.15], ["mammoth", -14, 10, 0, 170, 0.85], ["tusk", -4, -10, 0, 30, 1.2], ["tusk", 0, -14, 0, 160, 1.2], ["tusk", 26, 2, 0, 80], ["tusk", -3, 13, 0, 220], ["tusk", -28, 4, 0, 10], ["bones", 3, -4], ["bones", 23, 4, 1], ["bones", -26, -11], ["bones", 28, -7, 1, 70], ["cairn", -31, -3, 0, 0, 1.2], ["feathers", -9, 3, 2],
   ]],
   ["Giant's throne", [1895, 220], [
     ["throne", 0, -13, 1, 0, 1.8], ["crystals", -14, -6, 4, 0, 1.4], ["crystals", 14, -6, 4, 90, 1.4], ["crystals", -15, 5, 4, 180, 1.1], ["crystals", 15, 6, 4, 270, 1.1], ["bigSkull", -8, 9, 1, 20, 0.9], ["bones", 8, 10], ["bones", 3, 13, 1], ["bones", -12, 12, 1, 60], ["skullPole", -6, 15], ["skullPole", 6, 15], ["brazier", -10, 1, 1], ["brazier", 10, 1, 1], ["body", 12, 3, 0, 120], ["crystalShards", -5, 5, 4], ["crystalShards", 6, 4, 4, 60],
   ]],
   ["Hot spring", [1290, 232], [
-    ["spring", 0, 0, 0, 0, 1.1], ["bench", -3, 14.5, 1, 180], ["bench", 15, 4, 1, 90], ["bench", 3, -14.5, 1], ["lantern", -13, 9], ["lantern", 13, -8], ["lantern", 8, 13], ["rug", 14, 9, 1, 40], ["barrels", 18, -3], ["clothesline", -16, -3, 0, 80], ["boulder", -14, -8, 0], ["boulder", 17, 11, 0, 90, 0.8], ["boulder", 7, -13, 2, 0, 0.7], ["tree", 22, 5, 4], ["tree", -20, 8, 4], ["bush", -18, 3], ["flowers", 19, 0, 1], ["flowers", -11, 14, 2], ["signpost", -21, 12, 0, 20],
+    ["spring", 0, 0, 0, 0, 1.1], ["bench", -3, 14.5, 1, 180], ["bench", 15, 4, 1, 90], ["bench", 3, -14.5, 1], ["lantern", -13, 9], ["lantern", 13, -8], ["lantern", 8, 13], ["rug", 16, 9.5, 1, 40], ["barrels", 18, -3], ["clothesline", -17, -3, 0, 80], ["boulder", -15, -9, 0], ["boulder", 3, 18, 0, 90, 0.7], ["boulder", 7, -13, 2, 0, 0.7], ["tree", 22, 5, 4], ["tree", -20, 8, 4], ["bush", -18, 3], ["flowers", 19, 0, 1], ["flowers", -11, 14, 2], ["signpost", -21, 12, 0, 20],
   ]],
   ["Archers' lookout", [1545, 515], [
     ["rug", 0, 3, 2, 10], ["campfire", 0, 1], ["log", 2, 5.5, 0, 10], ["tent", 6, -11, 6, 90, 1.15], ["tent", -10, -8, 7, 40, 1.15], ["tent", -8, 9, 6, -40, 1.15], ["watchPlatform", 13, 9, 1, 0, 1.15], ["target", 16, -5, 0, 0, 1.2], ["target", 16, -1, 0, 0, 1.2], ["target", 15, 3, 0, 0, 1.2], ["weaponRack", 1, -8, 0, 0], ["weaponRack", -14, 0, 0, 90], ["barrels", -13, 4], ["crate", -3, -11, 1, 20], ["banner", 3, 13, 1, 0, 1.2], ["banner", -2, 14, 1, 0, 1.2], ["hideRack", 5, 10, 1, 0],
@@ -292,7 +289,7 @@ const FROSTPEAK: Place[] = [
 
 const FIRE_LANDS: Place[] = [
   ["Dragon's nest", [360, 486], [
-    ["scorch", -8, -12, 0, 0, 1.4], ["scorch", 10, 14, 0, 90, 1.3], ["gold", 0, -13, 1, 0, 1.2], ["gold", -13, 3, 1, 100, 0.9], ["eggs", -9, -4, 1, 0, 1.4], ["eggs", -6, 8, 1, 90, 1.25], ["chest", 8, -11, 1, 30], ["chest", -14, -5, 0, 200], ["bones", 4, 11], ["bones", 16, -6, 1], ["bones", -14, 11, 1, 90], ["body", 12, 9, 0, 60], ["body", -4, -20, 0, 200], ["bigSkull", 17, 2, 0, 120, 0.9], ["ribs", -20, 8, 0, 40, 0.9], ["weaponRack", 12, -15, 0, 30], ["fallenStatue", -5, 21, 0, 20], ["lavaCracks", 3, -4, 0, 70, 1.1], ["lavaCracks", 14, 19, 0, 20],
+    ["scorch", -8, -12, 0, 0, 1.4], ["scorch", 10, 14, 0, 90, 1.3], ["gold", 0, -13, 1, 0, 1.2], ["gold", -13, 3, 1, 100, 0.9], ["eggs", -9, -4, 1, 0, 1.4], ["eggs", -6, 8, 1, 90, 1.25], ["chest", 8, -11, 1, 30], ["chest", -14, -5, 0, 200], ["bones", 4, 11], ["bones", 16, -6, 1], ["bones", -14, 11, 1, 90], ["body", 12, 9, 0, 60], ["body", -4, -20, 0, 200], ["bigSkull", 17, 2, 0, 120, 0.9], ["ribs", -20, 8, 0, 40, 0.9], ["weaponRack", -13, -17, 0, -30], ["lavaCracks", 3, -4, 0, 70, 1.1], ["lavaCracks", 14, 19, 0, 20],
   ]],
   ["Obsidian spires", [165, 300], [
     ["lavaCracks", -4, -8, 0, 20, 1.2], ["lavaCracks", 10, 10, 0, 90, 1.2], ["lavaCracks", -17, 5, 0, 150],
@@ -300,7 +297,7 @@ const FIRE_LANDS: Place[] = [
     ["crystalShards", 0, 0, 3], ["crystalShards", 13, -4, 3, 60], ["crystalShards", -9, 1, 3, 130], ["crystalShards", 14, 8, 3, 200], ["bones", -8, -5, 1], ["darkCrystal", -1, 9, 0, 0, 0.8],
   ]],
   ["Geyser field", [245, 425], [
-    ["pool", -20, 0, 1, 0, 1.2], ["pool", 16, 6, 1, 90, 1.3], ["pool", -18, 14, 1, 200, 1.1], ["pool", 4, -11, 1, 40, 0.8], ["geyser", -8, -8, 0, 0, 1.3], ["geyser", 9, -4, 0, 60, 1.2], ["geyser", 20, -13, 0, 120, 1.1], ["geyser", -12, 6, 0, 0, 1], ["geyser", 6, 13, 0, 200, 1.2], ["geyser", -21, -11, 0, 90, 1.1], ["geyser", 27, -3, 0, 30],
+    ["geyser", -8, -8, 0, 0, 1.3], ["geyser", 9, -4, 0, 60, 1.2], ["geyser", 20, -13, 0, 120, 1.1], ["geyser", 6, 13, 0, 200, 1.2], ["geyser", -21, -11, 0, 90, 1.1], ["geyser", 27, -3, 0, 30],
     ["bones", 12, -17, 1], ["bones", -4, 16], ["skullPole", 1, 19], ["pebbles", -14, -2, 3], ["pebbles", 13, -9, 3], ["pebbles", 0, 4, 3],
   ]],
   ["Old forge", [599, 355], [
@@ -363,9 +360,9 @@ const DRIFTMOOR: Place[] = [
 
 /** Around the altars of Frelyord nothing blocks: that is where people fight. */
 const FRELYORD: Place[] = [
-  ["Water altar", [400, 65], [["altarFloor", 0, 0, 0], ["tidePool", -11, 5, 0, 0, 0.7], ["tidePool", 11, -5, 2, 40, 0.7], ["shells", -7, -7], ["shells", 8, 7, 0, 60], ["shells", 0, 10, 0, 140], ["shells", 1, -10, 0, 200], ["lilies", -20, -6], ["lilies", 21, 5, 1]]],
+  ["Water altar", [400, 65], [["altarFloor", 0, 0, 0], ["seaLife", -19, 5], ["seaLife", 19, -5, 2, 40], ["shells", -7, -7], ["shells", 8, 7, 0, 60], ["shells", 0, 10, 0, 140], ["shells", 1, -10, 0, 200], ["lilies", -20, -6], ["lilies", 21, 5, 1]]],
   ["Ice altar", [138, 191], [["altarFloor", 0, 0, 1], ["crystalShards", 7, -6, 4], ["crystalShards", -7, 6, 4, 80], ["crystalShards", 9, 4, 4, 160], ["crystalShards", -8, -5, 4, 240], ["crystalShards", 1, 9, 4], ["crystalShards", 0, -9, 4, 120], ["crevasse", 15, 9, 0, 30, 0.7]]],
-  ["Air altar", [662, 191], [["altarFloor", 0, 0, 2], ["feathers", 8, -3, 0], ["feathers", -8, 3, 0, 90], ["feathers", 0, 8, 0, 200], ["pebbles", 13, 0], ["pebbles", -13, 1]]],
+  ["Air altar", [662, 191], [["altarFloor", 0, 0, 2], ["pebbles", 13, 0], ["pebbles", -13, 1]]],
   ["Earth altar", [73, 475], [["altarFloor", 0, 0, 3], ["rubble", 8, -6, 0, 0, 0.8], ["rubble", -8, 6, 0, 90, 0.8], ["rubble", -8, -6, 0, 200, 0.7], ["rubble", 8, 6, 0, 280, 0.7], ["pebbles", 0, 9], ["pebbles", 0, -9], ["bones", 13, 0, 1]]],
   ["Nature altar", [727, 475], [["altarFloor", 0, 0, 4], ["flowers", 0, -7, 0, 0, 0.8], ["flowers", -7, 6, 1, 0, 0.8], ["flowers", -7, -6, 2, 0, 0.8], ["flowers", 1, 8, 0, 90, 0.8], ["mushrooms", -8, 0, 1, 0, 0.8], ["mushrooms", 5, 8, 3, 0, 0.7]]],
   ["Lava altar", [255, 702], [["altarFloor", 0, 0, 5], ["lavaCracks", -8, -4, 0, 40, 0.6], ["lavaCracks", 8, 5, 0, 40, 0.6], ["lavaCracks", 6, -8, 0, 120, 0.6], ["lavaCracks", -6, 8, 0, 120, 0.6]]],

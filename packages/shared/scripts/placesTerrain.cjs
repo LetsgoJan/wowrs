@@ -28,7 +28,7 @@ const box = (kind, l, t, r, b) => ["box", kind, l, t, r, b];
 /** The points of interest: its middle (tiles) and what happens there, in this order. */
 const PLACES = [
   // The Driftmoor Coast.
-  ["Fishing village", 1822, 975, [patch("flagstones", 16, -2, 11, 9, "ground")]],
+
   ["Pirate outpost", 1845, 1185, [sink("ship", 50, 8, 82, 20)]],
   ["Lighthouse", 1928, 455, [clear("stone", -20, -20, 20, 14), path("flagstones", 2, [[0, 6], [-1, 10], [-4, 13], [-9, 14]], "shingle"), patch("flagstones", 0, -1, 9, 8, "shingle")]],
   ["Windmill farm", 1800, 455, [
@@ -43,7 +43,6 @@ const PLACES = [
     patch("flagstones", -7, -2, 5, 14, "sand dune"),
   ]],
   ["Tide pools", 1893, 890, [
-    clear("water shallowWater", -13, -17, 12, 20),
     patch("shingle", -4, -11, 10, 7), patch("shingle", 5, -3, 10, 7), patch("shingle", -3, 6, 11, 7), patch("shingle", 4, 14, 10, 6),
   ]],
   ["Old inn", 1690, 840, [
@@ -84,7 +83,8 @@ const PLACES = [
     path("layeredRock", 2.4, [[7, -13], [12, -13], [16, -9], [18, -2], [17, 5], [12, 11], [5, 12], [0, 9]]),
   ]],
   ["Old watchtower", 1530, 985, [clear("rock", -16, -10, -3, 2), clear("rock forest", -8, 6, 11, 14), patch("flagstones", -8, 13, 10, 7, "stone")]],
-  ["Sirens' rock", 1340, 1165, [sink("ship", -26, 4, 28, 18), clear("rock", -20, -2, 20, 18), clear("darkGrass sand", -28, -21, -4, 9), patch("sand", -15, -3, 10, 13, "stone"), patch("sand", 1, 3, 9, 5, "stone")]],
+  ["Sirens' rock", 1340, 1165, [sink("ship", -26, 4, 28, 18), clear("rock", -20, -2, 20, 18), clear("darkGrass sand", -28, -21, -4, 9), patch("sand", -15, -3, 10, 13, "stone"), patch("sand", 1, 3, 9, 5, "stone"), patch("shallowWater", -16, -12, 6, 4), patch("water", -16, -12, 4, 3, "shallowWater")]],
+  ["Grey gull", 1578, 1068, [sink("ship pier", -28, -8, 18, 19), patch("sand", -4, 4, 9, 5, "stone"), patch("shallowWater", -3, 11, 7, 7, "water stone")]],
   // The Delta Marsh.
   ["Stilt village", 985, 1085, [swap("house door", "pier", -26, -18, 28, 14), box("pier", -8, -4, 10, 12)]],
   ["Sunken temple", 905, 1145, [
@@ -111,15 +111,24 @@ const PLACES = [
   ["Thunder peak", 850, 110, [clear("ground woodenWall", -12, -10, 12, 11), clear("rock", -26, -10, -14, 8), clear("rock", 5, -18, 14, -9), clear("rock", 16, -12, 25, 8), clear("rock", 10, 8, 17, 16)]],
   // Frostpeak.
   ["City gate", 970, 30, [swap("rock", "masonry", -58, -14, 56, 4)]],
-  ["Fortress", 1520, 163, [swap("rock", "masonry", -30, -23, 30, 23), swap("stone", "flagstones", -27, -20, 27, 21), box("masonry", -30, -22, -22, -14), box("masonry", 22, -22, 30, -14), box("masonry", -30, 14, -22, 22), box("masonry", 22, 14, 30, 22)]],
+  ["Fortress", 1520, 163, [
+    // A wide yard, and around it walls with four towers and two gates; the keep stands at the back.
+    swap("rock stone snowyMountain snowyGround snow snowyPineWood tundra grass", "flagstones", -35, -27, 35, 27),
+    box("masonry", -37, -29, -5, -26), box("masonry", 5, -29, 37, -26), box("masonry", -37, 26, -5, 29), box("masonry", 5, 26, 37, 29), box("masonry", -37, -29, -34, 29), box("masonry", 34, -29, 37, 29),
+    box("masonry", -41, -33, -31, -23), box("masonry", 31, -33, 41, -23), box("masonry", -41, 23, -31, 33), box("masonry", 31, 23, 41, 33),
+    box("masonry", -11, -31, -5, -24), box("masonry", 5, -31, 11, -24), box("masonry", -11, 24, -5, 31), box("masonry", 5, 24, 11, 31),
+    ...[[-36, -28], [36, -28], [-36, 28], [36, 28]].map(([x, y]) => box("flagstones", x - 2, y - 2, x + 2, y + 2)),
+    box("masonry", -16, -17, 16, -15), box("masonry", -16, -17, -14, 4), box("masonry", 14, -17, 16, 4), box("masonry", -16, 2, -4, 4), box("masonry", 4, 2, 16, 4),
+  ]],
+  ["Glacier", 1110, 115, [patch("icefall", 61, 17, 13, 12, "frozenLake snow snowyGround")]],
   ["Crystal cave", 1225, 45, [clear("rock snowyMountain", -12, -10, -3, -2), clear("rock snowyMountain", 4, -10, 10, -3), clear("rock snowyMountain", -9, 2, 0, 9), clear("rock snowyMountain", 4, 3, 9, 9)]],
   ["Mammoth graveyard", 1690, 55, [clear("rock stone snowyMountain", -31, -15, 26, 7)]],
   ["Giant's throne", 1895, 220, [clear("rock stone", -10, -13, 10, 3)]],
-  ["Hot spring", 1290, 232, [clear("water shallowWater", -18, -10, 13, 12), clear("rock", -18, -15, 21, 14), patch("shingle", 0, 1, 14, 11)]],
+  ["Hot spring", 1290, 232, [clear("water shallowWater", -18, -10, 13, 12), clear("rock", -18, -15, 21, 14), patch("shallowWater", 0, 0, 14, 12), patch("water", -1, 0, 9, 7, "shallowWater")]],
   ["Archers' lookout", 1545, 515, [clear("house door woodenWall", -15, -14, 19, 17)]],
   // The Fire Lands and the Lava Lands.
   ["Obsidian spires", 165, 300, [clear("rock", -26, -18, 25, 19)]],
-  ["Geyser field", 245, 425, [clear("water", -28, -5, -13, 19), clear("water", 10, 1, 22, 11)]],
+
   ["Old forge", 599, 355, [swap("rock", "masonry", -30, -20, 11, 9), swap("stone house door", "flagstones", -28, -18, 10, 9)]],
   ["Dragon bones", 60, 255, [clear("stone rock", -34, -12, 32, 12)]],
   ["Phoenix' nest", 715, 235, [clear("rock woodenWall", -27, -21, 29, 17)]],
@@ -129,7 +138,7 @@ const PLACES = [
   ["Obsidian altar", 425, 18, [clear("rock house stone", -10, -8, 11, 9)]],
   // Driftmoor.
   ["The square", 1449, 620, [swap("stone", "flagstones", -20, -26, 21, 13)]],
-  ["Witch's hut", 750, 985, [clear("house forest door", -7, -11, 10, 1), clear("lightGrass", 9, -8, 20, 9)]],
+  ["Witch's hut", 750, 985, [clear("house forest door", -7, -11, 10, 1), clear("lightGrass", 9, -8, 20, 9), patch("darkGrass", 15, 6, 10, 13, "fernField")]],
 ];
 
 function addPlaces({ g: map, sketch, W, H }) {

@@ -120,8 +120,8 @@ export function groupDelays(walks: Record<string, Point[]>): Record<string, numb
   return Object.fromEntries(toRoad.map(([name, length]) => [name, longest - length]));
 }
 
-/** The hold of the Grey Gull. */
-export const HOLD_PLACE = place(1561, 1071, 15);
+/** The hold of the Grey Gull: it stands open between the halves of the ship. */
+export const HOLD_PLACE = place(1574, 1079, 15);
 /** Where the sea left the young woman. */
 export const BODY_PLACE = place(1586, 1066, 8);
 /** The handcart of the village, on the beach during the plunder. */

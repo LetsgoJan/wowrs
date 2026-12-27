@@ -2,15 +2,13 @@ import { mapScenery, type GameMap, type Scenery } from "@prymoris/shared";
 import type { Drawing } from "./scenery/built";
 import { DRAWINGS } from "./scenery/drawings";
 import { drawMoving } from "./scenery/moving";
-import { Pen } from "./scenery/pen";
+import { Pen, SHARP } from "./scenery/pen";
 
 /**
  * What stands on the places of the maps (see scenery.ts and sceneryPlaces.ts in shared): every object is drawn once in a canvas of its
  * own (drawings.ts), and what moves on it every frame (moving.ts).
  */
 
-/** Pixels per world unit in the canvas of an object: sharp when the game is drawn bigger than the world. */
-const SHARP = 2;
 /** At most this many objects keep their canvas; those that were not drawn for the longest time go first. */
 const KEPT = 260;
 

@@ -1,5 +1,4 @@
 import { TILE_SIZE } from "./constants";
-import { BATTLE_MAP } from "./fortyPaces";
 import { STARTING_ZONE_MAP } from "./startingZone";
 import type { GameMap } from "./map";
 import { FRELYORD_MAP, TOWN_MAP } from "./maps";
@@ -89,8 +88,8 @@ export const SOLID = {
   // On the water and what it washed ashore.
   pirateShip: [...row(-96, 0, 84, 0, 36), [106, 0, 20]],
   sunkenShip: [...row(-88, 0, 76, 0, 34), [98, 0, 18]],
-  wreckBow: [...row(-14, 0, 16, 0, 36), [-40, -28, 11], [-40, 28, 11], [42, 0, 22], [66, 0, 12]],
-  wreckStern: [...row(-32, 0, 8, 0, 36), [34, -24, 12], [30, 24, 13]],
+  wreckBow: [...row(-28, 0, -4, 0, 35), [20, 0, 27], [44, 0, 15]],
+  wreckStern: [...row(-29, 0, 30, 0, 33)],
   fallenMast: [],
   ribs: row(-50, 0, 50, 0, 5),
   rowboat: [...row(-22, 0, 12, 0, 13), [26, 0, 8]],
@@ -98,14 +97,13 @@ export const SOLID = {
   raft: row(-20, 0, 20, 0, 28),
   cannon: round(9),
   bollard: round(7),
-  tidePool: [],
+  seaLife: [],
   shells: [],
   harp: round(19),
   seaRock: round(25),
   tentacle: [],
   abyss: [],
   help: [],
-  redCross: [],
   digSite: [],
   // Of stone.
   menhir: round(17),
@@ -160,7 +158,7 @@ export const SOLID = {
   lavaCracks: [],
   crevasse: [],
   frozenMammoth: row(-34, 0, 34, 0, 48),
-  iceCave: [[-43, 0, 38], ...row(-20, -48, 36, -40, 18), ...row(-20, 48, 36, 40, 18), [0, 0, 24]],
+  iceCave: [[-52, 0, 36], ...row(-46, -36, 8, -42, 15), ...row(-46, 36, 4, 42, 13)],
   reeds: [],
   lilies: [],
   // What is left of the dead.
@@ -208,11 +206,8 @@ export function sceneryShape(o: Scenery): Circle[] {
 const TOWN = TOWN_SCENERY.flatMap(([, middle, spots]) => placed(middle, spots));
 const FRELYORD = FRELYORD_SCENERY.flatMap(([, middle, spots]) => placed(middle, spots));
 
-/** The fight with the sea is in a copy of the fishing village. */
-const BATTLE = TOWN_SCENERY.filter(([name]) => name === "Fishing village").flatMap(([, middle, spots]) => placed(middle, spots));
-
 export function mapScenery(map: GameMap): readonly Scenery[] {
-  return map === TOWN_MAP || map === STARTING_ZONE_MAP ? TOWN : map === BATTLE_MAP ? BATTLE : map === FRELYORD_MAP ? FRELYORD : [];
+  return map === TOWN_MAP || map === STARTING_ZONE_MAP ? TOWN : map === FRELYORD_MAP ? FRELYORD : [];
 }
 
 const obstacles = new Map<readonly Scenery[], Circle[]>();

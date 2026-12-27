@@ -2,7 +2,7 @@ import { BODY_PLACE, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, M
 
 /**
  * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in
- * world coordinates: the two pairs of lamps and what lies at those on the cape, the hatch of the Grey Gull, and
+ * world coordinates: the two pairs of lamps and what lies at those on the cape, the open hold of the Grey Gull, and
  * what is on the beach next to it.
  */
 
@@ -104,11 +104,17 @@ function drawLetters(ctx: Ctx): void {
   }
 }
 
-/** The hatch on the deck of the wreck, half open. */
-function drawHatch(ctx: Ctx, { x, y }: QuestPlace): void {
-  box(ctx, x - 13, y - 9, 26, 18, "#14100c");
-  box(ctx, x - 13, y - 12, 26, 7, "#6d4c2f");
-  for (const dx of [-9, 6]) box(ctx, x + dx, y - 12, 3, 7, "#5f6b73");
+/** Where the Grey Gull broke in two and her hold stands open: crates that slid out of it, and a rope to climb in along. */
+function drawOpenHold(ctx: Ctx, { x, y }: QuestPlace): void {
+  for (const [dx, dy, size, turn] of [[-10, -5, 13, 0.3], [3, 7, 15, -0.2], [9, -8, 11, 0.7]] as const) {
+    ctx.save();
+    ctx.translate(x + dx, y + dy);
+    ctx.rotate(turn);
+    box(ctx, -size / 2 + 1.5, -size / 2 + 2, size, size, "rgba(20, 20, 15, 0.3)");
+    box(ctx, -size / 2, -size / 2, size, size, "#6b4226");
+    for (let k = 0; k < 3; k++) box(ctx, -size / 2 + 1.2, -size / 2 + 1.2 + k * ((size - 1.6) / 3), size - 2.4, (size - 1.6) / 3 - 0.8, "#9a6a3e");
+    ctx.restore();
+  }
 }
 
 /** A young woman on her back in the sand: a long blue coat, dark hair. */
@@ -150,7 +156,7 @@ function drawPierLantern(ctx: Ctx, place: QuestPlace, timeMs: number): void {
 export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null, timeMs: number): void {
   if (map !== MAPS.town) return;
   ctx.save();
-  drawHatch(ctx, HOLD_PLACE);
+  drawOpenHold(ctx, HOLD_PLACE);
   if (quest?.bodyOnBeach) drawBody(ctx, BODY_PLACE);
   if (quest?.done) drawPierLantern(ctx, SUMMON_PLACE, timeMs);
   if (quest?.cartOnBeach) drawCart(ctx, CART_PLACE);

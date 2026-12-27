@@ -1,7 +1,7 @@
 import type { LandmarkType } from "@prymoris/shared";
 import { BUILT, YARD, type Drawing } from "./built";
 import * as C from "./colors";
-import { around, see, tinted, type Pen } from "./pen";
+import { around, blobPoints, see, tinted, type Pen } from "./pen";
 
 /** The looks of the market stalls: the colors of the awning, and what is for sale on the table. */
 const STALLS: readonly { awning: string; stripes: string; goods: (p: Pen) => void }[] = [
@@ -23,12 +23,11 @@ const STALLS: readonly { awning: string; stripes: string; goods: (p: Pen) => voi
 export const LANDMARK_DRAWINGS: Record<LandmarkType, Drawing & { radius: number }> = {
   // Two basins of stone, a big one and a small one on a pillar, with a spout; the water moves.
   fountain: { radius: 48, reach: 60, draw: (p) => {
-    p.high(6).disc(0, 0, 48, "#a39d92").high(0);
+    p.of("rock").high(6).disc(0, 0, 48, "#a39d92").high(0);
     around(20, (a) => p.line([Math.cos(a) * 40, Math.sin(a) * 40, Math.cos(a) * 48, Math.sin(a) * 48], 0.9, see("#453f36", 0.6)));
-    p.disc(0, 0, 40, "#6f6a61").disc(0, 0, 38.5, "#2f7fb8", 0.3).glow(-8, -8, 34, "#8fd4f5", 0.7);
-    for (const [r, from] of [[33, 0.4], [26, 2.2], [30, 4]]) p.line([...Array(7)].flatMap((_, i) => [Math.cos(from + i * 0.13) * r, Math.sin(from + i * 0.13) * r]), 1.2, see("#ffffff", 0.55));
+    p.disc(0, 0, 40, "#6f6a61").pool(blobPoints(0, 0, 37, 37, 1, 0), "water").of("rock");
     around(4, (a) => p.high(5).ball(Math.cos(a) * 44, Math.sin(a) * 44, 5, "#c5bfb2"), Math.PI / 4);
-    p.high(9).disc(0, 0, 17, "#c1bbae", 0.3).high(0).disc(0, 0, 13, "#4f9fd2").glow(-2, -2, 12, "#d3f0ff", 0.8).high(4).ball(0, 0, 4.6, "#d9d4c8").high(0);
+    p.high(9).disc(0, 0, 17, "#c1bbae", 0.3).high(0).pool(blobPoints(0, 0, 12.4, 12.4, 1, 0), "water").high(4).ball(0, 0, 4.6, "#d9d4c8").high(0);
   } },
   well: { ...YARD.well, radius: 21 },
   marketStall: { radius: 24, reach: 42, draw: (p, look) => {
@@ -44,7 +43,5 @@ export const LANDMARK_DRAWINGS: Record<LandmarkType, Drawing & { radius: number 
   } },
   lighthouse: { ...BUILT.lighthouse, radius: 50 },
   campfire: { ...YARD.campfire, radius: 19 },
-  signpost: { radius: 11, reach: 30, draw: (p) => {
-    p.high(7).poly([-12, -4.4, 17, -4.4, 23, 0, 17, 4.4, -12, 4.4], C.PALE_WOOD).high(0).line([-6, -1, 13, -1], 1, C.DARK_WOOD).line([-4, 1.6, 8, 1.6], 0.8, C.DARK_WOOD).high(4).ball(-7, 0, 4, C.DARK_WOOD).high(0);
-  } },
+  signpost: { ...YARD.signpost, radius: 11 },
 };

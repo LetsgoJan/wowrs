@@ -1,6 +1,6 @@
 import * as C from "./colors";
 import type { Drawing } from "./built";
-import { around, randomOf, see, tinted, type Pen } from "./pen";
+import { around, blobPoints, randomOf, see, tinted, type Pen } from "./pen";
 
 /** Bare branches that split, from a trunk in the middle. */
 const branches = (p: Pen, reach: number, count: number, color: string, seed: number, thick: number) => {
@@ -62,19 +62,6 @@ const shard = (p: Pen, x: number, y: number, long: number, wide: number, a: numb
   p.poly([0, -wide / 2, long * 0.74, -wide * 0.42, long, 0, 0, 0], tinted(color, 1.3), 0.15).line([long * 0.12, -wide * 0.2, long * 0.66, -wide * 0.18], wide * 0.09, see("#ffffff", 0.75));
 });
 const CRYSTALS = [["#6fbdf0", "#a98be8", "#8fe0f5"], ["#b18be0", "#e09be8", "#7f8df0"], ["#6fe0c0", "#6fbdf0", "#b8f5d8"], ["#4b3f66", "#34294a", "#5c4c80"], ["#c9f0ff", "#9fd4ee", "#e6f9ff"]];
-const POOLS = [["#e9dcb8", "#5fd0c8", "#2b93ad"], ["#e8c763", "#e8923a", "#4fb7a5"], ["#5a4330", "#6b5038", "#4a3626"], ["#dfe6ea", "#7fd8e8", "#3b9fc9"], ["#4a3f3a", "#ff8a24", "#ffd05a"]];
-/** A pool with a colored rim. 0 blue spring, 1 yellow and orange minerals, 2 mud, 3 in the snow, 4 lava. */
-const pool = (p: Pen, r: number, look: number, seed: number) => {
-  const [rim, water, deep] = POOLS[look % POOLS.length];
-  p.high(0).blob(0, 0, r * 1.02, r * 0.86, tinted(rim, 0.72), seed, 0.13, 0.1).blob(0, 0, r * 0.95, r * 0.79, rim, seed, 0.13, 0.12);
-  p.blob(0, 0, r * 0.82, r * 0.67, water, seed, 0.13, 0.12).blob(0, 0, r * 0.6, r * 0.47, deep, seed + 1, 0.13, 0.16);
-  if (look === 2) {
-    for (const [x, y, s] of [[-0.3, -0.1, 0.1], [0.2, 0.2, 0.13], [0.35, -0.2, 0.08], [-0.1, 0.35, 0.07]]) p.ball(x * r, y * r, s * r, "#7a5c42");
-    p.line([-r * 0.5, r * 0.1, -r * 0.2, r * 0.18, r * 0.1, -r * 0.05], 1.6, see("#8f7050", 0.8));
-  } else {
-    p.line([-r * 0.45, -r * 0.2, -r * 0.2, -r * 0.33, r * 0.06, -r * 0.35], r * 0.035, see("#ffffff", 0.65)).line([r * 0.2, r * 0.32, r * 0.42, r * 0.2], r * 0.03, see("#ffffff", 0.5));
-  }
-};
 const egg = (p: Pen, x: number, y: number, r: number, color: string, turn = 0.4) => p.part(x, y, turn, r / 10, () => {
   p.high(5).smooth([-9, -7, 0, -9.5, 10, -6, 13, 0, 10, 6, 0, 9.5, -9, 7, -11.5, 0], color, 0.38).high(0);
   for (const [u, v, s] of [[-3, -3, 1.5], [3, 2, 1.8], [6, -3, 1.1], [-5, 3, 1.1]]) p.oval(u, v, s, s * 0.8, tinted(color, 0.62));
@@ -106,22 +93,13 @@ export const WILD: Record<string, Drawing> = {
     around(9, (a, i) => p.high(3).horn(Math.cos(a) * 34, Math.sin(a) * 34, Math.cos(a) * (112 + (i % 3) * 10), Math.sin(a) * (112 + (i % 3) * 10), 21, 3, "#6a4d30", i % 2 ? 13 : -13), 0.25);
     p.high(12).leaves(0, 0, 97, "#38702c", 4, 0.2).high(8).leaves(-26, -22, 52, "#4b8a35", 7, 0.24).leaves(34, -14, 44, "#457f31", 8, 0.25).leaves(4, 34, 48, "#427b30", 9, 0.25).high(5).leaves(-4, -6, 36, "#6aa844", 10, 0.28).high(0);
   } },
-  // Without leaves. 0 grey, 1 burnt with embers, 2 pale, 3 big and black with ropes.
+  // Without leaves. 0 grey, 1 burnt with embers, 2 pale, 3 big and black.
   deadTree: { reach: 104, draw: (p, look) => {
     const color = ["#6f6250", C.CHAR, "#a39883", "#3e3026"][look % 4];
     const big = look === 3;
     around(6, (a) => p.high(2).horn(0, 0, Math.cos(a) * (big ? 44 : 26), Math.sin(a) * (big ? 44 : 26), big ? 20 : 12, 2, tinted(color, 0.85), 5), 0.5);
     branches(p, big ? 94 : 56, big ? 7 : 6, color, look + 5, big ? 24 : 13);
     if (look === 1) p.dots(0, 0, 28, 16, 1.4, ["#ff8a24", "#ffc04a", "#e2501a"], 5).glow(0, 0, 16, C.FIRE, 0.5);
-    if (big) for (const [x, y, long] of [[52, 18, 22], [-46, 34, 24], [-30, -54, 20]]) {
-      p.high(5).line([x, y, x + 3, y + long], 2, C.ROPE);
-      p.ctx.beginPath();
-      p.ctx.arc(x + 3, y + long + 6, 5.6, 0, Math.PI * 2);
-      p.ctx.lineWidth = 2;
-      p.ctx.strokeStyle = C.ROPE;
-      p.ctx.stroke();
-      p.high(0);
-    }
   } },
   palm: { reach: 62, draw: (p, look) => {
     p.high(3).horn(-20, 26, 0, 0, 9, 6, "#96794f", look % 2 ? 7 : -7);
@@ -193,9 +171,9 @@ export const WILD: Record<string, Drawing> = {
   } },
   boulder: { reach: 52, draw: (p, look) => {
     const color = ["#8f887c", "#6b625c", "#9aa3ab", "#b59d72", "#4c5058"][look % 5];
-    p.high(9).rock(-2, -2, 30, color, look + 3, 0.88).high(5).rock(25, 18, 11, color, look + 6).rock(-24, 20, 8, color, look + 9).high(0);
+    p.high(9).rock(-2, -2, 31, color, look + 3, 0.88).high(5).rock(25, 18, 12, color, look + 6).rock(-24, 20, 9, color, look + 9).high(0);
     if (look === 0) p.high(1).leaves(-14, -12, 9, C.MOSS, 3).high(0);
-    if (look === 2) p.blob(-8, -9, 17, 12, C.SNOW, 5, 0.2);
+    if (look === 2) p.of("snow").blob(-8, -9, 17, 12, C.SNOW, 5, 0.2).of();
   } },
   // Small stones on the ground around something.
   pebbles: { reach: 46, draw: (p, look) => {
@@ -218,21 +196,29 @@ export const WILD: Record<string, Drawing> = {
     if (look !== 3) p.glow(0, 0, 30, colors[0], 0.35);
     for (const [x, y, long, a] of [[-8, 4, 20, -2.4], [2, -2, 26, -1.1], [5, 6, 18, 0.4], [-3, 9, 15, 2]]) shard(p, x, y, long, 8, a, colors[(long + x + 8) % 3]);
   } },
-  // A pool of warm water, minerals or mud (see POOLS).
-  pool: { reach: 62, draw: (p, look) => pool(p, 52, look, look + 6) },
-  // The big spring: with stones all around it.
+  // A pool in the ground: 2 mud, 3 water in a hole in the ice.
+  pool: { reach: 62, draw: (p, look) => {
+    p.of(look === 3 ? "ice" : "ground").high(0).blob(0, 0, 54, 45, look === 3 ? "#e8f5fa" : "#6b5130", look + 6, 0.13, 0.08).of();
+    if (look === 3) p.pool(blobPoints(0, 0, 45, 36, look + 6, 0.13), "water");
+    // Wet mud, in the color of the mudflats but without their little streams.
+    else p.of("ground").blob(0, 0, 46, 37, "#6b5947", look + 6, 0.13, 0.05).blob(1, 1, 41, 32, "#7d6a57", look + 8, 0.16, 0.1).of().glow(-14, -12, 20, "#b3a593", 0.4).glow(16, 12, 16, "#b3a593", 0.3);
+    if (look === 2) for (const [x, y, s] of [[-15, -5, 4], [10, 10, 5], [18, -10, 3]]) p.disc(x, y, s, "#6d5a47", 0.3).disc(x, y, s * 0.6, "#8a7763", 0.3);
+  } },
+  // The stones around the hot spring, which itself is water of the map; its steam moves.
   spring: { reach: 128, draw: (p) => {
-    p.glow(0, 0, 124, "#dff6fb", 0.6);
-    pool(p, 100, 3, 9);
-    p.blob(-8, -4, 38, 27, "#2380b5", 14, 0.16, 0.15).glow(-8, -4, 40, "#9feaff", 0.35);
-    around(17, (a, i) => { if (i % 6 !== 0) p.high(5).blob(Math.cos(a) * 97, Math.sin(a) * 83, 12 + (i % 3) * 3, 10 + (i % 2) * 3, i % 2 ? "#8f959a" : "#a7abad", i + 3, 0.1, 0.32); });
+    around(19, (a, i) => { if (i % 6 !== 0) p.high(5).rock(Math.cos(a) * (103 + (i % 4) * 3), Math.sin(a) * (87 + (i % 3) * 4), 11 + ((i * 5) % 4) * 2.2, ["#8f8a80", "#9a958b", "#7f7b73"][i % 3], i + 3, 0.9); });
     p.high(0);
   } },
-  // A cone of minerals with a hole of boiling water; it spouts (see moving.ts).
+  // A low hill of sulfur with a hole of boiling water; it spouts (see moving.ts).
   geyser: { reach: 56, draw: (p, look) => {
-    p.glow(0, 0, 54, "#d9c37a", 0.55).high(6).blob(0, 0, 36, 32, "#b99c62", look + 4, 0.14, 0.3).high(3).blob(-1, -1, 26, 23, "#d8bd80", look + 5, 0.12, 0.26).high(2).blob(-1, -1, 17, 15, "#efdcae", look + 6, 0.1).high(0);
-    around(9, (a, i) => p.line([Math.cos(a) * 15, Math.sin(a) * 13, Math.cos(a + 0.1) * (27 + (i % 3) * 4), Math.sin(a + 0.1) * (24 + (i % 3) * 4)], 2.2, see(i % 2 ? "#e08a35" : "#f7efcf", 0.65)));
-    p.blob(-1, -1, 10, 9, "#3b2c22", look + 7, 0.1).blob(-1, -1, 7.5, 6.5, "#58c8c8", look + 8, 0.1);
+    // What the water left behind around the hole, in tongues that run down from it.
+    p.glow(0, 0, 44, "#d8c65a", 0.6).of("rock").high(2);
+    const crust: number[] = [];
+    const random = randomOf(look + 33);
+    around(22, (a, i) => { const r = i % 2 ? 15 + random() * 6 : 21 + random() * 12; crust.push(Math.cos(a) * r, Math.sin(a) * r * 0.9); });
+    p.smooth(crust, "#b7a35c", 0.16).high(0).of();
+    around(9, (a, i) => p.line([Math.cos(a) * 9, Math.sin(a) * 8, Math.cos(a + 0.12) * (17 + (i % 3) * 3), Math.sin(a + 0.12) * (15 + (i % 3) * 3)], 1.6, see(i % 2 ? "#c9822f" : "#efe6b4", 0.55)));
+    p.blob(-1, -1, 9, 7.4, "#33291c", look + 7, 0.24, 0.1).glow(0, 0.6, 6.5, "#63c3dc", 0.85);
   } },
   // A nest of branches. 0 of the storm (feathers, blue eggs), 1 of fire, 2 of a crocodile.
   nest: { reach: 160, draw: (p, look) => {
@@ -281,33 +267,41 @@ export const WILD: Record<string, Drawing> = {
   } },
   // A mammoth in the ice, whole after all this time.
   frozenMammoth: { reach: 96, draw: (p) => {
-    p.glow(0, 0, 94, "#bfeaff", 0.6).blob(0, 0, 80, 58, "#8ccbe4", 5, 0.12, 0.2).blob(0, 0, 72, 51, "#5fa8c9", 6, 0.12, 0.2);
-    p.faint(0.72, () => {
+    // It lies under the ice of the glacier: only a dark shape, in ice that is a little clearer.
+    p.of("ice").blob(0, 0, 80, 58, C.ICE, 5, 0.12, 0.1).of().glow(0, 0, 62, "#3f7d9b", 0.55);
+    p.faint(0.6, () => {
       p.smooth([-46, -20, -18, -28, 14, -24, 34, -13, 38, 0, 34, 13, 14, 24, -18, 28, -46, 20, -54, 0], "#4a3527", 0.25).blob(36, 0, 17, 15, "#5a4130", 4, 0.1).horn(48, 0, 66, 9, 9, 4, "#4a3527", 4);
       for (const s of [-1, 1]) p.horn(44, s * 9, 62, s * 17, 5, 1.6, "#efe6cf", s * 8).oval(30, s * 15, 7, 5, "#3f2c20", s * 0.6);
     });
-    for (const c of [[-60, -20, -30, -34, 4, -38], [10, 36, 34, 28, 54, 24], [-40, 12, -20, 4, -8, 14]]) p.line(c, 2, see("#ffffff", 0.8));
-    around(9, (a, i) => { if (i % 2) shard(p, Math.cos(a) * 72, Math.sin(a) * 52, 22, 11, a, "#c9f0ff"); });
+    for (const c of [[-60, -20, -30, -34, 4, -38], [10, 36, 34, 28, 54, 24], [-40, 12, -20, 4, -8, 14]]) p.line(c, 1.2, see("#2f6f8f", 0.6)).line(c.map((v) => v - 1.2), 1, see("#ffffff", 0.7));
   } },
-  // Icicles and blocks around a dark opening under the ice; the water comes out on the right.
+  // The way into a wall of ice (of the map): from above only the floor in front of it shows, that gets dark where it goes under the edge.
+  // It opens to the right; blocks that fell off the edge lie beside it.
   iceCave: { reach: 100, draw: (p) => {
-    p.high(12).smooth([-70, -50, -20, -66, 40, -54, 66, -34, 48, -20, 48, 20, 66, 34, 40, 54, -20, 66, -70, 50, -86, 0], "#bfe4f3", 0.3).high(4).smooth([-52, -36, -14, -47, 24, -40, 36, -24, 26, -14, 26, 14, 36, 24, 24, 40, -14, 47, -52, 36, -64, 0], "#e4f6fc", 0.2).high(0);
-    p.smooth([-8, -20, 24, -24, 62, -22, 62, 22, 24, 24, -8, 20, -24, 0], "#0d3552", 0.3).glow(10, 0, 30, "#04121e", 0.9);
-    for (const y of [-20, -12, 12, 20]) p.high(4).horn(36, y * 1.3, 54, y * 0.8, 7, 1, "#d8f3fd");
-    p.high(0).line([-50, -20, -30, -30, -8, -32], 2, see("#ffffff", 0.9)).line([-46, 24, -24, 32], 1.8, see("#ffffff", 0.8));
+    p.of("ice").high(0).smooth([-30, -20, -14, -31, 20, -30, 52, -37, 76, -26, 82, 4, 72, 30, 44, 36, 14, 29, -16, 30, -32, 18, -36, 0], C.ICE, 0.05).of();
+    p.within([-60, -60, 40, -60, 40, 60, -60, 60], () => p.glow(-22, 0, 58, "#0b2c44", 1).glow(-22, 0, 44, "#04121e", 1));
+    // The edge that hangs over it, broken in blocks: it goes over in the ice around it.
+    p.of("iceBlocks").high(12).smooth([-84, -30, -62, -44, -34, -46, 2, -48, 14, -36, -2, -27, -14, -18, -22, -6, -23, 6, -17, 16, -4, 24, 14, 32, 4, 46, -32, 46, -64, 42, -86, 26, -92, 0], "#a9cbd9", 0.05);
+    for (const [x, y, r] of [[22, -41, 9], [36, -45, 6], [24, 40, 8], [40, 41, 5], [54, -41, 4]]) p.high(4).blob(x, y, r, r * 0.8, "#a9cbd9", x, 0.18, 0.2);
+    p.of().high(0);
   } },
-  // Reeds with brown heads.
+  // Reeds from above: stems that lean out of every clump, some with a brown head.
   reeds: { reach: 32, draw: (p, look) => {
     const random = randomOf(look + 51);
-    for (let i = 0; i < 17; i++) {
-      const [x, y] = [(random() - 0.5) * 38, (random() - 0.5) * 22];
-      p.high(1).line([x, y + 9, x + 1, y, x + (random() - 0.5) * 9, y - 12], 1.4, i % 2 ? "#8fa044" : "#6d8a3a").high(0);
-      if (i % 3 === 0) p.rod([x + 1, y - 8, x + 1.6, y - 14], 2.6, "#6b4423");
-    }
+    for (const [x, y] of [[-13, -4], [0, 5], [13, -3], [3, -9], [-8, 9], [15, 9]]) around(8, (a, i) => {
+      const [b, long] = [a + random() * 0.7, 5 + random() * 6];
+      const [u, v] = [x + Math.cos(b) * long, y + Math.sin(b) * long];
+      p.high(2).line([x, y, (x + u) / 2 + 0.8, (y + v) / 2 - 0.8, u, v], 1.4, ["#8fa044", "#6d8a3a", "#a3a14d"][i % 3]).high(0);
+      if (i % 4 === 0) p.high(2).ball(u, v, 1.7, "#6b4423").high(0);
+    }, random() * 3);
   } },
   lilies: { reach: 40, draw: (p, look) => {
     for (const [x, y, r] of [[-16, -8, 10], [6, -14, 7.5], [16, 6, 11], [-5, 13, 8.5], [-25, 10, 6]]) {
-      p.disc(x, y, r, "#4f8f45", 0.2).poly([x, y, x + r * 1.05, y - r * 0.32, x + r * 1.05, y + r * 0.32], "#2b6f78", 0.05);
+      // Round, with a notch through which the water shows.
+      const leaf = [x, y];
+      for (let i = 0; i <= 16; i++) leaf.push(x + Math.cos(0.3 + (i / 16) * 5.68) * r, y + Math.sin(0.3 + (i / 16) * 5.68) * r);
+      p.high(1).poly(leaf, "#4f8f45", 0.2).high(0);
+      around(6, (a) => p.line([x, y, x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8], 0.5, see("#a9cf86", 0.6)), 0.52);
       if ((x + look) % 2 === 0) around(6, (a) => p.ball(x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2.2, "#f7dfe9")), p.ball(x, y, 1.8, "#f7c93c");
     }
   } },
@@ -376,7 +370,7 @@ export const BONES: Record<string, Drawing> = {
     for (const s of [-1, 1]) p.high(9).horn(62, s * 13, 104, s * 34, 10, 7.4, "#f4ead2", s * 9).horn(104, s * 34, 109, s * 4, 7.4, 1.6, "#f4ead2", s * -8);
     p.high(9).smooth([32, -20, 50, -26, 68, -18, 76, 0, 68, 18, 50, 26, 32, 20, 26, 0], C.BONE, 0.3).high(0);
     for (const s of [-1, 1]) p.oval(58, s * 12, 5, 3.6, C.DARK);
-    p.oval(69, 0, 3.6, 5, "#5d5140").blob(-46, -4, 13, 7, C.SNOW, 3).blob(-4, 6, 11, 6, C.SNOW, 5).blob(42, -13, 8, 5, C.SNOW, 7);
+    p.oval(69, 0, 3.6, 5, "#5d5140").of("snow").blob(-46, -4, 13, 7, C.SNOW, 3).blob(-4, 6, 11, 6, C.SNOW, 5).blob(42, -13, 8, 5, C.SNOW, 7);
   } },
   // Whoever came here before you. 0 plain, 1 with a pirate's hat and sword.
   body: { reach: 40, draw: (p, look) => {

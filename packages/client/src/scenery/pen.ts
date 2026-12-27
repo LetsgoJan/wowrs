@@ -1,3 +1,5 @@
+import { materialFill, type MaterialName } from "./materials";
+
 /**
  * What the scenery is drawn with (see drawings.ts): simple shapes with light and shadow. The light comes from the upper left of the
  * screen, however an object is turned. Everything is in world units, around the middle of the object.
@@ -6,7 +8,7 @@
 /** The part of a canvas that the pen uses; tests give one that only measures. */
 export type PenContext = Pick<
   CanvasRenderingContext2D,
-  | "save" | "restore" | "translate" | "rotate" | "scale" | "beginPath" | "closePath" | "moveTo" | "lineTo" | "quadraticCurveTo" | "arc" | "ellipse" | "fill" | "stroke"
+  | "save" | "restore" | "translate" | "rotate" | "scale" | "beginPath" | "closePath" | "moveTo" | "lineTo" | "quadraticCurveTo" | "arc" | "ellipse" | "fill" | "stroke" | "clip" | "createPattern"
   | "createLinearGradient" | "createRadialGradient" | "fillStyle" | "strokeStyle" | "lineWidth" | "lineCap" | "lineJoin" | "globalAlpha"
   | "shadowColor" | "shadowBlur" | "shadowOffsetX" | "shadowOffsetY"
 >;
@@ -37,6 +39,11 @@ export function around(count: number, part: (angle: number, i: number) => void, 
   for (let i = 0; i < count; i++) part(from + (i / count) * Math.PI * 2, i);
 }
 
+/** Pixels per world unit in the canvas of an object: sharp when the game is drawn bigger than the world. */
+export const SHARP = 2;
+/** The edge of water: as wide and as white as along the shores of the map. */
+const FOAM = { width: 3, color: "rgba(235, 247, 252, 0.8)", second: "rgba(235, 247, 252, 0.3)" };
+
 /** To the light, on the screen. */
 const LIGHT_ANGLE = Math.atan2(-1, -1);
 
@@ -46,11 +53,15 @@ export class Pen {
   private angle: number;
   /** Pixels per world unit: the shadows of a canvas do not follow its transform. */
   private readonly pixels: number;
+  /** How much bigger the object, and the part that is being drawn, are than they would be on their own. */
+  private size: number;
+  private material: MaterialName | null = null;
 
   constructor(ctx: PenContext, angle: number, pixels: number) {
     this.ctx = ctx;
     this.angle = angle;
     this.pixels = pixels;
+    this.size = pixels / SHARP;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
   }
@@ -63,6 +74,12 @@ export class Pen {
     return this;
   }
 
+  /** What is drawn next is made of this, like the terrain that is made of it; without a name: of nothing in particular. */
+  of(material: MaterialName | null = null): this {
+    this.material = material;
+    return this;
+  }
+
   /** Draws a part around its own middle, turned and scaled. */
   part(x: number, y: number, angle: number, scale: number, draw: () => void): void {
     this.ctx.save();
@@ -70,9 +87,24 @@ export class Pen {
     this.ctx.rotate(angle);
     this.ctx.scale(scale, scale);
     this.angle += angle;
+    this.size *= scale;
     draw();
     this.angle -= angle;
+    this.size /= scale;
     this.ctx.restore();
+  }
+
+  /** Draws only what lies within these corners: the rest is broken off. */
+  within(points: readonly number[], draw: () => void): this {
+    const { ctx } = this;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i += 2) i === 0 ? ctx.moveTo(points[0], points[1]) : ctx.lineTo(points[i], points[i + 1]);
+    ctx.closePath();
+    ctx.clip();
+    draw();
+    ctx.restore();
+    return this;
   }
 
   /** Draws see-through: 1 is solid. */
@@ -95,7 +127,29 @@ export class Pen {
   private paint(x: number, y: number, reach: number, color: string, soft = 0.2): void {
     this.ctx.fillStyle = this.lit(x, y, reach, color, soft);
     this.ctx.fill();
+    this.texture(x, y, reach, soft);
     this.edge(color, Math.min(1.1, 0.35 + reach * 0.05));
+  }
+  /** Lays the material over the shape that was just filled, with the light on it. */
+  private texture(x: number, y: number, reach: number, soft: number): void {
+    const made = this.material && materialFill(this.ctx, this.material, this.angle, this.size);
+    if (!made) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0)";
+    ctx.fillStyle = made.fill;
+    ctx.fill();
+    if (!made.relief) {
+      const a = LIGHT_ANGLE - this.angle;
+      const [dx, dy] = [Math.cos(a) * reach, Math.sin(a) * reach];
+      const g = ctx.createLinearGradient(x + dx, y + dy, x - dx, y - dy);
+      g.addColorStop(0, `rgba(255, 255, 255, ${soft * 0.6})`);
+      g.addColorStop(0.5, "rgba(128, 128, 128, 0)");
+      g.addColorStop(1, `rgba(0, 0, 0, ${soft})`);
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    ctx.restore();
   }
   private edge(color: string, width: number): void {
     const { ctx } = this;
@@ -118,6 +172,12 @@ export class Pen {
   }
   /** A shape with round corners through these points. */
   smooth(points: readonly number[], color: string, soft?: number): this {
+    this.round(points);
+    const [x, y, reach] = middle(points);
+    this.paint(x, y, reach, color, soft);
+    return this;
+  }
+  private round(points: readonly number[]): void {
     const n = points.length / 2;
     const at = (i: number) => [points[(i % n) * 2], points[(i % n) * 2 + 1]] as const;
     this.ctx.beginPath();
@@ -127,19 +187,37 @@ export class Pen {
       this.ctx.quadraticCurveTo(bx, by, (bx + cx) / 2, (by + cy) / 2);
     }
     this.ctx.closePath();
-    const [x, y, reach] = middle(points);
-    this.paint(x, y, reach, color, soft);
+  }
+  /** Water, lava, mud or ice that lies in a hollow of this shape, as it lies on the map: water has foam along its edge. */
+  pool(points: readonly number[], material: "water" | "shallowWater" | "lava" | "mud" | "ice"): this {
+    const { ctx } = this;
+    const flat = { water: "#3fa7d6", shallowWater: "#4fc6bf", lava: "#e0561a", mud: "#7d6a57", ice: "#bfe6f0" }[material];
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0)";
+    this.round(points);
+    ctx.fillStyle = flat;
+    ctx.fill();
+    this.of(material).texture(0, 0, 1, 0);
+    this.of();
+    if (material === "water") {
+      ctx.clip();
+      // Half of a line falls outside the shape.
+      for (const [width, color] of [[FOAM.width * 5, FOAM.second], [FOAM.width * 3.4, "rgba(63, 167, 214, 0.5)"], [FOAM.width * 1.6, FOAM.color]] as const) {
+        ctx.lineWidth = width / this.size;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+    } else {
+      ctx.lineWidth = 1 / this.size;
+      ctx.strokeStyle = tint(flat, 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
     return this;
   }
   /** A round shape that is not quite round, the same for the same seed. */
   blob(x: number, y: number, rx: number, ry: number, color: string, seed = 1, rough = 0.18, soft?: number): this {
-    const random = randomOf(seed);
-    const points: number[] = [];
-    around(Math.max(9, Math.round((rx + ry) / 6)), (a) => {
-      const out = 1.04 + (random() - 0.5) * 2 * rough;
-      points.push(x + Math.cos(a) * rx * out, y + Math.sin(a) * ry * out);
-    });
-    return this.smooth(points, color, soft);
+    return this.smooth(blobPoints(x, y, rx, ry, seed, rough), color, soft);
   }
   /** A flat round shape. */
   disc(x: number, y: number, r: number, color: string, soft?: number): this {
@@ -162,6 +240,7 @@ export class Pen {
     this.ctx.arc(x, y, r, 0, Math.PI * 2);
     this.ctx.fillStyle = g;
     this.ctx.fill();
+    this.texture(x, y, r, 0.3);
     this.edge(color, Math.min(1, 0.3 + r * 0.05));
     return this;
   }
@@ -215,31 +294,34 @@ export class Pen {
     this.paint((x1 + x2) / 2, (y1 + y2) / 2, Math.max(from, long * 0.35), color, 0.22);
     return this;
   }
-  /** A rock with flat sides, the top one in the light. */
+  /** A boulder like those of the mountains: round and lumpy, light on its upper left, with a crack in the big ones. */
   rock(x: number, y: number, r: number, color: string, seed = 1, flat = 1): this {
     const random = randomOf(seed);
-    const [outer, inner]: number[][] = [[], []];
-    const a0 = LIGHT_ANGLE - this.angle;
-    const sides = r > 14 ? 9 : 7;
-    around(sides, (a) => {
-      const out = r * (0.82 + random() * 0.26);
-      outer.push(x + Math.cos(a) * out, y + Math.sin(a) * out * flat);
-      const top = out * (0.5 + random() * 0.12);
-      inner.push(x + Math.cos(a) * top + Math.cos(a0) * r * 0.16, y + (Math.sin(a) * top + Math.sin(a0) * r * 0.16) * flat);
-    }, random() * 3);
-    this.poly(outer, color, 0.3);
+    const [phase, bumps] = [random() * 6.3, 3 + Math.floor(random() * 3)];
+    const points: number[] = [];
+    around(Math.max(10, Math.round(r)), (a) => {
+      const out = r * (0.93 + 0.08 * Math.sin(a * bumps + phase) + (random() - 0.5) * 0.12);
+      points.push(x + Math.cos(a) * out, y + Math.sin(a) * out * flat);
+    });
+    const before = this.material;
+    this.of(before ?? "rock").smooth(points, color, 0.34);
     const { ctx } = this;
     ctx.save();
     ctx.shadowColor = "rgba(0, 0, 0, 0)";
-    for (let i = 0; i < sides; i++) this.line([outer[i * 2], outer[i * 2 + 1], inner[i * 2], inner[i * 2 + 1]], Math.min(0.9, r * 0.05), tint(color, 0.7));
-    ctx.beginPath();
-    for (let i = 0; i < sides; i++) i === 0 ? ctx.moveTo(inner[0], inner[1]) : ctx.lineTo(inner[i * 2], inner[i * 2 + 1]);
-    ctx.closePath();
-    ctx.fillStyle = this.lit(x, y, r * 0.6, color, 0.16);
+    const a0 = LIGHT_ANGLE - this.angle;
+    const [lx, ly] = [x + Math.cos(a0) * r * 0.3, y + Math.sin(a0) * r * 0.3 * flat];
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r * 0.75);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.2)");
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = g;
     ctx.fill();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
-    ctx.fill();
+    if (r > 11) {
+      const [cx, cy, turn] = [x + r * (random() - 0.5) * 0.5, y + r * (random() - 0.5) * 0.5 * flat, random() * 6.3];
+      const crack = [-1.5, -0.5, 0.5, 1.5].flatMap((i) => [cx + Math.cos(turn) * r * 0.2 * i + (random() - 0.5) * r * 0.16, cy + (Math.sin(turn) * r * 0.2 * i + (random() - 0.5) * r * 0.16) * flat]);
+      this.line(crack, Math.min(1.2, 0.5 + r * 0.02), tint(color, 0.55));
+    }
     ctx.restore();
+    this.of(before);
     return this;
   }
   /** A crown of leaves: many small tufts, dark on the side away from the light and light towards the top. */
@@ -332,4 +414,15 @@ function middle(points: readonly number[]): [number, number, number] {
     (t = Math.min(t, points[i + 1])), (b = Math.max(b, points[i + 1]));
   }
   return [(l + r) / 2, (t + b) / 2, Math.max(r - l, b - t) / 2 || 1];
+}
+
+/** The points of a round shape that is not quite round, for smooth and pool. */
+export function blobPoints(x: number, y: number, rx: number, ry: number, seed = 1, rough = 0.18): number[] {
+  const random = randomOf(seed);
+  const points: number[] = [];
+  around(Math.max(9, Math.round((rx + ry) / 6)), (a) => {
+    const out = 1.04 + (random() - 0.5) * 2 * rough;
+    points.push(x + Math.cos(a) * rx * out, y + Math.sin(a) * ry * out);
+  });
+  return points;
 }

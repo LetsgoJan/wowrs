@@ -425,7 +425,7 @@ function lettersAtLamps(): Dialog {
 function searchShip(): Dialog {
   return say(
     "The Grey Gull",
-    "The hatch hangs open. Nobody answers. Below deck hang eleven hammocks, and behind a curtain there is one bunk with clean sheets. Somebody paid for that one.",
+    "She broke in two, and her hold stands open to the sea. Nobody answers. In the half that is left of the crew's quarters hang eleven hammocks, and behind a curtain there is one bunk with clean sheets. Somebody paid for that one.",
     "Climb out",
   );
 }
