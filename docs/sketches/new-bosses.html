@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eight new bosses</title>
+<meta name="claude:search" content="Ideas for eight new bosses of the top-down multiplayer browser game Prymoris: two of lava, two of air, two of stone and two of ice. Every boss has a moving sketch in the drawing style of the game, with three moments of the fight to click through, its place, how it wakes, its rules and first numbers. A game design concept page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#1b1512;color:#f6efe2;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(34px,4.4vw,48px)}
+h3{font-size:18px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}
+canvas{display:block;width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
+.top{padding:clamp(20px,3vw,40px) max(4vw,16px) 22px}
+.top p{margin-top:10px;font-size:19px}
+.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.line a{position:relative;display:block;text-decoration:none}
+.line span{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 clamp(18px,2.2vw,27px)/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000,0 0 10px #000}
+.line a:hover span{text-decoration:underline}
+.boss{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.in{max-width:1320px;margin:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.pic{position:sticky;top:16px}
+.pic canvas{border:3px solid #0008;border-radius:6px}
+.moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+button{font:700 16px/1.2 "Alegreya Sans",system-ui,sans-serif;color:#fff;background:#0005;border:2px solid #fff3;border-radius:6px;min-height:46px;padding:6px 8px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#1b1512;border-color:#fff}
+.cap{min-height:4.6em;margin:10px 0 0}
+.one{font-size:20px;line-height:1.35;margin:8px 0 6px}
+ul{margin:0;padding-left:1.1em}
+li{margin:5px 0;max-width:66ch}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:16px 0 0;padding-top:12px;border-top:2px solid #fff3}
+dt{font-weight:700}dd{margin:0}
+.end{background:#f1e6cf;color:#2a1f14;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.end .cols{max-width:1320px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,60px)}
+.end h2{margin-bottom:12px}
+@media(max-width:860px){.in,.end .cols{grid-template-columns:minmax(0,1fr)}.pic{position:static}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.cap{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Eight new bosses</h1>
+<p>Two of lava, two of air, two of stone, two of ice. Each is built around one rule that no other creature in Prymoris has. All of this is an idea: nothing is in the game yet.</p>
+</header>
+<nav class="line" id="line" aria-label="The bosses"></nav>
+<main id="main"></main>
+<section class="end"><div class="cols">
+<div>
+<h2>What they share</h2>
+<ul>
+<li>They live in the open world and everybody can join, like the Eldergrove Ancient. Ordinary elemental and combat style bonuses count, unless a boss says otherwise.</li>
+<li>The game has no talisman yet for lava, air, earth and ice. These bosses can be their only source: the lighter boss of each pair leaves it 1 in 20 times, the heavier one 1 in 5.</li>
+<li>Every fight resets when nobody is left in it.</li>
+<li>All numbers are a first guess, to be tuned in tests.</li>
+</ul>
+</div>
+<div>
+<h2>Where to begin</h2>
+<ul>
+<li><b>First: The Twelfth Statue.</b> The least work of the eight. The server mostly needs to know where every player looks.</li>
+<li><b>Then: The Rolling Mountain, The Hollow Gale, The Answer and The Glass Queen.</b> Each needs one new system, inside its own place.</li>
+<li><b>Later: The Uncast and The Breathless.</b> Several forms to make, or ground that changes during the fight.</li>
+<li><b>Last: Old Caldera.</b> The most work: players must stand on something that moves.</li>
+</ul>
+</div>
+</div></section>
+<script>
+{
+const TAU = Math.PI * 2, W = 720, H = 460;
+const { sin, cos, PI, abs, min, max, hypot, atan2, floor } = Math;
+const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const mix = (a, b, t) => a + (b - a) * t;
+const rnd = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+let c; // the context that is drawn on now
+
+// ---- simple shapes ----
+function disc(x, y, r, fill, line, w = 2) { c.beginPath(); c.arc(x, y, max(0, r), 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } }
+function oval(x, y, a, b, rot, fill, line, w = 2) { c.beginPath(); c.ellipse(x, y, a, b, rot, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } }
+function shape(pts, fill, line, w = 2, open) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (!open) c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = w; c.strokeStyle = line; c.lineJoin = c.lineCap = "round"; c.stroke(); } }
+function rough(x, y, r, n, seed, fill, line, w, sx = 1, sy = 1) { const q = rnd(seed); shape(Array.from({ length: n }, (_, i) => { const a = i / n * TAU, d = r * (.82 + q() * .3); return [x + cos(a) * d * sx, y + sin(a) * d * sy]; }), fill, line, w); }
+function glow(x, y, r, color) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, color.slice(0, 7) + "00"); disc(x, y, r, g); }
+function at(x, y, rot, s, f) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); f(); c.restore(); }
+function bar(x, y, w, v, color = "#e53935") { c.fillStyle = "#000a"; c.fillRect(x - w / 2 - 2, y - 2, w + 4, 10); c.fillStyle = color; c.fillRect(x - w / 2, y, w * clamp(v), 6); }
+function say(text, x, y, size = 17, color = "#fff") { c.font = `700 ${size}px "Alegreya Sans",sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#000b"; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); }
+function dust(n, seed, colors, a, b, w = W, h = H) { const q = rnd(seed); for (let i = 0; i < n; i++) disc(q() * w, q() * h, mix(a, b, q()), colors[floor(q() * colors.length)]); }
+
+// ---- players, as in the game ----
+const COL = { fire: "#e53935", lava: "#8b0000", earth: "#8d5524", nature: "#43a047", ice: "#81d4fa", water: "#1e63d6", air: "#9e9e9e" };
+function man(x, y, a, el, alpha = 1) {
+  c.save(); c.globalAlpha *= alpha; oval(x + 3, y + 4, 12, 10, 0, "#0004");
+  c.translate(x, y); c.rotate(a); c.scale(1.2, 1.2);
+  for (const s of [-1, 1]) disc(8, s * 10, 3.4, "#f1c27d", "#000", 1.4);
+  oval(0, 0, 7, 12.5, 0, COL[el] || el, "#000", 1.8); disc(0, 0, 5.4, "#f1c27d", "#000", 1.6); c.restore();
+}
+function swing(x, y, a, el, t) { const p = (t * 1.0) % 1; if (p > .35) return; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 44, a - .4, a + .4); c.closePath(); c.fillStyle = COL[el] + "77"; c.fill(); const s = a - .4 + p / .35 * .8; shape([[x + cos(s) * 12, y + sin(s) * 12], [x + cos(s) * 46, y + sin(s) * 46]], 0, "#eee", 4, 1); }
+/** Shots that fly from a to b, one every `every` seconds. */
+function shots(ax, ay, bx, by, el, t, every = .5, speed = 330, r = 4) { const d = hypot(bx - ax, by - ay), life = d / speed; for (let k = floor((t - life) / every); k <= t / every; k++) { const u = (t - k * every) / life; if (k >= 0 && u > .08 && u < 1) disc(mix(ax, bx, u), mix(ay, by, u), r, COL[el] || el, "#fff", 1.4); } }
+function sparks(x, y, t, color, n = 8, r = 26) { const p = (t * 2) % 1; for (let i = 0; i < n; i++) { const a = i * 2.4 + floor(t * 2); disc(x + cos(a) * r * p, y + sin(a) * r * p, 3.5 * (1 - p), color); } }
+
+// ---- still backgrounds, drawn once ----
+const still = {};
+function ground(key, draw) { if (!still[key]) { const k = document.createElement("canvas"); k.width = W * 2; k.height = H * 2; const old = c; c = k.getContext("2d"); c.scale(2, 2); draw(); c = old; still[key] = k; } c.drawImage(still[key], 0, 0, W, H); }
+
+// ================= the bosses themselves =================
+const VENTS = [[-92, -8], [-46, -58], [22, -62], [78, -22], [70, 40], [8, 62], [-54, 48]];
+function tortoise(x, y, s, t, open = -1, mood = 0) {
+  at(x, y, 0, s, () => {
+    oval(10, 16, 150, 112, 0, "#0005");
+    for (const [i, lx, ly, a] of [[0, 92, -88, -.7], [1, 92, 88, .7], [2, -96, -78, -2.5], [3, -96, 78, 2.5]]) { const w = sin(t * 1.3 + (i % 3 ? 0 : PI)) * 9; at(lx + w, ly, a, 1, () => { oval(18, 0, 42, 24, 0, "#4a2f2a", "#1c100d", 3); for (const k of [-10, 0, 10]) oval(57, k, 7, 4, 0, "#d8c3a0", "#1c100d", 1.5); oval(12, 0, 22, 12, 0, "#5c3b33"); }); }
+    shape([[-140, -10], [-182, 4 + sin(t) * 6], [-140, 12]], "#4a2f2a", "#1c100d", 3);
+    const n = sin(t * .7) * 5; oval(158, n, 40, 29, 0, "#5c3b33", "#1c100d", 3); oval(168, n, 24, 20, 0, "#6f493e"); for (const k of [-1, 1]) { disc(176, n + k * 14, 6, "#ffb300", "#1c100d", 2); disc(178, n + k * 14, 2.4, "#1c100d"); }
+    shape([[190, n - 9], [203, n], [190, n + 9]], "#c9a27a", "#1c100d", 2);
+    oval(0, 0, 146, 108, 0, "#2b1a19", "#140b0a", 4); oval(0, 0, 137, 99, 0, "#ff6d00"); oval(0, 0, 137, 99, 0, `rgba(255,214,79,${.15 + .15 * sin(t * 3) + mood * .3})`);
+    const hex = (hx, hy, r, i) => { const q = rnd(i * 77 + 5); shape(Array.from({ length: 6 }, (_, k) => { const a = k / 6 * TAU, d = r * (.95 + q() * .1); return [hx + cos(a) * d, hy + sin(a) * d]; }), ["#4e3532", "#573b37", "#463030"][i % 3], "#1c100d", 2); shape([[hx - r * .5, hy - r * .52], [hx + r * .3, hy - r * .6]], 0, "#8a655c", 3, 1); };
+    c.save(); c.beginPath(); c.ellipse(0, 0, 134, 96, 0, 0, TAU); c.clip();
+    let i = 0; for (let q = -3; q <= 3; q++) for (let r = -2; r <= 2; r++) hex(q * 51, r * 59 + (q & 1 ? 29.5 : 0), 31, i++);
+    c.restore();
+    VENTS.forEach(([vx, vy], k) => { if (k === open) { rough(vx, vy, 31, 11, 9, "#ffca28", "#fff3c4", 3); disc(vx, vy, 17, "#fff8e1"); } else { disc(vx, vy, 13, "#1c100d", "#7a564e", 3); disc(vx, vy, 8, "#ff7a1a"); } });
+  });
+}
+function steam(x, y, t, k = 1) { for (let i = 0; i < 7; i++) { const u = (t * .9 + i / 7) % 1; disc(x + sin(i * 5) * 13 * u + 12 * u, y - 46 * u * k, (5 + 15 * u) * k, `rgba(255,244,230,${.55 * (1 - u)})`); } }
+
+const METAL = heat => heat > .5 ? ["#ff8f00", "#ffe082"] : heat > .1 ? ["#b8481a", "#ff9a3d"] : ["#5d5f66", "#a7abb5"];
+function uncastHammer(x, y, rot, s, heat = 1) { const [a, b] = METAL(heat); at(x, y, rot, s, () => { oval(6, 10, 70, 40, 0, "#0005"); c.fillStyle = a; c.strokeStyle = "#1a1210"; c.lineWidth = 4; c.beginPath(); c.roundRect(-96, -10, 104, 20, 8); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-4, -50, 60, 100, 10); c.fill(); c.stroke(); c.fillStyle = b; c.fillRect(4, -42, 9, 84); for (const k of [-1, 1]) { disc(34, k * 17, 9, "#1a1210"); disc(36, k * 17, 5, "#fff59d"); } }); }
+function uncastMan(x, y, rot, s, heat = 1) { const [a, b] = METAL(heat); at(x, y, rot, s, () => { oval(3, 5, 15, 20, 0, "#0005"); for (const k of [-1, 1]) disc(13, k * 17, 5.5, a, "#1a1210", 2); oval(0, 0, 11, 21, 0, a, "#1a1210", 2.5); disc(0, 0, 10, b, "#1a1210", 2); for (const k of [-1, 1]) disc(5, k * 3.6, 2, "#1a1210"); }); }
+function uncastSerpent(x, y, s, t, heat = 1) { const [a, b] = METAL(heat); at(x, y, 0, s, () => { for (let i = 13; i >= 0; i--) { const px = 60 - i * 11, py = sin(i * .7 - t * 3) * 20; disc(px, py, 15 - i * .7, i % 2 ? a : b, "#1a1210", 2); if (!i) for (const k of [-1, 1]) disc(px + 6, py + k * 6, 3, "#1a1210"); } }); }
+
+function gale(x, y, s, t, alpha = 1, ghost) { at(x, y, 0, s, () => { c.globalAlpha *= alpha; if (ghost) { c.setLineDash([7, 7]); disc(0, 0, 48, 0, "#ffffffcc", 2.5); c.setLineDash([]); return; } for (let k = 0; k < 5; k++) { c.beginPath(); for (let i = 0; i <= 26; i++) { const u = i / 26, a = k / 5 * TAU + u * 3.6 + t * 2.4, r = 12 + u * 44; c[i ? "lineTo" : "moveTo"](cos(a) * r, sin(a) * r); } c.lineWidth = 7; c.lineCap = "round"; c.strokeStyle = k % 2 ? "#eef3f5" : "#b8c4c9"; c.stroke(); } disc(0, 0, 12, "#37474f"); for (let i = 0; i < 14; i++) { const a = i * 2.4 + t * 3, r = 22 + (i * 7) % 32; oval(cos(a) * r, sin(a) * r, 5, 2.2, a, ["#d9b84a", "#a98b2f", "#e8d48a"][i % 3]); } }); }
+
+function answer(x, y, s, t, alpha = 1) { at(x, y, 0, s, () => { c.globalAlpha *= alpha; oval(5, 9, 50, 44, 0, "#0004"); for (let k = 5; k >= 1; k--) { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = k * 10 + sin(a * (k + 2) + t * (k % 2 ? 4 : -3)) * 3.4; c[i ? "lineTo" : "moveTo"](cos(a) * r, sin(a) * r); } c.closePath(); c.fillStyle = ["#eceff1", "#90a4ae", "#cfd8dc", "#78909c", "#b0bec5"][k - 1]; c.fill(); c.lineWidth = 2; c.strokeStyle = "#455a64"; c.stroke(); } const o = 6 + abs(sin(t * 5)) * 7; oval(4, 0, 9, o, 0, "#1c262b"); for (const k of [-1, 1]) disc(-9, k * 17, 5, "#1c262b"); }); }
+
+function statue(x, y, rot, s, soft = 0, plinth) { at(x, y, rot, s, () => { if (plinth) { c.fillStyle = "#54504a"; c.strokeStyle = "#2a2723"; c.lineWidth = 3; c.fillRect(-36, -36, 72, 72); c.strokeRect(-36, -36, 72, 72); } else oval(5, 7, 26, 36, 0, "#0005"); const body = soft ? `rgb(${mix(152, 190, soft)},${mix(148, 92, soft)},${mix(140, 62, soft)})` : "#98948c", lite = soft ? `rgb(${mix(188, 232, soft)},${mix(184, 140, soft)},${mix(175, 96, soft)})` : "#bcb8af"; shape([[14, 30], [58, 24], [62, 27], [58, 31], [14, 37]], lite, "#38342f", 2); oval(0, 0, 18, 34, 0, body, "#38342f", 3); for (const k of [-1, 1]) { disc(14, k * 31, 8, lite, "#38342f", 2); oval(-4, k * 22, 9, 8, 0, lite); } disc(0, 0, 15, lite, "#38342f", 2.5); shape([[8, -13], [19, -5], [19, 5], [8, 13]], body, "#38342f", 2); shape([[-22, -4], [10, -3], [15, 0], [10, 3], [-22, 4]], body, "#38342f", 2); if (soft > .2) for (const k of [-1, 1]) disc(14, k * 5, 2.8, "#ffef9a"); }); }
+
+const BALL = (() => { const q = rnd(31), a = []; for (let i = 0; i < 46; i++) { const z = q() * 2 - 1, p = q() * TAU, r = Math.sqrt(1 - z * z); a.push([cos(p) * r, sin(p) * r, z, .09 + q() * .15, q()]); } return a; })();
+function boulder(x, y, r, roll, dir, pal = ["#7a746a", "#5f5a52", "#98917f"]) { oval(x + r * .12, y + r * .16, r * 1.03, r, 0, "#0006"); disc(x, y, r, pal[0], "#2a2723", 4); c.save(); c.beginPath(); c.arc(x, y, r - 2, 0, TAU); c.clip(); for (const [px, py, pz, pr, k] of BALL) { const u = px * cos(roll) + pz * sin(roll), z = pz * cos(roll) - px * sin(roll); if (z < 0) continue; const sx = u * cos(dir) - py * sin(dir), sy = u * sin(dir) + py * cos(dir); oval(x + sx * r, y + sy * r, r * pr, r * pr * (.4 + .6 * z), atan2(sy, sx) + PI / 2, k > .5 ? pal[1] : pal[2]); } const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, "#fff4"); g.addColorStop(.5, "#fff0"); g.addColorStop(1, "#0007"); disc(x, y, r, g); c.restore(); }
+function pangolin(x, y, rot, s, t) { at(x, y, rot, s, () => { for (let i = 9; i >= 0; i--) { const px = 22 - i * 9, py = sin(i * .55 + t * 7) * i * .9; oval(px, py, 11, (i < 5 ? 17 : 17 - (i - 4) * 2.8), 0, i % 2 ? "#a5652a" : "#c98439", "#3b210d", 2); } for (const k of [-1, 1]) { disc(18, k * (17 + sin(t * 14) * 3), 5, "#e0b483", "#3b210d", 2); disc(-12, k * (17 - sin(t * 14) * 3), 5, "#e0b483", "#3b210d", 2); } oval(36, 0, 15, 9, 0, "#e0b483", "#3b210d", 2); for (const k of [-1, 1]) disc(38, k * 5, 2.2, "#111"); }); }
+
+const FISH = [15, 25, 33, 38, 40, 40, 38, 35, 31, 27, 22, 17, 13, 9, 7];
+/** The great pike; `path(u)` gives the place of a point `u` units behind its nose. */
+function fish(path, s, under, t) {
+  if (under) { const out = c; deep.clearRect(0, 0, W * 2, H * 2); c = deep; fishShape(path, s, true, t); c = out; c.save(); c.globalAlpha *= under; c.drawImage(deep.canvas, 0, 0, W, H); c.restore(); } else fishShape(path, s, false, t);
+}
+// A shadow is drawn on its own layer first, so that its parts do not darken each other.
+const deep = Object.assign(document.createElement("canvas"), { width: W * 2, height: H * 2 }).getContext("2d"); deep.scale(2, 2);
+function fishShape(path, s, under, t) {
+  c.save(); const dark = "#123f5c";
+  const p = FISH.map((r, i) => { const [x, y] = path(i * 17 * s), [bx, by] = path(i * 17 * s + 6); return [x, y, r * s, atan2(y - by, x - bx)]; });
+  const n = p.length - 1, tail = p[n], fin = (i, l) => { const [x, y, r, a] = p[i]; for (const k of [-1, 1]) shape([[x + cos(a + k * 1.5) * r * .8, y + sin(a + k * 1.5) * r * .8], [x + cos(a + k * (2.2 + sin(t * 3) * .12)) * r * l, y + sin(a + k * (2.2 + sin(t * 3) * .12)) * r * l], [x + cos(a + k * 2.4) * r * .8, y + sin(a + k * 2.4) * r * .8]], under ? dark : "#5b8ea6", under ? 0 : "#16323f", 2); };
+  fin(4, 2.1); fin(9, 2); at(tail[0], tail[1], tail[3] + sin(t * 5) * .3, s, () => shape([[4, 0], [-34, -30], [-22, 0], [-34, 30]], under ? dark : "#5b8ea6", under ? 0 : "#16323f", 3));
+  if (!under) for (let i = n; i >= 0; i--) disc(p[i][0], p[i][1], p[i][2], 0, "#16323f", 6);
+  for (let i = n; i >= 0; i--) disc(p[i][0], p[i][1], p[i][2], under ? dark : i % 2 ? "#a9d3e2" : "#94c3d5");
+  if (!under) { for (let i = 2; i < n; i++) disc(p[i][0], p[i][1], p[i][2] * .35, "#5b8ea6"); at(p[0][0], p[0][1], p[0][3], s, () => { for (const k of [-1, 1]) { disc(-22, k * 21, 8, "#fff59d", "#16323f", 3); disc(-20, k * 21, 3.5, "#111"); } shape([[12, -9], [2, -3], [12, 0], [2, 3], [12, 9]], 0, "#16323f", 3, 1); }); }
+  c.restore();
+}
+
+function queen(x, y, s, t, shell = 1, crack = 0) { at(x, y, 0, s, () => { oval(6, 10, 44, 40, 0, "#0005"); for (let i = 0; i < 9; i++) at(0, 0, i / 9 * TAU + sin(t * .6) * .08, 1, () => shape([[14, -9], [48 + (i % 2) * 13, 0], [14, 9]], i % 2 ? "#a7dcf5" : "#d6f1fd", "#2b6f92", 2)); disc(0, 0, 24, "#4f9fca", "#1f5674", 3); oval(-2, 0, 13, 20, 0, "#e3f6ff", "#1f5674", 2); disc(0, 0, 10, "#f4fbff", "#1f5674", 2); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; shape([[cos(a - .3) * 9, sin(a - .3) * 9], [cos(a) * 18, sin(a) * 18], [cos(a + .3) * 9, sin(a + .3) * 9]], "#7fe3ff", "#1f5674", 1.2); } for (const k of [-1, 1]) disc(-5, k * 3.6, 1.8, "#123"); if (shell > 0) { c.globalAlpha *= shell; const h = Array.from({ length: 6 }, (_, i) => [cos(i / 6 * TAU + .3) * 74, sin(i / 6 * TAU + .3) * 74]); shape(h, "#bdeaff44", "#e9faff", 4); h.forEach(q => shape([[q[0] * .55, q[1] * .55], q], 0, "#ffffff66", 2, 1)); if (crack > 0) { const q = rnd(12); for (let i = 0; i < 8; i++) { let a = PI + (q() - .5) * 2.6, px = -70, py = 0; const l = [[px, py]]; for (let k = 0; k < 5; k++) { a += (q() - .5) * 1.4; px -= cos(a) * 24 * crack; py += sin(a) * 24 * crack; l.push([clamp(px, -68, 60), clamp(py, -58, 58)]); } shape(l, 0, "#fff", 2, 1); } } } }); }
+
+// ================= the scenes: (seconds, moment) =================
+function lavaField(t, v) {
+  c.fillStyle = "#e4570f"; c.fillRect(0, 0, W, H); const q = rnd(8);
+  for (let i = 0; i < 34; i++) { const x = ((q() * (W + 200) - t * v) % (W + 200) + W + 200) % (W + 200) - 100, y = q() * H, r = 10 + q() * 34; rough(x, y, r + 5, 9, i + 40, "#ff9b2f"); rough(x, y, r, 9, i + 40, i % 3 ? "#7a2410" : "#5a1a10"); }
+}
+const vent = i => [350 + VENTS[i][0] * 1.32, 225 + VENTS[i][1] * 1.32];
+const S = {};
+S.caldera = (t, m) => {
+  if (m === 0) {
+    const x = mix(130, 350, ease(t / 5)); lavaField(t, 22); rough(400, 500, 170, 17, 3, "#241d22", "#0d0a0c", 4, 2, 1); rough(380, 500, 130, 15, 6, "#352b33", 0, 0, 2, .9);
+    tortoise(x, 215, 1.32, t); [2, 3, 6].forEach(i => steam(x + VENTS[i][0] * 1.32, 215 + VENTS[i][1] * 1.32, t));
+    [["water", 270, .2], ["air", 340, .9], ["ice", 410, 1.5], ["earth", 490, 2]].forEach(([e, px, d]) => { const u = ease((t - 3.6 - d) / 1.3); man(mix(px, 350 + (px - 370) * .8, u), mix(405, 250, u), -PI / 2, e); });
+    say("The bank where she passes", 400, 446);
+  } else {
+    lavaField(t, 60); const burst = m === 2; tortoise(350, 225, 1.32, t, burst ? 3 : -1, burst ? .4 : clamp(t / 7));
+    const plug = [[0, "water"], [1, "air"], [2, "ice"], [5, "earth"]];
+    if (!burst) { plug.forEach(([i, e], k) => { const [x, y] = vent(i), u = ease((t - k * .7) / 1.4); if (u < 1) steam(x, y, t); man(mix(350, x, u), mix(225, y, u), atan2(y - 225, x - 350), e); if (u === 1) disc(x, y, 21, 0, "#ffffffcc", 2.5); }); for (const i of [4, 6]) disc(...vent(i), 15, "#1c100d", "#7a564e", 3); const [x, y] = vent(3), k = clamp(t / 7); glow(x, y, 30 + 50 * k + sin(t * 14) * 6 * k, "#ffd54fcc"); steam(x, y, t, 1 + k * .8); say("Pressure", 350, 428); bar(350, 436, 190, t / 7, "#ffb300"); }
+    else { const [x, y] = vent(3), p = clamp(t / .8); for (let i = 0; i < 9; i++) { const a = i * .7; if (p < 1) rough(x + cos(a) * 110 * p, y + sin(a) * 110 * p, 10 * (1 - p) + 3, 6, i + 2, "#573b37", "#1c100d", 2); } if (p < 1) glow(x, y, 150 * p, "#fff3c4ff"); glow(x, y, 58 + sin(t * 5) * 6, "#ffd54f99"); [["water", x - 62, y - 18], ["air", x - 48, y + 48], ["ice", x + 20, y - 56], ["earth", x - 20, y + 66]].forEach(([e, px, py], i) => { const u = ease(t / 1.2), a = atan2(y - py, x - px), [sx, sy] = vent(plug[i][0]), qx = mix(sx, px, u), qy = mix(sy, py, u); if (t > 1.2) swing(qx, qy, a, e, t + i * .23); man(qx, qy, a, e); }); say("Old Caldera", 350, 428); bar(350, 436, 230, 1 - max(0, t - 1.2) / 6 * .25); }
+  }
+};
+const MOULDS = [[330, 105], [330, 355], [545, 105], [545, 355]];
+function mould(i, broken) {
+  const [x, y] = MOULDS[i]; rough(x, y, 80, 12, 60 + i, "#3a3230", "#1a1513", 4, 1.12, .9); const f = broken ? "#2b2523" : "#15100f";
+  if (i === 0) { c.fillStyle = f; c.fillRect(x - 66, y - 9, 80, 18); c.fillRect(x + 6, y - 38, 44, 76); } if (i === 1) shape(Array.from({ length: 14 }, (_, k) => [x - 62 + k * 9.5, y + sin(k * .75) * 20]), 0, f, 20, 1);
+  if (i === 2) shape([[x - 40, y + 32], [x - 26, y - 12], [x - 12, y - 36], [x + 12, y - 36], [x + 26, y - 12], [x + 40, y + 32]], f); if (i === 3) { disc(x, y - 20, 15, f); oval(x, y + 14, 24, 24, 0, f); }
+  if (broken) { shape([[x - 80, y - 20], [x - 20, y + 6], [x + 10, y - 14], [x + 84, y + 22]], 0, "#0e0a09", 6, 1); shape([[x - 6, y - 68], [x + 6, y - 8], [x - 14, y + 62]], 0, "#0e0a09", 5, 1); }
+}
+function forge() { ground("forge", () => { c.fillStyle = "#57302a"; c.fillRect(0, 0, W, H); const q = rnd(4); for (let y = 0; y < H; y += 46) for (let x = -(y / 46 % 2) * 40; x < W; x += 80) { c.fillStyle = ["#5d352e", "#522c27", "#633a31"][floor(q() * 3)]; c.fillRect(x + 2, y + 2, 76, 42); } }); }
+const CHANNEL = [[[130, 230], [665, 230]], [[330, 230], [330, 170]], [[330, 230], [330, 290]], [[545, 230], [545, 170]], [[545, 230], [545, 290]]];
+function flow(pts, u, w = 15) { let d = 0; const segs = pts.slice(1).map((p, i) => hypot(p[0] - pts[i][0], p[1] - pts[i][1])), all = segs.reduce((a, b) => a + b) * clamp(u), l = [pts[0]]; for (let i = 0; i < segs.length && d < all; i++) { const k = min(1, (all - d) / segs[i]); l.push([mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)]); d += segs[i]; } if (u > 0) { shape(l, 0, "#ff7a00", w, 1); shape(l, 0, "#ffe082", w * .38, 1); } }
+function crucible(t, full) { disc(82, 236, 66, "#0005"); disc(80, 230, 64, "#3d3a40", "#17151a", 5); disc(80, 230, 48, "#1d1a1e"); disc(80, 230, 46 * full, "#ff8f00"); disc(76, 226, 30 * full, "#ffd54f"); for (let i = 0; i < 4; i++) disc(80 + sin(i * 3 + t) * 24 * full, 230 + cos(i * 2 + t * .8) * 24 * full, 4 * full, "#fff3c4"); }
+S.uncast = (t, m) => {
+  forge(); CHANNEL.forEach(l => shape(l, 0, "#1d1513", 26, 1)); MOULDS.forEach((_, i) => mould(i, m === 2 ? i < 3 : m === 1 && i === 0 && t > .5));
+  if (m === 0) {
+    flow([[130, 230], [330, 230], [330, 150]], (t - 2.4) / 2); crucible(t, 1 - clamp((t - 2.4) / 4) * .8); const f = clamp((t - 4.2) / 1.8); if (f) { c.globalAlpha = f; c.fillStyle = "#ff8f00"; c.fillRect(264, 96, 80, 18); c.fillRect(336, 67, 44, 76); c.globalAlpha = 1; }
+    const g = ease((t - 1.4) / .8), gate = (x, y, o) => { c.fillStyle = "#9a9ca3"; c.strokeStyle = "#17151a"; c.lineWidth = 2; c.fillRect(x - 17 + o, y - 5, 34, 10); c.strokeRect(x - 17 + o, y - 5, 34, 10); };
+    gate(330, 196, g * 30); gate(330, 264, 0); gate(545, 196, 0); gate(545, 264, 0); c.fillStyle = "#9a9ca3"; c.fillRect(368, 213, 10, 34); c.strokeRect(368, 213, 10, 34);
+    man(384, 192, PI, "air"); if (t < 1.4) say("E", 384, 172); man(455, 300, -2.4, "water"); man(210, 330, -.8, "ice"); say("hammer", 330, 26); say("serpent", 330, 446); say("bell", 545, 26); say("man", 545, 446);
+  } else if (m === 1) {
+    crucible(t, .2); const k = t % 2.6, hx = 440, hy = 235, up = k < 1.7 ? ease(k / 1.7) : 1 - clamp((k - 1.7) / .15), a = -.25; if (k < 1.85) { c.setLineDash([8, 7]); disc(hx + 40, hy, 92, "#ff174422", "#ff5252", 3); c.setLineDash([]); } else { const p = (k - 1.85) / .75; disc(hx + 40, hy, 92 * min(1, p * 2), `rgba(255,214,79,${.5 * (1 - p)})`, `rgba(255,236,179,${1 - p})`, 7); }
+    const heat = clamp(1 - t / 6); uncastHammer(hx - up * 16, hy - up * 10, a + up * -.5, 1.15 + up * .28, heat);
+    [["water", 340, 335], ["ice", 480, 372], ["air", 600, 330]].forEach(([e, x, y], i) => { const b = atan2(hy - y, hx - x); man(x, y, b, e); shots(x, y, hx, hy + 30, e, t + i * .17, .55); }); say("The Uncast, as hammer", 440, 30); bar(440, 40, 220, .95 - t * .06);
+  } else {
+    crucible(t, .03); flow([[130, 230], [545, 230], [545, 330]], t < 2 ? t / 1.6 : 0); const r = clamp((t - 1.8) / 1);
+    if (t > 1.6) { const a = t * .8, x = mix(545, 450 + cos(a) * 60, ease((t - 2.8) / 1)), y = mix(360, 228 + sin(a) * 38, ease((t - 2.8) / 1)); if (t > 3.2) { const k = (t * .8) % 1; disc(x, y, 95 * k, 0, `rgba(255,224,130,${1 - k})`, 6); } glow(x, y, 50, "#ff8f0088"); uncastMan(x, y, a + 1.5, r * 1.15, 1); if (t > 4 && t % 2.4 < 1.2) at(x, y, t * 3, .62, () => { c.translate(70, 0); uncastHammer(0, 0, 0, .7, .4); }); [["water", 320, 250], ["ice", 420, 345], ["air", 610, 260]].forEach(([e, px, py], i) => { man(px, py, atan2(y - py, x - px), e); if (t > 3.4) shots(px, py, x, y, e, t + i * .2, .6); }); }
+    say("The Uncast, as itself", 440, 30); bar(440, 40, 220, t < 2.8 ? r : 1 - (t - 2.8) * .05);
+  }
+};
+const GRASS = (() => { const q = rnd(17), g = []; for (let y = 6; y < H + 14; y += 11) for (let x = 0; x < W; x += 10) g.push([x + q() * 9, y + q() * 8, 11 + q() * 7, q(), floor(q() * 4)]); return g; })();
+const galePath = t => [360 + sin(t * .62) * 235, 235 + sin(t * 1.05 + .5) * 120];
+/** The grass; `flat(x, y)` is how flat it lies there, from 0 to 1. */
+function grass(t, bx, by, flat) {
+  ground("soil", () => { c.fillStyle = "#a58d45"; c.fillRect(0, 0, W, H); dust(400, 6, ["#9a823d", "#b0984e", "#93793a"], 2, 9); }); const tones = ["#c9b24f", "#b89f42", "#d8c468", "#a89038"], up = [[], [], [], []], down = [[], [], [], []];
+  for (const [x, y, l, k, i] of GRASS) { const f = flat(x, y), dx = x - bx, dy = y - by, d = hypot(dx, dy) || 1, push = clamp(1 - (d - 44) / 40); if (f > .5) { const a = k * 1.2 - .6; down[i].push([x, y, x + cos(a) * l * .9, y + sin(a) * l * .5]); } else { const a = d < 100 ? atan2(dy, dx) + 1.2 : 0; up[i].push([x, y, x + sin(t * 1.6 + x * .02) * 2.5 + cos(a) * l * 1.3 * push, y - l * (1 - push) + sin(a) * l * 1.3 * push]); } }
+  const lines = (set, w, al) => set.forEach((s, i) => { c.beginPath(); for (const [a, b, d, e] of s) { c.moveTo(a, b); c.lineTo(d, e); } c.lineWidth = w; c.lineCap = "round"; c.globalAlpha = al; c.strokeStyle = tones[i]; c.stroke(); }); lines(down, 2, .4); lines(up, 3.4, 1); c.globalAlpha = 1;
+}
+function kite(x, y, hx, hy, a) { shape([[hx, hy], [mix(hx, x, .5) + 8, mix(hy, y, .5) + 12], [x, y]], 0, "#fff", 1.6, 1); oval(x + 16, y + 24, 14, 10, a, "#0003"); at(x, y, a, 1, () => { shape([[24, 0], [0, -15], [-18, 0], [0, 15]], "#d6335c", "#4a0f20", 2); shape([[24, 0], [-18, 0]], 0, "#fff", 1.5, 1); shape([[-18, 0], [-29, 5], [-38, -4], [-48, 4]], 0, "#ffd54f", 3, 1); }); }
+S.gale = (t, m) => {
+  if (m === 0) { const w = sin(t * 2.2) * .35; grass(t * 2, -200, 0, () => 0); for (let i = 0; i < 6; i++) { const x = ((i * 190 + t * 260) % 1000) - 140, y = 60 + i * 66; shape(Array.from({ length: 12 }, (_, k) => [x + k * 10, y + sin(k * .6 + i) * 6]), 0, "#ffffff77", 3, 1); } man(250, 300, -.6, "earth"); kite(430, 170 + w * 60, 258, 294, -.4 + w); [["ice", 190, 370], ["water", 320, 370], ["fire", 170, 260]].forEach(([e, x, y]) => man(x, y, -.5, e)); say("Hold the kite", 250, 338); bar(250, 346, 120, t / 7, "#ffd54f"); return; }
+  const T = m === 1 ? t : t + 30, [bx, by] = galePath(T), [nx, ny] = galePath(T + .3), trail = []; if (m === 1) for (let k = max(0, t - 9); k < t - .5; k += .13) trail.push(galePath(k)); const left = [[90, 95, 75], [590, 375, 85], [140, 385, 55]];
+  grass(t, bx, by, m === 1 ? (x, y) => trail.some(p => hypot(p[0] - x, p[1] - y) < 40) ? 1 : 0 : (x, y) => left.some(([a, b, r]) => hypot(a - x, b - y) < r * (.88 + .2 * sin(atan2(y - b, x - a) * 5))) ? 0 : 1);
+  if (m === 2) gale(bx, by, 1, t, 1, true);
+  for (let i = 0; i < 12; i++) { const a = i * 2.4 + t * 5; const r = 30 + (i * 11) % 30; oval(bx + cos(a) * r, by + sin(a) * r, 4, 1.8, a, "#efe0a0", 0); }
+  const p = m === 1 ? [["earth", 190, 430], ["ice", 660, 110], ["water", 60, 300]] : [["earth", 440, 42], ["ice", 670, 270], ["water", 200, 425]]; p.forEach(([e, x, y], i) => { man(x, y, atan2(by - y, bx - x), e); const lx = mix(bx, nx, .8), ly = mix(by, ny, .8); shots(x, y, lx, ly, e, t + i * .2, .6, 560); }); sparks(bx, by, t, "#fff8d8", 7);
+  const kx = 370, ky = 428, ka = atan2(by - ky, bx - kx); man(kx, ky, ka, "fire"); kite(kx + cos(ka) * 78, ky + sin(ka) * 78, kx + 6, ky, ka); say(m === 1 ? "The Hollow Gale" : "Players do not see this ring", m === 1 ? 360 : bx, m === 1 ? 26 : clamp(by - 62, 30, 440)); if (m === 1) bar(360, 34, 230, .9 - t * .03);
+};
+function canyon() { ground("canyon", () => { c.fillStyle = "#a89478"; c.fillRect(0, 0, W, H); dust(260, 12, ["#9c886d", "#b4a083", "#93805f"], 2, 11); for (const s of [0, 1]) for (let k = 0; k < 4; k++) { const q = rnd(50 + k + s * 9), l = [[-10, s ? H + 10 : -10]]; for (let x = -10; x <= W + 30; x += 30) { const d = 82 - k * 20 + q() * 18; l.push([x, s ? H - d : d]); } l.push([W + 20, s ? H + 10 : -10]); shape(l, ["#7d6a57", "#65564a", "#54473f", "#40372f"][k], "#2c2620", 2); } }); }
+const ansPath = t => [360 + sin(t * TAU / 8) * 225, 230 + sin(t * TAU / 4) * 62];
+S.answer = (t, m) => {
+  canyon(); shape(Array.from({ length: 81 }, (_, i) => ansPath(i / 10)), 0, "#ffffff44", 3, 1);
+  if (m === 0) {
+    const bubble = (x, y, s, a) => { if (a <= 0) return; c.globalAlpha = clamp(a); c.font = '700 20px "Alegreya Sans",sans-serif'; const w = c.measureText(s).width + 24; c.fillStyle = "#fff"; c.strokeStyle = "#222"; c.lineWidth = 2; c.beginPath(); c.roundRect(x - w / 2, y - 46, w, 32, 9); c.fill(); c.stroke(); c.fillStyle = "#222"; c.textAlign = "center"; c.fillText(s, x, y - 24); c.globalAlpha = 1; };
+    man(210, 270, 0, "earth"); man(115, 235, 0, "ice"); man(170, 320, 0, "fire"); bubble(210, 252, "Hello!", min(t * 3, 2.4 - t)); if (t > 1.6 && t < 6) for (let i = 0; i < 4; i++) { const k = (t * .6 + i / 4) % 1; c.beginPath(); c.arc(660, 200, 60 + k * 330, PI * .85, PI * 1.12); c.lineWidth = 5; c.strokeStyle = `rgba(255,255,255,${.6 * (1 - k)})`; c.stroke(); }
+    const s = t > 2.6 ? "Hollow..." : ""; if (s) { c.globalAlpha = clamp((t - 2.6) * 2); say(s, 560, 190, 30, "#eceff1"); c.globalAlpha = 1; } if (t > 4) bubble(210, 252, "Hollow!", (t - 4) * 3); if (t > 5.2) answer(560, 245, ease((t - 5.2) / 1.2), t); return;
+  }
+  const lag = m === 1 ? [4] : [4, 2], [bx, by] = ansPath(t);
+  const P = [["earth", s => [150 + 20 * sin(s * 1.1), 330 + 18 * sin(s * .8)], .2], ["ice", s => [575 + 25 * sin(s * .9), 325 + 16 * cos(s)], .6], ["fire", s => [365 + 60 * sin(s * .8), 128 + 8 * cos(s * 1.3)], 0]];
+  // Every shot is fired at s = k * 1; its echo, `lag` seconds later, is where the boss is then.
+  P.forEach(([e, f, off], i) => { const every = 1.2, fly = .55, one = (d, alpha) => { const s = t - d, [x, y] = f(s), aim = ansPath(s + lag[(i + 1) % lag.length] + fly); man(x, y, atan2(aim[1] - y, aim[0] - x), d ? "#cfd8dc" : e, alpha); const k = floor((s - off) / every), s0 = k * every + off, u = (s - s0) / fly; if (u < 1) { const [ax, ay] = f(s0), b = ansPath(s0 + lag[(i + 1) % lag.length] + fly); disc(mix(ax, b[0], u), mix(ay, b[1], u), d ? 7 : 5, d ? "#fff" : COL[e] + "aa", d ? "#546e7a" : "#fff", 2); } }; lag.forEach(d => one(d, .55)); one(0, 1); });
+  answer(bx, by, .95, t); if (t * 2 % 2.4 < 1) sparks(bx, by, t, "#fff", 9, 60); say("The Answer", 360, 34); bar(360, 42, 230, m === 1 ? .95 - t * .03 : .3 - t * .02); say(m === 1 ? "white = you, 4 seconds ago" : "2 and 4 seconds ago", 360, 446);
+};
+function hall() { ground("hall", () => { c.fillStyle = "#4b4640"; c.fillRect(0, 0, W, H); const q = rnd(9); for (let y = 0; y < H; y += 46) for (let x = 0; x < W; x += 48) { c.fillStyle = ["#6b655c", "#736d63", "#645e55", "#6f6860"][floor(q() * 4)]; c.fillRect(x + 1, y + 1, 46, 44); } c.fillStyle = "#7c2f2f"; c.fillRect(0, 196, W, 72); c.fillStyle = "#c9a24a"; c.fillRect(0, 199, W, 4); c.fillRect(0, 261, W, 4); }); for (let i = 0; i < 6; i++) { statue(65 + i * 118, 62, PI / 2, .78, 0, 1); if (i !== 3) statue(65 + i * 118, 400, -PI / 2, .78, 0, 1); } c.fillStyle = "#54504a"; c.strokeStyle = "#2a2723"; c.lineWidth = 3; c.fillRect(391, 372, 56, 56); c.strokeRect(391, 372, 56, 56); }
+function cone(x, y, a, hit) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, 210, a - .52, a + .52); c.closePath(); const g = c.createRadialGradient(x, y, 10, x, y, 210); g.addColorStop(0, hit ? "#fff59dbb" : "#ffffff77"); g.addColorStop(1, "#ffffff00"); c.fillStyle = g; c.fill(); }
+S.statue = (t, m) => {
+  hall(); const spin = (a, b, u) => a + (b - a) * ease(u);
+  if (m === 0) { const G = [["ice", 270, 215, 0, PI], ["fire", 270, 262, 0, 2.5], ["water", 325, 210, 0, -2.4], ["air", 220, 238, 0, PI]]; const u = (t - 1) / .8, step = ease((t - 3.4) / .5); if (step === 0) statue(419, 400, -PI / 2, .78, 0); else statue(mix(419, 455, step), mix(400, 318, step), -2.4, .95, 0); G.forEach(([e, x, y, a, b]) => { const f = spin(a, b, u); cone(x, y, f); man(x, y, f, e); }); say(t < 3.4 ? "Everybody looks away for 10 seconds" : "Its plinth is empty", 360, 180, 19); return; }
+  const G = [["ice", 215, 232], ["fire", 250, 305], ["water", 250, 160]], cyc = m === 1 ? t : t + 7, sx = m === 1 ? mix(610, 292, ease((t - 1) / 4.2)) : 292, sy = 232; const back = m === 1 ? 1 - ease(t / .7) : ease(t / .35), soft = m === 1 ? ease(t / 1.2) : clamp(1 - (t - .2) / 1.7); const a0 = PI;
+  G.forEach(([e, x, y], i) => { const to = atan2(sy - y, sx - x), f = mix(a0 - (i - 1) * .4, to, back); cone(x, y, f, back > .8 && m === 2); }); if (m === 1 && t > 1 && t < 5.2) for (let k = 1; k < 5; k++) { c.globalAlpha = .13; statue(sx + k * 17, sy, PI, 1.12, 1); c.globalAlpha = 1; }
+  statue(sx, sy, PI, 1.12, soft); G.forEach(([e, x, y], i) => { const to = atan2(sy - y, sx - x), f = mix(a0 - (i - 1) * .4, to, back); man(x, y, f, e); if (m === 2 && t > .35 && t < 1.9) { swing(x, y, to, e, (t - .35) * 1.4 + i * .1); sparks(sx - 15, sy, t + i * .3, "#ffb27a"); } });
+  if (m === 2) { if (t < 1.9) { c.beginPath(); c.arc(sx, sy, 58, -PI / 2, -PI / 2 + TAU * soft); c.lineWidth = 6; c.strokeStyle = "#ffd54f"; c.stroke(); } say(t < 1.9 ? "Strike!" : "Hard as stone, and still", sx + 40, 150, 20); } else say(t < 1 ? "Nobody looks" : t < 5.2 ? "It comes" : "Close enough...", 470, 150, 20); say("The Twelfth Statue", 360, 440); bar(360, 446, 210, m === 1 ? .8 : .8 - clamp(t / 1.9) * .13);
+};
+function slab(tx) { c.fillStyle = "#1d2126"; c.fillRect(0, 0, W, H); dust(60, 15, ["#262b31", "#2c3239"], 10, 40); const o = tx * 16; rough(360 - o * .5 + 6, 252, 232, 22, 23, "#0b0d0f", 0, 0, 1.4, .86); rough(360 - o * .2, 240, 230, 22, 23, "#4c4842", "#22201d", 4, 1.4, .85); c.save(); rough(360, 228, 228, 22, 23, "#8b857a", "#34302b", 4, 1.4, .85); const g = c.createLinearGradient(50, 0, 670, 0), l = clamp(.12 - tx * .32, 0, .45), r = clamp(.12 + tx * .32, 0, .45); g.addColorStop(0, `rgba(10,12,16,${l})`); g.addColorStop(.5, "rgba(10,12,16,0)"); g.addColorStop(1, `rgba(10,12,16,${r})`); rough(360, 228, 226, 22, 23, g, 0, 0, 1.4, .85); const q = rnd(66); for (let i = 0; i < 16; i++) { const x = 130 + q() * 400, y = 90 + q() * 280; shape([[x, y], [x + 14 + q() * 20, y + q() * 14 - 7], [x + 40 + q() * 20, y + q() * 20 - 10]], 0, "#6f6a60", 2, 1); } c.restore(); }
+function level(tx) { c.beginPath(); c.roundRect(270, 420, 180, 26, 13); c.fillStyle = "#9ccc65"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1b1b1b"; c.stroke(); disc(360 - tx * 66, 433, 10, "#f1ffd9", "#33691e", 2); for (const x of [345, 375]) shape([[x, 422], [x, 444]], 0, "#1b1b1b", 2, 1); }
+function stoneTooth(x, y, hit) { rough(x + 4, y + 6, 27, 7, 71, "#0005"); rough(x, y, 27, 7, 71, "#3f4a55", "#171c21", 3); shape([[x - 12, y - 8], [x, y - 15], [x + 9, y - 3], [x - 3, y + 2]], "#64727f"); if (hit) shape([[x - 20, y - 10], [x, y], [x - 6, y + 18]], 0, "#111", 3, 1); }
+S.roll = (t, m) => {
+  if (m === 0) { const tx = .9 * cos(t * 1.1) * max(0, 1 - t / 5.5); slab(tx); stoneTooth(120, 225); stoneTooth(600, 225); boulder(360, 225, 70, 0, 0); disc(360, 225, 84, 0, "#ffffff55", 2); const s = ease((t - .6) / 3); [["ice", 170, 160], ["ice", 190, 300]].forEach(([e, x, y]) => man(x, y, 0, e)); man(mix(330, 545, s), mix(350, 290, s), -.3, "fire"); man(545, 160, PI, "water"); level(tx); say(abs(tx) < .1 ? "Level. Now it wakes" : "Bring the slab into balance", 360, 408); return; }
+  if (m === 1) { const run = ease(t / 1.6), u = clamp((t - 1) / 2.2), bx = mix(260, 532, u * u), hit = t > 3.2, tx = mix(-.5, 1, ease((t - .4) / 1.4)); slab(hit ? .8 : tx); stoneTooth(120, 225); stoneTooth(600, 225, hit); shape([[260, 225], [bx, 225]], 0, "#5e594f88", 60, 1); const back = hit ? min(40, (t - 3.2) * 60) : 0; boulder(bx - back, 225, hit ? 58 : 72, (bx - back) / 65, 0, hit ? ["#9a5b3c", "#7d452b", "#b97a55"] : undefined); if (hit) for (let i = 0; i < 9; i++) { const a = i * .7 + .3, d = min(1, (t - 3.2) * 1.6), R = 95 + (i * 37) % 70; rough(532 + cos(a) * R * d * .8, 225 + sin(a) * R * d, 11 + i % 3 * 5, 7, i + 5, "#7a746a", "#2a2723", 2); } if (hit && t < 3.6) glow(575, 225, 120, "#fff8e1cc"); [["ice", 300, 110, 505, 95], ["ice", 260, 340, 490, 350], ["water", 180, 150, 440, 118], ["fire", 350, 350, 560, 325]].forEach(([e, x, y, X, Y]) => man(mix(x, X, run), mix(y, Y, run), run < 1 ? 0 : atan2(225 - Y, bx - X), e)); level(hit ? .8 : tx); say(hit ? "The first shell breaks" : "Everybody runs right, and so does the rock", 360, 26); bar(360, 36, 200, hit ? .66 : 1); return; }
+  const a = t * 1.1, px = 360 + cos(a) * 150, py = 228 + sin(a * 2) * 70, nx = 360 + cos(a + .05) * 150, ny = 228 + sin((a + .05) * 2) * 70, tx = cos(t * .8) * .3; slab(tx); stoneTooth(120, 225, 1); stoneTooth(600, 225, 1); for (let i = 0; i < 17; i++) { const q = i * 2.4, R = 60 + i * 11; rough(360 + cos(q) * R * 1.05, 228 + sin(q) * R * .75, 9 + i % 4 * 4, 7, i + 5, ["#7a746a", "#9a5b3c", "#5b6b77"][i % 3], "#2a2723", 2); } pangolin(px, py, atan2(ny - py, nx - px), 1, t); [["ice", 230, 110], ["ice", 500, 340], ["water", 500, 120], ["fire", 225, 335]].forEach(([e, x, y], i) => { man(x, y, atan2(py - y, px - x), e); shots(x, y, nx, ny, e, t + i * .2, .6, 480); }); level(tx); say("What was inside", 360, 26); bar(360, 36, 200, .33 - t * .03, "#ff9800");
+};
+function ice() { ground("ice", () => { c.fillStyle = "#b9e3f0"; c.fillRect(0, 0, W, H); dust(70, 14, ["#c6eaf5", "#aedbea", "#bfe7f3"], 20, 70); const q = rnd(33); for (let i = 0; i < 26; i++) { let x = q() * W, y = q() * H, a = q() * TAU; const l = [[x, y]]; for (let k = 0; k < 5; k++) { a += (q() - .5) * 1.1; x += cos(a) * 26; y += sin(a) * 26; l.push([x, y]); } shape(l, 0, "#ffffffaa", 1.8, 1); } }); }
+function hole(x, y, r, shut = 0) { rough(x, y, r + 7, 11, floor(x), "#f4fcff", "#7fb9cf", 2); rough(x, y, r, 11, floor(x), "#0e4767"); rough(x - 3, y - 3, r * .7, 11, floor(x), "#17628a"); if (shut > 0) { c.globalAlpha = shut; rough(x, y, r + 1, 11, floor(x), "#d9f4ff", "#8fd3f0", 2); c.globalAlpha = 1; } }
+const HOLES = [[150, 110], [560, 95], [595, 340], [180, 355]];
+const pike = s => [360 + cos(s) * 215, 225 + sin(s) * 130];
+S.fish = (t, m) => {
+  ice();
+  if (m === 0) { const s = -t * .55 + 2; fish(u => { const k = s + u / 190; return [330 + cos(k) * 250, 215 + sin(k) * 120]; }, 1.25, .33 + .06 * sin(t), t); hole(360, 235, 26); man(436, 262, PI + .3, "water"); const p = sin(t * 18) * (t > 3.5 ? 3 : 0); shape([[424, 256], [398, 240 + p]], 0, "#6d4c2f", 4, 1); shape([[398, 240 + p], [364, 236]], 0, "#fff", 1.6, 1); man(330, 320, -1.2, "fire"); man(480, 180, 2.4, "ice"); say(t < 3.5 ? "Something passes under the ice" : "It has the bait", 360, 30, 19); return; }
+  if (m === 1) { const s = t * .75, [nx, ny] = pike(s); fish(u => pike(s - u / 180), 1.15, .42, t); const closed = i => clamp((t - 1.2 - i * 1.7) / .6), S0 = [["ice", 260, 130], ["ice", 470, 150], ["ice", 490, 280], ["ice", 270, 300]]; HOLES.forEach(([x, y], i) => { hole(x, y, 27, closed(i)); if (closed(i) === 0) glow(x, y, 40, "#ffffff55"); const [e, px, py] = S0[i], q = clamp((t - .7 - i * 1.7) / .5); man(px, py, atan2(y - py, x - px), i % 2 ? "water" : e); if (q > 0 && q < 1) disc(mix(px, x, q), mix(py, y, q), 10, "#d6f4ff", "#4fb3dc", 3); }); say("Air", 360, 424); bar(360, 432, 200, t < 1.2 ? 1 : 1 - (t - 1.2) / 6, "#4fc3f7"); return; }
+  const up = ease(t / .35); if (t < 1) { glow(360, 230, 230 * (1 - t), "#ffffffcc"); } rough(350, 232, 112, 15, 21, "#0e4767", "#f4fcff", 9, 1.35, .62); c.save(); fish(u => [mix(360, 470, up) - u * .93, 232 + sin(u * .02 + t * 3) * u * .06], 1.12, 0, t); c.restore(); const q = rnd(5); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, d = 1 + min(1, t * 1.6) * .1; at(350 + cos(a) * 156 * d, 232 + sin(a) * 74 * d, a, 1, () => shape([[-12, -10 - q() * 6], [24 + q() * 16, 0], [-10, 9 + q() * 7]], i % 2 ? "#e9f9ff" : "#c9edf9", "#6fb2cb", 2)); } [["fire", 520, 150], ["water", 545, 300], ["ice", 260, 120], ["fire", 330, 345], ["earth", 180, 330]].forEach(([e, x, y], i) => { const by = 232, bx = clamp(x, 300, 440), a = atan2(by - y, bx - x); man(x, y, a, e); if (t > .6) { shots(x, y, bx, by, e, t + i * .13, .45); } }); say("The Breathless, stuck for 8 seconds", 360, 36); bar(360, 46, 230, 1 - t * .05);
+};
+function cave() { ground("cave", () => { c.fillStyle = "#1f3550"; c.fillRect(0, 0, W, H); dust(150, 19, ["#22395a", "#1c304a", "#264065"], 8, 34); const q = rnd(81); for (let i = 0; i < 74; i++) { const e = floor(q() * 4), x = e < 2 ? q() * W : e === 2 ? q() * 26 : W - q() * 26, y = e === 0 ? q() * 24 : e === 1 ? H - q() * 24 : q() * H; if (x < 90 && y < 100) continue; at(x, y, q() * TAU, .7 + q(), () => { shape([[-10, -8], [8, -10], [26, 0], [8, 10], [-10, 8]], ["#4f86b5", "#6fa9d3", "#3f6f9c"][floor(q() * 3)], "#152537", 2); shape([[-6, -4], [8, -6], [22, 0]], 0, "#b9e2f7", 2, 1); }); } }); }
+const SRC = [46, 66], MIR = [[225, 330], [415, 105]], QUE = [600, 300];
+const turnFor = (a, m, b) => { const u = [a[0] - m[0], a[1] - m[1]], v = [b[0] - m[0], b[1] - m[1]], p = hypot(...u), q = hypot(...v); return atan2(u[1] / p + v[1] / q, u[0] / p + v[0] / q); };
+const GOOD = [turnFor(SRC, MIR[0], MIR[1]), turnFor(MIR[0], MIR[1], QUE)];
+/** The way of a ray over the mirrors, each with the angle its flat side looks. */
+function ray(p, d, turns) { const l = [p]; let last = -1; for (let n = 0; n < 5; n++) { let best = 1200, hit = -1; MIR.forEach(([mx, my], i) => { if (i === last) return; const nx = cos(turns[i]), ny = sin(turns[i]), k = d[0] * nx + d[1] * ny; if (abs(k) < .01) return; const s = ((mx - p[0]) * nx + (my - p[1]) * ny) / k, x = p[0] + d[0] * s, y = p[1] + d[1] * s; if (s > 1 && s < best && hypot(x - mx, y - my) < 34) { best = s; hit = i; } }); const qs = ((QUE[0] - p[0]) * d[0] + (QUE[1] - p[1]) * d[1]); if (qs > 0 && qs < best && hypot(p[0] + d[0] * qs - QUE[0], p[1] + d[1] * qs - QUE[1]) < 60) { l.push([p[0] + d[0] * (qs - 64), p[1] + d[1] * (qs - 64)]); return [l, true]; } p = [p[0] + d[0] * best, p[1] + d[1] * best]; l.push(p); if (hit < 0) return [l, false]; const nx = cos(turns[hit]), ny = sin(turns[hit]), k = 2 * (d[0] * nx + d[1] * ny); d = [d[0] - k * nx, d[1] - k * ny]; last = hit; } return [l, false]; }
+function beam(l, a, b, w = 12) { shape(l, 0, a + "55", w * 2.2, 1); shape(l, 0, a, w, 1); shape(l, 0, b, w * .4, 1); }
+function mirror(i, turn) { const [x, y] = MIR[i]; at(x, y, turn, 1, () => { oval(-5, 7, 22, 36, 0, "#0006"); c.fillStyle = "#5c7f9c"; c.strokeStyle = "#13202e"; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-17, -32, 13, 64, 5); c.fill(); c.stroke(); shape([[-5, -36], [3, -28], [3, 28], [-5, 36]], "#e3f8ff", "#13202e", 2.5); }); }
+S.queen = (t, m) => {
+  cave(); const d0 = (() => { const x = MIR[0][0] - SRC[0], y = MIR[0][1] - SRC[1], l = hypot(x, y); return [x / l, y / l]; })();
+  if (m === 0) { queen(QUE[0], QUE[1], .95, t, 1); MIR.forEach((_, i) => mirror(i, GOOD[i] + .7)); c.fillStyle = "#050a18b8"; c.fillRect(0, 0, W, H); disc(...SRC, 26, "#241a14", "#7f98ad", 4); const u = ease(t / 2.6), v = ease((t - 3) / 2.8), A = [mix(690, 420, u), mix(420, 330, u)], B = [mix(385, 78, v), mix(315, 95, v)], has = t < 2.8, [lx, ly] = has ? [A[0] - 16, A[1] - 6] : [B[0] - 14, B[1] - 10]; glow(lx, ly, 150 + sin(t * 9) * 6, "#ffb74dcc"); man(...A, -2.9, "fire"); man(...B, has ? .4 : -2.5, "lava"); const lit = t > 5.9; c.fillStyle = "#3b2a1a"; c.fillRect(lx - 7, ly - 7, 14, 14); disc(lx, ly, 5, "#fff3c4"); if (lit) { glow(...SRC, 150, "#fff3c4ff"); disc(...SRC, 22, "#fff8dc"); } say(has ? "Bring a flame through the snow" : lit ? "The cave is lit" : "Pass it on before it goes out", 360, 40, 19); say("flame", lx, ly - 22, 15, "#ffd54f"); bar(lx, ly - 16, 44, has ? 1 - t / 3 : 1 - (t - 2.8) / 4.4, "#ffb300"); return; }
+  if (m === 1) { const k = ease((t - 1.3) / .8), turns = [GOOD[0], GOOD[1] + .5 * (1 - k)], [l, hit] = ray(SRC, d0, turns), cr = hit ? clamp((t - 2) / 3) : 0, shell = 1 - clamp((t - 5) / .4); glow(...SRC, 70, "#fff3c4cc"); disc(...SRC, 22, "#fff8dc", "#7f98ad", 4); queen(QUE[0], QUE[1], .95, t, shell, cr); beam(l, "#ffd54f", "#fffde7"); if (hit) glow(...l[l.length - 1], 40 + sin(t * 20) * 6, "#ffffffee"); MIR.forEach((_, i) => mirror(i, turns[i])); man(462, 70, 2.4, "fire"); if (t < 1.9) swing(462, 70, 2.4, "fire", max(0, t - .95) || .9); man(330, 340, 0, "water"); man(500, 395, -.8, "lava"); if (shell <= 0) { shots(500, 395, QUE[0], QUE[1], "lava", t, .4); shots(330, 340, QUE[0], QUE[1], "water", t, .4); shots(462, 70, QUE[0], QUE[1], "fire", t, .4); } say(t < 1.3 ? "A swing turns a mirror" : shell > 0 ? "The light melts her shell" : "Now she can be hurt", 330, 442, 19); return; }
+  const turned = ease((t - 4.6) / .7), turns = [GOOD[0], GOOD[1] - .42 * turned], charge = clamp(t / 1.8), qd = (() => { const x = MIR[1][0] - QUE[0], y = MIR[1][1] - QUE[1], l = hypot(x, y); return [x / l, y / l]; })(); disc(...SRC, 22, "#8d8a78", "#7f98ad", 4); const [way] = ray(QUE, qd, turns); if (turned === 0) way[way.length - 1] = SRC; if (t < 1.8) { c.setLineDash([10, 9]); shape(way, 0, "#ff8a80", 3, 1); c.setLineDash([]); glow(QUE[0], QUE[1], 60 + 40 * charge, "#80d8ffaa"); } else beam(way, "#40c4ff", "#fff", 15); queen(QUE[0], QUE[1], .95, t, 1); MIR.forEach((_, i) => mirror(i, turns[i])); const s = ease((t - .7) / .9); man(mix(318, 270, s), mix(215, 150, s), -2.2, "water"); man(mix(140, 95, s), mix(205, 270, s), 2.4, "lava"); man(462, 70, 2.4, "fire"); if (t > 4.2 && t < 5.2) swing(462, 70, 2.4, "fire", t - 4.3); say(t < 1.8 ? "Her ray takes the same way back" : t < 4.6 ? "Off the line!" : "Or turn the mirror, away from the group", 340, 432, 19);
+};
+
+// ================= texts =================
+const B = [
+ { id: "caldera", name: "Old Caldera", bg: "#6b2412", tile: "#e4570f", one: "A tortoise the size of a hill, wading through the rivers of lava. You do not fight her in a place. She is the place.", place: "Lava Lands, along the rivers of lava", wake: "Nobody wakes her. She surfaces once an hour and walks a fixed way through the lava. She passes three banks: there you climb aboard, or you wait for the next hour.",
+  fight: ["The fight is on her shell, while the Fire Lands go by. Who is thrown off washes up on the nearest bank and can climb on again at the next one.", "Vents in the shell blow hot steam. A player who stands on a vent plugs it, but cannot step off without letting it go.", "There is always one more vent open than there are players. Plug all the others and the pressure bursts the last one: a plate flies off and the core lies bare for 10 seconds.", "You choose which vent stays open, so you choose which plate goes. Every plate that is gone leaves less ground to stand on.", "Now and then she dives. Whoever stands on the high middle of the shell is safe."],
+  moments: [["Climb aboard", "She passes a bank of black glass. Everybody who wants to fight steps onto her shell."], ["Plug the vents", "Four players stand on four vents. All pressure goes to the one they leave open."], ["The plate bursts", "For 10 seconds the core lies bare, and everybody leaves their vent to strike."]],
+  nums: ["Lava", "280", "6 plates of 4,000", "4 to 10 players"], leaves: "Lava Talisman, 1 in 5" },
+ { id: "uncast", name: "The Uncast", bg: "#4d3630", tile: "#57302a", one: "Living metal without a shape. It cannot be hurt until it is poured into a mould, and you decide which one.", place: "Fire Lands, the old forge in the Ember Vale", wake: "Feed the crucible. Everybody can throw in iron bars from the smelting job, and a gauge on its rim shows how full it is, for the whole server. At 60 bars it boils over.",
+  fight: ["The floor has four moulds: a hammer, a serpent, a bell and a man. Gates in the channels are opened and closed with E.", "Liquid metal hurts who touches it and cannot be hurt itself. When it fills a mould it sets, and rises in that form.", "Hammer: slow blows on a marked circle. Serpent: fast, circles around players and closes them in. Bell: its rings stun who is still moving.", "A defeated form melts and flows on, and its mould is broken. A form that lives longer than 60 seconds melts too, but heals.", "The mould of the man is always last. It is as small as a player, and has the blows of all the forms you beat."],
+  moments: [["Open a gate", "The metal follows the open gates. This group picks the hammer first."], ["The hammer", "It rises glowing hot and cools while it fights. The ring shows where the next blow lands."], ["As itself", "All other moulds are broken. The last form is small, and knows everything."]],
+  nums: ["Lava", "190", "4 forms of 6,000", "2 to 6 players"], leaves: "Lava Talisman, 1 in 20" },
+ { id: "gale", name: "The Hollow Gale", bg: "#6d5b22", tile: "#a58d45", one: "A boss nobody can see. Only the tall grass shows where it walks, and every step flattens more of that grass.", place: "The Great Plain, the Sea of Grass", wake: "At the nomad camp lies a kite. Fly it in the Sea of Grass and hold E for 60 seconds, while gusts pull at you and crows go for the string.",
+  fight: ["It has no name label and no place on the map. You see grass bend, leaves whirl, and your own hits.", "Grass it walked over stays flat. In flat grass you see nothing, so the longer the fight takes, the blinder you are.", "The kite keeps pointing at it. The one who holds it cannot attack and walks slowly, and can hand it to somebody else.", "Fire burns the grass away. Fire is a bad idea here.", "It pulls in what is loose around it for 3 seconds and then blows it out. Who lies flat in high grass, standing still, is not thrown."],
+  moments: [["Fly the kite", "One holds the string, the others keep the crows away. The wind notices."], ["The grass tells", "A ring of bent grass, a trail of flat grass behind it. Aim ahead of the trail."], ["Bare ground", "Three patches are left. The dashed ring is only drawn for this page: the players have just the kite."]],
+  nums: ["Air", "180", "24,000", "2 to 8 players"], leaves: "Air Talisman, 1 in 20" },
+ { id: "answer", name: "The Answer", bg: "#4f5659", tile: "#a89478", one: "An echo that lives in a canyon. It never attacks. It lets your own past do that.", place: "Stonecrown, a canyon in the Thunder Crags", wake: "Say something in the chat while you are in the canyon. The echo gives back one word that is wrong. Say that word, and it comes.",
+  fight: ["Four seconds after you, a white copy of you walks where you walked and does what you did.", "Your own attacks go straight through the boss. Only the copies can hurt it, and they hurt players too.", "It follows a fixed path. So you shoot at the place where it will be in four seconds, and make sure nobody stands in between by then.", "Stand still and your copy stands still. Panic, and it panics all over your friends.", "Under 60% health the copies follow after 2 seconds, under 30% there are two of everybody."],
+  moments: [["Say the word", "You call hello, and something says hollow. Answer it."], ["Four seconds ago", "Colored players shoot at empty air. Their white copies hit the boss."], ["Two of everybody", "Near the end every mistake comes back twice."]],
+  nums: ["Air", "260", "18,000", "1 to 6 players"], leaves: "Air Talisman, 1 in 5" },
+ { id: "statue", name: "The Twelfth Statue", bg: "#3f3a34", tile: "#6b655c", one: "It only moves when nobody looks at it. And only then is it soft enough to hurt.", place: "Stonecrown, a buried hall next to that of the Mountain King", wake: "In the hall stand eleven plinths with a statue and one that seems no different. Everybody in the hall turns their back for 10 seconds. Then one plinth is empty.",
+  fight: ["Every player sees with a cone of 60 degrees, in the direction of the mouse or the attack stick. The cones are drawn, so everybody sees who looks where.", "Seen, it stands still and nothing hurts it. Unseen, it runs at the nearest player, and one blow takes 80% of your health.", "Stone needs 1.5 seconds to harden. So look away, let it come close, turn around at the last moment and strike in those 1.5 seconds.", "Alone you can do it too, with good nerves. In a group one careless look ruins it for all.", "At half health it goes back among the others, and all twelve change places in the dark. One of them is warm."],
+  moments: [["Turn your back", "Nobody watches the hall for 10 seconds. One statue uses them."], ["Let it come", "Three players look at the wall on purpose while it runs at them."], ["Turn and strike", "The yellow ring is what is left of the 1.5 seconds. After that it is stone again."]],
+  nums: ["Earth", "200", "16,000", "1 to 5 players"], leaves: "Earth Talisman, 1 in 20" },
+ { id: "roll", name: "The Rolling Mountain", bg: "#3c4148", tile: "#8b857a", one: "A great round rock on a slab that hangs in balance. It rolls to where the slab is lowest, and that is where you stand.", place: "Stonecrown, a new ledge on the Eastern Shelf", wake: "The slab must hang level for 10 seconds, with the rock in the middle. Players are weights: spread out. The rock does not like to lie still.",
+  fight: ["The weight of the players tilts the slab. Together you steer the boss by walking.", "Attacks do little to its shell. Let it roll onto one of the four stone teeth at the edge: that breaks a whole layer.", "It crushes who is in the way, so the bait has to step aside late. Too early, and it turns away.", "Pieces that break off stay on the slab, and they have weight too. Each layer it is smaller and quicker, on a slab that is harder to read.", "Inside sits a very angry pangolin. It uncurls, and the last part is an ordinary, fast fight between the rubble."],
+  moments: [["Find the balance", "The bubble in the level shows the tilt. In the middle means that it wakes."], ["Everybody right", "The group runs, the slab tips, and the rock rolls onto the tooth."], ["What was inside", "The last layer is off. It is small, quick and offended."]],
+  nums: ["Earth", "270", "3 layers, then 9,000", "3 to 10 players"], leaves: "Earth Talisman, 1 in 5" },
+ { id: "fish", name: "The Breathless", bg: "#1f4a61", tile: "#b9e3f0", one: "A pike as long as a ship, under the ice of the glacier. You cannot reach it. But it has to breathe.", place: "Frostpeak, the glacier", wake: "Saw a hole in the ice of the glacier and fish in it. The third fish you hook is bitten off the line. Then the ice begins to creak.",
+  fight: ["You only see its shadow. It rams the ice from below: cracks show where, a second before a new hole breaks open.", "It breathes at open holes. Ice magic freezes a hole shut; fire melts it open again, also by accident.", "All holes shut: it runs out of air, breaks through the ice and is stuck for 8 seconds. That is when it can be hurt.", "Every time it breaks through, a big part of the ice is gone for good. Later you fight on floes.", "Who falls into the water is out of reach of friends, and has 5 seconds to get to a hole before the pike does."],
+  moments: [["The bait", "A quiet hole, a line, and a shadow that is much too long."], ["Shut the holes", "Ice bolts freeze the four holes, one by one, while its air runs out."], ["It breaks through", "Stuck in the ice for 8 seconds. Everybody hits it with all they have."]],
+  nums: ["Ice", "280", "30,000", "3 to 10 players"], leaves: "Ice Talisman, 1 in 5" },
+ { id: "queen", name: "The Glass Queen", bg: "#22375a", tile: "#1f3550", one: "She sits in a shell of ice that only light can melt. The mirrors that bring her the light also bring you her answer.", place: "Frostpeak, the crystal cave", wake: "The cave is dark. Bring a flame from the hot spring through the snow. It burns 20 seconds in the same hands, so it must be passed from player to player. Alone you can put it down in two old lanterns on the way.",
+  fight: ["A beam falls into the cave. Six mirrors of ice stand around her. A swing at a mirror turns it by an eighth.", "Lead the beam to her shell for 3 seconds and it melts. Then she can be hurt for 10 seconds.", "Then she shoots back, along exactly the same way, over the same mirrors. A thin red line warns for 2 seconds.", "So a good route brings light in and also leads away from where your group stands. Or somebody turns one mirror at the right moment, and leads her own ray back to her.", "Every time her shell grows back, she moves to another place in the cave and one mirror breaks."],
+  moments: [["Carry the flame", "The first runner is nearly out of time and passes it on, just inside the cave."], ["Lead the light", "One swing turns the last mirror. The beam finds her, and the shell melts."], ["The way back", "The same path, the other way around. Step off the line, or turn the mirror."]],
+  nums: ["Ice", "190", "4 shells, 5,000 each", "2 to 6 players"], leaves: "Ice Talisman, 1 in 20" },
+];
+const LOOK = {
+  caldera: t => { tortoise(122, 112, .52, t); }, uncast: t => { uncastHammer(124, 92, -.5, .72, 1); uncastMan(190, 150, 2.6, .9, 1); uncastSerpent(66, 158, .5, t, 1); }, gale: t => gale(120, 105, 1.25, t), answer: t => answer(120, 105, 1.15, t),
+  statue: () => statue(116, 105, .5, 1.6, .5), roll: t => { boulder(102, 100, 62, t * .8, .3); pangolin(192, 160, -.4, .55, t); }, fish: t => { rough(120, 105, 74, 13, 21, "#0e4767", "#f4fcff", 6, 1.35, .85); fish(u => [208 - u * .97, 105 + sin(u * .03 + t * 2) * (4 + u * .05)], .72, 0, t); }, queen: t => queen(120, 105, 1.05, t, 1, 0),
+};
+
+// ================= page =================
+const $ = s => document.querySelector(s), still_ = matchMedia("(prefers-reduced-motion:reduce)").matches, LONG = 7;
+$("#line").innerHTML = B.map(b => `<a href="#${b.id}"><canvas data-look="${b.id}" width="480" height="440"></canvas><span>${b.name}</span></a>`).join("");
+$("#main").innerHTML = B.map(b => `<section class="boss" id="${b.id}" style="background:${b.bg}"><div class="in"><div class="pic"><canvas data-scene="${b.id}" width="${W * 2}" height="${H * 2}" role="img" aria-label="Moving sketch of ${b.name}"></canvas><div class="moments">${b.moments.map((q, i) => `<button id="${b.id}-${i + 1}" aria-pressed="${!i}">${q[0]}</button>`).join("")}</div><p class="cap">${b.moments[0][1]}</p></div><div><h2>${b.name}</h2><p class="one">${b.one}</p><h3>How it begins</h3><p>${b.wake}</p><h3>The fight</h3><ul>${b.fight.map(f => `<li>${f}</li>`).join("")}</ul><dl>${[["Place", b.place], ["Element", b.nums[0]], ["Level", b.nums[1]], ["Health", b.nums[2]], ["Made for", b.nums[3]], ["Leaves", b.leaves]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div></div></section>`).join("");
+const looks = [...document.querySelectorAll("[data-look]")].map(el => ({ el, g: el.getContext("2d"), b: B.find(b => b.id === el.dataset.look), on: true }));
+const scenes = [...document.querySelectorAll("[data-scene]")].map(el => { const s = { el, g: el.getContext("2d"), b: B.find(b => b.id === el.dataset.scene), m: 0, t: 0, on: false, held: false }, box = el.parentElement, btn = [...box.querySelectorAll("button")]; s.go = m => { s.m = m; s.t = still_ ? 4.6 : 0; btn.forEach((x, i) => x.setAttribute("aria-pressed", i === m)); box.querySelector(".cap").textContent = s.b.moments[m][1]; }; btn.forEach((x, i) => x.onclick = () => { s.held = true; s.go(i); drawScene(s); }); if (still_) s.t = 4.6; return s; });
+function drawScene(s) { c = s.g; c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; c.save(); S[s.b.id](s.t, s.m); c.restore(); }
+function drawLook(k, t) { c = k.g; c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = k.b.tile; c.fillRect(0, 0, 240, 220); dust(26, 7 + k.b.id.length, ["#ffffff0c", "#0000000e"], 5, 18, 240, 220); LOOK[k.b.id](t); man(22, 26, .7, "nature"); }
+const seen = new IntersectionObserver(es => es.forEach(e => { const s = [...looks, ...scenes].find(q => q.el === e.target); s.on = e.isIntersecting; }), { rootMargin: "80px" }); [...looks, ...scenes].forEach(s => seen.observe(s.el));
+let last = 0;
+function frame(now) { const dt = min(.05, (now - last) / 1000); last = now; for (const k of looks) if (k.on) drawLook(k, now / 1000); for (const s of scenes) if (s.on) { s.t += dt; if (s.t > LONG) s.held ? s.t = 0 : s.go((s.m + 1) % 3); drawScene(s); } requestAnimationFrame(frame); }
+const all = () => { looks.forEach(k => drawLook(k, 1)); scenes.forEach(drawScene); };
+all(); if (!still_) requestAnimationFrame(frame); document.fonts?.ready.then(() => still_ && all());
+/** For checking: draws one moment of one boss at one second. */
+window.sketch = (id, m, t) => { const s = scenes.find(q => q.b.id === id); s.m = m; s.t = t; drawScene(s); return s.el; };
+}
+</script>
+</body>
+</html>
