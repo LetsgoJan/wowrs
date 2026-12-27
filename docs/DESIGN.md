@@ -2714,3 +2714,19 @@ None now.
 - Pets: a special reward for level 99 in all 7 elements (for example a golden pet that changes color, or two pets at once).
 - Landmarks: small recognizable places along the long roads and trails (for example a campfire, a lookout
   or a fallen tree), to bring the world to life and help players find their way.
+- Three future bosses for a group, in the open world. Moving sketches and first numbers (a guess, to be tuned) are in
+  docs/sketches/new-bosses.html.
+  - Old Caldera (lava): a tortoise as big as a hill, that wades through the rivers of lava of the Lava Lands. Nobody wakes her: she
+    surfaces once an hour, walks a fixed way and passes three banks where players climb aboard. The fight is on her moving shell. A player who
+    stands on a steam vent plugs it. There is always one more vent open than there are players: with all others plugged, the pressure
+    bursts the last one, a plate flies off and the core can be hurt for 10 seconds. Every lost plate leaves less ground to stand on.
+  - The Hollow Gale (air): a boss nobody can see, in the Sea of Grass of the Great Plain. Only the tall grass that bends shows where it is, and grass it
+    walked over stays flat and shows nothing any more. Holding a kite in the wind for 60 seconds wakes it. In the fight the kite keeps pointing at it;
+    who holds it cannot attack, and can hand it over. Fire burns the grass away.
+  - The Rolling Mountain (earth): a great round rock on a slab that hangs in balance, on a new ledge on the Eastern Shelf of Stonecrown. It wakes when the players
+    keep the slab level for 10 seconds. Their weight tilts the slab, and the rock rolls to the lowest side: so they steer it into the stone teeth
+    at the edge, and each crash breaks off a layer. The pieces stay on the slab and have weight too. Inside is a quick, angry pangolin.
+- The Uncast: a future lava minigame for a group (not an open world boss), in the old forge in the Ember Vale. Players fill the crucible together with iron
+  bars of the smelting job. The living metal cannot be hurt while it is liquid; with gates in the channels (E) the players choose the mould it flows into, and it rises
+  in that form: a hammer, a serpent or a bell. A defeated form breaks its mould. The mould of the man is always last: small, with the
+  blows of all forms before it. Sketch: docs/sketches/new-bosses.html.
