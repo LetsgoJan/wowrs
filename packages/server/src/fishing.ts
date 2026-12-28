@@ -6,10 +6,14 @@ import {
   TOWN_MAP,
   isBlocked,
   landmarkObstacles,
+  mapScenery,
+  sceneryObstacles,
+  sceneryShape,
   tileCenter,
   zoneAt,
   type FishingView,
   type GameMap,
+  type Scenery,
 } from "@prymoris/shared";
 import type { JobFactory, JobGame, JobOutcome, WorkSpot } from "./jobs";
 import type { Random } from "./world";
@@ -20,6 +24,8 @@ import type { Random } from "./world";
 export const BUBBLE_SPOT_RADIUS = FISHING.castRange - BALL_RADIUS - JOB_START_RANGE;
 /** Bubble spots keep at least this distance (units) from each other. */
 const BUBBLE_SPACING = 30;
+/** Bubbles stay this far (units) from what stands or floats there: room for the bubbles themselves, and at a rowboat for its oars. */
+export const bubbleClearance = ({ type }: Scenery): number => (type === "rowboat" ? 24 : 13);
 
 /**
  * The pier tiles where people fish: on the map of the town only the pier of the town itself, not the piers of the
@@ -46,10 +52,11 @@ export function fishingWaters(map: GameMap): { x: number; y: number }[] {
 
 /**
  * Centers of the water tiles where bubble spots can appear: within FISHING.pierReach of a fishing pier tile, and
- * within FISHING.castRange of the center of a fishing pier tile where a ball can stand (not in the lighthouse).
+ * within FISHING.castRange of the center of a fishing pier tile where a ball can stand (not in the lighthouse),
+ * and not on or against a boat, a bollard, ...
  */
 function findFishingWaters(map: GameMap): { x: number; y: number }[] {
-  const obstacles = landmarkObstacles(map);
+  const obstacles = [...landmarkObstacles(map), ...sceneryObstacles(map)];
   const piers = fishingPier(map);
   const isPier = (x: number, y: number) => x >= 0 && x < map.width && piers.has(y * map.width + x);
   // A ball on the center of a tile reaches into the 8 tiles around it (BALL_RADIUS is one tile).
@@ -58,6 +65,8 @@ function findFishingWaters(map: GameMap): { x: number; y: number }[] {
     isPier(x, y) &&
     fitsBetweenTiles(x, y) &&
     obstacles.every((o) => Math.hypot(tileCenter(x) - o.x, tileCenter(y) - o.y) >= o.radius + BALL_RADIUS);
+  const things = mapScenery(map).flatMap((o) => sceneryShape(o).map((c) => ({ ...c, radius: c.radius + bubbleClearance(o) })));
+  const isClear = (x: number, y: number) => things.every((o) => Math.hypot(x - o.x, y - o.y) >= o.radius);
   const castTiles = Math.ceil(FISHING.castRange / TILE_SIZE);
   const inCastRange = (tx: number, ty: number) => {
     for (let dy = -castTiles; dy <= castTiles; dy++) {
@@ -90,7 +99,7 @@ function findFishingWaters(map: GameMap): { x: number; y: number }[] {
         const ex = Math.max(px - cx, 0, cx - (px + TILE_SIZE));
         const ey = Math.max(py - cy, 0, cy - (py + TILE_SIZE));
         if (Math.hypot(ex, ey) <= FISHING.pierReach) {
-          if (inCastRange(tx, ty)) out.push({ x: cx, y: cy });
+          if (isClear(cx, cy) && inCastRange(tx, ty)) out.push({ x: cx, y: cy });
           return;
         }
       }

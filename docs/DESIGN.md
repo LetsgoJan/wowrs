@@ -2390,7 +2390,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   barrel of ale a barrel.
 - Fishing: bubble spots appear in the water within 40 units of the pier of the town, also along its far end, which lies in Eldergrove (not by the
   other piers, such as those of the Driftmoor Coast), and only where a player can stand on that pier within
-  50 units of them, at least 30 units apart.
+  50 units of them, at least 30 units apart, and never on or against the boats (with their oars), bollards and other things there.
   There are always 4 free bubble spots (nobody fishing on them), so they do not run out when many
   players fish: when one is taken or runs out, a new one appears right away. Each lasts 15 seconds. Standing within 50 units of one, E casts the line: a
   bobber floats on it. After 2 to 5 seconds (random) the bobber dips under with a splash for 0.8

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, FISHING, LANDMARKS, TOWN_MAP, TOWN_NAME, placeNameAt, tileCenter, xpForLevel } from "@prymoris/shared";
+import { BALL_RADIUS, FISHING, LANDMARKS, TOWN_MAP, mapScenery, sceneryShape, TOWN_NAME, placeNameAt, tileCenter, xpForLevel } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
-import { BUBBLE_SPOT_RADIUS, FishingGame, FishingWaters, fishingWaters } from "./fishing";
+import { BUBBLE_SPOT_RADIUS, bubbleClearance, FishingGame, FishingWaters, fishingWaters } from "./fishing";
 import { JobSystems } from "./jobGames";
 
 // A pier ("=") into the water ("w"): rows 2 to 4 are pier from x = 3; ground on the left with the spawn.
@@ -23,9 +23,16 @@ describe("fishing waters", () => {
     const lighthouse = LANDMARKS.find((l) => l.type === "lighthouse")!;
 
     it("are along the whole pier of the town, also its far end in Eldergrove, and not by other piers or bridges", () => {
-      expect(waters.length).toBeGreaterThan(300);
+      expect(waters.length).toBeGreaterThan(180);
       expect(waters.every((w) => Math.abs(w.y - 6120) < 170 && w.x > 12900 && w.x < 13700)).toBe(true);
-      for (const place of [TOWN_NAME, "Eldergrove"]) expect(waters.filter((w) => placeNameAt("town", w.x, w.y) === place).length, place).toBeGreaterThan(100);
+      for (const place of [TOWN_NAME, "Eldergrove"]) expect(waters.filter((w) => placeNameAt("town", w.x, w.y) === place).length, place).toBeGreaterThan(80);
+    });
+
+    it("are not on the boats and the bollards along the pier", () => {
+      for (const o of mapScenery(TOWN_MAP)) {
+        const onIt = waters.filter((w) => sceneryShape(o).some((c) => Math.hypot(w.x - c.x, w.y - c.y) < c.radius + bubbleClearance(o)));
+        expect(onIt, `${o.type} at ${o.x}, ${o.y}`).toEqual([]);
+      }
     });
 
     it("are not around the end of the pier, where the lighthouse leaves no room to stand", () => {
