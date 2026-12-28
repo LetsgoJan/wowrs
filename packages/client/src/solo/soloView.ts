@@ -1,14 +1,16 @@
+import type { VisibleProjectile } from "../projectiles";
 import { touchMode } from "../touchMode";
 import { ARENA_MIDDLE, ELEMENTS, COMBAT_STYLES, ELEMENT_COLORS, arenaCamera, elementDamageMultiplier, styleDamageMultiplier, type BallState, type BossBar, type CombatStyle, type Element, type Mark, type SoloBoss } from "@prymoris/shared";
 import { GROUND, type Frame, type SoloArt } from "./art";
 import { at, c, disc, fan, lane, line, mixAngle, paintOn, round } from "./brush";
 import { bonesArt } from "./bonesArt";
 import { hermitArt } from "./hermitArt";
+import { wireArt } from "./wireArt";
 import { LANDED_MS, type SceneNow } from "./sceneBuffer";
 
 /** Draws the arena of a solo boss (see Solo bosses in docs/DESIGN.md): its ground, the warnings, the boss and its health bar. */
 
-const ART: Partial<Record<SoloBoss, SoloArt>> = { hermit: hermitArt, bones: bonesArt };
+const ART: Partial<Record<SoloBoss, SoloArt>> = { hermit: hermitArt, bones: bonesArt, wire: wireArt };
 /** The ground is painted this many times bigger than one unit, so it is sharp when the camera is close. */
 const GROUND_SCALE = 1.6;
 const INVENTORY_WIDTH = 204;
@@ -91,12 +93,18 @@ export class SoloPicture {
     ctx.restore();
   }
 
+  shots(ctx: CanvasRenderingContext2D, shots: readonly VisibleProjectile[]): void {
+    if (!this.art.shot) return;
+    paintOn(ctx);
+    for (const shot of shots) this.art.shot(shot, this.frame);
+  }
+
   /** The health bar of the boss, at the top of the screen. */
   screen(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     paintOn(ctx);
     ctx.save();
     const { x, zoom } = soloCamera({ width, height });
-    drawBar(this.frame.scene.bar, width / 2 + (ARENA_MIDDLE.x - x) * zoom, width, height);
+    drawBar(this.frame.scene.bar, width / 2 + (ARENA_MIDDLE.x - x) * zoom, this.art.note?.(this.frame) ?? null, width, height);
     ctx.restore();
   }
 }
@@ -135,7 +143,7 @@ export function drawChip(x: number, y: number, r: number, { element, style }: { 
 }
 
 /** The name, the health with a line where every part of the fight ends, and what it is weak to now. */
-function drawBar(bar: BossBar, center: number, width: number, height: number): void {
+function drawBar(bar: BossBar, center: number, note: string | null, width: number, height: number): void {
   const small = height < 560 || width < 700;
   const w = Math.min(small ? 220 : 400, width * 0.42);
   // Below the buttons in the corner when they are in the way.
@@ -163,8 +171,9 @@ function drawBar(bar: BossBar, center: number, width: number, height: number): v
     c.fillStyle = "#fffc";
     c.fillRect(x + w * part - 1, y - 2, 2, thick + 4);
   }
-  if (bar.now.length === 0) return;
   const r = small ? 10 : 13;
+  if (note) text(note, center, y + thick + (bar.now.length > 0 ? r * 2 + 28 : 22), small ? 12 : 15, "center");
+  if (bar.now.length === 0) return;
   const label = "Weak to";
   const size = small ? 11 : 14;
   c.font = `bold ${size}px sans-serif`;

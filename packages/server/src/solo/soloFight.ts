@@ -264,7 +264,7 @@ export abstract class SoloFight implements Battle {
   }
 
   /** A step of a script: walk to a point (that can move), until it is `near` it, or `ms` passed. */
-  protected walk(body: Mover, to: () => Point, speed: number, near = 4, ms = Infinity): Step {
+  protected walk(body: Mover, to: () => Point, speed: number, near = 4, ms = Infinity): (dtMs: number) => boolean {
     let left = ms;
     return (dtMs) => {
       left -= dtMs;

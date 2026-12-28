@@ -11,8 +11,8 @@ describe("the projectiles as the client knows them", () => {
     const view = new ProjectileView();
     view.receive(1000, [shot(1), shot(2, { y: 50 })], []);
     expect(view.visible(1500)).toEqual([
-      { x: 150, y: 0, dx: 1, dy: 0, style: "magic", element: "ice" },
-      { x: 150, y: 50, dx: 1, dy: 0, style: "magic", element: "ice" },
+      { x: 150, y: 0, dx: 1, dy: 0, from: { x: 0, y: 0 }, style: "magic", element: "ice" },
+      { x: 150, y: 50, dx: 1, dy: 0, from: { x: 0, y: 50 }, style: "magic", element: "ice" },
     ]);
     view.receive(1600, [], [{ id: 2, time: 1550 }]);
     expect(view.visible(1600).map((p) => p.y)).toEqual([0]);

@@ -22,7 +22,7 @@ export const SOLO_BOSS_NAMES: Record<SoloBoss, string> = {
 };
 
 /** The names of the balls that solo bosses are made of. */
-export const SOLO_BODIES: ReadonlySet<string> = new Set([...Object.values(SOLO_BOSS_NAMES), "Empty House", "Wire Ball", "Wire Spear", "Wire Plasma", "Bone"]);
+export const SOLO_BODIES: ReadonlySet<string> = new Set([...Object.values(SOLO_BOSS_NAMES), "Empty House", "Wire Ball", "Wire Spear", "Wire Plasma", "Wire Post", "Bone"]);
 
 /** Size of the map of an arena (tiles): the floor with a wide edge around it. */
 const WIDTH = 100;

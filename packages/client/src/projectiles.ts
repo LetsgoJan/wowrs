@@ -9,6 +9,8 @@ export interface VisibleProjectile {
   y: number;
   dx: number;
   dy: number;
+  /** Where it was shot. */
+  from: { x: number; y: number };
   style: ProjectileShot["style"];
   element: ProjectileShot["element"];
 }
@@ -42,7 +44,7 @@ export class ProjectileView {
     for (const [id, s] of this.shots) {
       // Beyond the terrain of its shooter it is only seen when it hits someone there (a sea monster).
       if (!projectileFlying(s, t) || t >= (this.endAt.get(id) ?? projectileEndTime(s))) continue;
-      out.push({ ...projectilePosition(s, t), dx: s.dx, dy: s.dy, style: s.style, element: s.element });
+      out.push({ ...projectilePosition(s, t), dx: s.dx, dy: s.dy, from: { x: s.x, y: s.y }, style: s.style, element: s.element });
     }
     return out;
   }

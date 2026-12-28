@@ -6,10 +6,12 @@ import {
   PROJECTILES,
   SOLO_BOSS_NAMES,
   SOLO_PLACES,
+  WIRE_POSTS,
   TICK_MS,
   allStyles,
   arenaDepth,
   elementDamageMultiplier,
+  onWire,
   emptyInventory,
   perElement,
   styleDamageMultiplier,
@@ -19,6 +21,7 @@ import {
   type CombatStyle,
   type Element,
   type SoloBoss,
+  type WireBody,
 } from "@prymoris/shared";
 import type { Ball, SoloChoice } from "../ball";
 import { Game } from "../game";
@@ -155,7 +158,7 @@ export class Bot {
 
   constructor(
     private solo: SoloArena,
-    private plan: (bodies: Ball[], scene: BossScene, me: Ball) => Plan,
+    private plan: (bodies: Ball[], scene: BossScene, me: Ball & { now: number }) => Plan,
     private reaction = 250,
   ) {}
 
@@ -168,7 +171,7 @@ export class Bot {
     this.seen.push({ at: now, scene });
     while (this.seen.length > 1 && this.seen[1].at <= now - this.reaction) this.seen.shift();
     const known = this.seen[0].scene;
-    const plan = this.plan(solo.bodies, known, me);
+    const plan = this.plan(solo.bodies, known, { ...me, now });
     const target = plan.target;
     if (!target) return solo.fight(me.element, me.style, null, this.choose(me, known, now, null, 0, plan));
     const best = bestAgainst(target);
@@ -226,6 +229,38 @@ export function bonesPlan(bodies: Ball[], scene: BossScene, me: Ball): Plan {
   const close = (at: Point) => bodies.some((b) => (loose[b.id] === "crown" ? Math.hypot(b.x - at.x, b.y - at.y) < 50 : false));
   const wheel = (at: Point) => rolls && Math.hypot(at.x - scene.bones!.x, at.y - scene.bones!.y) < 115;
   return { target, ...(white || rolls ? { range: 170 } : {}), danger: (at) => (lies(at) ? 6 : 0) + (close(at) ? 6 : 0) + (wheel(at) ? 9 : 0) };
+}
+
+/** A web that lets the player get everywhere, and leaves no big open place: the posts in the order they are hit. */
+export const GOOD_WEB = [0, 9, 6, 8, 2, 5, 7, 1, 4, 3];
+
+/** How a player plays the fight with the Living Wire: it lays a good web, stays off the wires, and takes the bodies in turns. */
+export function wirePlan(bodies: Ball[], scene: BossScene, me: Ball & { now: number }): Plan {
+  const { building, wires, gaps, angry, spear, short, bodies: kinds, orbs } = scene.wire!;
+  const of = (kind: WireBody) => bodies.find((b) => kinds[b.id] === kind);
+  const all = (["ball", "spear", "plasma"] as const).flatMap((kind) => of(kind) ?? []);
+  const danger = (at: Point, ms: number) => {
+    const far = gaps.far + ((me.now + ms - gaps.at) * gaps.speed) / 1000;
+    let sum = wires.some((wire, i) => onWire(wire, i, far, gaps.width - 14, at, 18)) ? 10 : 0;
+    if (orbs.some((o) => Math.hypot(o.x - at.x, o.y - at.y) < 42)) sum += 5;
+    if (short) for (const [i, a] of all.entries()) if (nearLine(a, all[(i + 1) % all.length], at) < 26) sum += 9;
+    return sum;
+  };
+  if (building) {
+    const next = building.from === null ? GOOD_WEB[0] : GOOD_WEB[(GOOD_WEB.indexOf(building.from) + 1) % GOOD_WEB.length];
+    const post = bodies.find((b) => b.name === "Wire Post" && Math.hypot(b.x - WIRE_POSTS[next].x, b.y - WIRE_POSTS[next].y) < 2);
+    return { target: post ?? null, style: "ranged", danger };
+  }
+  const [ball, lance, plasma] = [of("ball"), of("spear"), of("plasma")];
+  const target = lance && (spear?.stuck || angry.includes(lance.id)) ? lance : plasma && (angry.includes(plasma.id) || !ball) ? plasma : ball;
+  const close = target === plasma && plasma && Math.hypot(plasma.x - me.x, plasma.y - me.y) < 75;
+  return { target: target ?? null, ...(target === plasma && !close ? { style: "ranged" as const } : {}), danger };
+}
+
+function nearLine(a: Point, b: Point, p: Point): number {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(a.x + dx * u - p.x, a.y + dy * u - p.y);
 }
 
 /** How dangerous this place is `ms` from now. */

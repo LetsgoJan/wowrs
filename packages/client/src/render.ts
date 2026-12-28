@@ -300,7 +300,10 @@ export function render(
     const swing = own.swings?.get(b.id);
     if (swing) drawSwing(ctx, b, swing);
   }
-  if (own.projectiles) drawProjectiles(ctx, own.projectiles);
+  if (own.projectiles) {
+    solo?.shots(ctx, own.projectiles);
+    drawProjectiles(ctx, own.projectiles);
+  }
   for (const b of bullets) {
     ctx.beginPath();
     ctx.arc(b.x, b.y, BULLET_RADIUS, 0, Math.PI * 2);

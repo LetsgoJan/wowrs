@@ -3,6 +3,7 @@ import type { Element } from "../elements";
 import type { SoloBoss } from "./arenas";
 import type { BoneKind } from "./bones";
 import type { HermitHouse, Tide } from "./hermit";
+import type { Wire } from "./wire";
 
 /**
  * What a player sees of a fight with a solo boss besides the balls (see Solo bosses in docs/DESIGN.md). The server sends
@@ -71,23 +72,27 @@ export interface HermitScene {
 }
 
 export interface WireScene {
-  wires: readonly (readonly [number, number])[];
-  /** When the power goes on (undefined: it is on). */
+  /** The wires with power, and those that are being laid. */
+  wires: readonly Wire[];
+  laid: readonly Wire[];
+  /** The player lays wires: until when, how many are left, and the post where the next one begins. */
   building?: { until: number; left: number; from: number | null };
-  /** The part of the way along each wire where its gap is, and which way it runs. */
-  gapsFrom: number;
-  gapWidth: number;
-  gapSpeed: number;
-  /** Extra damage of the web (%), with the largest open circle. */
+  /** How far the gaps had come at this time, how fast they run and how wide they are (units). */
+  gaps: { far: number; at: number; speed: number; width: number };
+  /** The extra damage of the web (%), and its largest open circle. */
   bonus: number;
-  open?: readonly [number, number, number];
+  open?: { x: number; y: number; r: number };
   orbs: readonly { id: number; x: number; y: number }[];
-  /** The lines of a short circuit burn from `at` to `until`. */
-  short?: { at: number; until: number };
+  /** The bodies that are there, by the id of their ball. */
+  bodies: Readonly<Record<string, WireBody>>;
   /** The bodies that nobody hit for long. */
   angry: readonly string[];
-  stuck?: boolean;
+  /** The direction the spear points, and whether it is stuck in the rock. */
+  spear?: { a: number; stuck: boolean };
+  /** The lines of a short circuit burn from `at` to `until`. */
+  short?: { at: number; until: number };
 }
+export type WireBody = "ball" | "spear" | "plasma";
 
 export interface BonesScene {
   skeleton: number;

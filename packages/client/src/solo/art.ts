@@ -1,4 +1,5 @@
 import { ARENA_MIDDLE, arenaDepth, type BallState, type Bolt, type Mark, type Ring, type SceneryType, type SoloBoss } from "@prymoris/shared";
+import type { VisibleProjectile } from "../projectiles";
 import type { SceneNow } from "./sceneBuffer";
 import { DRAWINGS } from "../scenery/drawings";
 import { materialFill, type MaterialName } from "../scenery/materials";
@@ -27,6 +28,10 @@ export interface SoloArt {
   body(ball: BallState, frame: Frame): void;
   /** What goes over the balls. */
   over(frame: Frame): void;
+  /** Under a shot of the player. */
+  shot?(shot: VisibleProjectile, frame: Frame): void;
+  /** What the player has to know now, in one line under the bar of the boss. */
+  note?(frame: Frame): string | null;
   bolt(bolt: Bolt, x: number, y: number, frame: Frame): void;
   ring?(ring: Ring, r: number, frame: Frame): void;
   /** Something landed; `u` from 0 to 1. */
