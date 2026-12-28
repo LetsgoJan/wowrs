@@ -213,6 +213,21 @@ export function hermitPlan(bodies: Ball[], scene: BossScene): Plan {
   return { target: target ?? null, ...(under ? { range: 150 } : {}), danger: (at) => front(at) + (wears === "cannon" && Math.hypot(at.x - crab.x, at.y - crab.y) < 122 ? 5 : 0) };
 }
 
+/** How a player that dodges plays the fight with the Wrong Skeleton: always at the weakest bone, and not into what lies on the ground. */
+export function bonesPlan(bodies: Ball[], scene: BossScene, me: Ball): Plan {
+  const { bones, loose, poison, thorns, white, skeleton, stage, dazed } = scene.bones!;
+  // The Winter Bird that rolls: out of its way until it lies dazed.
+  const rolls = skeleton === 4 && stage === 2 && !dazed;
+  const near = (b: Ball) => Math.hypot(b.x - me.x, b.y - me.y);
+  const skull = bodies.find((b) => loose[b.id] === "crown" && scene.bones!.stage !== 3 && near(b) < 130);
+  const whole = bodies.filter((b) => bones.includes(b.id) && !b.ward?.untouchable);
+  const target = skull ?? whole.sort((a, b) => a.health + near(a) * 2 - b.health - near(b) * 2)[0] ?? null;
+  const lies = (at: Point) => [...poison, ...thorns].some((p) => Math.hypot(p.x - at.x, p.y - at.y) < 26);
+  const close = (at: Point) => bodies.some((b) => (loose[b.id] === "crown" ? Math.hypot(b.x - at.x, b.y - at.y) < 50 : false));
+  const wheel = (at: Point) => rolls && Math.hypot(at.x - scene.bones!.x, at.y - scene.bones!.y) < 115;
+  return { target, ...(white || rolls ? { range: 170 } : {}), danger: (at) => (lies(at) ? 6 : 0) + (close(at) ? 6 : 0) + (wheel(at) ? 9 : 0) };
+}
+
 /** How dangerous this place is `ms` from now. */
 function danger(scene: BossScene, at: Point, now: number, ms: number): number {
   let sum = 0;

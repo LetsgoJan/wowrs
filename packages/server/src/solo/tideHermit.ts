@@ -124,7 +124,7 @@ export class TideHermit extends SoloFight {
       const y = bottom - ((this.now - wave.from) * BREAKER_SPEED) / 1000;
       if (!wave.passed && y <= player.y) {
         wave.passed = true;
-        if (Math.abs(player.x - wave.low) > BREAKER_LOW) this.hurt(250, "water");
+        if (Math.abs(player.x - wave.low) > BREAKER_LOW) this.hurt(220, "water");
       }
       return y > spot(0, -20).y;
     });
@@ -215,10 +215,10 @@ export class TideHermit extends SoloFight {
       return;
     }
     const close = distance(this.crab, this.at()) < 120;
-    for (let i = 0; i < (close ? 4 : 2); i++) {
-      const gap = angleTo(this.crab, this.at()) + this.pick([-1, 1]) * this.random(0.3, 0.75);
-      this.ring(this.crab, 190, [gap], 0.27, "sound", { damage: 200, element: "water" });
-      yield close ? 550 : 1150;
+    for (let i = 0; i < (close ? 3 : 2); i++) {
+      const gap = angleTo(this.crab, this.at()) + this.pick([-1, 1]) * this.random(0.25, 0.65);
+      this.ring(this.crab, 180, [gap], 0.28, "sound", { damage: 200, element: "water" });
+      yield close ? 750 : 1300;
     }
     this.guards = false;
     yield 900;

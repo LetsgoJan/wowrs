@@ -98,7 +98,7 @@ export class BonePitWindow {
     this.build.disabled = !complete(this.chosen);
     this.list.replaceChildren(
       ...(countBones(this.bones) === 0 ? [element("p", "", "You have no bones yet.")] : []),
-      ...BONE_KINDS.map((kind) => boneRow(kind, "", [...bonesOf(this.bones, kind).map((b) => element("span", "bone", `Level ${b.level} × ${b.count}`)), element("span", "from", fromText(kind))])),
+      ...BONE_KINDS.map((kind) => boneRow(kind, "", [...bonesOf(this.bones, kind).map((b) => element("span", "bone", `Level ${b.level} (×${b.count})`)), element("span", "from", fromText(kind))])),
     );
   }
 
@@ -108,7 +108,7 @@ export class BonePitWindow {
     if (own.length === 0) return [element("span", "from", `You have none. ${fromText(kind)}`)];
     return own.map(({ level }) => {
       const left = leftFor(this.bones, this.skeleton, this.chosen, socket, level);
-      const el = button("", `${level} × ${left}`, () => this.pick(socket, level));
+      const el = button("", `Level ${level} (×${left})`, () => this.pick(socket, level));
       el.setAttribute("aria-pressed", String(this.chosen[socket] === level));
       el.setAttribute("aria-label", `Level ${level}, ${left} left`);
       el.disabled = left <= 0;

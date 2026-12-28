@@ -4,7 +4,7 @@ import { distanceToSpot } from "../jobs";
 import type { Quest, QuestAction, QuestWorld } from "../quests";
 
 /** The bosses that can be fought already. */
-const BUILT: ReadonlySet<SoloBoss> = new Set(["hermit"]);
+const BUILT: ReadonlySet<SoloBoss> = new Set(["hermit", "bones"]);
 
 /**
  * The things in the world where the solo bosses begin (see Solo bosses in docs/DESIGN.md). E there, held for some of

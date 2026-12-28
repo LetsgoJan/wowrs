@@ -22,6 +22,8 @@ export interface SoloArt {
   ground(): void;
   /** What moves on the ground, under the warnings and the balls. */
   under(frame: Frame): void;
+  /** The boss, when it is not one ball: over the warnings, under the balls. */
+  figure?(frame: Frame): void;
   body(ball: BallState, frame: Frame): void;
   /** What goes over the balls. */
   over(frame: Frame): void;

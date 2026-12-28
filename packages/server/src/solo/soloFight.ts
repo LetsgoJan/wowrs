@@ -33,6 +33,11 @@ export interface Point {
   y: number;
 }
 
+/** What the fight moves: a ball, or the middle of something with more than one ball. */
+export interface Mover extends Point {
+  radius: number;
+}
+
 /** What an attack does when it hits. */
 export interface Blow {
   damage: number;
@@ -254,12 +259,12 @@ export abstract class SoloFight implements Battle {
   }
 
   /** Moves a body, but not off the floor. */
-  protected put(body: Ball, x: number, y: number): void {
+  protected put(body: Mover, x: number, y: number): void {
     Object.assign(body, insideArena(this.boss, x, y, Math.min(body.radius, 40)));
   }
 
   /** A step of a script: walk to a point (that can move), until it is `near` it, or `ms` passed. */
-  protected walk(body: Ball, to: () => Point, speed: number, near = 4, ms = Infinity): Step {
+  protected walk(body: Mover, to: () => Point, speed: number, near = 4, ms = Infinity): Step {
     let left = ms;
     return (dtMs) => {
       left -= dtMs;
@@ -274,7 +279,7 @@ export abstract class SoloFight implements Battle {
   }
 
   /** A step of a script: rush in a straight line; who is in the way is hit, once. */
-  protected rush(body: Ball, a: number, far: number, speed: number, wide: number, blow: Blow): Step {
+  protected rush(body: Mover, a: number, far: number, speed: number, wide: number, blow: Blow | null): Step {
     let left = far;
     let hit = false;
     return (dtMs) => {
@@ -283,7 +288,7 @@ export abstract class SoloFight implements Battle {
       this.put(body, body.x + Math.cos(a) * step, body.y + Math.sin(a) * step);
       left -= step;
       const player = this.player();
-      if (!hit && player && covers({ shape: "lane", ...before, a, l: step, w: wide }, player, player.radius * TOUCH)) {
+      if (blow && !hit && player && covers({ shape: "lane", ...before, a, l: step, w: wide }, player, player.radius * TOUCH)) {
         hit = true;
         this.hurt(blow.damage, blow.element);
       }
@@ -293,7 +298,8 @@ export abstract class SoloFight implements Battle {
 
   /** How far it is from here to the edge of the floor in this direction. */
   protected toEdge(from: Point, a: number, radius: number): number {
-    for (let far = 0; far < 900; far += 8) {
+    // It can begin a bit too close to the edge itself.
+    for (let far = 40; far < 900; far += 8) {
       const at = { x: from.x + Math.cos(a) * far, y: from.y + Math.sin(a) * far };
       if (distance(at, insideArena(this.boss, at.x, at.y, radius)) > 2) return far;
     }

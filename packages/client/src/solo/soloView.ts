@@ -2,12 +2,13 @@ import { touchMode } from "../touchMode";
 import { ARENA_MIDDLE, ELEMENTS, COMBAT_STYLES, ELEMENT_COLORS, arenaCamera, elementDamageMultiplier, styleDamageMultiplier, type BallState, type BossBar, type CombatStyle, type Element, type Mark, type SoloBoss } from "@prymoris/shared";
 import { GROUND, type Frame, type SoloArt } from "./art";
 import { at, c, disc, fan, lane, line, mixAngle, paintOn, round } from "./brush";
+import { bonesArt } from "./bonesArt";
 import { hermitArt } from "./hermitArt";
 import { LANDED_MS, type SceneNow } from "./sceneBuffer";
 
 /** Draws the arena of a solo boss (see Solo bosses in docs/DESIGN.md): its ground, the warnings, the boss and its health bar. */
 
-const ART: Partial<Record<SoloBoss, SoloArt>> = { hermit: hermitArt };
+const ART: Partial<Record<SoloBoss, SoloArt>> = { hermit: hermitArt, bones: bonesArt };
 /** The ground is painted this many times bigger than one unit, so it is sharp when the camera is close. */
 const GROUND_SCALE = 1.6;
 const INVENTORY_WIDTH = 204;
@@ -59,6 +60,7 @@ export class SoloPicture {
     this.art.under(this.frame);
     for (const mark of scene.marks) if (time >= mark.from) drawMark(mark, (time - mark.from) / (mark.at - mark.from));
     for (const mark of landed) if (time >= mark.at) this.art.landed?.(mark, (time - mark.at) / LANDED_MS, this.frame);
+    this.art.figure?.(this.frame);
     ctx.restore();
   }
 

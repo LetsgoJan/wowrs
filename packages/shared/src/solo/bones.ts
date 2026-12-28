@@ -124,3 +124,21 @@ export function parseBoneBank(value: unknown): BoneBank {
 export function leavesBones(name: string): boolean {
   return boneOf(name) !== null && NPC_TYPES.some((t) => t.name === name);
 }
+
+/** It takes this long to fall apart and get up in the wrong way (ms). */
+export const APART_MS = 3000;
+
+/** How big a skeleton is, compared to its drawing. */
+export const SKELETON_SCALE = 0.8;
+/** Where the bones are, from the middle of the skeleton with its front to the right: head, front, hind and tail. */
+export const BONE_SPOTS = [[96, 0], [42, 0], [-56, 0], [-118, 0]] as const;
+/** The same when it put itself together in the wrong way, for each of the skeletons. */
+export const WRONG_SPOTS = [
+  [[-104, 0], [42, 0], [-56, 0], [140, 0]],
+  [[-178, 0], [-20, 0], [54, 0], [-118, 0]],
+  [[104, 62], [42, 0], [-56, 0], [-118, 0]],
+  [[176, 0], [-46, 0], [6, 0], [106, 0]],
+  [[62, 26], [-28, 62], [-60, -26], [30, -64]],
+] as const;
+/** How fast the Winter Bird turns when it is a wheel (radians per second). */
+export const WHEEL_TURN = 2.2;

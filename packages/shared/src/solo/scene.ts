@@ -94,15 +94,27 @@ export interface BonesScene {
   /** 0: as it was built, 1: falling apart, 2: the wrong way, 3: the last skull. */
   stage: 0 | 1 | 2 | 3;
   since: number;
-  /** What is broken: head, front, hind, tail. */
-  broken: readonly boolean[];
-  body: string;
-  poison?: readonly { x: number; y: number; r: number }[];
-  thorns?: readonly { x: number; y: number }[];
-  rocks?: readonly { x: number; y: number; r: number }[];
-  ring?: readonly { angle: number; bone: BoneKind }[];
+  /** The middle of the skeleton. */
+  x: number;
+  y: number;
+  /** The balls of its bones, in the order of the sockets; null: that one is broken. */
+  bones: readonly (string | null)[];
+  /** What else a ball is: a skull that follows the player, or a bone of the ring around the last skull. */
+  loose: Readonly<Record<string, BoneKind>>;
+  poison: readonly Point[];
+  thorns: readonly Point[];
+  rocks: readonly Point[];
+  /** Nothing of it shows but its shadow. */
   white?: boolean;
   dazed?: boolean;
+  /** It jumps. */
+  leaps?: boolean;
+  /** The head is not where it belongs: it lies here, or flies. */
+  head?: Point;
+}
+interface Point {
+  x: number;
+  y: number;
 }
 
 /** A shot in the air of the Stopped Hour, where the time itself can stop or turn back. */
