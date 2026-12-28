@@ -37,20 +37,21 @@ const at = (type: LandmarkType, tileX: number, tileY: number, label?: string): L
   ...(label ? { label } : {}),
 });
 
-/** The middle of the square of the town (in units): the fountain stands there. */
-export const SQUARE_CENTER = { x: 14490, y: 6130 };
+/** The middle of the square of the town (in units), also of the star in its paving: the fountain stands there. */
+export const SQUARE_CENTER = { x: 14495, y: 6135 };
 
 /**
  * The market: stalls on the grass around the square, three between every two streets, facing the square, each with
- * another look than its neighbours.
+ * another look than its neighbours. Its middle is half a tile from that of the square: there every stall leaves room to walk by.
  */
+const MARKET_CENTER = { x: 14490, y: 6130 };
 const MARKET: Landmark[] = [0, 1, 2, 3].flatMap((quarter) =>
   [24, 45, 66].map((degrees, i) => {
     const angle = ((quarter * 90 + degrees) * Math.PI) / 180;
     return {
       type: "marketStall" as const,
-      x: Math.round(SQUARE_CENTER.x + Math.sin(angle) * 218),
-      y: Math.round(SQUARE_CENTER.y - Math.cos(angle) * 218),
+      x: Math.round(MARKET_CENTER.x + Math.sin(angle) * 218),
+      y: Math.round(MARKET_CENTER.y - Math.cos(angle) * 218),
       radius: RADIUS.marketStall,
       blocking: true,
       look: (quarter * 3 + i) % MARKET_STALL_LOOKS,

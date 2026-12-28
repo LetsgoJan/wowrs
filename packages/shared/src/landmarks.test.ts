@@ -5,6 +5,7 @@ import { TOWN_MAP, MAPS } from "./maps";
 import { playerSpawnPoint, tileCenter } from "./map";
 import { isBlockedAt, terrainAtPoint } from "./terrainShape";
 import { LANDMARKS, MARKET_STALL_LOOKS, landmarkObstacles, mapLandmarks } from "./landmarks";
+import { TOWN_SCENERY } from "./sceneryPlaces";
 import { mapObstacles } from "./workObjects";
 
 describe("the landmarks of the starter town", () => {
@@ -56,6 +57,13 @@ describe("the landmarks of the starter town", () => {
     const fountain = LANDMARKS.find((l) => l.type === "fountain")!;
     expect(terrainAtPoint(TOWN_MAP, fountain.x, fountain.y)).toBe("flagstones");
     for (const l of stalls) expect(terrainAtPoint(TOWN_MAP, l.x, l.y)).toBe("lightGrass");
+  });
+
+  it("the fountain stands exactly in the middle of the star in the paving", () => {
+    const [, middle, spots] = TOWN_SCENERY.find(([name]) => name === "The square")!;
+    const [, x, y] = spots.find(([type]) => type === "rosette")!;
+    const fountain = LANDMARKS.find((l) => l.type === "fountain")!;
+    expect([fountain.x, fountain.y]).toEqual([tileCenter(middle[0] + x), tileCenter(middle[1] + y)]);
   });
 
   it("the well has a path to the street", () => {
