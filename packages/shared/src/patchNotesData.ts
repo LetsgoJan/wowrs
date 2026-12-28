@@ -182,5 +182,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-27",
     "title": "Special places built anew",
     "text": "Special places\n- Almost every special place in the world looks new: villages, camps, ruins, caves, altars and many more.\n- Each place has its own objects now, such as huts, statues, skeletons, crystals and thrones.\n- Shipwrecks look like ships that really broke in two.\n- Some things move: the sails of the windmill turn, fires burn and hot springs steam.\n- Roads now fit the bridges and gates they lead to.\n\nGood to know\n- Most big objects now stop you, creatures and shots. Use them as cover in a fight.\n- Small things, such as flowers and bones, do not stop you.\n\nQuest: Forty Paces\n- The Grey Gull is a whole new shipwreck. Search her where she broke in two: her hold is open there."
+  },
+  {
+    "version": "0.0.35",
+    "date": "2026-12-28",
+    "title": "Bosses to fight alone",
+    "text": "New bosses\n- There are new bosses that you fight alone, each in its own arena.\n- The Tide Hermit (level 50) waits under the boat at the whale bones on the beach.\n- The Living Wire (level 90) comes to who dares to touch the iron rod near Thunder Peak.\n- Another one, level 100, is well hidden. Listen for the ticking.\n- Look at what a boss is weak to at the top of the screen, and change your element and combat style often.\n- You hardly heal by yourself in these fights, so bring health potions.\n\nBones\n- Creatures sometimes leave a bone. It goes to your own bone bank and takes no room in your inventory.\n- Take your bones to the Bone Pit in the quarry, and find out what you can do with them.\n\nAlso new\n- The elements have a new order, so keys 1 to 7 changed. Each element is now strong against the next one in the row.\n- Fishing bubbles no longer appear on top of the boats at the pier."
   }
 ];
