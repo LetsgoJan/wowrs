@@ -2,6 +2,7 @@ import "./style.css";
 import {
   JOIN_ERROR_TEXT,
   MAPS,
+  inscriptionNear,
   TELEPORT_HINT,
   placeNameAt,
   parseServerMessage,
@@ -744,6 +745,9 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   const hints: ActionHint[] = session.actionHint ? [{ text: hintText(session.actionHint) }] : [];
   if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: hintText(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
   if (session.askedToTrade !== null) hints.push({ text: hintText(`Press {trade} to trade with ${session.askedToTrade}`) });
+  // The worn letters of an old stone: the first line goes on top.
+  const inscription = inscriptionNear(MAPS[session.shownMapId!], me.x, me.y);
+  for (const text of [...(inscription ?? [])].reverse()) hints.push({ text });
   return hints;
 }
 

@@ -106,6 +106,10 @@ const ELDERGROVE: Place[] = [
   ["Ancient tree", [842, 824], [
     ...ring("flowers", 11, 17, { looks: 3, turn: 0, from: 8 }), ...ring("mushrooms", 9, 13.5, { looks: 5, turn: 30 }), ...ring("flowers", 14, 31, { looks: 3, turn: 0, from: 20 }), ["mushroomRing", -26, 12], ["mushroomRing", 14, -31, 0, 40, 0.8], ["feathers", -12, 20], ["pebbles", 20, 9], ["pebbles", -18, -13],
   ]],
+  // For Speedy and Afator, the first players who defeated the Eldergrove Ancient (see inscriptions.ts).
+  ["Overgrown statues", [783, 920], [
+    ["pebbles", 5, 4], ["flowers", -4.5, 4.5, 1, 0, 0.6], ["statue", -2.5, 1.5, 5, 140], ["statue", 3, -2, 6, 130], ["oldPlaque", 3.5, 3.5, 0, -42], ["mushrooms", 6.5, -3, 1, 0, 0.6], ["mushrooms", -4.5, -0.5, 3, 50, 0.6],
+  ]],
   ["Witch's hut", [750, 985], [
     ["mushroomRing", 14, -13], ["witchHut", 0, -6, 0, 90], ["cauldron", 1, 6], ["garden", 14, -2, 2, 90, 0.9], ["garden", 14, 6, 0, 90, 0.85], ["cart", 8, 8, 5, 30], ["skullPole", -7, 1], ["skullPole", 6, 1], ["lantern", -5, 10, 2], ["barrel", 7, -6], ["deadTree", -11, -9, 0, 0, 0.9], ["deadTree", 7, 14, 2, 80, 0.7], ["mushrooms", -8, -13, 1], ["mushrooms", 8, -10, 0], ["mushrooms", -5, 13, 3], ["lilies", -14, 5], ["reeds", -10, 1], ["reeds", -19, 8, 1], ["bones", 5, 10, 1, 0, 0.8],
     ["fence", 18, 9, 2, 90], ["fence", 18, 3, 2, 90], ["fence", 18, -3, 2, 90],

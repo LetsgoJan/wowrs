@@ -60,6 +60,7 @@ export const SOLID = {
   campfire: round(17),
   bonfire: round(34),
   signpost: round(5),
+  oldPlaque: row(-9, 0, 9, 0, 6),
   banner: round(5),
   rug: [],
   target: row(0, -11, 0, 11, 6),

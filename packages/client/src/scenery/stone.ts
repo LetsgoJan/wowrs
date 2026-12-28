@@ -16,8 +16,17 @@ const circleLine = (p: Pen, r: number, width: number, color: string) => {
 };
 /** The light and the stone around the altar of water, ice, air, earth, nature, lava and fire. */
 const ALTAR_GLOWS = [["#57b8f2", "#8f9a9e"], ["#a9ecff", "#a9b8c2"], ["#f3f6fa", "#a6a69c"], ["#e0a75c", "#7f7364"], ["#8ce36a", "#7d8a70"], ["#ff7a24", "#5b4d49"], ["#ffc23d", "#6b5750"]] as const;
-const STATUE = [C.STONE, "#c9c5ba", "#7f8f6a", "#c9a95a", "#5c5766"];
-/** 0 a warrior, 1 an angel, 2 a snake, 3 a king of gold, 4 dark. */
+const STATUE = [C.STONE, "#c9c5ba", "#7f8f6a", "#c9a95a", "#5c5766", "#8f9182", "#969385"];
+/** Moss on the corners of the foot of a statue, and a strand of ivy across it. */
+const overgrown = (p: Pen, look: number) => {
+  const s = look === 5 ? 1 : -1;
+  p.high(1).leaves(s * 16, 15, 6.5, C.MOSS, look).leaves(s * -17, 12, 4.5, C.MOSS, look + 1).leaves(s * -16, -16, 4, C.MOSS, look + 2).high(0);
+  const ivy = [s * 19, 8, s * 12, 9, s * 7, 4, s * 2, 6, s * -5, 3, s * -9, 6];
+  p.line(ivy, 1.2, "#3f5a26");
+  for (let i = 0; i < ivy.length; i += 2) p.high(1).leaves(ivy[i], ivy[i + 1], 2.6, C.LEAF, look + i, 0.5);
+  p.high(0);
+};
+/** 0 a warrior, 1 an angel, 2 a snake, 3 a king of gold, 4 dark, 5 an archer and 6 a mage, both a little overgrown. */
 const statue = (p: Pen, look: number) => {
   const color = STATUE[look % STATUE.length];
   p.of("rock").high(4).box(0, 0, 42, 42, tinted(color, 0.72)).high(3).box(0, 0, 34, 34, tinted(color, 0.9)).high(9);
@@ -30,6 +39,13 @@ const statue = (p: Pen, look: number) => {
   if (look === 1) for (const s of [-1, 1]) p.smooth([s * 4, -2, s * 16, -13, s * 25, -5, s * 21, 6, s * 13, 6, s * 5, 5], tinted(color, 1.1), 0.3);
   p.oval(0, 1, 13, 8, color).high(5).ball(0, 0, 6, tinted(color, 1.12));
   if (look === 0 || look === 4) p.horn(12, 10, 14, -19, 3.4, 1.4, tinted(color, 1.2)).box(13, 5, 9, 2.4, color).disc(-13, 4, 7, tinted(color, 0.95));
+  if (look === 5) {
+    // A bow held out in front, with an arrow on it.
+    p.high(5).horn(-9, -3, -3, -13, 4, 2.6, color).horn(9, -2, 1, -9, 4, 2.6, color).rod([-16, -9, -9, -15, 0, -17, 9, -15, 16, -9], 2.4, tinted(color, 1.2)).high(0);
+    p.line([-16, -9, 0, -7, 16, -9], 0.7, tinted(color, 0.6)).line([0, -4, 0, -21], 1.3, tinted(color, 1.3));
+  }
+  if (look === 6) p.high(5).horn(10, -1, 13, -9, 4, 2.6, color).rod([14, 11, 13, -17], 2.6, tinted(color, 1.2)).ball(13, -17, 4, tinted(color, 1.3)).horn(-10, -1, -12, -10, 4, 2.4, color);
+  if (look === 5 || look === 6) overgrown(p, look);
   if (look === 3) around(6, (a) => p.ball(Math.cos(a) * 5, Math.sin(a) * 5, 1.4, "#ffe28a")), p.rod([13, -14, 13, 14], 3, tinted(color, 1.2)).ball(13, -14, 3.6, "#d6404c");
   p.high(0);
 };
@@ -90,6 +106,12 @@ export const STONES: Record<string, Drawing> = {
     p.horn(-32, -5, -10, -9, 8, 7, C.STONE).horn(-32, 6, -12, 10, 8, 7, C.STONE);
     p.smooth([-8, -14, 14, -16, 26, -9, 26, 10, 12, 16, -8, 13], tinted(C.STONE, 1.08), 0.3).horn(18, 13, 34, 25, 7, 5, C.STONE).ball(44, 3, 10, tinted(C.STONE, 1.1)).high(0);
     p.disc(47, 0, 1.4, C.DARK).disc(47, 6, 1.4, C.DARK).high(3).horn(22, -20, 58, -28, 5, 1.6, tinted(C.STONE, 1.2)).leaves(0, 6, 7, C.MOSS, 4).leaves(-46, -12, 6, C.MOSS, 5).high(0);
+  } },
+  // A slanting stone with worn letters, half under the moss (see inscriptions.ts in shared).
+  oldPlaque: { reach: 26, draw: (p) => {
+    p.of("rock").high(2).box(0, 1, 32, 17, tinted(C.STONE, 0.7)).high(4).poly([-14, -6, 6, -6.6, 9, -4.6, 14, -5, 14, 6, -14, 6], tinted(C.STONE, 1.08), 0.2).of().high(0);
+    for (const [y, words] of [[-2.8, [-10, -6, -4, 1]], [0.4, [-9, -3, 0, 3, 5, 9]], [3.4, [-10, -8, -5, 2]]] as const) for (let i = 0; i < words.length; i += 2) p.line([words[i], y, words[i + 1], y], 1, see("#2f2b24", 0.6));
+    p.high(1).leaves(12, 6, 4.6, C.MOSS, 3).leaves(-14, -5, 3.4, C.MOSS, 6).leaves(8, 8, 3, C.LEAF, 7).high(0);
   } },
   // Broken blocks. 0 grey, 1 burnt, 2 snow, 3 yellow sandstone.
   rubble: { reach: 40, draw: (p, look) => {

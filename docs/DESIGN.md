@@ -546,7 +546,7 @@
 - Trails lead somewhere: to a place, to another trail, or to a lair. A lair is a clearing at the end of a trail where always the same kind of creature lives.
 - Every place is built of its own objects (packages/shared/src/scenery.ts): huts, tents, wrecks, statues, skeletons, crystals, mushrooms and many more, about 140 types, most with several
   looks. Where they stand is in packages/shared/src/sceneryPlaces.ts, the ground under them in packages/shared/scripts/placesTerrain.cjs (which draws last, over all other land), and how they
-  are drawn in packages/client/src/scenery/. They are only scenery: nothing can be done with them.
+  are drawn in packages/client/src/scenery/. They are only scenery: nothing can be done with them, only an old stone with letters can be read (see Eldergrove).
   - Big and high objects block, with circles that follow their shape (see Collisions). Flat and small things (flowers, bones, rugs, webs, planks) do not.
   - They never stand where a creature or a person appears, and never close anything off: whatever could be reached without them can be reached with them.
   - Nothing of it blocks around the ancient tree and on Frelyord. In the fishing village stands none of it: it has its own boats, racks and nets.
@@ -660,6 +660,9 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
     in the middle of the forest, west of the river. It can wake up (see The Eldergrove Ancient);
   - the forest lake, with the fishing pier of the town, and the abandoned lumber camp, deep in the west;
   - the Witch's Hut, Mushroom Hollow, the Fallen Giant, the Moonwell, the Forgotten Graves, the Scorched Grove and the Treehouses;
+  - two overgrown statues, southwest of the grove where a trail of moss meets the forest: an archer and a mage, for Speedy and Afator, the first players who defeated
+    the Eldergrove Ancient. The stone in front of them only hints at it: whoever stands close to it (within 45 units of its middle) reads its worn letters above the own
+    name, "SP··DY and AF·T·R" and "First to still the old heart of the forest". Nothing else in the game tells what they are for. They have no name on the map;
   - the Webwood with Giant Spiders, the Seat of the Forest Guardian, the Boar Wallow with Dire Boars, and Goblin Village with ordinary Goblins, close to the town.
 - NPCs: near the town Baby creatures, Goblins, Mosquitoes, Crows and Frogs; further west Wolves, Ents, Bog Trolls, Dire Boars, Mountain Trolls and Elder Ents.
   There are none near the ancient tree. Three Ancient Ents come on top of these (see below).
