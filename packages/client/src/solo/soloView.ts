@@ -5,12 +5,13 @@ import { GROUND, type Frame, type SoloArt } from "./art";
 import { at, c, disc, fan, lane, line, mixAngle, paintOn, round } from "./brush";
 import { bonesArt } from "./bonesArt";
 import { hermitArt } from "./hermitArt";
+import { hourArt } from "./hourArt";
 import { wireArt } from "./wireArt";
 import { LANDED_MS, type SceneNow } from "./sceneBuffer";
 
 /** Draws the arena of a solo boss (see Solo bosses in docs/DESIGN.md): its ground, the warnings, the boss and its health bar. */
 
-const ART: Partial<Record<SoloBoss, SoloArt>> = { hermit: hermitArt, bones: bonesArt, wire: wireArt };
+const ART: Record<SoloBoss, SoloArt> = { hermit: hermitArt, bones: bonesArt, wire: wireArt, hour: hourArt };
 /** The ground is painted this many times bigger than one unit, so it is sharp when the camera is close. */
 const GROUND_SCALE = 1.6;
 const INVENTORY_WIDTH = 204;
@@ -26,7 +27,7 @@ function groundOf(boss: SoloBoss): HTMLCanvasElement {
     ctx.scale(GROUND_SCALE, GROUND_SCALE);
     ctx.translate(-GROUND.x, -GROUND.y);
     paintOn(ctx);
-    ART[boss]!.ground();
+    ART[boss].ground();
     grounds.clear(); // only the arena of now
     grounds.set(boss, canvas);
   }
@@ -47,7 +48,7 @@ export class SoloPicture {
 
   constructor(now: SceneNow, balls: readonly BallState[], me: { x: number; y: number } | null, time: number) {
     const { scene, next, k } = now;
-    this.art = ART[scene.boss]!;
+    this.art = ART[scene.boss];
     this.quiet = new Set(scene.quiet ?? []);
     this.frame = { ...now, balls, me, time, s: time / 1000, faces: mixAngle(scene.faces ?? 0, next.faces ?? scene.faces ?? 0, k) };
   }

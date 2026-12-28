@@ -136,6 +136,9 @@ export interface HourShot {
   v: number;
 }
 export interface HourScene {
+  /** 0: the hour, 1: the hour before, 2: midnight, 3: the thirteenth stroke. */
+  part: number;
+  form: "pendulum" | "splinters";
   shots: readonly HourShot[];
   /** Does the time stand still, until when, and where does he stand then. */
   stop?: { from: number; until: number; x: number; y: number; element: Element; last?: boolean };
@@ -144,7 +147,7 @@ export interface HourScene {
   /** The direction of the edge of the dark half: it is on the left of it. */
   midnight?: { angle: number };
   /** The strokes of the bell that were heard, and how many there will be. */
-  bell?: { strokes: number; of: number };
+  bell?: { strokes: number; of: number; at: number };
   /** The water around him. */
   thaw?: { x: number; y: number; r: number };
   volley?: { hits: number; at: number };

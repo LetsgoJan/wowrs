@@ -11,6 +11,7 @@ import {
   allStyles,
   arenaDepth,
   elementDamageMultiplier,
+  midnightDark,
   onWire,
   emptyInventory,
   perElement,
@@ -137,6 +138,9 @@ export function bestAgainst(ball: Pick<Ball, "element" | "style">): { element: E
 
 const DIRECTIONS: Point[] = [{ x: 0, y: 0 }, ...Array.from({ length: 8 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 4), y: Math.sin((i * Math.PI) / 4) }))];
 
+/** The player, at this time; what it sees is this late (ms). */
+type Me = Ball & { now: number; late: number };
+
 export interface Plan {
   target: Ball | null;
   element?: Element;
@@ -158,7 +162,7 @@ export class Bot {
 
   constructor(
     private solo: SoloArena,
-    private plan: (bodies: Ball[], scene: BossScene, me: Ball & { now: number }) => Plan,
+    private plan: (bodies: Ball[], scene: BossScene, me: Me) => Plan,
     private reaction = 250,
   ) {}
 
@@ -171,7 +175,7 @@ export class Bot {
     this.seen.push({ at: now, scene });
     while (this.seen.length > 1 && this.seen[1].at <= now - this.reaction) this.seen.shift();
     const known = this.seen[0].scene;
-    const plan = this.plan(solo.bodies, known, { ...me, now });
+    const plan = this.plan(solo.bodies, known, { ...me, now, late: now - this.seen[0].at });
     const target = plan.target;
     if (!target) return solo.fight(me.element, me.style, null, this.choose(me, known, now, null, 0, plan));
     const best = bestAgainst(target);
@@ -235,7 +239,7 @@ export function bonesPlan(bodies: Ball[], scene: BossScene, me: Ball): Plan {
 export const GOOD_WEB = [0, 9, 6, 8, 2, 5, 7, 1, 4, 3];
 
 /** How a player plays the fight with the Living Wire: it lays a good web, stays off the wires, and takes the bodies in turns. */
-export function wirePlan(bodies: Ball[], scene: BossScene, me: Ball & { now: number }): Plan {
+export function wirePlan(bodies: Ball[], scene: BossScene, me: Me): Plan {
   const { building, wires, gaps, angry, spear, short, bodies: kinds, orbs } = scene.wire!;
   const of = (kind: WireBody) => bodies.find((b) => kinds[b.id] === kind);
   const all = (["ball", "spear", "plasma"] as const).flatMap((kind) => of(kind) ?? []);
@@ -255,6 +259,30 @@ export function wirePlan(bodies: Ball[], scene: BossScene, me: Ball & { now: num
   const target = lance && (spear?.stuck || angry.includes(lance.id)) ? lance : plasma && (angry.includes(plasma.id) || !ball) ? plasma : ball;
   const close = target === plasma && plasma && Math.hypot(plasma.x - me.x, plasma.y - me.y) < 75;
   return { target: target ?? null, ...(target === plasma && !close ? { style: "ranged" as const } : {}), danger };
+}
+
+/** How a player plays the duel with the Stopped Hour: at him, or at the place where he will be; and out of the way of all that flies or will fly. */
+export function hourPlan(bodies: Ball[], scene: BossScene, me: Me): Plan {
+  const he = bodies.find((b) => b.name === SOLO_BOSS_NAMES.hour);
+  if (!he) return { target: null };
+  const { stop, shots, thaw, bell, midnight } = scene.hour!;
+  const splinters = shots.filter((s) => !s.mine);
+  const danger = (at: Point, ms: number) => {
+    let sum = 0;
+    for (const s of splinters) {
+      // What hangs still flies when the clock ticks.
+      const wait = stop ? stop.until - me.now : 0;
+      if (wait > 1200) continue;
+      const far = (Math.max(0, ms - wait) / 1000) * (stop ? 325 : s.v) + (stop ? 0 : (s.v * me.late) / 1000);
+      if (Math.hypot(s.x + Math.cos(s.a) * far - at.x, s.y + Math.sin(s.a) * far - at.y) < 28) sum += 8;
+    }
+    if (thaw && Math.hypot(thaw.x - at.x, thaw.y - at.y) < 108) sum += 6;
+    if (bell && midnight && midnightDark(midnight.angle + 0.26 * ((bell.at - me.now) / 1000), at)) sum += bell.at - me.now < 3500 ? 7 : 2;
+    return sum;
+  };
+  if (!stop) return { target: he, range: he.style === "melee" ? 185 : 200, danger };
+  const goal = { ...he, x: stop.x, y: stop.y, element: stop.element, style: "magic" as const };
+  return { target: goal, range: 200, danger };
 }
 
 function nearLine(a: Point, b: Point, p: Point): number {

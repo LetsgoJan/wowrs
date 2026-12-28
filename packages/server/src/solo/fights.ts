@@ -2,6 +2,7 @@ import type { SoloChoice } from "../ball";
 import type { QuestWorld } from "../quests";
 import type { SoloFight } from "./soloFight";
 import { LivingWire } from "./livingWire";
+import { StoppedHour } from "./stoppedHour";
 import { TideHermit } from "./tideHermit";
 import { WrongSkeleton } from "./wrongSkeleton";
 
@@ -14,7 +15,7 @@ export function createSoloFight(world: QuestWorld, playerId: string, choice: Sol
       return new WrongSkeleton(world, playerId, choice);
     case "wire":
       return new LivingWire(world, playerId, "wire");
-    default:
-      throw new Error(`not built yet: ${choice.boss}`);
+    case "hour":
+      return new StoppedHour(world, playerId, "hour");
   }
 }
