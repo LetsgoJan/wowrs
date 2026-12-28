@@ -1,4 +1,4 @@
-import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDefencePercent, elementDamageMultiplier, styleDamageMultiplier, type Element } from "@prymoris/shared";
+import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDamageFactor, elementDamageMultiplier, styleDamageMultiplier, wornArmour, type Element } from "@prymoris/shared";
 import { type Ball, type WardedHit } from "./ball";
 import { DRAIN_SHOWN_MS, spares } from "./npcBehaviour";
 
@@ -44,7 +44,7 @@ export function talismanMultiplier(attacker: Ball): number {
 
 /** 1, or less for a target that wears elemental armour of the element of the attack. With balanced levels it does nothing. */
 export function armourMultiplier(target: Ball, element: Element): number {
-  return target.equipment && !target.balanced ? 1 - armourDefencePercent(Object.values(target.equipment), element) / 100 : 1;
+  return target.equipment && !target.balanced ? armourDamageFactor(wornArmour(Object.values(target.equipment), element)) : 1;
 }
 
 /** Does this attacker have bloodlust, and is the target's health low enough for it? */

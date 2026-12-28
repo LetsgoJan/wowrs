@@ -211,13 +211,13 @@ describe("World: melee swings of NPCs", () => {
     expect(before - hp(world)).toBeCloseTo(17.5);
   });
 
-  it("elemental armour takes 1% off per piece", () => {
+  it("elemental armour takes off damage as 100 / (100 + armour)", () => {
     const worn = (world: World) => {
       const a = world.takePlayer("a")!;
       a.equipment = { head: "earthHelmet", chest: "earthArmour" };
       world.putPlayer(a);
     };
-    expect(hurts(still("Gollum", 50), 100, CENTER + 30, worn)).toEqual([[0, 49]]);
+    expect(hurts(still("Gollum", 50), 100, CENTER + 30, worn)[0][1]).toBeCloseTo(50 / 1.02);
   });
 
   it("the Hydra swings all around: everybody near it takes its full attack; others only hit in front of them", () => {

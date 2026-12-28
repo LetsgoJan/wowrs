@@ -148,7 +148,7 @@ describe("a free for all", () => {
       game.tick(TICK_MS);
       return see(game, "b").maxHealth - see(game, "b").health;
     };
-    expect(lost("own")).toBeCloseTo(59 * 1.25 * 1.1 * 0.98, 0);
+    expect(lost("own")).toBeCloseTo(59 * 1.25 * 1.1 / 1.02, 0);
     expect(lost("balanced")).toBeCloseTo(59 * 1.25, 0);
   });
 });

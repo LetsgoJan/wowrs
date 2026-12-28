@@ -1573,8 +1573,10 @@ combat style. Armour does nothing yet and is not shown.
 - Combat style bonus (see Combat styles): melee +30% against ranged, ranged +30% against magic, magic +30% against
   melee, by the style of the attacker and the style the target has now. It multiplies with the elemental bonus
   (fire melee against ice ranged: 1.5 x 1.3 = 1.95 times the damage), for players and NPCs alike.
-- Armour (the stat) does nothing yet. Elemental armour (see Equipment) takes 1% per worn piece off the damage from an
-  opponent of its element, after the elemental bonus.
+- Armour (the stat) does nothing yet. The armour that a player wears against an element (see Equipment) lowers the damage from an
+  opponent of that element, after the elemental bonus: damage x 100 / (100 + armour). So 5 armour takes off 4.8%, 25 takes off 20%, 50
+  takes off 33% and 100 takes off 50%. Every point lets a player last 1% of its health longer, however much it has already. There is no
+  maximum: the damage never gets to 0.
 - Damage from combat restarts the 3-second regeneration delay, so nobody regenerates while being hit.
 - A dead NPC is removed from the world. It respawns after a time that follows from its level (see NPCs).
 - Players pass through each other and do not fight each other, except in the arena (see Arena).
@@ -2084,10 +2086,10 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   items to wear now are the Water, Fire and Nature Talisman (amulet), the Giant's Ring (ring) and the elemental armour
   (head, chest, legs, hands and feet); the weapon and shield slots are for later items.
 - Elemental armour: for every element five pieces, a Helmet (head), Armour (chest), Leggings (legs), Gloves (hands) and
-  Boots (feet), e.g. "Fire Helmet". Every worn piece takes 1% off the combat damage from an opponent whose active element
-  is the element of the piece (a full set: 5%). Burning, poison, fire bullets and the floor are not affected. Pieces of
+  Boots (feet), e.g. "Fire Helmet". Every worn piece gives 1 armour against its element, which lowers the combat damage from
+  an opponent with that active element (see Combat; a full set: 5 armour, 4.8% less damage). Burning, poison, fire bullets and the floor are not affected. Pieces of
   different elements can be worn together; there is no level needed to wear them. Its tooltip says e.g. "Fire Helmet:
-  1% less damage from fire while you wear it. Click to wear". Every piece is drawn in the color of its element with a
+  +1 fire armour while you wear it. Click to wear". Every piece is drawn in the color of its element with a
   lighter trim: a round helmet with a slit, a breastplate, two legs under a waistband, two gloves, two boots.
 - Elemental armour drops from NPCs that respawn (not those of quests, like the sea monsters), only of their own element.
   When such an NPC is defeated it drops on average (its level) / 500 pieces: a level 5 NPC 1 in 100 times,
@@ -2101,7 +2103,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   it off, into the first free slot; without one it stays on ("Your inventory is full."). With the bank open a click in the
   inventory puts the item into the bank, as always. A worn item cannot be dropped or put into the bank.
 - The equipment view shows the slots like a body: in the middle head, amulet, chest, legs and feet, on the left weapon and hands, on
-  the right shield and ring. An empty slot shows faintly what belongs there.
+  the right shield and ring. An empty slot shows faintly what belongs there. In the two top corners stands the armour against each
+  element: a dot in its color, the points, and how much less damage they give ("50", "-33%"). Its tooltip says it in words.
 - It is saved with the character and kept when dying. Other players do not see it.
 
 ### Skills
@@ -2226,7 +2229,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - "Sell armour" opens the store window with the inventory: a small panel in the middle at the top of the screen,
   "General Store", "Click armour to sell it: 30 coins each" and a "Sell all armour" button.
   - A click on a piece of elemental armour in the inventory sells it: it is gone and the player gets 30 coins (a coin
-    popup and the coin jingle, like handing in at a job). Its tooltip says e.g. "Fire Helmet: 1% less damage from fire
+    popup and the coin jingle, like handing in at a job). Its tooltip says e.g. "Fire Helmet: +1 fire armour
     while you wear it. Click to sell for 30 coins".
   - Only elemental armour can be sold, not the talismans, the Giant's Ring or any other item: a click on one says
     "I only buy armour." (Shift + click still drops an item.)

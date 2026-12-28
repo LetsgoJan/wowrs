@@ -1,6 +1,6 @@
-import { ARMOUR_SELL_PRICE, ITEMS, capitalize, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@prymoris/shared";
+import { ARMOUR_SELL_PRICE, ITEMS, armourPercentText, capitalize, wornArmour, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@prymoris/shared";
 import { keys } from "./keyBindings";
-import { BAG_VIEW_NAMES, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
+import { BAG_VIEW_NAMES, armourAt, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
 import { offerHint } from "./tradeText";
 import { wrapText } from "./speechBubbles";
@@ -40,6 +40,11 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   }
   if (bag.view === "equipment") {
     const slot = equipmentSlotAt(...at);
+    const element = slot ? null : armourAt(...at);
+    if (element) {
+      const armour = wornArmour(Object.values(bag.possessions.equipment), element);
+      return `${capitalize(element)} armour ${armour}: ${armourPercentText(armour)} less damage from ${element}`;
+    }
     if (!slot) return null;
     const worn = bag.possessions.equipment[slot];
     return worn ? itemText(worn, bag.offered ? null : "Click to take off") : capitalize(slot);

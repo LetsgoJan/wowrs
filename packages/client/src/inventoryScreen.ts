@@ -3,6 +3,8 @@ import {
   ELEMENTS,
   ELEMENT_COLORS,
   EQUIPMENT_SLOTS,
+  armourPercentText,
+  wornArmour,
   INVENTORY_COLUMNS,
   INVENTORY_SLOTS,
   COMBAT_STYLES,
@@ -72,6 +74,8 @@ const EQUIPMENT_CELLS: Record<EquipmentSlot, [column: number, row: number]> = {
   ring: [2, 4],
 };
 const EQUIPMENT_STEP = { x: 58, y: 60 };
+const ARMOUR_ROWS = 4;
+const ARMOUR_DOT = 4;
 /**
  * The skills: a row for each element (its symbol, then its level in melee, ranged and magic), below a row with the
  * pictures of the combat styles, and the total level at the bottom.
@@ -104,6 +108,8 @@ export interface InventoryLayout {
   slots: Rect[];
   /** One square per equipment slot, in the order of EQUIPMENT_SLOTS. */
   equipment: Rect[];
+  /** Beside the head and the amulet: the worn armour against each element, 4 elements on the left and 3 on the right. */
+  armour: { element: Element; rect: Rect }[];
   /** One cell per element in each combat style: row by row (elements in their order), melee, ranged, magic. */
   skills: { element: Element; style: CombatStyle; rect: Rect }[];
   /** The middle of the symbol of every element, in their order. */
@@ -144,6 +150,8 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
   // Closer together where there is little room.
   const step = { x: Math.min(EQUIPMENT_STEP.x, (gridWidth - SLOT_SIZE) / 2), y: Math.min(EQUIPMENT_STEP.y, (contentHeight - SLOT_SIZE) / 4) };
   const equipmentTop = top + (contentHeight - 4 * step.y - SLOT_SIZE) / 2;
+  const armourWidth = (gridWidth - SLOT_SIZE) / 2 - 2;
+  const armourHeight = (equipmentTop + 2 * step.y - 4 - top) / ARMOUR_ROWS;
   // A row for the pictures, one per element and one for the total level.
   const skillHeight = contentHeight / (ELEMENTS.length + 2);
   const cellWidth = (gridWidth - SKILL_SYMBOL_WIDTH) / COMBAT_STYLES.length;
@@ -160,6 +168,10 @@ export function inventoryLayout(width: number, height: number): InventoryLayout 
       const [column, row] = EQUIPMENT_CELLS[slot];
       return { x: gridX + (gridWidth - SLOT_SIZE) / 2 + (column - 1) * step.x, y: equipmentTop + row * step.y, width: SLOT_SIZE, height: SLOT_SIZE };
     }),
+    armour: ELEMENTS.map((element, i) => ({
+      element,
+      rect: { x: i < ARMOUR_ROWS ? gridX : gridX + gridWidth - armourWidth, y: top + (i % ARMOUR_ROWS) * armourHeight, width: armourWidth, height: armourHeight },
+    })),
     skills: ELEMENTS.flatMap((element, row) =>
       COMBAT_STYLES.map((style, i) => ({ element, style, rect: { x: cellX(i), y: rowY(row + 1), width: cellWidth, height: skillHeight } })),
     ),
@@ -194,6 +206,11 @@ export function tabAt(width: number, height: number, x: number, y: number): BagV
 /** The equipment slot under the point, or null. */
 export function equipmentSlotAt(width: number, height: number, x: number, y: number): EquipmentSlot | null {
   return EQUIPMENT_SLOTS[indexAt(inventoryLayout(width, height).equipment, x, y)] ?? null;
+}
+
+/** The element under the point of which the equipment view shows the armour, or null. */
+export function armourAt(width: number, height: number, x: number, y: number): Element | null {
+  return inventoryLayout(width, height).armour.find((a) => insideRect(a.rect, x, y))?.element ?? null;
 }
 
 /** The skill under the point: an element in a combat style, "total", or null. */
@@ -267,8 +284,32 @@ export function drawDragged(ctx: CanvasRenderingContext2D, dragged: DraggedItem)
   drawItem(ctx, dragged.item, dragged.x, dragged.y, SLOT_SIZE * 0.75);
 }
 
-/** The worn items; an empty slot shows faintly what belongs there. */
+/** The worn items; an empty slot shows faintly what belongs there. Beside them the armour against each element: the points, and how much less damage they give. */
 function drawEquipment(ctx: CanvasRenderingContext2D, layout: InventoryLayout, equipment: Equipment): void {
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  for (const { element, rect } of layout.armour) {
+    const armour = wornArmour(Object.values(equipment), element);
+    const y = rect.y + rect.height / 2;
+    ctx.globalAlpha = armour > 0 ? 1 : 0.4;
+    ctx.beginPath();
+    ctx.arc(rect.x + ARMOUR_DOT + 1, y, ARMOUR_DOT, 0, Math.PI * 2);
+    ctx.fillStyle = ELEMENT_COLORS[element];
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+    const textX = rect.x + ARMOUR_DOT * 2 + 6;
+    const room = rect.x + rect.width - textX;
+    ctx.fillStyle = COLORS.level;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.fillText(String(armour), textX, armour > 0 ? y - 6 : y, room);
+    if (armour > 0) {
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.fillText(`-${armourPercentText(armour)}`, textX, y + 6, room);
+    }
+  }
+  ctx.globalAlpha = 1;
   layout.equipment.forEach((s, i) => {
     const slot = EQUIPMENT_SLOTS[i];
     const item = equipment[slot];

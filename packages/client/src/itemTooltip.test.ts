@@ -48,7 +48,7 @@ describe("the item tooltip", () => {
     inventory[1] = "healthPotion";
     const { slots } = inventoryLayout(W, H);
     const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, bag("inventory", inventory), true);
-    expect(at(0)).toBe("Fire Helmet: 1% less damage from fire while you wear it. Click to sell for 30 coins");
+    expect(at(0)).toBe("Fire Helmet: +1 fire armour while you wear it. Click to sell for 30 coins");
     expect(at(1)).toBe("Health potion");
   });
 
@@ -57,6 +57,8 @@ describe("the item tooltip", () => {
     expect(tabs.map((t) => tooltipAt(W, H, inside(t), false, bag("skills")))).toEqual(["Inventory", "Equipment", "Skills"]);
     const worn = equipment.map((r) => tooltipAt(W, H, inside(r), false, bag("equipment", emptyInventory(), { ring: "giantsRing" })));
     expect([worn[0], worn.at(-1)]).toEqual(["Head", "Giant's Ring: the Giant leaves you alone while you wear it. Click to take off"]);
+    const { armour } = inventoryLayout(W, H);
+    expect(tooltipAt(W, H, inside(armour[0].rect), false, bag("equipment", emptyInventory(), { head: "fireHelmet", feet: "fireBoots" }))).toBe("Fire armour 2: 2% less damage from fire");
     const told = skills.map((c) => tooltipAt(W, H, inside(c.rect), false, bag("skills")));
     expect(told[0]).toMatch(/^Fire melee: level 5 \(0\/\d+ XP\)$/);
     expect(told[1]).toMatch(/^Fire ranged: level 5 /);

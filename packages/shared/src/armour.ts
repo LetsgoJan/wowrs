@@ -2,7 +2,7 @@ import { ELEMENTS, type Element } from "./elements";
 
 /**
  * Elemental armour (see Equipment in docs/DESIGN.md): for every element a helmet, armour, leggings, gloves and boots.
- * Every worn piece gives 1% less combat damage from an opponent of its element. NPCs drop the pieces of their own
+ * Every worn piece gives 1 armour against its element (see armourDamageFactor). NPCs drop the pieces of their own
  * element, more often the higher their level.
  */
 
@@ -34,14 +34,34 @@ export function armourOf(item: string): { element: Element; piece: ArmourPiece; 
   return ARMOUR.get(item);
 }
 
-/** How much less combat damage every worn piece gives against an opponent of its element (%). */
-export const ARMOUR_DEFENCE_PERCENT = 1;
+/** With this much armour against an element half of its damage is left. */
+export const ARMOUR_HALF = 100;
 
-/** How much less combat damage (%) who wears these items takes from an opponent of this element. */
-export function armourDefencePercent(worn: Iterable<string | undefined>, element: Element): number {
-  let pieces = 0;
-  for (const item of worn) if (item && armourOf(item)?.element === element) pieces++;
-  return pieces * ARMOUR_DEFENCE_PERCENT;
+/**
+ * The part of the damage of an element that is left with this much armour against it: 100 / (100 + armour). Every point
+ * lets a player last 1% of its health longer, however much it has already, and the damage never gets to 0.
+ */
+export function armourDamageFactor(armour: number): number {
+  return ARMOUR_HALF / (ARMOUR_HALF + armour);
+}
+
+/** How much less damage this much armour gives, for texts: "33%", and "4.8%" below 10. */
+export function armourPercentText(armour: number): string {
+  const percent = (1 - armourDamageFactor(armour)) * 100;
+  return `${percent < 9.95 ? Number(percent.toFixed(1)) : Math.round(percent)}%`;
+}
+
+/** The armour that an item gives against each element while it is worn. */
+export function armourPoints(item: string): Partial<Record<Element, number>> {
+  const armour = armourOf(item);
+  return armour ? { [armour.element]: 1 } : {};
+}
+
+/** The armour that who wears these items has against this element. */
+export function wornArmour(worn: Iterable<string | undefined>, element: Element): number {
+  let points = 0;
+  for (const item of worn) if (item) points += armourPoints(item)[element] ?? 0;
+  return points;
 }
 
 /** An NPC of this level drops one piece on average every this many levels: level 5 1 in 100, level 50 1 in 10, level 500 always. */

@@ -2,7 +2,6 @@ import { touchMode } from "./touchMode";
 import {
   ANCIENT_ELEMENT_MS,
   ANCIENT_WAKE_MS,
-  ARMOUR_DEFENCE_PERCENT,
   ARMOUR_DROP_LEVELS,
   ARMOUR_PIECES,
   BOUNTY_KILLS,
@@ -52,6 +51,7 @@ import {
   TALISMAN_PERCENT,
   TALISMANS,
   armourItem,
+  armourPercentText,
   elementMatchups,
   mapAltars,
   playerAttack,
@@ -418,7 +418,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       "You wear a talisman as an amulet, so only one at a time.",
       { table: { head: ["Talisman", "Effect", "Dropped by", "Drop rate"], rows: talismanRows() } },
       { heading: "Elemental armour" },
-      `Each piece you wear takes ${ARMOUR_DEFENCE_PERCENT}% off the damage from opponents of its element: ${ARMOUR_PIECES.length * ARMOUR_DEFENCE_PERCENT}% for a full set. You can mix the elements.`,
+      `Each piece you wear gives 1 armour against opponents of its element. You can mix the elements. More armour means less damage: ${[5, 25, 50, 100].map((n) => `${n} armour takes off ${armourPercentText(n)}`).join(", ")}. Your equipment shows how much you have.`,
       {
         table: {
           head: ["Element", ...ARMOUR_PIECES.map(({ piece }) => piece)],

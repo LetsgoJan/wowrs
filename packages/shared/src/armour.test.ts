@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ARMOUR_ITEMS, ARMOUR_DROP_LEVELS, armourDefencePercent, armourDropCount, armourOf } from "./armour";
+import { ARMOUR_ITEMS, ARMOUR_DROP_LEVELS, armourDamageFactor, armourDropCount, armourOf, armourPercentText, wornArmour } from "./armour";
 import { ELEMENTS } from "./elements";
 import { equip, equipmentSlotOf, parseEquipment } from "./equipment";
 import { ITEMS, emptyInventory, isItemType } from "./inventory";
@@ -19,7 +19,7 @@ describe("elemental armour", () => {
     expect(ITEMS.iceHelmet).toEqual({ name: "Ice Helmet", plural: "Ice Helmets" });
     expect(ITEMS.lavaArmour).toEqual({ name: "Lava Armour", plural: "pieces of Lava Armour" });
     expect(ITEMS.natureBoots).toEqual({ name: "Nature Boots", plural: "Nature Boots" });
-    expect(wornEffect("waterLeggings")).toBe("1% less damage from water while you wear it");
+    expect(wornEffect("waterLeggings")).toBe("+1 water armour while you wear it");
     expect(useHint("waterLeggings")).toBe("Click to wear");
   });
 
@@ -32,12 +32,19 @@ describe("elemental armour", () => {
     expect(parseEquipment({ feet: "earthBoots", head: "earthBoots" })).toEqual({ feet: "earthBoots" });
   });
 
-  it("gives 1% defence per worn piece against its own element only", () => {
+  it("gives 1 armour per worn piece against its own element only", () => {
     const worn = ["fireHelmet", "fireArmour", "fireBoots", "iceGloves", "fireTalisman", undefined];
-    expect(armourDefencePercent(worn, "fire")).toBe(3);
-    expect(armourDefencePercent(worn, "ice")).toBe(1);
-    expect(armourDefencePercent(worn, "water")).toBe(0);
-    expect(armourDefencePercent(["waterHelmet", "waterArmour", "waterLeggings", "waterGloves", "waterBoots"], "water")).toBe(5);
+    expect(wornArmour(worn, "fire")).toBe(3);
+    expect(wornArmour(worn, "ice")).toBe(1);
+    expect(wornArmour(worn, "water")).toBe(0);
+    expect(wornArmour(["waterHelmet", "waterArmour", "waterLeggings", "waterGloves", "waterBoots"], "water")).toBe(5);
+  });
+
+  it("takes off damage as 100 / (100 + armour): each point is worth the same, and it never gets to 0", () => {
+    expect([0, 50, 100, 300].map(armourDamageFactor)).toEqual([1, 100 / 150, 0.5, 0.25]);
+    const lasts = (armour: number) => 1 / armourDamageFactor(armour);
+    for (const armour of [0, 10, 100, 1000]) expect(lasts(armour + 1) - lasts(armour)).toBeCloseTo(0.01);
+    expect([1, 5, 25, 50, 100].map(armourPercentText)).toEqual(["1%", "4.8%", "20%", "33%", "50%"]);
   });
 
   it("drops with a chance of level / 500: 1 in 100 at level 5, 1 in 10 at level 50, always at level 500", () => {
