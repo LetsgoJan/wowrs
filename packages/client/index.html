@@ -186,24 +186,14 @@
     <section id="bone-pit" class="panel window" role="dialog" aria-label="The Bone Pit" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <h2>The Bone Pit</h2>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-bone-tab="build" aria-selected="true">Build a skeleton</button>
-        <button type="button" role="tab" data-bone-tab="bank" aria-selected="false">Bone bank</button>
+      <p class="note">Some bones seem to fit together. Lay four of them here to find out. If they fit, something gets up and fights you, alone, and the bones are gone, whether you win or lose. If they do not fit, you keep them.</p>
+      <div id="bone-places"></div>
+      <div id="bone-result">
+        <p id="bone-result-text" role="status"></p>
+        <button type="button" class="plank" id="bone-build">Put them together</button>
       </div>
-      <div data-bone-panel="build">
-        <p class="note">Four bones of the right kinds make a skeleton that gets up and fights you, alone. Its level is three times the average level of its bones. The bones are gone after that, whether you win or lose.</p>
-        <div id="bone-skeletons" class="arena-choices"></div>
-        <p id="bone-about"></p>
-        <div id="bone-sockets"></div>
-        <div id="bone-result">
-          <p id="bone-level"></p>
-          <button type="button" class="plank" id="bone-build">Put it together</button>
-        </div>
-      </div>
-      <div data-bone-panel="bank" hidden>
-        <p class="note">Your bones lie here, as many as you find: they take no room in your inventory or your bank. Every creature leaves its bone 1 in 50 times, with the level of the creature.</p>
-        <div id="bone-bank"></div>
-      </div>
+      <h3>Your bones</h3>
+      <div id="bone-bank"></div>
     </section>
 
     <section id="trade" class="panel window" role="dialog" aria-label="Trade" hidden>

@@ -1,4 +1,4 @@
-import { ARENA_MIDDLE, BONES, ELEMENT_COLORS, SKELETON_SCALE, SKELETONS, APART_MS, type BallState, type BoneKind, type Element } from "@prymoris/shared";
+import { ARENA_MIDDLE, BONES, ELEMENT_COLORS, SKELETON_SCALE, APART_MS, type BallState, type BoneKind, type Element } from "@prymoris/shared";
 import { GROUND, floorEdge, lay, stand, type Frame, type SoloArt } from "./art";
 import { TAU, arc, at, burst, c, clamp, dice, disc, ease, faint, glow, line, mix, oval, rough, shape, type Points } from "./brush";
 
@@ -136,8 +136,7 @@ function hips(): void {
 }
 
 /** Draws the skeleton around its middle. `whole`: which of its bones it has; `apart`: how far its parts are from each other (0 to 1). */
-function drawSkeleton(skeleton: number, wrong: boolean, whole: readonly boolean[], apart: number, walks: number, s: number, head: boolean): void {
-  const kinds = SKELETONS[skeleton].bones;
+function drawSkeleton(kinds: readonly BoneKind[], skeleton: number, wrong: boolean, whole: readonly boolean[], apart: number, walks: number, s: number, head: boolean): void {
   const [w, sway] = [Math.sin(s * 7) * 6 * walks, Math.sin(s * 2.4) * 14];
   const piece = (socket: number, draw: () => void) => {
     if (!whole[socket]) return;
@@ -247,7 +246,7 @@ export const bonesArt: SoloArt = {
 
   figure(frame) {
     const { scene, time, s, faces } = frame;
-    const { skeleton, stage, since, bones, white, dazed, leaps, head } = scene.bones!;
+    const { skeleton, kinds, stage, since, bones, white, dazed, leaps, head } = scene.bones!;
     const { x, y } = middle(frame);
     const speed = Math.hypot(x - last.x, y - last.y) / Math.max(0.001, s - last.s);
     last = { x, y, s, walks: mix(last.walks, s === last.s ? last.walks : clamp(speed / 90, 0.12, 1.6), 0.15) };
@@ -255,7 +254,7 @@ export const bonesArt: SoloArt = {
       glow(x, y, 100, `${GREEN}77`);
       return at(x, y, faces, 1.15, () => {
         c.translate(-100, 0);
-        HEADS[SKELETONS[skeleton].bones[0]]!();
+        HEADS[kinds[0]]!();
       });
     }
     const gone = stage === 1 ? clamp((time - since) / APART_MS) : 0;
@@ -266,11 +265,11 @@ export const bonesArt: SoloArt = {
     const whole = stage === 1 && gone > 0.5 ? bones.map(() => true) : bones.map((b) => b !== null);
     at(x, y, faces + (stage === 1 ? Math.sin(s * 30) * 0.04 : 0), SKELETON_SCALE * (leaps ? 1.18 : 1), () => {
       if (leaps) c.translate(-6, -10);
-      drawSkeleton(skeleton, wrong, whole, stage === 1 ? Math.sin(ease(gone) * Math.PI) : 0, last.walks, s, !head);
+      drawSkeleton(kinds, skeleton, wrong, whole, stage === 1 ? Math.sin(ease(gone) * Math.PI) : 0, last.walks, s, !head);
     });
     if (head) at(head.x, head.y, s * 3, SKELETON_SCALE * 1.05, () => {
       c.translate(-94, 0);
-      HEADS[SKELETONS[skeleton].bones[0]]!();
+      HEADS[kinds[0]]!();
     });
     if (dazed) for (let i = 0; i < 3; i++) disc(x + Math.cos(s * 4 + i * 2.1) * 30, y - 40 + Math.sin(s * 4 + i * 2.1) * 10, 3.5, "#fff59d", "#8a6a1a", 1);
   },

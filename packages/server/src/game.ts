@@ -40,6 +40,7 @@ import type { Viewer } from "./quests";
 import type { MapState } from "./stateMessage";
 import type { Battle } from "./battle";
 import type { SoloChoice } from "./ball";
+import type { Bone } from "@prymoris/shared";
 import { createSoloFight } from "./solo/fights";
 import { VillageAttack } from "./villageAttack";
 import { WizardTrial } from "./wizardTrial";
@@ -390,8 +391,8 @@ export class Game {
   }
 
   /** A player at the Bone Pit puts a skeleton together. */
-  buildSkeleton(id: string, skeleton: number, levels: readonly number[]): void {
-    this.worldOf(id)?.buildSkeleton(id, skeleton, levels);
+  buildSkeleton(id: string, bones: readonly Bone[]): void {
+    this.worldOf(id)?.buildSkeleton(id, bones);
   }
 
   /** A player starts a recall: after RECALL_MS it is in the starter town (see tick). */

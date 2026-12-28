@@ -96,6 +96,8 @@ export type WireBody = "ball" | "spear" | "plasma";
 
 export interface BonesScene {
   skeleton: number;
+  /** The kinds of its bones: head, front, back and tail. */
+  kinds: readonly BoneKind[];
   /** 0: as it was built, 1: falling apart, 2: the wrong way, 3: the last skull. */
   stage: 0 | 1 | 2 | 3;
   since: number;

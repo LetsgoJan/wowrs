@@ -1,8 +1,9 @@
-import { NPC_TYPES, leavesBones, type ServerMessage } from "@prymoris/shared";
+import { BONE_KINDS, NPC_TYPES, type ServerMessage } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import type { Ball } from "../ball";
 import type { QuestWorld } from "../quests";
 import { BoneDrops } from "./boneDrops";
+import { BONE_FROM, SKELETONS, boneOf, skeletonOf } from "./skeletons";
 
 const npc = (name: string, level: number) => ({ name, level }) as Ball;
 function drops(roll: () => number) {
@@ -30,6 +31,30 @@ describe("bones that creatures leave", () => {
     expect(n).toBe(0);
     for (let i = 0; i < 100; i++) quest.defeated(npc("The Tide Hermit", 50), [player]);
     expect(player.bones).toBeUndefined();
-    expect(NPC_TYPES.filter((t) => leavesBones(t.name)).length).toBeGreaterThan(60);
+  });
+
+  it("come from every creature that comes back, but the Giant, one kind each", () => {
+    const names = BONE_KINDS.flatMap((kind) => BONE_FROM[kind]);
+    expect(new Set(names).size).toBe(names.length);
+    expect(new Set(names)).toEqual(new Set(NPC_TYPES.map((t) => t.name).filter((n) => n !== "Giant")));
+    expect(boneOf("Crab")).toBe("club");
+    expect(boneOf("Giant")).toBeNull();
+  });
+});
+
+describe("which bones fit together", () => {
+  it("does not depend on their order", () => {
+    for (const [skeleton, { bones }] of SKELETONS.entries()) {
+      const made = bones.map((kind, i) => ({ kind, level: i + 1 }));
+      expect(skeletonOf(made)).toEqual({ skeleton, levels: [1, 2, 3, 4] });
+      expect(skeletonOf([...made].reverse())?.skeleton).toBe(skeleton);
+    }
+  });
+
+  it("only knows the right ones", () => {
+    const of = (...kinds: (typeof BONE_KINDS)[number][]) => skeletonOf(kinds.map((kind) => ({ kind, level: 1 })));
+    expect(of("ram", "hooves", "club", "club")).toBeNull();
+    expect(of("jaw", "wings", "spring")).toBeNull();
+    expect(of("ram", "hooves", "hooves", "club", "club")).toBeNull();
   });
 });

@@ -107,7 +107,7 @@ export function handleMessage(
       world.aim(id, msg.at);
       break;
     case "buildSkeleton":
-      world.buildSkeleton(id, msg.skeleton, msg.levels);
+      world.buildSkeleton(id, msg.bones);
       break;
     case "choosePet":
       world.choosePet(id, msg.pet);

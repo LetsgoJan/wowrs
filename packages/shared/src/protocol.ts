@@ -25,7 +25,7 @@ import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaM
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 import type { ProgressionFacts } from "./progression";
 import type { PrivateBattle } from "./startingZone";
-import { SKELETONS, type BoneBank } from "./solo/bones";
+import { SKELETON_BONES, isBoneKind, type Bone, type BoneBank } from "./solo/bones";
 import type { BossScene } from "./solo/scene";
 import type { TutorialState } from "./tutorial";
 
@@ -158,8 +158,8 @@ export type ClientMessage =
   | { type: "shoot"; at: { x: number; y: number } | null }
   /** Take the pet of this element (it must be unlocked), or put the pet away (null). */
   | { type: "choosePet"; pet: Element | null }
-  /** At the Bone Pit: put this skeleton together with bones of these levels, in the order of SKELETONS. */
-  | { type: "buildSkeleton"; skeleton: number; levels: number[] }
+  /** At the Bone Pit: put these bones together, in any order. */
+  | { type: "buildSkeleton"; bones: Bone[] }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
   | { type: "teleport" }
@@ -312,7 +312,7 @@ export type ServerMessage =
   /** Only to the player itself: the Banker opens its bank. */
   | { type: "bank" }
   /** Only to the player itself: its bones, when it got one, or when E at the Bone Pit opens the window (`open`). */
-  | { type: "bonePit"; bones: BoneBank; open: boolean }
+  | { type: "bonePit"; bones: BoneBank; open: boolean; fits?: boolean }
   /** Only to the player itself: the Shopkeeper opens the store. */
   | { type: "store" }
   /** Only to the player itself, when it changes: the trade it is in, or null, and the name of who asks it to trade, or null. */
@@ -396,10 +396,9 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return typeof at === "object" && Number.isFinite(at.x) && Number.isFinite(at.y) ? { type: "shoot", at: { x: at.x as number, y: at.y as number } } : null;
     }
     case "buildSkeleton": {
-      const { skeleton, levels } = msg;
-      const bones = typeof skeleton === "number" ? SKELETONS[skeleton]?.bones : undefined;
-      if (!bones || !Array.isArray(levels) || levels.length !== bones.length || !levels.every((l) => Number.isSafeInteger(l) && l > 0)) return null;
-      return { type: "buildSkeleton", skeleton: skeleton as number, levels: levels as number[] };
+      if (!Array.isArray(msg.bones) || msg.bones.length !== SKELETON_BONES) return null;
+      const bones = msg.bones.flatMap((b: Partial<Bone> | null) => (isBoneKind(b?.kind) && Number.isSafeInteger(b.level) && b.level! > 0 ? [{ kind: b.kind, level: b.level! }] : []));
+      return bones.length === SKELETON_BONES ? { type: "buildSkeleton", bones } : null;
     }
     case "choosePet":
       return msg.pet === null || isElement(msg.pet) ? { type: "choosePet", pet: msg.pet } : null;

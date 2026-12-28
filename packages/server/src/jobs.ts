@@ -73,7 +73,7 @@ export type JobEvent =
   /** A job NPC (ball id) says something, for this player only. */
   | { type: "speech"; npcId: string; text: string }
   /** Its bones: it got one, or it looks at them at the Bone Pit (`open`). */
-  | { type: "bonePit"; bones: BoneBank; open: boolean }
+  | { type: "bonePit"; bones: BoneBank; open: boolean; fits?: boolean }
   /** Something happened in a quest. */
   | { type: "questNews"; text: string }
   /** E at a Wizard: open its shop. */

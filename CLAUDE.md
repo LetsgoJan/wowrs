@@ -105,6 +105,8 @@ Before every deploy, write docs/next-patch-notes.md from the commits since the l
   game terms, and leave out exact numbers that do not help.
 - Only what is interesting for players. Never the admin window, developer and debug features, the server, tests,
   documentation or refactoring. Put small commits about the same thing in one line, and leave out steps in between.
+- Never tell which bones there are, which creatures leave them, or what can be built at the Bone Pit: players find that out
+  themselves (see Solo bosses in docs/DESIGN.md).
 - Not sure whether something belongs in it? Ask me, before deploying.
 - With more than about 5 lines, group them: a plain line as the heading ("Fighting"), "- " lines below it, and an empty
   line between groups. The news board shows plain text, so no other markdown.

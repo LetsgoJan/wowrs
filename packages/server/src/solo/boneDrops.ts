@@ -1,6 +1,7 @@
-import { BONES, BONE_CHANCE, addBone, leavesBones, boneOf, type BoneBank } from "@prymoris/shared";
+import { BONES, addBone, type BoneBank } from "@prymoris/shared";
 import type { Ball } from "../ball";
 import type { Quest, QuestWorld } from "../quests";
+import { BONE_CHANCE, boneOf } from "./skeletons";
 
 /**
  * Creatures leave bones for the Wrong Skeleton (see Solo bosses in docs/DESIGN.md): always the same kind, with the level
@@ -16,8 +17,8 @@ export class BoneDrops implements Quest {
   tick(): void {}
 
   defeated(npc: Ball, players: readonly Ball[]): void {
-    if (!leavesBones(npc.name) || players.length === 0 || this.world.random() >= BONE_CHANCE) return;
-    const kind = boneOf(npc.name)!;
+    const kind = boneOf(npc.name);
+    if (!kind || players.length === 0 || this.world.random() >= BONE_CHANCE) return;
     const level = npc.level ?? 1;
     const finder = players[Math.min(players.length - 1, Math.floor(this.world.random() * players.length))];
     const bones: BoneBank = (finder.bones ??= {});

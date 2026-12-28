@@ -3,7 +3,6 @@ import {
   ARENA_MIDDLE,
   BONES,
   BONE_SPOTS,
-  SKELETONS,
   SKELETON_SCALE,
   WHEEL_TURN,
   WRONG_SPOTS,
@@ -20,6 +19,7 @@ import {
 import type { Ball, SoloChoice } from "../ball";
 import type { QuestWorld } from "../quests";
 import { Script, type Step } from "./script";
+import { SKELETONS } from "./skeletons";
 import { SoloFight, angleTo, distance, spot, turnTo, type Point } from "./soloFight";
 
 /**
@@ -720,6 +720,7 @@ export class WrongSkeleton extends SoloFight {
       quiet: own,
       bones: {
         skeleton: this.skeleton,
+        kinds: this.kinds,
         stage: this.part,
         since: this.since,
         ...flat(this.mid),

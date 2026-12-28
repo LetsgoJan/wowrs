@@ -1,8 +1,10 @@
-import { APART_MS, BONES, SKELETONS, SOLO_PLACES, countBones, skeletonHealth, skeletonLevel } from "@prymoris/shared";
+import { APART_MS, BONES, SOLO_PLACES, countBones, skeletonHealth, skeletonLevel, type Bone } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
+import { SKELETONS } from "./skeletons";
 import { Bot, SoloArena, bestAgainst, bonesPlan, gameAt } from "./testSolo";
 import { BONE_PART, SKULL_PART } from "./wrongSkeleton";
 
+const ram = (head: number, front: number, back: number, tail: number): Bone[] => [{ kind: "club", level: tail }, { kind: "hooves", level: front }, { kind: "ram", level: head }, { kind: "hooves", level: back }];
 const inFight = (skeleton = 0, level = 20, options = {}) => new SoloArena({ boss: "bones", skeleton, levels: [level, level, level, level] }, { level: Math.min(99, level * 3), ...options });
 const bone = (solo: SoloArena, socket: number) => solo.bodies.find((b) => b.id === solo.scene.bones!.bones[socket])!;
 const shatter = (solo: SoloArena, ...sockets: number[]) => {
@@ -17,13 +19,15 @@ describe("building a skeleton", () => {
     const run = (ms: number) => {
       for (let t = 0; t < ms; t += 50) game.tick(50);
     };
-    game.buildSkeleton("a", 0, [20, 20, 20, 19]); // one of the legs is not there
-    game.buildSkeleton("a", 1, [20, 20, 6, 19]); // the bones of another one
+    game.buildSkeleton("a", ram(20, 20, 20, 19)); // one of the legs is not there
+    game.buildSkeleton("a", [...ram(20, 20, 6, 19).slice(0, 3), { kind: "club", level: 19 }]); // they do not fit together
+    const told = game.worldOf("a")!.jobs.takeEvents("a").filter((e) => e.type === "bonePit");
+    expect(told).toEqual([{ type: "bonePit", bones, open: false, fits: false }]);
     run(1000);
     expect(countBones(player().bones!)).toBe(5);
     expect(player().crossing).toBeUndefined();
 
-    game.buildSkeleton("a", 0, [20, 20, 6, 19]);
+    game.buildSkeleton("a", ram(20, 20, 6, 19));
     run(2000);
     expect(player().bones!.club).toEqual({ 19: 1 });
     expect(countBones(player().bones!)).toBe(1);
@@ -35,7 +39,7 @@ describe("building a skeleton", () => {
     const game = gameAt("bones", { bones: { ram: { 1: 1 }, hooves: { 6: 2 }, club: { 4: 1 } } });
     const player = game.worldOf("a")!.player("a")!;
     player.y = SOLO_PLACES.bones.y - 400;
-    game.buildSkeleton("a", 0, [1, 6, 6, 4]);
+    game.buildSkeleton("a", ram(1, 6, 6, 4));
     for (let i = 0; i < 40; i++) game.tick(50);
     expect(countBones(player.bones!)).toBe(4);
   });

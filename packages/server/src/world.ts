@@ -9,7 +9,9 @@ import {
   SOLO_PLACES,
   STARTER_MAP,
   TOWN_MAP,
+  hasBones,
   takeBones,
+  type Bone,
   blockedForPlayers,
   moveBy,
   mapObstacles,
@@ -56,6 +58,7 @@ import { arriveInArena, tickArena } from "./arena";
 import { FEATS_INTERVAL_MS, noteFeats, noteFreeForAll } from "./progression";
 import { callHerd } from "./herd";
 import { DamageLog } from "./damageLog";
+import { skeletonOf } from "./solo/skeletons";
 import { addDamage, floorDamage } from "./hazards";
 import { playerSpeedFactor, switchElement, tickDrain, updateNpcTarget, watchCheese } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
@@ -342,11 +345,16 @@ export class World {
   }
 
   /** A player puts a skeleton together out of its bones, at the Bone Pit: the bones are gone, and the fight begins. */
-  buildSkeleton(id: string, skeleton: number, levels: readonly number[]): void {
+  buildSkeleton(id: string, bones: readonly Bone[]): void {
     const player = this.player(id);
     if (!player || player.crossing || this.map !== TOWN_MAP || distanceToSpot(player, SOLO_PLACES.bones) > JOB_LEAVE_RANGE) return;
-    if (!takeBones((player.bones ??= {}), skeleton, levels)) return;
-    player.soloFight = { boss: "bones", skeleton, levels: [...levels] };
+    const bank = (player.bones ??= {});
+    if (!hasBones(bank, bones)) return;
+    const built = skeletonOf(bones);
+    if (built) takeBones(bank, bones);
+    this.jobs.tell(id, { type: "bonePit", bones: structuredClone(bank), open: false, fits: built !== null });
+    if (!built) return;
+    player.soloFight = { boss: "bones", ...built };
     this.startCrossing(id);
   }
 

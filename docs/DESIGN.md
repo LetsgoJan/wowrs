@@ -883,13 +883,17 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. In the water a player walks at 70% speed.
 
 **The Wrong Skeleton** is built by the player, out of the bones of creatures.
+- What bones there are, which creatures leave them and what can be built with them is a secret, that players find out and share with each other. The game never tells it: not in a window,
+  a hint, the news or the patch notes. The two lists are only in the server (solo/skeletons.ts), not in the client.
 - Every normal creature has one kind of bone (13 kinds; the Giant, the creatures of quests and those of the Eldergrove Ancient have none). It leaves that bone 1 in 50 times, with its own level, to a random one of the
   players that fought it.
-- The bone bank: bones take no room in the inventory or the bank. They go straight to the bone bank of the player, that has no limit and is saved. It is in the window of the Bone Pit, with what
-  leaves each kind.
-- Only five skeletons can be built, each out of four bones: a head, a front, a back and a tail. The player chooses which level of each bone. The bones are gone when it is put together, whether the player wins or not.
+- The bone bank: bones take no room in the inventory or the bank. They go straight to the bone bank of the player, that has no limit and is saved. It is in the window of the Bone Pit, that only
+  shows the kinds that the player has. A message tells which creature left a bone, what bone it is and its level.
+- The window has four empty places. A click on a bone lays it in one, a click on a place takes it back. With four bones it shows how strong a skeleton of them would be, but not whether they fit.
+  "Put them together" tries it, and the order does not matter. If they do not fit, nothing happens and the player keeps them. If they fit, the bones are gone, whether the player wins or not.
+- Only five skeletons can be built, each out of four bones: a head, a front, a back and a tail.
 
-  | Skeleton | Bones | How hard |
+  | Skeleton (secret) | Bones | How hard |
   |---|---|---|
   | The Battering Ram | ram skull, sturdy legs (2), club | easy |
   | The Rag Dragon | long jaw, bone wings, spring legs, thorns | normal |

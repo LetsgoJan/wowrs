@@ -1,45 +1,41 @@
-import { BONES, NPC_TYPES, SKELETONS, bonesOf, skeletonDamage, skeletonHealth, skeletonLevel, type BoneBank, type BoneKind } from "@prymoris/shared";
+import { SKELETON_BONES, boneCount, skeletonDamage, skeletonHealth, skeletonLevel, type Bone, type BoneBank } from "@prymoris/shared";
 
-/** What the window of the Bone Pit shows (see Solo bosses in docs/DESIGN.md). */
+/**
+ * What the window of the Bone Pit shows (see Solo bosses in docs/DESIGN.md). It only knows the bones that the player has:
+ * which other bones there are and what fits together is a secret.
+ */
 
-/** The levels of the four bones that are chosen; null: none yet. */
-export type Chosen = readonly (number | null)[];
+/** The bones that lie together; null: that place is empty. */
+export type Laid = readonly (Bone | null)[];
 
-/** How many bones of this kind and level are left for a socket, when the other sockets have theirs. */
-export function leftFor(bank: BoneBank, skeleton: number, chosen: Chosen, socket: number, level: number): number {
-  const { bones } = SKELETONS[skeleton];
-  const taken = bones.filter((kind, i) => i !== socket && kind === bones[socket] && chosen[i] === level).length;
-  return (bank[bones[socket]]?.[level] ?? 0) - taken;
+export const NOTHING_LAID: Laid = Array(SKELETON_BONES).fill(null);
+
+const same = (a: Bone, b: Bone | null) => b !== null && a.kind === b.kind && a.level === b.level;
+
+/** How many bones of this kind and level the player has besides those that lie together. */
+export function leftOf(bank: BoneBank, laid: Laid, bone: Bone): number {
+  return boneCount(bank, bone) - laid.filter((b) => same(bone, b)).length;
 }
 
-/** The lowest bones that the player has for a skeleton: the easiest one. */
-export function firstChoice(bank: BoneBank, skeleton: number): Chosen {
-  const chosen: (number | null)[] = SKELETONS[skeleton].bones.map(() => null);
-  SKELETONS[skeleton].bones.forEach((kind, i) => {
-    chosen[i] = bonesOf(bank, kind).map((b) => b.level).reverse().find((level) => leftFor(bank, skeleton, chosen, i, level) > 0) ?? null;
-  });
-  return chosen;
+/** Lays a bone in the first empty place, if there is one and the player still has such a bone. */
+export function lay(bank: BoneBank, laid: Laid, bone: Bone): Laid {
+  const place = laid.indexOf(null);
+  return place < 0 || leftOf(bank, laid, bone) <= 0 ? laid : laid.with(place, bone);
 }
 
-/** The choice that is left when the bank changed: a bone that is gone is not chosen any more. */
-export function keepChoice(bank: BoneBank, skeleton: number, chosen: Chosen): Chosen {
-  return chosen.map((level, i) => (level !== null && leftFor(bank, skeleton, chosen, i, level) > 0 ? level : null));
+/** What still lies there when the bank changed: a bone that is gone is taken away. */
+export function stillLaid(bank: BoneBank, laid: Laid): Laid {
+  return laid.reduce<Laid>((kept, bone, i) => (bone && leftOf(bank, kept, bone) > 0 ? kept.with(i, bone) : kept), NOTHING_LAID);
 }
 
-/** Can this skeleton be built? */
-export function complete(chosen: Chosen): chosen is readonly number[] {
-  return chosen.every((level) => level !== null);
+/** Do enough bones lie together to try it? */
+export function complete(laid: Laid): laid is readonly Bone[] {
+  return laid.every((bone) => bone !== null);
 }
 
-/** What comes out of these bones. */
-export function resultText(chosen: Chosen): string {
-  if (!complete(chosen)) return "Some bones are missing.";
-  const level = skeletonLevel(chosen);
-  return `Level ${level}, ${skeletonHealth(level).toLocaleString("en-US")} health. Its hits: about ${skeletonDamage(90, level)} to ${skeletonDamage(350, level)}.`;
-}
-
-/** Which creatures leave this kind of bone: "Goblin (20), ...". */
-export function fromText(kind: BoneKind): string {
-  const level = (name: string) => NPC_TYPES.find((t) => t.name === name)?.stats.level;
-  return `From: ${BONES[kind].from.map((name) => `${name} (${level(name)})`).join(", ")}`;
+/** How strong it will be, without telling whether the bones fit. */
+export function resultText(laid: Laid): string {
+  if (!complete(laid)) return "";
+  const level = skeletonLevel(laid.map((b) => b.level));
+  return `If they fit: level ${level}, ${skeletonHealth(level).toLocaleString("en-US")} health. Its hits: about ${skeletonDamage(90, level)} to ${skeletonDamage(350, level)}.`;
 }

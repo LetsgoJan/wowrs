@@ -178,7 +178,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return;
     }
     case "bonePit":
-      game.bonePit.receive(msg.bones, msg.open);
+      game.bonePit.receive(msg.bones, msg.open, msg.fits);
       return;
     case "shop":
     case "bank":

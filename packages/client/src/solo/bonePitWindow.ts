@@ -1,6 +1,6 @@
-import { BONES, BONE_KINDS, SKELETONS, SOCKETS, SOCKET_NAMES, bonesOf, capitalize, countBones, type BoneBank, type BoneKind, type ClientMessage } from "@prymoris/shared";
+import { BONES, BONE_KINDS, bonesOf, capitalize, countBones, type Bone, type BoneBank, type ClientMessage } from "@prymoris/shared";
 import { button, element } from "../dom";
-import { complete, firstChoice, fromText, keepChoice, leftFor, resultText, type Chosen } from "./bonePit";
+import { NOTHING_LAID, complete, lay, leftOf, resultText, stillLaid, type Laid } from "./bonePit";
 import { paintOn } from "./brush";
 import { drawChip } from "./soloView";
 
@@ -11,29 +11,22 @@ export interface BonePitHandlers {
   onFocus(): void;
 }
 
-/** The window of the Bone Pit (see Solo bosses in docs/DESIGN.md): the skeletons to build, and the bone bank. */
+/** The window of the Bone Pit (see Solo bosses in docs/DESIGN.md): the bones that lie together, and the bone bank to take them from. */
 export class BonePitWindow {
   private root = document.querySelector<HTMLElement>("#bone-pit")!;
-  private tabs = [...this.root.querySelectorAll<HTMLButtonElement>("[data-bone-tab]")];
-  private panels = [...this.root.querySelectorAll<HTMLElement>("[data-bone-panel]")];
-  private about = this.root.querySelector<HTMLElement>("#bone-about")!;
-  private sockets = this.root.querySelector<HTMLElement>("#bone-sockets")!;
-  private level = this.root.querySelector<HTMLElement>("#bone-level")!;
+  private places = this.root.querySelector<HTMLElement>("#bone-places")!;
+  private result = this.root.querySelector<HTMLElement>("#bone-result-text")!;
   private build = this.root.querySelector<HTMLButtonElement>("#bone-build")!;
   private list = this.root.querySelector<HTMLElement>("#bone-bank")!;
-  private skeletons = SKELETONS.map(({ name }, i) => button("plank small", name, () => this.choose(i)));
   private bones: BoneBank = {};
-  private skeleton = 0;
-  private chosen: Chosen = [];
+  private laid: Laid = NOTHING_LAID;
+  /** The bones that lie there were tried, and do not fit together. */
+  private wrong = false;
 
   constructor(handlers: BonePitHandlers) {
-    this.root.querySelector("#bone-skeletons")!.append(...this.skeletons);
     this.root.querySelector(".close")!.addEventListener("click", () => this.close());
-    for (const tab of this.tabs) tab.addEventListener("click", () => this.showTab(tab.dataset.boneTab!));
     this.build.addEventListener("click", () => {
-      if (!complete(this.chosen)) return;
-      handlers.send({ type: "buildSkeleton", skeleton: this.skeleton, levels: [...this.chosen] });
-      this.close();
+      if (complete(this.laid)) handlers.send({ type: "buildSkeleton", bones: [...this.laid] });
     });
     this.root.addEventListener("focusin", () => handlers.onFocus());
     this.root.addEventListener("click", (e) => {
@@ -63,73 +56,70 @@ export class BonePitWindow {
     this.root.hidden = true;
   }
 
-  /** The bones of the player: it got one, or it opens the window. */
-  receive(bones: BoneBank, open: boolean): void {
+  /** The bones of the player: it got one, it opens the window (`open`), or it tried whether bones fit together (`fits`). */
+  receive(bones: BoneBank, open: boolean, fits?: boolean): void {
     this.bones = bones;
+    if (fits) return this.close();
     if (open) {
-      this.showTab("build");
       this.root.hidden = false;
-      // The first skeleton that can be built.
-      const ready = SKELETONS.findIndex((_, i) => complete(firstChoice(bones, i)));
-      this.choose(Math.max(0, ready));
-    } else if (this.isOpen()) {
-      this.chosen = keepChoice(bones, this.skeleton, this.chosen);
+      this.laid = NOTHING_LAID;
+    }
+    if (!this.isOpen()) return;
+    this.put(stillLaid(bones, this.laid));
+    if (fits === false) {
+      this.wrong = true;
       this.show();
     }
   }
 
-  private choose(skeleton: number): void {
-    this.skeleton = skeleton;
-    this.chosen = firstChoice(this.bones, skeleton);
-    this.show();
-  }
-
-  private pick(socket: number, level: number): void {
-    this.chosen = this.chosen.map((l, i) => (i === socket ? level : l));
+  private put(laid: Laid): void {
+    this.laid = laid;
+    this.wrong = false;
     this.show();
   }
 
   private show(): void {
-    const { about, hard, bones } = SKELETONS[this.skeleton];
-    this.skeletons.forEach((el, i) => el.setAttribute("aria-pressed", String(i === this.skeleton)));
-    this.about.textContent = `${hard}. ${about}`;
-    this.sockets.replaceChildren(...bones.map((kind, socket) => boneRow(kind, SOCKET_NAMES[SOCKETS[socket]], this.levels(kind, socket))));
-    this.level.textContent = resultText(this.chosen);
-    this.build.disabled = !complete(this.chosen);
+    this.places.replaceChildren(...this.laid.map((bone, i) => this.place(bone, i)));
+    this.result.textContent = this.wrong ? "Nothing happens. These bones do not fit together." : resultText(this.laid);
+    this.build.disabled = !complete(this.laid) || this.wrong;
     this.list.replaceChildren(
       ...(countBones(this.bones) === 0 ? [element("p", "", "You have no bones yet.")] : []),
-      ...BONE_KINDS.map((kind) => boneRow(kind, "", [...bonesOf(this.bones, kind).map((b) => element("span", "bone", `Level ${b.level} (×${b.count})`)), element("span", "from", fromText(kind))])),
+      ...BONE_KINDS.filter((kind) => bonesOf(this.bones, kind).length > 0).map((kind) => {
+        const { name, element: made, style } = BONES[kind];
+        const levels = bonesOf(this.bones, kind).map(({ level }) => this.choice({ kind, level }));
+        return element("div", "bone-row", sign({ kind }), element("span", "", element("b", "", name), element("small", "", `${capitalize(made)}, ${style}`)), element("div", "bone-levels", ...levels));
+      }),
     );
   }
 
-  /** The bones to choose from for one socket. */
-  private levels(kind: BoneKind, socket: number): Node[] {
-    const own = bonesOf(this.bones, kind);
-    if (own.length === 0) return [element("span", "from", `You have none. ${fromText(kind)}`)];
-    return own.map(({ level }) => {
-      const left = leftFor(this.bones, this.skeleton, this.chosen, socket, level);
-      const el = button("", `Level ${level} (×${left})`, () => this.pick(socket, level));
-      el.setAttribute("aria-pressed", String(this.chosen[socket] === level));
-      el.setAttribute("aria-label", `Level ${level}, ${left} left`);
-      el.disabled = left <= 0;
-      return el;
-    });
+  /** One of the places for the bones that lie together: a click takes its bone back. */
+  private place(bone: Bone | null, i: number): HTMLElement {
+    const el = button("", "", () => this.put(this.laid.with(i, null)));
+    el.disabled = bone === null;
+    if (bone) {
+      el.append(sign(bone), element("b", "", BONES[bone.kind].name), element("small", "", `Level ${bone.level}`));
+      el.setAttribute("aria-label", `Take back: ${BONES[bone.kind].name}, level ${bone.level}`);
+    } else el.setAttribute("aria-label", "An empty place");
+    return el;
   }
 
-  private showTab(name: string): void {
-    for (const tab of this.tabs) tab.setAttribute("aria-selected", String(tab.dataset.boneTab === name));
-    for (const panel of this.panels) panel.hidden = panel.dataset.bonePanel !== name;
+  /** Bones of one level in the bank: a click lays one of them with the others. */
+  private choice(bone: Bone): HTMLElement {
+    const left = leftOf(this.bones, this.laid, bone);
+    const el = button("", `Level ${bone.level} (×${left})`, () => this.put(lay(this.bones, this.laid, bone)));
+    el.setAttribute("aria-label", `${BONES[bone.kind].name}, level ${bone.level}, ${left} left`);
+    el.disabled = left <= 0 || complete(this.laid);
+    return el;
   }
 }
 
-/** One kind of bone: its sign, its name, and what goes next to it. */
-function boneRow(kind: BoneKind, socket: string, content: Node[]): HTMLElement {
-  const { name, element: made, style } = BONES[kind];
-  const sign = element("canvas");
-  sign.width = sign.height = 48;
-  const ctx = sign.getContext("2d")!;
+/** The sign of a kind of bone: its element and its style. */
+function sign({ kind }: Pick<Bone, "kind">): HTMLCanvasElement {
+  const el = element("canvas");
+  el.width = el.height = 48;
+  const ctx = el.getContext("2d")!;
   ctx.scale(2, 2);
   paintOn(ctx);
-  drawChip(12, 12, 10, { element: made, style });
-  return element("div", "bone-row", sign, element("span", "", element("b", "", name), element("small", "", [socket, `${capitalize(made)}, ${style}`].filter(Boolean).join(" · "))), element("div", "bone-levels", ...content));
+  drawChip(12, 12, 10, BONES[kind]);
+  return el;
 }

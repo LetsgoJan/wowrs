@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { BLOCKING_TERRAINS } from "../map";
 import { TOWN_MAP } from "../maps";
-import { NPC_TYPES } from "../npcs";
 import { isBlockedAt } from "../terrainShape";
 import { mapObstacles } from "../workObjects";
 import { ARENA_MAPS, ARENA_MIDDLE, ARENA_VIEW, SOLO_BOSSES, arenaCamera, arenaDepth, insideArena } from "./arenas";
-import { BONES, BONE_KINDS, SKELETONS, addBone, boneOf, bonesOf, countBones, parseBoneBank, skeletonHealth, skeletonLevel, takeBones, type BoneBank } from "./bones";
+import { addBone, bonesOf, countBones, parseBoneBank, skeletonHealth, skeletonLevel, takeBones, type BoneBank } from "./bones";
 import { SOLO_PLACES } from "./places";
 
 describe("the arenas", () => {
@@ -56,18 +55,6 @@ describe("the places of the solo bosses", () => {
 });
 
 describe("bones", () => {
-  it("come from every creature that comes back, but the Giant, one kind each", () => {
-    const names = BONE_KINDS.flatMap((kind) => BONES[kind].from);
-    expect(new Set(names).size).toBe(names.length);
-    expect(new Set(names)).toEqual(new Set(NPC_TYPES.map((t) => t.name).filter((n) => n !== "Giant")));
-    expect(boneOf("Crab")).toBe("club");
-    expect(boneOf("Giant")).toBeNull();
-  });
-
-  it("every skeleton can be built from bones that creatures leave", () => {
-    for (const { bones } of SKELETONS) for (const kind of bones) expect(BONES[kind].from.length).toBeGreaterThan(0);
-  });
-
   it("make a skeleton of three times their level", () => {
     expect(skeletonLevel([20, 20, 20, 20])).toBe(60);
     expect(skeletonLevel([1, 6, 6, 4])).toBe(13);
@@ -76,13 +63,13 @@ describe("bones", () => {
 
   it("are kept per level, and gone once used", () => {
     const bank: BoneBank = {};
+    const [ram, legs, club] = [{ kind: "ram", level: 1 }, { kind: "hooves", level: 6 }, { kind: "club", level: 4 }] as const;
     for (const [kind, level] of [["ram", 1], ["hooves", 6], ["club", 4], ["hooves", 24]] as const) addBone(bank, { kind, level });
     expect(bonesOf(bank, "hooves")).toEqual([{ level: 24, count: 1 }, { level: 6, count: 1 }]);
-    expect(takeBones(bank, 0, [1, 6, 6, 4])).toBe(false); // there is only one of level 6
+    expect(takeBones(bank, [ram, legs, legs, club])).toBe(false); // there is only one of level 6
     expect(countBones(bank)).toBe(4);
-    expect(takeBones(bank, 0, [1, 6, 24, 4])).toBe(true);
+    expect(takeBones(bank, [{ kind: "hooves", level: 24 }, club, ram, legs])).toBe(true);
     expect(bank).toEqual({});
-    expect(takeBones(bank, 9, [1, 1, 1, 1])).toBe(false);
   });
 
   it("are read defensively", () => {
