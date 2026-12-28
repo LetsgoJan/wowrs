@@ -10,7 +10,7 @@ interface Point {
 
 export const WIRE_POSTS: readonly Point[] = [[120, 90], [360, 62], [600, 90], [660, 235], [600, 385], [360, 405], [120, 385], [60, 235], [262, 190], [458, 280]].map(([x, y]) => ({ x: ARENA_MIDDLE.x - 360 + x, y: ARENA_MIDDLE.y - 230 + y }));
 export const POST_RADIUS = 20;
-/** So many wires are laid each time, and so long the player has for it (ms). */
+/** So many wires are laid each time, and so long the player has for the second and third time (ms). */
 export const WIRES_EACH = 3;
 export const BUILD_MS = 10_000;
 /** How fast the gaps run along the wires (units per second); twice as fast at the end. */

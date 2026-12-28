@@ -91,10 +91,10 @@ export const wireArt: SoloArt = {
   },
 
   under(frame) {
-    const { wires, laid, building, open, bonus, short } = frame.scene.wire!;
+    const { wires, laid, building, asleep, open, bonus, short } = frame.scene.wire!;
     const { s, me, time } = frame;
     // The largest open place: this is what the web is judged by.
-    if (open && building) {
+    if (open && (building || asleep)) {
       c.save();
       c.setLineDash([9, 9]);
       disc(open.x, open.y, open.r, bonus > 0 ? "#fff59d14" : "#ffffff0c", "#fff59d99", 2);
@@ -195,11 +195,12 @@ export const wireArt: SoloArt = {
   },
 
   note({ scene, time }) {
-    const { building, bonus } = scene.wire!;
+    const { building, asleep, bonus } = scene.wire!;
+    if (asleep && !building) return `It sleeps. ${asleep} ${asleep === 1 ? "hit wakes" : "hits wake"} it. Your web: +${bonus}%`;
     if (!building) return bonus > 0 ? `Your web: +${bonus}% damage` : null;
-    const seconds = Math.max(0, Math.ceil((building.until - time) / 1000));
+    const seconds = building.until === undefined ? "" : ` (${Math.max(0, Math.ceil((building.until - time) / 1000))} s)`;
     const what = building.from === null ? "Hit a post to begin a wire" : `Hit the next post: ${building.left} ${building.left === 1 ? "wire" : "wires"} left`;
-    return `${what} (${seconds} s). Your web: +${bonus}%`;
+    return `${what}${seconds}. Your web: +${bonus}%`;
   },
 
   shot({ x, y, from }, { scene }) {

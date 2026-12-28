@@ -874,7 +874,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   |---|---|---|
   | The Tide Hermit | a bubble of brine | 15 |
   | The Wrong Skeleton | a splinter of bone | 6 to 14 at level 50, less for the skeletons that take long; it grows with its level like its other attacks. None while it falls apart |
-  | The Living Wire | a spark | 22 (none before the first web is laid) |
+  | The Living Wire | a spark | 22 (none while it sleeps) |
   | The Stopped Hour | a grain of time | 15; they hang still while the time stands still, so that is the moment to heal |
 
 **The Tide Hermit** (water, 12,000 health in all) is a hermit crab that wears what the sea brought in. Each house has 2,000 health and takes the damage for it:
@@ -915,7 +915,10 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   broken ones back at half their health, and another special attack. In the end only its skull is left (15% of the health), with a ring of bones around it that fly at the player and can be shot down.
 
 **The Living Wire** (54,000 health: 14,000, 18,000 and 22,000) is lightning in a web that the player lays.
-- Three times the player has 10 seconds to lay three wires between ten posts: hit a post, then the next. What is not laid in time, it lays itself. The old wires stay, with their power on.
+- Three times the player lays three wires between ten posts: hit a post, then the next. The old wires stay, with their power on.
+  - The first time the boss sleeps: it does nothing, and the player has as much time as it wants. With the three wires laid, 10 hits on the boss wake it (they do no damage; before
+    that shots fly through it). Then the power goes on and the fight begins. The text of the fight tells how many hits it still takes.
+  - The second and third time the player has 10 seconds. What is not laid in time, it lays itself.
 - With 3 wires it is the ball, with 6 the ball and the spear, with 9 the ball, the spear and the plasma: all in the arena at once, with one health bar.
 
   | Body | Weak to | What it does |

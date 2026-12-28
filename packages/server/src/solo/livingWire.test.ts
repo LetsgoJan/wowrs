@@ -1,20 +1,21 @@
 import { BUILD_MS, WIRE_POSTS, mostBonus, onWire } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
-import { ANGRY_MS, IDLE_MS, SHOCK_DAMAGE, WIRE_HEALTH } from "./livingWire";
-import { Bot, GOOD_WEB, SoloArena, wirePlan } from "./testSolo";
+import { ANGRY_MS, IDLE_MS, SHOCK_DAMAGE, WAKE_HITS, WIRE_HEALTH } from "./livingWire";
+import { Bot, GOOD_WEB, SoloArena, hitWirePost as hitPost, wakeWire, wirePlan } from "./testSolo";
 
 const ALL = WIRE_HEALTH.reduce((a, b) => a + b, 0);
 const inFight = (seed = 1, potions = 0) => new SoloArena({ boss: "wire" }, { level: 90, seed, potions });
 const wire = (solo: SoloArena) => solo.scene.wire!;
 const kinds = (solo: SoloArena) => Object.values(wire(solo).bodies);
 const body = (solo: SoloArena, kind: string) => solo.bodies.find((b) => wire(solo).bodies[b.id] === kind)!;
-/** The shot of a player hits this post. */
-const hitPost = (solo: SoloArena, i: number) => {
-  const post = solo.bodies.find((b) => b.name === "Wire Post" && b.x === WIRE_POSTS[i].x && b.y === WIRE_POSTS[i].y)!;
-  if (!post.ward!.untouchable) post.ward!.factor({ element: "earth", style: "ranged", from: post, firedAt: 0 });
+
+const hitBall = (solo: SoloArena, times: number) => {
+  const ball = body(solo, "ball");
+  for (let i = 0; i < times; i++) expect(ball.ward!.factor({ element: "earth", style: "ranged", from: ball, firedAt: 0 })).toBe(0);
 };
 const lay = (solo: SoloArena, from: number) => {
-  for (const i of GOOD_WEB.slice(from, from + 4)) hitPost(solo, i);
+  if (from === 0) wakeWire(solo);
+  else for (const i of GOOD_WEB.slice(from, from + 4)) hitPost(solo, i);
   solo.watch(100);
 };
 /** Hurts the boss so that this much is left of all its health, and lays the next wires. */
@@ -37,17 +38,51 @@ describe("the Living Wire", () => {
     expect(wire(solo)).toMatchObject({ laid: [[0, 9]], wires: [], building: { left: 2, from: 0 } });
     hitPost(solo, 6);
     hitPost(solo, 8);
+    hitBall(solo, WAKE_HITS);
     solo.watch(100);
     expect(wire(solo)).toMatchObject({ laid: [], wires: [[0, 9], [0, 6], [6, 8]] });
     expect(wire(solo).building).toBeUndefined();
     expect(body(solo, "ball").ward!.untouchable).toBeFalsy();
   });
 
-  it("lays the wires itself when the time is up", () => {
+  it("sleeps for as long as the player wants, until it is hit 10 times with the first web laid", () => {
     const solo = inFight();
-    solo.watch(BUILD_MS + 100);
+    const player = solo.player!;
+    const ball = { ...body(solo, "ball") };
+    const quiet = () => {
+      solo.run(60_000);
+      expect(player.health).toBe(player.maxHealth);
+      expect(solo.scene).toMatchObject({ marks: [], stings: [], bar: { left: 1 } });
+      expect(body(solo, "ball")).toMatchObject({ x: ball.x, y: ball.y });
+      expect(wire(solo).wires).toEqual([]);
+    };
+    quiet();
+    expect(wire(solo)).toMatchObject({ building: { left: 3, from: null }, asleep: 10 });
+    expect(wire(solo).building!.until).toBeUndefined();
+    for (const i of GOOD_WEB.slice(0, 4)) hitPost(solo, i);
+    quiet();
+    expect(wire(solo).laid).toHaveLength(3);
+    expect(wire(solo).building).toBeUndefined();
+    hitBall(solo, 9);
+    quiet();
+    expect(wire(solo).asleep).toBe(1);
+    hitBall(solo, 1);
+    solo.watch(100);
+    expect(wire(solo).asleep).toBeUndefined();
     expect(wire(solo).wires).toHaveLength(3);
-    expect(kinds(solo)).toEqual(["ball"]);
+    solo.watch(5000);
+    expect(body(solo, "ball")).not.toMatchObject({ x: ball.x, y: ball.y });
+  });
+
+  it("lays the next wires itself when the time is up", () => {
+    const solo = inFight();
+    lay(solo, 0);
+    solo.world.damage(body(solo, "ball").id, WIRE_HEALTH[0] + 10);
+    solo.watch(100);
+    expect(wire(solo).building!.until).toBeGreaterThan(solo.world.time);
+    solo.watch(BUILD_MS + 100);
+    expect(wire(solo).wires).toHaveLength(6);
+    expect(kinds(solo)).toEqual(["ball", "spear"]);
   });
 
   it("gets another body with every three wires, with one health bar for all", () => {
@@ -120,6 +155,7 @@ describe("the Living Wire", () => {
     const won = [1, 2, 3].map((seed) => inFight(seed, 14)).map((solo) => solo.play(new Bot(solo, wirePlan, 100)).won);
     expect(won).toContain(true);
     const still = inFight();
+    lay(still, 0);
     still.run(90_000);
     expect(still.player).toBeUndefined();
   });

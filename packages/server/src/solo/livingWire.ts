@@ -44,6 +44,9 @@ const KINDS: readonly { kind: WireBody; name: string; element: Element; style: C
   { kind: "plasma", name: "Wire Plasma", element: "fire", style: "ranged", radius: 28, at: spot(360, 235) },
 ];
 
+/** Before the first web has power it sleeps, for as long as the player wants: with the three wires laid, this many hits wake it. */
+export const WAKE_HITS = 10;
+
 /** What touches a live wire. */
 export const SHOCK_DAMAGE = 450;
 export const SHOCK_MS = 400;
@@ -89,6 +92,8 @@ export class LivingWire extends SoloFight {
   private laid: Wire[] = [];
   private from: number | null = null;
   private buildMs = 0;
+  /** How many more hits wake it (0: it is awake). */
+  private asleep = WAKE_HITS;
   private open = openCircle([]);
   /** The extra damage of the wires with power (%). */
   private power = 0;
@@ -129,6 +134,10 @@ export class LivingWire extends SoloFight {
     const ball = this.body(name, at, radius, element, style, WIRE_LEVEL);
     ball.ward = {
       factor: (hit) => {
+        if (this.asleep > 0) {
+          this.asleep--;
+          return 0;
+        }
         const crossed = hit.firedAt === undefined ? 0 : crossBonus(this.wires, hit.from, ball);
         return this.bonus(hit, ball) * (1 + this.power / 100) * (1 + crossed / 100);
       },
@@ -153,6 +162,11 @@ export class LivingWire extends SoloFight {
     const before = this.from;
     this.from = i;
     if (before !== null && before !== i) this.lay([before, i]);
+    // The first web is ready: now it can be woken, and no post is in the way of a shot.
+    if (this.asleep > 0 && this.left === 0) {
+      delete this.parts[0].ball.ward!.untouchable;
+      for (const post of this.posts) post.ward!.untouchable = true;
+    }
   }
 
   private lay(wire: Wire): void {
@@ -161,7 +175,7 @@ export class LivingWire extends SoloFight {
     this.open = openCircle([...this.wires, ...this.laid]);
   }
 
-  /** The time is up: what the player did not lay, it lays itself. Then the power goes on, and the next body comes loose. */
+  /** The time is up, or it woke up: what the player did not lay, it lays itself. Then the power goes on, and the next body comes loose. */
   private powerOn(): void {
     while (this.left > 0) {
       const from = this.from ?? Math.floor(this.random(0, WIRE_POSTS.length));
@@ -178,8 +192,7 @@ export class LivingWire extends SoloFight {
     this.safeMs = 700;
     this.idleMs = 0;
     const part = this.wires.length / WIRES_EACH - 1;
-    if (part === 0) delete this.parts[0].ball.ward!.untouchable;
-    else this.join(part);
+    if (part > 0) this.join(part);
   }
 
   private weigh(): void {
@@ -223,6 +236,7 @@ export class LivingWire extends SoloFight {
   // The fight.
 
   protected fight(dtMs: number, player: Ball): void {
+    if (this.asleep > 0) return;
     this.idleMs += dtMs;
     for (const part of this.parts) {
       const lost = this.taken(part.ball);
@@ -283,13 +297,6 @@ export class LivingWire extends SoloFight {
   }
 
   private *storm(ball: Ball): Generator<Step, void> {
-    // It has to be there before it has power: only a bolt now and then.
-    if (this.wires.length === 0) {
-      yield this.drift(ball, 90, 1500);
-      this.strike(300, 28);
-      yield 1000;
-      return;
-    }
     const alone = this.parts.length === 1;
     yield this.drift(ball, 110, alone ? 800 : 1200);
     if (this.orbs.length < 4 - this.parts.length) {
@@ -444,7 +451,7 @@ export class LivingWire extends SoloFight {
   }
 
   protected nextSting() {
-    return this.parts.length > 0 ? { from: this.pick(this.parts).ball, damage: STING_DAMAGE, element: "air" as const } : null;
+    return this.asleep === 0 && this.parts.length > 0 ? { from: this.pick(this.parts).ball, damage: STING_DAMAGE, element: "air" as const } : null;
   }
 
   protected bar(): BossBar {
@@ -453,14 +460,17 @@ export class LivingWire extends SoloFight {
   }
 
   protected more(): Partial<BossScene> {
-    const building = this.buildMs > 0;
+    const building = this.buildMs > 0 && this.left > 0;
+    // The first web can take as long as the player wants.
+    const until = this.asleep > 0 ? {} : { until: Math.round(this.now + this.buildMs) };
     const count = this.wires.length + this.laid.length;
     return {
       quiet: [...this.parts.map((p) => p.ball.id), ...this.posts.map((p) => p.id)],
       wire: {
         wires: this.wires,
         laid: this.laid,
-        ...(building ? { building: { until: Math.round(this.now + this.buildMs), left: this.left, from: this.from } } : {}),
+        ...(building ? { building: { ...until, left: this.left, from: this.from } } : {}),
+        ...(this.asleep > 0 ? { asleep: this.asleep } : {}),
         gaps: this.gaps,
         bonus: count > 0 ? webBonus(this.open.r, count) : 0,
         ...(count > 0 ? { open: this.open } : {}),

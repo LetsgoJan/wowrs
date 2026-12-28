@@ -1,7 +1,7 @@
 import { REGEN_DELAY_MS, SOLO_BOSSES } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import type { SoloChoice } from "../ball";
-import { SoloArena } from "./testSolo";
+import { SoloArena, wakeWire } from "./testSolo";
 
 const choice = (boss: (typeof SOLO_BOSSES)[number]): SoloChoice => (boss === "bones" ? { boss, skeleton: 0, levels: [20, 20, 20, 20] } : { boss });
 
@@ -24,7 +24,7 @@ describe("the stings of the solo bosses", () => {
     for (const boss of SOLO_BOSSES) {
       const solo = new SoloArena(choice(boss), { level: boss === "bones" ? 60 : 99 });
       // The Living Wire only begins when the first web is laid; the Stopped Hour lets them hang while it stops the time.
-      if (boss === "wire") solo.watch(10_500);
+      if (boss === "wire") wakeWire(solo);
       const hits = stung(solo, 30_000);
       expect([boss, hits >= 9 && hits <= 16]).toEqual([boss, true]);
     }

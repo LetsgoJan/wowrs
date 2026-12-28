@@ -240,6 +240,19 @@ export function bonesPlan(bodies: Ball[], scene: BossScene, me: Ball): Plan {
 /** A web that lets the player get everywhere, and leaves no big open place: the posts in the order they are hit. */
 export const GOOD_WEB = [0, 9, 6, 8, 2, 5, 7, 1, 4, 3];
 
+/** Hits this post with a shot of the player. */
+export function hitWirePost(solo: SoloArena, i: number): void {
+  const post = solo.bodies.find((b) => b.name === "Wire Post" && b.x === WIRE_POSTS[i].x && b.y === WIRE_POSTS[i].y)!;
+  if (!post.ward!.untouchable) post.ward!.factor({ element: "earth", style: "ranged", from: post, firedAt: 0 });
+}
+
+/** Lays the first web of the Living Wire, and wakes it. */
+export function wakeWire(solo: SoloArena): void {
+  for (const i of GOOD_WEB.slice(0, 4)) hitWirePost(solo, i);
+  const ball = solo.bodies.find((b) => solo.scene.wire!.bodies[b.id] === "ball")!;
+  while (solo.scene.wire!.asleep) ball.ward!.factor({ element: "earth", style: "ranged", from: ball, firedAt: 0 });
+}
+
 /** How a player plays the fight with the Living Wire: it lays a good web, stays off the wires, and takes the bodies in turns. */
 export function wirePlan(bodies: Ball[], scene: BossScene, me: Me): Plan {
   const { building, wires, gaps, angry, spear, short, bodies: kinds, orbs } = scene.wire!;

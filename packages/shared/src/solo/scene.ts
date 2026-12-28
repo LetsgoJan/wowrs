@@ -83,8 +83,10 @@ export interface WireScene {
   /** The wires with power, and those that are being laid. */
   wires: readonly Wire[];
   laid: readonly Wire[];
-  /** The player lays wires: until when, how many are left, and the post where the next one begins. */
-  building?: { until: number; left: number; from: number | null };
+  /** The player lays wires: until when (nothing: as long as it wants), how many are left, and the post where the next one begins. */
+  building?: { until?: number; left: number; from: number | null };
+  /** It still sleeps: this many hits wake it, once the first wires are laid. */
+  asleep?: number;
   /** How far the gaps had come at this time, how fast they run and how wide they are (units). */
   gaps: { far: number; at: number; speed: number; width: number };
   /** The extra damage of the web (%), and its largest open circle. */
