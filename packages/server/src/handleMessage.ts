@@ -15,6 +15,7 @@ const NOT_WHILE_TRADING: ReadonlySet<ClientMessage["type"]> = new Set<ClientMess
   "bankMove",
   "storeSell",
   "storeSellAll",
+  "fuse",
   "useItem",
   "drinkPotion",
   "unequip",
@@ -72,6 +73,9 @@ export function handleMessage(
       break;
     case "storeSellAll":
       world.sell(id, { type: "all" });
+      break;
+    case "fuse":
+      world.fuse(id, msg.slots, msg.item);
       break;
     case "arenaSet":
       world.setArena(id, msg.settings);

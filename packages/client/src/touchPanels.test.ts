@@ -5,6 +5,7 @@ import { inventoryLayout } from "./inventoryScreen";
 import type { Rect } from "./rect";
 import { onShopCross, shopLayout } from "./shopScreen";
 import { storeLayout, storeTarget } from "./storeScreen";
+import { forgeLayout } from "./forgeScreen";
 import { touchMode } from "./touchMode";
 
 /** The inventory, shop, bank and store on phones held sideways: a small one with the bars of the browser, a usual one, and a tablet. */
@@ -30,7 +31,7 @@ describe.each(SCREENS)("the panels on a touch screen of %i x %i", (W, H) => {
 
   it("the shop, the bank and the store are next to it", () => {
     const { panel } = inventoryLayout(W, H);
-    for (const other of [shopLayout(W, H).panel, storeLayout(W, H).panel, bankLayout(W, H, BANK_MAX_SLOTS).panel, bankLayout(W, H, 28).panel]) {
+    for (const other of [shopLayout(W, H).panel, storeLayout(W, H).panel, forgeLayout(W, H).panel, bankLayout(W, H, BANK_MAX_SLOTS).panel, bankLayout(W, H, 28).panel]) {
       expect(inside(other, screen)).toBe(true);
       expect(overlap(other, panel)).toBe(false);
     }

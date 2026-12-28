@@ -1,5 +1,4 @@
 import {
-  ITEM_TYPES,
   TIDE_WARDEN,
   bulletPosition,
   countItem,
@@ -107,7 +106,7 @@ export class BulletSounds {
 /** The inventory got more of some item (a job success, a supply object): one pop. */
 export function inventorySounds(before: Inventory | null, now: Inventory): SoundEvent[] {
   if (!before) return [];
-  return ITEM_TYPES.some((item) => countItem(now, item) > countItem(before, item)) ? [{ sound: "pop" }] : [];
+  return now.some((item) => item !== null && countItem(now, item) > countItem(before, item)) ? [{ sound: "pop" }] : [];
 }
 
 /**

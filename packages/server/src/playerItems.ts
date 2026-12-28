@@ -2,6 +2,8 @@ import {
   ARENA_POTION_NOTICE,
   BANKER_PLACE,
   BANK_RANGE,
+  FORGE_PLACE,
+  FORGE_RANGE,
   POTION_COOLDOWN_MS,
   SHELL_PLACE,
   SHOPKEEPER_PLACE,
@@ -9,6 +11,7 @@ import {
   deposit,
   depositAll,
   emptyInventory,
+  fuseSlots,
   inArena,
   moveItem,
   sellAllArmour,
@@ -87,6 +90,13 @@ export class PlayerItems {
     }
     ball.coins = (ball.coins ?? 0) + result.coins;
     this.world.jobs.tell(id, { type: "coins", coins: result.coins });
+  }
+
+  /** A player at the forge fuses the armour in these inventory slots into `item`. */
+  fuse(id: string, slots: readonly number[], item: string): void {
+    const ball = this.world.player(id);
+    if (!ball?.inventory || this.world.mapId !== "smithy" || Math.hypot(ball.x - FORGE_PLACE.x, ball.y - FORGE_PLACE.y) > FORGE_RANGE) return;
+    fuseSlots(ball.inventory, slots, item);
   }
 
   /** A player uses (clicks) the item in a slot of its inventory. */

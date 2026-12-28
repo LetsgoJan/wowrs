@@ -481,7 +481,7 @@
 - The smithy: the west wing is the forge, the east wing the shop.
   - The furnace (2, 6) against the west wall, with the bellows (1, 8) south of it, the ore crate (2, 2) north of it and
     a coal heap (4-5, 1) against the north wall; the anvil (7, 5) where the hall begins; a quench trough
-    of water (5, 10-11) against the east wall of the wing, next to the door.
+    of water (5, 10-11) against the east wall of the wing, next to the door. At the anvil armour is fused (see Forge).
   - In the hall, tools hanging on its north wall (9-14, 5; flat).
   - In the east wing the smith (20, 3) and the bar rack (20, 11), a workbench with hammers and tongs against the east
     wall (22, 5-8), a grindstone (22, 1) and a barrel of finished swords (22, 12).
@@ -2107,6 +2107,31 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   element: a dot in its color, the points, and how much less damage they give ("50", "-33%"). Its tooltip says it in words.
 - It is saved with the character and kept when dying. Other players do not see it.
 
+### Forge
+- At the anvil in the smithy (see Insides of houses) a player fuses pieces of elemental armour into one: E ("Press E to fuse armour") opens the
+  forge window with the inventory. The furnace goes first where both are near. It is free: the pieces are the price, and they are gone. It never fails.
+- Only pieces of the same kind go together (boots with boots), of any element, 2 up to a whole inventory at once. A fused item can be fused again.
+  Worn items have to be taken off first.
+- A fused item remembers how many pieces of each element went into it, and its armour follows only from that, so the order does not matter.
+  - Every next point of armour against an element costs more pieces of it: point p costs p x p / 12 pieces, rounded, at least 1.
+
+    | Armour | 1 | 2 | 3 | 5 | 10 | 14 | 20 | 30 |
+    |---|---|---|---|---|---|---|---|---|
+    | Pieces in all | 1 | 2 | 3 | 6 | 33 | 85 | 239 | 787 |
+
+  - Up to 3 elements every piece counts whole. With 4 elements 3 pieces count as one, with 5 elements 6, with 6 elements 10 and with 7 elements 15; but every
+    element in it gives at least 1. So 3 elements give the most armour in total: 99 pieces give 14 with one element, 2 x 11, 3 x 10, 4 x 5, 5 x 3, 6 x 1 or 7 x 1.
+  - There is no maximum: the pieces get dearer, and armour never takes off all damage (see Combat).
+- A fusion that gives less armour in total than the best of the chosen pieces has now is refused ("This gives less armour than you have now. Up to 3 elements
+  in one item works best.").
+- The forge window: a small panel in the middle at the top of the screen, "Forge". A click on armour in the inventory chooses it (golden border), and
+  a click again leaves it out. The panel shows the picture of the result and what it gives, or why it cannot be fused; the button "Fuse 3 items" makes it, in the first of the
+  chosen slots. The server only does it when the result is what the window showed. E, Escape or walking away from the anvil (more than 60 units) closes it.
+- It is called "Fused Boots", and its tooltip tells the armour and the pieces: "Fused Boots: +6 nature and +1 lava armour while you wear it (made of 13 pieces). Click to wear".
+  It is drawn as its piece in slanting bands in the colors of its (up to 3) strongest elements, with a golden trim.
+- It is worn, traded, banked and dropped like other armour. In the bank only exactly the same fused items stack. The Shopkeeper pays 30 coins for every piece that went into it.
+  It does not count for the armour sets on the progression board.
+
 ### Skills
 - The skills view shows a grid: a row for each of the 7 elements (its symbol in a ball in its color instead of its
   name) and a column for melee, ranged and magic (a sword, a bow, a staff), with the level in every cell, and the total
@@ -2228,7 +2253,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   "Welcome to the General Store. I buy armour: 30 coins a piece, whatever its element." with "Sell armour" and "Goodbye".
 - "Sell armour" opens the store window with the inventory: a small panel in the middle at the top of the screen,
   "General Store", "Click armour to sell it: 30 coins each" and a "Sell all armour" button.
-  - A click on a piece of elemental armour in the inventory sells it: it is gone and the player gets 30 coins (a coin
+  - A click on a piece of elemental armour in the inventory sells it: it is gone and the player gets 30 coins, for fused armour 30 for every piece in it (a coin
     popup and the coin jingle, like handing in at a job). Its tooltip says e.g. "Fire Helmet: +1 fire armour
     while you wear it. Click to sell for 30 coins".
   - Only elemental armour can be sold, not the talismans, the Giant's Ring or any other item: a click on one says

@@ -27,6 +27,11 @@ describe("the menu of an item on a touch screen", () => {
     expect(labels(inventoryMenu("healthPotion", 0, { ...JUST, store: true }))).toEqual(["Drop"]);
   });
 
+  it("only taps armour with the forge open", () => {
+    expect(inventoryMenu("fireHelmet", 0, { ...JUST, forge: true })).toMatchObject({ tap: true, choices: [{ label: "Drop" }] });
+    expect(inventoryMenu("healthPotion", 0, { ...JUST, forge: true }).tap).toBe(false);
+  });
+
   it("only offers it while trading", () => {
     expect(labels(inventoryMenu("fish", 0, { ...JUST, offered: [] }))).toEqual(["Offer"]);
     expect(labels(inventoryMenu("fish", 0, { ...JUST, offered: [0] }))).toEqual(["Take it back"]);

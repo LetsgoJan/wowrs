@@ -4,7 +4,7 @@ import { type Element } from "./elements";
 import { type GameMap } from "./map";
 import { isBlockedAt } from "./terrainShape";
 import { SPELL_LOCKED_NOTICE } from "./spells";
-import type { ItemType } from "./inventory";
+import type { PlainItem } from "./inventory";
 
 /** The jobs: one per element, in and around the starter town (see Jobs in docs/DESIGN.md). */
 
@@ -39,7 +39,7 @@ export const JOBS: Record<JobId, JobInfo> = {
  * (taken from the job's own supply object, see Jobs in docs/DESIGN.md). A failed attempt loses the
  * raw item, or turns it into `failed` (cooking: burnt meat).
  */
-export const JOB_ITEMS: Record<JobId, { item: ItemType; raw: ItemType | null; failed?: ItemType }> = {
+export const JOB_ITEMS: Record<JobId, { item: PlainItem; raw: PlainItem | null; failed?: PlainItem }> = {
   fishing: { item: "fish", raw: null },
   woodcutting: { item: "log", raw: null },
   mining: { item: "copperOre", raw: null },
@@ -50,12 +50,12 @@ export const JOB_ITEMS: Record<JobId, { item: ItemType; raw: ItemType | null; fa
 };
 
 /** The job whose item this is (raw items belong to no job). */
-export function jobOfItem(item: ItemType): JobId | null {
+export function jobOfItem(item: PlainItem): JobId | null {
   return JOB_IDS.find((job) => JOB_ITEMS[job].item === item) ?? null;
 }
 
 /** Coins for handing in one of this item: its job's coins; raw items are worth nothing. */
-export function itemValue(item: ItemType): number {
+export function itemValue(item: PlainItem): number {
   const job = jobOfItem(item);
   return job ? JOBS[job].coins : 0;
 }

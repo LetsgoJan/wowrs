@@ -4,6 +4,8 @@ export * from "./elements";
 export * from "./inventory";
 export * from "./equipment";
 export * from "./armour";
+export * from "./fusion";
+export * from "./forge";
 export * from "./patchNotes";
 export * from "./jobs";
 export * from "./jobStations";

@@ -47,6 +47,7 @@ import type { ActionHint } from "./actionHint";
 import { nearWizard } from "./shopScreen";
 import { nearBanker } from "./bankScreen";
 import { nearShopkeeper } from "./storeScreen";
+import { ForgeChoice, forgeView, nearForge } from "./forgeScreen";
 import { TalkWindow } from "./talkWindow";
 import { InspectMode } from "./inspect";
 import { serverUrl } from "./serverUrl";
@@ -335,7 +336,14 @@ const bank = new TalkWindow(nearBanker, () => {
   click();
 });
 const store = new TalkWindow(nearShopkeeper, click);
-const talkWindows = [shop, bank, store];
+const forgeChoice = new ForgeChoice();
+const forge = new TalkWindow(nearForge, () => {
+  forgeChoice.clear();
+  click();
+});
+/** The slots that are chosen at the open forge, or null. */
+const forgeSlots = () => (forge.open && session.possessions ? forgeChoice.slots(session.possessions.inventory) : null);
+const talkWindows = [shop, bank, store, forge];
 
 // Quests: the conversation the player is in (the server decides), and the quest log (Q).
 const dialog = new DialogPanel((option) => {
@@ -469,6 +477,7 @@ const game: GameParts = {
   shop,
   bank,
   store,
+  forge,
   menu,
   questLog,
   dialog,
@@ -671,7 +680,7 @@ void loadKeyboardLayout();
 let shownBalls: readonly BallState[] = [];
 const playerMenu = new PlayerMenuPanel({ onTrade: (to) => send({ type: "tradeAsk", to }), onProgression: viewProgression });
 const onPlayer = (player: BallState, at: { x: number; y: number }) => playerMenu.open(player, at);
-const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade, shownBalls: () => shownBalls, onPlayer });
+const mouse = new MouseInput({ canvas, session, send, sounds, viewZoom, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, forge, forgeChoice, trade, shownBalls: () => shownBalls, onPlayer });
 mouse.listen();
 const itemMenu = new ItemMenuPanel((message) => mouse.choose(message));
 const touch = new TouchInput({
@@ -843,7 +852,7 @@ function frame() {
       {
         inventory:
           inventoryScreen.open && session.possessions
-            ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered() }
+            ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered(), chosen: forgeSlots() }
             : null,
         solo: scene ? new SoloPicture(scene, balls, me ?? null, shownTime) : null,
         projectiles: flying,
@@ -867,6 +876,7 @@ function frame() {
         bankPage: mouse.bankPage,
         dragged,
         store: store.open,
+        forge: forge.open && session.possessions ? forgeView(session.possessions.inventory, forgeSlots()!) : null,
         // No tooltip while dragging an item, or on a touch screen: there an item has a menu.
         mouse: dragged || touchMode.on ? null : mouse.at,
         fallen: session.fallen,

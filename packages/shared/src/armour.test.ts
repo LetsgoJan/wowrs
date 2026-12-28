@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { ARMOUR_ITEMS, ARMOUR_DROP_LEVELS, armourDamageFactor, armourDropCount, armourOf, armourPercentText, wornArmour } from "./armour";
+import { ARMOUR_ITEMS, ARMOUR_DROP_LEVELS, armourDamageFactor, armourDropCount, armourOf, armourPercentText } from "./armour";
 import { ELEMENTS } from "./elements";
 import { equip, equipmentSlotOf, parseEquipment } from "./equipment";
+import { wornArmour } from "./fusion";
 import { ITEMS, emptyInventory, isItemType } from "./inventory";
 import { useHint, wornEffect } from "./shop";
 

@@ -20,6 +20,14 @@ describe("selling in the General Store", () => {
     expect(sellSlot(inventory, 5)).toBeNull();
   });
 
+  it("fused armour gives 30 coins for every piece that went into it", () => {
+    const inventory = emptyInventory();
+    inventory[0] = "fusedBoots:lava2,nature3";
+    inventory[1] = "fireHelmet";
+    expect(sellSlot([...inventory], 0)).toEqual({ coins: 5 * ARMOUR_SELL_PRICE });
+    expect(sellAllArmour(inventory)).toEqual({ coins: 6 * ARMOUR_SELL_PRICE });
+  });
+
   it("selling all armour sells every piece in the inventory, 30 coins each", () => {
     const inventory = emptyInventory();
     inventory[0] = "fireHelmet";

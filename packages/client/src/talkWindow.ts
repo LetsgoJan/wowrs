@@ -2,7 +2,7 @@ import type { BallState } from "@prymoris/shared";
 
 /**
  * A window that the server opens when the player talks to somebody: the Wizard's shop, the bank of the Banker, and the
- * General Store of the Shopkeeper. E, Escape or walking away closes it.
+ * General Store of the Shopkeeper; also the forge, at the anvil. E, Escape or walking away closes it.
  */
 export class TalkWindow {
   private shown = false;

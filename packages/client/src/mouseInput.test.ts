@@ -8,6 +8,7 @@ import { InventoryScreen, inventoryLayout } from "./inventoryScreen";
 import { MouseInput, type MouseParts } from "./mouseInput";
 import { Session } from "./session";
 import { storeTarget } from "./storeScreen";
+import { ForgeChoice, forgeTarget } from "./forgeScreen";
 import { ViewZoom } from "./viewZoom";
 
 const [W, H] = [1600, 900];
@@ -33,6 +34,7 @@ function setup() {
     shop: { open: false, close: () => ((windows.shop.open = false), true) },
     bank: { open: false, close: () => ((windows.bank.open = false), true) },
     store: { open: false, close: () => ((windows.store.open = false), true) },
+    forge: { open: false, close: () => ((windows.forge.open = false), true) },
     trade: { isOpen: () => false, offered: () => null as readonly number[] | null },
     freeCamera: { on: false } };
   const balls: BallState[] = [me];
@@ -45,6 +47,7 @@ function setup() {
     sounds: { add: () => {} },
     viewZoom: new ViewZoom(),
     aiming: new Aiming(),
+    forgeChoice: new ForgeChoice(),
     inventoryScreen,
     inventoryDrag: new InventoryDrag(),
     shownBalls: () => balls,
@@ -171,6 +174,20 @@ describe("MouseInput", () => {
     t.windows.store.open = true;
     click(find((x, y) => storeTarget(W, H, x, y) === "sellAll"));
     expect(t.sent).toEqual([{ type: "storeSellAll" }]);
+  });
+
+  it("chooses armour at the forge, and fuses it with the button", () => {
+    t.inventoryScreen.openInventory();
+    t.windows.forge.open = true;
+    t.session.possessions!.inventory.splice(0, 3, "healthPotion", "iceBoots", "fireBoots");
+    const button = find((x, y) => forgeTarget(W, H, x, y) === "fuse");
+    click(slot(0));
+    click(slot(1));
+    click(button);
+    expect(t.sent).toEqual([]);
+    click(slot(2));
+    click(button);
+    expect(t.sent).toEqual([{ type: "fuse", slots: [1, 2], item: "fusedBoots:fire1,ice1" }]);
   });
 
   it("tells what is under a finger, and does what is chosen", () => {

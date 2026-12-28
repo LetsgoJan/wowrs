@@ -1,4 +1,4 @@
-import { ITEMS, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@prymoris/shared";
+import { itemName, SHOP_ARTICLES, WIZARD_NAME, WIZARD_RANGE, notForSale, type BallState, type PlayerPossessions, type ShopArticle } from "@prymoris/shared";
 import { drawItem } from "./itemIcons";
 import { besideInventory } from "./inventoryScreen";
 import { drawCross, onCross, panelBackground } from "./panelCross";
@@ -80,7 +80,7 @@ export function drawShop(ctx: CanvasRenderingContext2D, width: number, height: n
     ctx.font = "bold 16px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillStyle = sold ? COLORS.sold : COLORS.text;
-    ctx.fillText(ITEMS[article.item].name, r.x + 16 + ICON_SIZE, r.y + r.height / 2);
+    ctx.fillText(itemName(article.item), r.x + 16 + ICON_SIZE, r.y + r.height / 2);
     ctx.textAlign = "right";
     ctx.fillStyle = sold ? COLORS.sold : COLORS.price;
     ctx.fillText(sold ?? `${article.price.toLocaleString("en-US")} coins`, r.x + r.width - 8, r.y + r.height / 2);

@@ -1,5 +1,6 @@
 import { ARMOUR_ITEMS, armourOf, type ArmourItem } from "./armour";
 import type { Bank } from "./bank";
+import { armourMade, isFused, type FusedItem } from "./fusion";
 import type { Equipment } from "./equipment";
 
 /** The inventory and the coin pouch (see Inventory and coins in docs/DESIGN.md). */
@@ -35,10 +36,12 @@ export const ITEM_TYPES = [
   "natureTalisman",
   ...ARMOUR_ITEMS,
 ] as const;
-export type ItemType = (typeof ITEM_TYPES)[number] | ArmourItem;
+export type PlainItem = (typeof ITEM_TYPES)[number] | ArmourItem;
+/** Every item there can be: also fused armour, of which there is no list. */
+export type ItemType = PlainItem | FusedItem;
 
-/** Names of the items: one, and several (for messages like "You have no logs."). */
-export const ITEMS: Record<ItemType, { name: string; plural: string }> = {
+/** Names of the items: one, and several (for messages like "You have no logs."). Fused armour is not in it: see itemName. */
+export const ITEMS: Record<PlainItem, { name: string; plural: string }> = {
   fish: { name: "Fish", plural: "fish" },
   log: { name: "Log", plural: "logs" },
   copperOre: { name: "Copper ore", plural: "copper ore" },
@@ -73,11 +76,21 @@ function armourNames(): Record<ArmourItem, { name: string; plural: string }> {
   ) as Record<ArmourItem, { name: string; plural: string }>;
 }
 
+/** The name of any item: "Fire Boots", "Fused Boots". */
+export function itemName(item: ItemType): string {
+  return isPlainItem(item) ? ITEMS[item].name : `Fused ${armourMade(item)?.piece ?? "armour"}`;
+}
+
 /** One entry per slot: the item in it, or null when it is empty. Always INVENTORY_SLOTS long. */
 export type Inventory = (ItemType | null)[];
 
-export function isItemType(value: unknown): value is ItemType {
+/** Is it an item, but not fused armour? */
+export function isPlainItem(value: unknown): value is PlainItem {
   return (ITEM_TYPES as readonly unknown[]).includes(value);
+}
+
+export function isItemType(value: unknown): value is ItemType {
+  return isPlainItem(value) || isFused(value);
 }
 
 export function emptyInventory(): Inventory {

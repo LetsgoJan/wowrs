@@ -58,6 +58,7 @@ export interface GameParts {
   shop: Pick<TalkWindow, "show">;
   bank: Pick<TalkWindow, "show">;
   store: Pick<TalkWindow, "show">;
+  forge: Pick<TalkWindow, "show">;
   menu: Pick<Menu, "close" | "showFreeCamera" | "allowPets">;
   questLog: Pick<QuestLog, "isOpen" | "toggle" | "update">;
   dialog: Pick<DialogPanel, "show">;
@@ -183,6 +184,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
     case "shop":
     case "bank":
     case "store":
+    case "forge":
       game[msg.type].show();
       game.inventoryScreen.openInventory();
       return;

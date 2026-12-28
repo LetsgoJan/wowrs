@@ -1,4 +1,4 @@
-import { ITEMS, addItem, addToBank, emptyInventory, type ItemType } from "@prymoris/shared";
+import { ITEMS, addItem, addToBank, emptyInventory, type PlainItem } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { QuestWorld } from "./quests";
 
@@ -9,7 +9,7 @@ import type { QuestWorld } from "./quests";
 export function leaveTalisman(
   world: QuestWorld,
   players: readonly Ball[],
-  { boss, item, chance, found, lost }: { boss: string; item: ItemType; chance: number; /** Where it was found: "Something glows in the ashes of the Dragon." */ found: string; /** What happens to it without room: "it crumbles to ash". */ lost: string },
+  { boss, item, chance, found, lost }: { boss: string; item: PlainItem; chance: number; /** Where it was found: "Something glows in the ashes of the Dragon." */ found: string; /** What happens to it without room: "it crumbles to ash". */ lost: string },
 ): void {
   if (players.length === 0 || world.random() >= chance) return;
   const { name } = ITEMS[item];

@@ -1,5 +1,6 @@
 import {
-  ITEMS,
+  isPlainItem,
+  itemName,
   TRADE_LOCK_MS,
   TRADE_MAX_DISTANCE,
   TRADE_NOTICES,
@@ -292,11 +293,14 @@ function changed(trade: Trade): void {
   for (const t of trade.traders) t.accepted = false;
 }
 
+/** Fused armour with what it is made of: the log has to tell which one it was. */
+const tradedName = (item: ItemType): string => (isPlainItem(item) ? itemName(item) : `${itemName(item)} (${item})`);
+
 /** "2 x Fish, Fire Talisman, 100 coins", for the log. */
 function offerText(side: TradeSide): string {
   const counts = new Map<ItemType, number>();
   for (const item of itemsOf(side)) counts.set(item, (counts.get(item) ?? 0) + 1);
-  const parts = [...counts].map(([item, count]) => (count > 1 ? `${count} x ${ITEMS[item].name}` : ITEMS[item].name));
+  const parts = [...counts].map(([item, count]) => (count > 1 ? `${count} x ${tradedName(item)}` : tradedName(item)));
   if (side.offer.coins > 0) parts.push(`${side.offer.coins} coins`);
   return parts.join(", ") || "nothing";
 }

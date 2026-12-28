@@ -31,6 +31,7 @@ import type { UnlockPhase } from "./spellUnlock";
 import { drawShop } from "./shopScreen";
 import { bankTooltip, drawBank } from "./bankScreen";
 import { drawStore } from "./storeScreen";
+import { drawForge, type ForgeView } from "./forgeScreen";
 import { drawTooltip, tooltipAt } from "./itemTooltip";
 import { drawLevelUpPopups, type VisiblePopup } from "./levelUpPopups";
 import { drawZoneTitle } from "./zoneTitle";
@@ -105,6 +106,8 @@ export interface OwnOverlay {
   dragged?: DraggedItem | null;
   /** Whether the General Store window is open: a click on armour in the inventory sells it. */
   store?: boolean;
+  /** What the forge window shows, when it is open. */
+  forge?: ForgeView | null;
   /** The elemental spells and the recall spell do not show: the player does not have them yet (its first steps). */
   noSpells?: boolean;
   /** The edges that the player cannot leave (of a private battle, or of the starting zone), or null. */
@@ -339,6 +342,7 @@ export function render(
   if (own.shop) drawShop(ctx, width, height, own.shop, own.quest?.done ?? false);
   if (own.bank) drawBank(ctx, width, height, own.bank, own.dragged, own.bankPage);
   if (own.store) drawStore(ctx, width, height);
+  if (own.forge) drawForge(ctx, width, height, own.forge);
   if (own.dragged) drawDragged(ctx, own.dragged);
   if (own.mouse) {
     const text =

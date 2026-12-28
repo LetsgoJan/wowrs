@@ -1,4 +1,4 @@
-import { armourOf } from "./armour";
+import { armourMade } from "./fusion";
 import { isItemType, type Inventory, type ItemType } from "./inventory";
 
 /** What a player wears (see Equipment in docs/DESIGN.md). Worn items do not take an inventory slot. */
@@ -10,7 +10,7 @@ export type EquipmentSlot = (typeof EQUIPMENT_SLOTS)[number];
 export type Equipment = Partial<Record<EquipmentSlot, ItemType>>;
 
 /** The items that can be worn, with their slot. */
-const WEARABLE: Partial<Record<ItemType, EquipmentSlot>> = { waterTalisman: "amulet", fireTalisman: "amulet", natureTalisman: "amulet", giantsRing: "ring" };
+const WEARABLE: Partial<Record<string, EquipmentSlot>> = { waterTalisman: "amulet", fireTalisman: "amulet", natureTalisman: "amulet", giantsRing: "ring" };
 
 export function isEquipmentSlot(value: unknown): value is EquipmentSlot {
   return (EQUIPMENT_SLOTS as readonly unknown[]).includes(value);
@@ -18,7 +18,7 @@ export function isEquipmentSlot(value: unknown): value is EquipmentSlot {
 
 /** Where this item is worn, or null when it cannot be. */
 export function equipmentSlotOf(item: ItemType): EquipmentSlot | null {
-  return WEARABLE[item] ?? armourOf(item)?.slot ?? null;
+  return WEARABLE[item] ?? armourMade(item)?.slot ?? null;
 }
 
 /** Does this player wear the item? Only then it does something. */

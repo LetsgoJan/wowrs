@@ -22,6 +22,7 @@ import { playerAt } from "./playerMenu";
 import type { Session } from "./session";
 import { articleAt, insideShop, onShopCross } from "./shopScreen";
 import { storeTarget } from "./storeScreen";
+import { forgeTarget, forgeView, type ForgeChoice } from "./forgeScreen";
 import type { TalkWindow } from "./talkWindow";
 import type { TradeWindow } from "./tradeWindow";
 import type { ViewZoom } from "./viewZoom";
@@ -45,6 +46,8 @@ export interface MouseParts {
   shop: Pick<TalkWindow, "open" | "close">;
   bank: Pick<TalkWindow, "open" | "close">;
   store: Pick<TalkWindow, "open" | "close">;
+  forge: Pick<TalkWindow, "open" | "close">;
+  forgeChoice: ForgeChoice;
   trade: Pick<TradeWindow, "isOpen" | "offered">;
   /** The balls as they are on the screen now. */
   shownBalls(): readonly BallState[];
@@ -99,7 +102,7 @@ export class MouseInput {
    * or bank slot it starts a click or a drag (see releaseItem), with Shift in the inventory it drops the item, and while trading it offers it; on a worn item it takes it off.
    */
   press(x: number, y: number, button: number, shift: boolean, now: number): void {
-    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, trade } = this.parts;
+    const { canvas, session, send, sounds, freeCamera, aiming, inventoryScreen, inventoryDrag, shop, bank, store, forge, forgeChoice, trade } = this.parts;
     if (!session.possessions || session.fallen) return;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     if (shop.open && insideShop(w, h, x, y)) {
@@ -126,6 +129,15 @@ export class MouseInput {
     if (inStore) {
       if (inStore === "sellAll") send({ type: "storeSellAll" });
       else if (inStore === "close") store.close();
+      return;
+    }
+    const inForge = forge.open ? forgeTarget(w, h, x, y) : null;
+    if (inForge) {
+      const { inventory } = session.possessions;
+      const slots = forgeChoice.slots(inventory);
+      const view = forgeView(inventory, slots);
+      if (inForge === "close") forge.close();
+      else if (inForge === "fuse" && "item" in view) send({ type: "fuse", slots, item: view.item });
       return;
     }
     const spell = button === 0 ? this.clickableSpell(x, y) : null;
@@ -181,7 +193,7 @@ export class MouseInput {
 
   /** What holding a finger at this point of the screen tells and offers, or null: nothing is there (see itemMenu.ts). */
   menuAt(x: number, y: number): ItemMenu | null {
-    const { canvas, session, inventoryScreen, shop, store, trade } = this.parts;
+    const { canvas, session, inventoryScreen, shop, store, forge, trade } = this.parts;
     const { possessions } = session;
     if (!possessions || session.fallen) return null;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
@@ -196,11 +208,11 @@ export class MouseInput {
       return stack ? bankMenu(stack, place.slot) : null;
     }
     if (ownBank && bankTarget(w, h, ownBank, x, y, this.bankPage)) return null;
-    if (store.open && storeTarget(w, h, x, y)) return null;
+    if ((store.open && storeTarget(w, h, x, y)) || (forge.open && forgeTarget(w, h, x, y))) return null;
     if (!inventoryScreen.open || !insideInventory(w, h, x, y) || tabAt(w, h, x, y)) return null;
     if (place) {
       const item = possessions.inventory[place.slot];
-      return item ? inventoryMenu(item, place.slot, { bank: ownBank !== null, store: store.open, offered: trade.offered() }) : null;
+      return item ? inventoryMenu(item, place.slot, { bank: ownBank !== null, store: store.open, forge: forge.open, offered: trade.offered() }) : null;
     }
     const slot = inventoryScreen.view === "equipment" ? equipmentSlotAt(w, h, x, y) : null;
     const worn = slot && possessions.equipment[slot];
@@ -260,10 +272,10 @@ export class MouseInput {
 
   /** Is the open shop, bank or inventory screen at this point of the screen? They lie over the spells and the chat. */
   coveredByPanel(x: number, y: number): boolean {
-    const { canvas, inventoryScreen, shop, store } = this.parts;
+    const { canvas, inventoryScreen, shop, store, forge } = this.parts;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     const own = this.openBank();
-    return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y, this.bankPage) !== null) || (store.open && storeTarget(w, h, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
+    return (shop.open && insideShop(w, h, x, y)) || (own !== null && bankTarget(w, h, own, x, y, this.bankPage) !== null) || (store.open && storeTarget(w, h, x, y) !== null) || (forge.open && forgeTarget(w, h, x, y) !== null) || (inventoryScreen.open && insideInventory(w, h, x, y));
   }
 
   /** Is there a panel or a button of the game (a spell, a combat style) at this point of the screen? */
@@ -371,7 +383,12 @@ export class MouseInput {
 
   /** A click on an item in the inventory (without Shift). */
   private clickItem(slot: number, item: ItemType | null): void {
-    const { send, store } = this.parts;
+    const { session, send, sounds, store, forge, forgeChoice } = this.parts;
+    // At the forge it chooses armour, or leaves it out again.
+    if (forge.open) {
+      if (session.possessions && forgeChoice.toggle(session.possessions.inventory, slot)) sounds.add({ sound: "uiClick" });
+      return;
+    }
     // With the store open it sells the item, with the bank open it goes into the bank (the server says so when it cannot).
     if (store.open) send({ type: "storeSell", slot });
     else if (this.openBank()) send({ type: "bankDeposit", slot });

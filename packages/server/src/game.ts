@@ -359,6 +359,11 @@ export class Game {
     this.worldOf(id)?.items.sell(id, action);
   }
 
+  /** A player fuses armour at the forge. */
+  fuse(id: string, slots: readonly number[], item: string): void {
+    this.worldOf(id)?.items.fuse(id, slots, item);
+  }
+
   /** A player uses (clicks) the item in a slot of its inventory. */
   useItem(id: string, slot: number): void {
     this.worldOf(id)?.items.useItem(id, slot);

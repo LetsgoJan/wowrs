@@ -1,7 +1,8 @@
 import {
-  ARMOUR_SELL_PRICE,
-  ITEMS,
+  armourMade,
   isTradable,
+  itemName,
+  sellPrice,
   sellable,
   useHint,
   wornEffect,
@@ -39,21 +40,24 @@ const effect = (item: ItemType) => {
 export interface InventoryUse {
   bank: boolean;
   store: boolean;
+  /** With the forge open a tap chooses armour. */
+  forge?: boolean;
   /** While trading: the slots that are offered. */
   offered: readonly number[] | null;
 }
 
-export function inventoryMenu(item: ItemType, slot: number, { bank, store, offered }: InventoryUse): ItemMenu {
-  const menu = { title: ITEMS[item].name, text: effect(item) };
+export function inventoryMenu(item: ItemType, slot: number, { bank, store, forge, offered }: InventoryUse): ItemMenu {
+  const menu = { title: itemName(item), text: effect(item) };
   if (offered) {
     const isOffered = offered.includes(slot);
     if (!isOffered && !isTradable(item)) return { ...menu, text: "You cannot trade it.", choices: [], tap: false, drag: false };
     return { ...menu, choices: [{ label: isOffered ? "Take it back" : "Offer", message: { type: "tradeItem", slot } }], tap: true, drag: false };
   }
+  if (forge) return { ...menu, choices: [{ label: "Drop", message: { type: "dropItem", slot } }], tap: armourMade(item) !== undefined, drag: true };
   const choices: ItemMenu["choices"] = [];
   const hint = useHint(item);
   if (store) {
-    if (sellable(item)) choices.push({ label: `Sell for ${ARMOUR_SELL_PRICE} coins`, message: { type: "storeSell", slot } });
+    if (sellable(item)) choices.push({ label: `Sell for ${sellPrice(item).toLocaleString("en-US")} coins`, message: { type: "storeSell", slot } });
   } else if (bank) choices.push({ label: "Put in the bank", message: { type: "bankDeposit", slot } });
   else if (hint) choices.push({ label: sentence(hint.replace(/^Click to /, "")), message: { type: "useItem", slot } });
   return { ...menu, choices: [...choices, { label: "Drop", message: { type: "dropItem", slot } }], tap: choices.length > 0, drag: true };
@@ -62,7 +66,7 @@ export function inventoryMenu(item: ItemType, slot: number, { bank, store, offer
 export function bankMenu({ item, count }: BankStack, slot: number): ItemMenu {
   const many = count > 1;
   return {
-    title: many ? `${ITEMS[item].name} (${count.toLocaleString("en-US")})` : ITEMS[item].name,
+    title: many ? `${itemName(item)} (${count.toLocaleString("en-US")})` : itemName(item),
     text: effect(item),
     choices: [
       { label: many ? "Take one" : "Take", message: { type: "bankWithdraw", slot, all: false } },
@@ -74,13 +78,13 @@ export function bankMenu({ item, count }: BankStack, slot: number): ItemMenu {
 }
 
 export function wornMenu(item: ItemType, slot: EquipmentSlot): ItemMenu {
-  return { title: ITEMS[item].name, text: effect(item), choices: [{ label: "Take off", message: { type: "unequip", slot } }], tap: true, drag: false };
+  return { title: itemName(item), text: effect(item), choices: [{ label: "Take off", message: { type: "unequip", slot } }], tap: true, drag: false };
 }
 
 /** `sold`: why it cannot be bought, or null. */
 export function articleMenu(article: ShopArticle, sold: string | null): ItemMenu {
   return {
-    title: ITEMS[article.item].name,
+    title: itemName(article.item),
     text: touchText(article.description),
     choices: sold ? [] : [{ label: `Buy for ${article.price.toLocaleString("en-US")} coins`, message: { type: "buy", item: article.item as Extract<ClientMessage, { type: "buy" }>["item"] } }],
     tap: !sold,

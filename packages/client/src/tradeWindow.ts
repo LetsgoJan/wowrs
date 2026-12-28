@@ -1,4 +1,5 @@
-import { ITEMS, type ClientMessage, type ItemType, type PlayerPossessions, type TradeView } from "@prymoris/shared";
+import { type ClientMessage, type ItemType, type PlayerPossessions, type TradeView } from "@prymoris/shared";
+import { itemText } from "./itemTooltip";
 import { controlText } from "./controlText";
 import { element } from "./dom";
 import { coinsText } from "./inventoryScreen";
@@ -100,14 +101,14 @@ export class TradeWindow {
       if (!item) return [];
       const el = element("button", "trade-item", itemPicture(item));
       el.type = "button";
-      el.title = `${ITEMS[item].name}: click to take it back`;
+      el.title = itemText(item, "Click to take it back");
       el.setAttribute("aria-label", el.title);
       el.addEventListener("click", () => this.handlers.send({ type: "tradeItem", slot }));
       return [el];
     }));
     this.theirs.replaceChildren(...view.theirs.items.map((item) => {
       const el = element("span", "trade-item", itemPicture(item));
-      el.title = ITEMS[item].name;
+      el.title = itemText(item, null);
       return el;
     }));
     this.theirCoins.textContent = `${coinsText(view.theirs.coins)} coins`;

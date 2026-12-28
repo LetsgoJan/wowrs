@@ -7,7 +7,7 @@ import { COMBAT_STYLES, styleLevels, styleTotalLevel, type StyleXp } from "./com
 import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { ELEMENTS, type Element } from "./elements";
 import { BEAT_DEV, BOARD_BOUNTIES, BOARD_LANDS, BOARD_PLACES, FFA_STREAK, FFA_WINS, bountyFeat, itemFeat, placeFeat, rankFeat, type Feats, type MatchFeats } from "./feats";
-import { ITEMS, type ItemType } from "./inventory";
+import { ITEMS, type PlainItem } from "./inventory";
 import { JOB_NPCS } from "./jobStations";
 import { JOB_IDS, type JobId } from "./jobs";
 import { MAX_LEVEL } from "./levels";
@@ -110,7 +110,7 @@ function steps(now: number, goals: readonly number[], text: (goal: number) => st
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const num = (n: number) => n.toLocaleString("en-US");
-const JOB_BOARD: Record<JobId, { item: ItemType; does: string }> = {
+const JOB_BOARD: Record<JobId, { item: PlainItem; does: string }> = {
   fishing: { item: "fish", does: "Catch {n} fish" },
   woodcutting: { item: "log", does: "Chop {n} logs" },
   mining: { item: "copperOre", does: "Mine {n} ore" },
@@ -230,9 +230,9 @@ function highScores(feats: Feats): ProgressionNode[] {
 }
 
 function collector({ counts, feats, bankSlots, unknown }: ProgressionFacts): ProgressionNode[] {
-  const had = (item: ItemType) => did((feats[itemFeat(item)] ?? 0) > 0);
+  const had = (item: PlainItem) => did((feats[itemFeat(item)] ?? 0) > 0);
   const armour = ELEMENTS.map((e) => goal(`${cap(e)} set`, `item:${e}Armour`, `Have all ${ARMOUR_PIECES.length} pieces of ${e} armour, not all at the same time.`, ARMOUR_PIECES.filter(({ piece }) => had(armourItem(e, piece))).length, ARMOUR_PIECES.length));
-  const relic = (item: ItemType, secret = false) => goal(ITEMS[item].name, `item:${item}`, `Have a ${ITEMS[item].name}.`, had(item), 1, { secret, unknown: unknown?.includes(itemFeat(item)) });
+  const relic = (item: PlainItem, secret = false) => goal(ITEMS[item].name, `item:${item}`, `Have a ${ITEMS[item].name}.`, had(item), 1, { secret, unknown: unknown?.includes(itemFeat(item)) });
   return [
     group("sub", "High Scores", "pic:cup", "Your best places ever on the leaderboard.", highScores(feats)),
     group("sub", "Armoury", "pic:helmet", "The elemental armour that monsters drop.", armour),

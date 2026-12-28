@@ -1,4 +1,4 @@
-import { ARMOUR_SELL_PRICE, ITEMS, armourPercentText, capitalize, wornArmour, levelForXp, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@prymoris/shared";
+import { armourMade, armourPercentText, capitalize, itemName, wornArmour, levelForXp, sellPrice, sellable, styleSkillName, styleTotalLevel, useHint, wornEffect, type ItemType } from "@prymoris/shared";
 import { keys } from "./keyBindings";
 import { BAG_VIEW_NAMES, armourAt, equipmentSlotAt, skillAt, slotAt, tabAt, type Bag } from "./inventoryScreen";
 import { articleAt, insideShop } from "./shopScreen";
@@ -53,15 +53,16 @@ export function tooltipAt(width: number, height: number, mouse: Point, shopOpen:
   const item = slot === null ? null : bag.possessions.inventory[slot];
   if (!item) return null;
   if (bag.offered) return itemText(item, offerHint(item, bag.offered.includes(slot!)));
-  if (selling) return itemText(item, sellable(item) ? `Click to sell for ${ARMOUR_SELL_PRICE} coins` : null);
+  if (bag.chosen) return itemText(item, !armourMade(item) ? null : bag.chosen.includes(slot!) ? "Click to leave it out" : "Click to choose it");
+  if (selling) return itemText(item, sellable(item) ? `Click to sell for ${sellPrice(item).toLocaleString("en-US")} coins` : null);
   return itemText(item, useHint(item));
 }
 
 
 /** "Health potion: click to drink", "Water Talisman: 10% more water damage while you wear it. Click to wear". */
-function itemText(item: ItemType, click: string | null): string {
+export function itemText(item: ItemType, click: string | null): string {
   const told = [wornEffect(item), click].filter((t) => t !== null).join(". ");
-  return told ? `${ITEMS[item].name}: ${told.charAt(0).toLowerCase()}${told.slice(1)}` : ITEMS[item].name;
+  return told ? `${itemName(item)}: ${told.charAt(0).toLowerCase()}${told.slice(1)}` : itemName(item);
 }
 
 /** The top left corner of a tooltip: right below the mouse, or on its other side where it would leave the screen. */

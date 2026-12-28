@@ -45,6 +45,8 @@ export interface Bag {
   dragged?: DraggedItem | null;
   /** While trading: the slots that are offered. */
   offered?: readonly number[] | null;
+  /** With the forge open: the slots that are chosen to fuse. */
+  chosen?: readonly number[] | null;
 }
 
 /** A skill: an element in a combat style, or the total level. */
@@ -265,7 +267,7 @@ export function drawInventory(ctx: CanvasRenderingContext2D, width: number, heig
     drawBox(ctx, tab, active ? COLORS.activeTab : COLORS.slot, active ? COLORS.activeBorder : COLORS.slotBorder);
     drawViewIcon(ctx, BAG_VIEWS[i], tab.x + tab.width / 2, tab.y + tab.height / 2, 26);
   });
-  if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown, bag.dragged ?? null, bag.offered ?? []);
+  if (bag.view === "inventory") drawSlots(ctx, layout, bag.possessions, potionCooldown, bag.dragged ?? null, bag.offered ?? bag.chosen ?? []);
   else if (bag.view === "equipment") drawEquipment(ctx, layout, bag.possessions.equipment);
   else if (bag.xp) drawSkills(ctx, layout, bag.xp, bag.active ?? null);
   ctx.restore();
@@ -358,7 +360,7 @@ function drawSkills(ctx: CanvasRenderingContext2D, layout: InventoryLayout, xp: 
   ctx.fillText(`Total level ${styleTotalLevel(xp)}`, total.x + SKILL_SYMBOL_WIDTH + 6, y);
 }
 
-/** The coin pouch and the slots with their items; a dragged item is at the mouse, and the slot under it lights up, like the slots that are offered in a trade. */
+/** The coin pouch and the slots with their items; a dragged item is at the mouse, and the slot under it lights up, like the slots that are offered in a trade or chosen at the forge. */
 function drawSlots(ctx: CanvasRenderingContext2D, layout: InventoryLayout, possessions: PlayerPossessions, potionCooldown: VisibleCooldown | null, dragged: DraggedItem | null, offered: readonly number[]): void {
   // The coin pouch: a gold coin and the number of coins.
   const { x, y } = layout.coin;

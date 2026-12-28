@@ -51,7 +51,9 @@ import {
   TALISMAN_PERCENT,
   TALISMANS,
   armourItem,
+  BEST_ELEMENTS,
   armourPercentText,
+  itemName,
   elementMatchups,
   mapAltars,
   playerAttack,
@@ -210,7 +212,7 @@ export function specials(t: NpcType): string {
   if (t.poison) found.push(`Poison: ${t.poison.damagePerSecond} per second, adds up to ${t.poison.maxStacks} times`);
   if (t.constantRegenPercent) found.push(`Heals ${t.constantRegenPercent}% per second, also in a fight`);
   if (t.herdRange) found.push("Calls others of its kind that are near");
-  if (t.spares) found.push(`Leaves you alone while you wear the ${ITEMS[t.spares].name}`);
+  if (t.spares) found.push(`Leaves you alone while you wear the ${itemName(t.spares)}`);
   return found.join(". ");
 }
 
@@ -419,6 +421,8 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       { table: { head: ["Talisman", "Effect", "Dropped by", "Drop rate"], rows: talismanRows() } },
       { heading: "Elemental armour" },
       `Each piece you wear gives 1 armour against opponents of its element. You can mix the elements. More armour means less damage: ${[5, 25, 50, 100].map((n) => `${n} armour takes off ${armourPercentText(n)}`).join(", ")}. Your equipment shows how much you have.`,
+      { heading: "The forge" },
+      `At the anvil in the smithy, in the town, you make pieces of the same kind into one, like boots with boots. The new item keeps the armour of all of them, and you can fuse it again. Every next point of armour costs more pieces. Up to ${BEST_ELEMENTS} elements in one item works best: with more, every piece counts for much less. You see what you get before you fuse. The pieces are gone after it.`,
       {
         table: {
           head: ["Element", ...ARMOUR_PIECES.map(({ piece }) => piece)],

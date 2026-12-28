@@ -39,6 +39,7 @@ function setup() {
     shop: { show: spy() },
     bank: { show: spy() },
     store: { show: spy() },
+    forge: { show: spy() },
     menu: { close: spy(), showFreeCamera: spy(), allowPets: spy() },
     questLog: { isOpen: vi.fn(() => true), toggle: spy(), update: spy() },
     dialog: { show: spy() },
@@ -135,9 +136,9 @@ describe("receiveMessage", () => {
     expect(t.windows.releaseKeys).toHaveBeenCalled();
   });
 
-  it.each(["shop", "bank", "store"] as const)("opens the %s with the inventory", (type) => {
+  it.each(["shop", "bank", "store", "forge"] as const)("opens the %s with the inventory", (type) => {
     t.receive({ type });
-    for (const window of ["shop", "bank", "store"] as const) expect(t.windows[window].show).toHaveBeenCalledTimes(window === type ? 1 : 0);
+    for (const window of ["shop", "bank", "store", "forge"] as const) expect(t.windows[window].show).toHaveBeenCalledTimes(window === type ? 1 : 0);
     expect(t.windows.inventoryScreen.openInventory).toHaveBeenCalled();
   });
 

@@ -8,6 +8,7 @@ import { isCombatStyle, type CombatStyle, type StyleXp } from "./combatStyles";
 import { MAP_IDS, type MapId } from "./maps";
 import type { Bounty } from "./bounties";
 import { isEquipmentSlot, type EquipmentSlot } from "./equipment";
+import { isFused, type FusedItem } from "./fusion";
 import { INVENTORY_SLOTS, type PlayerPossessions } from "./inventory";
 import { SHOP_ARTICLES } from "./shop";
 import { JOB_IDS, type JobId, type JobView, type WorkChange } from "./jobs";
@@ -203,6 +204,8 @@ export type ClientMessage =
   /** Near the Shopkeeper, with the store open: sell the item in this inventory slot, or all armour. */
   | { type: "storeSell"; slot: number }
   | { type: "storeSellAll" }
+  /** At the forge: fuse the armour in these inventory slots into `item`, what the window showed. */
+  | { type: "fuse"; slots: number[]; item: FusedItem }
   /** Ask the nearest player (or with `to` the player with this id) to trade, or accept its request (see Trading in docs/DESIGN.md). */
   | { type: "tradeAsk"; to?: string }
   /** In a trade: offer the item in this inventory slot, or take it back. */
@@ -315,6 +318,8 @@ export type ServerMessage =
   | { type: "bonePit"; bones: BoneBank; open: boolean; fits?: boolean }
   /** Only to the player itself: the Shopkeeper opens the store. */
   | { type: "store" }
+  /** Only to the player itself: E at the anvil opens the forge. */
+  | { type: "forge" }
   /** Only to the player itself, when it changes: the trade it is in, or null, and the name of who asks it to trade, or null. */
   | { type: "trade"; trade: TradeView | null; asked: string | null }
   /** Only to the player itself: E at the arena board opens its window. */
@@ -455,6 +460,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return isInventorySlot(msg.slot) && (msg.to === undefined || isBankSlot(msg.to)) ? { type: "bankDeposit", slot: msg.slot, ...(msg.to === undefined ? {} : { to: msg.to }) } : null;
     case "storeSellAll":
       return { type: "storeSellAll" };
+    case "fuse":
+      return Array.isArray(msg.slots) && msg.slots.length <= INVENTORY_SLOTS && msg.slots.every(isInventorySlot) && isFused(msg.item)
+        ? { type: "fuse", slots: msg.slots as number[], item: msg.item }
+        : null;
     case "storeSell":
       return Number.isInteger(msg.slot) && (msg.slot as number) >= 0 && (msg.slot as number) < INVENTORY_SLOTS ? { type: "storeSell", slot: msg.slot as number } : null;
     case "bankWithdraw":
@@ -545,6 +554,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "bank" ||
     msg.type === "bonePit" ||
     msg.type === "store" ||
+    msg.type === "forge" ||
     msg.type === "trade" ||
     msg.type === "arenaBoard" ||
     msg.type === "arenaInfo" ||

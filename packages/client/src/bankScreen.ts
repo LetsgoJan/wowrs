@@ -1,4 +1,5 @@
-import { BANKER, BANK_RANGE, ITEMS, type Bank, type BallState } from "@prymoris/shared";
+import { BANKER, BANK_RANGE, isPlainItem, itemName, type Bank, type BallState } from "@prymoris/shared";
+import { itemText } from "./itemTooltip";
 import type { DraggedItem } from "./inventoryDrag";
 import { besideInventory } from "./inventoryScreen";
 import { drawItem } from "./itemIcons";
@@ -131,7 +132,9 @@ export function bankTooltip(width: number, height: number, bank: Bank, x: number
   const target = bankTarget(width, height, bank, x, y);
   const stack = target && typeof target === "object" && "slot" in target ? bank[target.slot] : null;
   if (!stack) return null;
-  const { name } = ITEMS[stack.item];
+  const name = itemName(stack.item);
+  // Every fused item is another one: it tells what it gives.
+  if (!isPlainItem(stack.item)) return itemText(stack.item, stack.count > 1 ? "Click to take one, Shift + click to take as many as fit" : "Click to take it");
   return stack.count > 1 ? `${name} (${stack.count.toLocaleString("en-US")}): click to take one, Shift + click to take as many as fit` : `${name}: click to take it`;
 }
 

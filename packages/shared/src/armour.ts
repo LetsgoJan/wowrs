@@ -2,7 +2,7 @@ import { ELEMENTS, type Element } from "./elements";
 
 /**
  * Elemental armour (see Equipment in docs/DESIGN.md): for every element a helmet, armour, leggings, gloves and boots.
- * Every worn piece gives 1 armour against its element (see armourDamageFactor). NPCs drop the pieces of their own
+ * Every worn piece gives 1 armour against its element (see armourDamageFactor), or more when it is fused (see fusion.ts). NPCs drop the pieces of their own
  * element, more often the higher their level.
  */
 
@@ -49,19 +49,6 @@ export function armourDamageFactor(armour: number): number {
 export function armourPercentText(armour: number): string {
   const percent = (1 - armourDamageFactor(armour)) * 100;
   return `${percent < 9.95 ? Number(percent.toFixed(1)) : Math.round(percent)}%`;
-}
-
-/** The armour that an item gives against each element while it is worn. */
-export function armourPoints(item: string): Partial<Record<Element, number>> {
-  const armour = armourOf(item);
-  return armour ? { [armour.element]: 1 } : {};
-}
-
-/** The armour that who wears these items has against this element. */
-export function wornArmour(worn: Iterable<string | undefined>, element: Element): number {
-  let points = 0;
-  for (const item of worn) if (item) points += armourPoints(item)[element] ?? 0;
-  return points;
 }
 
 /** An NPC of this level drops one piece on average every this many levels: level 5 1 in 100, level 50 1 in 10, level 500 always. */

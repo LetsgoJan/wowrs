@@ -42,6 +42,13 @@ describe("the item tooltip", () => {
     expect(tooltipAt(W, H, inside(slots[0]), false, null)).toBeNull();
   });
 
+  it("with the forge open, tells that a click chooses armour or leaves it out", () => {
+    const { slots } = inventoryLayout(W, H);
+    const forging = { ...bag("inventory", ["fireHelmet", "iceHelmet", "fish"]), chosen: [1] };
+    const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, forging);
+    expect([at(0), at(1), at(2)]).toEqual(["Fire Helmet: +1 fire armour while you wear it. Click to choose it", "Ice Helmet: +1 ice armour while you wear it. Click to leave it out", "Fish"]);
+  });
+
   it("with the General Store open, tells that a click sells armour, and nothing to click for other items", () => {
     const inventory = emptyInventory();
     inventory[0] = "fireHelmet";
@@ -50,6 +57,8 @@ describe("the item tooltip", () => {
     const at = (i: number) => tooltipAt(W, H, inside(slots[i]), false, bag("inventory", inventory), true);
     expect(at(0)).toBe("Fire Helmet: +1 fire armour while you wear it. Click to sell for 30 coins");
     expect(at(1)).toBe("Health potion");
+    inventory[1] = "fusedBoots:nature2";
+    expect(at(1)).toBe("Fused Boots: +2 nature armour while you wear it (made of 2 pieces). Click to sell for 60 coins");
   });
 
   it("names the buttons, worn items, empty equipment slots and skills", () => {

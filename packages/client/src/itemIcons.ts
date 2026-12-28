@@ -1,4 +1,4 @@
-import { ARMOUR_ITEMS, ELEMENT_COLORS, armourOf, type ArmourItem, type ArmourPiece, type ItemType } from "@prymoris/shared";
+import { ARMOUR_ITEMS, BEST_ELEMENTS, ELEMENTS, ELEMENT_COLORS, armourMade, armourOf, isPlainItem, type ArmourItem, type ArmourPiece, type FusedItem, type ItemType, type PlainItem } from "@prymoris/shared";
 
 /**
  * The pictures of the items in the inventory, made of simple shapes (see Jobs in docs/DESIGN.md).
@@ -122,7 +122,38 @@ function armourIcons(): Record<ArmourItem, (ctx: Ctx) => void> {
   ) as Record<ArmourItem, (ctx: Ctx) => void>;
 }
 
-const ICONS: Record<ItemType, (ctx: Ctx) => void> = {
+/** The colors of the elements that fused armour has the most of, the most first. */
+export function fusedColors(item: string): string[] {
+  const made = armourMade(item)?.made ?? {};
+  return ELEMENTS.filter((e) => made[e])
+    .sort((a, b) => made[b]! - made[a]!)
+    .slice(0, BEST_ELEMENTS)
+    .map((e) => ELEMENT_COLORS[e]);
+}
+
+/** Half the width of all bands of fused armour together, across them: the pictures fit in it. */
+const BANDS_REACH = 0.8;
+
+/** Fused armour: the shape of its piece in slanting bands of its elements (every piece shows them all, also two boots), with a golden trim. */
+function fusedIcon(ctx: Ctx, item: FusedItem): void {
+  const armour = armourMade(item);
+  if (!armour) return;
+  const colors = fusedColors(item);
+  colors.forEach((color, i) => {
+    // The first and the last band go on to the edge.
+    const edge = (n: number) => (n === 0 ? -2 : n === colors.length ? 2 : BANDS_REACH * ((2 * n) / colors.length - 1));
+    ctx.save();
+    ctx.rotate(Math.PI / 4);
+    ctx.beginPath();
+    ctx.rect(edge(i), -2, edge(i + 1) - edge(i), 4);
+    ctx.rotate(-Math.PI / 4);
+    ctx.clip();
+    ARMOUR_SHAPES[armour.piece](ctx, color, "#f5c542");
+    ctx.restore();
+  });
+}
+
+const ICONS: Record<PlainItem, (ctx: Ctx) => void> = {
   fish: fishIcon,
   log: (ctx) => {
     poly(ctx, [-0.8, -0.3, 0.55, -0.3, 0.55, 0.3, -0.8, 0.3], "#8d5a2b");
@@ -220,6 +251,7 @@ export function drawItem(ctx: CanvasRenderingContext2D, item: ItemType, x: numbe
   ctx.translate(x, y);
   ctx.scale(size / 2, size / 2);
   ctx.lineJoin = "round";
-  ICONS[item](ctx);
+  if (isPlainItem(item)) ICONS[item](ctx);
+  else fusedIcon(ctx, item);
   ctx.restore();
 }

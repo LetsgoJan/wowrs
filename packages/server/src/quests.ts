@@ -6,6 +6,7 @@ import { SoloPlaces } from "./solo/soloPlaces";
 import { ArenaBoard } from "./arenaBoard";
 import { Banker } from "./bank";
 import { Bounties, Captain } from "./captain";
+import { Forge } from "./forge";
 import { Shopkeeper } from "./generalStore";
 import { FortyPaces } from "./fortyPaces";
 import { fortyPacesView } from "./fortyPacesLog";
@@ -140,7 +141,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new BoneDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.smithy ? [new Forge(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new BoneDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {

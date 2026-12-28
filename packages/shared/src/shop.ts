@@ -1,8 +1,8 @@
-import { armourOf } from "./armour";
+import { armourMade, piecesIn, pointsOf, pointsText } from "./fusion";
 import { equipmentSlotOf, type Equipment } from "./equipment";
 import type { Element } from "./elements";
 import type { Bank } from "./bank";
-import { ownsItem, type Inventory, type ItemType } from "./inventory";
+import { ownsItem, type Inventory, type ItemType, type PlainItem } from "./inventory";
 
 /** The Wizard's shop (see Elemental spells in docs/DESIGN.md). */
 
@@ -12,7 +12,7 @@ export const POTION_HEAL_PERCENT = 20;
 export const POTION_COOLDOWN_MS = 3000;
 
 export interface ShopArticle {
-  item: ItemType;
+  item: PlainItem;
   /** Price in coins. */
   price: number;
   /** What it does, shown when hovering over it in the shop. */
@@ -86,8 +86,11 @@ export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "w
 export function wornEffect(item: ItemType): string | null {
   const element = TALISMANS[item];
   if (element) return `${TALISMAN_PERCENT}% more ${element} damage while you wear it`;
-  const armour = armourOf(item);
-  if (armour) return `+1 ${armour.element} armour while you wear it`;
+  const armour = armourMade(item);
+  if (armour) {
+    const pieces = piecesIn(armour.made);
+    return `${pointsText(pointsOf(armour.made))} while you wear it${pieces > 1 ? ` (made of ${pieces} pieces)` : ""}`;
+  }
   return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;
 }
 
