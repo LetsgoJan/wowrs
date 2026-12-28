@@ -4,7 +4,7 @@ import { mapScenery } from "./scenery";
 /** Old stones with worn letters (see Eldergrove in docs/DESIGN.md): whoever stands close reads them. */
 
 /** What each look of an oldPlaque says, line by line. 0: for the first players who defeated the Eldergrove Ancient, only as a hint. */
-export const INSCRIPTIONS: readonly (readonly string[])[] = [["SP··DY and AF·T·R", "First to still the old heart of the forest"]];
+export const INSCRIPTIONS: readonly (readonly string[])[] = [["SP··DY and AF·T·R", "F·rst to st··l the o·d he·rt of t·e for··t"]];
 /** From this close to the middle of the stone (units) the letters can be read. */
 export const INSCRIPTION_RANGE = 45;
 

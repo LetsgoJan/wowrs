@@ -662,7 +662,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - the Witch's Hut, Mushroom Hollow, the Fallen Giant, the Moonwell, the Forgotten Graves, the Scorched Grove and the Treehouses;
   - two overgrown statues, southwest of the grove where a trail of moss meets the forest: an archer and a mage, for Speedy and Afator, the first players who defeated
     the Eldergrove Ancient. The stone in front of them only hints at it: whoever stands close to it (within 45 units of its middle) reads its worn letters above the own
-    name, "SP··DY and AF·T·R" and "First to still the old heart of the forest". Nothing else in the game tells what they are for. They have no name on the map;
+    name, "SP··DY and AF·T·R" and "F·rst to st··l the o·d he·rt of t·e for··t". Nothing else in the game tells what they are for. They have no name on the map;
   - the Webwood with Giant Spiders, the Seat of the Forest Guardian, the Boar Wallow with Dire Boars, and Goblin Village with ordinary Goblins, close to the town.
 - NPCs: near the town Baby creatures, Goblins, Mosquitoes, Crows and Frogs; further west Wolves, Ents, Bog Trolls, Dire Boars, Mountain Trolls and Elder Ents.
   There are none near the ancient tree. Three Ancient Ents come on top of these (see below).
