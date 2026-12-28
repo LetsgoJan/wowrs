@@ -37,7 +37,7 @@ function groundOf(boss: SoloBoss): HTMLCanvasElement {
 /** The camera in an arena stands still and shows all of it, above the spells at the bottom of the screen. */
 export function soloCamera(screen: { width: number; height: number }): { x: number; y: number; zoom: number } {
   // The inventory is on the right of the screen; on a touch screen it is closed.
-  return arenaCamera(screen, screen.height > 560 ? 76 : 30, !touchMode.on && screen.width > 1000 ? INVENTORY_WIDTH : 0);
+  return arenaCamera(screen, touchMode.on ? 30 : screen.height > 560 ? 76 : 116, !touchMode.on && screen.width > 1000 ? INVENTORY_WIDTH : 0);
 }
 
 /** Everything of one frame of a fight. */

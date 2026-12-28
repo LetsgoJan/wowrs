@@ -781,6 +781,7 @@ function frame() {
   if (session.myId && session.mapId && session.shownMapId) {
     const now = performance.now();
     const shownMap = session.drawnMap!;
+    document.body.classList.toggle("in-solo-arena", session.shownArena !== null);
     const arenaView = session.shownArena ? soloCamera(screenSize()) : null;
     viewZoom.fit(screenSize());
     viewZoom.update(now);

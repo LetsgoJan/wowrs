@@ -459,6 +459,11 @@ body {
   pointer-events: none;
 }
 
+/* The whole arena of a solo boss has to be in sight. */
+body.in-solo-arena #tutorial {
+  display: none;
+}
+
 /* The bar on top: a click collapses or expands the list. */
 #tutorial-header {
   display: flex;

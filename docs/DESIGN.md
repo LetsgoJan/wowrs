@@ -622,7 +622,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
     sea); everything walks over the nets, the buoys, the rope and the anchor. The three racks next to each other block as one rectangle;
   - the old pirate outpost, on the biggest island, where nobody is any more: four huts around a small square, with a pier and a ship.
     The sandbank is the only way to it;
-  - the lighthouse, the windmill farm, the whale bones, the stone circle, the sunken harbour, the tide pools with crabs, the old inn and the gallows tree full of crows (only scenery for now);
+  - the lighthouse, the windmill farm, the whale bones with the boat of The Tide Hermit (see Solo bosses), the stone circle, the sunken harbour, the tide pools with crabs, the old inn and the gallows tree full of crows (only scenery for now);
   - in the Rocky Shore, the Grey Gull: a ship broken in two on the beach of the bay west of the cape, half in the water, with her hold open between the halves;
   - also there, two pairs of lamps that lead ships through the pass: one on the cape, and one on the rocks at the west end of the beach (see Quests);
   - the starting zone: a clearing in the forest in the north-west, where new characters begin (see The starting zone). A
@@ -718,6 +718,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - The part with the lake: the Lake Vale, a mountain meadow on both sides of the river.
   - The eastern part: the Eastern Shelf, a meadow between layered rocks, and the Heath Edge, a narrow slope of scree along the heath of the Driftmoor Coast, with closed mountains south of it.
 - Places (only scenery for now): the mountain lake, the abandoned mine, the ruin, the broken pass gate, the hall of the Mountain King and Thunder Peak with the Thunderbird.
+  Next to it the iron rod of The Living Wire stands on the bare rock (see Solo bosses).
 - NPCs: Mountain Goats, Harpies, Mountain Trolls, Stone Golems, Storm Spirits, Cave Bears, Granite Golems and Griffins, and in their lairs the Basilisk, the Burrower, a Djinn and
   the Tempest Lord. On the roads inside the mountains, other than those of ground and the pass, players do come within the aggro range of NPCs.
 
@@ -845,6 +846,85 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   Until it is there nothing can hurt it (the blue circle of evading). It stays awake: the fight begins again when a player is in the grove. The Ancient Ents only come back after it was defeated.
 - Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places. It leaves a Nature Talisman 1 in 5 times (see Inventory and coins).
 - When the server restarts, it begins with the tree asleep.
+
+### Solo bosses
+- Four bosses for one player: The Tide Hermit (level 50), The Wrong Skeleton (its level follows from its bones), The Living Wire (90) and The Stopped Hour (100). They leave
+  nothing yet; what they leave will be decided later.
+- Each begins at a thing in the world, with its name and level above it. A black screen brings the player to an arena of its own, that is no part of a map and where nobody else can come.
+  The fight begins when the screen is clear again.
+
+  | Boss | Where | How it begins |
+  |---|---|---|
+  | The Tide Hermit | the upside-down boat at the whale bones | hold E for 1 second |
+  | The Wrong Skeleton | the Bone Pit, in a corner of the quarry | E opens the window of the bones |
+  | The Living Wire | an iron rod on the rock near Thunder Peak | hold E for 3 seconds |
+  | The Stopped Hour | the dark ice cave under the glacier of Frostpeak | hold E for 3 seconds |
+
+- The Stopped Hour is hidden: its name only shows to who stands in front of the cave. Before it snowflakes hang still in the air, the edge of a bronze ring shows under the ice,
+  and from far away something ticks, until somebody comes close.
+- Won: 3 seconds later the player is back where it began, and can begin again at once. Dead: as always, to the town. Who leaves the game has lost, but is not dead, and
+  is back where the fight began.
+- The camera stands still and shows the whole arena. The bar of the boss is at the top: its name and level, a line where each part of the fight ends, and what it is weak to now. The task list is hidden.
+- What is about to be hit shows red on the ground. The bosses do not regenerate, and nothing makes them immune to an element or style: the best one always does 1.95 times the damage of a
+  neutral one (see Combat). Most of them have to be hit with something else all the time. The damage of a boss is lowered by armour.
+
+**The Tide Hermit** (water, 12,000 health in all) is a hermit crab that wears what the sea brought in. Each house has 2,000 health and takes the damage for it:
+
+| It wears | Weak to | What it does |
+|---|---|---|
+| the hull of a boat | lava, melee | rams along a lane and is stuck for 2 seconds; sweeps; drops flat on who stays behind it |
+| a cannon | water, ranged | four aimed balls, or a fan of shot; the powder burns who stands within 110 units |
+| a conch | nature, ranged | rings of sound with a gap, and waves with a low part |
+| the skull of a whale (always the last) | nature, magic | two rams in a row, and spouts of water |
+| nothing | nature, melee | digs, comes up below the player, and pinches |
+
+- With its claws up it takes half the damage from the front: walk around it. Without a house it takes twice the damage, runs to the next house, and cannot lose its last 12%
+  while there still is one. The pause between two attacks is shorter with every broken house. Empty houses can be broken before it is in them.
+- Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. In the water a player walks at 70% speed.
+
+**The Wrong Skeleton** is built by the player, out of the bones of creatures.
+- Every normal creature has one kind of bone (13 kinds; the Giant, the creatures of quests and those of the Eldergrove Ancient have none). It leaves that bone 1 in 50 times, with its own level, to a random one of the
+  players that fought it.
+- The bone bank: bones take no room in the inventory or the bank. They go straight to the bone bank of the player, that has no limit and is saved. It is in the window of the Bone Pit, with what
+  leaves each kind.
+- Only five skeletons can be built, each out of four bones: a head, a front, a back and a tail. The player chooses which level of each bone. The bones are gone when it is put together, whether the player wins or not.
+
+  | Skeleton | Bones | How hard |
+  |---|---|---|
+  | The Battering Ram | ram skull, sturdy legs (2), club | easy |
+  | The Rag Dragon | long jaw, bone wings, spring legs, thorns | normal |
+  | The Old King | crowned skull, giant's arms, sturdy legs, club | hard |
+  | The Crawler | long jaw, claws, eight legs, worm spine | hard |
+  | The Winter Bird | beak, bone wings, spring legs, thorns | very hard |
+
+- Its level is three times the average level of the four bones, without a limit: strong bones are an extra challenge. Its health is 270 x (9 + level), and its damage grows with its level.
+- Every bone has its own health bar, element, style and attack; a broken bone does not attack. After two broken bones it falls apart for 3 seconds and gets up in the wrong order, with the
+  broken ones back at half their health, and another special attack. In the end only its skull is left (15% of the health), with a ring of bones around it that fly at the player and can be shot down.
+
+**The Living Wire** (54,000 health: 14,000, 18,000 and 22,000) is lightning in a web that the player lays.
+- Three times the player has 10 seconds to lay three wires between ten posts: hit a post, then the next. What is not laid in time, it lays itself. The old wires stay, with their power on.
+- With 3 wires it is the ball, with 6 the ball and the spear, with 9 the ball, the spear and the plasma: all in the arena at once, with one health bar.
+
+  | Body | Weak to | What it does |
+  |---|---|---|
+  | ball (air, magic) | earth, ranged | orbs that bounce off the wires, and strikes of lightning |
+  | spear (air, melee) | earth, magic | races along the wires, leaps at the player, and is then stuck for a moment |
+  | plasma (fire, ranged) | water, melee | stands where the web is tightest; arcs at who is further than 100 units, a flare close by |
+
+- A live wire does 450 damage and stops the player for 0.4 seconds. In every wire a gap runs along at 85 units per second: 90 units wide with 3 wires, 80 with 6, 70 with 9. In the last tenth of the fight they run twice as fast.
+- The web decides the damage: the smaller the largest open circle between the wires, the more extra damage, up to 40% with 3 wires, 70% with 6 and 100% with 9. A web in a corner gives nothing.
+- A shot does 15% more for every live wire it crosses, up to three.
+- A body that nobody hit for 10 seconds attacks 1.5 times as fast, until it is hit. Who does no damage for 5 seconds sees two wires swap a post.
+- With all three there, burning lines link them every 16 seconds: a second of warning, then 4 seconds of 600 damage for who touches them.
+
+**The Stopped Hour** (54,000 health: three parts of 16,000 and a last one of 6,000) is a duel, made for ranged and magic. It is ice: with its pendulum weak to fire and magic, with its splinters to fire and ranged. As water it is weak to nature.
+- Every 15 seconds it stops the time, for 3 to 6 seconds: everything that flies hangs still, but the player and the boss go on. Then all of it flies at once. A hand on the floor points to where the boss
+  will stand then, in the color of its element then.
+- Every hit within a second makes the next 5% stronger, up to 100%. Its swing takes the waiting shots of the player out of the air. A ball of magic takes the splinters on its way with it.
+- Part 2: it changes between ice and water with every stop; an echo does everything it did again, 3 seconds later; it turns the time back, so that all shots of the last 3 seconds fly home (they can hit it from behind,
+  and do a tenth of their damage to the player); as water it thaws the floor around it (200 damage per second).
+- Part 3, midnight: two hands turn over the floor. In the dark half shots hardly move, in the light half they are faster. Now and then the bell counts to twelve in 6 seconds: then the dark half is hit for 1,500. It stops the time every 12 seconds.
+- Part 4, the thirteenth stroke: one stop of 10 seconds, with the boss in the middle at the end. When that does not finish it, it does so again, with more splinters.
 
 ## Elements (7 kinds of characters)
 | Key | Element | Color |

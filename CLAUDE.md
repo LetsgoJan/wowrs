@@ -49,6 +49,8 @@ TypeScript everywhere. Monorepo with npm workspaces.
   npcBehaviour, npcMovement, playerMovement, playerChoices, travels, altarUnlocks,
   regeneration, ...); playerProgress.ts: a player to and from what is saved; ballState.ts: a ball as clients see it;
   handleMessage.ts: what a client message does.
+- The solo bosses: shared/solo/ (arenas, places, bones and the scene that is sent), server/solo/ (soloFight.ts: what the fights share; one file per boss;
+  testSolo.ts: a bot that plays them out) and client/solo/ (soloView.ts draws a fight; one art file per boss).
 - server tests share setup from testBalls.ts, testKeys.ts and testWorld.ts (the World tests,
   split by topic into world.<topic>.test.ts).
 - client/main.ts: connection, windows and game loop; session.ts: what the client knows of the game being played;
