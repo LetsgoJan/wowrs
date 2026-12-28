@@ -176,6 +176,13 @@ export const hermitArt: SoloArt = {
     for (const [w, color] of [[14, "#e1f5fe66"], [6, "#ffffffdd"]] as const) arc(ring.x, ring.y, r, gap + ring.half, gap + TAU - ring.half, color, w);
   },
 
+  // A bubble of brine.
+  sting(id, s) {
+    for (let i = 1; i < 4; i++) disc(-i * 7, Math.sin(s * 9 + id + i) * 3, 3.4 - i * 0.7, "#d6f1fb88");
+    disc(0, 0, 5.5 + Math.sin(s * 11 + id) * 0.5, "#8fd3efcc", "#1f6a8c", 1.6);
+    disc(1.6, -1.8, 1.6, "#ffffff");
+  },
+
   landed(mark, u) {
     if (mark.shape === "lane") return;
     if (mark.look === "spout") {

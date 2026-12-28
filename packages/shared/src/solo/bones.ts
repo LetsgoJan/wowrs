@@ -48,7 +48,11 @@ export function skeletonHealth(level: number): number {
 
 /** What an attack does that would do `damage` to a player of level 50: it grows with the health of a player of the level of the skeleton. */
 export function skeletonDamage(damage: number, level: number): number {
-  return Math.max(5, Math.round((damage * (65 + 35 * level)) / 1815 / 5) * 5);
+  return Math.max(5, Math.round(scaledDamage(damage, level) / 5) * 5);
+}
+/** The same, not rounded: for small damage. */
+export function scaledDamage(damage: number, level: number): number {
+  return (damage * (65 + 35 * level)) / 1815;
 }
 
 /** The bones of a player: of every kind, how many of which level. There is no limit to it. */

@@ -45,6 +45,14 @@ export interface Ring {
   look: string;
 }
 
+/** Something small that flies after the player until it stings. */
+export interface Sting {
+  id: number;
+  x: number;
+  y: number;
+  a: number;
+}
+
 /** The bar at the top of the screen. */
 export interface BossBar {
   name: string;
@@ -161,6 +169,7 @@ export interface BossScene {
   marks: readonly Mark[];
   bolts: readonly Bolt[];
   rings: readonly Ring[];
+  stings: readonly Sting[];
   /** The direction the boss looks. */
   faces?: number;
   /** The balls without a name and a health bar of their own now. */

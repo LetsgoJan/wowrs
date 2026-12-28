@@ -14,6 +14,7 @@ import {
   type MarkShape,
   type Ring,
   type SoloBoss,
+  type Sting,
 } from "@prymoris/shared";
 import type { Ball, WardedHit } from "../ball";
 import type { Battle } from "../battle";
@@ -27,6 +28,15 @@ export const WON_MS = 3000;
 const PLENTY = 1_000_000;
 /** An attack hits a player when it covers this part of its ball: a step aside is enough. */
 const TOUCH = 0.5;
+
+/** The stings: small things that fly after the player, faster than it walks. They turn better the longer they fly, so they are very hard to dodge. */
+const STING_EVERY_MS = 2000;
+const STING_SPEED = 280;
+/** Radians per second, and how much more after every second. */
+const STING_TURN = 2.5;
+const STING_TURN_MORE = 2;
+const STING_MS = 5000;
+const STING_RADIUS = 5;
 
 export interface Point {
   x: number;
@@ -73,6 +83,8 @@ export abstract class SoloFight implements Battle {
   protected marks: { mark: Mark; blow: Blow | null }[] = [];
   protected bolts: { bolt: Bolt; blow: Blow; stops?: (at: Point) => boolean }[] = [];
   protected rings: { ring: Ring; blow: Blow; done: boolean }[] = [];
+  private stings: (Sting & { ms: number })[] = [];
+  private stingMs = 0;
   private wonMs = 0;
   private nextId = 1;
 
@@ -104,11 +116,13 @@ export abstract class SoloFight implements Battle {
 
   /** The fight goes on, while the player is there. */
   protected abstract fight(dtMs: number, player: Ball): void;
+  /** Where the next sting comes from (null: none now), and what it does. They keep the player from healing by itself. */
+  protected abstract nextSting(): { from: Point; damage: number; element: Element } | null;
   protected abstract bar(): BossBar;
   protected abstract more(): Partial<BossScene>;
 
   scene(): BossScene {
-    return { boss: this.boss, bar: this.bar(), marks: this.marks.map((m) => m.mark), bolts: this.bolts.map((b) => b.bolt), rings: this.rings.map((r) => r.ring), ...this.more() };
+    return { boss: this.boss, bar: this.bar(), marks: this.marks.map((m) => m.mark), bolts: this.bolts.map((b) => b.bolt), rings: this.rings.map((r) => r.ring), stings: this.stings.map(({ id, x, y, a }) => ({ id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, a: Math.round(a * 100) / 100 })), ...this.more() };
   }
 
   tick(dtMs: number): void {
@@ -123,6 +137,7 @@ export abstract class SoloFight implements Battle {
     this.land();
     this.fly(dtMs);
     this.grow(dtMs);
+    this.sendStings(dtMs);
   }
 
   /** The boss is beaten: nothing hurts the player any more. */
@@ -131,6 +146,7 @@ export abstract class SoloFight implements Battle {
     this.marks = [];
     this.bolts = [];
     this.rings = [];
+    this.stings = [];
     const player = this.player();
     if (player) player.footing = 1;
     this.world.tell(this.playerId, { type: "questNews", text });
@@ -256,6 +272,41 @@ export abstract class SoloFight implements Battle {
       if (!ring.gaps.some((gap) => Math.abs(turnTo(gap, a)) <= ring.half)) this.hurt(blow.damage, blow.element);
     }
     this.rings = this.rings.filter(({ ring }) => ((this.now - ring.from) * ring.v) / 1000 < ring.reach);
+  }
+
+  /** Does everything that flies hang still now? */
+  protected hangs(): boolean {
+    return false;
+  }
+
+  /** The stings leave one by one, and fly after the player. */
+  private sendStings(dtMs: number): void {
+    const next = this.nextSting();
+    if (this.hangs() || !next) return;
+    const player = this.player();
+    if (!player) return;
+    this.stingMs += dtMs;
+    if (this.stingMs >= STING_EVERY_MS) {
+      this.stingMs -= STING_EVERY_MS;
+      // They leave to the side, and bend towards the player.
+      const a = angleTo(next.from, player) + this.random(0.5, 1.2) * (this.world.random() < 0.5 ? -1 : 1);
+      this.stings.push({ id: this.newId(), x: next.from.x, y: next.from.y, a, ms: 0 });
+    }
+    const seconds = dtMs / 1000;
+    this.stings = this.stings.filter((sting) => {
+      sting.ms += dtMs;
+      const most = (STING_TURN + (STING_TURN_MORE * sting.ms) / 1000) * seconds;
+      sting.a += Math.max(-most, Math.min(most, turnTo(sting.a, angleTo(sting, player))));
+      sting.x += Math.cos(sting.a) * STING_SPEED * seconds;
+      sting.y += Math.sin(sting.a) * STING_SPEED * seconds;
+      if (distance(sting, player) > player.radius + STING_RADIUS) return sting.ms < STING_MS;
+      this.sting(next.damage, next.element);
+      return false;
+    });
+  }
+
+  private sting(damage: number, element: Element): void {
+    this.hurt(damage, element);
   }
 
   /** Moves a body, but not off the floor. */

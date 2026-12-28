@@ -105,9 +105,9 @@ describe("the Wrong Skeleton", () => {
     expect(bestAgainst(BONES.worm)).toEqual({ element: "lava", style: "ranged" });
   });
 
-  it("can be beaten by who dodges, and the first one is the easiest", () => {
+  it("can be beaten by who dodges and brought potions, and the first one is the easiest", () => {
     const play = (skeleton: number, seed: number) => {
-      const solo = inFight(skeleton, 20, { seed });
+      const solo = inFight(skeleton, 20, { seed, potions: skeleton === 0 ? 2 : 10 });
       return solo.play(new Bot(solo, bonesPlan)).won;
     };
     expect([1, 2].map((seed) => play(0, seed))).toEqual([true, true]);

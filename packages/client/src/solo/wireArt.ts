@@ -177,6 +177,13 @@ export const wireArt: SoloArt = {
 
   bolt() {},
 
+  // A spark.
+  sting(id, s) {
+    glow(0, 0, 15, "#fff59dcc");
+    jag([-20, 0], [0, 0], s + id, 2, LIGHT);
+    disc(0, 0, 3.6, "#ffffff", "#c9a227", 1.4);
+  },
+
   landed(mark, u, frame) {
     if (mark.shape !== "disc") return;
     const from = bodyOf(frame, mark.look === "strike" ? "ball" : "plasma");

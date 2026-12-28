@@ -867,6 +867,15 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - The camera stands still and shows the whole arena. The bar of the boss is at the top: its name and level, a line where each part of the fight ends, and what it is weak to now. The task list is hidden.
 - What is about to be hit shows red on the ground. The bosses do not regenerate, and nothing makes them immune to an element or style: the best one always does 1.95 times the damage of a
   neutral one (see Combat). Most of them have to be hit with something else all the time. The damage of a boss is lowered by armour.
+- Stings: every 2 seconds something small leaves the boss and flies after the player (280 units per second, faster than a player walks). It turns better the longer it flies and is gone after 5 seconds,
+  so it nearly always hits. It does little damage, but it keeps the player from healing by itself (see Health): every mistake counts, and health potions help.
+
+  | Boss | What it looks like | Damage |
+  |---|---|---|
+  | The Tide Hermit | a bubble of brine | 15 |
+  | The Wrong Skeleton | a splinter of bone | 6 to 14 at level 50, less for the skeletons that take long; it grows with its level like its other attacks. None while it falls apart |
+  | The Living Wire | a spark | 22 (none before the first web is laid) |
+  | The Stopped Hour | a grain of time | 15; they hang still while the time stands still, so that is the moment to heal |
 
 **The Tide Hermit** (water, 12,000 health in all) is a hermit crab that wears what the sea brought in. Each house has 2,000 health and takes the damage for it:
 

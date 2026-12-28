@@ -60,11 +60,12 @@ export class SoloArena {
   readonly battle: SoloFight;
   ms = 0;
 
-  constructor(choice: SoloChoice, options: { level?: number; seed?: number } = {}) {
+  constructor(choice: SoloChoice, options: { level?: number; seed?: number; potions?: number } = {}) {
     let battle!: SoloFight;
     this.world = new World(seeded(options.seed ?? 1), ARENA_MAPS[choice.boss], "town", (questWorld) => [(battle = createSoloFight(questWorld, "a", choice))]);
     this.battle = battle;
     this.world.addPlayer("a", "Player a", { progress: soloProgress(options.level ?? 50) });
+    this.player!.inventory!.fill("healthPotion", 0, options.potions ?? 0);
     battle.prepare();
     battle.start();
   }
@@ -153,7 +154,7 @@ export interface Plan {
 
 /**
  * A player that plays reasonably, not perfectly: it goes on hitting its target with the right combination, and walks out
- * of what it sees coming. It sees everything `reaction` ms late.
+ * of what it sees coming. It sees everything `reaction` ms late, and drinks its potions when it has less than half of its health.
  */
 export class Bot {
   private seen: { at: number; scene: BossScene }[] = [];
@@ -172,6 +173,7 @@ export class Bot {
     const now = solo.world.time;
     const scene = solo.scene;
     if (!me) return;
+    if (me.health < me.maxHealth * 0.45) solo.world.items.drinkPotion(solo.id);
     this.seen.push({ at: now, scene });
     while (this.seen.length > 1 && this.seen[1].at <= now - this.reaction) this.seen.shift();
     const known = this.seen[0].scene;

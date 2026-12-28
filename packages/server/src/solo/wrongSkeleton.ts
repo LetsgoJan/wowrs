@@ -8,6 +8,7 @@ import {
   WRONG_SPOTS,
   arenaDepth,
   insideArena,
+  scaledDamage,
   skeletonDamage,
   skeletonHealth,
   skeletonLevel,
@@ -50,6 +51,9 @@ const HEAD = 0;
 const FRONT = 1;
 const HIND = 2;
 const TAIL = 3;
+
+/** What a splinter of bone does (see the stings of SoloFight), for each skeleton: less in the fights that take long. */
+const STING_DAMAGE = [14, 9, 12, 14, 6];
 
 export class WrongSkeleton extends SoloFight {
   readonly level: number;
@@ -699,6 +703,11 @@ export class WrongSkeleton extends SoloFight {
     yield 700;
     delete r.ball.ward!.untouchable;
     r.out = r.flies = false;
+  }
+
+  protected nextSting() {
+    // Not while it falls apart.
+    return this.part === 1 ? null : { from: this.mid, damage: scaledDamage(STING_DAMAGE[this.skeleton], this.level), element: "earth" as const };
   }
 
   protected bar(): BossBar {

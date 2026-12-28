@@ -241,6 +241,13 @@ export const hourArt: SoloArt = {
 
   bolt() {},
 
+  // A grain of time.
+  sting(id, s) {
+    for (let i = 1; i < 5; i++) disc(-i * 5.5, Math.sin(s * 6 + id + i) * 1.6, 2.6 - i * 0.45, "#ffd98a99");
+    glow(0, 0, 13, "#ffca5caa");
+    at(0, 0, s * 5 + id, 1, () => shape([[-5, 0], [0, -4], [5, 0], [0, 4]], "#ffe3a1", "#6b4a16", 1.5));
+  },
+
   landed(mark, u) {
     if (mark.look === "home") return;
     if (mark.shape === "fan") {

@@ -316,6 +316,12 @@ export const bonesArt: SoloArt = {
     });
   },
 
+  // A splinter of bone, in the green light that holds it all together.
+  sting(id, s) {
+    glow(0, 0, 14, `${GREEN}77`);
+    at(0, 0, Math.sin(s * 9 + id) * 0.25, 1, () => shape([[-9, -2.6], [9, 0], [-9, 2.6], [-6, 0]], "#efe5cd", INK, 1.6));
+  },
+
   landed(mark, u) {
     const alpha = 1 - u;
     if (mark.look === "stomp" && mark.shape === "disc") faint(alpha, () => {

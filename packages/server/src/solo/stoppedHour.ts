@@ -70,6 +70,9 @@ interface Shot extends Point {
   v: number;
 }
 
+/** What a grain of time does (see the stings of SoloFight). */
+const STING_DAMAGE = 15;
+
 export class StoppedHour extends SoloFight {
   private he!: Ball;
   private faces = Math.PI;
@@ -424,6 +427,14 @@ export class StoppedHour extends SoloFight {
     this.setForm("splinters");
     yield* this.stopTime(LAST_STOP_MS, 3 + Math.min(4, this.rounds * 2), true);
     this.rounds++;
+  }
+
+  protected nextSting() {
+    return { from: this.he, damage: STING_DAMAGE, element: this.he.element };
+  }
+
+  protected override hangs(): boolean {
+    return this.stop !== null;
   }
 
   protected bar(): BossBar {

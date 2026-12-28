@@ -34,6 +34,8 @@ export interface SoloArt {
   note?(frame: Frame): string | null;
   bolt(bolt: Bolt, x: number, y: number, frame: Frame): void;
   ring?(ring: Ring, r: number, frame: Frame): void;
+  /** One of the small things that fly after the player, with its front to the right. */
+  sting(id: number, s: number): void;
   /** Something landed; `u` from 0 to 1. */
   landed?(mark: Mark, u: number, frame: Frame): void;
 }

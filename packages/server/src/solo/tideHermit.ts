@@ -30,6 +30,9 @@ const POWDER_RANGE = 110;
 const PLACES: Record<HermitHouse, Point> = { hull: spot(500, 215), cannon: spot(590, 105), conch: spot(125, 105), whale: spot(365, 82) };
 const KNOCK = "earth";
 
+/** What a bubble of brine does (see the stings of SoloFight). */
+const STING_DAMAGE = 15;
+
 export class TideHermit extends SoloFight {
   private crab!: Ball;
   private houses = new Map<HermitHouse, Ball>();
@@ -284,6 +287,10 @@ export class TideHermit extends SoloFight {
       this.stuck = false;
     }
     yield 500;
+  }
+
+  protected nextSting() {
+    return { from: this.crab, damage: STING_DAMAGE, element: "water" as const };
   }
 
   protected bar(): BossBar {

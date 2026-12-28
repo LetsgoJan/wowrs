@@ -7,7 +7,7 @@ import { bonesArt } from "./bonesArt";
 import { hermitArt } from "./hermitArt";
 import { hourArt } from "./hourArt";
 import { wireArt } from "./wireArt";
-import { LANDED_MS, type SceneNow } from "./sceneBuffer";
+import { LANDED_MS, gliding, type SceneNow } from "./sceneBuffer";
 
 /** Draws the arena of a solo boss (see Solo bosses in docs/DESIGN.md): its ground, the warnings, the boss and its health bar. */
 
@@ -15,6 +15,7 @@ const ART: Record<SoloBoss, SoloArt> = { hermit: hermitArt, bones: bonesArt, wir
 /** The ground is painted this many times bigger than one unit, so it is sharp when the camera is close. */
 const GROUND_SCALE = 1.6;
 const INVENTORY_WIDTH = 204;
+const STING_SCALE = 1.5;
 
 const grounds = new Map<SoloBoss, HTMLCanvasElement>();
 function groundOf(boss: SoloBoss): HTMLCanvasElement {
@@ -79,7 +80,7 @@ export class SoloPicture {
 
   /** What flies, and what else goes over the balls. */
   over(ctx: CanvasRenderingContext2D): void {
-    const { scene, time } = this.frame;
+    const { scene, next, k, s, time } = this.frame;
     paintOn(ctx);
     ctx.save();
     for (const ring of scene.rings) {
@@ -87,6 +88,7 @@ export class SoloPicture {
       if (r > 0 && r < ring.reach) this.art.ring?.(ring, r, this.frame);
     }
     this.art.over(this.frame);
+    for (const sting of gliding(scene.stings, next.stings, k)) at(sting.x, sting.y, sting.a, STING_SCALE, () => this.art.sting(sting.id, s));
     for (const bolt of scene.bolts) {
       const far = ((time - bolt.from) * bolt.v) / 1000;
       if (far > 0 && far < bolt.reach) this.art.bolt(bolt, bolt.x + Math.cos(bolt.a) * far, bolt.y + Math.sin(bolt.a) * far, this.frame);

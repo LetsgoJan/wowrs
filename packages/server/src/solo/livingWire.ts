@@ -77,6 +77,9 @@ interface Part {
   quietMs: number;
 }
 
+/** What a spark does (see the stings of SoloFight). */
+const STING_DAMAGE = 22;
+
 export class LivingWire extends SoloFight {
   private posts: Ball[] = [];
   private parts: Part[] = [];
@@ -438,6 +441,10 @@ export class LivingWire extends SoloFight {
     if (!hit) return;
     this.shortHitMs = 1500;
     this.hurt(600, "fire");
+  }
+
+  protected nextSting() {
+    return this.parts.length > 0 ? { from: this.pick(this.parts).ball, damage: STING_DAMAGE, element: "air" as const } : null;
   }
 
   protected bar(): BossBar {

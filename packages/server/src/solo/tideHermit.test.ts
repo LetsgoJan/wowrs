@@ -104,8 +104,8 @@ describe("the Tide Hermit", () => {
     expect(solo.scene.hermit!.tide.high).toBe(false);
   });
 
-  it("can be won at its own level by who dodges, and not by who stands still", () => {
-    expect([1, 2, 3].map((seed) => inFight({ seed })).filter((solo) => solo.play(new Bot(solo, hermitPlan)).won).length).toBeGreaterThan(0);
+  it("can be won at its own level by who dodges and brought potions, and not by who stands still", () => {
+    expect([1, 2, 3].map((seed) => inFight({ seed, potions: 10 })).filter((solo) => solo.play(new Bot(solo, hermitPlan)).won).length).toBeGreaterThan(0);
     const still = inFight();
     still.run(120_000, () => still.player && still.fight("lava", "melee", house(still)));
     expect(still.player).toBeUndefined();

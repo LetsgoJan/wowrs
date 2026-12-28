@@ -4,7 +4,7 @@ import { ANGRY_MS, IDLE_MS, SHOCK_DAMAGE, WIRE_HEALTH } from "./livingWire";
 import { Bot, GOOD_WEB, SoloArena, wirePlan } from "./testSolo";
 
 const ALL = WIRE_HEALTH.reduce((a, b) => a + b, 0);
-const inFight = (seed = 1) => new SoloArena({ boss: "wire" }, { level: 90, seed });
+const inFight = (seed = 1, potions = 0) => new SoloArena({ boss: "wire" }, { level: 90, seed, potions });
 const wire = (solo: SoloArena) => solo.scene.wire!;
 const kinds = (solo: SoloArena) => Object.values(wire(solo).bodies);
 const body = (solo: SoloArena, kind: string) => solo.bodies.find((b) => wire(solo).bodies[b.id] === kind)!;
@@ -116,8 +116,8 @@ describe("the Living Wire", () => {
     expect(wire(solo).angry).toEqual([]);
   });
 
-  it("can be beaten by who dodges, but not by who stands still", () => {
-    const won = [1, 2, 3].map((seed) => inFight(seed)).map((solo) => solo.play(new Bot(solo, wirePlan)).won);
+  it("can be beaten by who dodges and brought potions, but not by who stands still", () => {
+    const won = [1, 2, 3].map((seed) => inFight(seed, 14)).map((solo) => solo.play(new Bot(solo, wirePlan, 100)).won);
     expect(won).toContain(true);
     const still = inFight();
     still.run(90_000);

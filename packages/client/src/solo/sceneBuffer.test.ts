@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SceneBuffer, gliding } from "./sceneBuffer";
 
 const mark = (id: number, at: number): Mark => ({ id, from: at - 600, at, shape: "disc", x: 0, y: 0, r: 40 });
-const scene = (marks: Mark[], faces = 0): BossScene => ({ boss: "hermit", bar: { name: "", level: 1, left: 1, parts: [], now: [] }, marks, bolts: [], rings: [], faces });
+const scene = (marks: Mark[], faces = 0): BossScene => ({ boss: "hermit", bar: { name: "", level: 1, left: 1, parts: [], now: [] }, marks, bolts: [], rings: [], stings: [], faces });
 
 describe("the scenes of a solo boss", () => {
   it("shows the last scene before the time that is on the screen, and how far the next one is", () => {
