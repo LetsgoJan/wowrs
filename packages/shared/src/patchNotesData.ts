@@ -194,5 +194,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-28",
     "title": "Fuse your armour at the forge",
     "text": "The forge\n- Bring spare armour to the anvil in the smithy of Driftmoor. There you fuse pieces of the same kind, such as boots with boots, into one stronger piece.\n- A fused piece can protect you against more than one element. Three elements in one piece works best.\n- Fusing is free and never fails, and you see the result before you do it.\n- You can wear, trade, store and sell what you made.\n\nArmour\n- Armour now works in points. More points always help, and there is no maximum.\n- The equipment window shows how well you are protected against each element.\n\nBosses\n- The Living Wire now sleeps while you lay your first web, so take your time. When the web is ready, hit the boss 10 times to wake it.\n- Close to every boss you fight alone stands a board. Tell us there what you think of that boss, and vote on what others wrote."
+  },
+  {
+    "version": "0.0.37",
+    "date": "2026-12-28",
+    "title": "See what is in your fused armour",
+    "text": "- The forge now shows how many pieces of each element are in your armour, and what they give. Choose one fused item to see what is in it.\n- Armour with more than three elements now needs more pieces before it protects you. Before, one piece of every element was enough to protect you against everything.\n- Did you already fuse four or more elements into one item? Then it may protect you less now. All pieces are still in it, and they count when you fuse it again.\n- When you point at fused armour, you now only see how well it protects you."
   }
 ];
