@@ -8,6 +8,7 @@ import {
   type ClientMessage,
   type ItemType,
 } from "@prymoris/shared";
+import { soloCamera } from "./solo/soloView";
 import { screenToWorld, type Aiming } from "./aiming";
 import type { SoundPlayer } from "./audio/player";
 import { bankTarget } from "./bankScreen";
@@ -71,10 +72,11 @@ export class MouseInput {
     canvas.addEventListener("mousedown", (e) => this.press(e.offsetX, e.offsetY, e.button, e.shiftKey, performance.now()));
     // The wheel over the game zooms; over the chat and the windows it scrolls those. With Ctrl it is the browser's own zoom.
     canvas.addEventListener("wheel", (e) => {
-      const { shownMapId } = this.parts.session;
-      if (e.ctrlKey || !shownMapId) return;
+      const { drawnMap, shownArena } = this.parts.session;
+      if (e.ctrlKey || !drawnMap) return;
       e.preventDefault();
-      this.parts.viewZoom.wheel(MAPS[shownMapId], e.deltaY, e.deltaMode);
+      if (shownArena) return; // there the camera stands still
+      this.parts.viewZoom.wheel(drawnMap, e.deltaY, e.deltaMode);
     }, { passive: false });
     window.addEventListener("mouseup", (e) => {
       if (e.button === 0) this.stopShooting();
@@ -296,7 +298,10 @@ export class MouseInput {
     const { canvas, session, viewZoom } = this.parts;
     const me = session.predictor.position(now);
     if (!me || !session.mapId) return null;
-    return screenToWorld({ x, y }, { width: canvas.clientWidth, height: canvas.clientHeight }, me, viewZoom.on(MAPS[session.mapId]));
+    const screen = { width: canvas.clientWidth, height: canvas.clientHeight };
+    // In the arena of a solo boss the camera stands still.
+    const arena = session.shownArena && soloCamera(screen);
+    return screenToWorld({ x, y }, screen, arena || me, arena ? arena.zoom : viewZoom.on(MAPS[session.mapId]));
   }
 
   /** The spell at a point of the screen that a click casts, or null. */

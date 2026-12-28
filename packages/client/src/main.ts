@@ -1,10 +1,12 @@
 import "./style.css";
 import {
   JOIN_ERROR_TEXT,
-  MAPS,
   inscriptionNear,
   TELEPORT_HINT,
   placeNameAt,
+  JOB_LEAVE_RANGE,
+  SOLO_PLACES,
+  secretLabelNear,
   parseServerMessage,
   StateReceiver,
   type ClientMessage,
@@ -19,6 +21,8 @@ import {
 } from "@prymoris/shared";
 import { Aiming } from "./aiming";
 import { ViewZoom } from "./viewZoom";
+import { BonePitWindow } from "./solo/bonePitWindow";
+import { SoloPicture, soloCamera } from "./solo/soloView";
 import { InventoryScreen, inventoryLayout } from "./inventoryScreen";
 import { InventoryDrag } from "./inventoryDrag";
 import { ItemMenuPanel } from "./itemMenu";
@@ -261,6 +265,13 @@ const arena = new ArenaWindow({
   onFocus: () => releaseKeys(),
 });
 
+// The Bone Pit: opened by the server (E there); E, Escape, its cross or walking away closes it.
+const bonePit = new BonePitWindow({
+  send: (message) => send(message),
+  onClick: () => synth.play(SOUNDS.uiClick),
+  onFocus: () => releaseKeys(),
+});
+
 // A trade with another player: the server opens and closes it; E, Escape or its cross stops the trade.
 const trade = new TradeWindow({
   send: (message) => send(message),
@@ -268,6 +279,7 @@ const trade = new TradeWindow({
     for (const window of talkWindows) window.reset();
     board.close();
     arena.close();
+    bonePit.close();
     menu.close();
     if (questLog.isOpen()) questLog.toggle();
     inventoryDrag.cancel();
@@ -294,6 +306,7 @@ function showDeath(): void {
   for (const window of talkWindows) window.reset();
   board.close();
   arena.close();
+  bonePit.close();
   trade.show(null, null);
   dialog.show(null);
   menu.closeProgression();
@@ -418,6 +431,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   for (const window of talkWindows) window.reset();
   board.reset();
   arena.close();
+  bonePit.close();
   trade.show(null, null);
   admin.reset();
   friends.reset();
@@ -463,6 +477,7 @@ const game: GameParts = {
   chatPanel,
   board,
   arena,
+  bonePit,
   trade,
   admin,
   friends,
@@ -616,6 +631,11 @@ const controls: InputHandlers = {
       sounds.add({ sound: "uiClick" });
       return;
     }
+    if (pressed && bonePit.isOpen()) {
+      bonePit.close();
+      sounds.add({ sound: "uiClick" });
+      return;
+    }
     if (pressed && trade.isOpen()) {
       trade.cancel();
       return;
@@ -705,7 +725,7 @@ function updateTouchButtons(me: BallState, balls: readonly BallState[], now: num
   const talking = talkWindows.some((window) => window.open);
   const nearTeleport = nearWizard(me, balls) && !session.newcomer;
   touchButtons.update({
-    busy: talking || session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || trade.isOpen(),
+    busy: talking || session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || bonePit.isOpen() || trade.isOpen(),
     actionHint: session.actionHint,
     // Mining goes without the action key.
     working: session.ownJob !== null && session.ownJob.job !== "mining",
@@ -746,7 +766,10 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   if (nearWizard(me, balls) && !session.newcomer && !dialog.isOpen()) hints.push({ text: hintText(TELEPORT_HINT), locked: !session.possessions?.teleportUnlocked });
   if (session.askedToTrade !== null) hints.push({ text: hintText(`Press {trade} to trade with ${session.askedToTrade}`) });
   // The worn letters of an old stone: the first line goes on top.
-  const inscription = inscriptionNear(MAPS[session.shownMapId!], me.x, me.y);
+  const inscription = inscriptionNear(session.drawnMap!, me.x, me.y);
+  // The name of what is hidden shows only to who stands in front of it.
+  const secret = secretLabelNear(session.drawnMap!, me.x, me.y);
+  if (secret) hints.push({ text: secret });
   for (const text of [...(inscription ?? [])].reverse()) hints.push({ text });
   return hints;
 }
@@ -757,7 +780,8 @@ function frame() {
   chatPanel.show(session.myId !== null, chatCovered());
   if (session.myId && session.mapId && session.shownMapId) {
     const now = performance.now();
-    const shownMap = MAPS[session.shownMapId];
+    const shownMap = session.drawnMap!;
+    const arenaView = session.shownArena ? soloCamera(screenSize()) : null;
     viewZoom.fit(screenSize());
     viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
@@ -792,15 +816,20 @@ function frame() {
       effects.xpBars.update(now, me.elementXp);
       effects.xpPopup.update(now, me.elementXp);
       if (me.styleXp) effects.levelUps.update(now, styleLevels(me.styleXp));
-      effects.zoneTitle.update(now, placeNameAt(session.mapId, me.x, me.y));
+      const { x, y } = session.shownArena ? SOLO_PLACES[session.shownArena] : me;
+      effects.zoneTitle.update(now, placeNameAt(session.mapId, x, y));
       for (const window of talkWindows) window.update(me, balls);
       if (touchMode.on) updateTouchButtons(me, balls, now);
       if (arena.isOpen() && !nearArenaBoard(session.mapId, me)) arena.close();
+      if (bonePit.isOpen() && (session.shownArena || Math.hypot(me.x - SOLO_PLACES.bones.x, me.y - SOLO_PLACES.bones.y) > SOLO_PLACES.bones.radius + JOB_LEAVE_RANGE)) bonePit.close();
     }
+    const scene = arenaView && effects.scenes.at(shownTime);
+    sounds.add(...effects.hiddenTick.update(shownMap, me ?? null, now));
+    if (scene) sounds.add(...effects.soloSounds.update(scene, shownTime));
     render(
       canvas,
       shownMap,
-      viewZoom.on(shownMap),
+      arenaView ? arenaView.zoom : viewZoom.on(shownMap),
       balls,
       bulletPositions,
       session.myId,
@@ -815,6 +844,7 @@ function frame() {
           inventoryScreen.open && session.possessions
             ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered() }
             : null,
+        solo: scene ? new SoloPicture(scene, balls, me ?? null, shownTime) : null,
         projectiles: flying,
         sticks: touch.visible(),
         swings: effects.swings.visible(now, shownTime, session.myId),
@@ -829,7 +859,7 @@ function frame() {
         damage: effects.damagePopups.visible(shownTime, balls),
         xpPopup: effects.xpPopup.visible(now),
         // With the shop open E closes it, and while typing E and T are letters.
-        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || trade.isOpen() || chatPanel.typing || session.fallen || !me ? [] : actionHints(me, balls),
+        hints: freeCamera.on || talkWindows.some((window) => window.open) || board.isOpen() || arena.isOpen() || bonePit.isOpen() || trade.isOpen() || chatPanel.typing || session.fallen || !me ? [] : actionHints(me, balls),
         speech: effects.speech.visible(now),
         shop: shop.open ? session.possessions : null,
         bank: mouse.openBank(),
@@ -839,7 +869,7 @@ function frame() {
         // No tooltip while dragging an item, or on a touch screen: there an item has a menu.
         mouse: dragged || touchMode.on ? null : mouse.at,
         fallen: session.fallen,
-        camera: freeCamera.position,
+        camera: arenaView ?? freeCamera.position,
         unlocking: (element) => effects.spellUnlocks.phase(element, now),
         work: session.work,
         job: session.ownJob,

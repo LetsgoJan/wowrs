@@ -133,7 +133,18 @@ export const SEA: Record<string, Drawing> = {
     p.high(0);
   } },
   // A small open boat with its bow to the right. 0 blue, 1 red, 2 green, 3 white, 4 a wreck.
+  // 5 lies upside down on the sand: something moves under it.
   rowboat: { reach: 48, draw: (p, look) => {
+    if (look === 5) {
+      p.glow(0, 2, 44, "#5a4526", 0.45).high(8).smooth(hull(36, 15, 0.8), "#7a5230", 0.35).high(0);
+      for (const y of [-9, -4.5, 4.5, 9]) p.line([-30, y * 0.8, 0, y * 1.15, 26, y * 0.6], 0.9, see("#2c1a0c", 0.6));
+      p.high(2).rod([-33, 0, 35, 0], 3, "#a87a4c").high(0);
+      for (const [x, y] of [[-20, 6], [6, -8], [15, 5]]) p.ball(x, y, 1.8, "#e9e2cf");
+      p.blob(-7, 9, 6, 3, C.MOSS, 4, 0.3);
+      // The tips of two claws stick out.
+      for (const y of [-4, 4]) p.high(1).horn(35, y, 44, y * 1.5, 5, 1.5, "#e8734a", y * 0.4).high(0);
+      return;
+    }
     const paint = [C.BLUE, C.RED, "#4f7d5a", "#d9d3c3", C.GREY_WOOD][look % 5];
     p.high(5).smooth(hull(36, 14, 0.8), paint, 0.3).high(0).smooth(hull(31, 10.5, 0.8), "#8d6239", 0.2).smooth(hull(28, 8, 0.8), "#6a4526", 0.1);
     for (const x of [-17, 0, 15]) p.high(2).box(x, 0, 5.5, 19 - Math.abs(x) * 0.3, C.PALE_WOOD);

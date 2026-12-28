@@ -1,5 +1,8 @@
 import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogPicture, type DialogView, type GameMap, type ProjectileEnd, type ProjectileShot, type QuestPlace, type QuestView } from "@prymoris/shared";
-import type { Ball } from "./ball";
+import type { Ball, SoloChoice, WardedHit } from "./ball";
+import type { ShotCatcher } from "./attacks";
+import { BoneDrops } from "./solo/boneDrops";
+import { SoloPlaces } from "./solo/soloPlaces";
 import { ArenaBoard } from "./arenaBoard";
 import { Banker } from "./bank";
 import { Bounties, Captain } from "./captain";
@@ -55,8 +58,8 @@ export interface QuestWorld {
   spawnFriendly(name: string, x: number, y: number): string;
   /** Spawns an NPC that does not come back when it is defeated; returns its id. */
   callNpc(type: CalledNpcType, x: number, y: number): string;
-  /** The screen of the player gets black, and it goes on in a private copy of the village, where the sea attacks (see VillageAttack). */
-  enterBattle(id: string): void;
+  /** The screen of the player gets black, and it goes on in a private copy of the village, where the sea attacks (see VillageAttack), or in the arena of a solo boss. */
+  enterBattle(id: string, solo?: SoloChoice): void;
   /** Opens a dialog for a player, that closes when it walks away from the place. */
   openDialog(id: string, dialog: Dialog, place: QuestPlace): void;
   /** Is this player in a dialog? */
@@ -75,6 +78,10 @@ export interface QuestWorld {
   endShot(end: ProjectileEnd & { x: number; y: number }): void;
   /** Lets everybody see this ball swing at a point; it does no damage by itself. */
   showSwing(id: string, at: { x: number; y: number }): void;
+  /** An attack of a player that the quest itself moves lands on this ball, in this tick; `base`: its damage before the bonuses. */
+  strike(playerId: string, targetId: string, hit: WardedHit, base: number): void;
+  /** From now on the projectiles of players do not fly by themselves: the quest gets them (see Attacks). */
+  catchShots(catcher: ShotCatcher): void;
   /** Where this NPC respawns, the same for every NPC that comes back there; null for one that does not respawn. */
   spawnOf(id: string): string | null;
   /** The player gets full XP from every NPC again (see Repeat XP in repeatXp.ts), also from those it is fighting now. */
@@ -93,6 +100,8 @@ export interface Quest {
   /** An NPC on this map was defeated by these players. */
   defeated(npc: Ball, players: readonly Ball[]): void;
   tick(dtMs: number): void;
+  /** A player let go of the action key. */
+  released?(player: Ball): void;
   /** The ids of the balls that are not there for this player: it does not see them, and walks through them. */
   hidden?(viewer: Viewer): string[];
 }
@@ -131,7 +140,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring and the Fire Talisman have no places: they come from Baby Giants and the Dragon, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new DragonTalisman(world), new ArmourDrops(world), new BoneDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {
@@ -147,6 +156,11 @@ export class Quests {
         act: () => this.open(player, act() ?? null, place),
       })),
     );
+  }
+
+  /** A player let go of the action key. */
+  released(player: Ball): void {
+    for (const quest of this.quests) quest.released?.(player);
   }
 
   /** The ids of the balls that are not there for this player. */

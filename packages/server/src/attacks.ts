@@ -11,6 +11,7 @@ import {
   walledTiles,
   type Circle,
   type MeleeSwing,
+  type ShootingStyle,
 } from "@prymoris/shared";
 import { endProtection, rivals } from "./arena";
 import { addXp, type Ball, type WardedHit } from "./ball";
@@ -26,7 +27,14 @@ import type { World } from "./world";
  * The attacks of a world (see Combat in docs/DESIGN.md): who swings and shoots in a tick, who may hurt whom, and what
  * the hits do. World applies the damage. The multipliers and effects of one hit are in combat.ts.
  */
+/** Gets the projectiles of players instead of Projectiles: who shot, in which style, at what, when, and the damage before the bonuses. */
+export type ShotCatcher = (shooter: Ball, style: ShootingStyle, at: { x: number; y: number }, firedAt: number, damage: number) => void;
+
 export class Attacks {
+  /** See ShotCatcher; only with a solo boss that rules over the time. */
+  catcher: ShotCatcher | null = null;
+  /** What `strike` lands in this tick. */
+  private strikes: { attackerId: string; targetId: string; hit: WardedHit; base: number }[] = [];
   readonly projectiles = new Projectiles();
   /** The swings that began in this tick, until `resolve`. */
   private started: MeleeSwing[] = [];
@@ -84,7 +92,9 @@ export class Attacks {
         while (p.msUntilShot <= 0) {
           // The shots of one tick leave at the moments they are due, from where the player is now.
           const due = this.world.time + dtMs + p.msUntilShot;
-          this.projectiles.fire(p, style, at.x, at.y, Math.max(this.world.time, due), damage, this.world.map, this.obstacles);
+          const firedAt = Math.max(this.world.time, due);
+          if (this.catcher) this.catcher(p, style, at, firedAt, damage);
+          else this.projectiles.fire(p, style, at.x, at.y, firedAt, damage, this.world.map, this.obstacles);
           p.msUntilShot += shotIntervalMs(style);
           endProtection(p);
         }
@@ -105,8 +115,17 @@ export class Attacks {
     const damage = new Map<string, number>();
     const timeMs = this.world.time;
     this.resolveSwings(all, damage);
+    for (const { attackerId, targetId, hit, base } of this.strikes.splice(0)) {
+      const [attacker, target] = [this.balls.get(attackerId), this.balls.get(targetId)];
+      if (attacker && target) this.land(attacker, false, target, hit, base, damage);
+    }
     this.resolveHits(this.projectiles.tick(timeMs, timeMs + dtMs, all, (p, b) => this.mayHurt(this.balls.get(p.shooterId), p.byNpc, b)), damage);
     return damage;
+  }
+
+  /** An attack of a player that a quest moved itself lands in this tick. */
+  strike(attackerId: string, targetId: string, hit: WardedHit, base: number): void {
+    this.strikes.push({ attackerId, targetId, hit, base });
   }
 
   /** Shows a swing that hurts nobody by itself (of a quest). */

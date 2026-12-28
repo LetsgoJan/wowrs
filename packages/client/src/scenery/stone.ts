@@ -57,6 +57,56 @@ export const STONES: Record<string, Drawing> = {
     rune(p, -3, -1, 6, see("#3a3730", 0.7), look);
     p.high(1).leaves(9, 8, 6, C.MOSS, look + 4).leaves(-12, 6, 4, C.MOSS, look + 5).high(0);
   } },
+  // A hole that somebody dug between strings, with old bones in it that belong to more than one animal.
+  bonePit: { reach: 50, draw: (p) => {
+    p.of("ground").high(0).blob(0, 0, 42, 35, "#8a7356", 5, 0.16, 0.1).of();
+    p.blob(0, 0, 33, 27, "#4a3a28", 8, 0.14, 0.35).blob(1, 2, 28, 22, "#33271a", 9, 0.14, 0.1);
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) p.high(4).horn(-16 + i * 8, 0, -18 + i * 8, s * (17 - Math.abs(i - 2) * 2), 3.4, 1.3, C.BONE, s * -4);
+    p.high(3).rod([-22, 0, 22, 0], 3.4, C.BONE).high(5).oval(26, -7, 8, 6.5, C.BONE).high(0);
+    for (const y of [-10, -5]) p.disc(28, y, 1.8, "#2b2016");
+    p.high(2).rod([-27, 12, -14, 17], 3, C.BONE);
+    for (const [x, y] of [[-27, 11], [-28, 13.5], [-13, 16], [-14, 18.5]]) p.ball(x, y, 2.1, C.BONE);
+    p.high(0);
+    for (const [x1, y1, x2, y2] of [[-40, -26, 40, -29], [-41, 27, 39, 28], [-37, -31, -39, 31], [36, -33, 37, 31]]) p.line([x1, y1, x2, y2], 0.8, "#e8dcc0");
+    for (const [x, y] of [[-38, -26], [36, -29], [-39, 27], [37, 28]]) p.high(3).ball(x, y, 2.4, C.DARK_WOOD).high(0);
+  } },
+  // A black rock, struck by lightning again and again, with a rod of iron in it and copper wire around that.
+  ironRod: { reach: 42, draw: (p) => {
+    p.glow(0, 3, 36, "#14181d", 0.55).high(6).rock(-14, 9, 11, "#4a525d", 21).rock(15, 6, 9, "#454c56", 33).high(12).rock(0, 0, 22, "#39414c", 12, 0.92).high(0);
+    for (const [a, far] of [[0.4, 19], [2.1, 17], [3.7, 20], [5.2, 18]] as const) p.line([0, 0, Math.cos(a + 0.2) * far * 0.5, Math.sin(a + 0.2) * far * 0.5, Math.cos(a) * far, Math.sin(a) * far], 1.4, "#c9a24a");
+    p.high(4).ball(0, 0, 9, "#6c7683").high(0);
+    for (const r of [6.6, 4.6]) {
+      p.ctx.beginPath();
+      p.ctx.arc(0, 0, r, 0, Math.PI * 2);
+      p.ctx.lineWidth = 1.2;
+      p.ctx.strokeStyle = "#c77a45";
+      p.ctx.stroke();
+    }
+    p.high(10).ball(0, 0, 3.6, "#dfe6ec").high(0);
+  } },
+  // Under the ice, seen through it: a part of a ring of bronze, too big to see all of it, with signs nobody can read.
+  timeRing: { reach: 130, draw: (p) => {
+    p.glow(0, 0, 120, "#0d2b3f", 0.35);
+    p.faint(0.6, () => {
+      const { ctx } = p;
+      for (const [r, w, color] of [[100, 15, "#4d3a18"], [100, 10, "#a07a35"], [84, 2.5, "#8a6a35"]] as const) {
+        for (const [from, to] of [[0.5, 2.2], [2.5, 3.5], [3.75, 5.6]] as const) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r, from, to);
+          ctx.lineWidth = w;
+          ctx.lineCap = "butt";
+          ctx.strokeStyle = color;
+          ctx.stroke();
+        }
+      }
+      around(24, (a, i) => {
+        if (i % 5 === 4 || a < 0.5 || a > 5.6) return;
+        const [x, y] = [Math.cos(a), Math.sin(a)];
+        p.line([x * 96, y * 96, x * 100 - y * 3, y * 100 + x * 3, x * 104, y * 104], 1.5, i % 3 ? "#e8c878" : "#8ff0ff");
+      });
+    });
+    for (const [x1, y1, x2, y2] of [[-90, -40, -30, -96], [-104, 20, -72, 66], [20, 88, 64, 60]]) p.line([x1, y1, (x1 + x2) / 2 + 7, (y1 + y2) / 2 - 5, x2, y2], 1.1, see("#ffffff", 0.55));
+  } },
   // Two standing stones with a third across them.
   trilithon: { reach: 58, draw: (p, look) => {
     for (const x of [-26, 26]) p.high(6).rock(x, 0, 16, "#85827a", x + 60);

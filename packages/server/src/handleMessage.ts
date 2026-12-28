@@ -20,6 +20,7 @@ const NOT_WHILE_TRADING: ReadonlySet<ClientMessage["type"]> = new Set<ClientMess
   "unequip",
   "dropItem",
   "moveItem",
+  "buildSkeleton",
 ]);
 
 /**
@@ -104,6 +105,9 @@ export function handleMessage(
       break;
     case "shoot":
       world.aim(id, msg.at);
+      break;
+    case "buildSkeleton":
+      world.buildSkeleton(id, msg.skeleton, msg.levels);
       break;
     case "choosePet":
       world.choosePet(id, msg.pet);

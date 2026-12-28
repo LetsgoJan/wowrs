@@ -1,3 +1,4 @@
+import { SOLO_BODIES } from "./solo/arenas";
 import { TILE_SIZE } from "./constants";
 import { terrainAt } from "./map";
 import { TOWN_MAP } from "./maps";
@@ -80,7 +81,7 @@ export function inGrove(at: { x: number; y: number }): boolean {
   return false;
 }
 
-/** Can balls walk through this NPC? Only the branches, that swing over the ground. */
+/** Is this NPC in the way of who walks? Not the branches, that swing over the ground, and not the solo bosses, that run and leap over the player. */
 export function blocksWay(npc: { name: string }): boolean {
-  return npc.name !== ANCIENT_BRANCH;
+  return npc.name !== ANCIENT_BRANCH && !SOLO_BODIES.has(npc.name);
 }

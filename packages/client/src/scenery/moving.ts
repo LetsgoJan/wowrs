@@ -123,6 +123,36 @@ const EFFECTS = {
     }
     ctx.restore();
   },
+  // Lightning that jumps from an iron rod to the rock around it.
+  sparks: (ctx, x, y, size, t, seed) => {
+    light(ctx, x, y, size * (0.8 + 0.2 * Math.sin(t / 90)), "#fff59d", 0.3);
+    for (let i = 0; i < 3; i++) {
+      const beat = Math.floor(t / 110 + i * 7.3);
+      if ((beat * 13 + i * 5) % 7 > 2) continue;
+      const a = beat * 2.4 + i * 2 + seed;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let k = 1; k <= 4; k++) {
+        const side = Math.sin(beat * 5.1 + k * 2.7) * size * 0.14;
+        ctx.lineTo(x + Math.cos(a) * size * 0.25 * k - Math.sin(a) * side, y + Math.sin(a) * size * 0.25 * k + Math.cos(a) * side);
+      }
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#fffbd0";
+      ctx.stroke();
+    }
+  },
+  // Snowflakes that do not fall: they hang in the air, and only shine.
+  stillSnow: (ctx, x, y, size, t, seed) => {
+    light(ctx, x, y, size * 0.7, "#8ff0ff", 0.16 + 0.06 * Math.sin(t / 1400));
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4 + seed;
+      const far = size * Math.sqrt((i + 0.5) / 26);
+      const [fx, fy] = [x + Math.cos(a) * far, y + Math.sin(a) * far * 0.8];
+      dot(ctx, fx + 3, fy + 5, 1.5, "rgba(10, 30, 45, 0.25)");
+      dot(ctx, fx, fy, 1.3 + (i % 3) * 0.6, see("#ffffff", 0.75 + 0.25 * Math.sin(t / 900 + i)));
+    }
+  },
   // Foam that spirals into the deep.
   whirl: (ctx, x, y, size, t) => {
     const turn = -((t % 16_000) / 16_000) * TAU;
@@ -160,6 +190,8 @@ export const MOVING: Partial<Record<SceneryType | LandmarkType, (look: number) =
   sigil: () => [["warmPulse", 0, 0, 130]],
   giantAnvil: () => [["warmPulse", 6, 2, 60]],
   darkCrystal: () => [["purplePulse", 0, 0, 62]],
+  ironRod: () => [["sparks", 0, 0, 32]],
+  iceCave: (look) => (look === 1 ? [["stillSnow", 62, 0, 50]] : []),
   deadTree: (look) => (look === 1 ? [["smoke", 0, -6, 20]] : []),
   mushroomRing: () => [["purplePulse", 0, 0, 58]],
   crystals: (look) => (look === 3 ? [] : [["bluePulse", 0, 0, 70]]),

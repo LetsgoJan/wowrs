@@ -1,7 +1,10 @@
 import {
+  ARENA_MAPS,
   BATTLE_MAP,
   MAPS,
+  SOLO_PLACES,
   STARTING_ZONE_MAP,
+  isSoloBoss,
   mapForNewcomer,
   type BallState,
   type Bounty,
@@ -12,6 +15,7 @@ import {
   type PlayerPossessions,
   type PrivateBattle,
   type QuestView,
+  type SoloBoss,
   type WorkState,
 } from "@prymoris/shared";
 import { Predictor } from "./prediction";
@@ -19,6 +23,7 @@ import { StepBatcher } from "./stepBatcher";
 import type { Whereabouts } from "./worldMap";
 
 function battleMap(battle: PrivateBattle): GameMap {
+  if (isSoloBoss(battle)) return ARENA_MAPS[battle];
   return battle === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
 }
 
@@ -103,8 +108,24 @@ export class Session {
     return this.watching.private ? battleMap(this.watching.private) : MAPS[this.watching.mapId];
   }
 
-  /** Where the player is (dead: where it died), or null outside the game. */
+  /** The solo boss whose arena is on the screen, or null. */
+  get shownArena(): SoloBoss | null {
+    const battle = this.watching ? this.watching.private : this.inPrivate;
+    return isSoloBoss(battle) ? battle : null;
+  }
+
+  /** The map to draw. */
+  get drawnMap(): GameMap | null {
+    if (this.shownArena) return ARENA_MAPS[this.shownArena];
+    return this.shownMapId && MAPS[this.shownMapId];
+  }
+
+  /** Where the player is (dead: where it died), or null outside the game. In the arena of a solo boss it is where that begins. */
   whereabouts(now: number): Whereabouts | null {
+    if (this.myId && this.mapId && isSoloBoss(this.inPrivate)) {
+      const { x, y } = SOLO_PLACES[this.inPrivate];
+      return { mapId: this.mapId, x, y };
+    }
     const at = this.fallen ?? this.predictor.position(now) ?? this.me();
     return this.myId && this.mapId && at ? { mapId: this.mapId, x: at.x, y: at.y } : null;
   }

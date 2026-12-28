@@ -5,7 +5,11 @@ import {
   WIZARD_RANGE,
   NPC_TYPES,
   FRELYORD_MAP,
+  JOB_LEAVE_RANGE,
+  SOLO_PLACES,
   STARTER_MAP,
+  TOWN_MAP,
+  takeBones,
   blockedForPlayers,
   moveBy,
   mapObstacles,
@@ -57,7 +61,7 @@ import { playerSpeedFactor, switchElement, tickDrain, updateNpcTarget, watchChee
 import { regenerate } from "./regeneration";
 import { RepeatXp } from "./repeatXp";
 import type { SavedProgress } from "./progress";
-import { type JobEvent, type Jobs } from "./jobs";
+import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
 import { JobSystems } from "./jobGames";
 import { Quests, questViews, type Quest, type QuestWorld, type Viewer } from "./quests";
 
@@ -124,6 +128,9 @@ export class World {
   private credit = new FightCredit(this.balls, { spawnKey: (id) => this.npcs.spawnKey(id), repeatXp: () => this.repeatXp, tell: (id, text) => this.tell(id, text) });
   private travels = new Travels(this.balls, this);
 
+  /** Only for the arena of a solo boss, that is no part of the map: where its player comes back. */
+  outside: { x: number; y: number } | null = null;
+
   /** What a door says to a player; Game changes it for the door to the arena. */
   doorHint: (door: Door) => string = (door) => door.hint;
 
@@ -152,7 +159,14 @@ export class World {
       tell: (id, event) => this.jobs.tell(id, event),
       spawnFriendly: (name, x, y) => this.npcs.spawnFriendly(name, x, y),
       callNpc: (type, x, y) => this.npcs.callNpc(type, x, y),
-      enterBattle: (id) => this.startCrossing(id),
+      enterBattle: (id, solo) => {
+        const player = this.player(id);
+        if (!player || player.crossing) return;
+        if (solo) player.soloFight = solo;
+        this.startCrossing(id);
+      },
+      strike: (playerId, targetId, hit, base) => this.attacks.strike(playerId, targetId, hit, base),
+      catchShots: (catcher) => void (this.attacks.catcher = catcher),
       openDialog: (id, dialog, place) => {
         const player = this.player(id);
         if (player) this.quests.open(player, dialog, place);
@@ -305,7 +319,9 @@ export class World {
   progress(id: string): SavedProgress | undefined {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
-    return progressOf(ball, this.mapId);
+    const progress = progressOf(ball, this.mapId);
+    // From the arena of a solo boss a player comes back to where it began, also when it leaves the game.
+    return this.outside ? { ...progress, position: { ...this.outside } } : progress;
   }
 
   /** The coins and inventory of a player (only for that player itself); undefined if there is no such player. */
@@ -321,7 +337,17 @@ export class World {
     if (!ball || ball.isNpc || ball.crossing) return;
     // In a dialog E does not act in the world (it would start the dialog again).
     if (pressed && this.quests.dialogOf(id)) return;
+    if (!pressed) this.quests.released(ball);
     this.work.key(ball, pressed);
+  }
+
+  /** A player puts a skeleton together out of its bones, at the Bone Pit: the bones are gone, and the fight begins. */
+  buildSkeleton(id: string, skeleton: number, levels: readonly number[]): void {
+    const player = this.player(id);
+    if (!player || player.crossing || this.map !== TOWN_MAP || distanceToSpot(player, SOLO_PLACES.bones) > JOB_LEAVE_RANGE) return;
+    if (!takeBones((player.bones ??= {}), skeleton, levels)) return;
+    player.soloFight = { boss: "bones", skeleton, levels: [...levels] };
+    this.startCrossing(id);
   }
 
   /** A player chooses an answer in its dialog, or closes it (null). */

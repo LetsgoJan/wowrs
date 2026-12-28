@@ -151,7 +151,7 @@ export class TouchInput {
     const before = this.pinchWidth();
     finger.at = at;
     const { session, viewZoom } = this.parts;
-    if (session.shownMapId) viewZoom.zoomBy(MAPS[session.shownMapId], this.pinchWidth() / before);
+    if (session.shownMapId && !session.shownArena) viewZoom.zoomBy(MAPS[session.shownMapId], this.pinchWidth() / before);
   }
 
   /** A finger left the screen. On the stick for attacking without pushing it, it was a tap: one attack, with help to aim. */
@@ -263,7 +263,7 @@ export class TouchInput {
     const ahead = this.towards(session.predictor.facing() ?? 0, now);
     const [me, at] = [session.me(), session.predictor.position(now)];
     if (!ahead || !me || !at || !session.mapId) return;
-    const target = closestTarget(MAPS[session.mapId], { ...at, radius: me.radius }, me.style, session.possessions?.equipment ?? {}, session.lastBalls ?? []);
+    const target = closestTarget(session.walkingMap() ?? MAPS[session.mapId], { ...at, radius: me.radius }, me.style, session.possessions?.equipment ?? {}, session.lastBalls ?? []);
     this.attackOnce(target ?? ahead, now);
   }
 

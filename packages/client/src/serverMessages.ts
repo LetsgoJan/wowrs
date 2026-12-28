@@ -1,6 +1,7 @@
 import {
   emptyStyleXp,
   isFriendReply,
+  isSoloBoss,
   styleLevels,
   unlockedPets,
   type AdminReply,
@@ -14,6 +15,7 @@ import type { ArenaWindow } from "./arenaWindow";
 import type { SoundPlayer } from "./audio/player";
 import { ballSounds, inventorySounds, jobSounds, shopSounds, workSounds } from "./audio/soundEvents";
 import type { BattlePart } from "./audio/tuneChoice";
+import type { BonePitWindow } from "./solo/bonePitWindow";
 import type { BoardWindow } from "./boardWindow";
 import type { BountiesWindow } from "./bountiesWindow";
 import type { ChatBox } from "./chatBox";
@@ -63,6 +65,7 @@ export interface GameParts {
   chatBox: Pick<ChatBox, "add" | "history">;
   chatPanel: Pick<ChatPanel, "added" | "showLines">;
   board: Pick<BoardWindow, "receive">;
+  bonePit: Pick<BonePitWindow, "receive">;
   arena: Pick<ArenaWindow, "open" | "receive">;
   trade: Pick<TradeWindow, "show">;
   admin: Pick<AdminWindow, "receive">;
@@ -174,6 +177,9 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       if (line.senderId !== session.myId) sounds.add({ sound: "chatTick" });
       return;
     }
+    case "bonePit":
+      game.bonePit.receive(msg.bones, msg.open);
+      return;
     case "shop":
     case "bank":
     case "store":
@@ -235,6 +241,8 @@ function makeRoom({ menu, questLog, sounds }: GameParts): void {
 function receiveState(msg: FullState, game: GameParts, now: number): void {
   const { session, effects, sounds } = game;
   const inPrivate = msg.private ?? null;
+  // Who died in the arena of a solo boss goes on seeing it: outside, the place where it lies is somewhere else.
+  if (session.fallen && isSoloBoss(session.inPrivate) && !session.watching && inPrivate !== session.inPrivate) return;
   if (session.watching) {
     // Not where the own ball is: that stays as it was.
   } else if (msg.mapId !== session.mapId) {
@@ -254,6 +262,7 @@ function receiveState(msg: FullState, game: GameParts, now: number): void {
   const me = msg.balls.find((b) => b.id === session.myId);
   game.battlePart.update(inPrivate, msg.balls, session.shownMapId === "town" ? (me ?? session.fallen) : null);
   effects.snapshots.push(msg.time, msg.balls, now);
+  if (msg.scene) effects.scenes.push(msg.time, msg.scene);
   if (me) {
     session.predictor.serverState(me, msg.balls, now, session.possessions?.equipment);
     const levels = styleLevels(me.styleXp ?? emptyStyleXp());

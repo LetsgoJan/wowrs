@@ -1,4 +1,4 @@
-import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type PrivateBattle, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@prymoris/shared";
+import { BULLET_RANGE, VIEW_MARGIN, ballChange, inView, workKey, type WorkKind, type BallState, type BossScene, type BulletHit, type BulletShot, type DamageDone, type MapId, type MeleeSwing, type PrivateBattle, type ProjectileEnd, type ProjectileShot, type ServerMessage, type ViewSize, type WorkState } from "@prymoris/shared";
 import type { PlacedEnd } from "./shooting";
 
 /** Everything on one map after a tick. */
@@ -21,6 +21,8 @@ export interface MapState {
   work: WorkState;
   /** Only there in a private battle. */
   private?: PrivateBattle;
+  /** Only there with a solo boss: what the player sees besides the balls. */
+  scene?: BossScene;
 }
 
 /** Rounds to this many decimals. */
@@ -71,6 +73,8 @@ export class SentState {
   balls = new Map<string, BallState>();
   /** The work objects near it, in JSON, by workKey. */
   work = new Map<string, string>();
+  /** The scene of a solo boss, in JSON. */
+  scene: string | undefined;
 }
 
 /** A work object of this tick, ready to send. */
@@ -99,6 +103,8 @@ export class StateMessages {
   private swings: MeleeSwing[];
   private damage: DamageDone[];
   private time: number;
+  /** The scene in JSON, with numbers to 1/1000. */
+  private scene: string | undefined;
 
   constructor(private state: MapState) {
     this.byId = new Map(state.balls.map((b) => [b.id, b]));
@@ -112,6 +118,7 @@ export class StateMessages {
     this.swings = (state.swings ?? []).map(swingForSending);
     this.damage = (state.damage ?? []).map((d) => ({ ...d, x: round(d.x, 1), y: round(d.y, 1), amount: round(d.amount, 2), at: round(d.at, 1) }));
     this.time = round(state.time, 1);
+    this.scene = state.scene && JSON.stringify(state.scene, (_key, value: unknown) => (typeof value === "number" ? round(value, 3) : value));
   }
 
   /** Where the ball with this id is. */
@@ -153,7 +160,9 @@ export class StateMessages {
     const damageNear = this.damage.filter((d) => near.has(d.id) || sent.balls.has(d.id));
     const work = this.workFor(sent, center, view);
     sent.balls = near;
-    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && projectilesNear.length === 0 && endsNear.length === 0 && swingsNear.length === 0 && damageNear.length === 0 && work === null) return null;
+    const scene = sent.scene === this.scene ? undefined : this.scene;
+    sent.scene = this.scene;
+    if (whole.length === 0 && changed.length === 0 && gone.length === 0 && shotsNear.length === 0 && hits.length === 0 && projectilesNear.length === 0 && endsNear.length === 0 && swingsNear.length === 0 && damageNear.length === 0 && work === null && scene === undefined) return null;
     const head = {
       type: "state",
       mapId,
@@ -171,6 +180,7 @@ export class StateMessages {
     let json = JSON.stringify(head).slice(0, -1);
     if (changed.length > 0) json += `,"changed":[${changed.join(",")}]`;
     if (work !== null) json += `,"work":${work}`;
+    if (scene !== undefined) json += `,"scene":${scene}`;
     return `${json}}`;
   }
 

@@ -25,6 +25,8 @@ import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaM
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
 import type { ProgressionFacts } from "./progression";
 import type { PrivateBattle } from "./startingZone";
+import { SKELETONS, type BoneBank } from "./solo/bones";
+import type { BossScene } from "./solo/scene";
 import type { TutorialState } from "./tutorial";
 
 /** State of the movement keys. */
@@ -103,6 +105,8 @@ export interface BallState extends Stats {
   balanced?: boolean;
   /** A friendly NPC (the Wizard): it cannot be fought. */
   friendly: boolean;
+  /** Only for a player that holds the action key at the place of a solo boss: how far it is, from 0 to 1. */
+  holding?: number;
   /** The elemental spells this player can switch to now (unlocked, or all near the Wizard); empty for NPCs. */
   availableSpells: Element[];
   /**
@@ -154,6 +158,8 @@ export type ClientMessage =
   | { type: "shoot"; at: { x: number; y: number } | null }
   /** Take the pet of this element (it must be unlocked), or put the pet away (null). */
   | { type: "choosePet"; pet: Element | null }
+  /** At the Bone Pit: put this skeleton together with bones of these levels, in the order of SKELETONS. */
+  | { type: "buildSkeleton"; skeleton: number; levels: number[] }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
   | { type: "teleport" }
@@ -280,7 +286,7 @@ export type ServerMessage =
    * are not near any more, and `work` is there when it changed. Only sent when something changed; lists that would be
    * empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle; scene?: BossScene }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */
@@ -305,6 +311,8 @@ export type ServerMessage =
   | { type: "shop" }
   /** Only to the player itself: the Banker opens its bank. */
   | { type: "bank" }
+  /** Only to the player itself: its bones, when it got one, or when E at the Bone Pit opens the window (`open`). */
+  | { type: "bonePit"; bones: BoneBank; open: boolean }
   /** Only to the player itself: the Shopkeeper opens the store. */
   | { type: "store" }
   /** Only to the player itself, when it changes: the trade it is in, or null, and the name of who asks it to trade, or null. */
@@ -386,6 +394,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       const at = msg.at as { x?: unknown; y?: unknown } | null;
       if (at === null) return { type: "shoot", at: null };
       return typeof at === "object" && Number.isFinite(at.x) && Number.isFinite(at.y) ? { type: "shoot", at: { x: at.x as number, y: at.y as number } } : null;
+    }
+    case "buildSkeleton": {
+      const { skeleton, levels } = msg;
+      const bones = typeof skeleton === "number" ? SKELETONS[skeleton]?.bones : undefined;
+      if (!bones || !Array.isArray(levels) || levels.length !== bones.length || !levels.every((l) => Number.isSafeInteger(l) && l > 0)) return null;
+      return { type: "buildSkeleton", skeleton: skeleton as number, levels: levels as number[] };
     }
     case "choosePet":
       return msg.pet === null || isElement(msg.pet) ? { type: "choosePet", pet: msg.pet } : null;
@@ -530,6 +544,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "dialog" ||
     msg.type === "shop" ||
     msg.type === "bank" ||
+    msg.type === "bonePit" ||
     msg.type === "store" ||
     msg.type === "trade" ||
     msg.type === "arenaBoard" ||

@@ -51,7 +51,7 @@ const COAST: Place[] = [
     ["barrels", 7, -8], ["crate", 4, -9, 0, 10], ["flowerBed", -20, -8.5], ["garden", -29, -14, 1, 90, 0.9], ["log", 1, 2, 0, 12], ["wagon", 32, 4.5, 0, 195], ["tree", -28, -24, 0], ["tree", 28, -25, 3], ["tree", 6, -24, 1, 0, 0.9],
   ]],
   ["Whale bones", [1855, 655], [
-    ["bones", -14, -11], ["shells", 13, -9], ["shells", -20, 8], ["feathers", 2, -14, 0], ["whale", 0, 3.5, 0, 3, 1.05], ["rowboat", 13, 14, 4, 150], ["boulder", -26, -9, 3, 0, 0.8], ["campfire", -27, 8, 0, 0, 0.8],
+    ["bones", -14, -11], ["shells", 13, -9], ["shells", -20, 8], ["feathers", 2, -14, 0], ["whale", 0, 3.5, 0, 3, 1.05], ["rowboat", 13, 14, 5, 150], ["boulder", -26, -9, 3, 0, 0.8], ["campfire", -27, 8, 0, 0, 0.8],
   ]],
   ["Stone circle", [1720, 575], [
     ["flowers", -16, 5, 1], ["flowers", 6, -17], ["flowers", 15, 11, 1], ["flowers", -4, 18],
@@ -253,7 +253,7 @@ const STONECROWN: Place[] = [
   ]],
   ["Thunder peak", [850, 110], [
     ["scorch", -13, 4, 2, 0, 1.1], ["scorch", 14, -5, 2, 80], ["scorch", 2, 16, 2, 150, 0.9], ["nest", 0, 0, 0, 0, 1.05], ["feathers", -17, -4, 0], ["feathers", 13, 9, 0, 80], ["feathers", 5, -17, 0, 140], ["bones", -14, 11], ["bones", 17, 2, 1], ["bigSkull", -9, 15, 0, 30, 0.8],
-    ["menhir", -21, -7, 2, 0, 1.4], ["menhir", 20, -8, 2, 40, 1.5], ["menhir", -21, 4, 2, 90, 1.3], ["menhir", 21, 6, 2, 10, 1.3], ["crystals", 10, -14, 1, 0, 0.8], ["crystals", 13, 13, 1, 60, 0.8], ["crystalShards", -11, -11, 1], ["crystalShards", 17, 11, 1],
+    ["menhir", -21, -7, 2, 0, 1.4], ["menhir", 20, -8, 2, 40, 1.5], ["menhir", -21, 4, 2, 90, 1.3], ["menhir", 21, 6, 2, 10, 1.3], ["crystals", 10, -14, 1, 0, 0.8], ["crystals", 13, 13, 1, 60, 0.8], ["ironRod", -36, 10], ["scorch", -33, 7, 2, 40, 0.8], ["scorch", -40, 13, 2, 190, 0.7], ["crystalShards", -11, -11, 1], ["crystalShards", 17, 11, 1],
   ]],
 ];
 
@@ -264,7 +264,7 @@ const FROSTPEAK: Place[] = [
   ]],
   ["Glacier", [1110, 115], [
     ["crevasse", -12, -20, 0, 20, 1.3], ["crevasse", 8, -4, 0, -15, 1.4], ["crevasse", -30, 6, 0, 50, 1.3], ["crevasse", 30, 6, 0, 10, 1.3], ["crevasse", -8, 14, 0, 100], ["crevasse", 38, -28, 0, 70, 1.2], ["crevasse", -46, -20, 0, 100], ["crevasse", 16, -34, 0, 0, 1.2],
-    ["iceCave", 57, 15, 0, 165, 1.3], ["frozenMammoth", 0, -9, 0, 14, 1.5], ["crystals", -22, -8, 4, 0, 1.3], ["crystals", 24, -14, 4, 60, 1.2], ["crystals", 45, 6, 4, 100, 1.4], ["crystals", -38, 18, 4, 160, 1.2], ["crystals", 10, 26, 4, 30], ["crystals", -20, 30, 4, 80, 1.3], ["crystals", 34, 22, 4, 0, 0.9],
+    ["timeRing", 40, 17], ["iceCave", 57, 15, 1, 165, 1.3], ["frozenMammoth", 0, -9, 0, 14, 1.5], ["crystals", -22, -8, 4, 0, 1.3], ["crystals", 24, -14, 4, 60, 1.2], ["crystals", 45, 6, 4, 100, 1.4], ["crystals", -38, 18, 4, 160, 1.2], ["crystals", 10, 26, 4, 30], ["crystals", -20, 30, 4, 80, 1.3], ["crystals", 34, 22, 4, 0, 0.9],
     ["tent", -52, 24, 3, 30], ["tent", -46, 30, 1, 0], ["campfire", -50, 31], ["crate", -56, 30, 0, 20], ["cart", -43, 24, 1, 20], ["banner", -57, 22, 0], ["body", 20, 9, 0, 30],
   ]],
   ["Fortress", [1520, 163], [
@@ -343,7 +343,7 @@ const DRIFTMOOR: Place[] = [
     ["logPile", -16, -10], ["logPile", -16, -5.5, 1], ["logPile", 7, -13, 0, 90, 0.9], ["sawhorse", -4, 3, 0, 12], ["stump", -13, 0, 3], ["cart", 5, 3, 4, 40], ["table", -18, 6, 1, 90], ["lantern", 1, -3], ["barrels", -14, -14], ["hayBale", 9, -4, 1], ["stump", 4, 14], ["stump", -31, 7, 1], ["stump", 14, 2], ["stump", -1, 24, 1], ["stump", 22, 9], ["stump", -31, 17], ["log", -4, 15, 0, 20], ["log", 12, 9, 0, 100], ["log", -23, -8, 0, 60], ["mushrooms", -29, 2, 1],
   ]],
   ["Quarry", [1432, 440], [
-    ["rails", 10, 10], ["rails", 2, 10], ["rails", -6, 10], ["minecart", 1, 10, 1], ["crane", 26, 9, 0, 160], ["cutBlocks", 30, 2], ["cutBlocks", 36, 6, 0, 30], ["cutBlocks", 20, -4, 0, 80], ["orePile", 12, 3, 1], ["orePile", -20, 3, 2, 0, 0.9], ["orePile", 6, -8, 0, 40, 1.1], ["ladder", -38, -3, 0, 100, 1.1], ["lantern", 14, 6], ["lantern", -9, 13], ["lantern", 24, -10], ["tent", -26, 8, 1, -20], ["barrels", -20, 9], ["weaponRack", 13, 13, 0, 20], ["wagon", 28, 17, 2, 40], ["signpost", 23, 21, 0, 230], ["rubble", 40, -8], ["rubble", -30, -28, 0, 90], ["pebbles", -12, -8], ["pebbles", 28, -30], ["cutBlocks", -8, -34, 0, 10], ["ladder", 41, 0, 0, 90],
+    ["rails", 10, 10], ["rails", 2, 10], ["rails", -6, 10], ["minecart", 1, 10, 1], ["crane", 26, 9, 0, 160], ["cutBlocks", 30, 2], ["cutBlocks", 36, 6, 0, 30], ["cutBlocks", 20, -4, 0, 80], ["orePile", 12, 3, 1], ["orePile", -20, 3, 2, 0, 0.9], ["orePile", 6, -8, 0, 40, 1.1], ["ladder", -38, -3, 0, 100, 1.1], ["lantern", 14, 6], ["lantern", -9, 13], ["lantern", 24, -10], ["bonePit", -28, 3], ["tent", -28, -8, 1, 70], ["barrels", -20, 9], ["weaponRack", 13, 13, 0, 20], ["wagon", 28, 17, 2, 40], ["signpost", 23, 21, 0, 230], ["rubble", 40, -8], ["rubble", -30, -28, 0, 90], ["pebbles", -12, -8], ["pebbles", 28, -30], ["cutBlocks", -8, -34, 0, 10], ["ladder", 41, 0, 0, 90],
   ]],
   ["Frozen lake", [1562, 432], [
     ["cutBlocks", -8, 17, 1], ["cutBlocks", 7, 20, 1, 20], ["cutBlocks", 15, -7, 1, 40, 0.85], ["pool", 26, -3, 3, 0, 0.9], ["pool", -16, 1, 3, 90, 0.8], ["hut", -16, 25, 2, 0], ["campfire", -5, 27], ["log", -1, 29, 0, 160], ["bench", -9, 29, 0, 170], ["barrels", -22, 20], ["logPile", -25, 26], ["fishRack", 10, 26, 0, 10], ["tree", -33, 25, 6], ["tree", 24, 30, 6], ["tree", -38, -20, 6], ["tree", 45, 8, 6], ["boulder", 40, 17, 2], ["boulder", -43, -8, 2], ["boulder", 12, -32, 2], ["lantern", -10, 23, 1], ["lantern", 14, 21, 1], ["signpost", -44, 1, 0, 180], ["crystals", 31, 13, 4, 0, 0.9], ["crystals", -29, -12, 4, 0, 0.9],

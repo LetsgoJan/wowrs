@@ -6,6 +6,7 @@ import {
   type PrivateBattle,
   type WatchTarget,
   type WatchableBattle,
+  ARENA_MAPS,
   MAPS,
   MAP_IDS,
   STARTER_MAP,
@@ -38,6 +39,8 @@ import type { SavedProgress } from "./progress";
 import type { Viewer } from "./quests";
 import type { MapState } from "./stateMessage";
 import type { Battle } from "./battle";
+import type { SoloChoice } from "./ball";
+import { createSoloFight } from "./solo/fights";
 import { VillageAttack } from "./villageAttack";
 import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
@@ -74,7 +77,7 @@ export class Game {
   /** The trades between players. */
   readonly trades: Trades;
   /** The private battles, by the id of the player in it. `started`: the player sees everything, and the fight has begun. */
-  private battles = new Map<string, { world: World; kind: PrivateBattle; battle: Battle; started: boolean }>();
+  private battles = new Map<string, { world: World; kind: PrivateBattle; battle: Battle; started: boolean; outside?: { x: number; y: number } }>();
   /** Who died in a private battle that is gone already, until it is taken (see takeDeaths and takePlayerDeaths). */
   private battleDeaths: { ids: string[]; players: PlayerDeath[] } = { ids: [], players: [] };
   private random: Random;
@@ -386,6 +389,11 @@ export class Game {
     return true;
   }
 
+  /** A player at the Bone Pit puts a skeleton together. */
+  buildSkeleton(id: string, skeleton: number, levels: readonly number[]): void {
+    this.worldOf(id)?.buildSkeleton(id, skeleton, levels);
+  }
+
   /** A player starts a recall: after RECALL_MS it is in the starter town (see tick). */
   startRecall(id: string): void {
     this.worldOf(id)?.startRecall(id);
@@ -445,7 +453,10 @@ export class Game {
     for (const world of worlds) world.tick(dtMs);
     this.arena.tick(dtMs);
     for (const world of worlds) {
-      for (const ball of world.takeRecalled()) this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
+      for (const ball of world.takeRecalled()) {
+        delete ball.footing;
+        this.worlds[STARTER_MAP].putPlayerOnSpawn(ball, ball.recalling?.to);
+      }
     }
     this.trades.tick(dtMs);
     for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) this.startBattle(id, this.worlds[m]);
@@ -456,6 +467,8 @@ export class Game {
    * Wizard there yet. It cannot walk out of it: only it and who it fights are there.
    */
   private startBattle(id: string, from: World): void {
+    const solo = from.player(id)?.soloFight;
+    if (solo) return this.startSoloFight(id, from, solo);
     const kind: PrivateBattle = from.player(id)?.tutorial?.newcomer === "trial" ? "trial" : "village";
     let battle!: Battle;
     const world = new World(this.random, kind === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP, from.mapId, (questWorld) => [
@@ -465,6 +478,21 @@ export class Game {
     movePlayer(id, from, world);
     battle.prepare();
     this.battles.set(id, { world, kind, battle, started: false });
+  }
+
+  /** A player goes to the arena of a solo boss (see Solo bosses in docs/DESIGN.md). The arena has places of its own: where the player was is remembered. */
+  private startSoloFight(id: string, from: World, solo: SoloChoice): void {
+    const player = from.player(id)!;
+    delete player.soloFight;
+    const outside = { x: player.x, y: player.y };
+    let battle!: Battle;
+    const world = new World(this.random, ARENA_MAPS[solo.boss], from.mapId, (questWorld) => [(battle = createSoloFight(questWorld, id, solo))]);
+    world.repeatXp = this.repeatXp;
+    world.outside = outside;
+    movePlayer(id, from, world);
+    Object.assign(player, playerSpawnPoint(world.map));
+    battle.prepare();
+    this.battles.set(id, { world, kind: solo.boss, battle, started: false, outside });
   }
 
   /**
@@ -484,6 +512,9 @@ export class Game {
         going.started = true;
         battle.start();
       } else if (world.crossed().includes(id)) {
+        const player = world.player(id)!;
+        if (going.outside) Object.assign(player, going.outside);
+        delete player.footing;
         movePlayer(id, world, this.worlds[world.mapId]);
         this.battles.delete(id);
       } else if (!battle.isOn()) {
@@ -521,7 +552,7 @@ export class Game {
 
   /** The same for the private battles, by the id of the player in it. */
   takeBattleStates(): Map<string, MapState> {
-    return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world, kind }]) => [id, { ...takeState(world), private: kind }]));
+    return new Map([...this.battles].filter(([id, { world }]) => world.hasBall(id)).map(([id, { world, kind, battle }]) => [id, { ...takeState(world), private: kind, ...(battle.scene ? { scene: battle.scene() } : {}) }]));
   }
 }
 

@@ -11,12 +11,18 @@ import { ScreenFade } from "./screenFade";
 import { SpeechBubbles } from "./speechBubbles";
 import { SpellUnlocks } from "./spellUnlock";
 import { SwingView } from "./swings";
+import { HiddenTick, SoloSounds } from "./solo/soloSounds";
+import { SceneBuffer } from "./solo/sceneBuffer";
 import { XpBarFader } from "./xpBar";
 import { ZoneTitle } from "./zoneTitle";
 
 /** Everything on the screen that moves, fades or pops up over time. */
 export class Effects {
   readonly snapshots = new SnapshotBuffer();
+  /** What the fight with a solo boss shows besides the balls. */
+  readonly scenes = new SceneBuffer();
+  readonly soloSounds = new SoloSounds();
+  readonly hiddenTick = new HiddenTick();
   readonly bullets = new BulletView();
   readonly bulletSounds = new BulletSounds();
   readonly projectiles = new ProjectileView();
@@ -37,6 +43,8 @@ export class Effects {
   /** Forgets the balls and what flies, swings or pops up around them: others come in their place. */
   clearBalls(): void {
     this.snapshots.clear();
+    this.scenes.clear();
+    this.soloSounds.clear();
     this.bullets.clear();
     this.bulletSounds.clear();
     this.projectiles.clear();

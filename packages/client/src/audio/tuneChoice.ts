@@ -1,4 +1,4 @@
-import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, type MapId, type PrivateBattle, type ZoneName } from "@prymoris/shared";
+import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, isSoloBoss, type MapId, type PrivateBattle, type SoloBoss, type ZoneName } from "@prymoris/shared";
 import type { TuneId } from "./tunes";
 
 /** Every zone of the town map has its own tune; the zones of Frelyord have that of Frelyord. */
@@ -15,9 +15,9 @@ export const ZONE_TUNES: Partial<Record<ZoneName, TuneId>> = {
   "Lava Lands": "stonecrown",
 };
 
-/** The private battle with the sea (see Forty Paces in docs/DESIGN.md): the sea monsters, or the Tide Warden himself; that with the Wizard of the starting zone; or the fight with the Eldergrove Ancient. */
-export type Battle = "sea" | "warden" | "trial" | "ancient";
-const BATTLE_TUNES: Record<Battle, TuneId> = { sea: "seaAttack", warden: "tideWarden", trial: "tideWarden", ancient: "ancient" };
+/** The private battle with the sea (see Forty Paces in docs/DESIGN.md): the sea monsters, or the Tide Warden himself; that with the Wizard of the starting zone; a solo boss; or the fight with the Eldergrove Ancient. */
+export type Battle = SoloBoss | "sea" | "warden" | "trial" | "ancient";
+const BATTLE_TUNES: Record<Battle, TuneId> = { hermit: "seaAttack", wire: "tideWarden", bones: "ancient", hour: "ancient", sea: "seaAttack", warden: "tideWarden", trial: "tideWarden", ancient: "ancient" };
 
 /** Where the player is. */
 export interface Place {
@@ -46,6 +46,7 @@ export class BattlePart {
   /** `me`: where the player is on the map of the town, or null. */
   update(inPrivate: PrivateBattle | null, balls: readonly { name: string }[], me: { x: number; y: number } | null): void {
     if (!inPrivate) this.part = me && inGrove(me) && balls.some((b) => b.name === ELDERGROVE_ANCIENT) ? "ancient" : null;
+    else if (isSoloBoss(inPrivate)) this.part = inPrivate;
     else if (inPrivate === "trial") this.part = "trial";
     else if (this.part !== "warden") this.part = balls.some((b) => b.name === TIDE_WARDEN) ? "warden" : "sea";
   }

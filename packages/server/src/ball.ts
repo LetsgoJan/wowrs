@@ -29,12 +29,17 @@ import {
   type PerElement,
   type StyleXp,
   type Bank,
+  type BoneBank,
+  type SoloBoss,
   type Element,
   type Equipment,
   type Inventory,
   type MeleeSwing,
   type MoveInput,
   type Stats, type Counts, type Feats } from "@prymoris/shared";
+
+/** The solo boss a player goes to; for the Wrong Skeleton also which one, and the levels of its bones. */
+export type SoloChoice = { boss: Exclude<SoloBoss, "bones"> } | { boss: "bones"; skeleton: number; levels: readonly number[] };
 
 /** An attack on a ball with a ward. */
 export interface WardedHit {
@@ -131,6 +136,12 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   unlocking?: { element: Element; ms: number; fromSeq: number };
   /** Only for players on the way into or out of a private battle: the screen gets black (`out`, then Game moves it) or normal again (`in`). Until then it stands still and nothing can hurt it. */
   crossing?: { phase: "out" | "in"; ms: number };
+  /** Only for players on their way to a solo boss (see Solo bosses in docs/DESIGN.md): which one. */
+  soloFight?: SoloChoice;
+  /** Only for players with a solo boss: how fast they walk there (water, slow time; undefined: 1). */
+  footing?: number;
+  /** Only for players: their bones, for the Wrong Skeleton. */
+  bones?: BoneBank;
   /** Debug: walks DEBUG_FAST_FACTOR times faster. */
   debugFast?: boolean;
   /** Debug: deals DEBUG_STRONG_FACTOR times more damage. */

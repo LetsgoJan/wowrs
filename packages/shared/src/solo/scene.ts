@@ -1,0 +1,150 @@
+import type { CombatStyle } from "../combatStyles";
+import type { Element } from "../elements";
+import type { SoloBoss } from "./arenas";
+import type { BoneKind } from "./bones";
+import type { HermitHouse, Tide } from "./hermit";
+
+/**
+ * What a player sees of a fight with a solo boss besides the balls (see Solo bosses in docs/DESIGN.md). The server sends
+ * the whole scene when it changed. All times are server times (ms), so that the client can show what moves in between.
+ */
+
+/** A place on the ground that is about to be hit: it shows from `from`, and hits at `at`. */
+export type MarkShape =
+  /** A lane from (x, y), `l` long and `w` to both sides, in direction `a`. */
+  | { shape: "lane"; x: number; y: number; a: number; l: number; w: number }
+  /** A part of a disc with radius `r`, `half` to both sides of direction `a`. */
+  | { shape: "fan"; x: number; y: number; r: number; a: number; half: number }
+  | { shape: "disc"; x: number; y: number; r: number };
+export type Mark = MarkShape & { id: number; from: number; at: number; look?: string };
+
+/** Something that flies in a straight line, `v` units per second, until it is `reach` away. */
+export interface Bolt {
+  id: number;
+  x: number;
+  y: number;
+  a: number;
+  v: number;
+  from: number;
+  reach: number;
+  r: number;
+  look: string;
+}
+
+/** A ring that grows from (x, y), `v` units per second, up to `reach`. The gaps are safe: `half` to both sides of each direction. */
+export interface Ring {
+  id: number;
+  x: number;
+  y: number;
+  v: number;
+  from: number;
+  reach: number;
+  gaps: readonly number[];
+  half: number;
+  look: string;
+}
+
+/** The bar at the top of the screen. */
+export interface BossBar {
+  name: string;
+  level: number;
+  /** The health that is left in all, 0 to 1, and where the parts of the fight end. */
+  left: number;
+  parts: readonly number[];
+  /** What it is now: every body with its element and style. */
+  now: readonly { element: Element; style: CombatStyle }[];
+}
+
+export interface HermitScene {
+  tide: Tide;
+  /** The house it wears; null: it is naked. */
+  wears: HermitHouse | null;
+  /** The houses that nobody wears, by the id of their ball. */
+  empty: Readonly<Record<string, HermitHouse>>;
+  /** It is under the sand. */
+  under?: boolean;
+  /** It holds its claws before it: from the front it takes half the damage. */
+  guards?: boolean;
+  stuck?: boolean;
+  /** Waves that run up the beach: from when, and where their low part is. */
+  waves: readonly { id: number; from: number; low: number }[];
+}
+
+export interface WireScene {
+  wires: readonly (readonly [number, number])[];
+  /** When the power goes on (undefined: it is on). */
+  building?: { until: number; left: number; from: number | null };
+  /** The part of the way along each wire where its gap is, and which way it runs. */
+  gapsFrom: number;
+  gapWidth: number;
+  gapSpeed: number;
+  /** Extra damage of the web (%), with the largest open circle. */
+  bonus: number;
+  open?: readonly [number, number, number];
+  orbs: readonly { id: number; x: number; y: number }[];
+  /** The lines of a short circuit burn from `at` to `until`. */
+  short?: { at: number; until: number };
+  /** The bodies that nobody hit for long. */
+  angry: readonly string[];
+  stuck?: boolean;
+}
+
+export interface BonesScene {
+  skeleton: number;
+  /** 0: as it was built, 1: falling apart, 2: the wrong way, 3: the last skull. */
+  stage: 0 | 1 | 2 | 3;
+  since: number;
+  /** What is broken: head, front, hind, tail. */
+  broken: readonly boolean[];
+  body: string;
+  poison?: readonly { x: number; y: number; r: number }[];
+  thorns?: readonly { x: number; y: number }[];
+  rocks?: readonly { x: number; y: number; r: number }[];
+  ring?: readonly { angle: number; bone: BoneKind }[];
+  white?: boolean;
+  dazed?: boolean;
+}
+
+/** A shot in the air of the Stopped Hour, where the time itself can stop or turn back. */
+export interface HourShot {
+  id: number;
+  x: number;
+  y: number;
+  a: number;
+  mine: boolean;
+  element: Element;
+  /** Nothing: a splinter. */
+  style?: "ranged" | "magic";
+  /** How fast it moves now (units per second; less than 0: back). */
+  v: number;
+}
+export interface HourScene {
+  shots: readonly HourShot[];
+  /** Does the time stand still, until when, and where does he stand then. */
+  stop?: { from: number; until: number; x: number; y: number; element: Element; last?: boolean };
+  back?: { until: number };
+  echo?: { x: number; y: number; faces: number };
+  /** The direction of the edge of the dark half: it is on the left of it. */
+  midnight?: { angle: number };
+  /** The strokes of the bell that were heard, and how many there will be. */
+  bell?: { strokes: number; of: number };
+  /** The water around him. */
+  thaw?: { x: number; y: number; r: number };
+  volley?: { hits: number; at: number };
+}
+
+export interface BossScene {
+  boss: SoloBoss;
+  bar: BossBar;
+  marks: readonly Mark[];
+  bolts: readonly Bolt[];
+  rings: readonly Ring[];
+  /** The direction the boss looks. */
+  faces?: number;
+  /** The balls without a name and a health bar of their own now. */
+  quiet?: readonly string[];
+  hermit?: HermitScene;
+  wire?: WireScene;
+  bones?: BonesScene;
+  hour?: HourScene;
+}

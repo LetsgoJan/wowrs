@@ -51,6 +51,7 @@ import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
 import { drawSticks, type VisibleStick } from "./sticks";
+import type { SoloPicture } from "./solo/soloView";
 import { drawAuraUnder, drawEffectsOver, drawLifeSteal } from "./statusEffects";
 import { drawSwing, type VisibleSwing } from "./swings";
 
@@ -63,6 +64,8 @@ const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
 
 export interface OwnOverlay {
+  /** The arena of a solo boss, instead of the world. */
+  solo?: SoloPicture | null;
   /** Where the free camera of a developer looks, when it is on (see Free camera in docs/DESIGN.md). */
   camera?: { x: number; y: number } | null;
   /** The own ball as it was when the player died, until it respawns: the camera stays there. It is not drawn. */
@@ -178,15 +181,19 @@ export function render(
   ctx.scale(zoom, zoom);
   ctx.translate(-camX, -camY);
 
-  drawTerrain(ctx, map, camX, camY, width / zoom, height / zoom, work);
-  if (work) drawWork(ctx, work, timeMs);
-  drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
-  drawFountainWater(ctx, map, timeMs);
-  drawMovingLandmarks(ctx, map, timeMs);
-  drawMovingScenery(ctx, map, camX, camY, width / zoom, height / zoom, timeMs);
-  ctx.strokeStyle = "#000";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0, 0, world.width, world.height);
+  const { solo } = own;
+  if (solo) solo.under(ctx);
+  else {
+    drawTerrain(ctx, map, camX, camY, width / zoom, height / zoom, work);
+    if (work) drawWork(ctx, work, timeMs);
+    drawQuestPlaces(ctx, map, own.quest ?? null, timeMs);
+    drawFountainWater(ctx, map, timeMs);
+    drawMovingLandmarks(ctx, map, timeMs);
+    drawMovingScenery(ctx, map, camX, camY, width / zoom, height / zoom, timeMs);
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0, 0, world.width, world.height);
+  }
 
   // Players: a simple figure seen from above in the color of their element. NPCs: drawn as what
   // they are (see npcSprites). Both face the way they last moved.
@@ -204,6 +211,7 @@ export function render(
     const { x, y } = p;
     drawAuraUnder(ctx, p, timeMs);
     if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
+    else if (solo?.body(ctx, p)) continue;
     else if (p.name === ANCIENT_TREE) drawAncientTree(ctx, p.x, p.y, p.radius);
     else if (isAncientBoss(p)) drawAncientBoss(ctx, p, balls, timeMs);
     else if (!drawNpc(ctx, p.name, x, y, angle, p.radius, p.phase)) {
@@ -231,6 +239,7 @@ export function render(
       ctx.strokeStyle = FROZEN_RING_COLOR;
       ctx.stroke();
     }
+    if (p.holding !== undefined) drawHolding(ctx, x, y, p.radius, p.holding);
     drawEffectsOver(ctx, p, timeMs);
   }
   for (const p of balls) {
@@ -239,7 +248,7 @@ export function render(
   }
 
   // Over all characters: their health bars, and then their names, that keep out of the way of the bars and texts.
-  const named = balls.filter((p) => p.name !== ANCIENT_TREE); // scenery: no name and no health
+  const named = balls.filter((p) => p.name !== ANCIENT_TREE && !solo?.quiet.has(p.id)); // scenery, or a part of a solo boss: no name and no health
   const inTheWay: Obstacle[] = [];
   const fighting = new Set<string>();
   for (const p of named) {
@@ -285,6 +294,7 @@ export function render(
   const pointer = own.mouse ? { x: camX + (own.mouse.x - width / 2) / zoom, y: camY + (own.mouse.y - height / 2) / zoom } : null;
   drawLabels(ctx, { zoom, timeMs, balls: named, myId, middle: { x: camX, y: camY }, pointer, fighting, obstacles: inTheWay });
 
+  solo?.over(ctx);
   // Swings of melee, projectiles of ranged and magic, and fire bullets, go over everything in the world.
   for (const b of balls) {
     const swing = own.swings?.get(b.id);
@@ -309,6 +319,7 @@ export function render(
 
   // UI in screen coordinates, on top of the world.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  solo?.screen(ctx, width, height);
   if (own.sticks) drawSticks(ctx, own.sticks);
   // Inspect mode shows every level and XP bar, without fading.
   const elementXpAlpha = inspecting ? () => 1 : xpBarAlpha;
@@ -368,6 +379,19 @@ function atNormalSize(ctx: CanvasRenderingContext2D, x: number, y: number, zoom:
   ctx.scale(1 / zoom, 1 / zoom);
   ctx.translate(-x, -y);
   draw();
+  ctx.restore();
+}
+
+/** Holding the action key at the place of a solo boss: a ring that fills up. */
+function drawHolding(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, part: number): void {
+  ctx.save();
+  for (const [color, width, to] of [["rgba(0, 0, 0, 0.55)", 7, 1], ["#ffe082", 4, part]] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * to);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 

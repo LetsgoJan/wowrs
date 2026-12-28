@@ -58,6 +58,7 @@ export const SOUND_IDS = [
   "treeFall",
   "rockCrumble",
   "seaRises",
+  "tick",
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
@@ -103,6 +104,12 @@ export const SOUNDS: Record<SoundId, SoundRecipe> = {
     o.tone({ freq: 55, freqEnd: 82, duration: 2.6, volume: 0.5, wave: "triangle" });
     o.tone({ freq: 58, freqEnd: 78, duration: 2.6, volume: 0.4, wave: "triangle" });
     o.noise({ duration: 2.8, volume: 0.4, filter: "lowpass", freq: 250, freqEnd: 1400, attack: 1.2 });
+  },
+  // One tick of a clock that nobody ever saw: deep, with a small click on it.
+  tick: (o) => {
+    o.tone({ freq: 196, freqEnd: 150, duration: 0.16, volume: 0.3, wave: "triangle" });
+    o.tone({ freq: 1700, duration: 0.03, volume: 0.08 });
+    o.noise({ duration: 0.03, volume: 0.1, filter: "highpass", freq: 3000 });
   },
   // A dull thump.
   hit: (o) => {
