@@ -42,11 +42,11 @@ function pointsFor(pieces: number): number {
   }
 }
 
-/** The armour against each element of an item made of these pieces: at least 1 for every element in it. */
+/** The armour against each element of an item made of these pieces. An element with too few pieces for so many elements gives 0. */
 export function pointsOf(made: MadeOf): MadeOf {
   const elements = elementsOf(made);
   const forOne = PIECES_FOR_ONE[elements.length];
-  return Object.fromEntries(elements.map((e) => [e, Math.max(1, pointsFor(made[e]! / forOne))]));
+  return Object.fromEntries(elements.map((e) => [e, pointsFor(made[e]! / forOne)]));
 }
 
 const totalOf = (points: MadeOf): number => piecesIn(points);
@@ -93,11 +93,12 @@ export function wornArmour(worn: Iterable<string | undefined>, element: Element)
   return points;
 }
 
-/** "+10 lava, +10 ice and +10 nature armour". */
+/** "+10 lava, +10 ice and +10 nature armour", or "no armour". */
 export function pointsText(points: MadeOf): string {
   const parts = elementsOf(points)
     .sort((a, b) => points[b]! - points[a]!)
     .map((e) => `+${points[e]} ${e}`);
+  if (parts.length === 0) return "no armour";
   return `${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]} armour`;
 }
 
@@ -109,16 +110,25 @@ export const FUSE_NOTICES = {
   tooBig: "This is too much for one item.",
 } as const;
 
+/** How many pieces of each element are in these items together, or null when they are not all armour of the same kind. */
+export function piecesTogether(items: readonly string[]): MadeOf | null {
+  const all = items.map(armourMade);
+  const made: MadeOf = {};
+  for (const a of all) {
+    if (!a || a.piece !== all[0]!.piece) return null;
+    for (const e of elementsOf(a.made)) made[e] = (made[e] ?? 0) + a.made[e]!;
+  }
+  return made;
+}
+
 /** What fusing these items gives, or why it cannot be done. It is refused when one of them gives more armour in total than the result. */
 export function fuse(items: readonly string[]): { item: FusedItem } | { notice: string } {
   const all = items.map(armourMade);
   if (!all.every((a) => a !== undefined)) return { notice: FUSE_NOTICES.onlyArmour };
-  const { piece } = all[0] ?? {};
-  if (all.some((a) => a.piece !== piece)) return { notice: FUSE_NOTICES.otherPiece };
-  if (!piece || all.length < 2) return { notice: FUSE_NOTICES.tooFew };
-  const made: MadeOf = {};
-  for (const a of all) for (const e of elementsOf(a.made)) made[e] = (made[e] ?? 0) + a.made[e]!;
-  const item = fusedItem(piece, made);
+  const made = piecesTogether(items);
+  if (!made) return { notice: FUSE_NOTICES.otherPiece };
+  if (all.length < 2) return { notice: FUSE_NOTICES.tooFew };
+  const item = fusedItem(all[0].piece, made);
   if (!isFused(item)) return { notice: FUSE_NOTICES.tooBig };
   const best = Math.max(...all.map((a) => totalOf(pointsOf(a.made))));
   return totalOf(pointsOf(made)) < best ? { notice: FUSE_NOTICES.worse } : { item };

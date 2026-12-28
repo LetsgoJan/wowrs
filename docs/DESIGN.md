@@ -2122,15 +2122,17 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
     |---|---|---|---|---|---|---|---|---|
     | Pieces in all | 1 | 2 | 3 | 6 | 33 | 85 | 239 | 787 |
 
-  - Up to 3 elements every piece counts whole. With 4 elements 3 pieces count as one, with 5 elements 6, with 6 elements 10 and with 7 elements 15; but every
-    element in it gives at least 1. So 3 elements give the most armour in total: 99 pieces give 14 with one element, 2 x 11, 3 x 10, 4 x 5, 5 x 3, 6 x 1 or 7 x 1.
+  - Up to 3 elements every piece counts whole. With 4 elements 3 pieces count as one, with 5 elements 6, with 6 elements 10 and with 7 elements 15. Also the first
+    point: +1 against every element takes 12 pieces with 4 elements, 30 with 5, 60 with 6 and 105 with 7. An element with fewer pieces gives nothing.
+    So 3 elements give the most armour in total: 99 pieces give 14 with one element, 2 x 11, 3 x 10, 4 x 5, 5 x 3, 6 x 1 or, with 7, +1 against a single one.
   - There is no maximum: the pieces get dearer, and armour never takes off all damage (see Combat).
 - A fusion that gives less armour in total than the best of the chosen pieces has now is refused ("This gives less armour than you have now. Up to 3 elements
   in one item works best.").
 - The forge window: a small panel in the middle at the top of the screen, "Forge". A click on armour in the inventory chooses it (golden border), and
-  a click again leaves it out. The panel shows the picture of the result and what it gives, or why it cannot be fused; the button "Fuse 3 items" makes it, in the first of the
+  a click again leaves it out. For all that is chosen together (also for one fused item) a table shows how many pieces of each element are in it and the armour they
+  give, the element with the most pieces first, and the total. Below it stands the picture of the result, or why it cannot be fused; the button "Fuse 3 items" makes it, in the first of the
   chosen slots. The server only does it when the result is what the window showed. E, Escape or walking away from the anvil (more than 60 units) closes it.
-- It is called "Fused Boots", and its tooltip tells the armour and the pieces: "Fused Boots: +6 nature and +1 lava armour while you wear it (made of 13 pieces). Click to wear".
+- It is called "Fused Boots", and its tooltip tells only the armour: "Fused Boots: +6 nature and +1 lava armour while you wear it. Click to wear". What is in it shows at the forge.
   It is drawn as its piece in slanting bands in the colors of its (up to 3) strongest elements, with a golden trim.
 - It is worn, traded, banked and dropped like other armour. In the bank only exactly the same fused items stack. The Shopkeeper pays 30 coins for every piece that went into it.
   It does not count for the armour sets on the progression board.

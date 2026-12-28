@@ -37,9 +37,24 @@ describe("the forge window", () => {
   it("shows what the chosen pieces give, or why not", () => {
     const inventory = emptyInventory();
     inventory.splice(0, 3, "natureBoots", "natureBoots", "iceHelmet");
-    expect(forgeView(inventory, [])).toEqual({ chosen: 0, notice: null });
-    expect(forgeView(inventory, [0])).toEqual({ chosen: 1, notice: FUSE_NOTICES.tooFew });
-    expect(forgeView(inventory, [0, 1])).toEqual({ chosen: 2, item: "fusedBoots:nature2" });
-    expect(forgeView(inventory, [0, 2])).toEqual({ chosen: 2, notice: FUSE_NOTICES.otherPiece });
+    expect(forgeView(inventory, [])).toEqual({ chosen: 0, columns: [], notice: null });
+    expect(forgeView(inventory, [0])).toMatchObject({ chosen: 1, notice: FUSE_NOTICES.tooFew });
+    expect(forgeView(inventory, [0, 1])).toMatchObject({ chosen: 2, item: "fusedBoots:nature2" });
+    expect(forgeView(inventory, [0, 2])).toEqual({ chosen: 2, columns: [], notice: FUSE_NOTICES.otherPiece });
+  });
+
+  it("shows how many pieces of each element are in it, what they give, and the total: also of one fused item", () => {
+    const inventory = emptyInventory();
+    inventory.splice(0, 4, "fusedBoots:lava1,nature12", "lavaBoots", "iceBoots", "airBoots");
+    expect(forgeView(inventory, [0]).columns).toEqual([
+      { element: "nature", pieces: 12, points: 6 },
+      { element: "lava", pieces: 1, points: 1 },
+      { element: null, pieces: 13, points: 7 },
+    ]);
+    expect(forgeView(inventory, [0, 1]).columns.at(-1)).toEqual({ element: null, pieces: 14, points: 8 });
+    // Refused, but it shows why.
+    const four = forgeView(inventory, [0, 1, 2, 3]);
+    expect(four).toMatchObject({ notice: FUSE_NOTICES.worse });
+    expect(four.columns).toContainEqual({ element: "ice", pieces: 1, points: 0 });
   });
 });

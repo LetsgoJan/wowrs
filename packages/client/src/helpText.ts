@@ -422,7 +422,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       { heading: "Elemental armour" },
       `Each piece you wear gives 1 armour against opponents of its element. You can mix the elements. More armour means less damage: ${[5, 25, 50, 100].map((n) => `${n} armour takes off ${armourPercentText(n)}`).join(", ")}. Your equipment shows how much you have.`,
       { heading: "The forge" },
-      `At the anvil in the smithy, in the town, you make pieces of the same kind into one, like boots with boots. The new item keeps the armour of all of them, and you can fuse it again. Every next point of armour costs more pieces. Up to ${BEST_ELEMENTS} elements in one item works best: with more, every piece counts for much less. You see what you get before you fuse. The pieces are gone after it.`,
+      `At the anvil in the smithy, in the town, you make pieces of the same kind into one, like boots with boots. The new item keeps the armour of all of them, and you can fuse it again. Every next point of armour costs more pieces. Up to ${BEST_ELEMENTS} elements in one item works best: with more, every piece counts for much less. Choose an item at the forge to see how many pieces of each element are in it. You see what you get before you fuse. The pieces are gone after it.`,
       {
         table: {
           head: ["Element", ...ARMOUR_PIECES.map(({ piece }) => piece)],

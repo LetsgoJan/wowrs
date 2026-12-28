@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addToBank, emptyBank, parseBank } from "./bank";
 import { ELEMENTS } from "./elements";
 import { equip, parseEquipment } from "./equipment";
-import { FUSE_NOTICES, armourPoints, fuse, piecesIn, pointsOf, wornArmour, type MadeOf } from "./fusion";
+import { FUSE_NOTICES, armourPoints, fuse, piecesIn, piecesTogether, pointsOf, wornArmour, type MadeOf } from "./fusion";
 import { emptyInventory, isItemType, itemName, parseInventory } from "./inventory";
 import { wornEffect } from "./shop";
 import { isTradable } from "./trade";
@@ -36,10 +36,28 @@ describe("fusing armour", () => {
   });
 
   it("gives the most in total with 3 elements, and little when spread over many", () => {
-    expect([1, 2, 3, 4, 5, 6, 7].map((n) => total(spread(99, n)))).toEqual([14, 22, 30, 20, 15, 6, 7]);
-    for (let pieces = 7; pieces <= 1500; pieces++) {
+    expect([1, 2, 3, 4, 5, 6, 7].map((n) => total(spread(99, n)))).toEqual([14, 22, 30, 20, 15, 6, 1]);
+    for (let pieces = 1; pieces <= 1500; pieces++) {
       for (const elements of [1, 2, 4, 5, 6, 7]) expect(total(spread(pieces, elements)), `${pieces} pieces, ${elements} elements`).toBeLessThanOrEqual(total(spread(pieces, 3)));
     }
+  });
+
+  it("gives nothing for a few pieces of many elements: +1 against each takes 12, 30, 60 and 105 pieces with 4 to 7 elements", () => {
+    const least = (elements: number) => {
+      let each = 1;
+      while (total(spread(each * elements, elements)) < elements) each++;
+      return each * elements;
+    };
+    expect([1, 2, 3, 4, 5, 6, 7].map(least)).toEqual([1, 2, 3, 12, 30, 60, 105]);
+    expect(fuse(ELEMENTS.map((e) => `${e}Boots`))).toEqual({ notice: FUSE_NOTICES.worse });
+    // One that was made before this rule still is an item.
+    expect(wornEffect("fusedBoots:fire1,lava1,nature1,ice1" as never)).toBe("no armour while you wear it");
+  });
+
+  it("counts the pieces of items of the same kind together", () => {
+    expect(piecesTogether(["fusedBoots:lava1,nature12", "lavaBoots", "iceBoots"])).toEqual({ lava: 2, nature: 12, ice: 1 });
+    expect(piecesTogether(["lavaBoots", "lavaHelmet"])).toBeNull();
+    expect(piecesTogether(["lavaBoots", "fish"])).toBeNull();
   });
 
   it("is refused for other items, other pieces, one piece, and when it gives less than before", () => {
@@ -59,7 +77,7 @@ describe("a fused item", () => {
 
   it("is an item like the others: worn, saved, stacked in the bank, traded", () => {
     expect(itemName(item)).toBe("Fused Boots");
-    expect(wornEffect(item)).toBe("+6 nature and +1 lava armour while you wear it (made of 13 pieces)");
+    expect(wornEffect(item)).toBe("+6 nature and +1 lava armour while you wear it");
     const inventory = emptyInventory();
     inventory[0] = item;
     expect(parseInventory(JSON.parse(JSON.stringify(inventory)))).toEqual(inventory);

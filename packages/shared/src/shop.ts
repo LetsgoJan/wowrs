@@ -1,4 +1,4 @@
-import { armourMade, piecesIn, pointsOf, pointsText } from "./fusion";
+import { armourMade, pointsOf, pointsText } from "./fusion";
 import { equipmentSlotOf, type Equipment } from "./equipment";
 import type { Element } from "./elements";
 import type { Bank } from "./bank";
@@ -87,10 +87,7 @@ export function wornEffect(item: ItemType): string | null {
   const element = TALISMANS[item];
   if (element) return `${TALISMAN_PERCENT}% more ${element} damage while you wear it`;
   const armour = armourMade(item);
-  if (armour) {
-    const pieces = piecesIn(armour.made);
-    return `${pointsText(pointsOf(armour.made))} while you wear it${pieces > 1 ? ` (made of ${pieces} pieces)` : ""}`;
-  }
+  if (armour) return `${pointsText(pointsOf(armour.made))} while you wear it`;
   return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;
 }
 

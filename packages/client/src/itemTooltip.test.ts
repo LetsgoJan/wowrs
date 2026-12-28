@@ -58,7 +58,7 @@ describe("the item tooltip", () => {
     expect(at(0)).toBe("Fire Helmet: +1 fire armour while you wear it. Click to sell for 30 coins");
     expect(at(1)).toBe("Health potion");
     inventory[1] = "fusedBoots:nature2";
-    expect(at(1)).toBe("Fused Boots: +2 nature armour while you wear it (made of 2 pieces). Click to sell for 60 coins");
+    expect(at(1)).toBe("Fused Boots: +2 nature armour while you wear it. Click to sell for 60 coins");
   });
 
   it("names the buttons, worn items, empty equipment slots and skills", () => {
