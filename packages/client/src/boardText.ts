@@ -1,4 +1,4 @@
-import { isNewsTab, type BoardKind, type BoardList, type BoardRole, type BoardVote } from "@prymoris/shared";
+import { BOSS_BOARD_NAMES, isBossBoard, isImplementedList, isNewsTab, type BoardKind, type BoardList, type BoardRole, type BoardVote } from "@prymoris/shared";
 
 /** The texts of the windows of the dev board and the news board (see Dev board and News board in docs/DESIGN.md). */
 
@@ -37,7 +37,7 @@ export function implementedText(age: number): string {
 
 /** The list without posts. */
 export function emptyText(tab: BoardList): string {
-  if (tab === "implemented") return "Nothing is implemented yet.";
+  if (isImplementedList(tab)) return "Nothing is implemented yet.";
   if (tab === "announcements") return "No news yet.";
   if (tab === "patchNotes") return "No patch notes yet: they come with the next update.";
   return tab === "dev" ? "The developers did not post anything yet." : "Nothing here yet. Be the first to post.";
@@ -51,21 +51,34 @@ export function voteAfterClick(current: BoardVote, arrow: 1 | -1): BoardVote {
 /** What this player can do here, above the list. */
 export function roleText(role: BoardRole, votes: number, tab: BoardList): string {
   if (isNewsTab(tab)) return role === "guest" ? "Save your progress to comment." : "";
-  if (tab === "implemented" && role !== "guest") return "In the game now: you can only comment.";
+  if (isImplementedList(tab) && role !== "guest") return "In the game now: you can only comment.";
   return role === "guest" ? "Save your progress to vote and write." : `Your vote counts for ${votes}, your total level.`;
 }
 
 export function canPost(role: BoardRole, tab: BoardList): boolean {
-  if (tab === "implemented" || tab === "patchNotes") return false; // posts come there from elsewhere
-  return role === "dev" || (role === "player" && tab === "community");
+  if (isImplementedList(tab) || tab === "patchNotes") return false; // posts come there from elsewhere
+  return role === "dev" || (role === "player" && tab !== "dev" && tab !== "announcements");
 }
 
-/** The title of a board's window, and the names of its tabs. */
-export const BOARD_TITLES: Record<BoardKind, string> = { dev: "Dev board", news: "News board" };
-export const LIST_NAMES: Record<BoardList, string> = {
-  dev: "Dev",
-  community: "Community",
-  implemented: "Implemented",
-  announcements: "Announcements",
-  patchNotes: "Patch notes",
-};
+/** The title of a board's window. */
+export function boardTitle(kind: BoardKind): string {
+  if (isBossBoard(kind)) return `${BOSS_BOARD_NAMES[kind]}: feedback`;
+  return kind === "dev" ? "Dev board" : "News board";
+}
+
+/** The name of a tab of a board. */
+export function listName(list: BoardList): string {
+  if (isImplementedList(list)) return "Implemented";
+  switch (list) {
+    case "dev":
+      return "Dev";
+    case "community":
+      return "Community";
+    case "announcements":
+      return "Announcements";
+    case "patchNotes":
+      return "Patch notes";
+    default:
+      return "Feedback"; // of a boss
+  }
+}

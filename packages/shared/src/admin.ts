@@ -106,7 +106,7 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
     editable("tab", "Tab", "choice", { options: BOARD_TABS }),
     editable("author", "Author", "text", { max: MAX_NAME_LENGTH }),
     editable("title", "Title", "text", { max: BOARD_TITLE_MAX }),
-    editable("text", "Text", "area", { max: NEWS_TEXT_MAX, note: `At most ${BOARD_TEXT_MAX} characters on the dev and community tabs.` }),
+    editable("text", "Text", "area", { max: NEWS_TEXT_MAX, note: `At most ${BOARD_TEXT_MAX} characters on the tabs with votes.` }),
     readOnly("implemented_at", "Implemented at", "time"),
     editable("implemented", "Implemented", "choice", { options: YES_NO, note: "Only posts of the dev and community tabs. Yes: it is in the game (from now, when it was not yet)." }),
     editable("version", "Version", "text", { max: ADMIN_VERSION_MAX, note: "Only patch notes: the version they are of. Empty: none." }),

@@ -10,6 +10,8 @@ import {
   BALL_RADIUS,
   gearObstacles,
   BODY_PLACE,
+  BOSS_BOARD_PLACES,
+  bossBoardHint,
   CART_PLACE,
   HIGH_LAMP,
   HOMECOMING_WALKS,
@@ -481,6 +483,22 @@ describe("Forty Paces: the lamps afterwards", () => {
     expect(p.view()!.lettersAtLamps).toBe(true);
     p.act();
     expect(p.read()).toContain("thirteen letters lie in a row");
+  });
+});
+
+describe("Forty Paces: the board about the Tide Warden", () => {
+  it("is only there for who defeated him", () => {
+    const world = questWorld();
+    const { x, y } = BOSS_BOARD_PLACES.warden;
+    const before = questPlayer(world, { x, y }, { state: at(STEP.haul, { attacked: true }) });
+    expect([before.view()!.wardenBeaten, world.ownState("a")!.hint]).toEqual([false, null]);
+    for (const [step, more] of [[STEP.confession, {}], [STEP.done, { ending: "treasure" }]] as const) {
+      const after = questWorld();
+      const p = questPlayer(after, { x, y }, { state: at(step, more) });
+      expect([p.view()!.wardenBeaten, after.ownState("a")!.hint]).toEqual([true, bossBoardHint("warden")]);
+      after.jobKey("a", true);
+      expect(after.ownState("a")!.events).toContainEqual({ type: "board", board: "warden" });
+    }
   });
 });
 

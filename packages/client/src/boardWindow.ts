@@ -4,6 +4,7 @@ import {
   BOARD_TEXT_MAX,
   BOARD_TITLE_MAX,
   NEWS_TEXT_MAX,
+  isImplementedList,
   isNewsTab,
   type BoardComment,
   type BoardKind,
@@ -14,11 +15,11 @@ import {
   type BoardRole,
   type BoardSort,
 } from "@prymoris/shared";
-import { BOARD_TITLES, LIST_NAMES, ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
+import { ageText, boardTitle, canPost, commentsText, emptyText, implementedText, listName, roleText, scoreText, voteAfterClick } from "./boardText";
 import { button, element } from "./dom";
 
 /**
- * The window of the dev board and of the news board (see Dev board and News board in docs/DESIGN.md): a list of
+ * The window of the dev board, the news board and the boss boards (see Dev board, News board and Boss boards in docs/DESIGN.md): a list of
  * posts, one post with its comments, or the form for a new post (or, on the news board, for changing one). It shows
  * what the server sends and asks for the rest. The news board has other tabs, and no votes or sorting.
  */
@@ -100,7 +101,7 @@ export class BoardWindow {
         this.handlers.send({ type: "boardEdit", item: this.editing, title: this.newTitle.value, text: this.newText.value });
         return;
       }
-      if (this.tab === "implemented") return; // nobody posts there
+      if (isImplementedList(this.tab)) return; // nobody posts there
       this.handlers.send({ type: "boardPost", tab: this.tab, title: this.newTitle.value, text: this.newText.value });
     });
     this.commentForm.addEventListener("submit", (e) => {
@@ -212,10 +213,10 @@ export class BoardWindow {
   /** Shows the tabs of this board, and opens its first one next time. */
   private setKind(kind: BoardKind): void {
     this.kind = kind;
-    this.heading.textContent = BOARD_TITLES[kind];
-    this.root.ariaLabel = BOARD_TITLES[kind];
+    this.heading.textContent = boardTitle(kind);
+    this.root.ariaLabel = boardTitle(kind);
     this.tabs = BOARD_LISTS_OF[kind].map((list) => {
-      const tab = button("", LIST_NAMES[list], () => this.showList(list));
+      const tab = button("", listName(list), () => this.showList(list));
       tab.role = "tab";
       tab.dataset.boardTab = list;
       return tab;

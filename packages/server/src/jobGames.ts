@@ -52,7 +52,7 @@ export class JobSystems {
   /** The job NPCs on the map (their balls are in the World). */
   private jobNpcs: { id: string; job: JobId; x: number; y: number; radius: number }[] = [];
   private wizards: { x: number; y: number; radius: number }[] = [];
-  /** The dev board and the news board, on the map of the town. */
+  /** The dev board, the news board and the boss boards, on the map of the town. */
   private boards: ReturnType<typeof mapBoards>;
   /** What else E can do for a player (quests). It goes before a job NPC at the same distance. */
   extraActions: (player: Ball) => KeyAction[] = () => [];

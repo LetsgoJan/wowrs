@@ -6,6 +6,7 @@ import {
   BOARD_COMMENT_MAX,
   BOARD_TABS,
   BOARD_TEXT_MAX,
+  IMPLEMENTABLE_TABS,
   NEWS_TEXT_MAX,
   isNewsTab,
   ELEMENTS,
@@ -59,8 +60,6 @@ export { AdminError };
 /** More than this is not a number anybody wants, and it stays exact. */
 const NUMBER_MAX = 1e12;
 
-/** The tabs of the dev board whose posts can be implemented. */
-const IMPLEMENTABLE_TABS: readonly string[] = ["dev", "community"];
 
 interface CharacterRow {
   name: string;
@@ -437,7 +436,7 @@ export class AdminTables {
     const text = values.text === undefined && row ? row.text : cleanBoardText(values.text ?? "", NEWS_TEXT_MAX);
     if (text !== row?.text && !isNewsTab(tab) && [...text].length > BOARD_TEXT_MAX) throw new AdminError(`Text: at most ${BOARD_TEXT_MAX} characters on this tab.`);
     const implemented = values.implemented === undefined ? (row?.implemented_at ?? null) !== null : choice("board_items", "implemented", values.implemented, YES_NO) === "yes";
-    if (implemented && !IMPLEMENTABLE_TABS.includes(tab)) throw new AdminError("Implemented: only posts of the dev and community tabs can be in the game.");
+    if (implemented && !IMPLEMENTABLE_TABS.includes(tab)) throw new AdminError("Implemented: only posts of the tabs with votes can be in the game.");
     const implementedAt = implemented ? (row?.implemented_at ?? this.now()) : null;
     const version = values.version === undefined ? (row?.version ?? null) : values.version.trim() || null;
     if (version !== null) {

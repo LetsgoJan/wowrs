@@ -37,6 +37,8 @@ export interface QuestView {
   cartOnBeach: boolean;
   /** The thirteen letters lie at the lamps. */
   lettersAtLamps: boolean;
+  /** The Tide Warden is beaten: the player sees the board about him. */
+  wardenBeaten: boolean;
   /** How the player ended the quest. */
   ending: QuestEnding | null;
 }

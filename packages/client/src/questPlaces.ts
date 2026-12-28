@@ -1,4 +1,5 @@
-import { BODY_PLACE, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, WESTERN_LIGHTS, WORN_SPOT, type GameMap, type LeadingLights, type QuestPlace, type QuestView } from "@prymoris/shared";
+import { BODY_PLACE, BOSS_BOARD_PLACES, CART_PLACE, CAPE_LIGHTS, HIGH_LAMP, HOLD_PLACE, LOW_LAMP, MAPS, SUMMON_PLACE, WESTERN_LIGHTS, WORN_SPOT, type GameMap, type LeadingLights, type QuestPlace, type QuestView } from "@prymoris/shared";
+import { drawOneBoard } from "./boardSprite";
 
 /**
  * The places of the quest "Forty Paces" (see Quests in docs/DESIGN.md), made of simple shapes in
@@ -159,6 +160,7 @@ export function drawQuestPlaces(ctx: Ctx, map: GameMap, quest: QuestView | null,
   drawOpenHold(ctx, HOLD_PLACE);
   if (quest?.bodyOnBeach) drawBody(ctx, BODY_PLACE);
   if (quest?.done) drawPierLantern(ctx, SUMMON_PLACE, timeMs);
+  if (quest?.wardenBeaten) drawOneBoard(ctx, "warden", BOSS_BOARD_PLACES.warden);
   if (quest?.cartOnBeach) drawCart(ctx, CART_PLACE);
   drawWornSpot(ctx, LOW_LAMP);
   drawWornSpot(ctx, WORN_SPOT);

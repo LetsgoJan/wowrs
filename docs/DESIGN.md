@@ -1975,7 +1975,7 @@ combat style. Armour does nothing yet and is not shown.
 - E near a Wizard: open or close its shop; Escape also closes it (see Elemental spells).
 - Click on an inventory slot: use its item (health potion, teleport scroll, Driftmoor Shell) or put it on (see Equipment).
 - Click on a worn item in the equipment: take it off.
-- E near the dev board: open its window; E or Escape closes it (see Dev board).
+- E near the dev board, the news board or a boss board: open its window; E or Escape closes it (see Dev board, News board and Boss boards).
 - E: the action key of jobs, their supply and deposit objects and job NPCs (see Jobs).
 - Drag an item in the inventory: move it to another slot (see Inventory and coins).
 - Shift + click on an inventory slot: drop its item (see Inventory and coins).
@@ -2633,6 +2633,28 @@ The attack on the village:
   Nothing can be changed afterwards.
 - Who is a developer is a setting of the server (DEV_ACCOUNTS, see docs/HOSTING.md). What a developer wrote has the mark DEV.
 - Everything is kept in the same database as the characters.
+
+## Boss boards
+- Close to every boss stands a board where players give feedback about that boss. It works like the dev board (posts, votes
+  up and down that count for the total level, comments, Top and New, the same limits and who may delete), with two tabs:
+  Feedback, where everybody with an account posts, and Implemented, for the posts of this board that are in the game now.
+  Each board has its own posts; none of them show on the dev board. The title of the window is "The Tide Hermit: feedback".
+- It is a dark wooden board with a skull between two notes (radius 14), that blocks movement, with "Feedback" above it. Only the hint names
+  the boss ("Press E to read the feedback on The Stopped Hour"), so what is hidden stays hidden until somebody stands in front of it. They are not on the world map.
+- Where they stand:
+
+  | Board | Where |
+  |---|---|
+  | The Tide Hermit | on the sand, south-west of the upside-down boat |
+  | The Bone Pit | west of the pit; it does not name The Wrong Skeleton |
+  | The Living Wire | south-east of the iron rod |
+  | The Stopped Hour | on the ice, west of the cave |
+  | The Dragon | south of the way into its nest, further away than it notices players |
+  | The Eldergrove Ancient | next to the path, north of the grove and outside the fight |
+  | The Tide Warden | in the fishing village, at the pier |
+
+- The board about the Tide Warden would give the quest away: only who defeated him sees it and can read it. It does not block, and has no name above it.
+- The Wizard of the starting zone has no board.
 
 ## News board
 - A board on the square of the starter town (see Starter town) with the news of the game. E within reach opens its

@@ -12,6 +12,7 @@ const quest: QuestView = {
   bodyCarried: false,
   cartOnBeach: false,
   lettersAtLamps: false,
+  wardenBeaten: false,
   ending: null,
 };
 

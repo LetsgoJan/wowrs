@@ -8,6 +8,9 @@ import {
   NEWS_TEXT_MAX,
   cleanBoardText,
   cleanBoardTitle,
+  IMPLEMENTABLE_TABS,
+  IMPLEMENTED_FROM,
+  isImplementedList,
   isNewsTab,
   type PatchNote,
   patchNoteTitle,
@@ -53,7 +56,7 @@ const SELECT_ITEMS = `SELECT i.*,
   FROM board_items i`;
 
 /**
- * The dev board (see Dev board in docs/DESIGN.md): its items, votes and comments, in the same
+ * The dev board, the news board and the boss boards (see Dev board in docs/DESIGN.md): their items, votes and comments, in the same
  * SQLite file as the characters, and who may do what. Accounts are known by their name.
  */
 export class Board {
@@ -105,15 +108,16 @@ export class Board {
   }
 
   list(member: BoardMember, tab: BoardList, sort: BoardSort, page: number): BoardReply {
-    const implemented = tab === "implemented";
+    const implemented = isImplementedList(tab);
+    const tabs: readonly BoardTab[] = implemented ? IMPLEMENTED_FROM[tab] : [tab];
     const newest = implemented ? "i.implemented_at DESC, i.id DESC" : isNewsTab(tab) ? "i.created_at DESC, i.id DESC" : "i.id DESC";
     // The news board has no votes: always the newest first.
     const order = sort === "top" && !isNewsTab(tab) ? `score DESC, ${newest}` : newest;
-    const where = implemented ? "i.implemented_at IS NOT NULL" : "i.implemented_at IS NULL AND i.tab = ?";
+    const where = `i.implemented_at IS ${implemented ? "NOT NULL" : "NULL"} AND i.tab IN (${tabs.map(() => "?").join(", ")})`;
     // One more than a page, to know whether there is a next one.
     const rows = this.db
       .prepare(`${SELECT_ITEMS} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
-      .all(member.name, ...(implemented ? [] : [tab]), BOARD_PAGE_SIZE + 1, page * BOARD_PAGE_SIZE) as unknown as ItemRow[];
+      .all(member.name, ...tabs, BOARD_PAGE_SIZE + 1, page * BOARD_PAGE_SIZE) as unknown as ItemRow[];
     return {
       type: "boardItems",
       tab,
@@ -224,7 +228,7 @@ export class Board {
     if (this.roleOf(member) !== "dev") return false;
     // An item that is implemented already keeps its date.
     const { changes } = implemented
-      ? this.db.prepare("UPDATE board_items SET implemented_at = ? WHERE id = ? AND implemented_at IS NULL AND tab IN ('dev', 'community')").run(this.now(), id)
+      ? this.db.prepare("UPDATE board_items SET implemented_at = ? WHERE id = ? AND implemented_at IS NULL AND tab IN (SELECT value FROM json_each(?))").run(this.now(), id, JSON.stringify(IMPLEMENTABLE_TABS))
       : this.db.prepare("UPDATE board_items SET implemented_at = NULL WHERE id = ? AND implemented_at IS NOT NULL").run(id);
     return Number(changes) > 0;
   }

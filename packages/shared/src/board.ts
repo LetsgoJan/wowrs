@@ -1,14 +1,22 @@
 import { tileCenter, type GameMap } from "./map";
 import { TOWN_MAP } from "./maps";
+import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
+import { TIDE_WARDEN } from "./fortyPaces";
+import { SOLO_BOSS_NAMES } from "./solo/arenas";
 
 /**
  * The boards in the starter town (see Dev board and News board in docs/DESIGN.md). The dev board: what players and
  * developers want in the game, with votes and comments. The news board: announcements and patch notes, with comments.
- * Both keep their posts in the same way. The server decides everything.
+ * Close to every boss stands a board for feedback about that boss (see Boss boards), that works like the dev board.
+ * All keep their posts in the same way. The server decides everything.
  */
 
+/** The bosses with a board of their own. */
+export const BOSS_BOARDS = ["hermit", "bones", "wire", "hour", "dragon", "ancient", "warden"] as const;
+export type BossBoard = (typeof BOSS_BOARDS)[number];
 /** Which board. */
-export type BoardKind = "dev" | "news";
+export type BoardKind = "dev" | "news" | BossBoard;
+export const isBossBoard = (kind: BoardKind): kind is BossBoard => (BOSS_BOARDS as readonly string[]).includes(kind);
 
 /** Where the dev board stands: on the square, north-west of the player spawn. Nothing can move through it. */
 export const BOARD_PLACE = { x: tileCenter(1437), y: tileCenter(602), radius: 20 };
@@ -17,12 +25,42 @@ export const BOARD_HINT = "Press {action} to read the dev board";
 export const NEWS_BOARD_PLACE = { x: tileCenter(1460), y: tileCenter(602), radius: 20 };
 export const NEWS_BOARD_HINT = "Press {action} to read the news board";
 
-/** The boards on a map, with what they are. */
+/** What the feedback on each boss board is about. The Bone Pit does not tell what comes out of it. */
+export const BOSS_BOARD_NAMES: Record<BossBoard, string> = {
+  hermit: SOLO_BOSS_NAMES.hermit,
+  bones: "The Bone Pit",
+  wire: SOLO_BOSS_NAMES.wire,
+  hour: SOLO_BOSS_NAMES.hour,
+  dragon: "The Dragon",
+  ancient: `The ${ELDERGROVE_ANCIENT}`,
+  warden: `The ${TIDE_WARDEN}`,
+};
+const bossPlace = (tileX: number, tileY: number) => ({ x: tileCenter(tileX), y: tileCenter(tileY), radius: 14 });
+/** Where the boss boards stand: next to where the fight begins, but never where a boss attacks who only reads. */
+export const BOSS_BOARD_PLACES: Record<BossBoard, { x: number; y: number; radius: number }> = {
+  hermit: bossPlace(1858, 674),
+  bones: bossPlace(1396, 442),
+  wire: bossPlace(821, 124),
+  hour: bossPlace(1151, 133),
+  /** South of the way into the nest, further away than the Dragon notices players. */
+  dragon: bossPlace(344, 530),
+  /** Next to the path, north of the grove. */
+  ancient: bossPlace(876, 766),
+  /** In the fishing village, at the pier. */
+  warden: bossPlace(1862, 971),
+};
+export const bossBoardHint = (boss: BossBoard): string => `Press {action} to read the feedback on ${BOSS_BOARD_NAMES[boss]}`;
+
+/**
+ * The boards on a map that everybody sees, with what they are. Not that of the Tide Warden: only who defeated him
+ * sees it, because it would give the quest away. So it does not block either.
+ */
 export function mapBoards(map: GameMap): { kind: BoardKind; x: number; y: number; radius: number; hint: string; label: string }[] {
   if (map !== TOWN_MAP) return [];
   return [
     { kind: "dev", ...BOARD_PLACE, hint: BOARD_HINT, label: "Dev board" },
     { kind: "news", ...NEWS_BOARD_PLACE, hint: NEWS_BOARD_HINT, label: "News board" },
+    ...BOSS_BOARDS.filter((boss) => boss !== "warden").map((boss) => ({ kind: boss, ...BOSS_BOARD_PLACES[boss], hint: bossBoardHint(boss), label: "Feedback" })),
   ];
 }
 
@@ -33,17 +71,42 @@ export function boardObstacles(map: GameMap): { x: number; y: number; radius: nu
 /**
  * The tabs where posts are. Dev board: only developers post in "dev", everybody with an account in "community".
  * News board: only developers post in "announcements"; "patchNotes" come from the deploys.
+ * Every boss board has one tab, where everybody with an account posts.
  */
-export const BOARD_TABS = ["dev", "community", "announcements", "patchNotes"] as const;
-export type BoardTab = (typeof BOARD_TABS)[number];
+export type BossTab = `boss:${BossBoard}`;
+export type BoardTab = "dev" | "community" | "announcements" | "patchNotes" | BossTab;
+export const bossTab = (boss: BossBoard): BossTab => `boss:${boss}`;
+export const BOARD_TABS: readonly BoardTab[] = ["dev", "community", "announcements", "patchNotes", ...BOSS_BOARDS.map(bossTab)];
 /** The tabs of the news board: no votes, the newest first, and developers can change the posts. */
 export const NEWS_TABS: readonly BoardTab[] = ["announcements", "patchNotes"];
 export const isNewsTab = (tab: BoardTab | BoardList): boolean => (NEWS_TABS as readonly string[]).includes(tab);
-/** The lists of the boards: the posts of a tab (on the dev board those that are not in the game yet), or all that are. */
-export const BOARD_LISTS = [...BOARD_TABS, "implemented"] as const;
-export type BoardList = (typeof BOARD_LISTS)[number];
+/** The lists of the posts that are in the game now: of the dev board, and of each boss board. */
+export type ImplementedList = "implemented" | `implemented:${BossBoard}`;
+export const bossImplemented = (boss: BossBoard): ImplementedList => `implemented:${boss}`;
+/** From which tabs the posts of each of those lists come. */
+export const IMPLEMENTED_FROM = Object.fromEntries([
+  ["implemented", ["dev", "community"]],
+  ...BOSS_BOARDS.map((boss) => [bossImplemented(boss), [bossTab(boss)]]),
+]) as Record<ImplementedList, readonly BoardTab[]>;
+/** The tabs whose posts can be implemented. */
+export const IMPLEMENTABLE_TABS: readonly BoardTab[] = Object.values(IMPLEMENTED_FROM).flat();
+/** The lists of the boards: the posts of a tab (without those that are in the game), or those of a board that are. */
+export type BoardList = BoardTab | ImplementedList;
+export const isImplementedList = (list: BoardList): list is ImplementedList => list in IMPLEMENTED_FROM;
+export const BOARD_LISTS: readonly BoardList[] = [...BOARD_TABS, ...(Object.keys(IMPLEMENTED_FROM) as ImplementedList[])];
+const listsOfBoss = (boss: BossBoard): readonly BoardList[] => [bossTab(boss), bossImplemented(boss)];
 /** The lists of each board, in the order of its tabs. */
-export const BOARD_LISTS_OF: Record<BoardKind, readonly BoardList[]> = { dev: ["dev", "community", "implemented"], news: ["announcements", "patchNotes"] };
+export const BOARD_LISTS_OF: Record<BoardKind, readonly BoardList[]> = {
+  dev: ["dev", "community", "implemented"],
+  news: ["announcements", "patchNotes"],
+  hermit: listsOfBoss("hermit"),
+  bones: listsOfBoss("bones"),
+  wire: listsOfBoss("wire"),
+  hour: listsOfBoss("hour"),
+  dragon: listsOfBoss("dragon"),
+  ancient: listsOfBoss("ancient"),
+  warden: listsOfBoss("warden"),
+};
 /** The highest score first, or the newest first (the last implemented under "implemented"). */
 export const BOARD_SORTS = ["top", "new"] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];

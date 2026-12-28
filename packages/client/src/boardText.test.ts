@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ageText, canPost, commentsText, emptyText, implementedText, roleText, scoreText, voteAfterClick } from "./boardText";
+import { ageText, boardTitle, canPost, commentsText, emptyText, implementedText, listName, roleText, scoreText, voteAfterClick } from "./boardText";
 
 const HOUR = 3_600_000;
 
@@ -54,5 +54,18 @@ describe("the texts of the news board", () => {
     expect(roleText("player", 42, "announcements")).toBe("");
     expect(roleText("guest", 42, "patchNotes")).toBe("Save your progress to comment.");
     expect(emptyText("patchNotes")).toContain("next update");
+  });
+});
+
+describe("the texts of a boss board", () => {
+  it("name the boss, but not what comes out of the Bone Pit", () => {
+    expect([boardTitle("hermit"), boardTitle("bones"), boardTitle("dev")]).toEqual(["The Tide Hermit: feedback", "The Bone Pit: feedback", "Dev board"]);
+    expect([listName("boss:hour"), listName("implemented:hour")]).toEqual(["Feedback", "Implemented"]);
+  });
+
+  it("everybody with an account posts, but nobody under implemented", () => {
+    expect([canPost("player", "boss:wire"), canPost("dev", "boss:wire"), canPost("guest", "boss:wire"), canPost("player", "implemented:wire")]).toEqual([true, true, false, false]);
+    expect(emptyText("implemented:wire")).toBe("Nothing is implemented yet.");
+    expect(roleText("player", 42, "boss:wire")).toContain("42");
   });
 });

@@ -510,6 +510,13 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     ],
   },
   {
+    title: "Boss boards",
+    blocks: [
+      "Close to every boss stands a small board with a skull. Press {action} to read what players think of that boss.",
+      "Everybody with an account can post feedback there, vote it up or down and comment on it, just like on the dev board. Each board is only about its own boss.",
+    ],
+  },
+  {
     title: "Other players",
     blocks: [
       `Players walk through each other and cannot fight each other, except in the arena: through the back door of the barracks, in the north-west of the town. Dying there costs nothing. The board next to that door sets what is fought there: a free for all, a duel between two players (for coins, if you like) or a ranked match for arena rating, with your own levels or with balanced levels, the same for everybody. It also shows the match history. In the arena a sword reaches ${ARENA_SWING_FACTOR} times as far, and nobody heals: no health potions and no regeneration. You can fight the same creature together.`,

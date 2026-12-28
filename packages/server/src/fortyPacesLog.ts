@@ -54,6 +54,7 @@ export function fortyPacesView(s: FortyPacesState): QuestView {
     bodyCarried: s.linne === "carried",
     cartOnBeach: s.step === STEP.wreck || (s.step === STEP.haul && !s.attacked),
     lettersAtLamps: s.step >= STEP.confession,
+    wardenBeaten: s.step >= STEP.confession,
     ending: s.ending,
   };
 }

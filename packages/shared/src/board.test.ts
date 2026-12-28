@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { BOARD_PLACE, BOARD_TEXT_MAX, BOARD_TITLE_MAX, NEWS_BOARD_PLACE, cleanBoardText, cleanBoardTitle, mapBoards } from "./board";
+import { BOARD_PLACE, BOSS_BOARDS, BOSS_BOARD_PLACES, BOARD_TEXT_MAX, BOARD_TITLE_MAX, NEWS_BOARD_PLACE, cleanBoardText, cleanBoardTitle, mapBoards } from "./board";
 import { BALL_RADIUS, TILE_SIZE } from "./constants";
 import { isBlocked } from "./map";
 import { TOWN_MAP } from "./maps";
 import { parseClientMessage } from "./protocol";
 import { mapObstacles, mapPlaceLabels } from "./workObjects";
+import { GROVE_MARGIN, inGrove } from "./eldergroveBoss";
+import { NPC_TYPES } from "./npcs";
+import { SOLO_BOSSES, SOLO_PLACES } from "./solo";
+import { JOB_START_RANGE } from "./jobs";
 
 const parse = (msg: object) => parseClientMessage(JSON.stringify(msg));
 
@@ -24,12 +28,16 @@ describe("messages about the dev board", () => {
       { type: "boardList", tab: "patchNotes", sort: "new", page: 0 },
       { type: "boardPost", tab: "announcements", title: "A", text: "B" },
       { type: "boardEdit", item: 3, title: "A", text: "B" },
+      { type: "boardList", tab: "implemented:wire", sort: "top", page: 0 },
+      { type: "boardPost", tab: "boss:wire", title: "A", text: "B" },
     ];
     for (const msg of good) expect(parse({ ...msg, extra: 1 })).toEqual(msg);
   });
 
   it("are refused when they are not", () => {
     for (const msg of [
+      { type: "boardPost", tab: "implemented:wire", title: "A", text: "" },
+      { type: "boardList", tab: "boss:goblin", sort: "top", page: 0 },
       { type: "boardList", tab: "secret", sort: "top", page: 0 },
       { type: "boardList", tab: "dev", sort: "old", page: 0 },
       { type: "boardList", tab: "dev", sort: "top", page: -1 },
@@ -55,9 +63,13 @@ describe("texts on the dev board", () => {
   });
 });
 
+/** All boards that block: not that of the Tide Warden, that not everybody sees. */
+const { warden, ...BLOCKING } = BOSS_BOARD_PLACES;
+const PLACES = [BOARD_PLACE, NEWS_BOARD_PLACE, ...Object.values(BLOCKING)];
+
 describe("the boards on the map", () => {
-  it("stand on the square, where a player can walk around them, and block", () => {
-    for (const place of [BOARD_PLACE, NEWS_BOARD_PLACE]) {
+  it("stand where a player can walk around them, and block", () => {
+    for (const place of PLACES) {
       const reach = Math.ceil((place.radius + 20) / TILE_SIZE);
       const tile = { x: Math.floor(place.x / TILE_SIZE), y: Math.floor(place.y / TILE_SIZE) };
       for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) expect(isBlocked(TOWN_MAP, tile.x + dx, tile.y + dy)).toBe(false);
@@ -66,7 +78,7 @@ describe("the boards on the map", () => {
   });
 
   it("leave room for a player between them and everything else that blocks", () => {
-    for (const place of [BOARD_PLACE, NEWS_BOARD_PLACE]) {
+    for (const place of PLACES) {
       for (const o of mapObstacles(TOWN_MAP)) {
         if (o.x === place.x && o.y === place.y) continue;
         expect(Math.hypot(o.x - place.x, o.y - place.y) - o.radius - place.radius).toBeGreaterThan(2 * BALL_RADIUS);
@@ -74,10 +86,37 @@ describe("the boards on the map", () => {
     }
   });
 
-  it("are the dev board and the news board, both named on the map", () => {
-    expect(mapBoards(TOWN_MAP).map((b) => b.kind)).toEqual(["dev", "news"]);
+  it("are the dev board, the news board and those of the bosses; the dev board and the news board are named on the map", () => {
+    expect(mapBoards(TOWN_MAP).map((b) => b.kind)).toEqual(["dev", "news", ...BOSS_BOARDS.filter((b) => b !== "warden")]);
     const labels = mapPlaceLabels(TOWN_MAP).map((l) => l.text);
     expect(labels).toContain("Dev board");
     expect(labels).toContain("News board");
+  });
+});
+
+describe("the boss boards", () => {
+  it("stand close to where the fight begins, but E at one of them never means the other", () => {
+    for (const boss of SOLO_BOSSES) {
+      const [board, start] = [BOSS_BOARD_PLACES[boss], SOLO_PLACES[boss]];
+      const between = Math.hypot(board.x - start.x, board.y - start.y) - board.radius - start.radius;
+      expect(between, boss).toBeGreaterThan(2 * BALL_RADIUS);
+      expect(between, boss).toBeLessThan(100);
+    }
+  });
+
+  it("can be read without a boss that attacks: from all sides", () => {
+    const reach = 14 + BALL_RADIUS + JOB_START_RANGE;
+    const dragon = TOWN_MAP.markers.find((m) => m.type === "dragonSpawn")!;
+    const { x, y } = BOSS_BOARD_PLACES.dragon;
+    const away = Math.hypot(x - (dragon.tileX + 0.5) * TILE_SIZE, y - (dragon.tileY + 0.5) * TILE_SIZE);
+    expect(away - reach).toBeGreaterThan(NPC_TYPES.find((t) => t.name === "Dragon")!.aggroRange!);
+    const { ancient } = BOSS_BOARD_PLACES;
+    for (let a = 0; a < 2 * Math.PI; a += 0.2) expect(inGrove({ x: ancient.x + Math.cos(a) * (reach + GROVE_MARGIN), y: ancient.y + Math.sin(a) * (reach + GROVE_MARGIN) })).toBe(false);
+  });
+
+  it("that of the Tide Warden does not block and has no name on the map: only who defeated him sees it", () => {
+    expect(mapObstacles(TOWN_MAP)).not.toContainEqual(warden);
+    expect(isBlocked(TOWN_MAP, Math.floor(warden.x / TILE_SIZE), Math.floor(warden.y / TILE_SIZE))).toBe(false);
+    expect(mapPlaceLabels(TOWN_MAP).some((l) => l.x === warden.x)).toBe(false);
   });
 });

@@ -12,6 +12,8 @@ import {
   LOW_LAMP,
   MAUD,
   MAUD_DOOR,
+  BOSS_BOARD_PLACES,
+  bossBoardHint,
   SUMMON_PLACE,
   TALK_HINT,
   VILLAGE_PLACE,
@@ -85,7 +87,8 @@ export class FortyPaces implements Quest {
   /** What a player can do at this step, besides talking. */
   private stepActions(player: Ball, s: FortyPacesState): QuestAction[] {
     const maudInside = s.step === STEP.confession || (s.step === STEP.haul && s.attacked);
-    return [...(maudInside ? [{ place: MAUD_DOOR, hint: "Press {action} to knock", act: () => this.atMaudsHouse(player, s) }] : []), ...this.placesOfStep(player, s)];
+    const board = s.step >= STEP.confession ? [{ place: BOSS_BOARD_PLACES.warden, hint: bossBoardHint("warden"), act: () => this.world.tell(player.id, { type: "board", board: "warden" }) }] : [];
+    return [...board, ...(maudInside ? [{ place: MAUD_DOOR, hint: "Press {action} to knock", act: () => this.atMaudsHouse(player, s) }] : []), ...this.placesOfStep(player, s)];
   }
 
   private placesOfStep(player: Ball, s: FortyPacesState): QuestAction[] {

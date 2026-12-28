@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it, expect } from "vitest";
-import { BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_TEXT_MAX, NEWS_BOARD_HINT, NEWS_BOARD_PLACE, NEWS_TEXT_MAX, TOWN_MAP, type BoardList, type BoardReply } from "@prymoris/shared";
+import { BOSS_BOARDS, BOSS_BOARD_PLACES, bossBoardHint, BOARD_COMMENT_INTERVAL_MS, BOARD_HINT, BOARD_PAGE_SIZE, BOARD_PLACE, BOARD_TEXT_MAX, NEWS_BOARD_HINT, NEWS_BOARD_PLACE, NEWS_TEXT_MAX, TOWN_MAP, type BoardList, type BoardReply } from "@prymoris/shared";
 import { Board, PATCH_NOTES_AUTHOR, parseDevAccounts, type BoardMember } from "./board";
 import { BoardDesk } from "./boardDesk";
 import { parseProgress } from "./progress";
@@ -164,6 +164,38 @@ describe("implemented posts", () => {
     } finally {
       rmSync(dir, { recursive: true });
     }
+  });
+});
+
+describe("the boss boards", () => {
+  it("each have their own posts, with votes and comments, apart from the dev board", () => {
+    const { board } = setup();
+    const onDev = post(board);
+    const id = (board.post(ALICE, "boss:wire", "Too fast", "") as Reply<"boardDone">).item;
+    expect(board.post(GUEST, "boss:wire", "Mine", "").type).toBe("boardError");
+    expect(board.vote(BOB, id, -1)).toMatchObject({ score: -7, ownVote: -1 });
+    expect(board.comment(BOB, id, "Not at all").type).toBe("boardDone");
+    expect(list(board, ALICE, "top", 0, "boss:wire").items).toMatchObject([{ id, score: -7, comments: 1 }]);
+    expect(list(board, ALICE, "top", 0, "boss:hour").items).toEqual([]);
+    expect(list(board).items.map((i) => i.id)).toEqual([onDev]);
+  });
+
+  it("have their own list of implemented posts", () => {
+    const { board } = setup();
+    const id = (board.post(ALICE, "boss:wire", "Too fast", "") as Reply<"boardDone">).item;
+    expect(board.setImplemented(ALICE, id, true)).toBe(false);
+    expect(board.setImplemented(DEV, id, true)).toBe(true);
+    const ids = (tab: BoardList) => list(board, ALICE, "new", 0, tab).items.map((i) => i.id);
+    expect([ids("implemented:wire"), ids("boss:wire"), ids("implemented"), ids("implemented:hour")]).toEqual([[id], [], [], []]);
+  });
+
+  it.each(BOSS_BOARDS.filter((b) => b !== "warden"))("E at that of %s opens it", (boss) => {
+    const world = testWorld(undefined, TOWN_MAP);
+    const { x, y, radius } = BOSS_BOARD_PLACES[boss];
+    world.addPlayer("a", "Alice", { progress: { ...parseProgress("{}", "fire"), mapId: "town" as const, position: { x, y: y + radius + 12 } } });
+    expect(world.ownState("a")!.hint).toBe(bossBoardHint(boss));
+    world.jobKey("a", true);
+    expect(world.ownState("a")!.events).toEqual([{ type: "board", board: boss }]);
   });
 });
 
