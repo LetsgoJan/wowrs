@@ -62,7 +62,7 @@ export interface GameParts {
   menu: Pick<Menu, "close" | "showFreeCamera" | "allowPets">;
   questLog: Pick<QuestLog, "isOpen" | "toggle" | "update">;
   dialog: Pick<DialogPanel, "show">;
-  tutorialPanel: Pick<TutorialPanel, "update" | "setQuestStarted">;
+  tutorialPanel: Pick<TutorialPanel, "update">;
   chatBox: Pick<ChatBox, "add" | "history">;
   chatPanel: Pick<ChatPanel, "added" | "showLines">;
   board: Pick<BoardWindow, "receive">;
@@ -161,7 +161,6 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
     }
     case "quests":
       session.quests = msg.quests;
-      game.tutorialPanel.setQuestStarted(msg.quests.length > 0);
       game.questLog.update(msg.quests);
       return;
     case "dialog":

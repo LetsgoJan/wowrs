@@ -19,6 +19,12 @@ const JOBS_AT = {
   choppableTree: [1062, 0], woodpile: [1062, 0], woodcutterSpawn: [1062, 0],
 };
 
+/** Ore rocks that would lie against another rock or the things of the quarry: where they lie instead, with room to walk around them (tiles). */
+const ROCKS_MOVED = {
+  "1421,402": [1418, 400], "1403,407": [1406, 404], "1430,410": [1431, 411], "1463,412": [1464, 408],
+  "1457,443": [1461, 434], "1431,445": [1431, 443], "1442,450": [1437, 440],
+};
+
 /** The creatures at the points of interest: [tile x, tile y, name, how many]. The Kraken comes out of its deep onto the bank next to it. */
 const AT_PLACES = [
   [700, 860, "Giant Spider", 4], [955, 960, "Forest Guardian", 1], [1290, 770, "Goblin", 7], [420, 1010, "Dire Boar", 5], [1340, 1165, "Siren", 2],
@@ -288,6 +294,12 @@ module.exports = ({ g, W, H, C, OW, old, src, LAIRS, POI, wasInTown }) => {
     const [x, y] = spitters[Math.floor(random() * spitters.length)];
     put("fireSpitter", x, y);
     spitters = spitters.filter(([u, v]) => Math.hypot(u - x, v - y) >= 50);
+  }
+  // After everything has its place, so nothing else moves along.
+  for (const [from, to] of Object.entries(ROCKS_MOVED)) {
+    const rock = placed.find((p) => p.item === "oreRock" && `${p.x},${p.y}` === from);
+    if (!rock) throw new Error(`no ore rock at ${from}`);
+    [rock.x, rock.y] = to;
   }
   for (const { item, x, y } of placed) g[y * W + x] = LEGEND[item];
   const counts = {};

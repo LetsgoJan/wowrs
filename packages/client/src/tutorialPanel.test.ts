@@ -3,8 +3,8 @@ import { loadTutorialCollapsed, saveTutorialCollapsed, tutorialHeading } from ".
 
 describe("the tutorial task list", () => {
   it("its title counts the tasks that are done", () => {
-    expect(tutorialHeading({}, false)).toBe("Explore the world (0/7)");
-    expect(tutorialHeading({ fishing: { made: 5, handedIn: 5 }, mining: { made: 5, handedIn: 4 } }, false)).toBe("Explore the world (1/7)");
+    expect(tutorialHeading({ newcomer: "trial" })).toBe("Prove yourself (0/1)");
+    expect(tutorialHeading({ newcomer: "road" })).toBe("Prove yourself (1/2)");
   });
 
   it("the browser remembers whether it is collapsed; without storage it is expanded", () => {

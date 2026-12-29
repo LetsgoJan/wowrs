@@ -1843,23 +1843,13 @@ combat style. Armour does nothing yet and is not shown.
 ### Tutorial tasks
 - Right below the menu (below the "Save progress" button of guests, when it is there) a task list in the style of the
   chat box, only in the game.
-- A new character first has the list "Prove yourself" (see The starting zone), with the task "Defeat the Wizard" (0/1). After that
-  it is done, and "Talk to the Wizard in Driftmoor" comes below it (1/2). Talking to job NPCs on the way already counts for the next list.
-- After that talk the title is "Explore the world" with how many tasks are done, e.g. "Explore the world (2/7)".
-- It has 7 tasks, one per job in the order of the Jobs table. Each starts as "Find the <job NPC>" ("Find the Fisher",
-  "Find the Smith", ...). Talking to that NPC (E) changes it into making 5 items of its job: "Catch 5 fish",
-  "Chop 5 logs", "Mine 5 copper ore", "Smelt 5 iron bars", "Cook 5 meat", "Saw 5 ice blocks", "Brew 5 barrels of ale",
-  with how far it is behind it, e.g. "(2/5)". Only successful attempts count, from the talk on.
-- After 5, the task is handing them in at the job's deposit object: e.g. "Hand in 5 fish (1/5)". Items of the job
-  handed in since the talk count (also those handed in while still making them). After 5 the task is done: an open
-  circle in front of it becomes a green check mark, and its text is grey and struck through.
-- Once all 7 are done they are gone, and one task takes their place: "Start your first quest" (the title then counts
-  "(0/1)"). A player that has a quest never sees the list, also when the 7 tasks are not done (for example players
-  that started Forty Paces before there were tutorial tasks).
+- Only a new character has it, in its first steps (see The starting zone): the list "Prove yourself", with the task "Defeat the Wizard" (0/1). After that
+  it is done (a green check mark, its text grey and struck through), and "Talk to the Wizard in Driftmoor" comes below it (1/2).
+- After that talk the tutorial is over: the list is gone for good, and the progression board that opens then (see Progression) shows what there is to do.
+- Per job the server still counts, from the first talk with its NPC on, how many items were made and handed in (at most 5): the progression board uses it.
 - The title is a bar with a small arrow: a click collapses the list to only the bar, and expands it again (like the chat).
   The browser remembers whether it is collapsed. A click on it does not take the keyboard from the game.
-- There is no reward. The server keeps the tasks and saves them with the character (see Characters and saving);
-  characters from before start with every NPC still to find.
+- There is no reward. The server keeps the steps and the counts per job, and saves them with the character (see Characters and saving).
 
 ### World map
 - The map button in the menu opens a window with a roughly drawn map of the starter town and the lands around it (the whole
@@ -2485,7 +2475,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   walking away loses the chops so far. The chopper sees the ring (green while a chop would be good),
   a light band around the trunk's edge where it has to be, and 3 dots above the tree that fill up
   with the good chops. A stump is drawn with year rings and a few wood chips; everybody sees it.
-- Mining: ore rocks lie in the quarry (round, blocking, radius 16). Each has a glowing crack on one
+- Mining: ore rocks lie in the quarry (round, blocking, radius 16). There is room to walk all around each of
+  them: at least 28 units to other rocks, things and the mountain. Each has a glowing crack on one
   of its 4 sides (north, east, south or west). Running into the rock on the side of the crack
   (the point of contact within 45 degrees of the crack, moving towards the rock) is a hit; then
   the crack moves to another side. 3 hits mine the ore (success) and the rock is empty (grey,

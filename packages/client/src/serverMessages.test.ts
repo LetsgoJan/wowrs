@@ -43,7 +43,7 @@ function setup() {
     menu: { close: spy(), showFreeCamera: spy(), allowPets: spy() },
     questLog: { isOpen: vi.fn(() => true), toggle: spy(), update: spy() },
     dialog: { show: spy() },
-    tutorialPanel: { update: spy(), setQuestStarted: spy() },
+    tutorialPanel: { update: spy() },
     chatBox: { add: vi.fn(() => true), history: spy() },
     chatPanel: { added: spy(), showLines: spy() },
     board: { receive: spy() },

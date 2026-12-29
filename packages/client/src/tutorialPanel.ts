@@ -1,13 +1,13 @@
-import { tutorialTasks, tutorialTitle, type TutorialState } from "@prymoris/shared";
+import { NEWCOMER_TITLE, tutorialTasks, type TutorialState } from "@prymoris/shared";
 
 const COLLAPSED_KEY = "prymoris-tutorial-collapsed";
 
 type TutorialStorage = Pick<Storage, "getItem" | "setItem">;
 
-/** The title of the task list with how many of its tasks are done, e.g. "Explore the world (2/7)". */
-export function tutorialHeading(state: TutorialState, questStarted: boolean): string {
-  const tasks = tutorialTasks(state, questStarted);
-  return `${tutorialTitle(state)} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
+/** The title of the task list with how many of its tasks are done, e.g. "Prove yourself (1/2)". */
+export function tutorialHeading(state: TutorialState): string {
+  const tasks = tutorialTasks(state);
+  return `${NEWCOMER_TITLE} (${tasks.filter((t) => t.done).length}/${tasks.length})`;
 }
 
 /** Whether the task list is collapsed, as the browser remembers it. Until the player chose it is not. */
@@ -38,7 +38,6 @@ export class TutorialPanel {
   private heading = this.panel.querySelector<HTMLElement>("#tutorial-title")!;
   private list = this.panel.querySelector<HTMLOListElement>("ol")!;
   private state: TutorialState | null = null;
-  private questStarted = false;
   private collapsed: boolean;
   private storage: () => TutorialStorage;
 
@@ -61,27 +60,20 @@ export class TutorialPanel {
     this.draw();
   }
 
-  /** Whether the player has a quest (the quests the server sent). */
-  setQuestStarted(started: boolean): void {
-    this.questStarted = started;
-    this.draw();
-  }
-
   /** Hides the list: not in the game. */
   reset(): void {
     this.state = null;
-    this.questStarted = false;
     this.draw();
   }
 
   private draw(): void {
-    const tasks = this.state ? tutorialTasks(this.state, this.questStarted) : [];
+    const tasks = this.state ? tutorialTasks(this.state) : [];
     this.panel.hidden = tasks.length === 0;
     if (!this.state || tasks.length === 0) {
       this.list.replaceChildren();
       return;
     }
-    this.heading.textContent = tutorialHeading(this.state, this.questStarted);
+    this.heading.textContent = tutorialHeading(this.state);
     this.header.setAttribute("aria-expanded", String(!this.collapsed));
     this.list.hidden = this.collapsed;
     this.list.replaceChildren(
