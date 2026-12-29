@@ -111,10 +111,10 @@ describe("the leaderboard", () => {
     const of = (name: string, counts: object) => ({ name, progress: { ...fakeProgress(), counts }, playedMs: 0 });
     const characters = [
       of("Ann", { "kill:Dragon": 2, "kill:Tide Warden": 1, "kill:Goblin": 9 }),
-      of("Bob", { "kill:Tide Warden": 4 }),
+      of("Bob", { "kill:Tide Warden": 4, "kill:The Living Wire": 2 }),
       of("Cy", { "kill:Goblin": 5 }),
     ];
-    expect(rank(characters, "bossKills").map((r) => [r.rank, r.name, r.value])).toEqual([[1, "Bob", 4], [2, "Ann", 3]]);
+    expect(rank(characters, "bossKills").map((r) => [r.rank, r.name, r.value])).toEqual([[1, "Bob", 6], [2, "Ann", 3]]);
   });
 
   it("knows the play time of saved characters", () => {

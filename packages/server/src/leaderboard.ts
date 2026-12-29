@@ -1,6 +1,6 @@
 import {
   ARENA_RATING,
-  BOSSES,
+  BOSS_COUNTERS,
   BOSS_KILLS,
   ELEMENTS,
   LEADERBOARD_PAGE_SIZE,
@@ -10,7 +10,6 @@ import {
   leaderboardPages,
   rankBy,
   isPlaced,
-  killCounter,
   rankCharacters,
   xpPerElement,
   type LeaderboardRow,
@@ -41,7 +40,7 @@ function valueOf(c: RankedCharacter, ranking: string): number {
   if (ranking === PLAY_TIME) return c.playedMs;
   if (ranking === ARENA_RATING) return c.progress.arena && isPlaced(c.progress.arena) ? c.progress.arena.rating : 0;
   if (ranking === QUESTS_DONE) return questsDone(c.progress);
-  if (ranking === BOSS_KILLS) return BOSSES.reduce((sum, boss) => sum + (c.progress.counts?.[killCounter(boss)] ?? 0), 0);
+  if (ranking === BOSS_KILLS) return BOSS_COUNTERS.reduce((sum, id) => sum + (c.progress.counts?.[id] ?? 0), 0);
   const element = ELEMENTS.find((e) => ranking === `xp:${e}`);
   if (element) return Math.floor(xpPerElement(c.progress.styleXp)[element]);
   return c.progress.counts?.[ranking] ?? 0;

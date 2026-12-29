@@ -11,6 +11,7 @@ import {
   TALK_HINT,
   addItem,
   addToBank,
+  bountyCounter,
   bountyFeat,
   bountyKind,
   bountyReward,
@@ -106,6 +107,7 @@ export class Captain implements Quest {
     player.coins = (player.coins ?? 0) + coins;
     count((player.counts ??= {}), COINS_EARNED, coins);
     count(player.counts, BOUNTIES_DONE);
+    count(player.counts, bountyCounter(difficulty));
     this.world.tell(player.id, { type: "coins", coins });
     const talisman = this.giveTalisman(player, difficulty);
     return {

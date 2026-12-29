@@ -15,7 +15,7 @@ describe("the leaderboard window", () => {
   });
 
   it("shows other rankings with their number, and play time in hours and minutes", () => {
-    expect(leaderboardHeaders("kill:Goblin")).toEqual(["#", "Name", "Goblins"]);
+    expect(leaderboardHeaders("kill:Dragon")).toEqual(["#", "Name", "Dragons"]);
     expect(leaderboardCells("coinsEarned", { rank: 1, name: "Ann", value: 12345 })).toEqual(["1", "Ann", "12,345"]);
     expect(rankingValue("playTime", (2 * 60 + 5) * 60_000 + 59_000)).toBe("2h 5m");
     expect(ownPlaceText("kills", { rank: 3, name: "Me", value: 120 })).toBe("You: #3, 120");
@@ -23,7 +23,7 @@ describe("the leaderboard window", () => {
 
   it("lists every ranking once, in groups", () => {
     const groups = rankingGroups();
-    expect(groups.map((g) => g.group)).toEqual(["Overall", "Kills", "Bosses", "Jobs", "Other"]);
+    expect(groups.map((g) => g.group)).toEqual(["Overall", "Bosses", "Bounties", "Jobs", "Other"]);
     expect(groups.flatMap((g) => g.rankings.map((r) => r.id))).toEqual(RANKINGS.map((r) => r.id));
   });
 

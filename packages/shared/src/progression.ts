@@ -212,8 +212,8 @@ const TIERS = [{ name: "Top 100", rank: 100 }, { name: "Top 10", rank: 10 }, { n
 const SCORE_GROUPS: readonly { group: RankingGroup | null; icon: string }[] = [
   { group: null, icon: "cupAll" },
   { group: "Overall", icon: "cupOverall" },
-  { group: "Kills", icon: "cupKills" },
   { group: "Bosses", icon: "cupBosses" },
+  { group: "Bounties", icon: "cupBounties" },
   { group: "Jobs", icon: "cupJobs" },
   { group: "Other", icon: "cup" },
 ];
@@ -223,7 +223,7 @@ const ALL_SCORES = [[5, 10, 25], [3, 5, 10], [3, 5, 10]];
 function highScores(feats: Feats): ProgressionNode[] {
   return SCORE_GROUPS.map(({ group: g, icon }) => {
     const rankings = RANKINGS.filter((r) => g === null || r.group === g);
-    const more = rankings.length < 5 ? [2, 4] : [3, 5];
+    const more = rankings.length < 4 ? [2, 3] : rankings.length < 5 ? [2, 4] : [3, 5];
     const where = g === null ? "of the leaderboard" : `under ${g} on the leaderboard`;
     const tiers = TIERS.flatMap(({ name, rank }, i) => {
       const count = rankings.filter((r) => (feats[rankFeat(r.id)] ?? Infinity) <= rank).length;

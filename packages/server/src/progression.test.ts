@@ -61,9 +61,10 @@ describe("what is kept for the board", () => {
 
   it("is the best place ever in a ranking, only in the top 100", () => {
     const feats: Feats = { "rank:kills": 3, "rank:deaths": 20 };
+    // Also in a ranking that is not shown now.
     const rows = (rank: number) => [...Array(100).keys()].map((i) => ({ name: i + 1 === rank ? "Al" : `P${i}`, rank: i + 1 })).concat({ name: "Al", rank: 101 }) as never;
-    noteRanks([{ name: "Al", feats }], (id) => rows(id === "kills" ? 9 : id === "deaths" ? 12 : 0));
-    expect(feats).toEqual({ "rank:kills": 3, "rank:deaths": 12 });
+    noteRanks([{ name: "Al", feats }], (id) => rows(id === "kills" ? 9 : id === "deaths" ? 12 : id === "kill:Goblin" ? 5 : 0));
+    expect(feats).toEqual({ "rank:kills": 3, "rank:deaths": 12, "rank:kill:Goblin": 5 });
   });
 });
 

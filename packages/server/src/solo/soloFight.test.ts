@@ -1,4 +1,4 @@
-import { REGEN_DELAY_MS, SOLO_BOSSES } from "@prymoris/shared";
+import { REGEN_DELAY_MS, SOLO_BOSSES, SOLO_BOSS_NAMES, killCounter } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import type { SoloChoice } from "../ball";
 import { SoloArena, wakeWire } from "./testSolo";
@@ -57,4 +57,17 @@ describe("the stings of the solo bosses", () => {
     crab.run(100);
     expect([crab.won, crab.scene.stings]).toEqual([true, []]);
   });
+});
+
+it("counts every solo boss once for the leaderboard when it is beaten, under its own name", () => {
+  for (const boss of SOLO_BOSSES) {
+    const solo = new SoloArena(choice(boss), { level: 99 });
+    const beaten = () => solo.player!.counts?.[killCounter(SOLO_BOSS_NAMES[boss])];
+    if (boss === "wire") wakeWire(solo);
+    expect([boss, beaten()]).toEqual([boss, undefined]);
+    // The end of a fight, without playing it out.
+    (solo.battle as unknown as { win(text: string): void }).win("Won.");
+    solo.run(500);
+    expect([boss, solo.won, beaten()]).toEqual([boss, true, 1]);
+  }
 });

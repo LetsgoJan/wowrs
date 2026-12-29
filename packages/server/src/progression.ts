@@ -5,8 +5,8 @@ import {
   FFA_STREAK,
   FFA_STREAK_NOW,
   FFA_WINS,
+  KEPT_RANKINGS,
   PLACEMENT_MATCHES,
-  RANKINGS,
   RANK_KEPT,
   SECRET_FEATS,
   boardPlacesAt,
@@ -57,7 +57,7 @@ export function noteFreeForAll(loser: Ball, winner: Ball | undefined): void {
 export function noteRanks(players: readonly { name: string; feats: Feats }[], ranking: (id: string) => readonly LeaderboardRow[]): void {
   if (players.length === 0) return;
   const byName = new Map(players.map((p) => [p.name, p.feats]));
-  for (const { id } of RANKINGS) {
+  for (const { id } of KEPT_RANKINGS) {
     for (const { name, rank } of ranking(id).slice(0, RANK_KEPT)) {
       const feats = byName.get(name);
       if (feats) feats[rankFeat(id)] = Math.min(feats[rankFeat(id)] ?? RANK_KEPT, rank);

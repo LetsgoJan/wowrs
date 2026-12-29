@@ -1,8 +1,10 @@
 import {
   ARENA_MIDDLE,
   SOLO_BOSS_NAMES,
+  count,
   elementDamageMultiplier,
   insideArena,
+  killCounter,
   perElement,
   styleDamageMultiplier,
   type Bolt,
@@ -140,7 +142,7 @@ export abstract class SoloFight implements Battle {
     this.sendStings(dtMs);
   }
 
-  /** The boss is beaten: nothing hurts the player any more. */
+  /** The boss is beaten: it counts for the leaderboard, and nothing hurts the player any more. */
   protected win(text: string): void {
     this.stage = "won";
     this.marks = [];
@@ -148,7 +150,10 @@ export abstract class SoloFight implements Battle {
     this.rings = [];
     this.stings = [];
     const player = this.player();
-    if (player) player.footing = 1;
+    if (player) {
+      player.footing = 1;
+      count((player.counts ??= {}), killCounter(this.name));
+    }
     this.world.tell(this.playerId, { type: "questNews", text });
   }
 

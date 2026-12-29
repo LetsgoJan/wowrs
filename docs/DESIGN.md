@@ -2182,7 +2182,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   easy one cannot be swapped. It is never the same kind again, the kills so far are lost, and he always asks first.
 - A bounty from before the difficulties is a normal one.
 - The bounties window (see Menu) shows the kind, the difficulty, how far it is with a bar, where they live, the reward and the chance of a talisman; without a
-  bounty where the Captain is. Its Highscore button opens the ranking Bounties done (see Leaderboard).
+  bounty where the Captain is. Its Highscore button opens the ranking Total bounties (see Leaderboard).
 - How far it is also stands as the last line of the stats panel ("Harpies 4 / 10"; done: "Bounty: see the Captain"). It is saved
   with the character, and dying does not change it.
 
@@ -2714,15 +2714,18 @@ The attack on the village:
 ## Leaderboard
 - A window from the menu (the trophy) with many rankings. On the left a list of them in groups; on the right the
   chosen one. It opens on Total level.
-  - Overall: Total level, Play time, Arena rating (see Arena rating), and the XP of every element ("Fire XP", ...: its three combat styles together).
-  - Kills: All kills, and one for every kind of NPC that is not a boss ("Goblins", "Baby Giants", ...). The sea
-    monsters other than the Tide Warden only count in All kills.
+  - Overall: Total level, Play time, Arena rating (see Arena rating), the XP of every element ("Fire XP", ...: its three combat styles together), and All kills.
   - Bosses: All bosses (the kills of every boss together, also those from before this group came), then one for
     every boss: "Dragons", and "Tide Wardens": how often the player beat the Tide Warden (see Forty Paces), also when it
-    was summoned, and "Eldergrove Ancients". Boss kills also count in All kills.
+    was summoned, and "Eldergrove Ancients". Boss kills also count in All kills. Then how often each solo boss was beaten (see Solo bosses): "The Tide Hermit",
+    "The Living Wire", "The Bone Pit" (The Wrong Skeleton: the game does not tell what comes out of the pit) and
+    "A hidden boss" (The Stopped Hour, whose name is only known at its cave).
+  - Bounties: Total bounties, Easy bounties, Normal bounties and Hard bounties: those the Captain paid for.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
-  - Other: Deaths, Quests done, Bounties done (those the Captain paid for) and Coins earned.
+  - Other: Deaths, Quests done and Coins earned.
+- The kills of every kind of NPC that is not a boss are not on the leaderboard now. They are still counted, and the best
+  places in them are still kept, so that these rankings can come back later.
 - Every character is in it, accounts and guests, except the developers. In every ranking but Total level only those
   with more than 0 are in it.
 - Total level: equal total levels go by all XP together, then by name. A row shows the rank, the name, the total level
@@ -2739,6 +2742,7 @@ The attack on the village:
     developer gives itself.
   - Quests done: the quests it has finished. Play time: the total time it played. These and the XP count from the
     start; the kills, deaths, jobs and coins earned are counted from when the rankings came (they were not kept before).
+    The solo bosses and the easy, normal and hard bounties are counted from when those rankings came: bounties from before are only in the total.
 - Players in the game count as they are now, the others as they were saved. The rankings are made anew at most every
   2 seconds. On the title screen it only says to join the game first.
 
@@ -2790,7 +2794,7 @@ The attack on the village:
 - Collector (have it all):
   - High Scores: how many rankings of the leaderboard the player was in the top 100, the top 10 and the first of; for all rankings
     together (1, 5, 10 and 25 times a top 100; 1, 3, 5 and 10 times a top 10 and a first place) and per group (1, 3 and 5
-    times; Bosses and Other, which have four rankings: 1, 2 and 4 times). The best place ever counts: it stays when the player drops again.
+    times; Bounties, which has four rankings: 1, 2 and 4 times; Other, which has three: 1, 2 and 3 times). The best place ever counts: it stays when the player drops again.
   - Armoury: per element all five pieces of armour. Relics: the talisman of every element, and a secret (the Giant's Ring).
     An item counts once the player had it, however it got it (also from a trade), and stays when it is gone.
   - Fortune: 1,000, 10,000, 100,000 and 1,000,000 coins earned (see Leaderboard); a bank account, and all its 140 slots.
@@ -2888,12 +2892,15 @@ None now.
     surfaces once an hour, walks a fixed way and passes three banks where players climb aboard. The fight is on her moving shell. A player who
     stands on a steam vent plugs it. There is always one more vent open than there are players: with all others plugged, the pressure
     bursts the last one, a plate flies off and the core can be hurt for 10 seconds. Every lost plate leaves less ground to stand on.
+    It leaves the Caldera Boots (feet): super hot floor does half the damage to who wears them.
   - The Hollow Gale (air): a boss nobody can see, in the Sea of Grass of the Great Plain. Only the tall grass that bends shows where it is, and grass it
     walked over stays flat and shows nothing any more. Holding a kite in the wind for 60 seconds wakes it. In the fight the kite keeps pointing at it;
     who holds it cannot attack, and can hand it over. Fire burns the grass away.
+    It leaves the Gale Boots (feet): who wears them does not walk slower while shooting.
   - The Rolling Mountain (earth): a great round rock on a slab that hangs in balance, on a new ledge on the Eastern Shelf of Stonecrown. It wakes when the players
     keep the slab level for 10 seconds. Their weight tilts the slab, and the rock rolls to the lowest side: so they steer it into the stone teeth
     at the edge, and each crash breaks off a layer. The pieces stay on the slab and have weight too. Inside is a quick, angry pangolin.
+    It leaves the Mountain Gauntlets (hands): who wears them and has stood still for 2 seconds takes 20% less damage, until it walks.
 - The Uncast: a future lava minigame for a group (not an open world boss), in the old forge in the Ember Vale. Players fill the crucible together with iron
   bars of the smelting job. The living metal cannot be hurt while it is liquid; with gates in the channels (E) the players choose the mould it flows into, and it rises
   in that form: a hammer, a serpent or a bell. A defeated form breaks its mould. The mould of the man is always last: small, with the

@@ -59,11 +59,13 @@ describe("the progression board", () => {
   });
 
   it("counts how many rankings a character was high in, by its best place", () => {
-    const feats = { [rankFeat("kills")]: 1, [rankFeat("kill:Goblin")]: 7, [rankFeat("kill:Wolf")]: 60, [rankFeat("deaths")]: 10 };
-    const [all, , kills] = sub(facts({ feats }), "High Scores").kids;
+    const feats = { [rankFeat("kills")]: 1, [rankFeat("bounties")]: 1, [rankFeat("bounties:easy")]: 7, [rankFeat("bounties:hard")]: 60, [rankFeat("kill:Goblin")]: 1 };
+    const scores = sub(facts({ feats }), "High Scores").kids;
+    expect(scores.map((k) => k.name)).toEqual(["All rankings", "Overall", "Bosses", "Bounties", "Jobs", "Other"]);
+    const [all, , , bounties] = scores; // a ranking that is not shown does not count
     expect(all.kids.map((k) => k.now)).toEqual([1, 1, 1]);
-    expect(all.kids.map((k) => k.kids[0].now)).toEqual([4, 3, 1]);
-    expect(kills.kids.map((k) => `${k.name} ${k.state}, ${k.kids[0].name} ${k.kids[0].state}`)).toEqual(["Top 100 done, 3× done", "Top 10 done, 3× busy", "#1 done, 3× open"]);
+    expect(all.kids.map((k) => k.kids[0].now)).toEqual([4, 3, 2]);
+    expect(bounties.kids.map((k) => `${k.name} ${k.state}, ${k.kids[0].name} ${k.kids[0].state}`)).toEqual(["Top 100 done, 2× done", "Top 10 done, 2× done", "#1 done, 2× open"]);
   });
 
   it("does not tell what a secret is until it is found", () => {
@@ -84,8 +86,6 @@ describe("the progression board", () => {
 
   it("has every land around the town, explored when all its places were found", () => {
     expect(sub(facts(), "Lands").kids.map((k) => k.name)).toEqual([...BOARD_LANDS]);
-  });
-
     const marsh = (names: string[]) => {
       const node = sub(facts({ feats: Object.fromEntries(names.map((n) => [placeFeat(n), 1])) }), "Lands").kids[3];
       expect(node.kids).toEqual([]);
@@ -96,6 +96,8 @@ describe("the progression board", () => {
     expect(marsh(["Delta Marsh"])).toEqual([0, 4, "busy"]);
     expect(marsh(["Delta Marsh", ...places.slice(1)])).toEqual([3, 4, "busy"]);
     expect(marsh(places)).toEqual([4, 4, "done"]);
+  });
+
   it("goes by the best rating for the leagues, only after the placement matches", () => {
     const leagues = (f: Partial<ProgressionFacts>) => states(chain(sub(facts(f), "Ranked").kids[0]));
     expect(leagues({ arena: { rating: 1100, wins: 2, losses: 0, draws: 0 } })[0]).toBe("Silver open");
@@ -111,8 +113,6 @@ describe("the places of the board", () => {
     }
     expect(boardPlacesAt("frelyord", 8500, 9700)).toEqual([]);
   });
-});
-
 
   it("are all places with scenery that lie in a land", () => {
     const missing = TOWN_SCENERY.filter(([, [x, y]]) => {
@@ -121,6 +121,8 @@ describe("the places of the board", () => {
     });
     expect(missing.map(([name]) => name)).toEqual([]);
   });
+});
+
 it("reads saved feats back with only what is right", () => {
   expect(parseFeats({ [FFA_STREAK]: 3, "place:Eldergrove": 1, "place:Nowhere": 1, beatDev: -1, "item:fish": 1, "rank:kills": 2.5 })).toEqual({ [FFA_STREAK]: 3, "place:Eldergrove": 1 });
   expect(parseFeats(null)).toEqual({});

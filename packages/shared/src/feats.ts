@@ -4,7 +4,7 @@ import { TILE_SIZE } from "./constants";
 import { GROVE } from "./eldergroveBoss";
 import { ITEM_TYPES, type ItemType } from "./inventory";
 import type { MapId } from "./maps";
-import { RANKINGS } from "./rankings";
+import { KEPT_RANKINGS } from "./rankings";
 import { TALISMANS } from "./shop";
 import { zoneAt } from "./zones";
 
@@ -142,7 +142,7 @@ const FEAT_IDS: ReadonlySet<string> = new Set([
   ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat),
   ...COLLECTED_ITEMS.map(itemFeat),
   ...[...BOUNTY_DIFFICULTIES, ...BOARD_BOUNTIES].map(bountyFeat),
-  ...RANKINGS.map((r) => rankFeat(r.id)),
+  ...KEPT_RANKINGS.map((r) => rankFeat(r.id)),
 ]);
 
 /** Reads saved feats: only whole numbers above 0, of feats that exist. */

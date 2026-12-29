@@ -174,9 +174,11 @@ const PICTURES = {
     s.poly([-0.7, -0.85, 0.55, -0.85, 0.8, -0.6, 0.55, -0.3, -0.7, -0.3], "#9ea7ad");
   },
   cup: (s) => cup(s),
-  cupKills: (s) => {
+  cupBounties: (s) => {
     cup(s);
-    skull(s, 0, -0.42, 0.36);
+    s.circle(0, -0.42, 0.28, "#b5402f");
+    s.circle(0, -0.42, 0.18, "#fff");
+    s.circle(0, -0.42, 0.09, "#b5402f");
   },
   cupBosses: (s) => {
     cup(s, "#c98a4b");

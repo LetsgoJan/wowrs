@@ -89,7 +89,7 @@ describe("the Captain", () => {
     const own = world.ownState("a")!;
     expect(own.dialog!.options).toEqual(CHOICES);
     expect(world.possessions("a")!.coins).toBe(5 + HARPY_COINS);
-    expect(world.progress("a")!.counts).toEqual({ coinsEarned: HARPY_COINS, bounties: 1 });
+    expect(world.progress("a")!.counts).toEqual({ coinsEarned: HARPY_COINS, bounties: 1, "bounties:normal": 1 });
     expect(world.progress("a")!.feats).toMatchObject({ "bounty:normal": 1, "bounty:Harpy": 1 });
     expect(own.bounty).toBeUndefined();
     expect(own.events).toContainEqual({ type: "coins", coins: HARPY_COINS });
