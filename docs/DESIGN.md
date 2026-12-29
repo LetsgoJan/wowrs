@@ -1832,7 +1832,7 @@ combat style. Armour does nothing yet and is not shown.
     deals +25% to, the combat triangle in which each style deals +30% to the next, and where to go at which average level:
     1+ around the town, 20+ the Driftmoor Coast, 30+ Frelyord, 40+ the mountains, and 60+ the final boss (the Eldergrove Ancient).
     It fits in the window without scrolling on a laptop screen.
-  - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
+  - Wiki: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars, equipment and creatures); a link goes back to the list, another one to the next topic. The numbers come
     from the game rules. It does not give away the solutions of a quest.
     The topic Equipment shows all talismans with the chance of one per bounty, and elemental armour with its drop rates, but leaves out the Giant's Ring.
