@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BOUNTY_DIFFICULTIES, BOUNTY_KILLS, BOUNTY_KINDS, BOUNTY_RARE_KILLS, bountyKind, bountyReward, easierBounties, parseBounty, pickBounty, type BountyDifficulty } from "./bounties";
+import { BOUNTY_DIFFICULTIES, BOUNTY_KILLS, BOUNTY_KINDS, BOUNTY_RARE_KILLS, bountyKind, bountyReward, bountyTalisman, easierBounties, parseBounty, pickBounty, type BountyDifficulty } from "./bounties";
 import { MAPS } from "./maps";
 import { NPC_TYPES } from "./npcs";
 
@@ -47,6 +47,20 @@ describe("the kinds of the bounties", () => {
       "in Eldergrove, and in Frelyord in The Thornwood",
       "in Delta Marsh",
     ]);
+  });
+});
+
+describe("the talisman of a bounty", () => {
+  it("comes 1 in 100 times with an easy one, 1 in 25 with a normal one and 1 in 5 with a hard one", () => {
+    for (const [difficulty, chance] of [["easy", 0.01], ["normal", 0.04], ["hard", 0.2]] as const) {
+      expect(bountyTalisman(difficulty, chance - 1e-6, 0), difficulty).not.toBeNull();
+      expect(bountyTalisman(difficulty, chance + 1e-6, 0), difficulty).toBeNull();
+    }
+  });
+
+  it("is a random one, each as likely as the others", () => {
+    const got = Array.from({ length: 30 }, (_, i) => bountyTalisman("hard", 0, (i + 0.5) / 30));
+    for (const item of ["waterTalisman", "fireTalisman", "natureTalisman"]) expect(got.filter((i) => i === item), item).toHaveLength(10);
   });
 });
 

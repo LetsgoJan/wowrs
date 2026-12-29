@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, bountyReward, type Bounty } from "@prymoris/shared";
+import { BALL_RADIUS, BARRACKS, BARRACKS_MAP, BOUNTY_KILLS, CAPTAIN, CAPTAIN_PLACE, NPC_TYPES, TICK_MS, bountyKind, bountyReward, emptyBank, emptyInventory, type Bank, type Bounty, type Inventory } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import { openMap } from "./testBalls";
 import { parseProgress, serializeProgress } from "./progress";
@@ -12,11 +12,11 @@ const CHOICES = ["Give me an easy bounty", "Give me a normal bounty", "Give me a
 const harpies = (kills: number): Bounty => ({ npc: "Harpy", difficulty: "normal", spawns: Array.from({ length: kills }, (_, i) => `town:${i},0`) });
 
 /** The real inside of the barracks, with Alice next to the Captain. */
-function setup(more: { bounty?: Bounty; away?: boolean } = {}) {
-  const world = new World(() => 0, BARRACKS_MAP, "barracks");
+function setup(more: { bounty?: Bounty; away?: boolean; random?: () => number; inventory?: Inventory; bank?: Bank } = {}) {
+  const world = new World(more.random ?? (() => 0), BARRACKS_MAP, "barracks");
   world.spawnQuestNpcs();
   const position = more.away ? BARRACKS.inside.arrive : { x: CAPTAIN_PLACE.x + 25, y: CAPTAIN_PLACE.y };
-  const progress = { ...parseProgress("{}", "fire"), mapId: "barracks" as const, coins: 5, position, ...(more.bounty ? { bounty: more.bounty } : {}) };
+  const progress = { ...parseProgress("{}", "fire"), mapId: "barracks" as const, coins: 5, position, ...(more.bounty ? { bounty: more.bounty } : {}), ...(more.inventory ? { inventory: more.inventory } : {}), ...(more.bank ? { bank: more.bank } : {}) };
   world.addPlayer("a", "Alice", { progress });
   return world;
 }
@@ -97,6 +97,34 @@ describe("the Captain", () => {
     expect(world.ownState("a")!.bounty!.spawns.length).toBe(0);
     talk(world);
     expect(world.possessions("a")!.coins).toBe(5 + HARPY_COINS);
+  });
+});
+
+describe("the talisman of a bounty", () => {
+  const full = (): Inventory => emptyInventory().map(() => "fish");
+  /** Collects the coins of a done normal bounty with this luck; what the Captain says and what the player has then. */
+  function collect(luck: number, more: { inventory?: Inventory; bank?: Bank } = {}) {
+    const world = setup({ bounty: harpies(BOUNTY_KILLS), random: () => luck, ...more });
+    const { text } = talk(world);
+    const { inventory, coins } = world.possessions("a")!;
+    const has = (items: readonly unknown[]) => items.includes("waterTalisman");
+    return { text, coins, inventory: has(inventory), bank: has((world.progress("a")!.bank ?? []).map((s) => s?.item)) };
+  }
+
+  it("comes with the coins, with some luck", () => {
+    expect(collect(0.039)).toEqual({ text: `10 Harpies less. Well done! Here are your ${HARPY_COINS} coins. And there is more: a Water Talisman, for you! Do you want another bounty?`, coins: 5 + HARPY_COINS, inventory: true, bank: false });
+    expect(collect(0.041)).toEqual({ text: `10 Harpies less. Well done! Here are your ${HARPY_COINS} coins. Do you want another bounty?`, coins: 5 + HARPY_COINS, inventory: false, bank: false });
+  });
+
+  it("goes into the bank when the inventory is full, and is lost without room in either", () => {
+    expect(collect(0, { inventory: full(), bank: emptyBank() })).toMatchObject({ text: expect.stringContaining("it is in your bank"), inventory: false, bank: true });
+    expect(collect(0, { inventory: full() })).toMatchObject({ text: expect.stringContaining("no room"), coins: 5 + HARPY_COINS, inventory: false, bank: false });
+  });
+
+  it("does not come before the bounty is done", () => {
+    const world = setup({ bounty: harpies(BOUNTY_KILLS - 1) });
+    talk(world);
+    expect(world.possessions("a")!.inventory).not.toContain("waterTalisman");
   });
 });
 

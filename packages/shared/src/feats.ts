@@ -1,11 +1,11 @@
 import { ARMOUR_ITEMS } from "./armour";
-import { TALISMAN_DROPS } from "./bosses";
 import { BOUNTY_DIFFICULTIES } from "./bounties";
 import { TILE_SIZE } from "./constants";
 import { GROVE } from "./eldergroveBoss";
 import { ITEM_TYPES, type ItemType } from "./inventory";
 import type { MapId } from "./maps";
 import { RANKINGS } from "./rankings";
+import { TALISMANS } from "./shop";
 import { zoneAt } from "./zones";
 
 /**
@@ -31,7 +31,7 @@ export const rankFeat = (ranking: string): string => `rank:${ranking}`;
 export const RANK_KEPT = 100;
 
 /** The items that the board is about: the elemental armour, the talismans and the Giant's Ring. */
-export const COLLECTED_ITEMS: readonly ItemType[] = ITEM_TYPES.filter((i) => ARMOUR_ITEMS.some((a) => a === i) || i in TALISMAN_DROPS || i === "giantsRing");
+export const COLLECTED_ITEMS: readonly ItemType[] = ITEM_TYPES.filter((i) => ARMOUR_ITEMS.some((a) => a === i) || i in TALISMANS || i === "giantsRing");
 
 /** The lands around the town, each a zone. */
 export const BOARD_LANDS = [

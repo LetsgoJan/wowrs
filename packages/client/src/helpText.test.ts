@@ -45,9 +45,8 @@ describe("the topics", () => {
     const equipment = topic("Equipment");
     for (const item of ITEM_TYPES.filter((i) => equipmentSlotOf(i) && i !== "giantsRing")) expect(equipment, item).toContain(`{"item":"${item}"}`);
     expect(equipment).not.toMatch(/giantsRing|Giant's Ring/);
-    expect(equipment).toContain('"+10% water damage","Tide Warden","1.25% (1 in 80)"');
-    expect(equipment).toContain('"Dragon","0.5% (1 in 200)"');
-    expect(equipment).toContain('"Eldergrove Ancient","20% (1 in 5)"');
+    expect(equipment).toContain('"+10% water damage"');
+    for (const row of ['["Easy","1% (1 in 100)"]', '["Normal","4% (1 in 25)"]', '["Hard","20% (1 in 5)"]']) expect(equipment).toContain(row);
     for (const { name } of NPC_TYPES) expect(equipment).toContain(`"text":"${name}"`);
     expect(equipment).toContain('"text":"Baby Goblin"},"1",{"icon":{"element":"earth"},"text":"Earth"},"0.2%"');
     expect(equipment).toContain('"text":"Dragon"},"120",{"icon":{"element":"fire"},"text":"Fire or Lava"},"24%"');

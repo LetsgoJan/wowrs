@@ -844,7 +844,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - Attacks from outside the grove do no damage to the boss, its branches and the creatures.
 - Reset: when no player is left in the grove (dead or gone), the creatures, branches and bullets are gone and it walks back to the middle, in phase 1 with full health.
   Until it is there nothing can hurt it (the blue circle of evading). It stays awake: the fight begins again when a player is in the grove. The Ancient Ents only come back after it was defeated.
-- Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places. It leaves a Nature Talisman 1 in 5 times (see Inventory and coins).
+- Defeated: 5 minutes later the tree sleeps in the grove again, with three new Ancient Ents on new places.
 - When the server restarts, it begins with the tree asleep.
 
 ### Solo bosses
@@ -1225,8 +1225,7 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
   It is ranged; its breath hits everybody who fights it: every 2 seconds it shoots one projectile with the full 120
   at each of them within its reach (its target and every player that damaged it; not split, like the Hydra), with the elemental bonus per target, and burns: 40 damage per second for 4 seconds
   (a new hit restarts the burn). It shoots twice as far as other ranged NPCs: its projectiles fly 520 units, and it
-  stands 460 units from its target; its leash range (800) is long enough for that. It leaves a Fire Talisman 1 in 200 times (see
-  Inventory and coins).
+  stands 460 units from its target; its leash range (800) is long enough for that.
 - Hydra: many heads. Its swing is no fan but goes all around it: everybody within its reach takes its full attack.
 
 ### NPC behaviour
@@ -1836,7 +1835,7 @@ combat style. Armour does nothing yet and is not shown.
   - Detailed: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars, equipment and creatures); a link goes back to the list, another one to the next topic. The numbers come
     from the game rules. It does not give away the solutions of a quest.
-    The topic Equipment shows all talismans and elemental armour with their drop rates, but leaves out the Giant's Ring.
+    The topic Equipment shows all talismans with the chance of one per bounty, and elemental armour with its drop rates, but leaves out the Giant's Ring.
 
 ### Tutorial tasks
 - Right below the menu (below the "Save progress" button of guests, when it is there) a task list in the style of the
@@ -2062,15 +2061,13 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   Letting go anywhere else, or on its own slot, changes nothing. So a click on an item counts when the button is let go. It
   works the same with the shop, the bank or the General Store open. The order is saved with the character.
 - Water Talisman: who wears it (see Equipment) deals 10% more damage with water, on top of the elemental
-  bonus. Its only source is the Tide Warden (see Quests): 1 in 80 every time he is beaten. It is
+  bonus. It is
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
-- Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. Its only source is the Dragon: 1 in 200
-  every time it is defeated, for one of the players who fought it (dealt it damage and are still on the map), chosen at
-  random. That player is told so, and the others who got it. It goes into the inventory, or into the bank when that is full;
-  without room in either it is lost. It is drawn as a flame in a gold disc on a cord.
-- Nature Talisman: the same for nature. Its only source is the Eldergrove Ancient: 1 in 5 every time it is defeated, one for one of
-  the players who fought it, in the same way. It is drawn as a green leaf in a wooden disc on a cord. All talismans are worn as an
+- Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. It is
+  drawn as a flame in a gold disc on a cord.
+- Nature Talisman: the same for nature. It is drawn as a green leaf in a wooden disc on a cord. All talismans are worn as an
   amulet, so a player wears only one of them at a time.
+- The only source of the talismans is finishing a bounty (see Bounties). Bosses do not leave them.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
   Coins come from handing in job items (see Jobs) and selling armour in the General Store and bounties (see Bounties), and are spent in the Wizard's
   shop and at the bank.
@@ -2152,11 +2149,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - A bounty is to defeat a number of NPCs of one kind. The Captain gives one on request; a player has at most one at a time.
 - The player chooses how hard it is. The level of the NPC says for which it is; they overlap:
 
-  | Bounty | Levels of the NPCs | Reward: of the health of the NPCs together, in coins |
-  |---|---|---|
-  | Easy | 1 to 38 | 10% |
-  | Normal | 30 to 61 | 10% |
-  | Hard | 52 to 93 | 20% |
+  | Bounty | Levels of the NPCs | Reward: of the health of the NPCs together, in coins | Chance of a talisman |
+  |---|---|---|---|
+  | Easy | 1 to 38 | 10% | 1 in 100 |
+  | Normal | 30 to 61 | 10% | 1 in 25 |
+  | Hard | 52 to 93 | 20% | 1 in 5 |
 
 - All kinds of NPCs of these levels, on both maps, except bosses, the Giant and NPCs that do not respawn. How many live in the
   world (both maps together) decides what he asks:
@@ -2177,10 +2174,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   counted, or after the last) does not.
 - The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).
   Talking to the Captain pays it, and he has a new one right away.
+- With the coins comes, with the chance in the table, one talisman: a random one of the three (see Inventory and coins), each as likely as the others.
+  It goes into the inventory, or into the bank when that is full; without room in either it is lost. The Captain says so.
 - A bounty cannot be skipped, only swapped for an easier one: a hard one for a normal or an easy one, a normal one for an easy one. An
   easy one cannot be swapped. It is never the same kind again, the kills so far are lost, and he always asks first.
 - A bounty from before the difficulties is a normal one.
-- The bounties window (see Menu) shows the kind, the difficulty, how far it is with a bar, where they live and the reward; without a
+- The bounties window (see Menu) shows the kind, the difficulty, how far it is with a bar, where they live, the reward and the chance of a talisman; without a
   bounty where the Captain is. Its Highscore button opens the ranking Bounties done (see Leaderboard).
 - How far it is also stands as the last line of the stats panel ("Harpies 4 / 10"; done: "Bounty: see the Captain"). It is saved
   with the character, and dying does not change it.
@@ -2585,11 +2584,9 @@ The attack on the village:
   no damage until both are beaten. These sailors are lava, not water: nature is the best element against him, but the worst against
   them, so the player has to switch. They are faster than a player (200), so nobody outruns them.
 - When he is beaten the player goes on to the next step.
-- Every time he is beaten, also when he was summoned, he leaves a Water Talisman with a chance of 1 in 80 (see Inventory and coins).
-  It goes into the inventory, or into the bank when that is full; without room in either it is lost, and the player is told so.
 - Nobody respawns. The battle is lost when the player dies, recalls or disconnects. Who dies starts again in the town, as always. The player can then fetch another crate from the hold, and the battle begins again from the first wave.
 - Summon the Warden: a player that finished the quest finds an empty village, with a lantern on the pier. E there begins the same battle again, with the same black screen
-  ("Press E to summon the Warden"), as often as it wants. The only new reward is the XP of the fight, and the chance of a Water Talisman.
+  ("Press E to summon the Warden"), as often as it wants. The only new reward is the XP of the fight.
 
   | Sea monster | Radius | Max health | Attack | Speed | Element level | Combat style |
   |---|---|---|---|---|---|---|

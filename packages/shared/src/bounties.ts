@@ -2,6 +2,7 @@ import { isBoss } from "./bosses";
 import { tileCenter } from "./map";
 import { MAPS } from "./maps";
 import { NPC_TYPES } from "./npcs";
+import { TALISMAN_ITEMS } from "./shop";
 import { placeNameAt } from "./zones";
 
 /**
@@ -13,11 +14,11 @@ import { placeNameAt } from "./zones";
 export const BOUNTY_DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export type BountyDifficulty = (typeof BOUNTY_DIFFICULTIES)[number];
 
-/** The levels of the NPCs of each difficulty (they overlap), and the reward in coins: a percentage of the health of all the NPCs together. */
-export const BOUNTY_RULES: Record<BountyDifficulty, { min: number; max: number; rewardPercent: number }> = {
-  easy: { min: 1, max: 38, rewardPercent: 10 },
-  normal: { min: 30, max: 61, rewardPercent: 10 },
-  hard: { min: 52, max: 93, rewardPercent: 20 },
+/** The levels of the NPCs of each difficulty (they overlap), and the reward: coins, a percentage of the health of all the NPCs together, and the chance of a talisman. */
+export const BOUNTY_RULES: Record<BountyDifficulty, { min: number; max: number; rewardPercent: number; talismanChance: number }> = {
+  easy: { min: 1, max: 38, rewardPercent: 10, talismanChance: 1 / 100 },
+  normal: { min: 30, max: 61, rewardPercent: 10, talismanChance: 1 / 25 },
+  hard: { min: 52, max: 93, rewardPercent: 20, talismanChance: 1 / 5 },
 };
 
 /** How many different NPCs of a common kind, and how many of a rare kind (the same one may count again). */
@@ -110,6 +111,11 @@ export function bountyKind(npc: string): BountyKind | undefined {
 /** The coins for a whole bounty. */
 export function bountyReward(kind: BountyKind, difficulty: BountyDifficulty): number {
   return Math.round((kind.kills * kind.maxHealth * BOUNTY_RULES[difficulty].rewardPercent) / 100);
+}
+
+/** The talisman that comes with the coins of a bounty, each as likely as the others, or null: mostly there is none. Both numbers are random, in [0, 1). */
+export function bountyTalisman(difficulty: BountyDifficulty, luck: number, which: number): (typeof TALISMAN_ITEMS)[number] | null {
+  return luck < BOUNTY_RULES[difficulty].talismanChance ? TALISMAN_ITEMS[Math.floor(which * TALISMAN_ITEMS.length)] : null;
 }
 
 /** The difficulties that a bounty can be swapped for: only easier ones, the hardest of them first. */

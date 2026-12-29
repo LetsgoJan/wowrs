@@ -79,6 +79,8 @@ export function useHint(item: ItemType): string | null {
 
 /** Who wears a talisman deals this much more damage with its element. */
 export const TALISMAN_PERCENT = 10;
+/** The talismans: a reward of bounties (see BOUNTY_RULES). */
+export const TALISMAN_ITEMS = ["waterTalisman", "fireTalisman", "natureTalisman"] as const satisfies readonly PlainItem[];
 /** The talismans and their element. */
 export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "water", fireTalisman: "fire", natureTalisman: "nature" };
 

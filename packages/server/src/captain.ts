@@ -7,12 +7,17 @@ import {
   CAPTAIN_PLACE,
   COINS_EARNED,
   ELEMENTS,
+  ITEMS,
   TALK_HINT,
+  addItem,
+  addToBank,
   bountyFeat,
   bountyKind,
   bountyReward,
+  bountyTalisman,
   count,
   easierBounties,
+  emptyInventory,
   emptyStyleXp,
   pickBounty,
   plural,
@@ -102,11 +107,22 @@ export class Captain implements Quest {
     count((player.counts ??= {}), COINS_EARNED, coins);
     count(player.counts, BOUNTIES_DONE);
     this.world.tell(player.id, { type: "coins", coins });
+    const talisman = this.giveTalisman(player, difficulty);
     return {
       speaker: CAPTAIN,
-      text: `${kind.kills} ${plural(kind.npc)} less. Well done! Here are your ${coins} coins. Do you want another bounty?`,
+      text: `${kind.kills} ${plural(kind.npc)} less. Well done! Here are your ${coins} coins.${talisman} Do you want another bounty?`,
       options: this.choices(player),
     };
+  }
+
+  /** With some luck a talisman comes with the coins, in the inventory, or in the bank when that is full. Returns what the Captain says about it. */
+  private giveTalisman(player: Ball, difficulty: BountyDifficulty): string {
+    const item = bountyTalisman(difficulty, this.world.random(), this.world.random());
+    if (!item) return "";
+    const { name } = ITEMS[item];
+    if (addItem((player.inventory ??= emptyInventory()), item)) return ` And there is more: a ${name}, for you!`;
+    if (player.bank && addToBank(player.bank, item)) return ` And there is more: a ${name}! Your inventory is full, so it is in your bank.`;
+    return ` There was a ${name} for you too, but you have no room for it, so it goes to someone else.`;
   }
 }
 

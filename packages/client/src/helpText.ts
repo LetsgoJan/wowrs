@@ -4,8 +4,10 @@ import {
   ANCIENT_WAKE_MS,
   ARMOUR_DROP_LEVELS,
   ARMOUR_PIECES,
+  BOUNTY_DIFFICULTIES,
   BOUNTY_KILLS,
   BOUNTY_RARE_KILLS,
+  BOUNTY_RULES,
   BULLET_DAMAGE,
   CHAT_HISTORY,
   CHAT_INTERVAL_MS,
@@ -47,7 +49,7 @@ import {
   MUD_SLOW_PERCENT,
   SNOW_SLOW_PERCENT,
   SUPER_HOT_FLOOR_DAMAGE_PERCENT,
-  TALISMAN_DROPS,
+  TALISMAN_ITEMS,
   TALISMAN_PERCENT,
   TALISMANS,
   armourItem,
@@ -254,13 +256,8 @@ function creatureTable(types: readonly NpcType[]): HelpBlock {
 /** A chance as a percentage: "1.25%". */
 const percent = (chance: number) => `${Number((chance * 100).toFixed(2))}%`;
 
-/** The talismans, with the boss that leaves each and how often. */
-function talismanRows(): HelpTable["rows"] {
-  return (Object.keys(TALISMAN_DROPS) as (keyof typeof TALISMAN_DROPS)[]).map((item) => {
-    const { boss, chance } = TALISMAN_DROPS[item];
-    return [{ icon: { item }, text: ITEMS[item].name }, `+${TALISMAN_PERCENT}% ${TALISMANS[item]} damage`, boss, `${percent(chance)} (1 in ${Math.round(1 / chance)})`];
-  });
-}
+/** A chance both ways: "4% (1 in 25)". */
+const oneIn = (chance: number) => `${percent(chance)} (1 in ${Math.round(1 / chance)})`;
 
 /** Every creature that drops armour, with the element of that armour and how often, the lowest level first. */
 function armourDropRows(): HelpTable["rows"] {
@@ -404,7 +401,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     blocks: [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
       "You get coins for the items of the jobs. Creatures do not drop coins.",
-      `The Captain in the barracks, in the north-west of the town, pays you for hunting: choose an easy, normal or hard bounty, and he asks you to defeat ${BOUNTY_KILLS} different creatures of one kind. Each one counts only once. Of rare creatures you defeat ${BOUNTY_RARE_KILLS}, and the same one may count again. Every one that counts gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins, and a hard bounty pays double. How far you are stands below your health and under Bounties in the menu. Is it too hard? Then swap it for an easier one. An easy bounty cannot be swapped.`,
+      `The Captain in the barracks, in the north-west of the town, pays you for hunting: choose an easy, normal or hard bounty, and he asks you to defeat ${BOUNTY_KILLS} different creatures of one kind. Each one counts only once. Of rare creatures you defeat ${BOUNTY_RARE_KILLS}, and the same one may count again. Every one that counts gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins, and a hard bounty pays double. With some luck you get a talisman too. How far you are stands below your health and under Bounties in the menu. Is it too hard? Then swap it for an easier one. An easy bounty cannot be swapped.`,
       {
         keys: "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
         touch: "Tap an item to use it, or drag it to another slot. Hold your finger on it to read what it does and to drop it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
@@ -418,7 +415,9 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       "Click a piece of equipment in your inventory to put it on. It only works while you wear it, and you need no level for it. When several players fought a creature, a drop goes to a random one of them.",
       { heading: "Talismans" },
       "You wear a talisman as an amulet, so only one at a time.",
-      { table: { head: ["Talisman", "Effect", "Dropped by", "Drop rate"], rows: talismanRows() } },
+      { table: { head: ["Talisman", "Effect"], rows: TALISMAN_ITEMS.map((item) => [{ icon: { item }, text: ITEMS[item].name }, `+${TALISMAN_PERCENT}% ${TALISMANS[item]} damage`]) } },
+      "You can get one when you finish a bounty: the Captain in the barracks gives it to you along with the coins. The harder the bounty, the better the chance. Which talisman it is, is random.",
+      { table: { head: ["Bounty", "Chance of a talisman"], rows: BOUNTY_DIFFICULTIES.map((d) => [capitalize(d), oneIn(BOUNTY_RULES[d].talismanChance)]) } },
       { heading: "Elemental armour" },
       `Each piece you wear gives 1 armour against opponents of its element. You can mix the elements. More armour means less damage: ${[5, 25, 50, 100].map((n) => `${n} armour takes off ${armourPercentText(n)}`).join(", ")}. Your equipment shows how much you have.`,
       { heading: "The forge" },

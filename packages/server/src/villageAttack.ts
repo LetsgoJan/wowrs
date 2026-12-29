@@ -7,13 +7,9 @@ import {
   MAUD_DOOR,
   MELEE_INTERVAL_MS,
   MOVE_SPEED,
-  TALISMAN_DROPS,
   TIDE_BRUTE,
   TIDE_WARDEN,
   WARDEN_PLACE,
-  addItem,
-  addToBank,
-  emptyInventory,
   perElement,
   type CalledNpcType,
   type Element,
@@ -239,21 +235,7 @@ export class VillageAttack implements Battle {
     this.tell("The Tide Warden falls apart into salt water. Nobody in the village makes a sound.");
     const s = this.player()?.quests?.fortyPaces;
     if (s?.step === STEP.haul) s.step = STEP.confession;
-    if (this.world.random() < TALISMAN_DROPS.waterTalisman.chance) this.dropTalisman();
     this.end();
-  }
-
-  /** It goes into the inventory, or into the bank when that is full. */
-  private dropTalisman(): void {
-    const player = this.player();
-    if (!player) return;
-    if (addItem((player.inventory ??= emptyInventory()), "waterTalisman")) {
-      this.tell("Something blue stays behind in the wet sand. You found a Water Talisman!");
-    } else if (player.bank && addToBank(player.bank, "waterTalisman")) {
-      this.tell("You found a Water Talisman! Your inventory is full: it is in your bank.");
-    } else {
-      this.tell("The Tide Warden left a Water Talisman, but you have no room for it, and the sea takes it back.");
-    }
   }
 
   private end(): void {

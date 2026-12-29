@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { allStyles, npcStyle } from "@prymoris/shared";
-import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAPS, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TALISMAN_DROPS, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyBank, emptyInventory, perElement, terrainAtPoint, xpForLevel, type Bank, type CalledNpcType, type Inventory } from "@prymoris/shared";
+import { BATTLE_MAP, DROWNED_SAILOR, ELEMENTS, HOMECOMING_SPOTS, LANDING_PLACES, MAUD, MOVE_SPEED, NO_INPUT, RECALL_MS, SCREEN_FADE_MS, SEA_MONSTER_NAMES, STRONG_DAMAGE_MULTIPLIER, SUMMON_PLACE, TIDE_WARDEN, VILLAGE_PLACE, countItem, elementDamageMultiplier, emptyInventory, perElement, terrainAtPoint, xpForLevel, type CalledNpcType, type Inventory } from "@prymoris/shared";
 import { STEP, startFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { Game } from "./game";
 import { parseProgress } from "./progress";
 import { holdKeys } from "./testKeys";
 import { beside, questPlayer } from "./testQuest";
-import { testPlayer } from "./testBalls";
 import { CENTER, testWorld } from "./testWorld";
 import { FIRST_WAVE, QUIET_MS, SEA_MONSTER_TYPES, VillageAttack, WARDEN_PHASES, WARDEN_SAILOR_TYPE, WARDEN_TYPE } from "./villageAttack";
 import { World } from "./world";
@@ -326,34 +325,6 @@ describe("the attack on the village", () => {
     expect(best).toBe("nature");
     expect([elementDamageMultiplier(best, WARDEN_SAILOR_TYPE.element), elementDamageMultiplier(WARDEN_SAILOR_TYPE.element, best)]).toEqual([1, STRONG_DAMAGE_MULTIPLIER]);
     expect(WARDEN_SAILOR_TYPE.speed).toBeGreaterThan(MOVE_SPEED);
-  });
-});
-
-describe("the Water Talisman", () => {
-  /** Beats the Tide Warden with this luck, with these items; returns what the player has then. */
-  function loot(random: number, inventory?: Inventory, bank?: Bank) {
-    const player = { ...testPlayer("a", VILLAGE_PLACE.x, VILLAGE_PLACE.y), ...(inventory ? { inventory } : {}), ...(bank ? { bank } : {}) };
-    let attack!: VillageAttack;
-    const world = new World(() => random, MAPS.town, "town", (w) => [(attack = new VillageAttack({ ...w, ball: (id) => (id === "a" ? player : w.ball(id)) }, "a"))]);
-    attack.start();
-    for (let i = 0; i < 2000 && attack.isOn(); i++) {
-      for (const b of world.snapshot()) if (b.isNpc && !b.shielded) world.damage(b.id, b.name === TIDE_WARDEN ? PHASE_DAMAGE : 1e6);
-      world.tick(50);
-    }
-    expect(attack.isOn()).toBe(false);
-    return player;
-  }
-  const full = () => emptyInventory().map(() => "fish" as const);
-
-  it("is a drop of 1 in 80 of the Tide Warden", () => {
-    expect(TALISMAN_DROPS.waterTalisman.chance).toBe(1 / 80);
-    expect(loot(0.0124).inventory).toContain("waterTalisman");
-    expect(loot(0.0126, emptyInventory()).inventory).not.toContain("waterTalisman");
-  });
-
-  it("goes into the bank when the inventory is full", () => {
-    expect(loot(0, full(), emptyBank()).bank).toContainEqual({ item: "waterTalisman", count: 1 });
-    expect(loot(0, full(), emptyBank().map(() => ({ item: "fish", count: 1 }))).inventory).toEqual(full());
   });
 });
 

@@ -11,6 +11,7 @@ describe("the bounties window", () => {
       "You find them in Stonecrown and The Great Plain.",
       "Each one counts only once: look for another one every time.",
       "Reward: 650 coins, and 325 extra XP for every one that counts.",
+      "When it is done you also have a chance of 1 in 25 to get a talisman.",
     ]);
   });
 

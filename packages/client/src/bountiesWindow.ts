@@ -1,4 +1,4 @@
-import { bountyKind, bountyReward, plural, type Bounty } from "@prymoris/shared";
+import { BOUNTY_RULES, bountyKind, bountyReward, plural, type Bounty } from "@prymoris/shared";
 
 /** The bounties window from the menu (see Bounties in docs/DESIGN.md): how far the own player is with its bounty. */
 
@@ -29,6 +29,7 @@ export function bountyText(bounty: Bounty | null): BountyText {
       `You find them ${kind.where}.`,
       kind.rare ? "There are only a few: the same one may count again when it is back." : "Each one counts only once: look for another one every time.",
       `Reward: ${coins}, and ${kind.xp.toLocaleString("en-US")} extra XP for every one that counts.`,
+      `When it is done you also have a chance of 1 in ${Math.round(1 / BOUNTY_RULES[bounty.difficulty].talismanChance)} to get a talisman.`,
     ],
   };
 }

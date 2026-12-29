@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ANCIENT_BRANCH, ANCIENT_ELEMENT_MS, ANCIENT_ENT, ANCIENT_TREE, ANCIENT_WAKE_MS, BALL_RADIUS, ELDERGROVE_ANCIENT, ELEMENTS, ELEMENT_ADVANTAGES, FIRE_PHASE, GROVE, GROVE_MARGIN, MAPS, TICK_MS, TILE_SIZE,
-  STRONG_DAMAGE_MULTIPLIER, TALISMAN_DROPS, allStyles, blockedForPlayers, weakSpotCircle, emptyInventory, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
+  STRONG_DAMAGE_MULTIPLIER, allStyles, blockedForPlayers, weakSpotCircle, killCounter, perElement, xpForLevel, inGrove, terrainAt, zoneAt, type CombatStyle, type Element,
 } from "@prymoris/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import { BRANCH_COUNT, BRANCH_HEALTH, BULLET_DAMAGE, ELEMENT_GRACE_MS, HELPER_MS, MAX_HELPERS_PER_PLAYER, PHASE_HEALTH, RETURN_MS, SHAKE_DAMAGE, WALK_RADIUS, branchPlace, turnTowards } from "./eldergroveBoss";
@@ -435,23 +435,6 @@ describe("the end of the fight", () => {
     expect(named(ANCIENT_ENT)).toHaveLength(0);
     run(2000);
     expect([named(ANCIENT_ENT).length, named(ANCIENT_TREE).length]).toEqual([3, 1]);
-  });
-
-  it("leaves at most one Nature Talisman, 1 in 5 times, for one of who fought it", () => {
-    expect(TALISMAN_DROPS.natureTalisman.chance).toBe(1 / 5);
-    const won = (roll: number) => {
-      let fixed: number | null = null;
-      const random = seeded();
-      const { world, ball, boss, join } = inPhase(2, () => fixed ?? random());
-      join("b", 0, 420);
-      for (const id of ["a", "b"]) ball(id).inventory = emptyInventory();
-      ball(boss().id).foughtBy = new Set(["a", "b"]);
-      fixed = roll;
-      world.damage(boss().id, 1e6);
-      return ["a", "b"].flatMap((id) => ball(id).inventory!.filter((i) => i === "natureTalisman")).length;
-    };
-    expect(won(0.19)).toBe(1);
-    expect(won(0.21)).toBe(0);
   });
 });
 

@@ -16,7 +16,6 @@ import {
   PROJECTILES,
   SHAKE_RANGES,
   STRONG_DAMAGE_MULTIPLIER,
-  TALISMAN_DROPS,
   TRUNK_PHASE,
   inGrove,
   perElement,
@@ -36,7 +35,6 @@ import type { Ball, Ward, WardedHit } from "./ball";
 import { touching } from "./combat";
 import { chooseEntPlaces } from "./eldergroveEnts";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
-import { leaveTalisman } from "./talismans";
 
 /**
  * The Eldergrove Ancient (see docs/DESIGN.md): three Ancient Ents in the forest keep the great tree asleep. Without them
@@ -167,7 +165,7 @@ export class EldergroveBoss implements Quest {
     } else if (this.stage === "awake") this.tickBoss(dtMs);
   }
 
-  defeated(npc: Ball, players: readonly Ball[]): void {
+  defeated(npc: Ball): void {
     if (this.ents.delete(npc.id)) this.entDefeated();
     const boss = this.boss();
     if (npc.name === ANCIENT_BRANCH && boss) for (const id of npc.foughtBy ?? []) (boss.foughtBy ??= new Set()).add(id);
@@ -175,13 +173,6 @@ export class EldergroveBoss implements Quest {
     this.clear();
     this.setStage("gone");
     this.tellForest("The Eldergrove Ancient burns down to ash. The forest breathes again.");
-    leaveTalisman(this.world, players, {
-      boss: ELDERGROVE_ANCIENT,
-      item: "natureTalisman",
-      chance: TALISMAN_DROPS.natureTalisman.chance,
-      found: "A green leaf lies in the ash, untouched by the fire.",
-      lost: "it withers",
-    });
   }
 
   private setStage(stage: EldergroveBoss["stage"]): void {
