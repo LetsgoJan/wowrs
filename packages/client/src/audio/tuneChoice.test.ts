@@ -3,12 +3,11 @@ import { GROVE, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@prymoris/share
 import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
-  it("is another one in every zone of the town map and on every big map, and the zones of Frelyord have that of Frelyord", () => {
-    const zones = [...new Set(ZONES.filter((z) => z.mapId === "town").map((z) => z.name))];
+  it("is another one in every zone and on every big map outside the zones", () => {
+    const zones = [...new Map(ZONES.map((z) => [z.name, z])).values()];
     const bigMaps = MAP_IDS.filter((m) => !isInterior(m));
-    const tunes = [...zones.map((zone) => tuneOf({ mapId: "town", zone })), ...bigMaps.map((mapId) => tuneOf({ mapId, zone: null }))];
+    const tunes = [...zones.map((z) => tuneOf({ mapId: z.mapId, zone: z.name })), ...bigMaps.map((mapId) => tuneOf({ mapId, zone: null }))];
     expect(new Set(tunes).size).toBe(zones.length + bigMaps.length);
-    for (const z of ZONES.filter((z) => z.mapId === "frelyord")) expect(tuneOf({ mapId: "frelyord", zone: z.name })).toBe("frelyord");
   });
 
   it("inside a house is that of the town", () => {

@@ -1,7 +1,7 @@
 import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, isSoloBoss, type MapId, type PrivateBattle, type SoloBoss, type ZoneName } from "@prymoris/shared";
 import type { TuneId } from "./tunes";
 
-/** Every zone of the town map has its own tune; the zones of Frelyord have that of Frelyord. */
+/** Every biome has its own tune, on the map of the town and in Frelyord. */
 export const ZONE_TUNES: Partial<Record<ZoneName, TuneId>> = {
   "Driftmoor Coast": "driftmoor",
   Eldergrove: "eldergrove",
@@ -12,6 +12,13 @@ export const ZONE_TUNES: Partial<Record<ZoneName, TuneId>> = {
   "The Great Plain": "greatPlain",
   "Fire Lands": "fireLands",
   "Lava Lands": "lavaLands",
+  "The Shattered Isles": "shatteredIsles",
+  Mistmire: "mistmire",
+  "The Thornwood": "thornwood",
+  "The Cinderfields": "cinderfields",
+  "The Ashen Peaks": "ashenPeaks",
+  "Giant's Reach": "giantsReach",
+  "The Rimefrost": "rimefrost",
 };
 
 /** The private battle with the sea (see Forty Paces in docs/DESIGN.md): the sea monsters, or the Tide Warden himself; that with the Wizard of the starting zone; a solo boss; or the fight with the Eldergrove Ancient. */

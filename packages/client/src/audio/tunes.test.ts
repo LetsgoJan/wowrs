@@ -90,6 +90,13 @@ describe("the instruments", () => {
     expect(of(TUNES.greatPlain)).toEqual(["drone", "flute", "harp", "lute", "panpipe"]);
     expect(of(TUNES.fireLands)).toEqual(["deepDrum", "drone", "fiddle", "lute", "reed"]);
     expect(of(TUNES.lavaLands)).toEqual(["choir", "deepDrum", "drone", "horn", "lute"]);
+    expect(of(TUNES.shatteredIsles)).toEqual(["bells", "drone", "harp", "lute", "panpipe"]);
+    expect(of(TUNES.mistmire)).toEqual(["choir", "drone", "lute", "panpipe"]);
+    expect(of(TUNES.thornwood)).toEqual(["drone", "fiddle", "flute", "lute", "xylophone"]);
+    expect(of(TUNES.cinderfields)).toEqual(["deepDrum", "drone", "fiddle", "flute", "lute"]);
+    expect(of(TUNES.ashenPeaks)).toEqual(["bells", "choir", "drone", "lute"]);
+    expect(of(TUNES.giantsReach)).toEqual(["deepDrum", "drone", "flute", "horn", "lute"]);
+    expect(of(TUNES.rimefrost)).toEqual(["bells", "drone", "fiddle", "harp", "lute"]);
     for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) expect(of(tune)).toEqual(["bells", "drone", "drum", "fiddle", "horn", "lute"]);
     expect(of(TUNES.ancient)).toEqual(["bells", "drone", "drum", "fiddle", "harp", "horn", "lute"]);
   });

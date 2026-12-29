@@ -535,7 +535,7 @@
   seconds. Walking out and back in within 20 seconds does not show it again.
 - On the map of the town there are nine zones: the Driftmoor Coast, the Rocky Shore, Eldergrove, the Delta Marsh, the Great Plain, Stonecrown, Frostpeak, the Fire Lands and the Lava Lands. Outside them, on the map of the
   town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Every zone has its own music (see Audio).
-  In Frelyord every biome is a zone (see Frelyord); the meadow in the middle is in none, and the zones of Frelyord have the music of Frelyord. A zone can have any shape: its
+  In Frelyord every biome is a zone (see Frelyord); the meadow in the middle is in none, and the music of Frelyord belongs to that meadow. A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry, the frozen lake
   and the fishing pier are in no zone.
@@ -1894,8 +1894,8 @@ combat style. Armour does nothing yet and is not shown.
 - Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
   tune; outside the town other instruments take turns with the lute and the flute. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
-  lonelier tune (about 3 minutes), where a fiddle answers the flute; the zones of Frelyord have it too. Every zone of the
-  town map has its own tune (2 to 3 minutes):
+  lonelier tune (about 3 minutes), where a fiddle answers the flute, for the meadow in its middle. Every zone, on both
+  maps, has its own tune (2 to 3 minutes):
   - the Driftmoor Coast: a lament that sways like the sea, mostly on a fiddle;
   - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
   - Stonecrown: a firm, dark march, with a horn and a drum;
@@ -1904,7 +1904,14 @@ combat style. Armour does nothing yet and is not shown.
   - the Delta Marsh: low, slow and sultry, a pipe with a reed over the drops of a xylophone (bars of wood);
   - the Great Plain: wide and at rest, with pan pipes, and once a flute over a harp;
   - the Fire Lands: threatening and restless, five beats in a bar, with a reed, a fiddle and a deep drum;
-  - the Lava Lands: heavy and slow, with a choir of low voices, a horn and the deep drum.
+  - the Lava Lands: heavy and slow, with a choir of low voices, a horn and the deep drum;
+  - The Shattered Isles: clear and in waves, with a harp, pan pipes and small bells;
+  - Mistmire: calls of pan pipes with much silence in between, and a choir far away;
+  - The Thornwood: playful and sneaky, like its goblins, with a xylophone, a fiddle and a flute;
+  - The Cinderfields: fast and hunted, a fiddle with the deep drum behind it;
+  - The Ashen Peaks: gloomy and burned out, with a choir and bells;
+  - Giant's Reach: heavy steps on the deep drum under a horn;
+  - The Rimefrost: icy and lonely, a high fiddle and bells.
 
   The private battle in the fishing village (see Quests) has two tunes of its own: for the sea monsters a slow, threatening one with a drum,
   a horn and bells, and from when the Tide Warden comes until the player leaves the battle (and in the battle with the Wizard of the starting zone) a fast, heavy one (about 1.5 minutes) where the

@@ -72,6 +72,7 @@ export const CHORDS: Record<string, string[]> = {
   Cm: ["C3", "G3", "C4", "Eb4", "G4"],
   Ab: ["Ab2", "Eb3", "Ab3", "C4", "Eb4"],
   Fm: ["F2", "C3", "F3", "Ab3", "C4"],
+  E: ["E3", "B3", "E4", "G#4", "B4"],
   Db: ["Db3", "Ab3", "Db4", "F4", "Ab4"],
   Bbm: ["Bb2", "F3", "Bb3", "Db4", "F4"],
 };
@@ -200,6 +201,83 @@ const LAVA_B: Section = {
   melody: "C5:2 Eb5:2 | G5:3 Eb5:1 | F5:2 Ab5:2 | G5:4 | F5:3 Db5:1 | Eb5:2 C5:2 | Db5:2 F5:2 | C5:4",
 };
 const LAVA_LUTE: Section = { chords: "Cm Db Cm Ab Fm Eb Db Cm" };
+
+// The Shattered Isles: clear water between islands, in waves of six beats, in major on F.
+const ISLES_A: Section = {
+  chords: "F C Dm Bb F Gm C F",
+  melody: "A5:3 G5:1 F5:2 | E5:3 G5:3 | F5:2 E5:1 D5:3 | D5:2 F5:1 Bb5:3 | A5:2 F5:1 C5:3 | D5:2 Bb4:1 D5:3 | E5:2 D5:1 C5:3 | F5:5 -:1",
+};
+const ISLES_B: Section = {
+  chords: "Dm Bb F C Bb F C F",
+  melody: "A5:2 F5:1 D5:3 | F5:2 D5:1 Bb4:3 | C5:2 F5:1 A5:3 | G5:3 E5:3 | D5:1 F5:1 Bb5:1 A5:3 | C5:2 F5:1 A5:3 | G5:3 E5:2 C5:1 | F5:5 -:1",
+};
+const ISLES_LUTE: Section = { chords: "F Dm Bb C F Am Gm F" };
+
+// Mistmire: calls in the mist, with much silence between them, in the Dorian mode on C.
+const MIST_A: Section = {
+  chords: "Cm Cm F Cm Eb Bb F Cm",
+  melody: "G5:2 -:2 | Eb5:3 D5:1 | C5:2 -:2 | G4:4 | Bb4:2 G5:2 | F5:2 -:2 | A4:3 C5:1 | C5:2 -:2",
+};
+const MIST_B: Section = {
+  chords: "Gm Eb F Cm Gm Eb Bb Cm",
+  melody: "D5:4 | Eb5:4 | C5:4 | -:4 | Bb4:4 | G4:4 | F4:2 D5:2 | C5:4",
+};
+const MIST_LUTE: Section = { chords: "Cm F Cm Gm Eb F Gm Cm" };
+
+// The Thornwood: goblins that sneak from tree to tree: short steps, and then they stand still, in the Dorian mode on G.
+const THORN_A: Section = {
+  chords: "Gm Gm C Gm Gm F C Gm",
+  melody: "G4:.5 A4:.5 Bb4:1 D5:1 Bb4:1 | D5:.5 E5:.5 D5:1 Bb4:1 -:1 | C5:.5 D5:.5 E5:1 G5:1 E5:1 | D5:2 -:2 | G5:.5 F5:.5 D5:1 Bb4:1 D5:1 | C5:.5 Bb4:.5 A4:1 F4:1 -:1 | G4:1 C5:1 E5:1 C5:1 | G4:2 -:2",
+};
+const THORN_B: Section = {
+  chords: "Bb F Gm Dm Bb C Dm Gm",
+  melody: "F5:1 D5:.5 F5:.5 Bb5:1 -:1 | A5:1 F5:.5 A5:.5 C5:1 -:1 | Bb5:.5 A5:.5 G5:1 D5:1 Bb4:1 | A4:2 -:2 | D5:1 Bb4:.5 D5:.5 F5:1 D5:1 | E5:1 C5:.5 E5:.5 G5:1 E5:1 | F5:1 E5:.5 D5:.5 A4:1 D5:1 | G4:2 -:2",
+};
+const THORN_LUTE: Section = { chords: "Gm C Gm Dm Bb F C Gm" };
+
+// The Cinderfields: running over burning ground, in the Aeolian mode on F sharp.
+const CINDER_A: Section = {
+  chords: "F#m F#m D E F#m Bm E F#m",
+  melody: "F#5:.5 F#5:.5 A5:1 G#5:1 F#5:1 | C#5:.5 C#5:.5 F#5:1 E5:1 C#5:1 | D5:1 F#5:1 A5:1 F#5:1 | G#5:1.5 F#5:.5 E5:2 | A5:.5 G#5:.5 F#5:1 C#5:1 F#5:1 | D5:.5 E5:.5 F#5:1 D5:1 B4:1 | E5:1 G#5:.5 F#5:.5 E5:1 B4:1 | F#5:3 -:1",
+};
+const CINDER_B: Section = {
+  chords: "A E D F#m Bm A E F#m",
+  melody: "C#5:1 E5:1 A5:2 | B5:1 A5:.5 G#5:.5 E5:2 | F#5:1 A5:1 D5:2 | C#5:3 F#5:1 | D5:.5 F#5:.5 B5:1 A5:1 F#5:1 | E5:.5 C#5:.5 A5:1 E5:2 | G#5:1 F#5:.5 E5:.5 B4:2 | F#5:4",
+};
+const CINDER_LUTE: Section = { chords: "F#m D E F#m Bm D E F#m" };
+
+// The Ashen Peaks: mountains that burned out long ago, a slow dance for nobody, in the Aeolian mode on B flat.
+const ASHEN_A: Section = {
+  chords: "Bbm Fm Ab Bbm Db Ab Fm Bbm",
+  melody: "Bb4:2 Db5:1 | C5:3 | Eb5:2 C5:1 | Db5:3 | F5:2 Db5:1 | Eb5:2 C5:1 | Ab4:2 C5:1 | Bb4:3",
+};
+const ASHEN_B: Section = {
+  chords: "Db Ab Bbm Fm Db Ab Fm Bbm",
+  melody: "Ab5:3 | Eb5:2 C5:1 | Db5:2 F5:1 | C5:3 | F5:3 | Ab5:2 Eb5:1 | C5:2 Ab4:1 | Bb4:3",
+};
+const ASHEN_LUTE: Section = { chords: "Bbm Db Ab Fm Bbm Ab Fm Bbm" };
+
+// Giant's Reach: the heavy steps of a giant, who means no harm, in the Mixolydian mode on C.
+const GIANT_A: Section = {
+  chords: "C C Bb C F Bb Gm C",
+  melody: "C5:2 G4:2 | E5:1.5 D5:.5 C5:2 | D5:2 Bb4:2 | C5:4 | F5:2 C5:2 | D5:1.5 C5:.5 Bb4:2 | G4:2 D5:2 | C5:4",
+};
+const GIANT_B: Section = {
+  chords: "F C Bb F Gm Bb F C",
+  melody: "A4:1 C5:1 F5:2 | E5:2 G5:2 | F5:2 D5:2 | C5:4 | Bb4:1 D5:1 G5:2 | F5:2 D5:2 | A4:2 C5:2 | G4:2 C5:2",
+};
+const GIANT_LUTE: Section = { chords: "C Bb F C Gm F Bb C" };
+
+// The Rimefrost: alone on the ice, with a fiddle as high as the wind, in the Aeolian mode on E.
+const RIME_A: Section = {
+  chords: "Em C G D Em Am Bm Em",
+  melody: "B5:4 | G5:3 E5:1 | D5:2 B5:2 | A5:3 -:1 | G5:2 B5:2 | A5:3 E5:1 | F#5:2 D5:2 | E5:3 -:1",
+};
+const RIME_B: Section = {
+  chords: "C G Am Em C D Bm Em",
+  melody: "E5:2 G5:2 | B5:4 | A5:2 C5:2 | B4:4 | G5:4 | F#5:2 A5:2 | B5:2 F#5:2 | G5:2 E5:2",
+};
+const RIME_LUTE: Section = { chords: "Em Bm C G Am Em D Em" };
 
 // The sea attacks the village: slow and threatening, a drum, a horn far away and the bells of a drowned church, on D with a low second.
 const SEA_A: Section = {
@@ -426,6 +504,121 @@ export const TUNES = {
       { ...LAVA_A, lead: "choir" },
       { ...LAVA_B, lead: "choir", drum: true },
     ],
+  },
+  shatteredIsles: {
+    beats: 6,
+    beat: 0.5,
+    drone: ["F2", "C3"],
+    patterns: [
+      [0, 1, 2, 3, 2, 1],
+      [0, 2, 3, 1, 3, 2],
+    ],
+    // A harp like waves, pan pipes and small bells.
+    sections: [
+      { chords: "F Bb C F", plucked: "harp" },
+      { ...ISLES_A, lead: "panpipe" },
+      ISLES_LUTE,
+      { ...ISLES_B, lead: "bells", plucked: "harp" },
+      { ...ISLES_A, lead: "panpipe" },
+      ISLES_LUTE,
+    ],
+  },
+  mistmire: {
+    beats: 4,
+    beat: 1.1,
+    drone: ["G2", "C3"],
+    patterns: [
+      [0, null, null, 2, null, null, 4, null],
+      [null, null, 1, null, 3, null, null, null],
+    ],
+    // Pan pipes that call, and voices far away that answer.
+    sections: [{ chords: "Cm F Gm Cm" }, { ...MIST_A, lead: "panpipe" }, MIST_LUTE, { ...MIST_B, lead: "choir" }, { ...MIST_A, lead: "panpipe" }],
+  },
+  thornwood: {
+    beats: 4,
+    beat: 0.5,
+    drone: ["G2", "D3"],
+    patterns: [
+      [0, null, 2, null, 1, null, 3, 2],
+      [0, 2, null, 3, 1, null, 2, null],
+    ],
+    // Wood on wood, and a fiddle that sneaks along with a flute.
+    sections: [
+      { chords: "Gm C Dm Gm", plucked: "xylophone" },
+      { ...THORN_A, lead: "fiddle" },
+      { ...THORN_B, plucked: "xylophone" },
+      THORN_LUTE,
+      THORN_A,
+      { ...THORN_B, lead: "fiddle" },
+      { ...THORN_LUTE, plucked: "xylophone" },
+      { ...THORN_A, lead: "fiddle", plucked: "xylophone" },
+      THORN_LUTE,
+    ],
+  },
+  cinderfields: {
+    beats: 4,
+    beat: 0.44,
+    drone: ["F#2", "C#3"],
+    patterns: [
+      [0, 0, 2, 0, 3, 0, 2, 1],
+      [0, 1, 2, 0, 3, 2, 4, 2],
+    ],
+    drum: [1, null, 0.4, 0.55, null, 0.4, 0.8, null],
+    deep: true,
+    // The fiddle runs, the drum is right behind it.
+    sections: [
+      { chords: "F#m D E F#m", drum: true },
+      { ...CINDER_A, lead: "fiddle", drum: true },
+      { ...CINDER_B, lead: "fiddle", drum: true },
+      { ...CINDER_LUTE, drum: true },
+      CINDER_A,
+      { ...CINDER_B, lead: "fiddle", drum: true },
+      CINDER_LUTE,
+      { ...CINDER_B, drum: true },
+      { ...CINDER_A, lead: "fiddle", drum: true },
+    ],
+  },
+  ashenPeaks: {
+    beats: 3,
+    beat: 1.2,
+    drone: ["Bb2", "F3"],
+    patterns: [
+      [0, null, 2, null, 3, null],
+      [0, null, 1, 3, null, 2],
+    ],
+    // Voices, and bells like the last sparks.
+    sections: [{ chords: "Bbm Ab Fm Bbm" }, { ...ASHEN_A, lead: "choir" }, ASHEN_LUTE, { ...ASHEN_B, lead: "bells" }, { ...ASHEN_A, lead: "choir" }, ASHEN_LUTE],
+  },
+  giantsReach: {
+    beats: 4,
+    beat: 0.85,
+    drone: ["G2", "C3"],
+    patterns: [
+      [0, null, 1, 2, 0, null, 3, null],
+      [0, null, 2, null, 0, 1, 2, null],
+    ],
+    drum: [1.2, null, null, null, 1, null, null, null],
+    deep: true,
+    // A step on every other beat, under a horn; once he sits down, with a flute.
+    sections: [
+      { chords: "C Bb F C", drum: true },
+      { ...GIANT_A, lead: "horn", drum: true },
+      { ...GIANT_B, lead: "horn", drum: true },
+      GIANT_LUTE,
+      GIANT_B,
+      { ...GIANT_A, lead: "horn", drum: true },
+    ],
+  },
+  rimefrost: {
+    beats: 4,
+    beat: 1.2,
+    drone: ["E3", "B3"],
+    patterns: [
+      [0, null, null, 3, null, null, 4, null],
+      [0, null, 2, null, null, 3, null, null],
+    ],
+    // A high fiddle, and bells of ice.
+    sections: [{ chords: "Em C D Em" }, { ...RIME_A, lead: "fiddle" }, RIME_LUTE, { ...RIME_B, lead: "bells" }, { ...RIME_A, lead: "fiddle", plucked: "harp" }],
   },
   seaAttack: {
     beats: 4,
