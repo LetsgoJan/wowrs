@@ -200,5 +200,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-28",
     "title": "See what is in your fused armour",
     "text": "- The forge now shows how many pieces of each element are in your armour, and what they give. Choose one fused item to see what is in it.\n- Armour with more than three elements now needs more pieces before it protects you. Before, one piece of every element was enough to protect you against everything.\n- Did you already fuse four or more elements into one item? Then it may protect you less now. All pieces are still in it, and they count when you fuse it again.\n- When you point at fused armour, you now only see how well it protects you."
+  },
+  {
+    "version": "0.0.38",
+    "date": "2026-12-29",
+    "title": "Special items from bosses, and a wiki",
+    "text": "Bosses and talismans\n- With some luck, a boss now leaves a special item with a power of its own. The Dragon, for example, can leave a book that makes your fire and lava attacks burn.\n- There is now a talisman for every element. Each makes your attacks with that element stronger.\n- You now get talismans from the Captain in the barracks, when you finish a bounty. The harder the bounty, the better your chance. Bosses no longer leave them.\n\nWiki\n- How to play now has a wiki, in the place of the tab Detailed. It tells more: your first steps, the bank, the General Store, bosses to fight alone, friends and the menu.\n- The wiki shows the combat style of every creature, so you can pick yours before a fight.\n- Some mistakes are gone, such as the wrong way to the pier and the woodcutter.\n\nJobs\n- Cooking: the meat is no longer ready at the same moment every time, so keep an eye on it.\n- Woodcutting: the rings come at random moments, and a miss means you start the tree over. You get more XP and coins for each log.\n\nLeaderboard and progression\n- There are new rankings for the bosses you fight alone, and for easy, normal and hard bounties. The rankings for normal creatures are gone.\n- On the progression board a land is now done when you found all its special places. Choose a land to see which ones you still miss."
   }
 ];
