@@ -1891,8 +1891,9 @@ combat style. Armour does nothing yet and is not shown.
 - On a touch screen all sound stops while the game is not on the screen (another app, or a locked phone), and goes on when the player is back.
 - There are two kinds of sound, each with its own volume in the settings (see Menu): music and sound
   effects. All other sounds below are sound effects.
-- Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. The lute is in every
-  tune; outside the town other instruments take turns with the lute and the flute. The title
+- Music: calm and medieval (but not in a battle), a lute with a flute and a soft drone, with the echo of a hall. Outside the town
+  other instruments join them or take their place: the lute plays most of the chords only in the town, the meadow of Frelyord, the four lands next to the town and
+  the battles. The other biomes have chords of their own sound, so they do not all sound like the same guitar. The title
   screen and the starter town have a slow dance in three (about 2.5 minutes), with only the lute, flute and drone; Frelyord has a slower,
   lonelier tune (about 3 minutes), where a fiddle answers the flute, for the meadow in its middle. Every zone, on both
   maps, has its own tune (2 to 3 minutes):
@@ -1900,17 +1901,17 @@ combat style. Armour does nothing yet and is not shown.
   - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
   - Stonecrown: a firm, dark march, with a horn and a drum;
   - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp;
-  - the Rocky Shore: a rough song of sailors that rolls like a ship, with a squeezebox, a fiddle and a drum;
+  - the Rocky Shore: a rough song of sailors that rolls like a ship, with a squeezebox that also holds the chords, a fiddle and a drum;
   - the Delta Marsh: low, slow and sultry, a pipe with a reed over the drops of a xylophone (bars of wood);
-  - the Great Plain: wide and at rest, with pan pipes, and once a flute over a harp;
-  - the Fire Lands: threatening and restless, five beats in a bar, with a reed, a fiddle and a deep drum;
+  - the Great Plain: wide and at rest, with pan pipes over long strokes of fiddles, and once a flute over a harp;
+  - the Fire Lands: threatening and restless, five beats in a bar, with a reed and a fiddle over a xylophone and a deep drum;
   - the Lava Lands: heavy and slow, with a choir of low voices, a horn and the deep drum;
   - The Shattered Isles: clear and in waves, with a harp, pan pipes and small bells;
-  - Mistmire: calls of pan pipes with much silence in between, and a choir far away;
-  - The Thornwood: playful and sneaky, like its goblins, with a xylophone, a fiddle and a flute;
-  - The Cinderfields: fast and hunted, a fiddle with the deep drum behind it;
+  - Mistmire: calls of pan pipes with much silence in between, over a choir far away;
+  - The Thornwood: playful and sneaky, like its goblins, with a xylophone, a fiddle and a flute, and once the lute;
+  - The Cinderfields: fast and hunted, a fiddle over short strokes of others, with the deep drum behind it;
   - The Ashen Peaks: gloomy and burned out, with a choir and bells;
-  - Giant's Reach: heavy steps on the deep drum under a horn;
+  - Giant's Reach: heavy steps on the deep drum under horns, and a lute and a flute while he rests;
   - The Rimefrost: icy and lonely, a high fiddle and bells.
 
   The private battle in the fishing village (see Quests) has two tunes of its own: for the sea monsters a slow, threatening one with a drum,

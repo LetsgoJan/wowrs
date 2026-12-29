@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CHORDS, LEADS, TUNES, noteFrequency, parseMelody, tuneNotes, type Tune } from "./tunes";
+import { CHORDS, TUNES, noteFrequency, parseMelody, tuneNotes, type Tune } from "./tunes";
 
 const tunes: [string, Tune][] = Object.entries(TUNES);
 
@@ -37,10 +37,8 @@ describe.each(tunes)("the tune of %s", (_, tune) => {
   });
 
   it("has parts without a melody", () => {
-    const { notes } = tuneNotes(tune);
-    const melody = notes.filter((n) => (LEADS as readonly string[]).includes(n.instrument));
-    const gaps = melody.slice(1).map((n, i) => n.at - (melody[i].at + melody[i].duration));
-    expect(Math.max(...gaps)).toBeGreaterThan(8);
+    const quiet = tune.sections.filter((s) => !s.melody).map((s) => s.chords.split(" ").length * tune.beats * tune.beat);
+    expect(Math.max(...quiet)).toBeGreaterThan(8);
   });
 
   it("begins nearly every bar of its melodies with a note of the chord", () => {
@@ -48,12 +46,6 @@ describe.each(tunes)("the tune of %s", (_, tune) => {
     const letter = (note: string) => note.replace(/\d/, "");
     const fits = bars.filter(({ first, chord }) => first === "-" || chord.some((n) => letter(n) === letter(first)));
     expect(fits.length / bars.length).toBeGreaterThan(0.8);
-  });
-
-  it("has the lute, for most of the chords", () => {
-    const { notes } = tuneNotes(tune);
-    const count = (instrument: string) => notes.filter((n) => n.instrument === instrument).length;
-    expect(count("lute")).toBeGreaterThan(count("harp") + count("xylophone"));
   });
 });
 
@@ -75,6 +67,22 @@ describe("the tunes of the battles", () => {
 describe("the instruments", () => {
   const of = (tune: Tune) => [...new Set(tuneNotes(tune).notes.map((n) => n.instrument))].sort();
 
+  it("play the chords in different ways: hardly any biome has the lute most of the time", () => {
+    const biomes = tunes.filter(([id]) => !["town", "frelyord", "seaAttack", "tideWarden", "ancient"].includes(id));
+    const mostlyLute = biomes.filter(([, tune]) => {
+      const { notes, length } = tuneNotes(tune);
+      const bars = new Set(notes.filter((n) => n.instrument === "lute").map((n) => Math.floor(n.at / (tune.beats * tune.beat) + 0.001)));
+      return bars.size > length / (tune.beats * tune.beat) / 2;
+    });
+    expect(mostlyLute.map(([id]) => id).sort()).toEqual(["driftmoor", "eldergrove", "frostpeak", "stonecrown"]);
+  });
+
+  it("can hold a chord for a whole bar, under the short notes or without them", () => {
+    const play = (more: Partial<Tune>) => tuneNotes({ beats: 4, beat: 1, drone: [], patterns: [[0, 1]], sections: [{ chords: "Am" }], ...more }).notes.map((n) => [n.instrument, n.duration]);
+    expect(play({ held: "choir", plucked: "none" })).toEqual([["choir", 4], ["choir", 4], ["choir", 4]]);
+    expect(play({}).map(([instrument]) => instrument)).toEqual(["lute", "lute"]);
+  });
+
   it("of the town are only the lute, the flute and the drone", () => {
     expect(of(TUNES.town)).toEqual(["drone", "flute", "lute"]);
   });
@@ -85,18 +93,18 @@ describe("the instruments", () => {
     expect(of(TUNES.driftmoor)).toContain("fiddle");
     expect(of(TUNES.stonecrown)).toEqual(["drone", "drum", "flute", "horn", "lute"]);
     expect(of(TUNES.frostpeak)).toContain("bells");
-    expect(of(TUNES.rockyShore)).toEqual(["drone", "drum", "fiddle", "lute", "squeezebox"]);
-    expect(of(TUNES.deltaMarsh)).toEqual(["drone", "lute", "reed", "xylophone"]);
-    expect(of(TUNES.greatPlain)).toEqual(["drone", "flute", "harp", "lute", "panpipe"]);
-    expect(of(TUNES.fireLands)).toEqual(["deepDrum", "drone", "fiddle", "lute", "reed"]);
-    expect(of(TUNES.lavaLands)).toEqual(["choir", "deepDrum", "drone", "horn", "lute"]);
-    expect(of(TUNES.shatteredIsles)).toEqual(["bells", "drone", "harp", "lute", "panpipe"]);
-    expect(of(TUNES.mistmire)).toEqual(["choir", "drone", "lute", "panpipe"]);
+    expect(of(TUNES.rockyShore)).toEqual(["drone", "drum", "fiddle", "squeezebox"]);
+    expect(of(TUNES.deltaMarsh)).toEqual(["drone", "reed", "xylophone"]);
+    expect(of(TUNES.greatPlain)).toEqual(["drone", "fiddle", "flute", "harp", "panpipe"]);
+    expect(of(TUNES.fireLands)).toEqual(["deepDrum", "drone", "fiddle", "reed", "xylophone"]);
+    expect(of(TUNES.lavaLands)).toEqual(["choir", "deepDrum", "drone", "horn"]);
+    expect(of(TUNES.shatteredIsles)).toEqual(["bells", "drone", "harp", "panpipe"]);
+    expect(of(TUNES.mistmire)).toEqual(["choir", "drone", "panpipe"]);
     expect(of(TUNES.thornwood)).toEqual(["drone", "fiddle", "flute", "lute", "xylophone"]);
-    expect(of(TUNES.cinderfields)).toEqual(["deepDrum", "drone", "fiddle", "flute", "lute"]);
-    expect(of(TUNES.ashenPeaks)).toEqual(["bells", "choir", "drone", "lute"]);
+    expect(of(TUNES.cinderfields)).toEqual(["deepDrum", "drone", "fiddle", "flute"]);
+    expect(of(TUNES.ashenPeaks)).toEqual(["bells", "choir", "drone"]);
     expect(of(TUNES.giantsReach)).toEqual(["deepDrum", "drone", "flute", "horn", "lute"]);
-    expect(of(TUNES.rimefrost)).toEqual(["bells", "drone", "fiddle", "harp", "lute"]);
+    expect(of(TUNES.rimefrost)).toEqual(["bells", "drone", "fiddle"]);
     for (const tune of [TUNES.seaAttack, TUNES.tideWarden]) expect(of(tune)).toEqual(["bells", "drone", "drum", "fiddle", "horn", "lute"]);
     expect(of(TUNES.ancient)).toEqual(["bells", "drone", "drum", "fiddle", "harp", "horn", "lute"]);
   });
