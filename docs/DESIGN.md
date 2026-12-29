@@ -1319,6 +1319,8 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - The first talk with the Wizard in Driftmoor first explains the elements, with two pictures: the circle with the +50% bonuses, and the rows
   with the +25% bonuses. Only after that its elemental spells and the recall spell appear, and he explains that he can change its element and
   what the altars are for. Who closes the talk before the spells appear can start it again. From then on it comes back in the town when it dies, the Wizard has his shop, and the tasks "Explore the world" begin.
+- When that talk is over after the spells appeared (also when the player closes it or walks away), the screen gets black and "Choose your own adventure"
+  shows for a few seconds, in the letters of the title screen. Then the progression board opens (see Progression). This happens once per character.
 
 ## Elemental spells
 - The 7 elements a player can switch to are called elemental spells (keys 1 to 7).
@@ -1803,7 +1805,7 @@ combat style. Armour does nothing yet and is not shown.
 - A button with three lines in the top right corner, on the title screen and in the game. Clicking it
   folds out two buttons to its left, a gear (settings) and an i (how to play); clicking it again folds
   them in. In the style of the title screen. The "Save progress" button of guests is below it.
-  A trophy button opens the leaderboard (see Leaderboard), three dots tied to a middle one the progression board (see Progression), a folded map the map of the world (see World map),
+  A trophy button opens the leaderboard (see Leaderboard), a medal with a star the progression board (see Progression), a folded map the map of the world (see World map),
   two heads the friends window (see Friends). A paw opens the pets window (see Pets); it is only there once the player has unlocked its first pet. A target opens the bounties window (see Bounties). A red number on the friends button counts the unread messages of
   friends and the friend requests waiting for an answer; while the menu is folded in, the menu button shows it.
   A Discord button (the Discord face) opens the invite to the game's Discord server, https://discord.gg/rZuHaUaJa3, in a new tab.
@@ -2842,7 +2844,7 @@ The attack on the village:
   the board. Developers are not on the leaderboard, so they have no High Scores.
 - Pets are not on the board: they are a secret.
 - The boards are public: every player can look at the board of every character, guests and developers too, also when it is not in the
-  game (then as it was saved). A button with the three dots of the menu opens it: next to every name on the leaderboard, next to the
+  game (then as it was saved). A button with the medal of the menu opens it: next to every name on the leaderboard, next to the
   friends and in the tab All of the friends window, and in the menu of a player (see Clicking a player). The title says whose it is. A secret
   that the other found but the player itself did not stays "???", with the tick of what is done.
 

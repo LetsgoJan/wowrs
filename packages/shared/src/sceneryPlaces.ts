@@ -333,7 +333,7 @@ const FIRE_LANDS: Place[] = [
 
 const DRIFTMOOR: Place[] = [
   ["The square", [1449, 620], [
-    ["rosette", 0, -7], ["flowerBed", -13, -11, 0], ["flowerBed", 13, -11, 1], ["flowerBed", -12, 1, 2], ["flowerBed", 12, 1, 0], ["lantern", -8, -22], ["lantern", 8, -22], ["lantern", -8, 7], ["lantern", 8, 7], ["lantern", -16, -7], ["lantern", 16.5, -7],
+    ["rosette", 0, -7], ["lantern", -8, -22], ["lantern", 8, -22], ["lantern", -8, 7], ["lantern", 8, 7], ["lantern", -16, -7], ["lantern", 16.5, -7],
     ["barrels", 27, -20], ["crate", -27, -10, 1, 20], ["crate", 25, 9, 0, 40], ["cart", -29, 5, 5, 30],
   ]],
   ["Fishing pier", [1325, 612], [
@@ -349,7 +349,7 @@ const DRIFTMOOR: Place[] = [
     ["cutBlocks", -8, 17, 1], ["cutBlocks", 7, 20, 1, 20], ["cutBlocks", 15, -7, 1, 40, 0.85], ["pool", 26, -3, 3, 0, 0.9], ["pool", -16, 1, 3, 90, 0.8], ["hut", -16, 25, 2, 0], ["campfire", -5, 27], ["log", -1, 29, 0, 160], ["bench", -9, 29, 0, 170], ["barrels", -22, 20], ["logPile", -25, 26], ["fishRack", 10, 26, 0, 10], ["tree", -33, 25, 6], ["tree", 24, 30, 6], ["tree", -38, -20, 6], ["tree", 45, 8, 6], ["boulder", 40, 17, 2], ["boulder", -43, -8, 2], ["boulder", 12, -32, 2], ["lantern", -10, 23, 1], ["lantern", 14, 21, 1], ["signpost", -44, 1, 0, 180], ["crystals", 31, 13, 4, 0, 0.9], ["crystals", -29, -12, 4, 0, 0.9],
   ]],
   ["Starting zone", [1560, 880], [
-    ["signpost", 2, -34, 0, 90], ["signpost", 15, 14, 0, 80], ["garden", -14, -40, 1], ["garden", 11, -45, 0, 90], ["flowerBed", -6, -34, 0], ["bench", 8, -38, 0, 90], ["lantern", -4, -31], ["well", 14, -36], ["campfire", 11, -20], ["log", 14.5, -21, 0, 80], ["log", 10, -16, 0, 10], ["dummy", 19, -27], ["dummy", 24, -24], ["target", 27, -19, 0, 20], ["weaponRack", 18, -31, 0, 0],
+    ["signpost", 2, -34, 0, 90], ["signpost", 15, 14, 0, 80], ["garden", 11, -45, 0, 90], ["flowerBed", -6, -34, 0], ["bench", 8, -38, 0, 90], ["lantern", -4, -31], ["well", 14, -36], ["campfire", 11, -20], ["log", 14.5, -21, 0, 80], ["log", 10, -16, 0, 10], ["dummy", 19, -27], ["dummy", 24, -24], ["target", 27, -19, 0, 20], ["weaponRack", 18, -31, 0, 0],
     ["fence", 13, -49, 0, 0], ["fence", 7, -51, 0, 0], ["fence", -16, -44, 0, 90], ["bench", -24, -7, 0, 90], ["rowboat", -39, -5, 0, 40], ["reeds", -41, -11], ["reeds", -32, -20, 1], ["lilies", -35, -13], ["lilies", -29, -9, 1], ["tree", -18, 10, 0], ["tree", 22, 14, 3], ["tree", 33, -8, 1], ["tree", -9, -52, 2], ["bush", 11, 4], ["bush", -13, -5, 1], ["flowers", -4, 6], ["flowers", 14, -2, 1], ["flowers", -16, -22, 2], ["flowers", 26, 6], ["cart", -11, -33, 1, 20], ["hayBale", -17, -31, 1], ["stump", 32, 20, 0],
   ]],
   // The sand of the arena stays empty: only its walls and what is around it.

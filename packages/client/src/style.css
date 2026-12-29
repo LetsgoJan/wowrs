@@ -3320,3 +3320,33 @@ body.touch.keyboard .title-content {
   stroke: var(--gold);
   stroke-width: 2.5;
 }
+
+/* ---- "Choose your own adventure": over everything, also over the progression board that opens behind it ---- */
+
+#adventure {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5vw;
+  background: #000;
+  opacity: 0;
+}
+
+#adventure[hidden] {
+  display: none;
+}
+
+#adventure p {
+  margin: 0;
+  padding: 0 0.08em;
+  font: 400 clamp(38px, min(9vw, 20vh), 120px) / 1.1 var(--medieval);
+  letter-spacing: 0.03em;
+  text-align: center;
+  background: linear-gradient(#fff3c4 18%, #e8c467 45%, #a9741f 72%, #f0cf7a 88%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #3b250a) drop-shadow(0 0 28px rgba(255, 150, 40, 0.45));
+}

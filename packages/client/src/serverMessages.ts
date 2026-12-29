@@ -96,6 +96,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return; // that it arrived is enough (see returnCheck.ts)
     case "died":
       effects.screenFade.clear();
+      effects.adventure.clear();
       sounds.add({ sound: "death" });
       game.showDeath();
       return;
@@ -152,6 +153,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
     case "tutorial": {
       game.tutorialPanel.update(msg.tutorial);
       const before = session.walkingMap();
+      if (session.newcomer === "road" && !msg.tutorial.newcomer) effects.adventure.spellsUnlocked();
       session.newcomer = msg.tutorial.newcomer;
       const after = session.walkingMap();
       if (after && after !== before) session.predictor.changeWall(after); // the wall of the starting zone is there, or gone
@@ -164,6 +166,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return;
     case "dialog":
       if (msg.dialog) sounds.add({ sound: "murmur" });
+      else effects.adventure.talkClosed(now);
       game.dialog.show(msg.dialog);
       return;
     case "chatHistory":

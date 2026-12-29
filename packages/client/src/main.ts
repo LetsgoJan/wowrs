@@ -19,6 +19,7 @@ import {
   BOUNTIES_DONE,
   styleLevels,
 } from "@prymoris/shared";
+import { ADVENTURE_TEXT } from "./adventureStart";
 import { Aiming } from "./aiming";
 import { ViewZoom } from "./viewZoom";
 import { BonePitWindow } from "./solo/bonePitWindow";
@@ -756,6 +757,21 @@ function releaseKeys(): void {
   touchButtons.release();
 }
 
+const adventureScreen = document.querySelector<HTMLElement>("#adventure")!;
+const adventureText = adventureScreen.querySelector("p")!;
+adventureText.textContent = ADVENTURE_TEXT;
+/** "Choose your own adventure" after the first talk with the Wizard in Driftmoor; the progression board opens behind the black. */
+function showAdventure(now: number): void {
+  const shown = effects.adventure.visible(now);
+  if (shown && adventureScreen.hidden) releaseKeys();
+  adventureScreen.hidden = shown === null;
+  if (shown) {
+    adventureScreen.style.opacity = String(shown.black);
+    adventureText.style.opacity = String(shown.text);
+  }
+  if (effects.adventure.boardOpens(now)) menu.open("progression");
+}
+
 /** Whether a screen of the game (shop, bank, inventory) lies over the chat box: then the box does not show. */
 function chatCovered(): boolean {
   if (touchMode.on) return false; // there the player just opened it
@@ -784,6 +800,7 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
 }
 
 function frame() {
+  showAdventure(performance.now());
   // The chat box is on the page, over the canvas: only in the game, and not under a screen of the game.
   chatPanel.place(canvas.clientWidth, canvas.clientHeight);
   chatPanel.show(session.myId !== null, chatCovered());

@@ -1,3 +1,4 @@
+import { AdventureStart } from "./adventureStart";
 import { BulletSounds } from "./audio/soundEvents";
 import { BulletView } from "./bullets";
 import { HealthBarFader } from "./healthBar";
@@ -36,6 +37,7 @@ export class Effects {
   readonly potionCooldown = new PotionCooldown();
   readonly notice = new Notice();
   readonly screenFade = new ScreenFade();
+  readonly adventure = new AdventureStart();
   readonly coinPopups = new CoinPopups();
   readonly xpPopup = new XpPopup();
   readonly speech = new SpeechBubbles();
@@ -63,6 +65,7 @@ export class Effects {
     this.potionCooldown.clear();
     this.notice.clear();
     this.screenFade.clear();
+    this.adventure.clear();
     this.coinPopups.clear();
     this.xpPopup.clear();
     this.speech.clear();

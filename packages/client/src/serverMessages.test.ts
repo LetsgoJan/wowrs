@@ -193,4 +193,16 @@ describe("receiveMessage", () => {
     expect(t.session.me()?.x).toBe(50);
     expect(t.played).not.toContain("teleport");
   });
+
+  it("starts the adventure when the talk that gave the spells is over, not when joining without first steps", () => {
+    t.receive({ type: "tutorial", tutorial: {} });
+    t.receive({ type: "dialog", dialog: null });
+    expect(t.effects.adventure.visible(0)).toBeNull();
+    t.receive({ type: "tutorial", tutorial: { newcomer: "road" } });
+    t.receive({ type: "tutorial", tutorial: {} }, 100);
+    t.receive({ type: "dialog", dialog: { speaker: "Wizard", text: "So", options: ["I will"] } }, 100);
+    expect(t.effects.adventure.visible(100)).toBeNull();
+    t.receive({ type: "dialog", dialog: null }, 200);
+    expect(t.effects.adventure.visible(200)).not.toBeNull();
+  });
 });
