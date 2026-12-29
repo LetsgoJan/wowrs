@@ -175,6 +175,7 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["Shift + click", "Drop an item. It is gone for good"],
   ["Mouse wheel", "Zoom in and out. Not inside a house"],
   ["{questLog}", "Quest log"],
+  ["{map}", "Open or close the map"],
   ["{inspect} (hold)", "See all your stats, and the level and XP of every element in your combat style"],
   ["{chat}", "Type a chat message. Enter sends it"],
   ["Escape", "Close what is open"],

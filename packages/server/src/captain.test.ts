@@ -100,6 +100,35 @@ describe("the Captain", () => {
   });
 });
 
+describe("the next bounty", () => {
+  /** Alice gets paid for these Baby Goblins, which are the first choice for an easy bounty at this luck. */
+  const paid = () => {
+    const world = setup({ bounty: { npc: "Baby Goblin", difficulty: "easy", spawns: Array.from({ length: BOUNTY_KILLS }, (_, i) => `town:${i},0`) } });
+    talk(world);
+    return world;
+  };
+
+  it("is never about the same kind as the one before", () => {
+    const world = paid();
+    world.answer("a", 0);
+    const { bounty } = world.ownState("a")!;
+    expect(bounty).toMatchObject({ difficulty: "easy", spawns: [] });
+    expect(bounty!.npc).not.toBe("Baby Goblin");
+  });
+
+  it("is another one too when the player left the game in between", () => {
+    const saved = parseProgress(serializeProgress(paid().progress("a")!), "fire");
+    expect(saved.lastBounty).toBe("Baby Goblin");
+    const world = new World(() => 0, BARRACKS_MAP, "barracks");
+    world.spawnQuestNpcs();
+    world.addPlayer("a", "Alice", { progress: { ...saved, position: { x: CAPTAIN_PLACE.x + 25, y: CAPTAIN_PLACE.y } } });
+    talk(world);
+    world.answer("a", 0);
+    expect(world.ownState("a")!.bounty!.npc).not.toBe("Baby Goblin");
+    expect(parseProgress('{"lastBounty":"Nobody"}', "fire").lastBounty).toBeUndefined();
+  });
+});
+
 describe("the talisman of a bounty", () => {
   const full = (): Inventory => emptyInventory().map(() => "fish");
   /** Collects the coins of a done normal bounty with this luck; what the Captain says and what the player has then. */

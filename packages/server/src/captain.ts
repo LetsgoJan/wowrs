@@ -87,11 +87,11 @@ export class Captain implements Quest {
     };
   }
 
-  /** Gives a new bounty; `not` is the kind the player swaps. */
-  private give(player: Ball, difficulty: BountyDifficulty, not?: string): Dialog {
+  /** Gives a new bounty; `swapped` is the kind the player swaps. It is never that one, nor the last one that was paid. */
+  private give(player: Ball, difficulty: BountyDifficulty, swapped?: string): Dialog {
     const levels = styleLevels(player.styleXp ?? emptyStyleXp())[player.style];
     const averageLevel = ELEMENTS.reduce((sum, e) => sum + levels[e], 0) / ELEMENTS.length;
-    const kind = pickBounty(difficulty, { averageLevel, frelyord: player.teleportUnlocked === true }, this.world.random(), not);
+    const kind = pickBounty(difficulty, { averageLevel, frelyord: player.teleportUnlocked === true }, this.world.random(), [player.lastBounty, swapped].filter((npc) => npc !== undefined));
     player.bounty = { npc: kind.npc, difficulty, spawns: [] };
     const names = plural(kind.npc);
     const task = kind.rare ? `Defeat ${kind.kills} ${names}: there are only a few, so the same one may count again.` : `Defeat ${kind.kills} different ${names}: each one counts only once.`;
@@ -104,6 +104,7 @@ export class Captain implements Quest {
     feats[bountyFeat(difficulty)] = 1;
     if (BOARD_BOUNTIES.includes(kind.npc)) feats[bountyFeat(kind.npc)] = 1;
     delete player.bounty;
+    player.lastBounty = kind.npc;
     player.coins = (player.coins ?? 0) + coins;
     count((player.counts ??= {}), COINS_EARNED, coins);
     count(player.counts, BOUNTIES_DONE);

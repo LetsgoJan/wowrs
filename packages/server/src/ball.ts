@@ -141,6 +141,8 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   tutorial?: TutorialState;
   /** Only for players: the bounty it has from the Captain. */
   bounty?: Bounty;
+  /** Only for players: the kind of NPC of the last bounty that the Captain paid. */
+  lastBounty?: string;
   /** Only for players with a bank account: its slots. */
   bank?: Bank;
   /** Only for players: how long until the next health potion can be drunk (ms). */

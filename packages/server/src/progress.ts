@@ -1,4 +1,4 @@
-import { TILE_SIZE, parseBoneBank, type BoneBank, parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
+import { TILE_SIZE, bountyKind, parseBoneBank, type BoneBank, parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
 import { parseItemCooldowns, type ItemCooldowns } from "./bossItems";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
@@ -45,6 +45,8 @@ export interface SavedProgress {
   tutorial?: TutorialState;
   /** The bounty it has from the Captain (nothing: none). */
   bounty?: Bounty;
+  /** The kind of NPC of the last bounty it was paid for (nothing: none yet): the next one is another. */
+  lastBounty?: string;
   /** Its bones, in the bone bank at the Bone Pit (nothing: none). */
   bones?: BoneBank;
   /** The time until its boss items work again (nothing: they do). */
@@ -183,6 +185,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(Object.keys(feats).length > 0 ? { feats } : {}),
     ...(Object.keys(tutorial).length > 0 ? { tutorial } : {}),
     ...(bounty ? { bounty } : {}),
+    ...(typeof raw.lastBounty === "string" && bountyKind(raw.lastBounty) ? { lastBounty: raw.lastBounty } : {}),
     ...(Object.keys(bones).length > 0 ? { bones } : {}),
     ...(itemCooldowns ? { itemCooldowns } : {}),
     ...(arena ? { arena } : {}),

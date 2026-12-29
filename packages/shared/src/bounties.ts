@@ -133,11 +133,11 @@ export interface BountyHunter {
 
 /**
  * Picks the kind of a new bounty of this difficulty: a random one that is not too strong for the player (see
- * BOUNTY_LEVELS_ABOVE), or the weakest when all are. `not`: a kind it swaps. `random` is in [0, 1).
+ * BOUNTY_LEVELS_ABOVE), or the weakest when all are. `not`: the kinds it had just before. `random` is in [0, 1).
  */
-export function pickBounty(difficulty: BountyDifficulty, { averageLevel, frelyord }: BountyHunter, random: number, not?: string): BountyKind {
+export function pickBounty(difficulty: BountyDifficulty, { averageLevel, frelyord }: BountyHunter, random: number, not: readonly string[] = []): BountyKind {
   const kinds = BOUNTY_KINDS.filter(
-    (k) => k.difficulties.includes(difficulty) && k.npc !== not && (frelyord || k.outsideFrelyord) && (averageLevel < BOUNTY_NO_BABIES || !k.npc.startsWith("Baby ")),
+    (k) => k.difficulties.includes(difficulty) && !not.includes(k.npc) && (frelyord || k.outsideFrelyord) && (averageLevel < BOUNTY_NO_BABIES || !k.npc.startsWith("Baby ")),
   );
   const weakest = Math.min(...kinds.map((k) => k.level));
   const fitting = kinds.filter((k) => k.level <= Math.max(weakest, averageLevel + BOUNTY_LEVELS_ABOVE));

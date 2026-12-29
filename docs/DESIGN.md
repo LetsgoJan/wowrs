@@ -1979,6 +1979,7 @@ combat style. Armour does nothing yet and is not shown.
 - Tab: open or close the inventory screen (see Inventory and coins).
 - G: ask the nearest player to trade, or accept its request (see Trading).
 - Q: open or close the quest log (see Quests).
+- M: open or close the map (see World map).
 - 1 to 9 in a dialog: choose an answer. E goes on when there is only one answer, Escape closes the dialog.
 - Enter: type a chat message; Enter again sends it, Escape cancels (see Interface).
 - Mouse wheel over the game: zoom in and out, not inside a house (see World and view).
@@ -2197,7 +2198,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the one it just killed, and from then on for one it is still fighting. A kill that does not count (another kind, one that already
   counted, or after the last) does not.
 - The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).
-  Talking to the Captain pays it, and he has a new one right away.
+  Talking to the Captain pays it, and he has a new one right away: never about the same kind of NPC as the one he just paid, whatever its difficulty
+  (also when the player left the game in between).
 - With the coins comes, with the chance in the table, one talisman: a random one of the seven, one for every element (see Inventory and coins), each as likely as the others.
   It goes into the inventory, or into the bank when that is full; without room in either it is lost. The Captain says so.
 - A bounty cannot be skipped, only swapped for an easier one: a hard one for a normal or an easy one, a normal one for an easy one. An

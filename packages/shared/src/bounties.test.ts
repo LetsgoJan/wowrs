@@ -66,7 +66,7 @@ describe("the talisman of a bounty", () => {
 });
 
 describe("picking a bounty", () => {
-  const all = (difficulty: BountyDifficulty, averageLevel: number, { not, frelyord = true }: { not?: string; frelyord?: boolean } = {}) =>
+  const all = (difficulty: BountyDifficulty, averageLevel: number, { not, frelyord = true }: { not?: string[]; frelyord?: boolean } = {}) =>
     new Set(Array.from({ length: 200 }, (_, i) => pickBounty(difficulty, { averageLevel, frelyord }, i / 200, not)));
 
   it("takes a kind of the difficulty, of at most 5 levels above the average level", () => {
@@ -84,9 +84,16 @@ describe("picking a bounty", () => {
     expect([babies(1), babies(19), babies(20), babies(99)]).toEqual([3, 3, 0, 0]);
   });
 
-  it("never gives the same kind again when it is swapped", () => {
+  it("never gives a kind that the player had just before", () => {
     expect([...all("easy", 40)].map((k) => k.npc)).toContain("Ent");
-    expect([...all("easy", 40, { not: "Ent" })].map((k) => k.npc)).not.toContain("Ent");
+    expect([...all("easy", 40, { not: ["Ent"] })].map((k) => k.npc)).not.toContain("Ent");
+    // Also when it is the only one that fits: then the next weakest.
+    for (const d of BOUNTY_DIFFICULTIES) {
+      const had = [...all(d, 1, { frelyord: false })].map((k) => k.npc);
+      const next = [...all(d, 1, { not: had, frelyord: false })];
+      expect(next.length).toBeGreaterThan(0);
+      for (const k of next) expect(had).not.toContain(k.npc);
+    }
   });
 
   it("gives a player that cannot go to Frelyord only what it can finish without it", () => {

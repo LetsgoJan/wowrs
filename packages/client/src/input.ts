@@ -29,6 +29,8 @@ export interface InputHandlers {
   onInventory(): void;
   /** Open or close the quest log. */
   onQuestLog(): void;
+  /** Open or close the map. */
+  onMap(): void;
   /** A number key: returns whether it chose an answer in a dialog (then it does not switch element). */
   onAnswer(number: number): boolean;
   /** Open the line to type a chat message in. */
@@ -53,6 +55,7 @@ function pressOnce(action: KeyAction, handlers: InputHandlers): void {
   else if (action === "drinkPotion") handlers.onDrinkPotion();
   else if (action === "inventory") handlers.onInventory();
   else if (action === "questLog") handlers.onQuestLog();
+  else if (action === "map") handlers.onMap();
   else if (action === "teleport") handlers.onTeleport();
   else if (action === "recall") handlers.onRecall();
   else if (action === "trade") handlers.onTrade();

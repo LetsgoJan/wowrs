@@ -10,6 +10,7 @@ const BUTTONS: Partial<Record<KeyAction, string>> = {
   trade: '"Trade"',
   recall: "the little house",
   questLog: "the book",
+  map: "the map in the menu",
   inventory: "the bag",
   chat: "the speech bubble",
   drinkPotion: "the potion",

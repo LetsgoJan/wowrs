@@ -51,6 +51,7 @@ export function playerBall(id: string, name: string, map: GameMap, options: AddP
   ball.feats = { ...progress?.feats };
   ball.tutorial = tutorial;
   if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
+  if (progress?.lastBounty) ball.lastBounty = progress.lastBounty;
   if (progress?.bones) ball.bones = structuredClone(progress.bones);
   if (progress?.itemCooldowns) ball.itemCooldowns = { ...progress.itemCooldowns };
   if (progress?.arena) ball.arena = { ...progress.arena };
@@ -83,6 +84,7 @@ export function progressOf(ball: Ball, mapId: MapId): SavedProgress {
     ...(ball.explored ? { explored: exploredToText(ball.explored) } : {}),
     ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
     ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
+    ...(ball.lastBounty ? { lastBounty: ball.lastBounty } : {}),
     ...(Object.keys(ball.bones ?? {}).length > 0 ? { bones: structuredClone(ball.bones) } : {}),
     ...(ball.itemCooldowns ? { itemCooldowns: { ...ball.itemCooldowns } } : {}),
     ...(ball.arena ? { arena: { ...ball.arena } } : {}),

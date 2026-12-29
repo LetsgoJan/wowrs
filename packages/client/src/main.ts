@@ -668,6 +668,10 @@ const controls: InputHandlers = {
     else for (const window of talkWindows) window.close();
   },
   onQuestLog: () => questLog.toggle(),
+  onMap: () => {
+    menu.toggleWindow("map");
+    sounds.add({ sound: "uiClick" });
+  },
   onAnswer: (number) => dialog.isOpen() && dialog.choose(number - 1),
   onInventory: () => {
     inventoryScreen.toggle();
