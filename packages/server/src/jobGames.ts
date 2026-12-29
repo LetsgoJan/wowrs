@@ -43,7 +43,7 @@ export interface KeyAction {
 export class JobSystems {
   readonly jobs: Jobs;
   private fishing: FishingWaters;
-  private forest = new Forest();
+  private forest: Forest;
   private quarry: Quarry;
   /** The work spots of the work objects on the map (choppable trees, ore rocks, ...). */
   private fixedSpots: WorkSpot[];
@@ -59,6 +59,7 @@ export class JobSystems {
 
   constructor(map: GameMap, random: Random) {
     this.fishing = new FishingWaters(map, random);
+    this.forest = new Forest(random);
     this.fixedSpots = mapWorkObjects(map).map(({ job, x, y, radius }) => ({ job, x, y, radius }));
     this.stations = mapStations(map);
     this.boards = mapBoards(map);

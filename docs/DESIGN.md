@@ -2362,7 +2362,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | Element | Job | Where | Attempt | XP | Coins per item |
   |---|---|---|---|---|---|
   | water | Fishing | the pier | about 8 s | 179 | 23 |
-  | nature | Woodcutting | the woodcutter's hut, west of the town | about 6.5 s | 146 | 18 |
+  | nature | Woodcutting | the woodcutter's hut, west of the town | about 7.5 s | 172 | 21 |
   | earth | Mining | the quarry in the mountains north of the town | about 8 s | 192 | 24 |
   | lava | Smelting | the smithy (a house in the town) | about 6 s | 154 | 19 |
   | fire | Cooking | the kitchen (a house in the town) | about 6 s | 163 | 21 |
@@ -2404,7 +2404,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | NPC | Speech |
   |---|---|
   | Fisher | "Stand on the pier near bubbles in the water and press E to cast. When the bobber dips under, press E to catch the fish. Bring your fish to my basket for coins." |
-  | Woodcutter | "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins." |
+  | Woodcutter | "Touch a tree and press E to start chopping. Press E when the shrinking ring reaches the trunk: three good chops in a row fell it, and a miss means starting over. Stack your logs on my woodpile for coins." |
   | Miner | "Run into an ore rock on the side of its glowing crack. Three hits and the ore is yours. Tip your copper ore into my cart for coins." |
   | Smith | "Take iron ore from the crate. At the furnace, hold E to heat it and keep the needle in the green until the bar is done. Put your iron bars on my rack for coins." |
   | Cook | "Take raw meat from the barrel. Press E at the fire, then E again when the meat is golden brown. Put the cooked meat on my table for coins." |
@@ -2442,10 +2442,12 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   A bubble spot is drawn as a few small white bubbles that grow and pop in turn. The fisher sees a
   thin line from their ball to a red and white bobber; while it dips, splash rings spread instead.
 - Woodcutting: choppable trees stand around the woodcutter's hut (round, blocking, radius 14).
-  E while touching one starts chopping: a ring shrinks around the trunk from radius 50 to 0 in
-  1.2 seconds, again and again. E when the ring is within 6 units of the trunk's edge is a good
-  chop. Every press of E, good or not, starts the ring again at radius 50, so each chop has to wait for the ring
-  to reach the trunk; pressing at a wrong moment does not lose the good chops so far. 3 good chops and the tree falls (success): it is a
+  E while touching one starts chopping: after a wait of 0 to 1.2 seconds (random) a ring appears and shrinks around the
+  trunk from radius 50 to 0 in 0.9 seconds; then the next ring comes, also after a wait. E when the ring is within 6 units of the trunk's edge is a good
+  chop. Every press of E, good or not, brings a new ring with its own wait, so each chop has to wait for the ring
+  to reach the trunk. Pressing at a wrong moment (also while there is no ring) is a miss, that loses the good chops so far; a ring
+  that passes without E loses nothing. The random waits are there so that E at a fixed interval mostly misses.
+  3 good chops in a row and the tree falls (success): it is a
   stump for 30 seconds and cannot be chopped (it still blocks). One player at a time chops a tree;
   walking away loses the chops so far. The chopper sees the ring (green while a chop would be good),
   a light band around the trunk's edge where it has to be, and 3 dots above the tree that fill up

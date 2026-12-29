@@ -9,9 +9,9 @@ describe("jobs", () => {
 
   it("gives the XP and coins of the design", () => {
     const xp = Object.fromEntries(JOB_IDS.map((j) => [j, JOBS[j].xp]));
-    expect(xp).toEqual({ fishing: 179, woodcutting: 146, mining: 192, smelting: 154, cooking: 163, iceSawing: 230, brewing: 365 });
+    expect(xp).toEqual({ fishing: 179, woodcutting: 172, mining: 192, smelting: 154, cooking: 163, iceSawing: 230, brewing: 365 });
     const coins = Object.fromEntries(JOB_IDS.map((j) => [j, JOBS[j].coins]));
-    expect(coins).toEqual({ fishing: 23, woodcutting: 18, mining: 24, smelting: 19, cooking: 21, iceSawing: 29, brewing: 46 });
+    expect(coins).toEqual({ fishing: 23, woodcutting: 21, mining: 24, smelting: 19, cooking: 21, iceSawing: 29, brewing: 46 });
   });
 
   it("needs only the job's element active", () => {

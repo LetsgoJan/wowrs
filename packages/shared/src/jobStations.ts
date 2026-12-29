@@ -107,7 +107,7 @@ export const JOB_NPCS: Record<JobId, { name: string; marker: Marker; speech: str
     name: "Woodcutter",
     marker: "woodcutterSpawn",
     speech:
-      "Touch a tree and press {action} to start chopping. Press {action} when the shrinking ring reaches the trunk: three good chops fell it. Stack your logs on my woodpile for coins.",
+      "Touch a tree and press {action} to start chopping. Press {action} when the shrinking ring reaches the trunk: three good chops in a row fell it, and a miss means starting over. Stack your logs on my woodpile for coins.",
   },
   mining: {
     name: "Miner",

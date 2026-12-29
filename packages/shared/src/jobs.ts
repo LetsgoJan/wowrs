@@ -26,7 +26,7 @@ export interface JobInfo {
 /** The XP and coins are set by hand, see Jobs in docs/DESIGN.md. */
 export const JOBS: Record<JobId, JobInfo> = {
   fishing: { element: "water", name: "Fishing", verb: "fish", xp: 179, coins: 23 },
-  woodcutting: { element: "nature", name: "Woodcutting", verb: "chop trees", xp: 146, coins: 18 },
+  woodcutting: { element: "nature", name: "Woodcutting", verb: "chop trees", xp: 172, coins: 21 },
   mining: { element: "earth", name: "Mining", verb: "mine", xp: 192, coins: 24 },
   smelting: { element: "lava", name: "Smelting", verb: "smelt", xp: 154, coins: 19 },
   cooking: { element: "fire", name: "Cooking", verb: "cook", xp: 163, coins: 21 },
@@ -102,8 +102,8 @@ export interface CookingView {
 
 /**
  * Woodcutting: chopping the tree at (x, y) with trunk radius `radius`; `chops` good chops so far,
- * `swings` every press of E so far, good or not. The shrinking ring is not sent: the client runs it from the
- * moment chopping started or the last swing (see woodRingRadius).
+ * `ring` counts the rings so far: a new one comes after every press of E, and after a ring that shrank to nothing. It
+ * starts to shrink after `waitMs`. Its radius is not sent: the client runs it from the moment the ring came (see woodRingRadius).
  */
 export interface WoodcuttingView {
   job: "woodcutting";
@@ -111,7 +111,8 @@ export interface WoodcuttingView {
   y: number;
   radius: number;
   chops: number;
-  swings: number;
+  ring: number;
+  waitMs: number;
 }
 
 /** Mining: the ore rock at (x, y) being mined, with `hits` hits so far (its crack is in WorkState.rocks). */
@@ -284,11 +285,13 @@ export function brewingValves(map: GameMap, kettle: { x: number; y: number; radi
 export const WOODCUTTING = {
   /** The ring around the trunk shrinks from this radius to 0 ... */
   ringStart: 50,
-  /** ... in this time, again and again. Every press of E starts it again from ringStart. */
-  cycleMs: 1200,
+  /** ... in this time. After that, and after every press of E, a new ring comes ... */
+  cycleMs: 900,
+  /** ... that waits up to this long (random) before it is there, so that pressing E at a fixed interval mostly misses. */
+  maxWaitMs: 1200,
   /** E is a good chop when the ring is within this distance of the trunk's edge. */
   window: 6,
-  /** Good chops to fell the tree. */
+  /** Good chops in a row to fell the tree: a miss loses them. */
   chops: 3,
   /** A felled tree is a stump this long. */
   stumpMs: 30000,
@@ -296,10 +299,10 @@ export const WOODCUTTING = {
   graceMs: 200,
 } as const;
 
-/** The radius of the shrinking ring of woodcutting, msSinceStart after chopping started or the last press of E. */
-export function woodRingRadius(msSinceStart: number): number {
-  const t = ((msSinceStart % WOODCUTTING.cycleMs) + WOODCUTTING.cycleMs) % WOODCUTTING.cycleMs;
-  return WOODCUTTING.ringStart * (1 - t / WOODCUTTING.cycleMs);
+/** The radius of the ring of woodcutting, this long after it started to shrink; null before that and when it is gone. */
+export function woodRingRadius(shrinkingMs: number): number | null {
+  if (shrinkingMs < 0 || shrinkingMs > WOODCUTTING.cycleMs) return null;
+  return WOODCUTTING.ringStart * (1 - shrinkingMs / WOODCUTTING.cycleMs);
 }
 
 /** Cooking (see Jobs in docs/DESIGN.md). */

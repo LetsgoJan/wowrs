@@ -19,8 +19,8 @@ export function drawProgressDots(ctx: CanvasRenderingContext2D, x: number, y: nu
   }
 }
 
-/** Does the clock of the own minigame start again: another job or work spot, or a press of E in woodcutting? */
+/** Does the clock of the own minigame start again: another job or work spot, or a new ring in woodcutting? */
 export function restartsClock(prev: JobView | null, now: JobView): boolean {
   if (prev === null || prev.job !== now.job || prev.x !== now.x || prev.y !== now.y) return true;
-  return now.job === "woodcutting" && prev.job === "woodcutting" && now.swings !== prev.swings;
+  return now.job === "woodcutting" && prev.job === "woodcutting" && now.ring !== prev.ring;
 }
