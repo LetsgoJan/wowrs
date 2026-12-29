@@ -1,3 +1,4 @@
+import { chillFactor, extraLeash } from "./bossItems";
 import {
   PROJECTILES,
   npcStyle,
@@ -256,7 +257,7 @@ export function updateNpcTarget(npc: Ball, brain: NpcBrain, players: readonly Ba
   if (npc.evading) return false; // it goes home, whoever is there
   if (brain.mode === "chasing") {
     const target = players.find((p) => p.id === brain.targetId && !spares(brain, p));
-    if (target && distance(npc, target) <= brain.leashRange && (brain.within?.(target) ?? true)) return false;
+    if (target && distance(npc, target) <= brain.leashRange + extraLeash(target) && (brain.within?.(target) ?? true)) return false;
     brain.mode = "returning";
     brain.targetId = null;
   }
@@ -313,7 +314,7 @@ export function moveNpc(
   }
 
   const dist = Math.hypot(toX - npc.x, toY - npc.y);
-  const step = Math.min((brain.speed * dtMs) / 1000, Math.max(0, dist - stopAt));
+  const step = Math.min((brain.speed * chillFactor(npc) * dtMs) / 1000, Math.max(0, dist - stopAt));
   if (step > 0) {
     const from = { x: npc.x, y: npc.y };
     moveBy(npc, ((toX - npc.x) / dist) * step, ((toY - npc.y) / dist) * step, {

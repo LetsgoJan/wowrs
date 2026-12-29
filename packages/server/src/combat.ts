@@ -1,5 +1,6 @@
 import { COMBAT_CONTACT_TOLERANCE, DEBUG_STRONG_FACTOR, TALISMANS, TALISMAN_PERCENT, armourDamageFactor, elementDamageMultiplier, styleDamageMultiplier, wornArmour, type Element } from "@prymoris/shared";
 import { type Ball, type WardedHit } from "./ball";
+import { overTimeFactor, unstoppable } from "./bossItems";
 import { DRAIN_SHOWN_MS, spares } from "./npcBehaviour";
 
 /** Do these two balls touch? */
@@ -63,7 +64,7 @@ export function hitEffects(npc: Ball, target: Ball, dealt: number): void {
   const brain = npc.brain;
   if (!brain) return;
   if (brain.burn) target.burn = { damagePerSecond: brain.burn.damagePerSecond, msLeft: brain.burn.durationMs };
-  if (brain.freezeMs) target.frozenMs = brain.freezeMs;
+  if (brain.freezeMs && !unstoppable(target)) target.frozenMs = brain.freezeMs;
   if (brain.poison && brain.msSincePoison >= brain.poison.intervalMs) {
     addPoisonStack(target, brain.poison);
     brain.msSincePoison = 0;
@@ -107,7 +108,7 @@ export function poisonDamage(balls: readonly Ball[], dtMs: number): Map<string, 
     }
     b.poison = b.poison.filter((s) => s.msLeft > 0);
     if (b.poison.length === 0) delete b.poison;
-    damage.set(b.id, total);
+    damage.set(b.id, total * overTimeFactor(b));
   }
   return damage;
 }
@@ -136,7 +137,7 @@ export function burnDamage(balls: readonly Ball[], dtMs: number): Map<string, nu
   for (const b of balls) {
     if (!b.burn) continue;
     const ms = Math.min(dtMs, b.burn.msLeft);
-    damage.set(b.id, (b.burn.damagePerSecond * ms) / 1000);
+    damage.set(b.id, ((b.burn.damagePerSecond * ms) / 1000) * overTimeFactor(b));
     b.burn.msLeft -= ms;
     if (b.burn.msLeft <= 0) delete b.burn;
   }

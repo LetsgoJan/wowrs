@@ -15,6 +15,7 @@ import {
   type Element,
 } from "@prymoris/shared";
 import type { Ball } from "./ball";
+import { BOSS_DROPS, dropBossItem } from "./bossDrops";
 import { touching } from "./combat";
 import { STEP } from "./fortyPacesState";
 import type { Battle } from "./battle";
@@ -233,7 +234,9 @@ export class VillageAttack implements Battle {
   defeated(npc: Ball): void {
     if (npc.id !== this.wardenId) return;
     this.tell("The Tide Warden falls apart into salt water. Nobody in the village makes a sound.");
-    const s = this.player()?.quests?.fortyPaces;
+    const player = this.player();
+    if (player) dropBossItem(this.world, TIDE_WARDEN, BOSS_DROPS[TIDE_WARDEN], [player]);
+    const s = player?.quests?.fortyPaces;
     if (s?.step === STEP.haul) s.step = STEP.confession;
     this.end();
   }

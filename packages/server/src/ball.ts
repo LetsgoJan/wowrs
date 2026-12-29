@@ -1,3 +1,4 @@
+import type { Ember, ItemCooldowns } from "./bossItems";
 import type { NpcBrain } from "./npcBehaviour";
 import type { QuestStates } from "./quests";
 import type { TutorialState } from "@prymoris/shared";
@@ -104,6 +105,20 @@ export interface Ball extends Omit<BallState, "elementLevels" | "totalLevel" | "
   burn?: { damagePerSecond: number; msLeft: number };
   /** Poisoned (by Swamp Toads): one entry per stack, each with its damage per second and time left. */
   poison?: { damagePerSecond: number; msLeft: number }[];
+  /** Burning from hits of players with the Tome of Fire. */
+  embers?: Ember[];
+  /** Only for NPCs: how long it is still slower from the Winter Feather (ms). */
+  chilledMs?: number;
+  /** Only for players: the time since its last attack (ms), for the Ramhead Maul. */
+  restMs?: number;
+  /** Only for players: the creatures that count for its Hollow Crown, and how long they still do. */
+  crown?: { count: number; msLeft: number };
+  /** Only for players: how long the Borrowed Shell still protects it (ms). */
+  shellMs?: number;
+  /** Only for players: saved by the Time Stopper, nothing hurts it for so long (ms). */
+  savedMs?: number;
+  /** Only for players: the time until its items work again (ms). */
+  itemCooldowns?: ItemCooldowns;
   /** Frozen (from a Yeti hit): how long it still cannot move or attack (ms). */
   frozenMs?: number;
   /** Only for players: what it explored of Frelyord (nothing: nothing yet). See World map in docs/DESIGN.md. */

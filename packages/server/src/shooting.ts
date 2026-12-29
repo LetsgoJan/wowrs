@@ -4,6 +4,7 @@ import {
   projectileHitTime,
   projectilePosition,
   projectileReach,
+  playerRange,
   type GameMap,
   type ProjectileEnd,
   type ProjectileShot,
@@ -21,6 +22,8 @@ export interface Projectile {
   from: { x: number; y: number };
   /** Damage before the bonuses of the target (elemental, combat style, armour). */
   damage: number;
+  /** It jumped on from this ball (see STAFF): it does not hit that one again, and does not jump again. */
+  jumpedFrom?: string;
 }
 
 /** Where a projectile hit a ball (only on the server: to send it only to who can see it). */
@@ -73,6 +76,18 @@ export class Projectiles {
     return projectile;
   }
 
+  /** A projectile that hit `from` goes on to `to`, with this damage. */
+  jump(before: Projectile, from: Ball, to: Ball, time: number, damage: number, map: GameMap, obstacles: readonly { x: number; y: number; radius: number }[]): void {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (length === 0) return;
+    const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
+    const { x, y } = from;
+    const reach = projectileReach(map, obstacles, x, y, dx, dy, length + to.radius, PROJECTILES[before.shot.style].radius);
+    const shot: ProjectileShot = { ...before.shot, id: this.nextId++, x, y, dx, dy, firedAt: time, reach };
+    this.flying.push({ ...before, shot, damage, jumpedFrom: from.id });
+    this.shots.push(shot);
+  }
+
   /**
    * Moves every projectile from server time `from` to `to` and returns the hits: each one hits the first ball it touches
    * of those `canHit` allows (never who shot it, or an NPC by an NPC), and is gone.
@@ -82,7 +97,7 @@ export class Projectiles {
     this.flying = this.flying.filter((projectile) => {
       let hit: ProjectileHit | null = null;
       for (const b of balls) {
-        if (b.id === projectile.shooterId || (b.isNpc && projectile.byNpc) || !canHit(projectile, b)) continue;
+        if (b.id === projectile.shooterId || b.id === projectile.jumpedFrom || (b.isNpc && projectile.byNpc) || !canHit(projectile, b)) continue;
         const time = projectileHitTime(projectile.shot, from, to, b.x, b.y, b.radius, b.tickStart);
         if (time === null) continue;
         if (!hit || time < hit.time) hit = { projectile, target: b, time };
@@ -123,8 +138,9 @@ export class Projectiles {
   }
 }
 
-/** How far the projectiles of a ball fly from its middle: the range of its style (twice that for the Dragon). */
+/** How far the projectiles of a ball fly from its middle: the range of its style (twice that for the Dragon, more with the Heartwood Bow). */
 export function projectileRange(shooter: Ball, style: ShootingStyle): number {
+  if (!shooter.isNpc) return playerRange(style, shooter.balanced ? undefined : shooter.equipment);
   return PROJECTILES[style].range * (shooter.brain?.shootingRangeFactor ?? 1);
 }
 

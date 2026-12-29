@@ -269,7 +269,7 @@ export class StoppedHour extends SoloFight {
       return;
     }
     this.pool.r = THAW.r * Math.min(1, 0.3 + age / 1100);
-    if (age > 600 && distance(this.pool, player) < this.pool.r) this.hurt((THAW.damage * dtMs) / 1000, "water");
+    if (age > 600 && distance(this.pool, player) < this.pool.r) this.scald((THAW.damage * dtMs) / 1000, "water");
   }
 
   private setForm(form: "pendulum" | "splinters"): void {

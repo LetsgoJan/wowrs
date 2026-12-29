@@ -32,6 +32,11 @@ export class DamageLog {
     }
   }
 
+  /** A shield stopped a whole hit on this ball at server time `at`. */
+  block({ id, x, y }: { id: string; x: number; y: number }, at: number): void {
+    this.done.push({ id, x, y, amount: 0, at, blocked: true });
+  }
+
   /** After the damage of a tick that ended at `at` and took `dtMs`; `alive` tells whether a ball is still there. */
   tick(at: number, dtMs: number, alive: (id: string) => boolean): void {
     for (const [id, p] of this.pending) {

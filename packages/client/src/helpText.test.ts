@@ -41,9 +41,11 @@ describe("the topics", () => {
     expect(topic("Spells and altars")).toMatch(/"Earth"},"West"/);
   });
 
-  it("show all equipment with its drop rate, except the Giant's Ring", () => {
+  it("show all equipment with its drop rate, except the secrets: the Giant's Ring and what the hidden bosses leave", () => {
     const equipment = topic("Equipment");
-    for (const item of ITEM_TYPES.filter((i) => equipmentSlotOf(i) && i !== "giantsRing")) expect(equipment, item).toContain(`{"item":"${item}"}`);
+    const SECRET: readonly string[] = ["giantsRing", "timeStopper", "ramheadMaul", "ragCoat", "hollowCrown", "crawlerBoots", "winterFeather"];
+    for (const item of SECRET) expect(JSON.stringify(HELP_TOPICS), item).not.toContain(item);
+    for (const item of ITEM_TYPES.filter((i) => equipmentSlotOf(i) && !SECRET.includes(i))) expect(equipment, item).toContain(`{"item":"${item}"}`);
     expect(equipment).not.toMatch(/giantsRing|Giant's Ring/);
     expect(equipment).toContain('"+10% water damage"');
     for (const row of ['["Easy","1% (1 in 100)"]', '["Normal","4% (1 in 25)"]', '["Hard","20% (1 in 5)"]']) expect(equipment).toContain(row);

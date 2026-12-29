@@ -1,3 +1,4 @@
+import { playerRange } from "./bossItems";
 import { PROJECTILES, shoots, type CombatStyle } from "./combatStyles";
 import { wears, type Equipment } from "./equipment";
 import type { GameMap } from "./map";
@@ -20,7 +21,7 @@ export function closestTarget(
   balls: readonly BallState[],
 ): BallState | null {
   const distance = (b: BallState) => Math.hypot(b.x - me.x, b.y - me.y);
-  const range = shoots(style) ? PROJECTILES[style].range : MELEE_RANGE;
+  const range = shoots(style) ? playerRange(style, equipment) : MELEE_RANGE;
   const width = shoots(style) ? PROJECTILES[style].radius : 0;
   const close = balls
     .filter((b) => canBeFought(b, equipment) && distance(b) <= range + width + b.radius)

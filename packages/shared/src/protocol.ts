@@ -250,6 +250,8 @@ export interface DamageDone {
   y: number;
   amount: number;
   at: number;
+  /** A shield stopped the whole hit: it did nothing. */
+  blocked?: true;
 }
 
 export type ServerMessage =

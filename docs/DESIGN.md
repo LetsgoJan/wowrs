@@ -848,8 +848,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - When the server restarts, it begins with the tree asleep.
 
 ### Solo bosses
-- Four bosses for one player: The Tide Hermit (level 50), The Wrong Skeleton (its level follows from its bones), The Living Wire (90) and The Stopped Hour (100). They leave
-  nothing yet; what they leave will be decided later.
+- Four bosses for one player: The Tide Hermit (level 50), The Wrong Skeleton (its level follows from its bones), The Living Wire (90) and The Stopped Hour (100). They can leave a special
+  item (see Boss items).
 - Each begins at a thing in the world, with its name and level above it. A black screen brings the player to an arena of its own, that is no part of a map and where nobody else can come.
   The fight begins when the screen is clear again.
 
@@ -2085,8 +2085,8 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ### Equipment
 - A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The
-  items to wear now are the seven talismans (amulet), the Giant's Ring (ring) and the elemental armour
-  (head, chest, legs, hands and feet); the weapon and shield slots are for later items.
+  items to wear now are the seven talismans (amulet), the Giant's Ring (ring), the elemental armour
+  (head, chest, legs, hands and feet) and the boss items (see Boss items).
 - Elemental armour: for every element five pieces, a Helmet (head), Armour (chest), Leggings (legs), Gloves (hands) and
   Boots (feet), e.g. "Fire Helmet". Every worn piece gives 1 armour against its element, which lowers the combat damage from
   an opponent with that active element (see Combat; a full set: 5 armour, 4.8% less damage). Burning, poison, fire bullets and the floor are not affected. Pieces of
@@ -2108,6 +2108,35 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   the right shield and ring. An empty slot shows faintly what belongs there. In the two top corners stands the armour against each
   element: a dot in its color, the points, and how much less damage they give ("50", "-33%"). Its tooltip says it in words.
 - It is saved with the character and kept when dying. Other players do not see it.
+
+### Boss items
+- Every boss can leave a special item of its own. They can be traded, banked and dropped, but not sold.
+
+  | Item | Slot | Boss | Chance | What it does while it is worn |
+  |---|---|---|---|---|
+  | Tome of Fire | shield | Dragon | 1 in 200 | hits with fire and lava burn for 10% of their damage extra, over 4 seconds |
+  | Warden's Shield | shield | Tide Warden | 1 in 80 | blocks a whole hit, once every 8 seconds |
+  | Heartwood Bow | weapon | Eldergrove Ancient | 1 in 5 | ranged reaches 50% further (390) |
+  | Borrowed Shell | chest | The Tide Hermit | 1 in 25 | below 25% health all damage is halved for 5 seconds, once a minute |
+  | Stormcaller Staff | weapon | The Living Wire | 1 in 25 | a hit of magic jumps to a second enemy, for 40% of the damage |
+  | Time Stopper | ring | The Stopped Hour | 1 in 25 | a deadly hit leaves 1 health, and nothing hurts for 2 seconds; once every 5 minutes |
+  | Ramhead Maul | weapon | The Battering Ram | 1 in 3 | after 2 seconds without attacking the next melee swing does 50% more damage |
+  | Rag Coat | chest | The Rag Dragon | 1 in 3 | burning and poison do half the damage |
+  | Hollow Crown | head | The Old King | 1 in 3 | every defeated creature gives 3% more damage for 10 seconds, up to 15%; a new one starts the 10 seconds again |
+  | Crawler Boots | feet | The Crawler | 1 in 3 | nothing slows, freezes or stuns the player |
+  | Winter Feather | amulet | The Winter Bird | 1 in 3 | ranged hits make a creature 20% slower for 2 seconds; not a boss, and it does not add up |
+
+- One of the players who fought the boss gets it, chosen at random, in the same way as elemental armour. The skeletons leave it more often, because they cost four bones.
+- What the skeletons and The Stopped Hour leave is a secret: not in the help, the news or the patch notes. The help says that other bosses may have something too.
+- With balanced levels in the arena they do nothing, like talismans.
+- The times until an item works again go on when it is taken off or the player dies, and are saved.
+- Tome of Fire: what still burns is not lost with a new hit, and the 4 seconds begin again. It gives XP like the hits. It goes out when the fight is over (the creature reset, or the player is gone or in the town).
+- Warden's Shield: a hit is one swing, projectile, fire bullet or attack of a boss. Nothing else that hit does happens either (freezing, ...). Damage over time (burning, poison, the floor) goes through it.
+  "Blocked" shows instead of the damage.
+- Heartwood Bow: a creature follows a player who fights ranged with it 150 units further than its leash range, so it can still come for who shoots at it.
+- Stormcaller Staff: it goes to the closest enemy within 80 units (from edge to edge) of the one that was hit, as a projectile that walls stop. It jumps once.
+- Time Stopper: a shield of light shows during the 2 seconds.
+- Crawler Boots: creatures, snow, bog, mudflats, water and the live wires do not slow or stop the player. Only its own shooting still does (30%).
 
 ### Forge
 - At the anvil in the smithy (see Insides of houses) a player fuses pieces of elemental armour into one: E ("Press E to fuse armour") opens the

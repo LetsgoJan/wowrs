@@ -1,3 +1,4 @@
+import { BOSS_ITEM_EFFECTS, isBossItem } from "./bossItems";
 import { armourMade, pointsOf, pointsText } from "./fusion";
 import { equipmentSlotOf, type Equipment } from "./equipment";
 import type { Element } from "./elements";
@@ -88,6 +89,7 @@ export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "w
 export function wornEffect(item: ItemType): string | null {
   const element = TALISMANS[item];
   if (element) return `${TALISMAN_PERCENT}% more ${element} damage while you wear it`;
+  if (isBossItem(item)) return `${BOSS_ITEM_EFFECTS[item]}, while you wear it`;
   const armour = armourMade(item);
   if (armour) return `${pointsText(pointsOf(armour.made))} while you wear it`;
   return item === "giantsRing" ? "the Giant leaves you alone while you wear it" : null;

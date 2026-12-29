@@ -1,5 +1,6 @@
 import { obstaclesNear, blocksWay, SHOOTING_SLOW_PERCENT, mapForNewcomer, DEBUG_FAST_FACTOR, MAX_LATE_STEPS, MOVE_SPEED, MOVE_STEP_MS, TICK_MS, stepPlayer, type MoveInput } from "@prymoris/shared";
 import type { Ball } from "./ball";
+import { unstoppable } from "./bossItems";
 import { isWalking } from "./altarUnlocks";
 import { floorSpeedFactor } from "./hazards";
 import { playerSpeedFactor, spares } from "./npcBehaviour";
@@ -76,6 +77,7 @@ export class PlayerMovement {
   speedFactor(player: Ball, npcs: readonly Ball[]): number {
     if (player.frozenMs !== undefined || player.crossing || player.countdown) return 0;
     const shooting = this.world.isShooting(player) ? 1 - SHOOTING_SLOW_PERCENT / 100 : 1;
-    return playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.world.map) * (player.footing ?? 1) * shooting * (player.debugFast && !player.fighting ? DEBUG_FAST_FACTOR : 1);
+    const slows = unstoppable(player) ? 1 : playerSpeedFactor(player.id, npcs) * floorSpeedFactor(player, this.world.map) * (player.footing ?? 1);
+    return slows * shooting * (player.debugFast && !player.fighting ? DEBUG_FAST_FACTOR : 1);
   }
 }

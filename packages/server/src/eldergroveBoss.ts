@@ -339,7 +339,7 @@ export class EldergroveBoss implements Quest {
     if (this.shakeMs < SHAKE_MS) return;
     this.shakeMs -= SHAKE_MS;
     boss.shakes = (boss.shakes ?? 0) + 1;
-    for (const p of players) if (Math.hypot(p.x - boss.x, p.y - boss.y) <= range) this.world.damage(p.id, SHAKE_DAMAGE);
+    for (const p of players) if (Math.hypot(p.x - boss.x, p.y - boss.y) <= range) this.world.hit(p.id, SHAKE_DAMAGE);
   }
 
   private endTrunk(boss: Ball): void {
@@ -416,7 +416,7 @@ export class EldergroveBoss implements Quest {
       }
       if (hit) {
         this.endBullet(bullet.shot, hit.time);
-        this.world.damage(hit.player.id, BULLET_DAMAGE);
+        this.world.hit(hit.player.id, BULLET_DAMAGE);
         return [];
       }
       const end = projectileEndTime(bullet.shot);

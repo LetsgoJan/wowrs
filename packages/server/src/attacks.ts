@@ -7,6 +7,8 @@ import {
   inArena,
   mapObstacles,
   shoots,
+  STAFF,
+  MAUL,
   swingFactor,
   walledTiles,
   type Circle,
@@ -15,12 +17,13 @@ import {
 } from "@prymoris/shared";
 import { endProtection, rivals } from "./arena";
 import { addXp, type Ball, type WardedHit } from "./ball";
+import { blocksHit, crownMultiplier, hasBossItem, overTimeFactor, playerHitEffects, strongSwing } from "./bossItems";
 import { armourMultiplier, bloodlustMultiplier, debugMultiplier, foughtBy, hitEffects, hurtByRival, talismanMultiplier, typeMultiplier } from "./combat";
 import type { FightCredit } from "./fightCredit";
 import { callHerd } from "./herd";
 import { swingAt, swingHits, swingIntervalMs } from "./melee";
 import { spares } from "./npcBehaviour";
-import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type ProjectileHit } from "./shooting";
+import { Projectiles, projectileRange, shotDamage, shotIntervalMs, type Projectile, type ProjectileHit } from "./shooting";
 import type { World } from "./world";
 
 /**
@@ -38,6 +41,8 @@ export class Attacks {
   readonly projectiles = new Projectiles();
   /** The swings that began in this tick, until `resolve`. */
   private started: MeleeSwing[] = [];
+  /** Those of them that do more (the Ramhead Maul). */
+  private strong = new WeakSet<MeleeSwing>();
   /** The swings since the last takeSwings. */
   private shown: MeleeSwing[] = [];
   /** Everything round nothing can move or shoot through: the altars and the blocking work objects of the jobs. */
@@ -47,7 +52,7 @@ export class Attacks {
 
   constructor(
     private balls: ReadonlyMap<string, Ball>,
-    private world: Pick<World, "map" | "mapId" | "time" | "hiddenFrom" | "stopUnlocking">,
+    private world: Pick<World, "map" | "mapId" | "time" | "hiddenFrom" | "stopUnlocking" | "showBlocked">,
     private credit: FightCredit,
   ) {
     this.obstacles = mapObstacles(world.map);
@@ -78,7 +83,10 @@ export class Attacks {
         p.msUntilShot = Math.max(0, (p.msUntilShot ?? 0) - dtMs);
         if (!at || !this.canAttack(p) || frozen.has(p.id)) continue;
         if (p.msUntilShot === 0) {
-          this.started.push(swingAt(p, at.x, at.y, this.world.time, inArena(this.world.mapId, p.x, p.y) ? ARENA_SWING_FACTOR : 1));
+          const swing = swingAt(p, at.x, at.y, this.world.time, inArena(this.world.mapId, p.x, p.y) ? ARENA_SWING_FACTOR : 1);
+          this.started.push(swing);
+          if (strongSwing(p)) this.strong.add(swing);
+          p.restMs = 0;
           p.msUntilShot = swingIntervalMs(p);
           endProtection(p);
         }
@@ -88,7 +96,7 @@ export class Attacks {
           p.msUntilShot = Math.max(0, p.msUntilShot);
           continue;
         }
-        const damage = shotDamage(p.attack, style) * talismanMultiplier(p);
+        const damage = shotDamage(p.attack, style) * talismanMultiplier(p) * crownMultiplier(p);
         while (p.msUntilShot <= 0) {
           // The shots of one tick leave at the moments they are due, from where the player is now.
           const due = this.world.time + dtMs + p.msUntilShot;
@@ -96,6 +104,7 @@ export class Attacks {
           if (this.catcher) this.catcher(p, style, at, firedAt, damage);
           else this.projectiles.fire(p, style, at.x, at.y, firedAt, damage, this.world.map, this.obstacles);
           p.msUntilShot += shotIntervalMs(style);
+          p.restMs = 0;
           endProtection(p);
         }
       }
@@ -216,7 +225,7 @@ export class Attacks {
           this.reaches(swing, attacker, target) &&
           typeMultiplier(hit, target) > 0,
       );
-      const base = attacker.attack * talismanMultiplier(attacker) * (attacker.isNpc ? 1 : swingFactor(targets.length));
+      const base = attacker.attack * talismanMultiplier(attacker) * crownMultiplier(attacker) * (this.strong.has(swing) ? 1 + MAUL.morePercent / 100 : 1) * (attacker.isNpc ? 1 : swingFactor(targets.length));
       for (const target of targets) this.land(attacker, attacker.isNpc, target, hit, base, damage);
     }
     this.shown.push(...swings);
@@ -224,35 +233,82 @@ export class Attacks {
 
   /** The projectiles that hit this tick (their damage goes into `damage`). */
   private resolveHits(hits: readonly ProjectileHit[], damage: Map<string, number>): void {
-    for (const { projectile, target } of hits) {
+    for (const { projectile, target, time } of hits) {
       const { style, element, firedAt } = projectile.shot;
-      this.land(this.balls.get(projectile.shooterId), projectile.byNpc, target, { style, element, from: projectile.from, firedAt }, projectile.damage, damage);
+      const shooter = this.balls.get(projectile.shooterId);
+      const dealt = this.land(shooter, projectile.byNpc, target, { style, element, from: projectile.from, firedAt }, projectile.damage, damage);
+      if (dealt > 0 && shooter && style === "magic" && !projectile.jumpedFrom && hasBossItem(shooter, "stormcallerStaff")) this.jumpOn(projectile, shooter, target, time);
     }
+  }
+
+  /** Magic with the Stormcaller Staff goes on to the closest other enemy near the one it hit. */
+  private jumpOn(projectile: Projectile, shooter: Ball, target: Ball, time: number): void {
+    const gap = (b: Ball) => Math.hypot(b.x - target.x, b.y - target.y) - b.radius - target.radius;
+    let next: Ball | null = null;
+    for (const b of this.balls.values()) {
+      if (b === target || b === shooter || gap(b) > STAFF.range || !this.mayHurt(shooter, false, b) || this.safeFromPlayer(shooter, b)) continue;
+      if (!next || gap(b) < gap(next)) next = b;
+    }
+    if (next) this.projectiles.jump(projectile, target, next, time, (projectile.damage * STAFF.percent) / 100, this.world.map, this.obstacles);
+  }
+
+  /** The damage of the fire of the Tome of Fire in this tick, on top of `hits`. It gives XP like the hits that lit it, and goes out when the fight is over. */
+  emberDamage(all: readonly Ball[], dtMs: number, hits: ReadonlyMap<string, number>): Map<string, number> {
+    const damage = new Map<string, number>();
+    for (const target of all) {
+      if (!target.embers) continue;
+      target.embers = target.embers.filter((ember) => {
+        const attacker = this.balls.get(ember.playerId);
+        const fighting = attacker && this.mayHurt(attacker, false, target) && !this.safeFromPlayer(attacker, target) && (!target.isNpc || target.foughtBy?.has(attacker.id));
+        if (!fighting) return false;
+        const amount = ember.damage * Math.min(1, dtMs / ember.msLeft);
+        ember.damage -= amount;
+        ember.msLeft -= dtMs;
+        const before = damage.get(target.id) ?? 0;
+        const dealt = Math.max(0, Math.min(amount, target.health - before - (hits.get(target.id) ?? 0)));
+        damage.set(target.id, before + amount * overTimeFactor(target));
+        if (target.isNpc) addXp(attacker, ember.element, dealt * this.credit.xpFactor(attacker, target) * (target.xpGiven ?? 1), ember.style);
+        return ember.msLeft > 0;
+      });
+      if (target.embers.length === 0) delete target.embers;
+    }
+    return damage;
   }
 
   /**
    * One hit, of a projectile or a swing: its damage (with the elemental bonus, the combat style bonus and armour) goes
    * into `damage`. A player gets XP for what it really deals, in the element and style of the hit, and the NPC
-   * it hits fights it (and comes for it). A hit of an NPC can also burn, freeze, poison and heal it.
+   * it hits fights it (and comes for it). A hit of an NPC can also burn, freeze, poison and heal it. Returns the damage it really deals.
    */
-  private land(attacker: Ball | undefined, byNpc: boolean, target: Ball, hit: WardedHit, base: number, damage: Map<string, number>): void {
-    if (target.shielded || target.evading || target.ward?.untouchable || !this.balls.has(target.id)) return;
-    if (attacker && this.safeFromPlayer(attacker, target)) return; // the attacker is in the town (now)
+  private land(attacker: Ball | undefined, byNpc: boolean, target: Ball, hit: WardedHit, base: number, damage: Map<string, number>): number {
+    if (target.shielded || target.savedMs !== undefined || target.evading || target.ward?.untouchable || !this.balls.has(target.id)) return 0;
+    if (attacker && this.safeFromPlayer(attacker, target)) return 0; // the attacker is in the town (now)
     const amount = base * typeMultiplier(hit, target) * armourMultiplier(target, hit.element) * (attacker ? bloodlustMultiplier(attacker, target) * debugMultiplier(attacker) : 1);
-    if (amount === 0) return;
+    if (amount === 0) return 0;
+    if (blocksHit(target)) {
+      this.world.showBlocked(target);
+      if (attacker?.brain) attacker.brain.dealt = true; // a blocked hit is no cheese
+      else if (attacker) hurtByRival(target, attacker);
+      return 0;
+    }
     const before = damage.get(target.id) ?? 0;
     const dealt = Math.max(0, Math.min(amount, target.health - before));
     damage.set(target.id, before + amount);
-    if (!attacker) return;
-    if (byNpc) return hitEffects(attacker, target, dealt);
-    if (!target.isNpc) {
-      if (dealt > 0) hurtByRival(target, attacker);
-      return;
+    if (!attacker) return dealt;
+    if (byNpc) {
+      hitEffects(attacker, target, dealt);
+      return dealt;
     }
-    if (dealt === 0) return;
+    if (dealt === 0) return 0;
+    playerHitEffects(attacker, target, hit, dealt);
+    if (!target.isNpc) {
+      hurtByRival(target, attacker);
+      return dealt;
+    }
     addXp(attacker, hit.element, dealt * this.credit.xpFactor(attacker, target) * (target.xpGiven ?? 1), hit.style);
     // A herd animal that is hurt calls its herd too.
     if (foughtBy(target, attacker) && target.brain?.herdRange) callHerd([target], [...this.balls.values()]);
+    return dealt;
   }
 
   /**
@@ -261,7 +317,7 @@ export class Attacks {
    * Nothing hits who is behind a shield (the Tide Warden): projectiles fly through him.
    */
   private mayHurt(attacker: Ball | undefined, byNpc: boolean, target: Ball): boolean {
-    if (target.watching || target.crossing || target.shielded || target.evading || target.ward?.untouchable) return false;
+    if (target.watching || target.crossing || target.shielded || target.savedMs !== undefined || target.evading || target.ward?.untouchable) return false;
     if (byNpc) return !target.isNpc && !spares(attacker?.brain, target);
     if (!target.isNpc) return attacker !== undefined && rivals(this.world.mapId, attacker, target);
     return !target.friendly && (!attacker || (!spares(target.brain, attacker) && !this.world.hiddenFrom(attacker.id).has(target.id)));

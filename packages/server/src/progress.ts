@@ -1,4 +1,5 @@
 import { TILE_SIZE, parseBoneBank, type BoneBank, parseArenaRecord, type ArenaRecord, parseBounty, type Bounty, COMBAT_STYLES, isCombatStyle, meleeOnly, parseCounts, parseFeats, type Feats, parseTutorial, type TutorialState, type CombatStyle, type Counts, type StyleXp } from "@prymoris/shared";
+import { parseItemCooldowns, type ItemCooldowns } from "./bossItems";
 import { belongsInStep } from "./fortyPacesState";
 import { parseQuests, type QuestStates } from "./quests";
 import { ELEMENTS, STARTER_MAP, isElement, isMapId, parseBank, parseCoins, parseEquipment, parseInventory, type Bank, type Element, type Equipment, type Inventory, type ItemType, type MapId, type PerElement } from "@prymoris/shared";
@@ -46,6 +47,8 @@ export interface SavedProgress {
   bounty?: Bounty;
   /** Its bones, in the bone bank at the Bone Pit (nothing: none). */
   bones?: BoneBank;
+  /** The time until its boss items work again (nothing: they do). */
+  itemCooldowns?: ItemCooldowns;
   /** Its ranked matches in the arena (nothing: none yet). */
   arena?: ArenaRecord;
 }
@@ -168,6 +171,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
   const tutorial = parseTutorial(raw.tutorial);
   const bounty = parseBounty(raw.bounty);
   const bones = parseBoneBank(raw.bones);
+  const itemCooldowns = parseItemCooldowns(raw.itemCooldowns);
   const arena = parseArenaRecord(raw.arena);
   return {
     ...(Object.keys(equipment).length > 0 ? { equipment } : {}),
@@ -180,6 +184,7 @@ export function parseProgress(json: string, fallbackElement: Element): SavedProg
     ...(Object.keys(tutorial).length > 0 ? { tutorial } : {}),
     ...(bounty ? { bounty } : {}),
     ...(Object.keys(bones).length > 0 ? { bones } : {}),
+    ...(itemCooldowns ? { itemCooldowns } : {}),
     ...(arena ? { arena } : {}),
     styleXp,
     ...(isCombatStyle(raw.style) && raw.style !== "melee" ? { style: raw.style } : {}),

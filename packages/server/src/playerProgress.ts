@@ -52,6 +52,7 @@ export function playerBall(id: string, name: string, map: GameMap, options: AddP
   ball.tutorial = tutorial;
   if (progress?.bounty) ball.bounty = structuredClone(progress.bounty);
   if (progress?.bones) ball.bones = structuredClone(progress.bones);
+  if (progress?.itemCooldowns) ball.itemCooldowns = { ...progress.itemCooldowns };
   if (progress?.arena) ball.arena = { ...progress.arena };
   updatePlayerStats(ball); // also takes away a pet that is not unlocked
   ball.health = progress?.health != null ? Math.min(progress.health, ball.maxHealth) : ball.maxHealth;
@@ -83,6 +84,7 @@ export function progressOf(ball: Ball, mapId: MapId): SavedProgress {
     ...(Object.keys(ball.tutorial ?? {}).length > 0 ? { tutorial: structuredClone(ball.tutorial) } : {}),
     ...(ball.bounty ? { bounty: structuredClone(ball.bounty) } : {}),
     ...(Object.keys(ball.bones ?? {}).length > 0 ? { bones: structuredClone(ball.bones) } : {}),
+    ...(ball.itemCooldowns ? { itemCooldowns: { ...ball.itemCooldowns } } : {}),
     ...(ball.arena ? { arena: { ...ball.arena } } : {}),
   };
 }

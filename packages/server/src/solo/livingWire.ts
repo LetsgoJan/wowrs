@@ -21,6 +21,7 @@ import {
   type WireBody,
 } from "@prymoris/shared";
 import type { Ball } from "../ball";
+import { unstoppable } from "../bossItems";
 import { Script, type Step } from "./script";
 import { SoloFight, angleTo, covers, distance, spot, type Point } from "./soloFight";
 
@@ -213,8 +214,7 @@ export class LivingWire extends SoloFight {
     if (this.safeMs > 0) return;
     if (!this.wires.some((wire, i) => onWire(wire, i, this.far, this.gaps.width, player, TOUCHES))) return;
     this.safeMs = SHOCK_SAFE_MS;
-    this.hurt(SHOCK_DAMAGE, "air");
-    player.frozenMs = SHOCK_MS;
+    if (this.hurt(SHOCK_DAMAGE, "air") && !unstoppable(player)) player.frozenMs = SHOCK_MS;
   }
 
   /** Two wires swap a post. */

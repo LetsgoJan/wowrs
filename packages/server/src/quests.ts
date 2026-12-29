@@ -12,6 +12,7 @@ import { FortyPaces } from "./fortyPaces";
 import { fortyPacesView } from "./fortyPacesLog";
 import { parseFortyPaces, type FortyPacesState } from "./fortyPacesState";
 import { ArmourDrops } from "./armourDrops";
+import { BossDrops } from "./bossDrops";
 import { EldergroveBoss } from "./eldergroveBoss";
 import { GiantsRing } from "./giantsRing";
 import { Newcomers } from "./newcomers";
@@ -68,6 +69,8 @@ export interface QuestWorld {
   ball(id: string): Ball | undefined;
   /** Damages a ball; without health left it dies. */
   damage(id: string, amount: number): void;
+  /** The same for one hit (not damage over time): a player can block it. Returns whether it landed. */
+  hit(id: string, amount: number): boolean;
   /** Moves a person or NPC this far towards a point, around what is in the way. */
   walk(id: string, to: { x: number; y: number }, distance: number): void;
   /** Server time (ms), at the start of the tick. */
@@ -140,7 +143,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring has no place: it comes from Baby Giants, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.smithy ? [new Forge(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new ArmourDrops(world), new BoneDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.smithy ? [new Forge(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new ArmourDrops(world), new BossDrops(world), new BoneDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {

@@ -29,6 +29,12 @@ describe("DamagePopups", () => {
     expect(popups.visible(100, [])[0].radius).toBe(40);
   });
 
+  it("says when a shield stopped the hit", () => {
+    const popups = new DamagePopups();
+    popups.receive([{ ...hit, amount: 0, blocked: true }]);
+    expect(popups.visible(100, []).map((p) => p.text)).toEqual(["Blocked"]);
+  });
+
   it("replaces the popup of a ball by its next hit, not that of another ball", () => {
     const popups = new DamagePopups();
     popups.receive([hit, { ...hit, id: "b" }, { ...hit, amount: 7, at: 300 }]);

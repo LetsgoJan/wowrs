@@ -39,6 +39,7 @@ import {
   type QuestView,
 } from "@prymoris/shared";
 import { updatePlayerStats, type Ball } from "./ball";
+import { crownKill, blocksHit, savesLife, shellCloses, takenFactor, tickBossItems, unstoppable } from "./bossItems";
 import { coolDownPotions } from "./shop";
 import { AltarUnlocks } from "./altarUnlocks";
 import { ballState } from "./ballState";
@@ -177,6 +178,7 @@ export class World {
       talking: (id) => this.quests.dialogOf(id) !== null,
       ball: (id) => this.balls.get(id),
       damage: (id, amount) => this.damage(id, amount),
+      hit: (id, amount) => this.hit(id, amount),
       walk: (id, to, distance) => this.walk(id, to, distance),
       time: () => this.timeMs,
       showSwing: (id, at) => {
@@ -517,9 +519,27 @@ export class World {
     }
     ball.watching = true;
     delete ball.burn;
+    delete ball.embers;
     delete ball.poison;
     delete ball.recalling;
     this.stopUnlocking(ball);
+  }
+
+  /** A hit of a quest (not damage over time) on a ball: a player can block it. Returns whether it landed. */
+  private hit(id: string, amount: number): boolean {
+    const ball = this.balls.get(id);
+    if (!ball || ball.savedMs !== undefined) return false;
+    if (blocksHit(ball)) {
+      this.showBlocked(ball);
+      return false;
+    }
+    this.damage(id, amount);
+    return true;
+  }
+
+  /** Shows that a shield stopped a hit. */
+  showBlocked(ball: Ball): void {
+    this.damageLog.block(ball, this.timeMs);
   }
 
   /**
@@ -530,10 +550,15 @@ export class World {
    */
   damage(id: string, amount: number, overTime = false): void {
     const ball = this.balls.get(id);
-    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.evading || ball.ward?.untouchable || ball.watching) return;
-    const lost = Math.min(ball.health, amount);
+    if (!ball || amount <= 0 || ball.crossing || ball.shielded || ball.savedMs !== undefined || ball.evading || ball.ward?.untouchable || ball.watching) return;
+    let lost = Math.min(ball.health, amount * takenFactor(ball));
+    if (lost === ball.health && savesLife(ball)) {
+      lost = Math.max(0, ball.health - 1);
+      this.jobs.tell(id, { type: "questNews", text: "The Time Stopper holds your last moment." });
+    }
     ball.health -= lost;
-    this.damageLog.add(ball, lost, overTime, this.timeMs);
+    if (lost > 0) this.damageLog.add(ball, lost, overTime, this.timeMs);
+    if (shellCloses(ball)) this.jobs.tell(id, { type: "questNews", text: "The Borrowed Shell closes around you." });
     if (ball.brain) ball.brain.hurt = true;
     ball.msSinceDamage = 0;
     delete ball.recalling;
@@ -558,7 +583,11 @@ export class World {
       if (progress) this.playerDeaths.push({ id, mapId: this.mapId, x: ball.x, y: ball.y, name: ball.name, progress: { ...progress, mapId: arena ? "barracks" : STARTER_MAP, position: null, health: null } });
       this.balls.delete(id);
       this.deaths.push(id);
-      if (ball.isNpc) this.quests.defeated(ball, [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p) ?? []));
+      if (ball.isNpc) {
+        const fighters = [...(ball.foughtBy ?? [])].flatMap((p) => this.balls.get(p) ?? []);
+        this.quests.defeated(ball, fighters);
+        for (const fighter of fighters) crownKill(fighter);
+      }
       this.npcs.died(id, this.timeMs);
     }
   }
@@ -642,6 +671,7 @@ export class World {
     this.work.tick(this.balls, dtMs);
     this.quests.tick(this.balls, dtMs);
     coolDownPotions(players, dtMs);
+    tickBossItems(all, dtMs);
     for (const npc of npcs) {
       if (!npc.brain) continue;
       switchElement(npc, npc.brain, dtMs);
@@ -666,10 +696,18 @@ export class World {
     this.attacks.attackNpcs(npcs, targets, dtMs, frozen);
     // All damage of this tick (swings, projectiles, the floor, burning, poison and fire bullets) is applied at the same time.
     const damage = this.attacks.resolve(all, dtMs);
-    addDamage(damage, this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets));
+    const bullets = this.fireSpitters.tick(this.timeMs, this.timeMs + dtMs, targets);
+    for (const id of [...bullets.keys()]) {
+      const player = this.balls.get(id);
+      if (!player || !blocksHit(player)) continue;
+      bullets.delete(id);
+      this.showBlocked(player);
+    }
+    addDamage(damage, bullets);
     const overTime = floorDamage(targets, this.map, dtMs);
     addDamage(overTime, burnDamage(all, dtMs));
     addDamage(overTime, poisonDamage(all, dtMs));
+    addDamage(overTime, this.attacks.emberDamage(all, dtMs, damage));
     addDamage(damage, overTime);
     this.timeMs += dtMs;
     for (const [id, amount] of damage) this.damage(id, amount, overTime.get(id) === amount);
@@ -679,6 +717,7 @@ export class World {
       if (!npc.brain || !this.balls.has(npc.id) || !watchCheese(npc, npc.brain, dtMs)) continue;
       this.credit.resetFight(npc);
       delete npc.burn;
+      delete npc.embers;
       delete npc.poison;
     }
     this.travels.tick(players, dtMs);
@@ -724,7 +763,7 @@ export class World {
   stateOf(id: string): BallState {
     const ball = this.balls.get(id)!;
     if (!ball.isNpc) return this.describe(ball);
-    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.style} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes} ${this.enraged(ball)} ${ball.brain?.drain?.from} ${ball.burn !== undefined} ${ball.poison?.length}`;
+    const version = `${ball.x} ${ball.y} ${ball.health} ${ball.frozenMs !== undefined} ${ball.shielded} ${ball.evading} ${ball.phase} ${ball.element} ${ball.style} ${ball.maxHealth} ${ball.weakSpot} ${ball.shakes} ${this.enraged(ball)} ${ball.brain?.drain?.from} ${ball.burn !== undefined || ball.embers !== undefined} ${ball.chilledMs !== undefined} ${ball.poison?.length}`;
     let made = this.npcStates.get(ball);
     if (made?.version !== version) this.npcStates.set(ball, (made = { version, state: this.describe(ball) }));
     return made.state;
@@ -733,7 +772,7 @@ export class World {
   private describe(full: Ball): BallState {
     if (full.isNpc) return ballState(full, this.choices.availableSpells(full), 1, { enraged: this.enraged(full) });
     const all = [...this.balls.values()];
-    return ballState(full, this.choices.availableSpells(full), this.movement.speedFactor(full, all), { slowed: playerSpeedFactor(full.id, all) < 1 });
+    return ballState(full, this.choices.availableSpells(full), this.movement.speedFactor(full, all), { slowed: !unstoppable(full) && playerSpeedFactor(full.id, all) < 1 });
   }
 
   /** Is this an NPC with bloodlust that chases a player who is weak enough for it? */

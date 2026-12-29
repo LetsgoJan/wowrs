@@ -2,6 +2,7 @@ import {
   ARENA_MIDDLE,
   SOLO_BOSS_NAMES,
   count,
+  type BossDrop,
   elementDamageMultiplier,
   insideArena,
   killCounter,
@@ -19,6 +20,7 @@ import {
   type Sting,
 } from "@prymoris/shared";
 import type { Ball, WardedHit } from "../ball";
+import { BOSS_DROPS, dropBossItem } from "../bossDrops";
 import type { Battle } from "../battle";
 import { armourMultiplier } from "../combat";
 import type { QuestWorld } from "../quests";
@@ -142,6 +144,14 @@ export abstract class SoloFight implements Battle {
     this.sendStings(dtMs);
   }
 
+  /** What the boss can leave, and its name in the message about it. */
+  protected get drop(): BossDrop | undefined {
+    return BOSS_DROPS[this.name];
+  }
+  protected get loserName(): string {
+    return this.name;
+  }
+
   /** The boss is beaten: it counts for the leaderboard, and nothing hurts the player any more. */
   protected win(text: string): void {
     this.stage = "won";
@@ -155,6 +165,7 @@ export abstract class SoloFight implements Battle {
       count((player.counts ??= {}), killCounter(this.name));
     }
     this.world.tell(this.playerId, { type: "questNews", text });
+    if (player) dropBossItem(this.world, this.loserName, this.drop, [player]);
   }
 
   protected get now(): number {
@@ -207,8 +218,14 @@ export abstract class SoloFight implements Battle {
     this.world.damage(body.id, 1);
   }
 
-  /** An attack of the boss hits the player. Armour helps, as everywhere. */
-  protected hurt(damage: number, element: Element): void {
+  /** An attack of the boss hits the player. Armour helps, as everywhere. Returns whether it landed (it can be blocked). */
+  protected hurt(damage: number, element: Element): boolean {
+    const player = this.player();
+    return player !== undefined && this.stage === "fight" && this.world.hit(player.id, damage * armourMultiplier(player, element));
+  }
+
+  /** The same for damage over time: it cannot be blocked. */
+  protected scald(damage: number, element: Element): void {
     const player = this.player();
     if (player && this.stage === "fight") this.world.damage(player.id, damage * armourMultiplier(player, element));
   }

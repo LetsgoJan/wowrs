@@ -2,7 +2,7 @@ import { BALL_RADIUS, ELEMENTS, type BallState, type DamageDone, type PerElement
 import { healthBarPlace } from "./healthBar";
 import { COIN_COLOR, type VisibleCoinPopup } from "./jobFeedback";
 
-/** The "-12" at the health bar of who takes damage and the "+12" of XP above the own name (see Interface in docs/DESIGN.md). */
+/** The "-12" (or "Blocked") at the health bar of who takes damage and the "+12" of XP above the own name (see Interface in docs/DESIGN.md). */
 
 /** How long a popup shows (ms), and the last part of it in which it fades out. */
 export const HIT_POPUP_MS = 800;
@@ -59,9 +59,9 @@ export class DamagePopups {
     this.coming = this.coming.filter((d) => {
       if (d.at > shownTime) return true;
       const number = popupNumber(d.amount);
-      if (number) {
+      if (number || d.blocked) {
         const radius = (this.shown.get(d.id) ?? this.lastBalls.find((b) => b.id === d.id))?.radius ?? BALL_RADIUS;
-        this.shown.set(d.id, { text: `-${number}`, at: d.at, x: d.x, y: d.y, radius });
+        this.shown.set(d.id, { text: d.blocked ? "Blocked" : `-${number}`, at: d.at, x: d.x, y: d.y, radius });
       }
       return false;
     });
