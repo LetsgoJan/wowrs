@@ -10,7 +10,7 @@ export type EquipmentSlot = (typeof EQUIPMENT_SLOTS)[number];
 export type Equipment = Partial<Record<EquipmentSlot, ItemType>>;
 
 /** The items that can be worn, with their slot. */
-const WEARABLE: Partial<Record<string, EquipmentSlot>> = { waterTalisman: "amulet", fireTalisman: "amulet", natureTalisman: "amulet", giantsRing: "ring" };
+const WEARABLE: Partial<Record<string, EquipmentSlot>> = { waterTalisman: "amulet", fireTalisman: "amulet", natureTalisman: "amulet", iceTalisman: "amulet", airTalisman: "amulet", earthTalisman: "amulet", lavaTalisman: "amulet", giantsRing: "ring" };
 
 export function isEquipmentSlot(value: unknown): value is EquipmentSlot {
   return (EQUIPMENT_SLOTS as readonly unknown[]).includes(value);

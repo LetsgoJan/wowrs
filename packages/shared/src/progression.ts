@@ -13,6 +13,7 @@ import { JOB_IDS, type JobId } from "./jobs";
 import { MAX_LEVEL } from "./levels";
 import { NPC_TYPES } from "./npcs";
 import { BOUNTIES_DONE, COINS_EARNED, KILLABLE_NPCS, KILLS, RANKINGS, jobCounter, killCounter, plural, type Counts, type RankingGroup } from "./rankings";
+import { TALISMAN_ITEMS } from "./shop";
 import { TUTORIAL_GOAL, type TutorialState } from "./tutorial";
 
 /**
@@ -241,7 +242,7 @@ function collector({ counts, feats, bankSlots, unknown }: ProgressionFacts): Pro
   return [
     group("sub", "High Scores", "pic:cup", "Your best places ever on the leaderboard.", highScores(feats)),
     group("sub", "Armoury", "pic:helmet", "The elemental armour that monsters drop.", armour),
-    group("sub", "Relics", "item:natureTalisman", "The rarest things in the world.", [relic("waterTalisman"), relic("fireTalisman"), relic("natureTalisman"), relic("giantsRing", true)]),
+    group("sub", "Relics", "item:natureTalisman", "The rarest things in the world.", [...TALISMAN_ITEMS.map((item) => relic(item)), relic("giantsRing", true)]),
     group("sub", "Fortune", "pic:coins", "Your coins and your bank.", [
       group("group", "Coins earned", "pic:coins", "The coins you earned.", steps(counts[COINS_EARNED] ?? 0, [1000, 10_000, 100_000, 1_000_000], (n) => `Earn ${num(n)} coins.`)),
       goal("Bank account", "pic:bank", "Open an account at the Banker.", did(bankSlots > 0), 1, {}, [goal("Every bank slot", "pic:chest", `Buy all ${BANK_MAX_SLOTS} slots of the bank.`, bankSlots, BANK_MAX_SLOTS, { locked: bankSlots === 0 })]),

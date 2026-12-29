@@ -153,6 +153,12 @@ function fusedIcon(ctx: Ctx, item: FusedItem): void {
   });
 }
 
+/** The cord of a talisman, with a disc on it; what is on the disc comes after it. */
+function talisman(ctx: Ctx, disc: string): void {
+  poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
+  circle(ctx, 0, 0.25, 0.62, disc);
+}
+
 const ICONS: Record<PlainItem, (ctx: Ctx) => void> = {
   fish: fishIcon,
   log: (ctx) => {
@@ -223,24 +229,52 @@ const ICONS: Record<PlainItem, (ctx: Ctx) => void> = {
   },
   // A blue drop in a silver disc, on a cord.
   waterTalisman: (ctx) => {
-    poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
-    circle(ctx, 0, 0.25, 0.62, "#cfd8dc");
+    talisman(ctx, "#cfd8dc");
     circle(ctx, 0, 0.38, 0.28, "#1e63d6");
     poly(ctx, [0, -0.2, 0.25, 0.28, -0.25, 0.28], "#1e63d6");
   },
   // A flame in a gold disc, on a cord.
   fireTalisman: (ctx) => {
-    poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
-    circle(ctx, 0, 0.25, 0.62, "#f5c542");
+    talisman(ctx, "#f5c542");
     poly(ctx, [0, -0.2, 0.3, 0.25, 0.22, 0.55, 0, 0.66, -0.22, 0.55, -0.3, 0.25, -0.1, 0.32], "#e64a19");
     poly(ctx, [0.02, 0.18, 0.14, 0.42, 0, 0.56, -0.14, 0.42], "#ffca28");
   },
   // A green leaf in a wooden disc, on a cord.
   natureTalisman: (ctx) => {
-    poly(ctx, [-0.5, -0.9, -0.36, -0.9, 0, -0.35, 0.36, -0.9, 0.5, -0.9, 0.08, -0.2, -0.08, -0.2], "#6d4c2f");
-    circle(ctx, 0, 0.25, 0.62, "#a1774a");
+    talisman(ctx, "#a1774a");
     poly(ctx, [0, -0.22, 0.3, 0.12, 0.26, 0.45, 0, 0.68, -0.26, 0.45, -0.3, 0.12], "#43a047");
     poly(ctx, [-0.03, -0.05, 0.03, -0.05, 0.03, 0.68, -0.03, 0.68], "#1b5e20");
+  },
+  // A snow star in a dark blue disc, on a cord.
+  iceTalisman: (ctx) => {
+    talisman(ctx, "#35618f");
+    for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
+      const [x, y] = [Math.cos(a + Math.PI / 2) * 0.46, Math.sin(a + Math.PI / 2) * 0.46];
+      const [u, v] = [-y * 0.15, x * 0.15];
+      poly(ctx, [-x, 0.25 - y, u, 0.25 + v, x, 0.25 + y, -u, 0.25 - v], "#d8f3ff");
+    }
+    circle(ctx, 0, 0.25, 0.12, "#81d4fa");
+  },
+  // Three gusts of wind in a white disc, on a cord.
+  airTalisman: (ctx) => {
+    talisman(ctx, "#f1f4f6");
+    for (const [x, y, w] of [[0.04, 0, 0.3], [-0.06, 0.25, 0.42], [0.08, 0.5, 0.28]]) poly(ctx, [x - w, y, x, y - 0.1, x + w, y - 0.02, x + w * 0.7, y + 0.08, x, y + 0.02], "#7c8b95");
+  },
+  // A brown mountain in a disc of green copper, on a cord.
+  earthTalisman: (ctx) => {
+    talisman(ctx, "#7fa08a");
+    poly(ctx, [-0.46, 0.52, -0.1, -0.16, 0.1, 0.12, 0.2, 0.02, 0.46, 0.52], "#8d5524");
+    poly(ctx, [-0.1, -0.16, 0.02, 0.01, -0.09, 0.12, -0.22, 0.07], "#d7b98e");
+  },
+  // Glowing cracks in a dark brown disc, on a cord.
+  lavaTalisman: (ctx) => {
+    talisman(ctx, "#6b5149");
+    circle(ctx, 0, 0.25, 0.26, "#8b0000");
+    for (const a of [0.3, 1.6, 2.8, 4.1, 5.3]) {
+      const [x, y] = [Math.cos(a), Math.sin(a)];
+      poly(ctx, [-y * 0.1, 0.25 + x * 0.1, x * 0.54, 0.25 + y * 0.54, y * 0.1, 0.25 - x * 0.1], "#ff6d1f");
+    }
+    circle(ctx, 0, 0.25, 0.14, "#ffb03a");
   },
   ...armourIcons(),
 };

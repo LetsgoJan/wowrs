@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { SHOP_ARTICLES, SHOP_NOTICES, isUsable, notForSale, shopArticle, useHint, wornEffect } from "./shop";
+import { SHOP_ARTICLES, SHOP_NOTICES, TALISMANS, TALISMAN_ITEMS, isUsable, notForSale, shopArticle, useHint, wornEffect } from "./shop";
+import { ELEMENTS } from "./elements";
+import { equipmentSlotOf } from "./equipment";
 import { itemValue } from "./jobs";
 
 describe("the Wizard's shop", () => {
@@ -30,6 +32,11 @@ describe("the Wizard's shop", () => {
     expect(notForSale("driftmoorShell", { questDone: true })).toBeNull();
     expect(notForSale("driftmoorShell", { questDone: false })).toEqual({ label: "Locked", notice: SHOP_NOTICES.shellLocked });
     for (const has of [{ inventory: ["driftmoorShell" as const] }, { bank: [{ item: "driftmoorShell" as const, count: 1 }] }]) expect(notForSale("driftmoorShell", { questDone: true, ...has })?.label).toBe("Owned");
+  });
+
+  it("has one talisman for every element, worn as an amulet", () => {
+    expect(TALISMAN_ITEMS.map((i) => TALISMANS[i]).sort()).toEqual([...ELEMENTS].sort());
+    for (const item of TALISMAN_ITEMS) expect(equipmentSlotOf(item), item).toBe("amulet");
   });
 
   it("tells what the talismans do", () => {

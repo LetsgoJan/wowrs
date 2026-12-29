@@ -2065,7 +2065,9 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   drawn as a blue drop in a silver disc on a cord; its tooltip says "Water Talisman: 10% more water damage while you wear it. Click to wear".
 - Fire Talisman: the same for fire: who wears it deals 10% more damage with fire. It is
   drawn as a flame in a gold disc on a cord.
-- Nature Talisman: the same for nature. It is drawn as a green leaf in a wooden disc on a cord. All talismans are worn as an
+- Nature Talisman: the same for nature. It is drawn as a green leaf in a wooden disc on a cord.
+- Ice, Air, Earth and Lava Talisman: the same for those elements, so every element has one. They are drawn as a snow star in a dark blue disc, three gusts of
+  wind in a white disc, a brown mountain in a disc of green copper, and glowing cracks in a dark brown disc. All talismans are worn as an
   amulet, so a player wears only one of them at a time.
 - The only source of the talismans is finishing a bounty (see Bounties). Bosses do not leave them.
 - The coin pouch holds the player's coins (a whole number, starting at 0). It does not take a slot.
@@ -2083,7 +2085,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 
 ### Equipment
 - A player can wear one item in each of 9 slots: head, amulet, weapon, chest, shield, legs, hands, feet and ring. The
-  items to wear now are the Water, Fire and Nature Talisman (amulet), the Giant's Ring (ring) and the elemental armour
+  items to wear now are the seven talismans (amulet), the Giant's Ring (ring) and the elemental armour
   (head, chest, legs, hands and feet); the weapon and shield slots are for later items.
 - Elemental armour: for every element five pieces, a Helmet (head), Armour (chest), Leggings (legs), Gloves (hands) and
   Boots (feet), e.g. "Fire Helmet". Every worn piece gives 1 armour against its element, which lowers the combat damage from
@@ -2174,7 +2176,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   counted, or after the last) does not.
 - The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).
   Talking to the Captain pays it, and he has a new one right away.
-- With the coins comes, with the chance in the table, one talisman: a random one of the three (see Inventory and coins), each as likely as the others.
+- With the coins comes, with the chance in the table, one talisman: a random one of the seven, one for every element (see Inventory and coins), each as likely as the others.
   It goes into the inventory, or into the bank when that is full; without room in either it is lost. The Captain says so.
 - A bounty cannot be skipped, only swapped for an easier one: a hard one for a normal or an easy one, a normal one for an easy one. An
   easy one cannot be swapped. It is never the same kind again, the kills so far are lost, and he always asks first.
@@ -2789,7 +2791,7 @@ The attack on the village:
   - High Scores: how many rankings of the leaderboard the player was in the top 100, the top 10 and the first of; for all rankings
     together (1, 5, 10 and 25 times a top 100; 1, 3, 5 and 10 times a top 10 and a first place) and per group (1, 3 and 5
     times; Bosses and Other, which have four rankings: 1, 2 and 4 times). The best place ever counts: it stays when the player drops again.
-  - Armoury: per element all five pieces of armour. Relics: the Water, Fire and Nature Talisman, and a secret (the Giant's Ring).
+  - Armoury: per element all five pieces of armour. Relics: the talisman of every element, and a secret (the Giant's Ring).
     An item counts once the player had it, however it got it (also from a trade), and stays when it is gone.
   - Fortune: 1,000, 10,000, 100,000 and 1,000,000 coins earned (see Leaderboard); a bank account, and all its 140 slots.
 - Gladiator (fight players in the arena):

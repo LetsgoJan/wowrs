@@ -84,7 +84,7 @@ const SUB_AT: Record<string, SubPlace> = {
   "Town Life": { at: [-930, 1040], dir: "down", first: 170, row: 121, via: [[-555, 560], [-920, 700]] },
   "High Scores": { at: [1250, 240], dir: "right", first: 270, via: [[900, 30], [960, 230]] },
   Armoury: { at: [2200, -450], dir: "up", row: 108, first: 150, via: [[760, -480], [1700, -470]] },
-  Relics: { at: [1170, 1030], dir: "down", first: 170, row: 122, via: [[740, 300], [1160, 560]] },
+  Relics: { at: [1520, 1030], dir: "down", first: 170, row: 122, via: [[740, 300], [1500, 560]] },
   Fortune: { at: [800, 860], dir: "down", first: 170, row: 130, via: [[590, 320], [790, 480]] },
   "Free for All": { at: [-385, 830], dir: "down", first: 160, row: 122 },
   Duels: { at: [-130, 960], dir: "down", first: 160, row: 122 },

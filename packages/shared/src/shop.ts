@@ -79,10 +79,10 @@ export function useHint(item: ItemType): string | null {
 
 /** Who wears a talisman deals this much more damage with its element. */
 export const TALISMAN_PERCENT = 10;
-/** The talismans: a reward of bounties (see BOUNTY_RULES). */
-export const TALISMAN_ITEMS = ["waterTalisman", "fireTalisman", "natureTalisman"] as const satisfies readonly PlainItem[];
+/** The talismans, one for every element: a reward of bounties (see BOUNTY_RULES). */
+export const TALISMAN_ITEMS = ["waterTalisman", "fireTalisman", "natureTalisman", "iceTalisman", "airTalisman", "earthTalisman", "lavaTalisman"] as const satisfies readonly PlainItem[];
 /** The talismans and their element. */
-export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "water", fireTalisman: "fire", natureTalisman: "nature" };
+export const TALISMANS: Partial<Record<ItemType, Element>> = { waterTalisman: "water", fireTalisman: "fire", natureTalisman: "nature", iceTalisman: "ice", airTalisman: "air", earthTalisman: "earth", lavaTalisman: "lava" };
 
 /** What an item does while it is worn, for its tooltip, or null. */
 export function wornEffect(item: ItemType): string | null {

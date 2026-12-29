@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BOARD_LANDS, BOARD_PLACES, COINS_EARNED, ELEMENTS, FFA_STREAK, KILLABLE_NPCS, BOSSES, NO_MATCHES, PROGRESSION_BRANCHES, RANKINGS, TILE_SIZE,
+  BOARD_LANDS, BOARD_PLACES, COINS_EARNED, ELEMENTS, FFA_STREAK, KILLABLE_NPCS, BOSSES, NO_MATCHES, PROGRESSION_BRANCHES, RANKINGS, TALISMAN_ITEMS, TILE_SIZE,
   allStyles, bestiaryOf, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
   type ProgressionFacts, type ProgressionNode,
 } from ".";
@@ -36,7 +36,7 @@ describe("the progression board", () => {
     const feats = Object.fromEntries([
       ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat), ...RANKINGS.map((r) => rankFeat(r.id)),
       ...ELEMENTS.flatMap((e) => ["Helmet", "Armour", "Leggings", "Gloves", "Boots"].map((p) => `item:${e}${p}`)),
-      ...(["waterTalisman", "fireTalisman", "natureTalisman", "giantsRing"] as const).map(itemFeat),
+      ...[...TALISMAN_ITEMS, "giantsRing" as const].map(itemFeat),
       ...["easy", "normal", "hard", "Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"].map((n) => `bounty:${n}`),
     ].map((id) => [id, 1]));
     const jobs = ["fishing", "woodcutting", "mining", "smelting", "cooking", "iceSawing", "brewing"] as const;
@@ -67,7 +67,7 @@ describe("the progression board", () => {
   });
 
   it("does not tell what a secret is until it is found", () => {
-    const secret = (feats = {}) => sub(facts({ feats }), "Relics").kids[3];
+    const secret = (feats = {}) => sub(facts({ feats }), "Relics").kids.at(-1)!;
     expect([secret().name, secret().state, secret().icon]).toEqual(["???", "secret", "pic:lock"]);
     expect(JSON.stringify(secret())).not.toContain("Ring");
     expect(secret({ [itemFeat("giantsRing")]: 1 }).name).toBe("Giant's Ring");

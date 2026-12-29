@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { BOUNTY_DIFFICULTIES, BOUNTY_KILLS, BOUNTY_KINDS, BOUNTY_RARE_KILLS, bountyKind, bountyReward, bountyTalisman, easierBounties, parseBounty, pickBounty, type BountyDifficulty } from "./bounties";
 import { MAPS } from "./maps";
 import { NPC_TYPES } from "./npcs";
+import { TALISMAN_ITEMS } from "./shop";
 
 const of = (difficulty: BountyDifficulty) => BOUNTY_KINDS.filter((k) => k.difficulties.includes(difficulty));
 const names = (difficulty: BountyDifficulty) => of(difficulty).map((k) => k.npc);
@@ -59,8 +60,8 @@ describe("the talisman of a bounty", () => {
   });
 
   it("is a random one, each as likely as the others", () => {
-    const got = Array.from({ length: 30 }, (_, i) => bountyTalisman("hard", 0, (i + 0.5) / 30));
-    for (const item of ["waterTalisman", "fireTalisman", "natureTalisman"]) expect(got.filter((i) => i === item), item).toHaveLength(10);
+    const got = Array.from({ length: 70 }, (_, i) => bountyTalisman("hard", 0, (i + 0.5) / 70));
+    for (const item of TALISMAN_ITEMS) expect(got.filter((i) => i === item), item).toHaveLength(10);
   });
 });
 

@@ -34,6 +34,10 @@ export const ITEM_TYPES = [
   "waterTalisman",
   "fireTalisman",
   "natureTalisman",
+  "iceTalisman",
+  "airTalisman",
+  "earthTalisman",
+  "lavaTalisman",
   ...ARMOUR_ITEMS,
 ] as const;
 export type PlainItem = (typeof ITEM_TYPES)[number] | ArmourItem;
@@ -62,6 +66,10 @@ export const ITEMS: Record<PlainItem, { name: string; plural: string }> = {
   waterTalisman: { name: "Water Talisman", plural: "Water Talismans" },
   fireTalisman: { name: "Fire Talisman", plural: "Fire Talismans" },
   natureTalisman: { name: "Nature Talisman", plural: "Nature Talismans" },
+  iceTalisman: { name: "Ice Talisman", plural: "Ice Talismans" },
+  airTalisman: { name: "Air Talisman", plural: "Air Talismans" },
+  earthTalisman: { name: "Earth Talisman", plural: "Earth Talismans" },
+  lavaTalisman: { name: "Lava Talisman", plural: "Lava Talismans" },
   ...armourNames(),
 };
 
