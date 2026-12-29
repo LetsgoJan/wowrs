@@ -7,6 +7,8 @@ Multiplayer browser game with a top-down camera, like agar.io. Every character i
 - Visuals come second. Keep them simple: build every visual by combining simple shapes, drawn in
   code (e.g. a little man is a circle for the head and two circles for the arms on an oval body).
   No image assets.
+- The game is for adults. Gameplay must be deep and hard to master, never simple. Before proposing a mechanic, look for the
+  lazy strategy that always works and for tricks outside the game (such as sharing answers on Discord), and close them in the rules.
 
 ## Language
 - Everything is in English: code, comments, tests, in-game text and names, documentation
