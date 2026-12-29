@@ -212,5 +212,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-29",
     "title": "Choose your own adventure",
     "text": "- New players: after your first talk with the Wizard in Driftmoor, the progression board now opens by itself. It shows everything there is to do in the game, so you can pick what you want to do first.\n- The button of the progression board is now a medal.\n- The flower beds on the square of Driftmoor are gone, so there is more room to walk.\n- A vegetable garden in the starting zone no longer stands in the trees."
+  },
+  {
+    "version": "0.0.40",
+    "date": "2026-12-29",
+    "title": "New music everywhere",
+    "text": "Music\n- Every land now has its own music, on both maps: a sailor's song on the Rocky Shore, deep voices in the Lava Lands, sneaky goblin music in The Thornwood, and many more.\n\nPlaying\n- Press M to open and close the map. You can choose another key in the settings.\n- You now see a message every time you reach a goal of the progression board.\n- The Captain never gives you a bounty for the same creature twice in a row.\n- You can now walk around every rock in the quarry, so they are all easy to mine.\n\nNew players\n- The tutorial is shorter. It ends after your talk with the Wizard in Driftmoor, when the progression board opens. From there you choose what to do."
   }
 ];
