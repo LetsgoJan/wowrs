@@ -2468,7 +2468,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   slag zone; a white needle shows the temperature and a thin yellow bar below it how far the bar is.
 - Cooking: E at the fireplace in the kitchen puts a piece of raw meat on the fire. It slowly turns
   from red (raw) to golden brown (cooked) to black (burnt). It is golden brown for 1.5 seconds, starting
-  3.5 to 5 seconds after it went on the fire (random). E while it is golden brown: success. E
+  2.5 to 6.5 seconds after it went on the fire (random, so wide that E at a fixed interval fails more often than not). E while it is golden brown: success. E
   earlier takes it off the fire: the player keeps the raw meat (no XP). No E before it is black: it
   burns (fail), and the raw meat becomes burnt meat (in the same slot). Burnt meat is worth nothing,
   cannot be handed in anywhere and can be dropped. The cook sees the steak lying over the fire; while

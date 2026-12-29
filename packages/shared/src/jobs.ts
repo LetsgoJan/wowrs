@@ -304,9 +304,12 @@ export function woodRingRadius(msSinceStart: number): number {
 
 /** Cooking (see Jobs in docs/DESIGN.md). */
 export const COOKING = {
-  /** The meat is golden brown from 3.5 to 5 seconds (random) after it went on the fire, for 1.5 seconds. */
-  goldenMinMs: 3500,
-  goldenMaxMs: 5000,
+  /**
+   * The meat turns golden brown 2.5 to 6.5 seconds (random) after it went on the fire, for 1.5 seconds. The spread is
+   * much wider than that, so that pressing E at a fixed interval fails more often than not.
+   */
+  goldenMinMs: 2500,
+  goldenMaxMs: 6500,
   goldenMs: 1500,
   /** The server still accepts E this long after it looks burnt, for the ping. */
   graceMs: 200,

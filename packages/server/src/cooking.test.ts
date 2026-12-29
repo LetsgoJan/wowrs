@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { COOKING, JOBS, itemValue, tileCenter, xpForLevel, emptyInventory } from "@prymoris/shared";
 import { mapFromRows, testPlayer } from "./testBalls";
-import { CookingGame } from "./cooking";
+import { CookingGame, cookingFactory } from "./cooking";
 import { JobSystems } from "./jobGames";
 
 describe("cooking meat", () => {
@@ -34,11 +34,26 @@ describe("cooking meat", () => {
   });
 });
 
+describe("cooking with E at a fixed interval (an autoclicker)", () => {
+  it("fails more often than not, whatever the interval", () => {
+    const n = 400;
+    const cook = testPlayer("a", 0, 0, "fire");
+    for (let interval = 500; interval <= 9000; interval += 50) {
+      let cooked = 0;
+      for (let i = 0; i < n; i++) {
+        const game = cookingFactory(() => (i + 0.5) / n)({ job: "cooking", x: 0, y: 0, radius: 12 }, cook)!;
+        if (game.tick(interval, cook) === null && game.key(true, cook) === "success") cooked++;
+      }
+      expect(cooked / n, `every ${interval} ms`).toBeLessThan(0.5);
+    }
+  });
+});
+
 describe("cooking as a job", () => {
   it("at the fireplace, with fire active and level 8: E, wait for golden brown, E", () => {
     // A fireplace ("!") next to the spawn.
     const map = mapFromRows(["ggggg", "gPg!g", "ggggg"]);
-    const systems = new JobSystems(map, () => 0); // golden after 3.5 s
+    const systems = new JobSystems(map, () => 0); // golden after 2.5 s
     const p = testPlayer("a", tileCenter(1), tileCenter(1), "fire");
     p.styleXp!.melee.fire = xpForLevel(8);
     p.coins = 0;
@@ -56,7 +71,7 @@ describe("cooking as a job", () => {
 
   it("too early keeps the raw meat; too late turns it into burnt meat", () => {
     const map = mapFromRows(["ggggg", "gPg!g", "ggggg"]);
-    const systems = new JobSystems(map, () => 0); // golden after 3.5 s
+    const systems = new JobSystems(map, () => 0); // golden after 2.5 s
     const p = testPlayer("a", tileCenter(1), tileCenter(1), "fire");
     p.styleXp!.melee.fire = xpForLevel(8);
     p.inventory = emptyInventory();
