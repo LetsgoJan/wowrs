@@ -80,7 +80,7 @@ const SUB_AT: Record<string, SubPlace> = {
   Frelyord: { at: [-1480, -310], dir: "up", row: 108, first: 150, via: [[-740, -80], [-1100, -300]] },
   Bestiary: { at: [-1480, 130], dir: "left", row: 106, first: 250, via: [[-760, 40], [-1100, 120]] },
   Quests: { at: [-1060, 470], dir: "left", first: 200, via: [[-650, 260], [-800, 465]] },
-  Lands: { at: [-1480, 1230], dir: "left", arc: 0.00014, first: 220, row: 90, via: [[-590, 660], [-1450, 780]] },
+  Lands: { at: [-1480, 1130], dir: "left", arc: 0.00014, first: 230, row: 106, via: [[-590, 660], [-1450, 780]] },
   "Town Life": { at: [-930, 1040], dir: "down", first: 170, row: 121, via: [[-555, 560], [-920, 700]] },
   "High Scores": { at: [1250, 240], dir: "right", first: 270, via: [[900, 30], [960, 230]] },
   Armoury: { at: [2200, -450], dir: "up", row: 108, first: 150, via: [[760, -480], [1700, -470]] },

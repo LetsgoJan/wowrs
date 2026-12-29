@@ -46,24 +46,81 @@ export interface BoardPlace {
   x: number;
   y: number;
   radius: number;
-  /** The board does not tell of it before the player has been there. */
+  /** The board does not tell its name before the player has been there. */
   secret?: true;
 }
 
-/** The places in the lands that count for the board. */
+/**
+ * The places in the lands: a land is explored when all of them were found. Every place of sceneryPlaces.ts that lies in a
+ * land is one of them (see progression.test.ts), and each can be reached (see scenery.test.ts).
+ */
 export const BOARD_PLACES: readonly BoardPlace[] = [
   { name: "Fishing Village", land: "Driftmoor Coast", x: 1830, y: 970, radius: 45 },
-  { name: "The Cape", land: "Rocky Shore", x: 1696, y: 1168, radius: 42 },
+  { name: "Starting Zone", land: "Driftmoor Coast", x: 1560, y: 880, radius: 40 },
+  { name: "Lighthouse", land: "Driftmoor Coast", x: 1928, y: 455, radius: 28 },
+  { name: "Windmill Farm", land: "Driftmoor Coast", x: 1800, y: 455, radius: 38 },
+  { name: "Whale Bones", land: "Driftmoor Coast", x: 1855, y: 655, radius: 30 },
+  { name: "Stone Circle", land: "Driftmoor Coast", x: 1720, y: 575, radius: 25 },
+  { name: "Sunken Harbour", land: "Driftmoor Coast", x: 1785, y: 745, radius: 38 },
+  { name: "Tide Pools", land: "Driftmoor Coast", x: 1893, y: 890, radius: 26 },
+  { name: "Old Inn", land: "Driftmoor Coast", x: 1690, y: 840, radius: 30 },
+  { name: "Gallows Tree", land: "Driftmoor Coast", x: 1665, y: 1000, radius: 25 },
   { name: "Pirate Outpost", land: "Driftmoor Coast", x: 1848, y: 1190, radius: 45, secret: true },
+  { name: "The Cape", land: "Rocky Shore", x: 1696, y: 1150, radius: 48 },
+  { name: "Smugglers' Cave", land: "Rocky Shore", x: 1712, y: 1185, radius: 22 },
+  { name: "Old Watchtower", land: "Rocky Shore", x: 1530, y: 985, radius: 28 },
+  { name: "Sirens' Rock", land: "Rocky Shore", x: 1340, y: 1165, radius: 34 },
+  { name: "The Grey Gull", land: "Rocky Shore", x: 1578, y: 1068, radius: 34, secret: true },
   { name: "Forest Lake", land: "Eldergrove", x: 1285, y: 592, radius: 50 },
   { name: "Lumber Camp", land: "Eldergrove", x: 560, y: 900, radius: 32 },
-  { name: "The Ruin", land: "Stonecrown", x: 1041, y: 661, radius: 28 },
   { name: "The Ancient Tree", land: "Eldergrove", x: GROVE.x / TILE_SIZE, y: GROVE.y / TILE_SIZE, radius: 48 },
+  { name: "Witch's Hut", land: "Eldergrove", x: 750, y: 985, radius: 25 },
+  { name: "Mushroom Hollow", land: "Eldergrove", x: 455, y: 655, radius: 26 },
+  { name: "The Fallen Giant", land: "Eldergrove", x: 985, y: 835, radius: 32 },
+  { name: "The Webwood", land: "Eldergrove", x: 700, y: 860, radius: 26 },
+  { name: "The Moonwell", land: "Eldergrove", x: 905, y: 700, radius: 24 },
+  { name: "Seat of the Guardian", land: "Eldergrove", x: 955, y: 960, radius: 26 },
+  { name: "Forgotten Graves", land: "Eldergrove", x: 1262, y: 935, radius: 26 },
+  { name: "Goblin Village", land: "Eldergrove", x: 1290, y: 770, radius: 32 },
+  { name: "Boar Wallow", land: "Eldergrove", x: 420, y: 1010, radius: 25 },
+  { name: "Scorched Grove", land: "Eldergrove", x: 775, y: 745, radius: 24 },
+  { name: "The Treehouses", land: "Eldergrove", x: 1235, y: 1030, radius: 28 },
+  { name: "Castaway Island", land: "Eldergrove", x: 500, y: 1165, radius: 25 },
+  { name: "Broken Galleon", land: "Eldergrove", x: 455, y: 1062, radius: 30 },
+  { name: "Overgrown Statues", land: "Eldergrove", x: 783, y: 920, radius: 12, secret: true },
+  { name: "Stilt Village", land: "Delta Marsh", x: 985, y: 1085, radius: 32 },
+  { name: "Sunken Temple", land: "Delta Marsh", x: 905, y: 1145, radius: 26 },
+  { name: "Crocodile Bank", land: "Delta Marsh", x: 1165, y: 1120, radius: 26 },
+  { name: "Kraken's Deep", land: "Delta Marsh", x: 1075, y: 1195, radius: 36 },
+  { name: "Lone Oak", land: "The Great Plain", x: 75, y: 560, radius: 24 },
+  { name: "Sleeping Stones", land: "The Great Plain", x: 205, y: 905, radius: 26 },
+  { name: "Nomad Camp", land: "The Great Plain", x: 250, y: 800, radius: 32 },
+  { name: "Net Mender", land: "The Great Plain", x: 100, y: 1018, radius: 28 },
+  { name: "Treasure Island", land: "The Great Plain", x: 160, y: 1160, radius: 26 },
+  { name: "Dragon Bones", land: "The Great Plain", x: 60, y: 255, radius: 30 },
+  { name: "The Ruin", land: "Stonecrown", x: 1041, y: 661, radius: 28 },
   { name: "Mountain Lake", land: "Stonecrown", x: 1380, y: 237, radius: 52 },
   { name: "Abandoned Mine", land: "Stonecrown", x: 1058, y: 309, radius: 42 },
+  { name: "The Pass Gate", land: "Stonecrown", x: 985, y: 515, radius: 36 },
+  { name: "Hall of the Mountain King", land: "Stonecrown", x: 860, y: 447, radius: 28 },
+  { name: "Thunder Peak", land: "Stonecrown", x: 850, y: 110, radius: 40 },
   { name: "The Glacier", land: "Frostpeak", x: 1125, y: 112, radius: 62 },
   { name: "The Fortress", land: "Frostpeak", x: 1520, y: 163, radius: 32 },
+  { name: "The City Gate", land: "Frostpeak", x: 970, y: 30, radius: 40 },
+  { name: "Crystal Cave", land: "Frostpeak", x: 1225, y: 45, radius: 24 },
+  { name: "Mammoth Graveyard", land: "Frostpeak", x: 1690, y: 55, radius: 32 },
+  { name: "The Giant's Throne", land: "Frostpeak", x: 1895, y: 220, radius: 26 },
+  { name: "Hot Spring", land: "Frostpeak", x: 1290, y: 232, radius: 26 },
+  { name: "Archers' Lookout", land: "Frostpeak", x: 1545, y: 515, radius: 24 },
+  { name: "Obsidian Spires", land: "Fire Lands", x: 165, y: 300, radius: 26 },
+  { name: "Geyser Field", land: "Fire Lands", x: 245, y: 425, radius: 28 },
+  { name: "Old Forge", land: "Fire Lands", x: 599, y: 355, radius: 26 },
+  { name: "Phoenix' Nest", land: "Fire Lands", x: 715, y: 235, radius: 25 },
+  { name: "Burnt Village", land: "Fire Lands", x: 690, y: 600, radius: 32 },
   { name: "Dragon's Nest", land: "Fire Lands", x: 360, y: 486, radius: 38, secret: true },
+  { name: "Titans' Arena", land: "Lava Lands", x: 525, y: 232, radius: 32 },
+  { name: "Sleeping Colossus", land: "Lava Lands", x: 365, y: 190, radius: 28 },
+  { name: "Obsidian Altar", land: "Lava Lands", x: 425, y: 18, radius: 22, secret: true },
 ];
 
 /** The names of the land and the places of the board where this is (units). */

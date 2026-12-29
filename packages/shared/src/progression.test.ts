@@ -4,6 +4,7 @@ import {
   allStyles, bestiaryOf, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
   type ProgressionFacts, type ProgressionNode,
 } from ".";
+import { TOWN_SCENERY } from "./sceneryPlaces";
 
 const facts = (changes: Partial<ProgressionFacts> = {}): ProgressionFacts => ({ styleXp: emptyStyleXp(), counts: {}, feats: {}, tutorial: {}, quest: "none", spells: [], teleport: false, bankSlots: 0, arena: null, matches: NO_MATCHES, ...changes });
 const every = (n: ProgressionNode): ProgressionNode[] => [n, ...n.kids.flatMap(every)];
@@ -21,9 +22,13 @@ describe("the progression board", () => {
 
   it("does not tell a secret that another player found to who did not find it", () => {
     const found = { "place:Pirate Outpost": 1, "item:giantsRing": 1 };
-    const secrets = (f: ProgressionFacts) => states(every(progressionTree(f)).filter((n) => n.state === "secret" || n.name === "???" || ["Pirate Outpost", "Giant's Ring"].includes(n.name)));
-    expect(secrets(facts({ feats: found }))).toEqual(["Pirate Outpost done", "??? secret", "Giant's Ring done"]);
-    expect(secrets(facts({ feats: found, unknown: ["item:giantsRing", "place:Dragon's Nest"] }))).toEqual(["Pirate Outpost done", "??? secret", "??? done"]);
+    const secrets = (f: ProgressionFacts) => states(every(progressionTree(f)).filter((n) => n.state === "secret" || n.name === "???" || n.name === "Giant's Ring"));
+    const land = (f: ProgressionFacts, name: string) => sub(f, "Lands").kids.find((n) => n.name === name)!.places!.filter((p) => ["???", "Pirate Outpost", "Dragon's Nest"].includes(p.name));
+    expect(secrets(facts({ feats: found }))).toEqual(["Giant's Ring done"]);
+    expect(land(facts({ feats: found }), "Driftmoor Coast")).toEqual([{ name: "Pirate Outpost", found: true }]);
+    expect(land(facts({ feats: found }), "Fire Lands")).toEqual([{ name: "???", found: false }]);
+    expect(land(facts({ feats: found, unknown: ["place:Pirate Outpost"] }), "Driftmoor Coast")).toEqual([{ name: "???", found: true }]);
+    expect(secrets(facts({ feats: found, unknown: ["item:giantsRing"] }))).toEqual(["??? done"]);
   });
 
   it("begins with nothing done, and can be done completely", () => {
@@ -66,7 +71,7 @@ describe("the progression board", () => {
     expect([secret().name, secret().state, secret().icon]).toEqual(["???", "secret", "pic:lock"]);
     expect(JSON.stringify(secret())).not.toContain("Ring");
     expect(secret({ [itemFeat("giantsRing")]: 1 }).name).toBe("Giant's Ring");
-    expect(JSON.stringify(progressionTree(facts()))).not.toMatch(/[Pp]et\b|Outpost|Nest/);
+    expect(JSON.stringify(progressionTree(facts()))).not.toMatch(/[Pp]et\b|Outpost|Dragon's Nest|Grey Gull|Statues|Altar"/);
   });
 
   it("has every kind of monster but the Giant once in the Bestiary, with the kills of each", () => {
@@ -77,10 +82,20 @@ describe("the progression board", () => {
     expect([fire.now, fire.goal, fire.state]).toEqual([1, 6, "busy"]);
   });
 
-  it("has every land around the town", () => {
+  it("has every land around the town, explored when all its places were found", () => {
     expect(sub(facts(), "Lands").kids.map((k) => k.name)).toEqual([...BOARD_LANDS]);
   });
 
+    const marsh = (names: string[]) => {
+      const node = sub(facts({ feats: Object.fromEntries(names.map((n) => [placeFeat(n), 1])) }), "Lands").kids[3];
+      expect(node.kids).toEqual([]);
+      return [node.now, node.goal, node.state];
+    };
+    const places = ["Stilt Village", "Sunken Temple", "Crocodile Bank", "Kraken's Deep"];
+    expect(marsh([])).toEqual([0, 4, "open"]);
+    expect(marsh(["Delta Marsh"])).toEqual([0, 4, "busy"]);
+    expect(marsh(["Delta Marsh", ...places.slice(1)])).toEqual([3, 4, "busy"]);
+    expect(marsh(places)).toEqual([4, 4, "done"]);
   it("goes by the best rating for the leagues, only after the placement matches", () => {
     const leagues = (f: Partial<ProgressionFacts>) => states(chain(sub(facts(f), "Ranked").kids[0]));
     expect(leagues({ arena: { rating: 1100, wins: 2, losses: 0, draws: 0 } })[0]).toBe("Silver open");
@@ -92,12 +107,20 @@ describe("the places of the board", () => {
   it("are each in their land, and found by who stands there", () => {
     for (const p of BOARD_PLACES) {
       expect(placeNameAt("town", p.x * TILE_SIZE, p.y * TILE_SIZE), p.name).toBe(p.land);
-      expect(boardPlacesAt("town", p.x * TILE_SIZE, p.y * TILE_SIZE)).toEqual([p.land, p.name]);
+      expect(boardPlacesAt("town", p.x * TILE_SIZE, p.y * TILE_SIZE)).toEqual(expect.arrayContaining([p.land, p.name]));
     }
     expect(boardPlacesAt("frelyord", 8500, 9700)).toEqual([]);
   });
 });
 
+
+  it("are all places with scenery that lie in a land", () => {
+    const missing = TOWN_SCENERY.filter(([, [x, y]]) => {
+      const [land, ...places] = boardPlacesAt("town", (x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE);
+      return BOARD_LANDS.some((l) => l === land) && places.length === 0;
+    });
+    expect(missing.map(([name]) => name)).toEqual([]);
+  });
 it("reads saved feats back with only what is right", () => {
   expect(parseFeats({ [FFA_STREAK]: 3, "place:Eldergrove": 1, "place:Nowhere": 1, beatDev: -1, "item:fish": 1, "rank:kills": 2.5 })).toEqual({ [FFA_STREAK]: 3, "place:Eldergrove": 1 });
   expect(parseFeats(null)).toEqual({});

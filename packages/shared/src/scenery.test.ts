@@ -7,6 +7,7 @@ import { NPC_TYPES } from "./npcs";
 import { SCENERY_TYPES, mapScenery, sceneryObstacles } from "./scenery";
 import { FRELYORD_SCENERY, TOWN_SCENERY } from "./sceneryPlaces";
 import { STARTING_ZONE_MAP } from "./startingZone";
+import { BOARD_PLACES } from "./feats";
 import { mapObstacles } from "./workObjects";
 
 const own = new Set(sceneryObstacles(TOWN_MAP));
@@ -72,5 +73,19 @@ describe("the scenery of the maps", () => {
     const shut = TOWN_MAP.markers.filter((m) => near(without, m.tileX, m.tileY) && !near(now, m.tileX, m.tileY)).map((m) => `${m.type} at ${m.tileX}, ${m.tileY}`);
     expect(shut).toEqual([]);
     expect(TOWN_MAP.markers.filter((m) => near(now, m.tileX, m.tileY)).length).toBeGreaterThan(500);
+    // Every place of the progression board can be found: a part of its circle is within reach.
+    const share = ({ x, y, radius }: (typeof BOARD_PLACES)[number]) => {
+      let all = 0;
+      let free = 0;
+      for (let b = Math.ceil(y - radius); b <= y + radius; b++) {
+        for (let a = Math.ceil(x - radius); a <= x + radius; a++) {
+          if (Math.hypot(a - x, b - y) > radius) continue;
+          all++;
+          if (now[b * width + a]) free++;
+        }
+      }
+      return Math.round((100 * free) / all);
+    };
+    expect(BOARD_PLACES.map((p) => ({ name: p.name, share: share(p) })).filter((p) => p.share < 10)).toEqual([]);
   });
 });

@@ -2754,9 +2754,23 @@ The attack on the village:
 - Explorer (do everything once):
   - Town Life: find each of the seven NPCs that teach a job, and hand in 5 for each (see Tutorial tasks).
   - Quests: Forty Paces.
-  - Lands: set foot in Driftmoor Coast (Fishing Village, a secret: the pirate outpost), Rocky Shore (The Cape), Eldergrove (Forest Lake,
-    Lumber Camp, The Ancient Tree), Delta Marsh, The Great Plain, Stonecrown (Mountain Lake, Abandoned Mine, The Ruin), Frostpeak (The
-    Glacier, The Fortress), Fire Lands (a secret: the dragon's nest) and Lava Lands. Who found The Swamp, that is gone, has found the Delta Marsh.
+  - Lands: a node for each of the nine zones around the town. A land is explored (done) when the player found every point of interest in it, by
+    going there; setting foot in the land only makes it busy. The places are no nodes of their own: choosing a land lists them, each "Found"
+    or "Not yet". A place counts for the zone it lies in, and places outside the zones (the town and what is around it) do not count. A
+    secret place is "???" in the list until it is found.
+    - Driftmoor Coast: Fishing Village, Starting Zone, Lighthouse, Windmill Farm, Whale Bones, Stone Circle, Sunken Harbour, Tide Pools, Old Inn,
+      Gallows Tree and a secret (the pirate outpost).
+    - Rocky Shore: The Cape, Smugglers' Cave, Old Watchtower, Sirens' Rock and a secret (the Grey Gull).
+    - Eldergrove: Forest Lake, Lumber Camp, The Ancient Tree, Witch's Hut, Mushroom Hollow, The Fallen Giant, The Webwood, The Moonwell, Seat of the
+      Guardian, Forgotten Graves, Goblin Village, Boar Wallow, Scorched Grove, The Treehouses, Castaway Island, Broken Galleon and a secret (the
+      overgrown statues).
+    - Delta Marsh: Stilt Village, Sunken Temple, Crocodile Bank and Kraken's Deep.
+    - The Great Plain: Lone Oak, Sleeping Stones, Nomad Camp, Net Mender, Treasure Island and Dragon Bones.
+    - Stonecrown: The Ruin, Mountain Lake, Abandoned Mine, The Pass Gate, Hall of the Mountain King and Thunder Peak.
+    - Frostpeak: The Glacier, The Fortress, The City Gate, Crystal Cave, Mammoth Graveyard, The Giant's Throne, Hot Spring and Archers' Lookout.
+    - Fire Lands: Obsidian Spires, Geyser Field, Old Forge, Phoenix' Nest, Burnt Village and a secret (the dragon's nest).
+    - Lava Lands: Titans' Arena, Sleeping Colossus and a secret (the obsidian altar).
+    Who found The Swamp, that is gone, has set foot in the Delta Marsh.
   - Frelyord: unlock teleporting, and the spell of each altar.
   - Bestiary: a node per element, done when every kind of NPC of it was defeated once (without the bosses, and
     without the Giant, who cannot really be defeated). Choosing it lists them, with how

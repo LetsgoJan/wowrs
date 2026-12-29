@@ -61,13 +61,15 @@ export interface ProgressionNode {
   element?: Element;
   /** The kinds of NPCs that count for it, with how often the player defeated each. */
   npcs?: { name: string; kills: number }[];
+  /** The places that have to be found for it; a secret one has no name before it is found. */
+  places?: { name: string; found: boolean }[];
   kids: ProgressionNode[];
 }
 
 /** The developer to beat. */
 export const DEV_NAME = "StressLess";
 
-type Extra = Partial<Pick<ProgressionNode, "element" | "npcs" | "kind">> & { locked?: boolean; secret?: boolean; unknown?: boolean };
+type Extra = Partial<Pick<ProgressionNode, "element" | "npcs" | "places" | "kind">> & { locked?: boolean; secret?: boolean; unknown?: boolean };
 
 /** Something to do: done at `goal`. `unknown`: it can be done, but who looks does not know the secret yet. */
 function goal(name: string, icon: string, text: string, now: number, max: number, extra: Extra = {}, kids: ProgressionNode[] = []): ProgressionNode {
@@ -129,9 +131,6 @@ export function bestiaryOf(element: Element): string[] {
 const LAND_ICONS: Record<string, string> = {
   "Driftmoor Coast": "coast", Eldergrove: "forest", Stonecrown: "mountains", Frostpeak: "frost",
   "Rocky Shore": "rocks", "Delta Marsh": "swamp", "The Great Plain": "plain", "Fire Lands": "fireLands", "Lava Lands": "volcano",
-  "Fishing Village": "village", "The Cape": "cape", "Pirate Outpost": "outpost",
-  "Forest Lake": "lake", "Lumber Camp": "camp", "The Ruin": "ruin", "The Ancient Tree": "ancient",
-  "Mountain Lake": "mountainLake", "Abandoned Mine": "mine", "The Glacier": "glacier", "The Fortress": "fortress", "Dragon's Nest": "nest",
 };
 
 function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }: ProgressionFacts): ProgressionNode[] {
@@ -143,9 +142,15 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }:
     const handIn = goal(`Hand in ${TUTORIAL_GOAL}`, `item:${item}`, `Hand in ${TUTORIAL_GOAL} ${ITEMS[item].plural} for the ${who}.`, tutorial[job]?.handedIn ?? 0, TUTORIAL_GOAL, { locked: !tutorial[job] });
     return goal(`Find the ${who}`, `npc:${who}`, `Talk to the ${who} in or around Driftmoor.`, did(!!tutorial[job]), 1, {}, [handIn]);
   });
-  const lands = BOARD_LANDS.map((land) =>
-    goal(land, `pic:${LAND_ICONS[land]}`, `Set foot in ${land}.`, been(land), 1, {}, BOARD_PLACES.filter((p) => p.land === land).map((p) => goal(p.name, `pic:${LAND_ICONS[p.name]}`, `Find this place in ${land}.`, been(p.name), 1, { secret: p.secret, unknown: unknown?.includes(placeFeat(p.name)) }))),
-  );
+  const lands = BOARD_LANDS.map((land) => {
+    const places = BOARD_PLACES.filter((p) => p.land === land).map(({ name, secret }) => {
+      const found = been(name) > 0;
+      return { name: (secret && !found) || unknown?.includes(placeFeat(name)) ? "???" : name, found };
+    });
+    const node = goal(land, `pic:${LAND_ICONS[land]}`, `Explore ${land}: find every place in it.`, places.filter((p) => p.found).length, places.length, { places });
+    // Who set foot in it is busy with it, also before the first place.
+    return node.state === "open" && been(land) ? { ...node, state: "busy" as const } : node;
+  });
   const altars = ELEMENTS.map((e) => goal(`${cap(e)} altar`, `element:${e}`, `Unlock the spell of ${e} at its altar in Frelyord.`, did(spells.includes(e)), 1));
   const bestiary = ELEMENTS.map((e) => {
     const npcs = bestiaryOf(e).map((name) => ({ name, kills: kills(name) }));
@@ -161,7 +166,7 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }:
   return [
     group("sub", "Town Life", "pic:town", "The people of Driftmoor who can teach you a job.", town),
     group("sub", "Quests", "pic:scroll", "The stories of the world.", [{ ...goal("Forty Paces", "item:gullLetter", "Finish the quest Forty Paces in Driftmoor Coast.", did(quest === "done"), 1), state: questState }]),
-    group("sub", "Lands", "pic:map", "The lands around the town, and the places in them.", lands),
+    group("sub", "Lands", "pic:map", "The lands around the town. A land is explored when you found every place in it.", lands),
     goal("Frelyord", "pic:portal", "Unlock teleporting to Frelyord with a teleport scroll of the Wizard.", did(teleport), 1, { kind: "sub" }, altars),
     group("sub", "Bestiary", "pic:eye", "Defeat every kind of monster once. Choose an element to see which.", bestiary),
     goal("The Hunt", "pic:target", "Finish your first bounty for the Captain in the barracks.", did((counts[BOUNTIES_DONE] ?? 0) > 0), 1, { kind: "sub" }, hunt),

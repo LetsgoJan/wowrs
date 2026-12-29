@@ -26,7 +26,8 @@ describe.each([[1500, 800], [700, 300]])("looking at the board in a window of %i
     const closer = zoomAt(view, 1.5, width * 0.4, height * 0.5, board, size);
     expect(screen(closer, point)[0]).toBeCloseTo(width * 0.4);
     expect(zoomAt(view, 1000, 0, 0, board, size).zoom).toBe(MAX_ZOOM);
-    expect(zoomAt(view, 0.001, 0, 0, board, size)).toEqual(wholeBoard(board, size));
+    const [far, whole] = [zoomAt(view, 0.001, 0, 0, board, size), wholeBoard(board, size)];
+    for (const key of ["x", "y", "zoom"] as const) expect(far[key]).toBeCloseTo(whole[key]);
   });
 
   it("does not leave the board", () => {

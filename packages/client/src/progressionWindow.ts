@@ -240,6 +240,7 @@ export class ProgressionWindow {
       node.state === "secret" ? null : bar,
       element("p", "progression-far", progressText(node)),
       node.npcs ? npcList(node.npcs, this.own) : null,
+      node.places ? placeList(node.places) : null,
     ];
     this.detail.replaceChildren(...parts.filter((p) => p !== null));
     this.detail.scrollTop = 0;
@@ -253,6 +254,11 @@ function npcList(npcs: readonly { name: string; kills: number }[], own: Element)
     list.append(element("li", kills > 0 ? "defeated" : "", iconCanvas(`npc:${name}`, 30, own), element("span", "", name), element("small", "", kills > 0 ? `✓ ${kills.toLocaleString("en-US")}` : "Not yet")));
   }
   return list;
+}
+
+/** The places of a land, and which of them the player found. */
+function placeList(places: readonly { name: string; found: boolean }[]): HTMLElement {
+  return element("ul", "progression-npcs", ...places.map(({ name, found }) => element("li", found ? "defeated" : "", element("span", "", name), element("small", "", found ? "✓ Found" : "Not yet"))));
 }
 
 function iconCanvas(icon: string, size: number, own: Element): HTMLCanvasElement {

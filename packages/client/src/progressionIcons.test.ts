@@ -7,7 +7,7 @@ const canvas = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: ()
 
 it("has a picture for every node of the board, except the steps", () => {
   // With the secrets: all of them are found.
-  const feats = Object.fromEntries(["place:Pirate Outpost", "place:Dragon's Nest", "item:giantsRing"].map((id) => [id, 1]));
+  const feats = Object.fromEntries(["item:giantsRing"].map((id) => [id, 1]));
   const wrong: string[] = [];
   const check = (n: ProgressionNode) => {
     if (n.kind === "step" ? n.icon !== undefined : !n.icon || !drawProgressionIcon(canvas, n.icon)) wrong.push(`${n.name}: ${n.icon}`);
