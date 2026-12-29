@@ -534,7 +534,7 @@
   middle of the screen, in gold medieval letters between two lines: it fades in, and is gone after 4
   seconds. Walking out and back in within 20 seconds does not show it again.
 - On the map of the town there are nine zones: the Driftmoor Coast, the Rocky Shore, Eldergrove, the Delta Marsh, the Great Plain, Stonecrown, Frostpeak, the Fire Lands and the Lava Lands. Outside them, on the map of the
-  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". The four lands next to the town have their own music, the others that of the land they are most like (see Audio).
+  town (the town and what belongs to it), the name of the town shows the same way: "Driftmoor". Every zone has its own music (see Audio).
   In Frelyord every biome is a zone (see Frelyord); the meadow in the middle is in none, and the zones of Frelyord have the music of Frelyord. A zone can have any shape: its
   border follows the land, with spurs of mountain that run into the forest and strips of forest that run into
   the mountains and towards the town. The town, the woodcutter's clearing, the quarry, the frozen lake
@@ -1899,7 +1899,12 @@ combat style. Armour does nothing yet and is not shown.
   - the Driftmoor Coast: a lament that sways like the sea, mostly on a fiddle;
   - Eldergrove: flowing and a little mysterious, with a harp and now and then a fiddle;
   - Stonecrown: a firm, dark march, with a horn and a drum;
-  - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp.
+  - Frostpeak: very slow and empty, long high notes on bells and a flute over a few plucked strings of a lute and a harp;
+  - the Rocky Shore: a rough song of sailors that rolls like a ship, with a squeezebox, a fiddle and a drum;
+  - the Delta Marsh: low, slow and sultry, a pipe with a reed over the drops of a xylophone (bars of wood);
+  - the Great Plain: wide and at rest, with pan pipes, and once a flute over a harp;
+  - the Fire Lands: threatening and restless, five beats in a bar, with a reed, a fiddle and a deep drum;
+  - the Lava Lands: heavy and slow, with a choir of low voices, a horn and the deep drum.
 
   The private battle in the fishing village (see Quests) has two tunes of its own: for the sea monsters a slow, threatening one with a drum,
   a horn and bells, and from when the Tide Warden comes until the player leaves the battle (and in the battle with the Wizard of the starting zone) a fast, heavy one (about 1.5 minutes) where the

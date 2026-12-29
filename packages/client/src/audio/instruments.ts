@@ -12,6 +12,12 @@ const FIDDLE_VOLUME = 0.05;
 const HORN_VOLUME = 0.1;
 const BELLS_VOLUME = 0.095;
 const DRUM_VOLUME = 0.2;
+const SQUEEZEBOX_VOLUME = 0.055;
+const REED_VOLUME = 0.075;
+const PANPIPE_VOLUME = 0.085;
+const CHOIR_VOLUME = 0.16;
+const XYLOPHONE_VOLUME = 0.13;
+const DEEP_DRUM_VOLUME = 0.2;
 const REVERB_SECONDS = 2.4;
 /** How much of the music comes back from the walls of the hall. */
 const REVERB_VOLUME = 0.5;
@@ -53,6 +59,9 @@ export class Instruments {
   private output: AudioNode;
   private wet: AudioNode;
   private fluteWave: PeriodicWave;
+  private reedWave: PeriodicWave;
+  /** A second of noise: breath, and the skin of a drum. */
+  private noise: AudioBuffer;
   /** The plucked strings already made, by instrument and frequency. */
   private strings = new Map<string, { buffer: AudioBuffer; freq: number }>();
 
@@ -61,6 +70,11 @@ export class Instruments {
     this.output = output;
     // Mostly the pure tone, with a little of the next ones: a wooden flute.
     this.fluteWave = ctx.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.22, 0.1, 0.02]));
+    // Mostly the odd tones: hollow and a little nasal, like a pipe with a reed.
+    this.reedWave = ctx.createPeriodicWave(new Float32Array(10), new Float32Array([0, 1, 0.06, 0.55, 0.05, 0.3, 0.04, 0.14, 0.02, 0.06]));
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const noise = this.noise.getChannelData(0);
+    for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
     const reverb = ctx.createConvolver();
     reverb.buffer = hall(ctx);
     const level = ctx.createGain();
@@ -234,6 +248,178 @@ export class Instruments {
     osc.connect(gain).connect(bus);
     osc.start(start);
     osc.stop(start + 1);
+  }
+
+  /** A squeezebox: two rows of reeds that are not quite the same, so it shimmers, with air pushed in at the start of a note. */
+  private squeezebox(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const gain = this.swell(start, end, SQUEEZEBOX_VOLUME * note.volume, 0.05, 0.05);
+    const box = this.ctx.createBiquadFilter();
+    box.type = "lowpass";
+    box.frequency.setValueAtTime(1500, start);
+    box.frequency.linearRampToValueAtTime(2600, start + 0.12);
+    box.connect(gain).connect(bus);
+    for (const { ratio, detune, volume } of [
+      { ratio: 1, detune: -6, volume: 1 },
+      { ratio: 1, detune: 6, volume: 1 },
+      { ratio: 0.5, detune: 0, volume: 0.5 },
+    ]) {
+      const level = this.ctx.createGain();
+      level.gain.value = volume;
+      const osc = this.ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = note.freq * ratio;
+      osc.detune.value = detune;
+      osc.connect(level).connect(box);
+      osc.start(start);
+      osc.stop(end + 0.5);
+    }
+  }
+
+  /** A pipe with a reed: low and hollow, it slides up into its note. */
+  private reed(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const osc = this.ctx.createOscillator();
+    osc.setPeriodicWave(this.reedWave);
+    osc.frequency.setValueAtTime(note.freq * 0.965, start);
+    osc.frequency.linearRampToValueAtTime(note.freq, start + 0.12);
+    this.tremble(osc, note.freq * 0.005, 5, start, end);
+    osc.connect(this.swell(start, end, REED_VOLUME * note.volume, 0.08, 0.06)).connect(bus);
+    osc.start(start);
+    osc.stop(end + 0.5);
+  }
+
+  /** Pan pipes: a pure tone with a lot of breath, the most at the start. */
+  private panpipe(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const gain = this.swell(start, end, PANPIPE_VOLUME * note.volume, 0.06, 0.09);
+    gain.connect(bus);
+    for (const { ratio, volume } of [
+      { ratio: 1, volume: 1 },
+      { ratio: 3, volume: 0.07 },
+    ]) {
+      const level = this.ctx.createGain();
+      level.gain.value = volume;
+      const osc = this.ctx.createOscillator();
+      osc.frequency.value = note.freq * ratio;
+      this.tremble(osc, note.freq * ratio * 0.003, 4.4, start, end);
+      osc.connect(level).connect(gain);
+      osc.start(start);
+      osc.stop(end + 0.7);
+    }
+    const breath = this.ctx.createBufferSource();
+    breath.buffer = this.noise;
+    breath.loop = true;
+    const pipe = this.ctx.createBiquadFilter();
+    pipe.type = "bandpass";
+    pipe.frequency.value = note.freq * 2;
+    pipe.Q.value = 3;
+    const level = this.ctx.createGain();
+    level.gain.setValueAtTime(1.1, start);
+    level.gain.setTargetAtTime(0.25, start + 0.05, 0.08);
+    breath.connect(pipe).connect(level).connect(gain);
+    breath.start(start);
+    breath.stop(end + 0.7);
+  }
+
+  /** Low voices that sing "oh": a few singers who are not quite together, through the two tones of a mouth. */
+  private choir(note: Note, start: number, bus: AudioNode): void {
+    const end = start + note.duration;
+    const gain = this.swell(start, end, CHOIR_VOLUME * note.volume, Math.min(0.45, note.duration * 0.4), 0.22);
+    gain.connect(bus);
+    const throat = this.ctx.createGain();
+    for (const { freq, q, volume } of [
+      { freq: 430, q: 2.5, volume: 1 },
+      { freq: 820, q: 5, volume: 0.45 },
+    ]) {
+      const mouth = this.ctx.createBiquadFilter();
+      mouth.type = "bandpass";
+      mouth.frequency.value = freq;
+      mouth.Q.value = q;
+      const level = this.ctx.createGain();
+      level.gain.value = volume;
+      throat.connect(mouth).connect(level).connect(gain);
+    }
+    for (const { detune, vibrato } of [
+      { detune: -11, vibrato: 4.3 },
+      { detune: 0, vibrato: 5.1 },
+      { detune: 9, vibrato: 4.7 },
+    ]) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = note.freq;
+      osc.detune.value = detune;
+      this.tremble(osc, note.freq * 0.006, vibrato, start, end);
+      osc.connect(throat);
+      osc.start(start);
+      osc.stop(end + 1.6);
+    }
+  }
+
+  /** Bars of wood, hit with a soft stick: a short round tone with a tick. */
+  private xylophone(note: Note, start: number, bus: AudioNode): void {
+    for (const { ratio, volume, ring } of [
+      { ratio: 1, volume: 1, ring: 0.16 },
+      { ratio: 3.93, volume: 0.25, ring: 0.045 },
+      { ratio: 9.2, volume: 0.07, ring: 0.015 },
+    ]) {
+      const osc = this.ctx.createOscillator();
+      osc.frequency.value = note.freq * ratio;
+      osc.connect(this.hit(start, XYLOPHONE_VOLUME * note.volume * volume, ring)).connect(bus);
+      osc.start(start);
+      osc.stop(start + ring * 8);
+    }
+  }
+
+  /** A very big drum: lower and longer than the other one, with the slap of its skin (which small speakers play too). */
+  private deepDrum(note: Note, start: number, bus: AudioNode): void {
+    const osc = this.ctx.createOscillator();
+    osc.frequency.setValueAtTime(note.freq * 1.5, start);
+    osc.frequency.exponentialRampToValueAtTime(note.freq * 0.68, start + 0.14);
+    osc.connect(this.hit(start, DEEP_DRUM_VOLUME * note.volume, 0.24)).connect(bus);
+    osc.start(start);
+    osc.stop(start + 2);
+    const skin = this.ctx.createBufferSource();
+    skin.buffer = this.noise;
+    const dull = this.ctx.createBiquadFilter();
+    dull.type = "lowpass";
+    dull.frequency.value = 420;
+    skin.connect(dull).connect(this.hit(start, DEEP_DRUM_VOLUME * note.volume * 0.7, 0.05)).connect(bus);
+    skin.start(start);
+    skin.stop(start + 0.4);
+  }
+
+  /** The volume of a note that is blown or sung: it comes up in `attack` and goes away in about `release` (s). */
+  private swell(start: number, end: number, volume: number, attack: number, release: number): GainNode {
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume, start + attack);
+    gain.gain.setTargetAtTime(volume * 0.8, start + attack, 0.5);
+    gain.gain.setTargetAtTime(0, Math.max(start + attack, end - release), release);
+    return gain;
+  }
+
+  /** The volume of something that is hit: at once, and then it dies out. */
+  private hit(start: number, volume: number, ring: number): GainNode {
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.005);
+    gain.gain.setTargetAtTime(0, start + 0.005, ring);
+    return gain;
+  }
+
+  /** Lets a long note tremble, `depth` Hz up and down. */
+  private tremble(osc: OscillatorNode, depth: number, speed: number, start: number, end: number): void {
+    const vibrato = this.ctx.createOscillator();
+    vibrato.frequency.value = speed;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.setTargetAtTime(depth, start + 0.3, 0.3);
+    vibrato.connect(gain).connect(osc.frequency);
+    vibrato.start(start);
+    vibrato.stop(end + 1.6);
   }
 
   private drone(note: Note, start: number, bus: AudioNode): void {

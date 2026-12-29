@@ -1,11 +1,13 @@
 import { Instruments } from "./instruments";
-import { TUNES, tuneNotes, type Note, type Tune, type TuneId } from "./tunes";
+import { TUNES, tuneNotes, type Instrument, type Note, type Tune, type TuneId } from "./tunes";
 
 /** Notes are given to the browser this long before they sound (s): enough when a tab in the background runs slowly. */
 const LOOK_AHEAD = 2;
 /** Changing tune: the old one fades out (s) while the new one starts after a moment. */
 const FADE = 2.5;
 const NEXT_TUNE_AFTER = 1.5;
+/** What is plucked or hit by hand is never exactly in time. */
+const LOOSE: readonly Instrument[] = ["lute", "harp", "xylophone"];
 /** Silence between the end of a tune and playing it again (s). */
 export const PAUSE = 8;
 
@@ -69,7 +71,7 @@ export class Music {
     const { queue, bus } = this.playing!;
     for (const { note, at } of queue.take(now, now + LOOK_AHEAD)) {
       // Nobody plays exactly the same twice.
-      const loose = note.instrument === "lute" || note.instrument === "harp" ? Math.random() * 0.018 : 0;
+      const loose = LOOSE.includes(note.instrument) ? Math.random() * 0.018 : 0;
       this.instruments.play({ ...note, volume: note.volume * (0.88 + Math.random() * 0.2) }, at + loose, bus);
     }
   }

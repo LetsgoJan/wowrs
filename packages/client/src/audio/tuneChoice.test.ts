@@ -1,14 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { GROVE, INTERIOR_IDS, MAP_IDS, ZONES, isInterior } from "@prymoris/shared";
-import { BattlePart, TuneChoice, ZONE_TUNES, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
+import { BattlePart, TuneChoice, ZONE_TUNE_AFTER_MS, tuneOf } from "./tuneChoice";
 
 describe("the tune of a place", () => {
-  it("is another one in the four lands next to the town and on every big map; every zone has one, and the zones of Frelyord have that of Frelyord", () => {
-    const zones = ["Driftmoor Coast", "Eldergrove", "Stonecrown", "Frostpeak"] as const;
+  it("is another one in every zone of the town map and on every big map, and the zones of Frelyord have that of Frelyord", () => {
+    const zones = [...new Set(ZONES.filter((z) => z.mapId === "town").map((z) => z.name))];
     const bigMaps = MAP_IDS.filter((m) => !isInterior(m));
     const tunes = [...zones.map((zone) => tuneOf({ mapId: "town", zone })), ...bigMaps.map((mapId) => tuneOf({ mapId, zone: null }))];
     expect(new Set(tunes).size).toBe(zones.length + bigMaps.length);
-    for (const z of ZONES.filter((z) => z.mapId === "town")) expect(ZONE_TUNES[z.name]).toBeDefined();
     for (const z of ZONES.filter((z) => z.mapId === "frelyord")) expect(tuneOf({ mapId: "frelyord", zone: z.name })).toBe("frelyord");
   });
 

@@ -1,15 +1,18 @@
 /**
- * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every zone, two for the battle with the sea and one for the Eldergrove Ancient, written down as chords and a
+ * The music (see Audio in docs/DESIGN.md): calm medieval tunes, one for every biome, two for the battle with the sea and one for the Eldergrove Ancient, written down as chords and a
  * melody per bar. A lute plays the chords note by note, a flute the melody, over a soft drone. Outside
  * the town other instruments take turns with them; the lute is in every tune.
  */
 
 /** What can play a melody. */
-export const LEADS = ["flute", "fiddle", "horn", "bells"] as const;
+export const LEADS = ["flute", "fiddle", "horn", "bells", "squeezebox", "reed", "panpipe", "choir"] as const;
 export type Lead = (typeof LEADS)[number];
-/** What can play the chords, note by note. The harp plays them an octave higher. */
-export type Plucked = "lute" | "harp";
-export type Instrument = Plucked | Lead | "drone" | "drum";
+/** What can play the chords, note by note. The harp plays them an octave higher; the xylophone has bars of wood. */
+export type Plucked = "lute" | "harp" | "xylophone";
+export type Instrument = Plucked | Lead | "drone" | "drum" | "deepDrum";
+
+/** These sound an octave lower than their melody is written. */
+const LOW: readonly Lead[] = ["horn", "choir"];
 
 /** One note of a tune. Times are in seconds from the start of the tune. */
 export interface Note {
@@ -21,7 +24,7 @@ export interface Note {
   volume: number;
 }
 
-/** Some bars of a tune: a chord for every bar, and the melody ("D5:2 E5:1 | ..."), if there is one. */
+/** Some bars of a tune: a chord for every bar, and the melody ("D5:2 E5:1 | ...", with "-:1" for a rest), if there is one. */
 export interface Section {
   chords: string;
   melody?: string;
@@ -43,13 +46,15 @@ export interface Tune {
   patterns: (number | null)[][];
   /** How hard the drum is hit (null is a rest), evenly over a bar, in sections with a drum. */
   drum?: (number | null)[];
+  /** It is the deep drum instead of the ordinary one. */
+  deep?: boolean;
   sections: Section[];
   /** Silence before it starts again (s), if it is not the usual one. */
   pause?: number;
 }
 
 /** The notes of a chord from low to high, as the lute has them under the fingers. */
-const CHORDS: Record<string, string[]> = {
+export const CHORDS: Record<string, string[]> = {
   Dm: ["D3", "A3", "D4", "F4", "A4"],
   F: ["F3", "C4", "F4", "A4", "C5"],
   C: ["C3", "G3", "C4", "E4", "G4"],
@@ -67,6 +72,8 @@ const CHORDS: Record<string, string[]> = {
   Cm: ["C3", "G3", "C4", "Eb4", "G4"],
   Ab: ["Ab2", "Eb3", "Ab3", "C4", "Eb4"],
   Fm: ["F2", "C3", "F3", "Ab3", "C4"],
+  Db: ["Db3", "Ab3", "Db4", "F4", "Ab4"],
+  Bbm: ["Bb2", "F3", "Bb3", "Db4", "F4"],
 };
 
 // The town: a slow dance in three, in the old Dorian mode on D.
@@ -138,6 +145,61 @@ const SNOW_B: Section = {
   melody: "A5:4 | E5:2 C#5:2 | D5:3 B4:1 | C#5:4 | B4:2 D5:2 | F#5:4 | G5:2 E5:2 | F#5:4",
 };
 const SNOW_LUTE: Section = { chords: "Bm F#m G D Em Bm A Bm" };
+
+// The Rocky Shore: a rough song of sailors, six quick beats in a bar that roll like a ship, in the Dorian mode on A.
+const SHORE_A: Section = {
+  chords: "Am G Am Em C G D Am",
+  melody: "E5:2 E5:1 A5:2 G5:1 | D5:2 E5:1 D5:1 B4:2 | C5:2 D5:1 E5:2 C5:1 | B4:3 E4:3 | G5:2 G5:1 E5:2 C5:1 | D5:2 E5:1 D5:1 B4:2 | F#5:2 E5:1 D5:2 B4:1 | A4:6",
+};
+const SHORE_B: Section = {
+  chords: "C G Am Em C G Em Am",
+  melody: "G5:3 E5:2 G5:1 | B5:2 A5:1 G5:2 D5:1 | E5:2 A5:1 A5:2 B5:1 | G5:2 F#5:1 E5:3 | C5:2 E5:1 G5:2 E5:1 | D5:2 B4:1 G4:3 | B4:2 C5:1 D5:2 B4:1 | A4:6",
+};
+const SHORE_LUTE: Section = { chords: "Am G D Am C Em G Am" };
+
+// The Delta Marsh: low, slow and sultry, in the Aeolian mode on F.
+const MARSH_A: Section = {
+  chords: "Fm Fm Cm Fm Ab Eb Cm Fm",
+  melody: "F4:3 G4:1 | Ab4:2.5 G4:.5 F4:1 | G4:2 Eb4:2 | F4:3 -:1 | C5:3 Bb4:1 | Bb4:2 G4:2 | G4:1.5 Ab4:.5 G4:1 Eb4:1 | F4:3 -:1",
+};
+const MARSH_B: Section = {
+  chords: "Ab Eb Fm Cm Ab Eb Cm Fm",
+  melody: "C5:2 Eb5:2 | Bb4:3 G4:1 | Ab4:1 C5:1 F5:2 | Eb5:3 -:1 | C5:1 Bb4:1 Ab4:2 | G4:3 Bb4:1 | G4:2 Eb4:1 G4:1 | F4:4",
+};
+const MARSH_LUTE: Section = { chords: "Fm Cm Ab Fm Eb Ab Cm Fm" };
+
+// The Great Plain: wide and at rest, with long notes over the grass, in major on G.
+const PLAIN_A: Section = {
+  chords: "G G C G Em C D G",
+  melody: "D5:3 E5:1 | G5:4 | E5:2 C5:1 E5:1 | D5:3 -:1 | B4:1 D5:1 E5:2 | G5:2 E5:2 | D5:2 A4:2 | G4:3 -:1",
+};
+const PLAIN_B: Section = {
+  chords: "Em C G D Em C D G",
+  melody: "G5:2 B5:2 | G5:1 E5:3 | D5:1 G5:1 B5:2 | A5:3 -:1 | B5:2 G5:1 E5:1 | E5:1 G5:1 E5:1 C5:1 | D5:3 A4:1 | G4:4",
+};
+const PLAIN_LUTE: Section = { chords: "G Em C G Am C D G" };
+
+// The Fire Lands: threatening and restless, five beats in a bar, so it never comes to rest, in the Phrygian mode on A.
+const FIRE_A: Section = {
+  chords: "Am Bb Am Gm Am Bb Gm Am",
+  melody: "A4:2 Bb4:1 A4:2 | D5:2 C5:1 Bb4:2 | A4:1 C5:1 E5:3 | D5:2 Bb4:1 G4:2 | C5:2 D5:1 E5:2 | F5:2 D5:1 Bb4:2 | Bb4:2 A4:1 G4:2 | A4:4 -:1",
+};
+const FIRE_B: Section = {
+  chords: "F Gm Dm Am F Gm Bb Am",
+  melody: "F5:2 E5:1 C5:2 | D5:2 Bb4:1 D5:2 | F5:1 E5:1 D5:3 | E5:3 C5:2 | A5:2 G5:1 F5:2 | G5:2 F5:1 D5:2 | F5:1 D5:1 Bb4:3 | A4:5",
+};
+const FIRE_LUTE: Section = { chords: "Am Bb Am Gm Dm F Bb Am" };
+
+// The Lava Lands: heavy and slow, the voices of a mountain, in the Phrygian mode on C.
+const LAVA_A: Section = {
+  chords: "Cm Cm Db Cm Ab Bbm Db Cm",
+  melody: "G4:4 | C5:3 Db5:1 | F5:2 Db5:2 | C5:4 | Eb5:2 C5:2 | Db5:3 Bb4:1 | Ab4:2 Db5:2 | C5:4",
+};
+const LAVA_B: Section = {
+  chords: "Ab Eb Fm Cm Db Ab Bbm Cm",
+  melody: "C5:2 Eb5:2 | G5:3 Eb5:1 | F5:2 Ab5:2 | G5:4 | F5:3 Db5:1 | Eb5:2 C5:2 | Db5:2 F5:2 | C5:4",
+};
+const LAVA_LUTE: Section = { chords: "Cm Db Cm Ab Fm Eb Db Cm" };
 
 // The sea attacks the village: slow and threatening, a drum, a horn far away and the bells of a drowned church, on D with a low second.
 const SEA_A: Section = {
@@ -267,6 +329,104 @@ export const TUNES = {
     // Bells like ice, and a lonely flute.
     sections: [{ chords: "Bm G D Bm" }, { ...SNOW_A, lead: "bells" }, SNOW_LUTE, SNOW_B, { ...SNOW_LUTE, plucked: "harp" }],
   },
+  rockyShore: {
+    beats: 6,
+    beat: 0.42,
+    drone: ["A2", "E3"],
+    patterns: [
+      [0, null, 2, 3, 2, 1],
+      [0, 2, 3, 1, 3, 2],
+    ],
+    drum: [1, null, 0.35, 0.7, null, 0.45],
+    // The squeezebox of a crew that stamps along, and a fiddle that answers.
+    sections: [
+      { chords: "Am G Em Am" },
+      { ...SHORE_A, lead: "squeezebox", drum: true },
+      { ...SHORE_B, lead: "squeezebox", drum: true },
+      SHORE_LUTE,
+      { ...SHORE_A, lead: "fiddle" },
+      { ...SHORE_B, lead: "fiddle", drum: true },
+      { ...SHORE_LUTE, drum: true },
+      { ...SHORE_A, lead: "squeezebox", drum: true },
+    ],
+  },
+  deltaMarsh: {
+    beats: 4,
+    beat: 0.88,
+    drone: ["F2", "C3"],
+    patterns: [
+      [0, null, 2, null, 3, 1, null, 2],
+      [0, 1, null, 3, null, 2, 4, null],
+    ],
+    // A low reed over drops of wood.
+    sections: [
+      { chords: "Fm Cm Fm Fm", plucked: "xylophone" },
+      { ...MARSH_A, lead: "reed" },
+      MARSH_LUTE,
+      { ...MARSH_B, lead: "reed", plucked: "xylophone" },
+      { ...MARSH_A, lead: "reed" },
+      MARSH_LUTE,
+    ],
+  },
+  greatPlain: {
+    beats: 4,
+    beat: 0.85,
+    drone: ["G2", "D3"],
+    patterns: [
+      [0, 1, 2, 3, 4, 3, 2, null],
+      [0, null, 2, 4, 3, null, 2, 1],
+    ],
+    // Pan pipes in the wind; once a flute, over a harp.
+    sections: [
+      { chords: "G C D G" },
+      { ...PLAIN_A, lead: "panpipe" },
+      PLAIN_LUTE,
+      { ...PLAIN_B, lead: "panpipe" },
+      { ...PLAIN_A, plucked: "harp" },
+      PLAIN_LUTE,
+    ],
+  },
+  fireLands: {
+    beats: 5,
+    beat: 0.54,
+    drone: ["A2", "E3"],
+    patterns: [
+      [0, 0, 1, 0, 2, 0, 3, 2, 1, 2],
+      [0, null, 1, 0, 2, 1, 3, null, 2, 1],
+    ],
+    drum: [1, null, null, 0.4, 0.4, null, 0.8, null, 0.5, 0.35],
+    deep: true,
+    // A reed above the deep drum; the fiddle flares up in between.
+    sections: [
+      { chords: "Am Bb Gm Am", drum: true },
+      { ...FIRE_A, lead: "reed", drum: true },
+      { ...FIRE_B, lead: "fiddle", drum: true },
+      FIRE_LUTE,
+      { ...FIRE_A, lead: "reed", drum: true },
+      { ...FIRE_B, lead: "reed", drum: true },
+      { ...FIRE_LUTE, drum: true },
+    ],
+  },
+  lavaLands: {
+    beats: 4,
+    beat: 0.98,
+    drone: ["G2", "C3"],
+    patterns: [
+      [0, null, null, 1, 2, null, 1, null],
+      [0, null, 1, null, 3, null, 2, null],
+    ],
+    drum: [1.1, null, null, null, 0.6, null, null, 0.4],
+    deep: true,
+    // Voices from the deep, and a horn.
+    sections: [
+      { chords: "Cm Db Bbm Cm", drum: true },
+      { ...LAVA_A, lead: "choir", drum: true },
+      { ...LAVA_B, lead: "horn", drum: true },
+      LAVA_LUTE,
+      { ...LAVA_A, lead: "choir" },
+      { ...LAVA_B, lead: "choir", drum: true },
+    ],
+  },
   seaAttack: {
     beats: 4,
     beat: 0.6,
@@ -355,7 +515,7 @@ export function parseMelody(melody: string): { note: string; beats: number }[][]
   );
 }
 
-/** The tone of the drum (Hz). */
+/** The tone of the drums (Hz); the deep one falls to below it. */
 const DRUM_FREQ = 82;
 
 /** Writes a tune out as notes, in the order they start, and how long it takes (seconds). */
@@ -378,14 +538,14 @@ export function tuneNotes(tune: Tune): { notes: Note[]; length: number } {
       });
       let at = start;
       for (const { note, beats } of melody[i] ?? []) {
-        notes.push({ at, duration: beats * tune.beat * 0.94, freq: noteFrequency(note) * (lead === "horn" ? 0.5 : 1), instrument: lead, volume: 1 });
+        if (note !== "-") notes.push({ at, duration: beats * tune.beat * 0.94, freq: noteFrequency(note) * (LOW.includes(lead) ? 0.5 : 1), instrument: lead, volume: 1 });
         at += beats * tune.beat;
       }
       if (section.drum && tune.drum) {
         const hits = tune.drum;
         const hit = barLength / hits.length;
         hits.forEach((volume, k) => {
-          if (volume !== null) notes.push({ at: start + k * hit, duration: hit, freq: DRUM_FREQ, instrument: "drum", volume });
+          if (volume !== null) notes.push({ at: start + k * hit, duration: hit, freq: DRUM_FREQ, instrument: tune.deep ? "deepDrum" : "drum", volume });
         });
       }
       // The drone breathes: a new long tone every two bars, overlapping the one before.
