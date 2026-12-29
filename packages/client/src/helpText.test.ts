@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle } from "@prymoris/shared";
+import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle, MAPS, npcStyle } from "@prymoris/shared";
 import { isAncientBoss } from "./ancientBoss";
 import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";
@@ -60,6 +60,25 @@ describe("the topics", () => {
     expect(special("Goblin")).toBe("");
     expect(special("Yeti")).toContain("freezes you for 1.5 s");
     expect(special("Dragon")).toMatch(/everybody.*Switches between fire and lava every 3 s.*Burns/);
+  });
+
+  it("tell for every job where its place lies, as it is on the map", () => {
+    const at = (type: string) => MAPS.town.markers.find((m) => m.type === type)!;
+    const town = at("playerSpawn");
+    const side = (type: string) => (at(type).tileX < town.tileX ? "west" : "east");
+    expect(topic("Jobs")).toContain(`The pier, ${side("fisherSpawn")} of the town`);
+    expect(topic("Jobs")).toContain(`The woodcutter's hut, ${side("woodcutterSpawn")} of the town`);
+    for (const type of ["minerSpawn", "iceSawyerSpawn"]) expect(at(type).tileY).toBeLessThan(town.tileY);
+  });
+
+  it("show the combat style of every creature", () => {
+    const creatures = topic("Creatures");
+    for (const t of NPC_TYPES) expect(creatures, t.name).toMatch(new RegExp(`"text":"${t.name}"},{"icon":{"element":"\\w+"},"text":"[^"]+"},{"icon":{"style":"${npcStyle(t)}"}`));
+  });
+
+  it("keep the secrets: the pets, the bones and the hidden bosses", () => {
+    expect(JSON.stringify(HELP_TOPICS)).not.toMatch(/\bpets?\b|Bone Pit|Wrong Skeleton|Stopped Hour|bone bank/i);
+    expect(topic("Bosses to fight alone")).toMatch(/The Tide Hermit.*The Living Wire/);
   });
 
   it("name directions as on the screen, where down is south", () => {

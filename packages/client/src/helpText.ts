@@ -4,6 +4,12 @@ import {
   ANCIENT_WAKE_MS,
   ARMOUR_DROP_LEVELS,
   ARMOUR_PIECES,
+  ARMOUR_SELL_PRICE,
+  BANK_FIRST_UPGRADE_COST,
+  BANK_MAX_SLOTS,
+  BANK_OPEN_COST,
+  BANK_SLOTS_STEP,
+  BOSS_RESPAWN_MS,
   BOUNTY_DIFFICULTIES,
   BOUNTY_KILLS,
   BOUNTY_RARE_KILLS,
@@ -25,6 +31,7 @@ import {
   JOB_ITEMS,
   JOB_NPCS,
   MAPS,
+  MAX_FRIENDS,
   MAX_LEVEL,
   FAR_NPC_TYPES,
   MOUNTAIN_NPCS,
@@ -44,6 +51,8 @@ import {
   POTION_HEAL_PERCENT,
   RECALL_MS,
   REGEN_DELAY_MS,
+  REPEAT_XP_MS,
+  REPEAT_XP_STEP_PERCENT,
   SAVE_INTERVAL_MS,
   BOG_SLOW_PERCENT,
   MUD_SLOW_PERCENT,
@@ -60,6 +69,7 @@ import {
   itemName,
   elementMatchups,
   mapAltars,
+  npcStyle,
   playerAttack,
   playerMaxHealth,
   ACTIVE_STYLE_WEIGHT,
@@ -115,7 +125,7 @@ export const SUMMARY_PLACES: readonly { level: string; place: string; npc: strin
 /* ---- The topics ---- */
 
 /** A small picture before the text of a cell. */
-export type HelpIcon = { npc: string } | { element: Element } | { item: ItemType };
+export type HelpIcon = { npc: string } | { element: Element } | { item: ItemType } | { style: CombatStyle };
 export interface HelpCell {
   icon?: HelpIcon;
   text: string;
@@ -243,10 +253,11 @@ function npcLevel(t: NpcType): number {
 function creatureTable(types: readonly NpcType[]): HelpBlock {
   return {
     table: {
-      head: ["Creature", "Element", "Health", "Attack", "Special"],
+      head: ["Creature", "Element", "Style", "Health", "Attack", "Special"],
       rows: types.map((t) => [
         { icon: { npc: t.name }, text: t.name },
         elementCell(t.element, npcLevel(t)),
+        { icon: { style: npcStyle(t) }, text: capitalize(npcStyle(t)) },
         number(t.stats.maxHealth),
         t.hitIntervalMs ? `${t.stats.attack} every ${t.hitIntervalMs / 1000} s` : String(t.stats.attack),
         specials(t),
@@ -272,8 +283,8 @@ function armourDropRows(): HelpTable["rows"] {
 }
 
 const JOB_PLACES: Record<(typeof JOB_IDS)[number], string> = {
-  fishing: "The pier, east of the town",
-  woodcutting: "The woodcutter's hut, west of the town",
+  fishing: "The pier, west of the town",
+  woodcutting: "The woodcutter's hut, east of the town",
   mining: "The quarry, north of the town",
   smelting: "The smithy, in the town",
   cooking: "The kitchen, in the town",
@@ -288,6 +299,16 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     touch: { title: "Controls", blocks: ["Hold your phone sideways. Walk with your left thumb and attack with your right one, both at the same time.", { table: { head: ["Where", "What it does"], rows: TOUCH_CONTROLS } }] },
   },
   {
+    title: "Your first steps",
+    blocks: [
+      "You begin in a clearing in the forest on the Driftmoor Coast, with small creatures to train on. Until you beat the Wizard there, you heal three times as fast.",
+      "Talk to the Wizard. He explains the combat styles, and lets you go once you defeat him. You fight him alone, and you can try again as often as you like. Step aside when he shoots, and stay away from him when he uses his sword.",
+      "Then follow the road to the town, and stay on it: the land around it is dangerous. Until you talked to the Wizard there, you come back in the clearing when you die.",
+      "The Wizard in the town explains the elements. From then on you have your spells, recall and his shop.",
+      "The list on your screen then sends you to everybody who teaches a job. It is a good way to get to know the town.",
+    ],
+  },
+  {
     title: "Fighting",
     blocks: [
       {
@@ -297,8 +318,9 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       "10 attack is 10 damage per second. Most creatures attack as often as you do; some hit less often, with one big hit.",
       "Several creatures at once each attack you at full strength, so fight them one at a time when you can.",
       "Players can fight the same creature together. Each of you gets XP for your own damage.",
-      "A creature starts to chase you when you come near, and gives up when you are far enough away. Most can only walk on their own kind of ground, so a road or the edge of a forest can stop them.",
-      `A dead creature comes back at its own spot: a weak one after ${seconds(MIN_NPC_RESPAWN_MS)}, a stronger one later, up to ${seconds(MAX_NPC_RESPAWN_MS)}. Bosses come back sooner than their level says.`,
+      "A creature starts to chase you when you come near, and gives up when you are far enough away. While you stand still it does not notice you, unless it is already after you. It can walk everywhere you can, but not through the gates of the town.",
+      `A dead creature comes back at its own spot: a weak one after ${seconds(MIN_NPC_RESPAWN_MS)}, a stronger one later, up to ${seconds(MAX_NPC_RESPAWN_MS)}. The Dragon always comes back after ${seconds(BOSS_RESPAWN_MS)}.`,
+      "A creature that you hurt from a place where it cannot reach you gives up after a few seconds. It gets a blue circle, goes home and cannot be hurt until it is there, with full health. You get no kill for it.",
       "The label above a creature has the color of its element, with its level.",
     ],
   },
@@ -334,6 +356,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       `Every element has its own XP and level in each combat style (melee, ranged and magic), from 1 to ${MAX_LEVEL}: ${START_TOTAL_LEVEL} levels in all. Each point of damage you deal is 1 XP for your active element in your active combat style. Jobs give XP too.`,
       `Attack: ${PLAYER_BASE_ATTACK} + ${ACTIVE_STYLE_WEIGHT * 100}% of the level of your active element in your active combat style + ${OTHER_STYLE_WEIGHT * 100}% of each of its two other styles. A new player has ${playerAttack(1)}.`,
       `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every ${HEALTH_LEVELS_PER_STEP} levels of all ${START_TOTAL_LEVEL} together. A new player has ${playerMaxHealth(START_TOTAL_LEVEL)}.`,
+      `Look for different creatures: every time you defeat the same one again you get ${REPEAT_XP_STEP_PERCENT}% less XP from it, down to nothing. After ${REPEAT_XP_MS / 60_000} minutes without it you get full XP again, or at once with a kill that counts for your bounty. Bosses and most baby creatures always give full XP.`,
       "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
       "The level of an element is the best of its three combat styles. When this help speaks of an average level, it is the average of your seven elements.",
       {
@@ -376,7 +399,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       },
       "Click the scroll in your inventory once, and you can teleport for good: press {teleport} near a Wizard to travel between the town and Frelyord, for free.",
       { keys: "Recall: press {recall}, wherever you are.", touch: "Recall: tap the little house at the bottom of the screen, wherever you are." },
-      `Stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing and you can always do it.`,
+      `Stand still for ${seconds(RECALL_MS)}, and you are back in the town. Walking or damage stops it. It costs nothing. Only during a fight in the arena you cannot leave that way.`,
     ],
   },
   {
@@ -393,7 +416,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
         },
       },
       "Each success gives the XP right away, and an item. Hand in the items for coins next to the one who runs the job.",
-      "For smelting, cooking and brewing you first take raw material, with {action}. It is free, and it fills every empty slot. If you fail, it is lost.",
+      "For smelting, cooking and brewing you first take raw material, with {action}. It is free, and it fills every empty slot. If you fail, it is lost. Only meat that you take off the fire too early you keep.",
       { heading: "How each job works" },
       { table: { head: ["Who", "How"], rows: JOB_IDS.map((id) => [JOB_NPCS[id].name, JOB_NPCS[id].speech]) } },
     ],
@@ -402,13 +425,25 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     title: "Inventory and coins",
     blocks: [
       `You can carry ${INVENTORY_SLOTS} items, one per slot. Coins do not take a slot.`,
-      "You get coins for the items of the jobs. Creatures do not drop coins.",
+      "You get coins for the items of the jobs, for bounties and for armour that you sell. Creatures do not drop coins.",
       `The Captain in the barracks, in the north-west of the town, pays you for hunting: choose an easy, normal or hard bounty, and he asks you to defeat ${BOUNTY_KILLS} different creatures of one kind. Each one counts only once. Of rare creatures you defeat ${BOUNTY_RARE_KILLS}, and the same one may count again. Every one that counts gives extra XP, and after it every creature gives you full XP again. The stronger they are, the more coins, and a hard bounty pays double. With some luck you get a talisman too. How far you are stands below your health and under Bounties in the menu. Is it too hard? Then swap it for an easier one. An easy bounty cannot be swapped.`,
       {
         keys: "Click an item to use it, or drag it to another slot. Shift + click drops it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
         touch: "Tap an item to use it, or drag it to another slot. Hold your finger on it to read what it does and to drop it, and then it is gone for good. The Wizard sells a new teleport scroll or Driftmoor Shell when you lost yours.",
       },
       "The buttons next to your items switch to what you wear and to the level of every element. Click an amulet or a ring in your inventory to put it on, and click it in your equipment to take it off. It only works while you wear it, and then it takes no slot.",
+    ],
+  },
+  {
+    title: "The bank and the General Store",
+    blocks: [
+      "Both are houses in the town. Go in through the door with {action}, and talk to the one behind the counter.",
+      { heading: "The bank" },
+      `An account costs ${number(BANK_OPEN_COST)} coins, once. It gives you ${BANK_SLOTS_STEP} slots. Items of the same kind share one slot, however many you have.`,
+      `You can buy ${BANK_SLOTS_STEP} more slots at a time, up to ${BANK_MAX_SLOTS}. The first time costs ${number(BANK_FIRST_UPGRADE_COST)} coins, and every next time twice as much.`,
+      "What is in the bank is safe, but it does nothing there: only what you wear helps you.",
+      { heading: "The General Store" },
+      `The Shopkeeper buys elemental armour: ${ARMOUR_SELL_PRICE} coins for each piece, whatever its element. For fused armour you get that for every piece that is in it. The Shopkeeper does not buy talismans or boss items.`,
     ],
   },
   {
@@ -442,11 +477,12 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     title: "The world",
     blocks: [
       "There are two lands. You begin in the land of the town. With a teleport scroll you can go to Frelyord.",
+      "A few creatures are much stronger than the land they live in. They live alone, often at the end of a trail.",
       {
         table: {
           head: ["Place", "Average level", "What is there"],
           rows: [
-            ["The town", "Any", "Safe inside the wall. The Wizard, the smithy, the kitchen and the brewery. Outside the wall live small creatures"],
+            ["The town", "Any", "Safe inside the wall. The Wizard, the bank, the General Store, the barracks with the arena, the smithy, the kitchen and the brewery. Outside the wall live small creatures"],
             ["Driftmoor Coast", "1 to 30", "East and south-east of the town. Beaches, a moor, a mill and a fishing village. On the road you are safe"],
             ["Eldergrove", "1 to 65", "South and west of the town. A great forest around a river. Weak creatures near the town, strong ones deep in the west"],
             ["Rocky Shore", "25 to 60", "South of the Driftmoor Coast. Rocks around the way in for ships"],
@@ -477,6 +513,26 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       `In its middle glows an element, that changes every ${seconds(ANCIENT_ELEMENT_MS)}. Only the element with +50% against that one hurts it, and only from inside the open place.`,
       "First it walks around: use ranged, and stay out of the ring where the ground shakes. Then break its five branches with magic. At last it burns and stands still: step aside for its fire, and strike its blinking red spot in melee: your swing has to touch it.",
       "When nobody is left in the open place it heals, and the fight starts from the beginning.",
+      "A few minutes after it is defeated it sleeps again, and three new Ancient Ents live in the forest.",
+    ],
+  },
+  {
+    title: "Bosses to fight alone",
+    blocks: [
+      "Some bosses you fight alone, each in an arena of its own where nobody can help you. You can try as often as you like.",
+      {
+        table: {
+          head: ["Boss", "Level", "Where"],
+          rows: [
+            ["The Tide Hermit", "50", "The upside-down boat at the whale bones, on the Driftmoor Coast. Hold {action} there"],
+            ["The Living Wire", "90", "The iron rod near Thunder Peak, in Stonecrown. Hold {action} there"],
+          ],
+        },
+      },
+      "There are more, but those you have to find yourself.",
+      "The top of the screen shows what the boss is weak to now. That changes during the fight, so switch your element and combat style along with it. What turns red on the ground is about to be hit.",
+      "Every few seconds something small flies after you that is hard to dodge. It does little damage, but it keeps you from healing by yourself. So bring health potions.",
+      "After you win you are back where you began. When you die you start again in the town, as always.",
     ],
   },
   {
@@ -484,7 +540,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
     blocks: [
       `Super hot floor, the red ground near a volcano, takes ${SUPER_HOT_FLOOR_DAMAGE_PERCENT}% of your health per second.`,
       `Fire spitters, the yellow balls in the lava, shoot in all directions. Each bullet that hits you does ${BULLET_DAMAGE} damage.`,
-      `In snow you walk ${SNOW_SLOW_PERCENT}% slower, and in the bog of the Driftmoor Coast ${BOG_SLOW_PERCENT}%. Mud by the sea slows you ${MUD_SLOW_PERCENT}%. Slows of creatures come on top of that.`,
+      `In snow you walk ${SNOW_SLOW_PERCENT}% slower, and in the bog of the Driftmoor Coast and the Delta Marsh ${BOG_SLOW_PERCENT}%. Mud by the sea slows you ${MUD_SLOW_PERCENT}%. Slows of creatures come on top of that.`,
     ],
   },
   {
@@ -502,7 +558,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
   {
     title: "The dev board",
     blocks: [
-      "On the square of the town, a few steps west of where you start. Press {action} to read it. There you vote on what comes into the game and what should change, and talk about it.",
+      "On the square of the town, west of the fountain. Press {action} to read it. There you vote on what comes into the game and what should change, and talk about it.",
       "Under Dev the developers post, under Community everybody with an account does. Click a post to read all of it and its comments.",
       "Under Implemented is what came into the game, and when. You cannot vote on it any more, but you can comment.",
       "Your vote counts for your total level, also the votes you gave before you levelled up. Click the same arrow again to take your vote back.",
@@ -512,7 +568,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
   {
     title: "The news board",
     blocks: [
-      "On the square of the town, a few steps east of where you start, across the fountain from the dev board. Press {action} to read it.",
+      "On the square of the town, east of the fountain, across from the dev board. Press {action} to read it.",
       "Under Announcements the developers tell what is going on. Under Patch notes is what changed with every update of the game.",
       "Click a post to read all of it. Everybody with an account can comment under it.",
     ],
@@ -538,6 +594,28 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
         keys: `Turn the mouse wheel over the chat to read back the last ${CHAT_HISTORY} lines. Select its text with the mouse to copy it. Click the bar of the chat to collapse or expand it.`,
         touch: `Slide your finger over the chat to read back the last ${CHAT_HISTORY} lines.`,
       },
+    ],
+  },
+  {
+    title: "Friends",
+    blocks: [
+      `Open the friends window in the menu and type the exact name of a player to ask them. Under All you see who is playing now, with a button to ask. You can have ${MAX_FRIENDS} friends.`,
+      "Click a friend to send a message. You can also write to a friend who is not playing: it is there when your friend comes back.",
+      "On the map you see where your friends are.",
+    ],
+  },
+  {
+    title: "Map, leaderboard and progression",
+    blocks: [
+      "You find these in the menu, the button with three lines in the top right corner.",
+      { heading: "The map" },
+      "A red pin shows where you are. The map of Frelyord starts empty: it shows only the land you explored. A gold mark shows where a quest begins.",
+      { heading: "The leaderboard" },
+      "It has rankings for your total level, the XP of every element, bosses, bounties, jobs and more. Below each one you see your own place.",
+      { heading: "The progression board" },
+      "It shows everything there is to do in the game, and how far you are. Click a goal to read what to do for it. It gives no rewards. Some goals are a secret until you find them.",
+      { heading: "The bounties window" },
+      "It shows your bounty, how far you are, where those creatures live and what you get for it.",
     ],
   },
   {

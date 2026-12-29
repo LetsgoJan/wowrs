@@ -60,6 +60,7 @@ export function creaturePicture(name: string, size: number, scale: number): HTML
 export function iconPicture(icon: HelpIcon): HTMLCanvasElement {
   if ("npc" in icon) return creaturePicture(icon.npc, 34, 2);
   if ("item" in icon) return picture(26, 26, (ctx) => drawItem(ctx, icon.item, 0, 0, 24));
+  if ("style" in icon) return picture(22, 22, (ctx) => drawStyleIcon(ctx, icon.style, 0, 0, 18));
   return picture(22, 22, (ctx) => drawSymbolStone(ctx, icon.element, 0, 0, 10));
 }
 

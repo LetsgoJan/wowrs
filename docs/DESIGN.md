@@ -1834,7 +1834,8 @@ combat style. Armour does nothing yet and is not shown.
     It fits in the window without scrolling on a laptop screen.
   - Wiki: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars, equipment and creatures); a link goes back to the list, another one to the next topic. The numbers come
-    from the game rules. It does not give away the solutions of a quest.
+    from the game rules. It does not give away the solutions of a quest, nor what is a secret: the pets, the bones and the hidden bosses. Of the
+    solo bosses it only names The Tide Hermit and The Living Wire.
     The topic Equipment shows all talismans with the chance of one per bounty, and elemental armour with its drop rates, but leaves out the Giant's Ring.
 
 ### Tutorial tasks
@@ -2392,7 +2393,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | Element | Job | Where | Attempt | XP | Coins per item |
   |---|---|---|---|---|---|
   | water | Fishing | the pier | about 8 s | 179 | 23 |
-  | nature | Woodcutting | the woodcutter's hut, west of the town | about 7.5 s | 172 | 21 |
+  | nature | Woodcutting | the woodcutter's hut, east of the town | about 7.5 s | 172 | 21 |
   | earth | Mining | the quarry in the mountains north of the town | about 8 s | 192 | 24 |
   | lava | Smelting | the smithy (a house in the town) | about 6 s | 154 | 19 |
   | fire | Cooking | the kitchen (a house in the town) | about 6 s | 163 | 21 |
