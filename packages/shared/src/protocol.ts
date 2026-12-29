@@ -24,7 +24,7 @@ import { TOTAL_LEVEL, isRankingId } from "./rankings";
 import type { MapPlayersReply } from "./mapPlayers";
 import { parseArenaSettings, type ArenaInfo, type ArenaSettings } from "./arenaMatches";
 import { MAX_DIALOG_OPTIONS, type DialogView, type QuestView } from "./quests";
-import type { ProgressionFacts } from "./progression";
+import type { DoneGoal, ProgressionFacts } from "./progression";
 import type { PrivateBattle } from "./startingZone";
 import { SKELETON_BONES, isBoneKind, type Bone, type BoneBank } from "./solo/bones";
 import type { BossScene } from "./solo/scene";
@@ -332,6 +332,8 @@ export type ServerMessage =
   | { type: "leaderboard"; ranking: string; page: number; pages: number; rows: LeaderboardRow[]; own: LeaderboardRow | null }
   /** What a progression board is made of: the own one (name: null), or that of another player; facts: null when there is no such player. */
   | { type: "progression"; name: string | null; element: Element; facts: ProgressionFacts | null }
+  /** Only to the player itself: it just reached these goals of its progression board. */
+  | { type: "goalsDone"; goals: DoneGoal[] }
   /** Only to the player itself: the job NPC with this ball id says this (a speech bubble above it). */
   | { type: "speech"; npcId: string; text: string }
   /** Only to the player itself: something happened in a quest (a short message). */
@@ -563,6 +565,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     msg.type === "leaderboard" ||
     msg.type === "mapPlayers" ||
     msg.type === "progression" ||
+    msg.type === "goalsDone" ||
     (msg.type === "freeCamera" && typeof msg.on === "boolean") ||
     (typeof msg.type === "string" && /^(board|admin|friend)/.test(msg.type)) ||
     (msg.type === "potionCooldown" && typeof msg.ms === "number")

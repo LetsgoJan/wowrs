@@ -261,7 +261,7 @@ function placeList(places: readonly { name: string; found: boolean }[]): HTMLEle
   return element("ul", "progression-npcs", ...places.map(({ name, found }) => element("li", found ? "defeated" : "", element("span", "", name), element("small", "", found ? "✓ Found" : "Not yet"))));
 }
 
-function iconCanvas(icon: string, size: number, own: Element): HTMLCanvasElement {
+export function iconCanvas(icon: string, size: number, own: Element): HTMLCanvasElement {
   const canvas = element("canvas");
   canvas.width = canvas.height = size * 2;
   canvas.style.width = canvas.style.height = `${size}px`;

@@ -15,6 +15,7 @@ import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
 import { ArenaStore } from "./arenaStore";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
+import { GOAL_WATCH_MS, GoalWatch } from "./goalWatch";
 import { matchFeats, noteRanks, progressionFacts, unknownSecrets } from "./progression";
 import { AdminTables } from "./adminTables";
 import { Characters } from "./characters";
@@ -58,11 +59,17 @@ characters.devAccounts = new Set(devAccounts);
 characters.onSaved = (name, totalLevel) => board.setLevel(name, totalLevel);
 /** The match history of the arena. */
 const arenaStore = new ArenaStore(resolve(DATA_DIR, "characters.db"));
+const goalWatch = new GoalWatch((name) => arenaStore.matchesOf(name));
+/** A character has another name: its matches go along. */
+function renameMatches(name: string, newName: string): void {
+  arenaStore.rename(name, newName);
+  goalWatch.matchesChanged();
+}
 characters.onRenamed = (name, newName) => {
   board.rename(name, newName);
-  arenaStore.rename(name, newName);
+  renameMatches(name, newName);
 };
-characters.onClaimed = (guest, newName) => arenaStore.rename(guest, newName);
+characters.onClaimed = renameMatches;
 console.log(`characters database: ${resolve(DATA_DIR, "characters.db")}`);
 const options = { debug: process.env.NODE_ENV !== "production" };
 const sockets = new Map<string, WebSocket>();
@@ -132,7 +139,7 @@ const adminTables = new AdminTables(resolve(DATA_DIR, "characters.db"), {
   fallbackElement: () => STARTER_ELEMENT,
   validPlace: (map, x, y) => world.worlds[map].isValidPlayerPosition(x, y),
   isPlaying: (name) => characters.connectionOf(name) !== undefined,
-  onRenamed: (name, newName) => arenaStore.rename(name, newName),
+  onRenamed: renameMatches,
 });
 // The leaderboard: made anew at most every few seconds, with the players in the game as they are now.
 const leaderboard = new LeaderboardCache(() => characters.leaderboard(sockets.keys()));
@@ -355,6 +362,7 @@ wss.on("connection", (socket, req) => {
     sockets.delete(id);
     views.delete(id);
     sentStates.delete(id);
+    goalWatch.forget(id);
     boardDesk.leave(id);
     adminDesk.leave(id);
     forgetSent(id);
@@ -383,6 +391,7 @@ function finishMatches(): void {
     }
     try {
       arenaStore.add(match);
+      goalWatch.matchesChanged();
       characters.saveAll(players.map((p) => p.id));
     } catch (err) {
       console.log(`saving a match failed: ${String(err)}`);
@@ -480,6 +489,24 @@ setInterval(() => {
     console.log(`saving failed: ${String(err)}`);
   }
 }, SAVE_INTERVAL_MS);
+
+/** Tells the players which goals of their progression board they just reached. */
+setInterval(() => {
+  for (const [id, socket] of sockets) {
+    const name = characters.characterOf(id);
+    const progress = characters.progressOf(id);
+    if (name === undefined || !progress) {
+      goalWatch.forget(id);
+      continue;
+    }
+    try {
+      const goals = goalWatch.look(id, name, progress);
+      if (goals.length > 0 && socket.readyState === WebSocket.OPEN) send(socket, { type: "goalsDone", goals });
+    } catch (err) {
+      console.log(`looking at the goals failed: ${String(err)}`);
+    }
+  }
+}, GOAL_WATCH_MS);
 
 function removeOldGuests(): void {
   try {

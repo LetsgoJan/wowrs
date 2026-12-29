@@ -76,6 +76,7 @@ import { ArenaWindow } from "./arenaWindow";
 import { nearArenaBoard } from "./arenaText";
 import { LeaderboardWindow } from "./leaderboardWindow";
 import { PlayerMenuPanel } from "./playerMenu";
+import { GoalPopups } from "./goalPopups";
 import { ProgressionWindow } from "./progressionWindow";
 import { FriendsWindow } from "./friendsWindow";
 import { TradeWindow } from "./tradeWindow";
@@ -230,6 +231,7 @@ const leaderboard = new LeaderboardWindow((message) => send(message), (name) => 
 // The progression board: the own one from the menu, that of others from the friends, the leaderboard and a click on a player.
 let boardOf: string | null = null;
 const progression = new ProgressionWindow((name) => send(name === null ? { type: "progressionAsk" } : { type: "progressionAsk", name }));
+const goalPopups = new GoalPopups();
 function viewProgression(name: string): void {
   boardOf = name === session.me()?.name ? null : name;
   menu.open("progression");
@@ -446,6 +448,7 @@ function showTitle(message: string, view?: "menu" | "login"): void {
   friends.reset();
   worldMap.reset();
   progression.reset();
+  goalPopups.clear();
   playerMenu.close();
   dialog.show(null);
   questLog.reset();
@@ -493,6 +496,7 @@ const game: GameParts = {
   friends,
   leaderboard,
   progression,
+  goalPopups,
   worldMap,
   pets,
   bounties,
@@ -801,6 +805,7 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
 
 function frame() {
   showAdventure(performance.now());
+  goalPopups.update(performance.now());
   // The chat box is on the page, over the canvas: only in the game, and not under a screen of the game.
   chatPanel.place(canvas.clientWidth, canvas.clientHeight);
   chatPanel.show(session.myId !== null, chatCovered());

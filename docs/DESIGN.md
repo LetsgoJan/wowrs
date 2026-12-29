@@ -2833,6 +2833,9 @@ The attack on the village:
   bank, the matches in the arena, and items the player still has. Places, kinds of bounties, places on the leaderboard and free
   for alls count from then on. The places on the leaderboard are looked at every 30 seconds while the player is in the game, and when it opens
   the board. Developers are not on the leaderboard, so they have no High Scores.
+- Reaching a goal: whoever reaches a goal of the board gets a popup at the top of the screen, for every goal, with a sound: "Goal reached!", its picture and name, and what had to be done,
+  in the color of its branch. It shows for 5 seconds, over the windows, and clicks go through it. At most two show at the same time; the others follow. The server
+  looks every second. What was done before the player came into the game gives no popup, and a goal that is lost and reached again gives only one per visit.
 - Pets are not on the board: they are a secret.
 - The boards are public: every player can look at the board of every character, guests and developers too, also when it is not in the
   game (then as it was saved). A button with the medal of the menu opens it: next to every name on the leaderboard, next to the

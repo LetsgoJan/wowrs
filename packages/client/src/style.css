@@ -3321,6 +3321,75 @@ body.touch.keyboard .title-content {
   stroke-width: 2.5;
 }
 
+/* ---- The goals of the progression board that were just reached: over the windows, and a click goes through them ---- */
+
+#goal-popups {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 90;
+  display: grid;
+  gap: 8px;
+  width: min(400px, 90vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.goal-popup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 12px;
+  border: 2px solid var(--branch);
+  border-radius: 8px;
+  background: rgba(21, 17, 14, 0.94);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+  color: #f3e6c8;
+  animation: goal-popup 5s ease both;
+}
+
+.goal-popup canvas {
+  flex: none;
+}
+
+.goal-popup div {
+  display: grid;
+  gap: 1px;
+  font-size: 14px;
+}
+
+.goal-popup small {
+  color: var(--branch);
+  font-weight: 700;
+}
+
+.goal-popup strong {
+  font: 400 23px / 1.1 var(--medieval);
+}
+
+/* A phone: small and at the very top, so they stay away from the player in the middle. */
+@media (max-height: 500px) {
+  #goal-popups {
+    top: 8px;
+    zoom: 0.7;
+  }
+}
+
+@keyframes goal-popup {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  7%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* ---- "Choose your own adventure": over everything, also over the progression board that opens behind it ---- */
 
 #adventure {

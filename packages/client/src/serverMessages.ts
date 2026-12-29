@@ -29,6 +29,7 @@ import { controlText } from "./controlText";
 import type { LeaderboardWindow } from "./leaderboardWindow";
 import type { Menu } from "./menu";
 import type { PetsWindow } from "./petsWindow";
+import type { GoalPopups } from "./goalPopups";
 import type { ProgressionWindow } from "./progressionWindow";
 import type { DialogPanel, QuestLog } from "./questPanels";
 import type { Session } from "./session";
@@ -73,6 +74,7 @@ export interface GameParts {
   friends: Pick<FriendsWindow, "receive">;
   leaderboard: Pick<LeaderboardWindow, "receive">;
   progression: Pick<ProgressionWindow, "receive">;
+  goalPopups: Pick<GoalPopups, "add">;
   worldMap: Pick<WorldMapWindow, "showPlayers">;
   pets: Pick<PetsWindow, "update">;
   bounties: Pick<BountiesWindow, "update">;
@@ -221,6 +223,10 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       return;
     case "leaderboard":
       game.leaderboard.receive(msg);
+      return;
+    case "goalsDone":
+      game.goalPopups.add(msg.goals);
+      sounds.add({ sound: "chime" });
       return;
     case "progression":
       game.progression.receive(msg);

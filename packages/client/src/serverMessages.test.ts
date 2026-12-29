@@ -53,6 +53,7 @@ function setup() {
     friends: { receive: spy() },
     leaderboard: { receive: spy() },
     progression: { receive: spy() },
+    goalPopups: { add: spy() },
     worldMap: { showPlayers: spy() },
     pets: { update: spy() },
     bounties: { update: spy() },
@@ -192,6 +193,13 @@ describe("receiveMessage", () => {
     expect(t.session.shownMapId).toBe("frelyord");
     expect(t.session.me()?.x).toBe(50);
     expect(t.played).not.toContain("teleport");
+  });
+
+  it("shows the goals of the progression board that were just reached, with a sound", () => {
+    const goals = [{ id: "x", branch: "Explorer", title: "Dragon", text: "Defeat the Dragon.", icon: "npc:Dragon" }];
+    t.receive({ type: "goalsDone", goals });
+    expect(t.windows.goalPopups.add).toHaveBeenCalledWith(goals);
+    expect(t.played).toEqual(["chime"]);
   });
 
   it("starts the adventure when the talk that gave the spells is over, not when joining without first steps", () => {

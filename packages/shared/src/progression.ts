@@ -89,9 +89,13 @@ function group(kind: "sub" | "group", name: string, icon: string, text: string, 
   return { id: "", kind, name, icon, text, now: 0, goal: 0, state: kids.some(begun) ? "busy" : "open", ...extra, kids };
 }
 
+/** One formatter for all numbers: making one for each (as toLocaleString does) took nearly all the time of making a board. */
+const NUMBERS = new Intl.NumberFormat("en-US");
+const num = (n: number) => NUMBERS.format(n);
+
 /** A number as short as fits in a step. */
 export function shortNumber(n: number): string {
-  return n >= 1e6 ? `${n / 1e6}M` : n >= 1e5 ? `${n / 1e3}K` : n.toLocaleString("en-US");
+  return n >= 1e6 ? `${n / 1e6}M` : n >= 1e5 ? `${n / 1e3}K` : num(n);
 }
 
 interface StepOptions {
@@ -112,7 +116,6 @@ function steps(now: number, goals: readonly number[], text: (goal: number) => st
 }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const num = (n: number) => n.toLocaleString("en-US");
 const JOB_BOARD: Record<JobId, { item: PlainItem; does: string }> = {
   fishing: { item: "fish", does: "Catch {n} fish" },
   woodcutting: { item: "log", does: "Chop {n} logs" },
@@ -125,7 +128,11 @@ const JOB_BOARD: Record<JobId, { item: PlainItem; does: string }> = {
 const bossIcon = (boss: string) => (boss === ELDERGROVE_ANCIENT ? "pic:ancient" : `npc:${boss}`);
 
 /** The kinds of NPCs of an element for the Bestiary: all but the bosses and the Giant, who is there to be befriended, not defeated. */
-export function bestiaryOf(element: Element): string[] {
+export function bestiaryOf(element: Element): readonly string[] {
+  return BESTIARY[element];
+}
+const BESTIARY = Object.fromEntries(ELEMENTS.map((e) => [e, kindsOf(e)])) as unknown as Record<Element, readonly string[]>;
+function kindsOf(element: Element): string[] {
   return KILLABLE_NPCS.filter((name) => !BOSSES.includes(name) && NPC_TYPES.some((t) => t.name === name && t.element === element && !t.spares));
 }
 
@@ -302,6 +309,33 @@ export function progressionTree(facts: ProgressionFacts): ProgressionNode {
   };
   name(root, "");
   return root;
+}
+
+/** A goal of the board that is done, as the popup shows it. */
+export interface DoneGoal {
+  id: string;
+  branch: ProgressionBranch;
+  /** Its own name; for a step ("50") that of what it is a step of. */
+  title: string;
+  /** What had to be done for it. */
+  text: string;
+  icon: string;
+  element?: Element;
+}
+
+/** All goals of a board that are done. */
+export function doneGoals(root: ProgressionNode): DoneGoal[] {
+  const found: DoneGoal[] = [];
+  /** `title` and `icon`: of the nearest part of the board above it that holds goals together. */
+  const look = (n: ProgressionNode, branch: ProgressionBranch, title: string, icon: string, element?: Element) => {
+    const own = n.kind === "step" ? { title, icon } : { title: n.name || title, icon: n.icon ?? icon };
+    const color = n.element ?? element;
+    if (n.goal > 0 && n.state === "done") found.push({ id: n.id, branch, ...own, text: n.text, ...(color ? { element: color } : {}) });
+    const holds = n.kind === "sub" || n.kind === "group";
+    for (const kid of n.kids) look(kid, branch, holds ? own.title : title, holds ? own.icon : icon, color);
+  };
+  for (const main of root.kids) for (const kid of main.kids) look(kid, main.name as ProgressionBranch, main.name, main.icon ?? "");
+  return found;
 }
 
 /** How many goals of this part of the board are done, and how many there are. */

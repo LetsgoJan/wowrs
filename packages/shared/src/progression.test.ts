@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BOARD_LANDS, BOARD_PLACES, COINS_EARNED, ELEMENTS, FFA_STREAK, KILLABLE_NPCS, BOSSES, NO_MATCHES, PROGRESSION_BRANCHES, RANKINGS, TALISMAN_ITEMS, TILE_SIZE,
-  allStyles, bestiaryOf, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
+  allStyles, bestiaryOf, doneGoals, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
   type ProgressionFacts, type ProgressionNode,
 } from ".";
 import { TOWN_SCENERY } from "./sceneryPlaces";
@@ -18,6 +18,21 @@ describe("the progression board", () => {
     expect(tree.kids.map((k) => k.name)).toEqual([...PROGRESSION_BRANCHES]);
     const ids = every(tree).map((n) => n.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("lists the goals that are done, a step with the name of what it is a step of", () => {
+    expect(doneGoals(progressionTree(facts()))).toEqual([]);
+    const done = doneGoals(progressionTree(facts({ counts: { kills: 1000, "kill:Dragon": 1 }, spells: ["fire"], bankSlots: 10 })));
+    expect(done.map((g) => [g.branch, g.title, g.text])).toEqual([
+      ["Explorer", "Fire altar", "Unlock the spell of fire at its altar in Frelyord."],
+      ["Explorer", "Dragon", "Defeat the Dragon."],
+      ["Disciple", "Kills", "Defeat 100 monsters."],
+      ["Disciple", "Kills", "Defeat 1,000 monsters."],
+      ["Collector", "Bank account", "Open an account at the Banker."],
+    ]);
+    // Every goal there is can be shown.
+    const all = every(progressionTree(facts())).map((n) => ({ ...n, kids: [] as ProgressionNode[] }));
+    expect(all.filter((n) => n.goal > 0).every((n) => n.text !== "")).toBe(true);
   });
 
   it("does not tell a secret that another player found to who did not find it", () => {
