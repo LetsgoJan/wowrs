@@ -1434,8 +1434,9 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - At most 20 new characters (accounts and new guests together) per IP address in an hour. More are refused with
   "Too many new characters. Try again later.". Logging in, going on as the same guest and making an account of a guest
   are always possible.
-- When the character is already in the world, logging in is refused with
-  "This character is already in the game.".
+- When the character is already in the game (on another tab or device), logging in with the right PIN takes it over: the other one is saved and
+  leaves the game, as when it closes the page (a match in the arena or a fight alone is lost), and goes to the title screen with "You are playing on
+  another tab or device now.". Also when it was dead, and for a guest that plays on in another tab. A wrong PIN never disturbs who plays.
 - A connection can be gone without closing (a phone that was locked or lost its network). The server asks every connection each 5 seconds
   whether it is still there; without any answer for 20 to 25 seconds the player is disconnected and saved, and can log in again.
   When a player comes back to the page, the client asks whether the server is still there; without an answer within 5 seconds the player goes
@@ -1547,7 +1548,7 @@ combat style. Armour does nothing yet and is not shown.
   there goes on; over it "You died." and a Respawn button show. The button puts them back in the
   game right away with the same character, in the starter town with full health, keeping their levels
   (see Characters and saving). There is no time limit. A dead player is still in the game: they can
-  use the chat and the menu, and nobody else can log in to their character.
+  use the chat and the menu.
 - Regeneration: after 3 seconds without damage, the health regen percentage (5% by default)
   of max health is gradually restored per second, up to the maximum. New damage restarts
   the 3 seconds. It is different before the Wizard of the starting zone is defeated (see The starting zone).
@@ -1737,7 +1738,8 @@ combat style. Armour does nothing yet and is not shown.
 - Chat: one global chat for all players on both maps. The chat box is in the bottom left corner,
   about 380 pixels wide, in the same style as the stats panel. It shows 8 lines, the
   newest at the bottom; a long message wraps onto more lines. A message shows as "Name: text", the
-  name bold in the color of the sender's active element when it was sent. News that a player
+  name bold in the color of the sender's active element when it was sent. In front of every line is the time it came in, small and grey, on the
+  clock of the player ("14:05"; "28 Dec 14:05" when it was not today when the line appeared). Lines from before the chat had times have none. News that a player
   joined, left the game or died ("Alice joined the game.", "Alice left the game.", "Alice died.") is yellow. Every death of a
   player is told, also in the arena; not those of NPCs.
   - Enter opens a line to type in at the bottom of the chat box; Enter sends the message, Escape

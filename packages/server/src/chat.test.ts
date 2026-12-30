@@ -17,10 +17,10 @@ describe("chat", () => {
   it("joining gives the last lines and a line that the player joined; leaving a line that it left", () => {
     const { c } = chat();
     const first = c.join("a", "Alice");
-    expect(first).toEqual({ history: [], line: { kind: "system", text: "Alice joined the game." } });
+    expect(first).toEqual({ history: [], line: { kind: "system", text: "Alice joined the game.", at: 10_000 } });
     const second = c.join("b", "Bob");
-    expect(second.history).toEqual([{ kind: "system", text: "Alice joined the game." }]);
-    expect(c.leave("a")).toEqual({ kind: "system", text: "Alice left the game." });
+    expect(second.history).toEqual([{ kind: "system", text: "Alice joined the game.", at: 10_000 }]);
+    expect(c.leave("a")).toEqual({ kind: "system", text: "Alice left the game.", at: 10_000 });
     expect(c.leave("a")).toBe(null);
     expect(c.leave("never-joined")).toBe(null);
     c.rename("b", "Bobby");
@@ -30,7 +30,7 @@ describe("chat", () => {
   it("tells that a player died, and saves it like the other lines", () => {
     const { c } = chat();
     c.join("a", "Alice");
-    const line = { kind: "system", text: "Alice died." };
+    const line = { kind: "system", text: "Alice died.", at: 10_000 };
     expect(c.died("a")).toEqual(line);
     expect(c.died("never-joined")).toBeNull();
     expect(c.join("b", "Bob").history).toContainEqual(line);
@@ -39,7 +39,7 @@ describe("chat", () => {
   it("a message gets the sender's name and element, trimmed and cut off", () => {
     const { c } = chat();
     c.join("a", "Alice");
-    expect(c.say(alice, "  hello  ")).toEqual({ line: { kind: "player", senderId: "a", name: "Alice", element: "fire", text: "hello" } });
+    expect(c.say(alice, "  hello  ")).toEqual({ line: { kind: "player", senderId: "a", name: "Alice", element: "fire", text: "hello", at: 10_000 } });
     expect(c.say(alice, "x".repeat(300)).line).toBeUndefined(); // too fast; see below
   });
 

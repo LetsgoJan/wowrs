@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CHAT_HISTORY, ELEMENT_COLORS, type ChatLine } from "@prymoris/shared";
-import { ChatBox, atBottom, chatLayout, chatLineParts, headerText } from "./chatBox";
+import { ChatBox, atBottom, chatLayout, chatLineParts, chatTime, headerText } from "./chatBox";
 import { spellButtonsLeft } from "./elementBar";
 
 const system = (text: string): ChatLine => ({ kind: "system", text });
@@ -27,6 +27,12 @@ describe("chat box", () => {
       text: " hi all",
       color: "#ffffff",
     });
+  });
+
+  it("shows when a line came in, with the day when that was not today", () => {
+    const now = new Date(2026, 11, 30, 15, 0).getTime();
+    expect(chatTime(new Date(2026, 11, 30, 9, 5).getTime(), now)).toBe("09:05");
+    expect(chatTime(new Date(2026, 11, 29, 23, 59).getTime(), now)).toBe("29 Dec 23:59");
   });
 
   it("keeps the last 100 lines and says how many went", () => {

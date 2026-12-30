@@ -33,7 +33,7 @@ export class Characters {
   private guests = new Map<string, { name: string; playedMs: number }>();
   /** Every player that joined, by connection: the character and its play time that is not in the store yet. */
   private playTimes = new Map<string, { name: string; unsavedMs: number }>();
-  /** The players that died and did not respawn yet, by connection. They are still in the game: nobody else can play them. */
+  /** The players that died and did not respawn yet, by connection. They are still in the game. */
   private dead = new Map<string, PlayerDeath>();
   /** PIN checks per IP address, to limit guessing. */
   private attempts = new PinAttempts();
@@ -44,6 +44,8 @@ export class Characters {
   onRenamed: (name: string, newName: string) => void = () => {};
   /** A guest became the account `newName`. */
   onClaimed: (guest: string, newName: string) => void = () => {};
+  /** Connection `id` loses its character to another connection that logged in with it: it leaves the game now, and is told. */
+  onTakenOver: (id: string) => void = (id) => this.leave(id);
   /** The accounts of the developers: they keep their name, or somebody else could take it and be a developer. */
   devAccounts: ReadonlySet<string> = new Set();
 
@@ -60,12 +62,13 @@ export class Characters {
    * Joins connection `id` (from IP address `ip`) as the existing account `rawName`, if the PIN is
    * right. Like register and guest it returns the reply for the connection, or null when it should
    * be ignored (already in the world, already joining, or it left while joining).
+   * When another connection plays the account, that one leaves the game.
    */
   async login(id: string, rawName: string, pin: string, ip: string): Promise<ServerMessage | null> {
     if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
     const valid = this.world.validatePlayerName(rawName, true);
-    if (!valid.ok) return refuse(valid.error === "taken" ? "playing" : valid.error);
-    const name = valid.name;
+    if (!valid.ok && valid.error !== "taken") return refuse(valid.error); // taken: it is played now, see takeOver
+    const name = rawName.trim();
     const pinError = validatePin(pin);
     if (pinError) return refuse(pinError);
 
@@ -84,11 +87,10 @@ export class Characters {
 
     // Load again: the character may have been saved while the PIN was checked. Or it got another
     // name or PIN: then this PIN does not count any more.
-    const current = this.store.load(name);
-    if (current?.pinHash !== pinHash) return refuse("wrong-pin");
-    if (this.isDead(name)) return refuse("playing");
-    const added = this.world.addPlayer(id, name, { progress: current.progress });
-    if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
+    if (this.store.load(name)?.pinHash !== pinHash) return refuse("wrong-pin");
+    this.takeOver(name);
+    const added = this.world.addPlayer(id, name, { progress: this.store.load(name)!.progress });
+    if (!added.ok) return refuse(added.error);
     this.guests.delete(id);
     this.startPlaying(id, name, ip);
     return { type: "joined", id, name };
@@ -120,11 +122,13 @@ export class Characters {
    */
   async guest(id: string, token: string | null, ip: string): Promise<ServerMessage | null> {
     if (this.nameOf(id) !== undefined || this.busy.has(id)) return null;
-    const stored = token ? this.store.loadGuest(hashToken(token)) : undefined;
+    const known = token ? this.store.loadGuest(hashToken(token)) : undefined;
+    if (known) this.takeOver(known.name);
+    // Load again: who played it was saved just now.
+    const stored = token && known ? this.store.loadGuest(hashToken(token)) : undefined;
     if (token && stored) {
-      if (this.isDead(stored.name)) return refuse("playing");
       const added = this.world.addPlayer(id, stored.name, { progress: stored.progress });
-      if (!added.ok) return refuse(added.error === "taken" ? "playing" : added.error);
+      if (!added.ok) return refuse(added.error);
       this.guests.set(id, { name: stored.name, playedMs: stored.playedMs });
       this.startPlaying(id, stored.name, ip);
       return { type: "joined", id, name: stored.name, guest: { token, prompted: stored.playedMs >= GUEST_PROMPT_MS } };
@@ -221,6 +225,12 @@ export class Characters {
     if (checked.result) this.attempts.forget(ip, attempt);
     if (!checked.here) return null;
     return { error: checked.result ? null : "wrong-pin" };
+  }
+
+  /** Somebody logs in to this character: the connection that plays it now, if there is one, is saved and leaves the game. */
+  private takeOver(name: string): void {
+    const id = this.connectionOf(name);
+    if (id !== undefined) this.onTakenOver(id);
   }
 
   /** The connection that plays the character with this name, dead or alive. */
@@ -359,10 +369,6 @@ export class Characters {
   /** The name of the character that connection `id` plays, dead or alive. */
   private nameOf(id: string): string | undefined {
     return this.dead.get(id)?.name ?? this.world.playerName(id);
-  }
-
-  private isDead(name: string): boolean {
-    return [...this.dead.values()].some((d) => d.name === name);
   }
 
   private rename(id: string, name: string): void {

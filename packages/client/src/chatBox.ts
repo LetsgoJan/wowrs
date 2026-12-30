@@ -125,6 +125,16 @@ export function chatLineParts(line: ChatLine): { name?: { text: string; color: s
   return { name: { text: `${line.name}:`, color: ELEMENT_COLORS[line.element] }, text: ` ${line.text}`, color: TEXT_COLOR };
 }
 
+const two = (n: number) => String(n).padStart(2, "0");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** When a line came in, on the clock of the player: "14:05", or "28 Dec 14:05" when that was not today. */
+export function chatTime(at: number, now: number): string {
+  const [then, today] = [new Date(at), new Date(now)];
+  const time = `${two(then.getHours())}:${two(then.getMinutes())}`;
+  return then.toDateString() === today.toDateString() ? time : `${then.getDate()} ${MONTHS[then.getMonth()]} ${time}`;
+}
+
 /** The bar on top of the chat box: "Chat", with the number of new messages while it is collapsed. */
 export function headerText(unread: number): string {
   return unread > 0 ? `Chat (${unread} new)` : "Chat";

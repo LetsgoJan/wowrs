@@ -254,7 +254,8 @@ function readLine(value: string): ChatLine {
   if (!isChatLine(raw)) throw new AdminError('Line: fill in {"kind":"system","text":"..."} or a line of a player, with its senderId, name, element and text.');
   const text = cleanText(raw.text, CHAT_MAX_LENGTH);
   if (!text) throw new AdminError("Line: it needs a text.");
-  return raw.kind === "system" ? { kind: "system", text } : { kind: "player", senderId: raw.senderId, name: raw.name, element: raw.element, text };
+  const at = raw.at === undefined ? {} : { at: raw.at };
+  return raw.kind === "system" ? { kind: "system", text, ...at } : { kind: "player", senderId: raw.senderId, name: raw.name, element: raw.element, text, ...at };
 }
 
 function readStoredLine(json: string): ChatLine | null {

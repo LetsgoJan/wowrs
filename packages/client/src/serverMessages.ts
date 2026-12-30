@@ -46,7 +46,7 @@ export type ReceivedMessage = Exclude<ServerMessage, { type: "state" }> | FullSt
 /** The messages about joining and the account: main.ts handles those. */
 export type AccountMessage = Extract<
   ServerMessage,
-  { type: "joined" | "guestPrompt" | "claimError" | "claimed" | "nameChanged" | "pinChanged" | "accountError" | "joinError" }
+  { type: "joined" | "guestPrompt" | "claimError" | "claimed" | "nameChanged" | "pinChanged" | "accountError" | "joinError" | "takenOver" }
 >;
 
 /** The parts of the client that the messages about the game change. */

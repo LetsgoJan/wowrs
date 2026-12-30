@@ -256,8 +256,8 @@ describe("the admin tables: the chat and the deleted versions", () => {
     chat.add({ kind: "player", senderId: "c1", name: "Alice", element: "fire", text: "hello" });
     const [row] = tables.list("chat_lines", "", 0).rows;
     expect(row.cells).toEqual(["1", "player", "Alice", "hello"]);
-    tables.save("chat_lines", row.key, { line: '{"kind":"system","text":" Server restarts ","extra":1}' });
-    expect(tables.open("chat_lines", row.key)!.line).toBe('{"kind":"system","text":"Server restarts"}');
+    tables.save("chat_lines", row.key, { line: '{"kind":"system","text":" Server restarts ","at":5,"extra":1}' });
+    expect(tables.open("chat_lines", row.key)!.line).toBe('{"kind":"system","text":"Server restarts","at":5}');
     refused(() => tables.save("chat_lines", row.key, { line: '{"kind":"player","text":"no name"}' }));
     refused(() => tables.save("chat_lines", row.key, { line: "not json" }));
     tables.save("chat_lines", null, { line: '{"kind":"system","text":"New"}' });

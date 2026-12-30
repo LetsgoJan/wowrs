@@ -281,6 +281,8 @@ export type ServerMessage =
    */
   | { type: "joined"; id: string; name: string; guest?: { token: string; prompted: boolean }; debug?: boolean; admin?: boolean }
   | { type: "joinError"; error: JoinError }
+  /** The character is played from another tab or device now: this connection is out of the game and closes. */
+  | { type: "takenOver" }
   /** Only to a guest, once: it played GUEST_PROMPT_MS, ask it to choose a name and a PIN. */
   | { type: "guestPrompt" }
   /** Only to a guest: its character is an account with this name now, or why it is not. */
@@ -547,6 +549,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
   if (
     msg.type === "joined" ||
     msg.type === "joinError" ||
+    msg.type === "takenOver" ||
     msg.type === "guestPrompt" ||
     msg.type === "claimed" ||
     msg.type === "claimError" ||

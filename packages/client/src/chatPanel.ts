@@ -1,5 +1,5 @@
 import type { ChatLine, ChatNewsKind } from "@prymoris/shared";
-import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, headerText, touchChatLayout, type ChatBox } from "./chatBox";
+import { CHAT_LINE_HEIGHT, CHAT_ROWS, atBottom, chatLayout, chatLineParts, chatTime, headerText, touchChatLayout, type ChatBox } from "./chatBox";
 import { touchMode } from "./touchMode";
 
 /**
@@ -119,6 +119,12 @@ function lineElement(line: ChatLine): HTMLElement {
   const el = document.createElement("div");
   el.className = "chat-line";
   el.style.color = color;
+  if (line.at !== undefined) {
+    const time = document.createElement("span");
+    time.className = "chat-time";
+    time.textContent = `${chatTime(line.at, Date.now())} `;
+    el.append(time);
+  }
   if (name) {
     const b = document.createElement("b");
     b.textContent = name.text;

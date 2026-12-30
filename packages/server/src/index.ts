@@ -192,6 +192,7 @@ wss.on("connection", (socket, req) => {
   socket.on("pong", () => heartbeat.alive(socket));
 
   socket.on("message", (data) => {
+    if (!sockets.has(id)) return; // it was taken over and is closing
     heartbeat.alive(socket);
     const msg = parseClientMessage(data.toString());
     if (!msg) return;
@@ -362,30 +363,43 @@ wss.on("connection", (socket, req) => {
   socket.on("error", (err) => console.log(`connection error: ${err.message}`));
 
   socket.on("close", () => {
-    const name = characters.playerInfo(id)?.name ?? null;
     heartbeat.remove(socket);
-    sockets.delete(id);
-    views.delete(id);
-    sentStates.delete(id);
-    goalWatch.forget(id);
-    boardDesk.leave(id);
-    adminDesk.leave(id);
-    forgetSent(id);
-    const left = chat.leave(id);
-    if (left) sendChat(left);
-    try {
-      characters.leave(id);
-    } catch (err) {
-      console.log(`saving on disconnect failed: ${String(err)}`);
-      world.removePlayer(id);
-    }
-    try {
-      friendsDesk.left(id, name); // after leaving: its friends see it is not online any more
-    } catch (err) {
-      console.log(`friends failed: ${String(err)}`);
-    }
+    disconnected(id);
   });
 });
+
+/** This connection is gone, or its character was taken over: it leaves the game and is saved, once. */
+function disconnected(id: string): void {
+  if (!sockets.delete(id)) return;
+  const name = characters.playerInfo(id)?.name ?? null;
+  views.delete(id);
+  sentStates.delete(id);
+  goalWatch.forget(id);
+  boardDesk.leave(id);
+  adminDesk.leave(id);
+  forgetSent(id);
+  const left = chat.leave(id);
+  if (left) sendChat(left);
+  try {
+    characters.leave(id);
+  } catch (err) {
+    console.log(`saving on disconnect failed: ${String(err)}`);
+    world.removePlayer(id);
+  }
+  try {
+    friendsDesk.left(id, name); // after leaving: its friends see it is not online any more
+  } catch (err) {
+    console.log(`friends failed: ${String(err)}`);
+  }
+}
+
+characters.onTakenOver = (id) => {
+  const socket = sockets.get(id);
+  disconnected(id);
+  if (!socket) return;
+  send(socket, { type: "takenOver" });
+  socket.close();
+};
 
 /** Tells the players how their matches in the arena ended, and saves them (the winner may have won coins). */
 function finishMatches(): void {

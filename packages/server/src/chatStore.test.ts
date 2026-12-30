@@ -32,16 +32,16 @@ describe("the saved chat", () => {
 
   it("is still there after a restart: messages and join and leave lines, in order", () => {
     run((store) => {
-      const chat = new Chat(store);
+      const chat = new Chat(store, () => 5000);
       chat.join("a", "Alice");
       chat.say({ id: "a", name: "Alice", element: "fire" }, "hello");
       chat.leave("a");
     });
     const { history } = run((store) => new Chat(store).join("b", "Bob"));
     expect(history).toEqual([
-      system("Alice joined the game."),
-      { kind: "player", senderId: "a", name: "Alice", element: "fire", text: "hello" },
-      system("Alice left the game."),
+      { ...system("Alice joined the game."), at: 5000 },
+      { kind: "player", senderId: "a", name: "Alice", element: "fire", text: "hello", at: 5000 },
+      { ...system("Alice left the game."), at: 5000 },
     ]);
   });
 

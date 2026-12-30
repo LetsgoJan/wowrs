@@ -599,6 +599,10 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
     } else if (msg.type === "joinError") {
       ws.close();
       showTitle(JOIN_ERROR_TEXT[msg.error]);
+    } else if (msg.type === "takenOver") {
+      ws.close();
+      showTitle("You are playing on another tab or device now.", backTo);
+      waitForUpdate(backTo);
     } else {
       receiveMessage(msg, game, performance.now());
     }

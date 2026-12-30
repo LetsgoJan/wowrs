@@ -67,7 +67,8 @@ export class Chat {
     return { line: this.add({ kind: "player", senderId: sender.id, name: sender.name, element: sender.element, text }) };
   }
 
-  private add(line: ChatLine): ChatLine {
+  private add(news: ChatLine): ChatLine {
+    const line = { ...news, at: this.now() };
     this.lines.push(line);
     if (this.lines.length > CHAT_HISTORY) this.lines.shift();
     try {

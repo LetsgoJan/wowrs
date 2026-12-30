@@ -92,11 +92,30 @@ describe("characters", () => {
     expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
   });
 
-  it("refuses a name that is in the world now, even with the right PIN", async () => {
+  it("logging in takes over who plays the character now, with what it has now, but only with the right PIN", async () => {
     const { world, characters } = setup();
     await characters.register("a", "Alice", "1234", IP);
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
-    expect(world.hasBall("b")).toBe(false);
+    world.worldOf("a")!.player("a")!.coins = 7;
+    const taken: string[] = [];
+    characters.onTakenOver = (id) => {
+      taken.push(id);
+      characters.leave(id);
+    };
+    expect(await characters.login("b", "Alice", "4321", IP)).toEqual({ type: "joinError", error: "wrong-pin" });
+    expect([world.hasBall("a"), taken]).toEqual([true, []]);
+    expect(await characters.login("b", " Alice ", "1234", IP)).toEqual({ type: "joined", id: "b", name: "Alice" });
+    expect([world.hasBall("a"), taken]).toEqual([false, ["a"]]);
+    expect(world.progress("b")!.coins).toBe(7);
+    // And back again.
+    expect(await characters.login("a", "Alice", "1234", IP)).toMatchObject({ type: "joined" });
+    expect([world.hasBall("a"), world.hasBall("b"), taken]).toEqual([true, false, ["a", "b"]]);
+  });
+
+  it("two that log in at the same time do not both play the character", async () => {
+    const { world, characters } = setup();
+    await characters.register("a", "Alice", "1234", IP);
+    await Promise.all([characters.login("b", "Alice", "1234", IP), characters.login("c", "Alice", "1234", IP)]);
+    expect(["a", "b", "c"].filter((id) => world.hasBall(id))).toHaveLength(1);
   });
 
   it("ignores a second join from a connection in the world or still joining", async () => {
@@ -191,15 +210,15 @@ describe("characters", () => {
     expect(characters.respawn("a")).toBeNull();
   });
 
-  it("a dead player is still in the game: nobody else can play it, until it leaves", async () => {
+  it("a dead player is still in the game, until somebody logs in to it", async () => {
     const { world, characters } = setup();
     await characters.register("a", "Alice", "1234", IP);
     world.damage("a", 10_000);
     characters.saveDeaths(new Set(["a"]));
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
     expect(await characters.login("a", "Alice", "1234", IP)).toBeNull();
-    characters.leave("a");
     expect(await characters.login("b", "Alice", "1234", IP)).toMatchObject({ type: "joined" });
+    expect(characters.respawn("a")).toBeNull();
+    expect(world.hasBall("a")).toBe(false);
   });
 
   it("a player that died and disconnected at the same time does not stay in the game", async () => {
@@ -235,14 +254,15 @@ describe("characters", () => {
     expect(world.progress("a")).toMatchObject({ mapId: "frelyord", position: { x: 55, y: 55 } });
   });
 
-  it("names are unique over both maps", async () => {
+  it("takes over a character on the other map too", async () => {
     const { world, store, characters } = setup();
     await characters.register("a", "Alice", "1234", IP);
     characters.leave("a");
     store.save([{ name: "Alice", progress: { ...store.load("Alice")!.progress, mapId: "frelyord" } }]);
     await characters.login("a", "Alice", "1234", IP);
     expect(world.mapOf("a")).toBe("frelyord");
-    expect(await characters.login("b", "Alice", "1234", IP)).toEqual({ type: "joinError", error: "playing" });
+    expect(await characters.login("b", "Alice", "1234", IP)).toMatchObject({ type: "joined" });
+    expect([world.hasBall("a"), world.mapOf("b")]).toEqual([false, "frelyord"]);
   });
 
   it("refuses an IP address after 10 wrong PINs in 5 minutes, also with the right PIN", async () => {
@@ -346,17 +366,18 @@ describe("guests", () => {
     expect(await characters.login("c", a.name, "1234", IP)).toEqual({ type: "joinError", error: "no-account" });
   });
 
-  it("goes on as the same guest with its token, also after dying; not twice at the same time", async () => {
+  it("goes on as the same guest with its token, also after dying; another tab takes it over", async () => {
     const { world, characters } = setup();
     const { name, token } = await guestIn(characters, "a");
     world.changeLevel("a", 1);
     const xp = world.progress("a")!.styleXp.melee;
-    expect(await characters.guest("b", token, IP)).toEqual({ type: "joinError", error: "playing" });
-    world.damage("a", 10_000);
-    characters.saveDeaths(new Set(["a"]));
-    characters.leave("a");
     expect(await guestIn(characters, "b", token)).toEqual({ name, token, prompted: false });
+    expect(world.hasBall("a")).toBe(false);
     expect(world.progress("b")!.styleXp.melee).toEqual(xp);
+    world.damage("b", 10_000);
+    characters.saveDeaths(new Set(["b"]));
+    expect(await guestIn(characters, "a", token)).toEqual({ name, token, prompted: false });
+    expect(world.progress("a")!.styleXp.melee).toEqual(xp);
   });
 
   it("an unknown token gives a new guest with a new token", async () => {
