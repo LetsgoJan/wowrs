@@ -1,6 +1,7 @@
 import type { CombatStyle } from "../combatStyles";
 import type { Element } from "../elements";
-import { ARENA_MIDDLE } from "./arenas";
+import type { Mover } from "../movement";
+import { ARENA_MIDDLE, insideArena } from "./arenas";
 
 /** The Tide Hermit (see Solo bosses in docs/DESIGN.md): its houses, and the sea that comes up over the beach. */
 
@@ -31,6 +32,15 @@ export function tideLevel(tide: Tide, timeMs: number): number {
 /** Where the water begins (y) at this x. */
 export function waterline(x: number, level: number): number {
   return ARENA_MIDDLE.y + 215 - level * 210 + Math.sin((x - ARENA_MIDDLE.x + 360) * 0.013 + 1) * 24;
+}
+
+/** No player gets into the water: it stops at the edge, and the sea that comes up pushes it ahead. The server and the prediction of the client both do this. */
+export function keepAshore(player: Mover, tide: Tide, timeMs: number): void {
+  const most = () => waterline(player.x, tideLevel(tide, timeMs)) - player.radius;
+  if (player.y <= most()) return;
+  Object.assign(player, insideArena("hermit", player.x, most(), player.radius));
+  player.y = Math.min(player.y, most()); // the edge of the arena can move it aside, to where the water is higher
+  player.vy = Math.min(0, player.vy);
 }
 
 /** A wave runs up the beach this fast (units per second), with a low part to pass through. */

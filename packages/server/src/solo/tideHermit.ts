@@ -1,4 +1,4 @@
-import { BREAKER_LOW, BREAKER_SPEED, HERMIT_HOUSES, HERMIT_HOUSE_IDS, TIDE_MOVES_MS, insideArena, tideLevel, waterline, type BossBar, type BossScene, type HermitHouse, type Tide } from "@prymoris/shared";
+import { BREAKER_LOW, BREAKER_SPEED, HERMIT_HOUSES, HERMIT_HOUSE_IDS, keepAshore, type BossBar, type BossScene, type HermitHouse, type Tide } from "@prymoris/shared";
 import type { Ball } from "../ball";
 import { Script, type Step } from "./script";
 import { SoloFight, angleTo, distance, spot, turnTo, type Point } from "./soloFight";
@@ -22,10 +22,6 @@ const CLAWS_HALF = 1.1;
 const PAUSES = [1600, 1300, 1000, 500] as const;
 export const TIDE_EVERY_MS = 40_000;
 export const TIDE_HIGH_MS = 15_000;
-/** How fast a player walks in the water. */
-export const WATER_FOOTING = 0.7;
-/** The sea that comes up pushes a player ahead of it at most this fast (units per second): faster than the sea itself and than anybody walks. */
-const TIDE_PUSH = 320;
 const TURN = 1.7;
 const POWDER_RANGE = 110;
 
@@ -87,6 +83,13 @@ export class TideHermit extends SoloFight {
     this.script = new Script(this.naked());
   }
 
+  tick(dtMs: number): void {
+    super.tick(dtMs);
+    // The sea is still there after the boss is beaten.
+    const player = this.player();
+    if (this.stage === "won" && player) keepAshore(player, this.tide, this.now + dtMs); // where the sea is when this tick is over
+  }
+
   protected fight(dtMs: number, player: Ball): void {
     this.moveTide(dtMs, player);
     if (!this.script.tick(dtMs)) this.script = new Script(this.worn ? this[this.worn]() : this.naked());
@@ -110,16 +113,7 @@ export class TideHermit extends SoloFight {
     const always = this.worn === "whale" || this.houses.size === 0;
     const high = always || this.tideMs % TIDE_EVERY_MS >= TIDE_EVERY_MS - TIDE_HIGH_MS;
     if (high !== this.tide.high) this.tide = { high, from: this.now };
-    const water = waterline(player.x, tideLevel(this.tide, this.now));
-    if (high && this.now - this.tide.from < TIDE_MOVES_MS) this.pushAshore(player, water, dtMs);
-    player.footing = player.y > water ? WATER_FOOTING : 1;
-  }
-
-  /** The sea that comes up takes the player along, up the beach: nobody stays behind in the water. */
-  private pushAshore(player: Ball, water: number, dtMs: number): void {
-    const wet = player.y + player.radius - water;
-    if (wet <= 0) return;
-    Object.assign(player, insideArena(this.boss, player.x, player.y - Math.min(wet, (TIDE_PUSH * dtMs) / 1000), player.radius));
+    keepAshore(player, this.tide, this.now + dtMs); // where the sea is when this tick is over
   }
 
   /** Who stays close to the cannon gets the powder. */

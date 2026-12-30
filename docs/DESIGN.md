@@ -890,8 +890,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 
 - With its claws up it takes half the damage from the front: walk around it. Without a house it takes twice the damage, runs to the next house, and cannot lose its last 12%
   while there still is one. The pause between two attacks is shorter with every broken house. Nothing hurts a house that it does not wear: attacks go through it.
-- Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. While the sea comes up (2.5 seconds) it pushes the player
-  ahead of it, up the beach, also who walks against it. Once it is up the player can walk into the water, at 70% speed.
+- Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. The player cannot walk into the water, at low
+  tide either, and while the sea comes up (2.5 seconds) it pushes the player ahead of it, up the beach. The boss does go into the water.
 
 **The Wrong Skeleton** is built by the player, out of the bones of creatures.
 - The recipes are a secret, that players find out and share with each other: what bones there are, which creatures leave them and which bones make which skeleton. The names of the five skeletons and what they

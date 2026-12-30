@@ -112,43 +112,40 @@ describe("the Tide Hermit", () => {
     expect(factor(solo, crab(solo), 0)).toBeGreaterThan(1);
   });
 
-  it("fights while the sea comes and goes, and who stands in it is slow", () => {
-    const solo = inFight();
-    solo.watch(TIDE_EVERY_MS - TIDE_HIGH_MS + 3000);
-    expect(solo.scene.hermit!.tide.high).toBe(true);
-    const at = (y: number) => {
-      solo.player!.y = waterline(solo.player!.x, tideLevel(solo.scene.hermit!.tide, solo.world.time)) + y;
-      solo.watch(50);
-      return solo.player!.footing;
-    };
-    expect(at(30)).toBeLessThan(1);
-    expect(at(-30)).toBe(1);
-    solo.watch(TIDE_HIGH_MS);
-    expect(solo.scene.hermit!.tide.high).toBe(false);
-  });
-
-  it("pushes the player up the beach when the sea comes up, also who walks against it, and lets go when it is up", () => {
+  it("lets nobody into the water, and pushes the player up the beach when the sea comes up", () => {
     const solo = inFight();
     const player = () => solo.player!;
     const water = () => waterline(player().x, tideLevel(solo.scene.hermit!.tide, solo.world.time));
-    const walkDown = () => solo.fight("lava", "melee", null, { x: 0, y: 1 });
+    const down = { x: 0, y: 1 };
+    let most = 0;
+    let before = player().y;
+    // Walks against the water all the time. (Seen just before every tick: after the one before it.)
+    const walkDown = () => {
+      expect(player().y + player().radius).toBeLessThanOrEqual(water() + 0.5);
+      most = Math.max(most, before - player().y);
+      before = player().y;
+      solo.fight("lava", "melee", null, down);
+    };
     solo.watch(TIDE_EVERY_MS - TIDE_HIGH_MS - 100, walkDown);
     const low = player().y;
     expect(solo.scene.hermit!.tide.high).toBe(false);
-    let most = 0;
-    let before = low;
-    solo.watch(TIDE_MOVES_MS, () => {
-      walkDown();
-      most = Math.max(most, before - player().y);
-      before = player().y;
-    });
+    solo.watch(TIDE_MOVES_MS + 1000, walkDown);
+    expect(solo.scene.hermit!.tide.high).toBe(true);
     expect(low - player().y).toBeGreaterThan(150);
-    expect(player().y).toBeLessThanOrEqual(water());
     expect(most).toBeLessThan(20); // carried, not thrown
-    // The sea is up: now it can be walked into.
-    solo.watch(1500, walkDown);
-    expect(player().y).toBeGreaterThan(water() + 30);
-    expect(player().footing).toBeLessThan(1);
+    // When it goes down, the beach is there again.
+    solo.watch(TIDE_HIGH_MS + TIDE_MOVES_MS, walkDown);
+    expect(solo.scene.hermit!.tide.high).toBe(false);
+    expect(player().y).toBeGreaterThan(low - 5);
+  });
+
+  it("keeps the player out of the water after it is beaten", () => {
+    const solo = inFight();
+    for (const b of solo.bodies) solo.world.damage(b.id, 1e6);
+    if (!solo.won) for (const b of solo.bodies) solo.world.damage(b.id, 1e6);
+    solo.run(2500, () => solo.fight("lava", "melee", null, { x: 0, y: 1 }));
+    expect(solo.won).toBe(true);
+    expect(solo.player!.y + solo.player!.radius).toBeCloseTo(waterline(solo.player!.x, 0), 0);
   });
 
   it("can be won at its own level by who dodges and brought potions, and not by who stands still", () => {

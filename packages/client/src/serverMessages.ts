@@ -278,6 +278,7 @@ function receiveState(msg: FullState, game: GameParts, now: number): void {
   effects.snapshots.push(msg.time, msg.balls, now);
   if (msg.scene) effects.scenes.push(msg.time, msg.scene);
   if (msg.crew) effects.crew.push(msg.time, msg.crew);
+  if (msg.scene?.hermit) session.predictor.setSea(msg.scene.hermit.tide, msg.time, now);
   if (me) {
     session.predictor.serverState(me, msg.balls, now, session.possessions?.equipment);
     const levels = styleLevels(me.styleXp ?? emptyStyleXp());

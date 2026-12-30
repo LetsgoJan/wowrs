@@ -5,6 +5,7 @@ import {
   NPC_TYPES,
   mapObstacles,
   obstaclesNear,
+  keepAshore,
   stepPlayer,
   blocksWay,
   type BallState,
@@ -13,6 +14,7 @@ import {
   wears, type Equipment,
   type MoveInput,
   type Mover,
+  type Tide,
 } from "@prymoris/shared";
 
 /**
@@ -69,6 +71,8 @@ export class Predictor {
   /** Altars and blocking work objects. */
   private fixedObstacles: readonly Circle[];
   private map: GameMap;
+  /** In the arena of The Tide Hermit: the sea, and how far the clock of the server is ahead of that of the client (ms). */
+  private sea: { tide: Tide; ahead: number } | null = null;
   private offset = { x: 0, y: 0 };
   private offsetAt = 0;
   /** The direction of the last movement keys that moved somewhere (radians), or null. */
@@ -89,6 +93,7 @@ export class Predictor {
     this.map = map;
     this.fixedObstacles = mapObstacles(map);
     this.ball = null;
+    this.sea = null;
     this.history = [];
     this.obstacles = [];
     this.offset = { x: 0, y: 0 };
@@ -100,6 +105,17 @@ export class Predictor {
    */
   changeWall(map: GameMap): void {
     this.map = map;
+  }
+
+  /** The sea of The Tide Hermit, at this time of the server: nobody walks into it. */
+  setSea(tide: Tide, serverTime: number, now: number): void {
+    this.sea = { tide, ahead: serverTime - now };
+  }
+
+  /** One step, as the server does it. */
+  private step(ball: Mover, input: MoveInput, now: number): void {
+    stepPlayer(ball, input, this.obstacles, this.map, this.speedFactor);
+    if (this.sea) keepAshore(ball, this.sea.tide, now + this.sea.ahead);
   }
 
   /** The movement keys held now. */
@@ -131,7 +147,7 @@ export class Predictor {
       const step = { seq: ++this.seq, input: { ...this.keys } };
       this.previous = { x: this.ball.x, y: this.ball.y };
       const { x, y, vx, vy } = this.ball;
-      stepPlayer(this.ball, step.input, this.obstacles, this.map, this.speedFactor);
+      this.step(this.ball, step.input, now);
       const still = x === this.ball.x && y === this.ball.y && vx === this.ball.vx && vy === this.ball.vy;
       if (still && !held(step.input) && !held(this.lastSent)) continue;
       this.lastSent = step.input;
@@ -168,7 +184,7 @@ export class Predictor {
     let previous = { x: ball.x, y: ball.y };
     for (const step of this.history) {
       previous = { x: ball.x, y: ball.y };
-      stepPlayer(ball, step.input, this.obstacles, this.map, this.speedFactor);
+      this.step(ball, step.input, now);
     }
     this.ball = ball;
     this.previous = previous;

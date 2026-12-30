@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
+  ARENA_MAPS,
+  ARENA_MIDDLE,
   DEFAULT_PLAYER_STATS,
   MOVE_SPEED,
   MOVE_STEP_MS,
@@ -8,6 +10,7 @@ import {
   perElement,
   stepPlayer,
   tileCenter,
+  waterline,
   type BallState,
   type Equipment,
   type MoveInput,
@@ -235,4 +238,17 @@ describe("Predictor", () => {
     p.setKeys(NO_INPUT);
     expect(p.facing()).toBeCloseTo(Math.PI / 4);
   });
+});
+
+it("stops at the water of The Tide Hermit, and is pushed by the sea that comes up", () => {
+  const p = new Predictor(ARENA_MAPS.hermit);
+  const me = ball({ ...ARENA_MIDDLE });
+  p.setSea({ high: false, from: -10_000 }, 5000, 0);
+  p.serverState(me, [me], 0);
+  p.setKeys({ ...NO_INPUT, down: true });
+  for (let t = 50; t <= 3000; t += 50) p.update(t);
+  expect(p.position(3000)!.y).toBeCloseTo(waterline(ARENA_MIDDLE.x, 0) - 10, 0);
+  p.setSea({ high: true, from: 8000 }, 8000, 3000);
+  for (let t = 3050; t <= 6000; t += 50) p.update(t);
+  expect(p.position(6000)!.y).toBeCloseTo(waterline(ARENA_MIDDLE.x, 1) - 10, 0);
 });

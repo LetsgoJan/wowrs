@@ -16,6 +16,8 @@ import {
   emptyInventory,
   perElement,
   styleDamageMultiplier,
+  tideLevel,
+  waterline,
   xpForLevel,
   type BoneBank,
   type BossScene,
@@ -210,7 +212,7 @@ export class Bot {
 }
 
 /** How a player that dodges plays the fight with the Tide Hermit. */
-export function hermitPlan(bodies: Ball[], scene: BossScene): Plan {
+export function hermitPlan(bodies: Ball[], scene: BossScene, me?: Me): Plan {
   const crab = bodies.find((b) => b.name === SOLO_BOSS_NAMES.hermit) ?? null;
   if (!crab) return { target: null };
   const { wears, under } = scene.hermit!;
@@ -219,7 +221,9 @@ export function hermitPlan(bodies: Ball[], scene: BossScene): Plan {
   // It goes around to the side of the claws, and stays out of the powder.
   const faces = scene.faces ?? 0;
   const front = (at: Point) => (wears && scene.hermit!.guards && Math.abs(turnTo(faces, Math.atan2(at.y - crab.y, at.x - crab.x))) < 1.1 ? 1 : 0);
-  return { target: target ?? null, ...(under ? { range: 150 } : {}), danger: (at) => front(at) + (wears === "cannon" && Math.hypot(at.x - crab.x, at.y - crab.y) < 122 ? 5 : 0) };
+  // The water is no way out.
+  const wet = (at: Point, ms: number) => (me && at.y + me.radius > waterline(at.x, tideLevel(scene.hermit!.tide, me.now + ms)) ? 4 : 0);
+  return { target: target ?? null, ...(under ? { range: 150 } : {}), danger: (at, ms) => wet(at, ms) + front(at) + (wears === "cannon" && Math.hypot(at.x - crab.x, at.y - crab.y) < 122 ? 5 : 0) };
 }
 
 /** How a player that dodges plays the fight with the Wrong Skeleton: always at the weakest bone, and not into what lies on the ground. */
