@@ -1,3 +1,4 @@
+import { crewLabels } from "./crew/places";
 import { soloLabels } from "./solo/places";
 import { tileCenter, type GameMap, type Marker } from "./map";
 import type { Circle } from "./movement";
@@ -108,7 +109,7 @@ export function mapPlaceLabels(map: GameMap): PlaceLabel[] {
     const { label, outside } = INTERIORS[id];
     if (map === TOWN_MAP && label) labels.push({ text: label, x: outside.x, y: outside.y - DOOR_RADIUS - 14 });
   }
-  labels.push(...soloLabels(map));
+  labels.push(...soloLabels(map), ...crewLabels(map));
   for (const l of mapLandmarks(map)) if (l.label) labels.push({ text: l.label, x: l.x, y: l.y - l.radius - 14 });
   return labels;
 }

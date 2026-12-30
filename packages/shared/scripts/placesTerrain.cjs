@@ -97,6 +97,11 @@ const PLACES = [
   ["Lone oak", 75, 560, [clear("forest ground", -16, -11, 9, 10)]],
   ["Sleeping stones", 205, 905, [clear("rock", -21, -10, 22, 10)]],
   ["Nomad camp", 250, 800, [clear("house door woodenWall", -26, -20, 42, 20)]],
+  // Burnt strips that stop a fire, on the side of the Fire Lands.
+  ["Firebreak", 86, 497, [
+    path("ground", 2.4, [[-18, 6], [-12, 3], [-5, 1], [0, 0]]), patch("ground", 1, -1, 11, 8, "drySteppe"),
+    path("ashGround", 1.8, [[4, -26], [15, -19], [22, -8], [24, 5], [18, 17], [9, 23]], "drySteppe"), path("ashGround", 1.6, [[21, -28], [30, -17], [34, -3], [32, 11], [26, 21]], "drySteppe"),
+  ]],
   // Stonecrown.
   ["Abandoned mine", 1052, 310, [swap("pier woodenWall", "ground", -30, -13, 20, 12)]],
   ["Mountain lake", 1380, 237, [box("pier", 8, 13, 10, 26)]],
@@ -120,6 +125,7 @@ const PLACES = [
     ...[[-36, -28], [36, -28], [-36, 28], [36, 28]].map(([x, y]) => box("flagstones", x - 2, y - 2, x + 2, y + 2)),
     box("masonry", -16, -17, 16, -15), box("masonry", -16, -17, -14, 4), box("masonry", 14, -17, 16, 4), box("masonry", -16, 2, -4, 4), box("masonry", 4, 2, 16, 4),
   ]],
+  ["Black pond", 1545, 108, [patch("frozenLake", 1, 0, 14, 9, "snowyGround snow"), path("stone", 1.6, [[-20, 0], [-18, 0], [-15, 0]], "snowyGround snow")]],
   ["Glacier", 1110, 115, [patch("icefall", 61, 17, 13, 12, "frozenLake snow snowyGround")]],
   ["Crystal cave", 1225, 45, [clear("rock snowyMountain", -12, -10, -3, -2), clear("rock snowyMountain", 4, -10, 10, -3), clear("rock snowyMountain", -9, 2, 0, 9), clear("rock snowyMountain", 4, 3, 9, 9)]],
   ["Mammoth graveyard", 1690, 55, [clear("rock stone snowyMountain", -31, -15, 26, 7)]],

@@ -2,6 +2,8 @@ import { JOB_LEAVE_RANGE, MAPS, type CalledNpcType, type DialogPicture, type Dia
 import type { Ball, SoloChoice, WardedHit } from "./ball";
 import type { ShotCatcher } from "./attacks";
 import { BoneDrops } from "./solo/boneDrops";
+import { CrewPlaces } from "./crew/crewPlaces";
+import type { Crews } from "./crew/crews";
 import { SoloPlaces } from "./solo/soloPlaces";
 import { ArenaBoard } from "./arenaBoard";
 import { Banker } from "./bank";
@@ -53,6 +55,8 @@ export interface QuestAction {
 
 /** What quests can do in the world they are in. */
 export interface QuestWorld {
+  /** The crew jobs, where players can join them. */
+  crews(): Pick<Crews, "join" | "waitingFor"> | undefined;
   random: () => number;
   tell(id: string, event: JobEvent): void;
   /** Spawns a person that cannot be fought; returns its id. */
@@ -143,7 +147,7 @@ export class Quests {
     }
     // The places are on the real map of the town and the inside of the bank; on other maps (Frelyord, test maps) there are none.
     // Bounties are counted on every map. The Giant's Ring has no place: it comes from Baby Giants, wherever they are.
-    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.smithy ? [new Forge(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new ArmourDrops(world), new BossDrops(world), new BoneDrops(world), new Bounties(world)];
+    this.quests = [...(map === MAPS.town ? [new Newcomers(world), new FortyPaces(world), new EldergroveBoss(world), new SoloPlaces(world), new CrewPlaces(world)] : []), ...(map === MAPS.bank ? [new Banker(world)] : []), ...(map === MAPS.store ? [new Shopkeeper(world)] : []), ...(map === MAPS.smithy ? [new Forge(world)] : []), ...(map === MAPS.barracks ? [new Captain(world), new ArenaBoard(world)] : []), new GiantsRing(world), new ArmourDrops(world), new BossDrops(world), new BoneDrops(world), new Bounties(world)];
   }
 
   spawnNpcs(): void {

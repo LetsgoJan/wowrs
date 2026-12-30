@@ -117,7 +117,7 @@ export function handleMessage(
       world.choosePet(id, msg.pet);
       break;
     case "crewJoin":
-      // The crew jobs have no place in the world yet: only who has the debug features can go there.
+      // Players begin a crew job at its place (see crewPlaces.ts); from anywhere is only for who has the debug features.
       if (!options.debug) break;
       world.debugElement(id, CREW_INFO[msg.job].element);
       world.crews.join(id, msg.job, msg.helper);

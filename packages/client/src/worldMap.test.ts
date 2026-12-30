@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@prymoris/shared";
+import { CREW_INFO, CREW_JOBS, ALDOUS_CAPE_SPOT, FRELYORD_MAP, emptyExplored, explore, TILE_SIZE, TOWN_MAP, parseMap, playerSpawnPoint, worldSize, zoneAt } from "@prymoris/shared";
 import { BANK_HOUSE, KITCHEN, SMITHY } from "@prymoris/shared";
 import { CELL, LANDS, exploredAt, entDots, frelyordText, landAt, mapNames, mapPoint, mapSymbols, pinPoint, playerDots, questMarks, roughMap, tabFor, whereText } from "./worldMap";
 
@@ -93,7 +93,8 @@ describe("what is drawn on the map", () => {
   it("names the town, its zones and the places of the jobs outside the town", () => {
     expect(names.map((n) => n.text).sort()).toEqual([
       "Delta Marsh", "Driftmoor", "Driftmoor Coast", "Eldergrove", "Fire Lands", "Frostpeak", "Frozen lake", "Lava Lands", "Quarry", "Rocky Shore", "Stonecrown", "The Great Plain", "Woodcutter",
-    ]);
+      ...CREW_JOBS.map((job) => CREW_INFO[job].name),
+    ].sort());
   });
 
   it("writes the name of a zone in that zone", () => {

@@ -26,7 +26,7 @@ export const DEBUG_BUTTONS: readonly { text: string; key?: KeyAction; message: C
   { text: `Take ${DEBUG_DAMAGE} damage`, key: "debugDamage", message: { type: "debugDamage" } },
 ];
 
-/** The crew jobs have no place in the world yet: they begin here (see Crew jobs in docs/DESIGN.md). */
+/** Begins a crew job from anywhere, also with a helper of the server (see Crew jobs in docs/DESIGN.md). */
 const CREW_BUTTONS: typeof DEBUG_BUTTONS = CREW_JOBS.flatMap((job) => [
   { text: `${CREW_INFO[job].name}: join or start`, message: { type: "crewJoin", job } },
   { text: `${CREW_INFO[job].name}: with a helper`, message: { type: "crewJoin", job, helper: true } },

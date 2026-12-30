@@ -690,7 +690,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - in the east the Quiet Green: dark grass with two birch woods, up to Eldergrove;
   - in the south the Flower Fields: one big flower meadow;
   - a beach, dunes and light grass along the sea, ordinary grass between the areas, and four thorn scrubs at their edges.
-- Places: the lone oak, the sleeping stones and the nomad camp; on its beach the net mender, and in the sea Treasure Island. Sandbanks lead to that and to Castaway Island.
+- Places: the lone oak, the sleeping stones, the nomad camp, and in the Scorched Steppe the Firebreak: three round tents next to the road, with strips of burnt ground that stop the fire (see Crew jobs); on its beach the net mender, and in the sea Treasure Island. Sandbanks lead to that and to Castaway Island.
 - NPCs: Mountain Goats, Crows, Wolves, Dire Boars and Griffins.
 
 ### Fire Lands and Lava Lands
@@ -731,6 +731,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   - tundra along the south: around the hot spring, the frozen lake and the lookout, and above the Driftmoor Coast.
 - Here and there lies a drift of snow (which slows players, see Hazards), never on a road.
 - Places (only scenery for now):
+  - the Black Pond, just north of the fortress: a frozen pond with a tent and sawn blocks of ice (see Crew jobs);
   - the glacier, in the west: a large field of ice, where the river begins;
   - the fortress, in the middle: broken walls with four towers around a floor of stones, with a keep and
     gates in the north and the south;
@@ -1879,7 +1880,7 @@ combat style. Armour does nothing yet and is not shown.
 - Developers also see the living Ancient Ents (see The Eldergrove Ancient) on the Driftmoor tab, as orange dots with their name. The server sends
   their places to nobody else.
 - The server decides who sees whom: a player only ever gets where its friends are, a developer where everybody is.
-- Names on the map: Driftmoor, its nine zones, and the Woodcutter, the Quarry and the Frozen lake.
+- Names on the map: Driftmoor, its nine zones, and the Woodcutter, the Quarry, the Frozen lake and the seven crew jobs.
 - The map does not give away the pirate outpost, the wreck (see Forty Paces) and the dragon's nest:
   it shows the land around them instead.
 
@@ -2534,11 +2535,11 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
 ## Crew jobs
-- Seven jobs for two to four players, one per element: a way to get XP where playing well or badly makes a big difference. They have
-  **no place in the world yet**: for now they only begin from the debug tab of the menu (off in production). Every job is an instance: a
-  field of its own (as the arenas of the solo bosses) that nobody else sees, and that ends when the crew is gone.
-- **Beginning**: choosing a job is waiting for others. With two or three waiting, one of them chooses it again to begin; the fourth begins it at once.
-  "With a helper" begins with a bot of the server, to try a job alone. Everybody needs the element of the job active (the debug buttons switch it).
+- Seven jobs for two to four players, one per element: a way to get XP where playing well or badly makes a big difference. Every job
+  begins at its own place in the world (E at a thing there), and is an instance: a field of its own (as the arenas of the solo bosses) that nobody else sees, and that ends when the crew is gone.
+- **Beginning**: E at the place is waiting for others; the hint tells how many wait. With two or three waiting, one of them presses E again to begin; the fourth begins it at once.
+  Who walks away from the place (more than 60 units) stops waiting. Everybody needs the element of the job active.
+  The debug tab of the menu (off in production) begins a job from anywhere, also with a bot of the server as a helper, and switches the element itself.
   First the rules show for 7 seconds; keys do nothing yet.
 - **Leaving**: the Leave button or Escape, both twice. Everybody comes back where they stood. With fewer than two left the job stops; the XP stays.
 - Nobody fights or dies there: no spells, combat styles or recall, and the camera shows the whole field.
@@ -2547,16 +2548,17 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - **XP**: only XP for the element of the job, no coins or items. **At most 400,000 XP per player in any hour**, for all crew jobs together: four times
   what the other jobs give (about 100,000). The server keeps this hour in memory, so a restart forgets it.
 
-  | Element | Job | What you do |
-  |---|---|---|
-  | water | The Long Net | hold the ends of one net and close it around the ordered fish |
-  | nature | Tusker | lead a charging boar through dead trees, and into the mud in time |
-  | earth | Two Waves | place two charges so that their waves meet on the ore |
-  | lava | Two Hammers | strike notes; what the first smith hits is the pattern of the next |
-  | fire | The Backburn | burn a field quickly without burning the huts |
-  | ice | The Whip | swing each other around on a rope to saw curved lines |
-  | air | Lantern Keepers | keep lanterns up while the wind turns |
+  | Element | Job | Where | What you do |
+  |---|---|---|---|
+  | water | The Long Net | the net on the beach of the Net Mender | hold the ends of one net and close it around the ordered fish |
+  | nature | Tusker | the hides in the abandoned lumber camp | lead a charging boar through dead trees, and into the mud in time |
+  | earth | Two Waves | the tunnel of the abandoned mine | place two charges so that their waves meet on the ore |
+  | lava | Two Hammers | the great anvil in the old forge | strike notes; what the first smith hits is the pattern of the next |
+  | fire | The Backburn | the brazier of the Firebreak | burn a field quickly without burning the huts |
+  | ice | The Whip | the post with the rope at the Black Pond | swing each other around on a rope to saw curved lines |
+  | air | Lantern Keepers | the brazier by the old watchtower | keep lanterns up while the wind turns |
 
+- The places lie far apart (more than 350 tiles) and away from the solo bosses (more than 200 tiles). Their names are on the map (see World map).
 - **The Long Net**: an order says which fish to catch and which not. A tight net lets gold jump over it, a slack one lets eels slip out, and rocks hold it.
 - **Tusker**: the boar charges at who shouted last; nobody can shout twice in a row. A dead tree in its way breaks and is worth more than the one before, and more
   when the boar was close; it also makes the boar faster and its turns wider. Only the mud pays. Being hit, or a living tree, loses the whole charge.

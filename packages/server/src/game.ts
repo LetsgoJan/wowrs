@@ -100,6 +100,7 @@ export class Game {
       world.spawnQuestNpcs();
     }
     this.crews = new Crews(this.worlds, random, this.repeatXp);
+    this.worlds.town.crews = this.crews;
     this.arena = new ArenaHall(this.worlds.town, this.worlds.barracks);
     this.trades = new Trades(Object.values(this.worlds), (id, text) => this.worldOf(id)?.tell(id, text));
     this.worlds.barracks.doorHint = (door) => (toArena(door) ? this.arena.doorHint() : door.hint);

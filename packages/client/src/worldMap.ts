@@ -1,4 +1,4 @@
-import { EXPLORE_CELL, FRELYORD_MAP, INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isExplored, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type Explored, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@prymoris/shared";
+import { CREW_INFO, CREW_JOBS, EXPLORE_CELL, FRELYORD_MAP, INTERIORS, QUEST_IDS, QUEST_STARTS, TILE_SIZE, isExplored, isInterior, TOWN_MAP, ZONES, mapPlaceLabels, placeNameAt, type Explored, type GameMap, type MapId, type MapPlayersReply, type QuestId, type Terrain, type ZoneName } from "@prymoris/shared";
 
 /**
  * What is on the map in the menu (see World map in docs/DESIGN.md): a rough version of the map of the
@@ -290,7 +290,7 @@ const ZONE_NAMES: Partial<Record<ZoneName, readonly [x: number, y: number]>> = {
   "Lava Lands": [500, 110],
 };
 /** The places of the jobs outside the town. The rest of the town is too small to name. */
-const PLACE_NAMES: readonly string[] = ["Woodcutter", "Quarry", "Frozen lake"];
+const PLACE_NAMES: readonly string[] = ["Woodcutter", "Quarry", "Frozen lake", ...CREW_JOBS.map((job) => CREW_INFO[job].name)];
 
 export function mapNames(): MapName[] {
   // A zone can have more than one part, but its name stands on the map once.

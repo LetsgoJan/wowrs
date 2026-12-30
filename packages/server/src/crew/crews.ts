@@ -1,4 +1,5 @@
-import { CREW_INFO, CREW_MAPS, MAX_CREW, MIN_CREW, NO_INPUT, allStyles, emptyInventory, SPELL_LOCKED_NOTICE, capitalize, perElement, xpForLevel, type CrewJobId, type MapId } from "@prymoris/shared";
+import { CREW_INFO, CREW_MAPS, CREW_PLACES, JOB_LEAVE_RANGE, MAX_CREW, MIN_CREW, NO_INPUT, allStyles, emptyInventory, SPELL_LOCKED_NOTICE, capitalize, perElement, xpForLevel, type CrewJobId, type MapId } from "@prymoris/shared";
+import { distanceToSpot } from "../jobs";
 import type { RepeatXp } from "../repeatXp";
 import { World, type Random } from "../world";
 import { Helper, createBot } from "./bots";
@@ -59,6 +60,8 @@ export class Crews {
   readonly limit = new XpLimit();
   private finished: CrewResult[] = [];
   private waiting = new Map<CrewJobId, string[]>();
+  /** Who waits at the place of its job: it stops waiting when it walks away. */
+  private atPlace = new Set<string>();
   /** Crews whose screens are getting black. */
   private leaving: { job: CrewJobId; ids: string[]; helpers: number }[] = [];
 
@@ -90,7 +93,7 @@ export class Crews {
   }
 
   /** A player wants to do a job: it waits for others, or the job starts (it waited already, or `helper`: with one of the server). */
-  join(id: string, job: CrewJobId, helper = false): void {
+  join(id: string, job: CrewJobId, helper = false, atPlace = false): void {
     const world = this.worldOf(id);
     const player = world?.player(id);
     if (!world || !player || player.crossing || player.fighting || player.watching || this.takes(id)) return;
@@ -102,10 +105,11 @@ export class Crews {
       this.stopWaiting(id);
       this.waiting.set(job, [...(this.waiting.get(job) ?? []), id]);
     }
+    if (atPlace) this.atPlace.add(id);
     const ids = this.waiting.get(job)!;
     if (helper || ids.length === MAX_CREW || (again && ids.length >= MIN_CREW)) return this.start(job, helper && ids.length < MAX_CREW ? 1 : 0);
     if (ids.length < MIN_CREW) world.tell(id, `${name}: you wait for somebody to join.`);
-    else if (!again) for (const other of ids) this.worldOf(other)?.tell(other, `${name}: ${player.name} joined, you are with ${ids.length}. Choose it again to start.`);
+    else if (!again) for (const other of ids) this.worldOf(other)?.tell(other, `${name}: ${player.name} joined, you are with ${ids.length}. Anyone can start now.`);
   }
 
   /** A player leaves its crew job, or stops waiting for one. */
@@ -114,13 +118,29 @@ export class Crews {
     this.runs.find((run) => run.world.hasBall(id))?.world.startCrossing(id);
   }
 
+  /** Who waits for this job now. */
+  waitingFor(job: CrewJobId): readonly string[] {
+    return this.waiting.get(job) ?? [];
+  }
+
+  /** Does this player still stand where it waits? */
+  private stillThere(id: string, job: CrewJobId): boolean {
+    const player = this.worldOf(id)?.player(id);
+    if (!player) return false;
+    if (!this.atPlace.has(id) || distanceToSpot(player, CREW_PLACES[job]) <= JOB_LEAVE_RANGE) return true;
+    this.atPlace.delete(id);
+    this.worldOf(id)!.tell(id, `You no longer wait for ${CREW_INFO[job].name}.`);
+    return false;
+  }
+
   stopWaiting(id: string): void {
+    this.atPlace.delete(id);
     for (const [job, ids] of this.waiting) this.waiting.set(job, ids.filter((other) => other !== id));
   }
 
   /** At the start of a tick of the game: crews come and go, and the helpers of the server choose what they do. */
   update(): void {
-    for (const [job, ids] of this.waiting) this.waiting.set(job, ids.filter((id) => this.worldOf(id)));
+    for (const [job, ids] of this.waiting) this.waiting.set(job, ids.filter((id) => this.stillThere(id, job)));
     this.leaving = this.leaving.filter((crew) => {
       const there = crew.ids.filter((id) => this.worldOf(id));
       if (there.some((id) => !this.worldOf(id)!.crossed().includes(id))) return true;

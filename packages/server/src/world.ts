@@ -63,6 +63,7 @@ import { skeletonOf } from "./solo/skeletons";
 import { addDamage, floorDamage } from "./hazards";
 import { playerSpeedFactor, switchElement, tickDrain, updateNpcTarget, watchCheese } from "./npcBehaviour";
 import { regenerate } from "./regeneration";
+import type { Crews } from "./crew/crews";
 import { RepeatXp } from "./repeatXp";
 import type { SavedProgress } from "./progress";
 import { distanceToSpot, type JobEvent, type Jobs } from "./jobs";
@@ -120,6 +121,8 @@ export class World {
   readonly mapId: MapId;
   /** Spawns a player killed or that reset after a fight with it: less XP there for a while. Game shares one over all maps. */
   repeatXp = new RepeatXp();
+  /** The crew jobs, on the map where they begin (Game sets them). */
+  crews?: Pick<Crews, "join" | "waitingFor">;
   /** The jobs on this map: work spots, minigames and what they change in the world. */
   private work: JobSystems;
   /** The quests with places on this map. */
@@ -162,6 +165,7 @@ export class World {
     this.movement = new PlayerMovement(this.balls, { map, hiddenFrom: (id) => this.hiddenFrom(id), stopUnlocking: (p) => this.stopUnlocking(p), isShooting: (p) => this.attacks.isShooting(p) }, this.work, this.obstacles);
     this.npcs = new NpcSpawns(this.balls, map, mapId, this.work);
     const questWorld: QuestWorld = {
+      crews: () => this.crews,
       random,
       tell: (id, event) => this.jobs.tell(id, event),
       spawnFriendly: (name, x, y) => this.npcs.spawnFriendly(name, x, y),
