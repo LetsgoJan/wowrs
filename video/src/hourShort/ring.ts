@@ -3,8 +3,8 @@ import { drawArena } from "../shorts/arena";
 import { bigText, clamp01, fadeAfter, glow, mix, pop, ramp, type Ctx, type Point } from "../shorts/draw";
 import { drawFighter, drawHealth, onPath, splash, type Look, type Path, type Shot } from "../shorts/fighters";
 import { drawProjectiles } from "../../../packages/client/src/projectiles";
-import { edges, flash, wave } from "./fight";
 import { along, angleTo, flown, type Pace } from "./flight";
+import { edges, flash, wave } from "./light";
 import { AT } from "./timing";
 
 /** What the ring of The Stopped Hour does: out in the arena of the town, two others are about to win. */
@@ -146,4 +146,3 @@ export function drawBending(ctx: Ctx, w: number, h: number, ms: number): void {
   }
   flash(ctx, w, h, fadeAfter(t, AT.bend, 0.25) + 0.6 * fadeAfter(t, DEADLY, 0.3) + 0.3 * fadeAfter(t, AT.bent, 0.25) + clamp01((t - AT.think + 0.08) / 0.08), "255, 244, 214");
 }
-export { DEADLY };

@@ -2,7 +2,7 @@ import "@fontsource/pirata-one/latin-400.css";
 import { useEffect, useState } from "react";
 import { useDelayRender } from "remotion";
 
-const TITLE_FONT = "Pirata One";
+export const TITLE_FONT = "Pirata One";
 
 /** Holds the render until the font of the title is there. */
 export function useTitleFont(): void {

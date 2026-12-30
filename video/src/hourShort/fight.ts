@@ -1,8 +1,10 @@
-import type { HourShot, Mark } from "@prymoris/shared";
+import type { Mark } from "@prymoris/shared";
 import { bigText, clamp01, fadeAfter, glow, mix, pop, ramp, random, type Ctx, type Point } from "../shorts/draw";
 import { drawFighter, onPath, splash, type Look, type Path, type Shot } from "../shorts/fighters";
 import { along, angleTo, flown, inTheAir, inTheDark, type Bullet, type Pace } from "./flight";
 import { drawStage, type Boss, type Stage } from "./hall";
+import { edges, flash, wave } from "./light";
+import { drawRing } from "./ring";
 import { AT } from "./timing";
 
 /** The fight with The Stopped Hour, scene by scene. Places are from the middle of the clock on the floor. */
@@ -35,38 +37,6 @@ function trail(ctx: Ctx, path: Path, t: number, angle: number, size: number): vo
     drawFighter(ctx, { x: 0, y: 0 }, angle, FIRE, t, { shots: [], swings: [], hurtAt: [] });
     ctx.restore();
   }
-}
-
-function flash(ctx: Ctx, w: number, h: number, alpha: number, color = "235, 250, 255"): void {
-  if (alpha <= 0) return;
-  ctx.fillStyle = `rgba(${color}, ${alpha})`;
-  ctx.fillRect(0, 0, w, h);
-}
-
-/** A ring that runs out over the floor: the time stops, or goes on. */
-function wave(ctx: Ctx, at: Point, t: number, from: number, seconds: number, reach: number, color: string, inward = false): void {
-  const v = (t - from) / seconds;
-  if (v <= 0 || v >= 1) return;
-  const r = reach * (inward ? 1 - v : 1 - (1 - v) ** 2);
-  ctx.save();
-  ctx.globalAlpha = 0.9 * (inward ? v : 1 - v);
-  ctx.strokeStyle = color;
-  for (const [out, width] of [[0, 9], [-16, 4], [-30, 2]]) {
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(at.x, at.y, Math.max(0, r + out), 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/** Darker towards the edges of the picture. */
-function edges(ctx: Ctx, w: number, h: number, color = "2, 10, 20", strength = 0.75): void {
-  const g = ctx.createRadialGradient(w / 2, h * 0.47, h * 0.26, w / 2, h * 0.47, h * 0.62);
-  g.addColorStop(0, `rgba(${color}, 0)`);
-  g.addColorStop(1, `rgba(${color}, ${strength})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
 }
 
 /** The time runs back: lines over the picture, and the sign of a recorder. */
@@ -106,24 +76,20 @@ const HOOK_BULLETS: Bullet[] = [
   ...[-0.02, 0.12, 0.26, 0.4, 0.54].map((at, i) => arrow(onPath(HOOK_YOU, Math.max(0, at)), UP + [0.34, -0.3, 0.2, -0.2, 0.06][i], at)),
 ];
 
-function hook(ctx: Ctx, w: number, h: number, t: number, close: boolean): void {
+function hook(ctx: Ctx, w: number, h: number, t: number): void {
   const [boss, you] = [onPath(HOOK_BOSS, t), onPath(HOOK_YOU, t)];
   const push = ramp(t, AT.stop, AT.turnBack);
-  const stopped = (close || t >= AT.stop) && t < AT.turnBack;
-  // The other opening begins with the picture that stands still, close to the player.
-  const camera = close
-    ? ([mix(you.x, 0, ramp(t, 0.5, 1.5)), mix(you.y - 10, -14, ramp(t, 0.5, 1.5)), mix(6.6, 3, ramp(t, 0.5, 1.6))] as const)
-    : ([0, mix(0, -8, push), mix(2.95, 3.35, push) - 0.35 * ramp(t, 2.2, 2.6)] as const);
-  const flashes = close ? 0 : fadeAfter(t, AT.stop, 0.28);
+  const stopped = t >= AT.stop && t < AT.turnBack;
+  const flashes = fadeAfter(t, AT.stop, 0.28);
   drawStage(ctx, w, h, {
-    t, camera,
+    t, camera: [0, mix(0, -8, push), mix(2.95, 3.35, push) - 0.35 * ramp(t, 2.2, 2.6)],
     shake: 0.7 * flashes + 0.25 * (t > AT.turnBack ? 1 : 0),
     boss: { ...boss, faces: angleTo(boss, you), form: "splinters" },
     you: { ...you, angle: angleTo(you, boss), look: FIRE, shots: drawn(HOOK_BULLETS) },
-    shots: inTheAir(HOOK_BULLETS, HOOK_PACE, close ? Math.max(t, AT.stop) : t),
+    shots: inTheAir(HOOK_BULLETS, HOOK_PACE, t),
     hour: { ...(stopped ? { stop: { from: 0, until: 3680, x: 0, y: -118, element: "ice" } } : {}), ...(t >= AT.turnBack ? { back: { until: 0 } } : {}) },
     over: (c) => {
-      if (!close) wave(c, boss, t, AT.stop - 0.05, 0.6, 420, "#bff3ff");
+      wave(c, boss, t, AT.stop - 0.05, 0.6, 420, "#bff3ff");
       wave(c, boss, t, AT.turnBack, 0.7, 420, "#ffffff", true);
     },
   });
@@ -399,7 +365,7 @@ function falling(ctx: Ctx, t: number): void {
   ctx.restore();
 }
 
-function beaten(ctx: Ctx, w: number, h: number, t: number, ring: (ctx: Ctx, at: Point, size: number, t: number) => void): void {
+function beaten(ctx: Ctx, w: number, h: number, t: number): void {
   const you = onPath(LAST_YOU, t);
   const alive = t < AT.broken;
   const hits = LAST.filter((b) => b.until! <= t).length;
@@ -425,7 +391,7 @@ function beaten(ctx: Ctx, w: number, h: number, t: number, ring: (ctx: Ctx, at: 
       if (t < AT.broken) return;
       const taken = ramp(t, 26.5, 26.75);
       const drop = pop(t, AT.broken + 0.2, 10);
-      ring(c, { x: 0, y: mix(LAST_BOSS.y, LAST_BOSS.y - 16, taken) }, 46 * drop * (1 + 0.35 * taken), t);
+      drawRing(c, { x: 0, y: mix(LAST_BOSS.y, LAST_BOSS.y - 16, taken) }, 46 * drop * (1 + 0.35 * taken), t);
     },
   };
   drawStage(ctx, w, h, stage);
@@ -450,31 +416,12 @@ function waiting(ctx: Ctx, w: number, h: number, t: number): void {
   flash(ctx, w, h, fadeAfter(t, AT.think, 0.2));
 }
 
-/** Behind the end card of the other ending: he stands among everything that hangs in the air. */
-const BEHIND: HourShot[] = inTheAir(Array.from({ length: 60 }, (_, i) => {
-  const from = along({ x: 0, y: 0 }, i * 2.4, 90 + random(i) * 190);
-  return { from, a: angleTo(from, { x: 0, y: 200 }), speed: 0, at: 0, reach: 1, element: "ice" as const };
-}), [[0, 0]], 1);
-export function drawBehind(ctx: Ctx, w: number, h: number, ms: number): void {
+export function drawFight(ctx: Ctx, w: number, h: number, ms: number): void {
   const t = ms / 1000;
-  drawStage(ctx, w, h, {
-    t, camera: [0, -36, 3 + t * 0.05],
-    boss: { x: 0, y: 66, faces: DOWN + Math.sin(t) * 0.15, form: "pendulum" },
-    shots: BEHIND.map((s) => ({ ...s, y: s.y + Math.sin(t + s.id) * 1.5 })),
-    hour: { part: 0, form: "pendulum" },
-  });
-  ctx.fillStyle = "rgba(3, 12, 26, 0.5)";
-  ctx.fillRect(0, 0, w, h);
-  edges(ctx, w, h, "0, 4, 12", 0.95);
-}
-
-export const fightScenes = (close: boolean, ring: Parameters<typeof beaten>[4]) => (ctx: Ctx, w: number, h: number, ms: number): void => {
-  const t = ms / 1000;
-  if (t < AT.freeze) hook(ctx, w, h, t, close);
+  if (t < AT.freeze) hook(ctx, w, h, t);
   else if (t < AT.him) trap(ctx, w, h, t);
   else if (t < AT.midnight) pastSelf(ctx, w, h, t);
   else if (t < AT.beat) midnight(ctx, w, h, t);
-  else if (t < AT.bend) beaten(ctx, w, h, t, ring);
+  else if (t < AT.bend) beaten(ctx, w, h, t);
   else if (t >= AT.think && t < AT.end) waiting(ctx, w, h, t);
-};
-export { flown, edges, flash, wave };
+}

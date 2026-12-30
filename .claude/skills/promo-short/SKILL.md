@@ -24,6 +24,8 @@ Chat in Dutch; the script, the text in the video and the code are in English.
 - Look up in docs/DESIGN.md what the short is about, to find the best moments and to be sure they exist (see What counts most). Give nothing away that players must find out themselves:
   the bones and skeletons (see Patch notes in CLAUDE.md), and The Stopped Hour only as a teaser.
 - Aim for 15 to 35 seconds. End with: free, in your browser, no account needed.
+- Every video has the same end: EndCard of video/src/shorts/, the title screen with "Log in" and "Play as guest" below each other, and a mouse that clicks on
+  "Play as guest" while the voice says that no account is needed (clickAt in endTimes.ts, also for the sound of the click). Leave about a second after the click.
 - A question to the viewer only if it is really interesting and people would give different answers. Otherwise leave it out.
 
 ## 2. Detailed plan with the script

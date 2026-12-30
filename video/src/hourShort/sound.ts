@@ -1,6 +1,7 @@
 import { SOUNDS, type SoundId } from "../../../packages/client/src/audio/sounds";
 import type { SoundOut } from "../../../packages/client/src/audio/synth";
-import { AT, SHORT_SECONDS } from "./timing";
+import { clickAt } from "../shorts/endTimes";
+import { AT, END, SHORT_SECONDS } from "./timing";
 
 /** What is heard under the voice of the short about The Stopped Hour: the sounds of the game, and a clock with music on its beat. */
 
@@ -54,6 +55,8 @@ export const effects: readonly Cue[] = [
   ...every(27.92, 28.34, 0.072, (at) => game(at, "spellLava", 0.3)),
   ...stops(AT.bent), rises(29.5, 0.6, 0.7), boom(30.12, 0.9), game(30.15, "spellAvailable", 0.9),
   boom(AT.think, 0.7), rises(32, 0.75, 0.8), boom(AT.end, 0.9), game(AT.end + 0.05, "spellUnlock", 0.5),
+  // "Play as guest".
+  game(AT.end + clickAt(END), "uiClick", 3), game(AT.end + clickAt(END) + 0.05, "chime", 0.9),
 ];
 
 const note = (freq: number, duration: number, volume: number): Cue[1] => (o) => o.tone({ freq, duration, volume, wave: "triangle" });

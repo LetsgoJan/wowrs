@@ -1,8 +1,8 @@
 import { GameCanvas } from "../GameCanvas";
 import { bigText, glow, random, type Ctx, type Point } from "../shorts/draw";
-import { edges } from "./fight";
 import { along, angleTo } from "./flight";
 import { drawStage } from "./hall";
+import { edges } from "./light";
 
 /** The thumbnail of the short: he leans over the player, and everything he threw hangs in the air. All that counts is in the middle 4:5. */
 

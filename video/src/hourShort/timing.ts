@@ -1,6 +1,7 @@
 /** The short about The Stopped Hour: when everything happens, in seconds, on the words of the voice-over (see out/voice/hour-short/cuts.json). */
 
 export const SHORT_SECONDS = 37.6;
+export const SOUND_FILE = "voice/hour-short-mix.wav";
 
 export const AT = {
   stop: 0.68,
@@ -30,6 +31,9 @@ export const AT = {
   think: 31.62,
   end: 32.78,
 } as const;
+
+/** The end card, from AT.end on. */
+export const END = { free: 1.3, address: 1.95, account: 3.1 } as const;
 
 /** What is read along: from when, what, and whether it is a big word. */
 export const CAPTIONS: readonly { at: number; text: string; big?: boolean }[] = [
