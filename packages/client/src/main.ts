@@ -1,5 +1,6 @@
 import "./style.css";
 import {
+  CREW_INFO,
   JOIN_ERROR_TEXT,
   inscriptionNear,
   TELEPORT_HINT,
@@ -23,7 +24,10 @@ import { ADVENTURE_TEXT } from "./adventureStart";
 import { Aiming } from "./aiming";
 import { ViewZoom } from "./viewZoom";
 import { BonePitWindow } from "./solo/bonePitWindow";
-import { SoloPicture, soloCamera } from "./solo/soloView";
+import { SoloPicture } from "./solo/soloView";
+import { LaneKeys, laneAt } from "./crew/crewControls";
+import { CrewPicture } from "./crew/crewView";
+import { LeaveButton } from "./crew/leaveButton";
 import { InventoryScreen, inventoryLayout } from "./inventoryScreen";
 import { InventoryDrag } from "./inventoryDrag";
 import { ItemMenuPanel } from "./itemMenu";
@@ -185,8 +189,8 @@ const battlePart = new BattlePart();
 /** Plays the music, by where the own ball (or the free camera on another map) is and its battle. */
 new Soundscape(synth, () => {
   if (session.watching && freeCamera.position) return { mapId: session.watching.mapId, ...freeCamera.position, battle: battlePart.current };
-  const me = session.me() ?? session.fallen;
-  return me && session.mapId ? { mapId: session.mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
+  const me = (session.crewJob && session.crewHome) || session.me() || session.fallen;
+  return me && session.mapId ? { mapId: "mapId" in me ? me.mapId : session.mapId, x: me.x, y: me.y, battle: battlePart.current } : null;
 });
 
 // The menu with the settings and the help, on the title screen and in the game.
@@ -614,8 +618,15 @@ function openSocket(join: Extract<ClientMessage, { type: "login" | "register" | 
   };
 }
 
+/** The keys of Two Hammers, that strike instead of walk. */
+const laneKeys = new LaneKeys();
+/** The time of the server that is on the screen now. */
+const crewTime = () => effects.snapshots.timeAt(performance.now()) ?? 0;
+const leaveCrew = new LeaveButton(() => send({ type: "crewLeave" }));
+
 /** Walks with these keys, or moves the free camera. */
 function walk(input: MoveInput): void {
+  if (session.crewJob === "hammers") for (const blow of laneKeys.press(input, crewTime())) send(blow);
   if (freeCamera.on) freeCamera.setKeys(input);
   else session.predictor.setKeys(input);
 }
@@ -665,6 +676,7 @@ const controls: InputHandlers = {
   onEscape: () => {
     if (dialog.isOpen()) dialog.choose(null);
     else if (questLog.isOpen()) questLog.toggle();
+    else if (session.crewJob) leaveCrew.press(performance.now());
     else for (const window of talkWindows) window.close();
   },
   onQuestLog: () => questLog.toggle(),
@@ -697,6 +709,11 @@ const touch = new TouchInput({
   session,
   send,
   onMove: walk,
+  onTap: (at) => {
+    if (session.crewJob !== "hammers") return false;
+    send({ type: "crewHit", lane: laneAt(at.x, canvas.clientWidth), at: crewTime() });
+    return true;
+  },
   freeCamera,
   mouse,
   viewZoom,
@@ -746,7 +763,7 @@ function updateTouchButtons(me: BallState, balls: readonly BallState[], now: num
     busy: talking || session.fallen !== null || freeCamera.on || dialog.isOpen() || board.isOpen() || arena.isOpen() || bonePit.isOpen() || trade.isOpen(),
     actionHint: session.actionHint,
     // Mining goes without the action key.
-    working: session.ownJob !== null && session.ownJob.job !== "mining",
+    working: (session.crewJob !== null && session.crewJob !== "hammers") || (session.ownJob !== null && session.ownJob.job !== "mining"),
     teleport: nearTeleport ? { locked: !session.possessions?.teleportUnlocked } : null,
     askedToTrade: session.askedToTrade,
     playerNear: playerNear(me, balls),
@@ -816,8 +833,9 @@ function frame() {
   if (session.myId && session.mapId && session.shownMapId) {
     const now = performance.now();
     const shownMap = session.drawnMap!;
-    document.body.classList.toggle("in-solo-arena", session.shownArena !== null);
-    const arenaView = session.shownArena ? soloCamera(screenSize()) : null;
+    document.body.classList.toggle("in-solo-arena", session.shownArena !== null || session.crewJob !== null);
+    leaveCrew.update(session.crewJob !== null, now);
+    const arenaView = session.stillCamera(screenSize());
     viewZoom.fit(screenSize());
     viewZoom.update(now);
     // Movement steps up to now, with the keys held: moved here right away and sent to the server.
@@ -826,7 +844,8 @@ function frame() {
     const cameraAt = freeCamera.update(now, shownMap);
     if (cameraAt) send({ type: "camera", ...cameraAt });
     // Other balls are drawn a bit in the past (smooth); the own ball where it is predicted now.
-    const predicted = session.predictor.position(now);
+    // In some crew jobs the server moves it: then it is drawn like the others.
+    const predicted = session.crewJob && CREW_INFO[session.crewJob].driven ? null : session.predictor.position(now);
     const shownTime = effects.snapshots.timeAt(now) ?? 0;
     const balls = effects.snapshots
       .sample(shownTime)
@@ -852,14 +871,16 @@ function frame() {
       effects.xpBars.update(now, me.elementXp);
       effects.xpPopup.update(now, me.elementXp);
       if (me.styleXp) effects.levelUps.update(now, styleLevels(me.styleXp));
-      const { x, y } = session.shownArena ? SOLO_PLACES[session.shownArena] : me;
+      const { x, y } = session.shownArena ? SOLO_PLACES[session.shownArena] : (session.crewJob && session.crewHome) || me;
       effects.zoneTitle.update(now, placeNameAt(session.mapId, x, y));
       for (const window of talkWindows) window.update(me, balls);
       if (touchMode.on) updateTouchButtons(me, balls, now);
       if (arena.isOpen() && !nearArenaBoard(session.mapId, me)) arena.close();
       if (bonePit.isOpen() && (session.shownArena || Math.hypot(me.x - SOLO_PLACES.bones.x, me.y - SOLO_PLACES.bones.y) > SOLO_PLACES.bones.radius + JOB_LEAVE_RANGE)) bonePit.close();
     }
-    const scene = arenaView && effects.scenes.at(shownTime);
+    const scene = session.shownArena && effects.scenes.at(shownTime);
+    const crew = session.crewJob && effects.crew.at(shownTime);
+    if (crew) sounds.add(...effects.crewSounds.update(crew.scene, session.myId));
     sounds.add(...effects.hiddenTick.update(shownMap, me ?? null, now));
     if (scene) sounds.add(...effects.soloSounds.update(scene, shownTime));
     render(
@@ -880,15 +901,16 @@ function frame() {
           inventoryScreen.open && session.possessions
             ? { view: inventoryScreen.view, possessions: session.possessions, xp: me?.styleXp ?? null, active: me ? { element: me.element, style: me.style } : null, dragged, offered: trade.offered(), chosen: forgeSlots() }
             : null,
-        solo: scene ? new SoloPicture(scene, balls, me ?? null, shownTime) : null,
+        solo: crew ? new CrewPicture(crew, balls, session.myId, shownTime) : scene ? new SoloPicture(scene, balls, me ?? null, shownTime) : null,
         projectiles: flying,
         sticks: touch.visible(),
         swings: effects.swings.visible(now, shownTime, session.myId),
         potionCooldown: effects.potionCooldown.visible(now),
-        zoneTitle: effects.zoneTitle.visible(now),
+        zoneTitle: session.crewJob ? null : effects.zoneTitle.visible(now),
         quest: session.quests.find((q) => q.id === "fortyPaces") ?? null,
         wall: session.shownMap()?.bounds ?? null,
-        noSpells: session.newcomer !== undefined,
+        noSpells: session.newcomer !== undefined || session.crewJob !== null,
+        noStyles: session.crewJob !== null,
         black: effects.screenFade.alpha(now),
         notice: effects.notice.visible(now),
         coinPopups: effects.coinPopups.visible(now),

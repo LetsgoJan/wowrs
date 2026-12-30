@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, decodeKeys, type ClientMessage, type ServerMessage } from "@prymoris/shared";
+import { CREW_INFO, DEBUG_COINS, DEBUG_DAMAGE, ELEMENTS, decodeKeys, type ClientMessage, type ServerMessage } from "@prymoris/shared";
 import type { Game } from "./game";
 
 export interface HandleOptions {
@@ -115,6 +115,18 @@ export function handleMessage(
       break;
     case "choosePet":
       world.choosePet(id, msg.pet);
+      break;
+    case "crewJoin":
+      // The crew jobs have no place in the world yet: only who has the debug features can go there.
+      if (!options.debug) break;
+      world.debugElement(id, CREW_INFO[msg.job].element);
+      world.crews.join(id, msg.job, msg.helper);
+      break;
+    case "crewLeave":
+      world.crews.leave(id);
+      break;
+    case "crewHit":
+      world.crews.jobOf(id)?.hit(id, msg.lane, msg.at);
       break;
     case "debugDamage":
       if (options.debug) world.damage(id, DEBUG_DAMAGE);

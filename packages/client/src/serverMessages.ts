@@ -1,6 +1,7 @@
 import {
   emptyStyleXp,
   isFriendReply,
+  isCrewJob,
   isSoloBoss,
   styleLevels,
   unlockedPets,
@@ -253,11 +254,14 @@ function receiveState(msg: FullState, game: GameParts, now: number): void {
   const inPrivate = msg.private ?? null;
   // Who died in the arena of a solo boss goes on seeing it: outside, the place where it lies is somewhere else.
   if (session.fallen && isSoloBoss(session.inPrivate) && !session.watching && inPrivate !== session.inPrivate) return;
+  if (isCrewJob(inPrivate) && !session.crewJob) session.crewHome = session.whereabouts(now);
   if (session.watching) {
     // Not where the own ball is: that stays as it was.
   } else if (msg.mapId !== session.mapId) {
     // Joined or teleported: start fresh on the new map.
     if (session.mapId !== null) sounds.add({ sound: "teleport" });
+    // To or from a crew job, from the other map: the screen was black.
+    if (isCrewJob(inPrivate) || session.crewJob) effects.screenFade.arrive(now);
     game.clearBalls();
     session.mapId = msg.mapId;
     session.inPrivate = inPrivate;
@@ -273,6 +277,7 @@ function receiveState(msg: FullState, game: GameParts, now: number): void {
   game.battlePart.update(inPrivate, msg.balls, session.shownMapId === "town" ? (me ?? session.fallen) : null);
   effects.snapshots.push(msg.time, msg.balls, now);
   if (msg.scene) effects.scenes.push(msg.time, msg.scene);
+  if (msg.crew) effects.crew.push(msg.time, msg.crew);
   if (me) {
     session.predictor.serverState(me, msg.balls, now, session.possessions?.equipment);
     const levels = styleLevels(me.styleXp ?? emptyStyleXp());

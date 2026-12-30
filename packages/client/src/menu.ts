@@ -1,4 +1,4 @@
-import { DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@prymoris/shared";
+import { CREW_INFO, CREW_JOBS, DEBUG_COINS, DEBUG_DAMAGE, DEBUG_STRONG_FACTOR, type ClientMessage } from "@prymoris/shared";
 import { MAX_VOLUME, SOUND_CHANNELS, type SoundChannel, type Volumes } from "./audio/volumes";
 import { element } from "./dom";
 import { HelpWindow } from "./helpWindow";
@@ -25,6 +25,12 @@ export const DEBUG_BUTTONS: readonly { text: string; key?: KeyAction; message: C
   { text: "Full health", key: "debugHeal", message: { type: "debugHeal" } },
   { text: `Take ${DEBUG_DAMAGE} damage`, key: "debugDamage", message: { type: "debugDamage" } },
 ];
+
+/** The crew jobs have no place in the world yet: they begin here (see Crew jobs in docs/DESIGN.md). */
+const CREW_BUTTONS: typeof DEBUG_BUTTONS = CREW_JOBS.flatMap((job) => [
+  { text: `${CREW_INFO[job].name}: join or start`, message: { type: "crewJoin", job } },
+  { text: `${CREW_INFO[job].name}: with a helper`, message: { type: "crewJoin", job, helper: true } },
+]);
 
 const CHANNEL_NAMES: Record<SoundChannel, string> = { music: "Music", effects: "Sound effects" };
 
@@ -232,7 +238,7 @@ function fillSettings(parent: Element, volumes: Volumes, handlers: MenuHandlers)
 }
 
 function fillDebug(parent: Element, handlers: MenuHandlers): void {
-  for (const { text, key, message } of DEBUG_BUTTONS) {
+  for (const { text, key, message } of [...DEBUG_BUTTONS, ...CREW_BUTTONS]) {
     const button = element("button", "plank small");
     const name = () => void (button.textContent = key ? `${text} (${keys.label(key)})` : text);
     name();

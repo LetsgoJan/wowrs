@@ -1,13 +1,16 @@
 import {
   ARENA_MAPS,
   BATTLE_MAP,
+  CREW_MAPS,
   MAPS,
   SOLO_PLACES,
   STARTING_ZONE_MAP,
+  isCrewJob,
   isSoloBoss,
   mapForNewcomer,
   type BallState,
   type Bounty,
+  type CrewJobId,
   type GameMap,
   type JobView,
   type MapId,
@@ -18,11 +21,14 @@ import {
   type SoloBoss,
   type WorkState,
 } from "@prymoris/shared";
+import { crewView } from "./crew/crewView";
+import { soloCamera } from "./solo/soloView";
 import { Predictor } from "./prediction";
 import { StepBatcher } from "./stepBatcher";
 import type { Whereabouts } from "./worldMap";
 
 function battleMap(battle: PrivateBattle): GameMap {
+  if (isCrewJob(battle)) return CREW_MAPS[battle];
   if (isSoloBoss(battle)) return ARENA_MAPS[battle];
   return battle === "trial" ? STARTING_ZONE_MAP : BATTLE_MAP;
 }
@@ -34,6 +40,8 @@ export class Session {
   /** The map the player is on. */
   mapId: MapId | null = null;
   /** The private battle the own player is in, or null. */
+  /** Where the player comes back from a crew job. */
+  crewHome: Whereabouts | null = null;
   inPrivate: PrivateBattle | null = null;
   /** What the free camera watches when that is not the map of the own ball (another map, or a private battle), or null. */
   watching: { mapId: MapId; private: PrivateBattle | null } | null = null;
@@ -114,14 +122,27 @@ export class Session {
     return isSoloBoss(battle) ? battle : null;
   }
 
+  /** The crew job the player is doing, or null. Its field is on no map. */
+  get crewJob(): CrewJobId | null {
+    return !this.watching && isCrewJob(this.inPrivate) ? this.inPrivate : null;
+  }
+
+  /** The camera that stands still, in an arena and on the field of a crew job; null: it follows the own ball. */
+  stillCamera(screen: { width: number; height: number }): { x: number; y: number; zoom: number } | null {
+    if (this.crewJob) return crewView(this.crewJob, screen);
+    return this.shownArena && soloCamera(screen);
+  }
+
   /** The map to draw. */
   get drawnMap(): GameMap | null {
+    if (this.crewJob) return CREW_MAPS[this.crewJob];
     if (this.shownArena) return ARENA_MAPS[this.shownArena];
     return this.shownMapId && MAPS[this.shownMapId];
   }
 
   /** Where the player is (dead: where it died), or null outside the game. In the arena of a solo boss it is where that begins. */
   whereabouts(now: number): Whereabouts | null {
+    if (this.myId && this.crewJob) return this.crewHome;
     if (this.myId && this.mapId && isSoloBoss(this.inPrivate)) {
       const { x, y } = SOLO_PLACES[this.inPrivate];
       return { mapId: this.mapId, x, y };

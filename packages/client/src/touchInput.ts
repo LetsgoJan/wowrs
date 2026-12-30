@@ -32,6 +32,8 @@ export interface TouchParts {
   session: Session;
   send(msg: ClientMessage): void;
   onMove(input: MoveInput): void;
+  /** A finger landed on the game itself: true when it did something there, so it is no stick. */
+  onTap?(at: Point): boolean;
   freeCamera: Pick<FreeCamera, "on">;
   /** A finger on a button or a panel of the game does what the mouse does there. */
   mouse: Pick<MouseInput, "hasControlAt" | "playerAt" | "menuAt" | "move" | "press" | "releaseItem">;
@@ -109,6 +111,7 @@ export class TouchInput {
       this.parts.onStatsTap();
       return;
     }
+    if (this.parts.onTap?.(at)) return;
     if (this.pinch) return;
     const near = (other: Point) => Math.hypot(at.x - other.x, at.y - other.y) < canvas.clientWidth / 2;
     if (this.resting && near(this.resting.at)) {
@@ -151,7 +154,7 @@ export class TouchInput {
     const before = this.pinchWidth();
     finger.at = at;
     const { session, viewZoom } = this.parts;
-    if (session.shownMapId && !session.shownArena) viewZoom.zoomBy(MAPS[session.shownMapId], this.pinchWidth() / before);
+    if (session.shownMapId && !session.shownArena && !session.crewJob) viewZoom.zoomBy(MAPS[session.shownMapId], this.pinchWidth() / before);
   }
 
   /** A finger left the screen. On the stick for attacking without pushing it, it was a tap: one attack, with help to aim. */

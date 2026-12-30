@@ -3,6 +3,7 @@ import type { Element } from "./elements";
 import { playerSpawnPoint, tileCenter, type Bounds, type GameMap, type Marker } from "./map";
 import { TOWN_MAP } from "./maps";
 import type { SoloBoss } from "./solo/arenas";
+import type { CrewJobId } from "./crew/jobs";
 import { DEFAULT_REGEN_PERCENT } from "./stats";
 import type { NewcomerStep } from "./tutorial";
 
@@ -67,5 +68,5 @@ export const STAY_SPEECH = "Sorry, can't let you leave yet. Talk to me first!";
 /** What a player in its first steps is told when it wants to recall. */
 export const NEWCOMER_RECALL_NOTICE = "You can recall once you talked to the Wizard in Driftmoor.";
 
-/** What a private battle is: the sea in the village, the Wizard of the starting zone, or a solo boss in its arena. Only the player in it sees it. */
-export type PrivateBattle = "village" | "trial" | SoloBoss;
+/** What a private battle is: the sea in the village, the Wizard of the starting zone, a solo boss in its arena, or a crew job on its field. Only who is in it sees it. */
+export type PrivateBattle = "village" | "trial" | SoloBoss | CrewJobId;

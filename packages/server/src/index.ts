@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { COMPRESSION } from "./compression";
-import { GUEST_KEEP_MS, MAX_MESSAGE_BYTES, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@prymoris/shared";
+import { GUEST_KEEP_MS, MAX_MESSAGE_BYTES, PATCH_NOTES, SAVE_INTERVAL_MS, SERVER_PORT, TICK_MS, WS_PATH, DEFAULT_VIEW, MAX_VIEW, clampView, isAdminRequest, isBoardRequest, isFriendRequest, parseClientMessage, type ChatLine, type ClientMessage, type ServerMessage, type ViewSize, STARTER_ELEMENT } from "@prymoris/shared";
 import { attemptAll } from "./attemptAll";
 import { Game } from "./game";
 import { Board, parseDevAccounts } from "./board";
@@ -14,6 +14,7 @@ import { FriendsDesk } from "./friendsDesk";
 import { mapPlayersFor } from "./mapPlayers";
 import { AdminDesk } from "./adminDesk";
 import { ArenaStore } from "./arenaStore";
+import { CrewStore } from "./crew/crewStore";
 import { LeaderboardCache, leaderboardReply } from "./leaderboard";
 import { GOAL_WATCH_MS, GoalWatch } from "./goalWatch";
 import { matchFeats, noteRanks, progressionFacts, unknownSecrets } from "./progression";
@@ -59,10 +60,14 @@ characters.devAccounts = new Set(devAccounts);
 characters.onSaved = (name, totalLevel) => board.setLevel(name, totalLevel);
 /** The match history of the arena. */
 const arenaStore = new ArenaStore(resolve(DATA_DIR, "characters.db"));
+/** How the crew jobs went, to balance them. */
+const crewStore = new CrewStore(resolve(DATA_DIR, "characters.db"));
 const goalWatch = new GoalWatch((name) => arenaStore.matchesOf(name));
-/** A character has another name: its matches go along. */
+/** A character has another name: its matches and crew jobs go along. */
 function renameMatches(name: string, newName: string): void {
   arenaStore.rename(name, newName);
+  crewStore.rename(name, newName);
+  world.crews.limit.rename(name, newName);
   goalWatch.matchesChanged();
 }
 characters.onRenamed = (name, newName) => {
@@ -436,6 +441,7 @@ setInterval(() => {
   }
 
   finishMatches();
+  saveCrewResults();
 
   // A free camera whose player went to another map, died or left, or whose battle is over, is off (see Free camera in docs/DESIGN.md).
   for (const id of world.endLostCameras()) {
@@ -446,19 +452,25 @@ setInterval(() => {
   // Every player gets what is near it on its map; a dead one what is near the place where it died.
   const states = new Map(world.takeStates().map((s) => [s.mapId, new StateMessages(s)]));
   const battles = world.takeBattleStates();
+  // The players of a crew job get the state of the same field.
+  const crews = new Map([...world.takeCrewStates()].flatMap(([ids, state]) => {
+    const messages = new StateMessages(state);
+    return ids.map((id) => [id, messages] as const);
+  }));
   for (const [id, socket] of sockets) {
     if (socket.readyState !== WebSocket.OPEN) continue;
     const died = characters.diedAt(id);
     const camera = world.cameraOf(id);
     const mapId = camera?.mapId ?? world.mapOf(id) ?? died?.mapId;
     const battle = battles.get(world.battleWatchedBy(id) ?? id);
-    const state = battle ? new StateMessages(battle) : mapId && states.get(mapId);
+    const crew = crews.get(id);
+    const state = battle ? new StateMessages(battle) : (crew ?? (mapId && states.get(mapId)));
     if (!state) continue; // not in the game yet
     const center = camera || state.placeOf(id) || died;
     if (!center) continue;
     let sent = sentStates.get(id);
     if (!sent) sentStates.set(id, (sent = new SentState()));
-    const message = state.messageFor(sent, center, views.get(id) ?? DEFAULT_VIEW, died ? world.hiddenFor(died.mapId, { ...died, id }) : world.hiddenFrom(id));
+    const message = state.messageFor(sent, center, crew ? MAX_VIEW : (views.get(id) ?? DEFAULT_VIEW), died ? world.hiddenFor(died.mapId, { ...died, id }) : world.hiddenFrom(id));
     if (message !== null) socket.send(message);
   }
 
@@ -523,14 +535,26 @@ function describeError(err: unknown): string {
   return err instanceof Error ? (err.stack ?? String(err)) : String(err);
 }
 
+/** Keeps how the crew jobs went that ended; `all`: also those that still go on. */
+function saveCrewResults(all = false): void {
+  for (const result of world.crews.takeFinished(all)) {
+    try {
+      crewStore.add(result);
+    } catch (err) {
+      console.log(`saving a crew job failed: ${String(err)}`);
+    }
+  }
+}
+
 /** Saves everyone and stops the server. */
 function shutdown(reason: string, exitCode: number): void {
   console.log(`${reason}: saving characters and stopping`);
   const steps = [
     finishMatches,
+    () => saveCrewResults(true),
     () => characters.saveAll(sockets.keys()),
     () => characters.saveDeaths(sockets),
-    ...[arenaStore, store, board, friends, adminTables, chatStore].map((db) => () => db.close()),
+    ...[arenaStore, crewStore, store, board, friends, adminTables, chatStore].map((db) => () => db.close()),
   ];
   attemptAll(steps, (line) => console.log(line));
   process.exit(exitCode);

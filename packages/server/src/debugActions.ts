@@ -1,4 +1,4 @@
-import { cloneStyleXp, DEBUG_STRONG_FACTOR, MAX_LEVEL, levelForXp, xpForLevel } from "@prymoris/shared";
+import { cloneStyleXp, DEBUG_STRONG_FACTOR, MAX_LEVEL, levelForXp, xpForLevel, type Element } from "@prymoris/shared";
 import { setStyleXp, updatePlayerStats, type Ball } from "./ball";
 import type { World } from "./world";
 
@@ -29,6 +29,14 @@ export class DebugActions {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc || ball.fighting) return;
     ball.health = ball.maxHealth;
+  }
+
+  /** Debug: the active element of a player, also far from a Wizard and without its spell. */
+  setElement(id: string, element: Element): void {
+    const player = this.balls.get(id);
+    if (!player || player.isNpc) return;
+    player.element = element;
+    updatePlayerStats(player);
   }
 
   /** Debug: gives a player coins. */

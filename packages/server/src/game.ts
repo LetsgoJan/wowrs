@@ -42,6 +42,7 @@ import type { Battle } from "./battle";
 import type { SoloChoice } from "./ball";
 import type { Bone } from "@prymoris/shared";
 import { createSoloFight } from "./solo/fights";
+import { Crews } from "./crew/crews";
 import { VillageAttack } from "./villageAttack";
 import { WizardTrial } from "./wizardTrial";
 import { RepeatXp } from "./repeatXp";
@@ -82,6 +83,8 @@ export class Game {
   /** Who died in a private battle that is gone already, until it is taken (see takeDeaths and takePlayerDeaths). */
   private battleDeaths: { ids: string[]; players: PlayerDeath[] } = { ids: [], players: [] };
   private random: Random;
+  /** The crew jobs that are going on, and who waits for one (see Crew jobs in docs/DESIGN.md). */
+  readonly crews: Crews;
   /** The free cameras of developers (see Free camera in docs/DESIGN.md). */
   private cameras = new Map<string, Camera>();
 
@@ -96,6 +99,7 @@ export class Game {
       world.spawnJobNpcs();
       world.spawnQuestNpcs();
     }
+    this.crews = new Crews(this.worlds, random, this.repeatXp);
     this.arena = new ArenaHall(this.worlds.town, this.worlds.barracks);
     this.trades = new Trades(Object.values(this.worlds), (id, text) => this.worldOf(id)?.tell(id, text));
     this.worlds.barracks.doorHint = (door) => (toArena(door) ? this.arena.doorHint() : door.hint);
@@ -107,7 +111,7 @@ export class Game {
   }
 
   private allWorlds(): World[] {
-    return [...MAP_IDS.map((m) => this.worlds[m]), ...[...this.battles.values()].map((b) => b.world)];
+    return [...MAP_IDS.map((m) => this.worlds[m]), ...[...this.battles.values()].map((b) => b.world), ...this.crews.worlds()];
   }
 
   /** Where every player in the game is (not in a private battle, not dead), with its name. */
@@ -239,6 +243,7 @@ export class Game {
 
   removePlayer(id: string): void {
     this.forfeit(id);
+    this.crews.stopWaiting(id);
     this.worldOf(id)?.removePlayer(id);
   }
 
@@ -274,6 +279,8 @@ export class Game {
 
   /** The action key of jobs (E) pressed or released by a player. E at a door takes it through (see Insides of houses in docs/DESIGN.md). */
   jobKey(id: string, pressed: boolean): void {
+    const crew = this.crews.jobOf(id);
+    if (crew) return crew.going ? crew.key(id, pressed) : undefined;
     const world = this.worldOf(id);
     if (!world) return;
     world.jobKey(id, pressed);
@@ -402,6 +409,7 @@ export class Game {
 
   /** A player starts a recall: after RECALL_MS it is in the starter town (see tick). */
   startRecall(id: string): void {
+    if (this.crews.jobOf(id)) return; // it leaves the job first
     this.worldOf(id)?.startRecall(id);
   }
 
@@ -410,6 +418,7 @@ export class Game {
   }
 
   setElement(id: string, element: Element): void {
+    if (this.crews.jobOf(id)) return; // it keeps the element of the job
     this.worldOf(id)?.setElement(id, element);
   }
 
@@ -418,6 +427,8 @@ export class Game {
   }
 
   aim(id: string, at: { x: number; y: number } | null): void {
+    const crew = this.crews.jobOf(id);
+    if (crew) return crew.going ? crew.aim(id, at) : undefined;
     this.worldOf(id)?.aim(id, at);
   }
 
@@ -435,6 +446,10 @@ export class Game {
 
   giveCoins(id: string, coins: number): void {
     this.worldOf(id)?.debug.giveCoins(id, coins);
+  }
+
+  debugElement(id: string, element: Element): void {
+    if (!this.crews.jobOf(id)) this.worldOf(id)?.debug.setElement(id, element);
   }
 
   toggleFast(id: string): void {
@@ -455,6 +470,7 @@ export class Game {
 
   tick(dtMs: number): void {
     this.updateBattles();
+    this.crews.update();
     const worlds = this.allWorlds();
     for (const world of worlds) world.tick(dtMs);
     this.arena.tick(dtMs);
@@ -465,7 +481,7 @@ export class Game {
       }
     }
     this.trades.tick(dtMs);
-    for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) this.startBattle(id, this.worlds[m]);
+    for (const m of MAP_IDS) for (const id of this.worlds[m].crossed()) if (!this.crews.takes(id)) this.startBattle(id, this.worlds[m]);
   }
 
   /**
@@ -554,6 +570,11 @@ export class Game {
   /** What happened on every shared map this tick: server time, all balls and the fire bullets. */
   takeStates(): MapState[] {
     return MAP_IDS.map((m) => takeState(this.worlds[m]));
+  }
+
+  /** The same for the crew jobs, by the ids of the players in it. */
+  takeCrewStates(): Map<string[], MapState> {
+    return new Map(this.crews.runs.map((run) => [run.players(), { ...takeState(run.world), private: run.kind, crew: run.job.scene() }]));
   }
 
   /** The same for the private battles, by the id of the player in it. */

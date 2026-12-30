@@ -52,7 +52,6 @@ import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
 import { drawProjectiles, type VisibleProjectile } from "./projectiles";
 import { drawSticks, type VisibleStick } from "./sticks";
-import type { SoloPicture } from "./solo/soloView";
 import { drawAuraUnder, drawEffectsOver, drawLifeSteal } from "./statusEffects";
 import { drawSwing, type VisibleSwing } from "./swings";
 
@@ -64,9 +63,20 @@ const FROZEN_RING_GAP = 4;
 const BULLET_COLOR = "#fff176";
 const BULLET_EDGE_COLOR = "#ff6d00";
 
+/** What is drawn instead of the world: the arena of a solo boss (SoloPicture), or the field of a crew job (CrewPicture). */
+export interface Stage {
+  /** The balls without a name and health. */
+  readonly quiet: ReadonlySet<string>;
+  under(ctx: CanvasRenderingContext2D): void;
+  body(ctx: CanvasRenderingContext2D, ball: BallState): boolean;
+  over(ctx: CanvasRenderingContext2D): void;
+  shots(ctx: CanvasRenderingContext2D, projectiles: readonly VisibleProjectile[]): void;
+  screen(ctx: CanvasRenderingContext2D, width: number, height: number): void;
+}
+
 export interface OwnOverlay {
-  /** The arena of a solo boss, instead of the world. */
-  solo?: SoloPicture | null;
+  /** The arena of a solo boss or the field of a crew job, instead of the world. */
+  solo?: Stage | null;
   /** Where the free camera of a developer looks, when it is on (see Free camera in docs/DESIGN.md). */
   camera?: { x: number; y: number } | null;
   /** The own ball as it was when the player died, until it respawns: the camera stays there. It is not drawn. */
@@ -110,6 +120,8 @@ export interface OwnOverlay {
   forge?: ForgeView | null;
   /** The elemental spells and the recall spell do not show: the player does not have them yet (its first steps). */
   noSpells?: boolean;
+  /** There is nobody to fight: no combat styles (a crew job). */
+  noStyles?: boolean;
   /** The edges that the player cannot leave (of a private battle, or of the starting zone), or null. */
   wall?: Bounds | null;
   /** How black the screen is (into and out of a private battle): 0 to 1. */
@@ -334,7 +346,7 @@ export function render(
   const styleLabel = me ? capitalize(me.style) : "Level";
   if (!own.noSpells) drawElementBar(ctx, width, height, me ? me.element : null, styleXp, elementXpAlpha, me ? me.availableSpells : null, own.unlocking, timeMs, styleLabel);
   if (!own.noSpells) drawRecallSpell(ctx, width, height, me?.recall !== undefined);
-  drawStyleButtons(ctx, width, height, me ? me.style : null);
+  if (!own.noStyles) drawStyleButtons(ctx, width, height, me ? me.style : null);
   if (me) drawStatsPanel(ctx, me, inspecting, own.bounty);
   if (own.zoneTitle) drawZoneTitle(ctx, width, height, own.zoneTitle);
   drawLevelUpPopups(ctx, width, height, levelUpPopups);

@@ -8,7 +8,6 @@ import {
   type ClientMessage,
   type ItemType,
 } from "@prymoris/shared";
-import { soloCamera } from "./solo/soloView";
 import { screenToWorld, type Aiming } from "./aiming";
 import type { SoundPlayer } from "./audio/player";
 import { bankTarget } from "./bankScreen";
@@ -75,10 +74,10 @@ export class MouseInput {
     canvas.addEventListener("mousedown", (e) => this.press(e.offsetX, e.offsetY, e.button, e.shiftKey, performance.now()));
     // The wheel over the game zooms; over the chat and the windows it scrolls those. With Ctrl it is the browser's own zoom.
     canvas.addEventListener("wheel", (e) => {
-      const { drawnMap, shownArena } = this.parts.session;
+      const { drawnMap, shownArena, crewJob } = this.parts.session;
       if (e.ctrlKey || !drawnMap) return;
       e.preventDefault();
-      if (shownArena) return; // there the camera stands still
+      if (shownArena || crewJob) return; // there the camera stands still
       this.parts.viewZoom.wheel(drawnMap, e.deltaY, e.deltaMode);
     }, { passive: false });
     window.addEventListener("mouseup", (e) => {
@@ -145,7 +144,7 @@ export class MouseInput {
       send(spell === "recall" ? { type: "recall" } : { type: "setElement", element: spell });
       return;
     }
-    const style = button === 0 && !this.coveredByPanel(x, y) ? styleButtonAt(w, h, x, y) : null;
+    const style = button === 0 && !session.crewJob && !this.coveredByPanel(x, y) ? styleButtonAt(w, h, x, y) : null;
     if (style) {
       send({ type: "setStyle", style });
       return;
@@ -311,15 +310,14 @@ export class MouseInput {
     const me = session.predictor.position(now);
     if (!me || !session.mapId) return null;
     const screen = { width: canvas.clientWidth, height: canvas.clientHeight };
-    // In the arena of a solo boss the camera stands still.
-    const arena = session.shownArena && soloCamera(screen);
+    const arena = session.stillCamera(screen);
     return screenToWorld({ x, y }, screen, arena || me, arena ? arena.zoom : viewZoom.on(MAPS[session.mapId]));
   }
 
   /** The spell at a point of the screen that a click casts, or null. */
   private clickableSpell(x: number, y: number): ReturnType<typeof spellAt> {
     const { canvas, session } = this.parts;
-    if (!session.possessions || session.fallen || session.newcomer || this.coveredByPanel(x, y)) return null;
+    if (!session.possessions || session.fallen || session.newcomer || session.crewJob || this.coveredByPanel(x, y)) return null;
     return spellAt(canvas.clientWidth, canvas.clientHeight, x, y);
   }
 

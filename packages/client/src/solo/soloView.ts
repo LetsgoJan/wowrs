@@ -14,7 +14,7 @@ import { LANDED_MS, gliding, type SceneNow } from "./sceneBuffer";
 const ART: Record<SoloBoss, SoloArt> = { hermit: hermitArt, bones: bonesArt, wire: wireArt, hour: hourArt };
 /** The ground is painted this many times bigger than one unit, so it is sharp when the camera is close. */
 const GROUND_SCALE = 1.6;
-const INVENTORY_WIDTH = 204;
+export const INVENTORY_WIDTH = 204;
 const STING_SCALE = 1.5;
 
 const grounds = new Map<SoloBoss, HTMLCanvasElement>();

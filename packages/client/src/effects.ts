@@ -12,6 +12,8 @@ import { ScreenFade } from "./screenFade";
 import { SpeechBubbles } from "./speechBubbles";
 import { SpellUnlocks } from "./spellUnlock";
 import { SwingView } from "./swings";
+import { CrewBuffer } from "./crew/crewBuffer";
+import { CrewSounds } from "./crew/crewSounds";
 import { HiddenTick, SoloSounds } from "./solo/soloSounds";
 import { SceneBuffer } from "./solo/sceneBuffer";
 import { XpBarFader } from "./xpBar";
@@ -23,6 +25,9 @@ export class Effects {
   /** What the fight with a solo boss shows besides the balls. */
   readonly scenes = new SceneBuffer();
   readonly soloSounds = new SoloSounds();
+  /** What a crew job shows besides the balls. */
+  readonly crew = new CrewBuffer();
+  readonly crewSounds = new CrewSounds();
   readonly hiddenTick = new HiddenTick();
   readonly bullets = new BulletView();
   readonly bulletSounds = new BulletSounds();
@@ -47,6 +52,8 @@ export class Effects {
     this.snapshots.clear();
     this.scenes.clear();
     this.soloSounds.clear();
+    this.crew.clear();
+    this.crewSounds.clear();
     this.bullets.clear();
     this.bulletSounds.clear();
     this.projectiles.clear();

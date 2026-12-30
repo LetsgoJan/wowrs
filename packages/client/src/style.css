@@ -464,6 +464,20 @@ body.in-solo-arena #tutorial {
   display: none;
 }
 
+/* Out of a crew job: below the menu and the button to save a guest; on a touch screen away from the thumbs. */
+#leave-crew {
+  position: fixed;
+  right: 12px;
+  top: 122px;
+  z-index: 5;
+}
+
+body.touch #leave-crew {
+  right: auto;
+  left: 12px;
+  top: 64px;
+}
+
 /* The bar on top: a click collapses or expands the list. */
 #tutorial-header {
   display: flex;

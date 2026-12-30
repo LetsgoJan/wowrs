@@ -2533,6 +2533,47 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   valves (the whistling one yellow, with puffs of air), a pressure gauge above their ball (green,
   then orange, then red) and 5 dots above the kettle that fill up with the releases.
 
+## Crew jobs
+- Seven jobs for two to four players, one per element: a way to get XP where playing well or badly makes a big difference. They have
+  **no place in the world yet**: for now they only begin from the debug tab of the menu (off in production). Every job is an instance: a
+  field of its own (as the arenas of the solo bosses) that nobody else sees, and that ends when the crew is gone.
+- **Beginning**: choosing a job is waiting for others. With two or three waiting, one of them chooses it again to begin; the fourth begins it at once.
+  "With a helper" begins with a bot of the server, to try a job alone. Everybody needs the element of the job active (the debug buttons switch it).
+  First the rules show for 7 seconds; keys do nothing yet.
+- **Leaving**: the Leave button or Escape, both twice. Everybody comes back where they stood. With fewer than two left the job stops; the XP stays.
+- Nobody fights or dies there: no spells, combat styles or recall, and the camera shows the whole field.
+- **The tempo** (1 to 10, begins at 3) belongs to the crew. The XP is multiplied by tempo / 5, and a higher tempo makes the job harder. Good work
+  raises it, mistakes lower it, and it sinks by itself (faster at a high tempo). So a crew ends up at its own limit.
+- **XP**: only XP for the element of the job, no coins or items. **At most 400,000 XP per player in any hour**, for all crew jobs together: four times
+  what the other jobs give (about 100,000). The server keeps this hour in memory, so a restart forgets it.
+
+  | Element | Job | What you do |
+  |---|---|---|
+  | water | The Long Net | hold the ends of one net and close it around the ordered fish |
+  | nature | Tusker | lead a charging boar through dead trees, and into the mud in time |
+  | earth | Two Waves | place two charges so that their waves meet on the ore |
+  | lava | Two Hammers | strike notes; what the first smith hits is the pattern of the next |
+  | fire | The Backburn | burn a field quickly without burning the huts |
+  | ice | The Whip | swing each other around on a rope to saw curved lines |
+  | air | Lantern Keepers | keep lanterns up while the wind turns |
+
+- **The Long Net**: an order says which fish to catch and which not. A tight net lets gold jump over it, a slack one lets eels slip out, and rocks hold it.
+- **Tusker**: the boar charges at who shouted last; nobody can shout twice in a row. A dead tree in its way breaks and is worth more than the one before, and more
+  when the boar was close; it also makes the boar faster and its turns wider. Only the mud pays. Being hit, or a living tree, loses the whole charge.
+- **Two Waves**: rock splits where two waves arrive at the same moment. The holes and the lengths of the fuses choose the line; waves have another speed in other rock. The time for each vein is short.
+- **Two Hammers**: four lanes, struck with the movement keys (on a touch screen: four parts of the screen). The server makes a new pattern for the first smith
+  all the time, so nothing can be agreed before. A hit goes on to the next smith a bar later, with its error in timing. Only what everybody hits pays, and more in a row
+  pays more. The roles change every eight bars. The client says at what moment (of what it showed) the blow fell, and the server believes that within limits, for the ping.
+- **The Backburn**: one carries the torch, the others have fans that push the fire, or blow out a small one and make a big one bigger. There are more huts than players. The pay is for
+  a field of one minute, and halves with every 30 seconds more and with every burnt hut. Paths cut the field in parts, and the wind turns with a warning.
+- **The Whip**: the crew is tied together on ice. Only swinging gives the speed to cut, and the cut lines freeze again. A whole block pays the most.
+- **Lantern Keepers**: holding the action key and letting go below a lantern blows it away from the player, higher when held longer, and pushes the player back. One wind takes it along and
+  slowly turns any way. A catch pays for the distance, times the lanterns in the air.
+- **Results for balancing**: every session is kept in characters.db when it ends (also when the server stops). `crew_sessions`: the job, when it began, how long it took (ms), helpers of the server,
+  the average and highest tempo, and how much went well and wrong. `crew_session_players`: the name, XP and time of every player. For example:
+  `SELECT s.job, p.name, p.xp * 3600000 / p.duration_ms AS xp_per_hour FROM crew_session_players p JOIN crew_sessions s ON s.id = p.session_id WHERE p.duration_ms > 60000`
+- Bots measure the XP per hour: `npx tsx src/crew/measure.ts <job> <good|lazy> [seeds] [minutes] [players]` in packages/server. A lazy crew has to stay below 40,000.
+
 ## Quests
 - A quest is a story with steps. How far a player is, is its own: it is saved with the character and
   kept when dying. The server decides everything.

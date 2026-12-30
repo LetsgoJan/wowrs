@@ -65,3 +65,4 @@ export * from "./tutorial";
 export * from "./feats";
 export * from "./progression";
 export * from "./solo";
+export * from "./crew";

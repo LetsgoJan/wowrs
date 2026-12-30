@@ -135,6 +135,9 @@ export class World {
   /** Only for the arena of a solo boss, that is no part of the map: where its player comes back. */
   outside: { x: number; y: number } | null = null;
 
+  /** Only for a crew job, that is no part of a map: where each of its players comes back. */
+  readonly homes = new Map<string, { mapId: MapId; x: number; y: number }>();
+
   /** What a door says to a player; Game changes it for the door to the arena. */
   doorHint: (door: Door) => string = (door) => door.hint;
 
@@ -325,7 +328,9 @@ export class World {
     const ball = this.balls.get(id);
     if (!ball || ball.isNpc) return undefined;
     const progress = progressOf(ball, this.mapId);
-    // From the arena of a solo boss a player comes back to where it began, also when it leaves the game.
+    // From a crew job or the arena of a solo boss a player comes back to where it began, also when it leaves the game.
+    const home = this.homes.get(id);
+    if (home) return { ...progress, mapId: home.mapId, position: { x: home.x, y: home.y } };
     return this.outside ? { ...progress, position: { ...this.outside } } : progress;
   }
 

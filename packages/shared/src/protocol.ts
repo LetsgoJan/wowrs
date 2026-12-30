@@ -28,6 +28,9 @@ import type { DoneGoal, ProgressionFacts } from "./progression";
 import type { PrivateBattle } from "./startingZone";
 import { SKELETON_BONES, isBoneKind, type Bone, type BoneBank } from "./solo/bones";
 import type { BossScene } from "./solo/scene";
+import { isCrewJob, type CrewJobId } from "./crew/jobs";
+import { HAMMER_LANES } from "./crew/rules";
+import type { CrewScene } from "./crew/scene";
 import type { TutorialState } from "./tutorial";
 
 /** State of the movement keys. */
@@ -161,6 +164,12 @@ export type ClientMessage =
   | { type: "choosePet"; pet: Element | null }
   /** At the Bone Pit: put these bones together, in any order. */
   | { type: "buildSkeleton"; bones: Bone[] }
+  /** Wait for others to do a crew job with, start it with who waits when the player waits already, or start it with a helper of the server (see Crew jobs in docs/DESIGN.md). */
+  | { type: "crewJoin"; job: CrewJobId; helper?: true }
+  /** Leave the crew job, or stop waiting for one. */
+  | { type: "crewLeave" }
+  /** Two Hammers: a blow in this lane, at this server time as the player saw it. */
+  | { type: "crewHit"; lane: number; at: number }
   | { type: "debugDamage" }
   /** Teleport to the other map (only near a Wizard). */
   | { type: "teleport" }
@@ -291,7 +300,7 @@ export type ServerMessage =
    * are not near any more, and `work` is there when it changed. Only sent when something changed; lists that would be
    * empty are left out.
    */
-  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle; scene?: BossScene }
+  | { type: "state"; mapId: MapId; time: number; balls?: BallState[]; changed?: BallChange[]; gone?: string[]; shots?: BulletShot[]; hits?: BulletHit[]; projectiles?: ProjectileShot[]; projectileEnds?: ProjectileEnd[]; swings?: MeleeSwing[]; damage?: DamageDone[]; work?: WorkChange; private?: PrivateBattle; scene?: BossScene; crew?: CrewScene }
   /** The player died. It keeps getting the state of the map it died on, until it respawns. */
   | { type: "died" }
   /** The player is back in the game, with a new ball with the same id. */
@@ -415,6 +424,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       const { width, height } = msg;
       return typeof width === "number" && typeof height === "number" && width > 0 && height > 0 ? { type: "view", width, height } : null;
     }
+    case "crewJoin":
+      return isCrewJob(msg.job) ? { type: "crewJoin", job: msg.job, ...(msg.helper === true ? { helper: true } : {}) } : null;
+    case "crewLeave":
+      return { type: "crewLeave" };
+    case "crewHit":
+      return Number.isInteger(msg.lane) && (msg.lane as number) >= 0 && (msg.lane as number) < HAMMER_LANES && Number.isFinite(msg.at) ? { type: "crewHit", lane: msg.lane as number, at: msg.at as number } : null;
     case "debugDamage":
       return { type: "debugDamage" };
     case "teleport":

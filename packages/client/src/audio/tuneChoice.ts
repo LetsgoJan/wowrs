@@ -1,4 +1,4 @@
-import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isInterior, isSoloBoss, type MapId, type PrivateBattle, type SoloBoss, type ZoneName } from "@prymoris/shared";
+import { ELDERGROVE_ANCIENT, TIDE_WARDEN, inGrove, isCrewJob, isInterior, isSoloBoss, type MapId, type PrivateBattle, type SoloBoss, type ZoneName } from "@prymoris/shared";
 import type { TuneId } from "./tunes";
 
 /** Every biome has its own tune, on the map of the town and in Frelyord. */
@@ -53,6 +53,7 @@ export class BattlePart {
   update(inPrivate: PrivateBattle | null, balls: readonly { name: string }[], me: { x: number; y: number } | null): void {
     if (!inPrivate) this.part = me && inGrove(me) && balls.some((b) => b.name === ELDERGROVE_ANCIENT) ? "ancient" : null;
     else if (isSoloBoss(inPrivate)) this.part = inPrivate;
+    else if (isCrewJob(inPrivate)) this.part = null;
     else if (inPrivate === "trial") this.part = "trial";
     else if (this.part !== "warden") this.part = balls.some((b) => b.name === TIDE_WARDEN) ? "warden" : "sea";
   }
