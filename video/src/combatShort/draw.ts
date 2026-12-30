@@ -69,13 +69,14 @@ export function token(ctx: Ctx, element: Element | undefined, style: CombatStyle
   styleDisc(ctx, style, x + radius * 0.72, y + radius * 0.32, radius * 0.7, GOLD);
 }
 
+/** Light that fades out; `color` as #rrggbb. */
 export function glow(ctx: Ctx, x: number, y: number, radius: number, color: string, alpha: number): void {
   if (alpha <= 0 || radius <= 0) return;
   ctx.save();
   ctx.globalAlpha *= clamp01(alpha);
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
   g.addColorStop(0, color);
-  g.addColorStop(1, "transparent");
+  g.addColorStop(1, `${color}00`); // "transparent" is black: it would make the light grey
   ctx.fillStyle = g;
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   ctx.restore();

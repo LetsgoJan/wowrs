@@ -18,10 +18,14 @@ export const AT = {
   count: 6.05,
   pick: 7.75,
   gameplay: 8.3,
+  /** The rival is shown alone, and then the two fight. */
+  rival: 11.1,
   counter: 14.1,
   wrongHit: 17.05,
   rightHit: 19.35,
   stamp: 20.35,
+  /** The rival gets away and thinks of something. */
+  answer: 21.5,
   melting: 24.6,
   boss: 27.9,
   weaknesses: 29.75,
@@ -55,27 +59,4 @@ export const BOSS_WEAKNESSES: readonly { element: Element; style: CombatStyle }[
   { element: "earth", style: "ranged" },
   { element: "earth", style: "magic" },
   { element: "water", style: "melee" },
-];
-
-export interface Clip {
-  name: string;
-  from: number;
-  to: number;
-  /** What has to be recorded, shown as long as there is no file. */
-  shot: string;
-  /** The recording in video/public, and the second of it where the clip begins. */
-  file?: string;
-  start?: number;
-}
-
-/** The recordings of the game. */
-export const CLIPS: readonly Clip[] = [
-  { name: "G1", from: 8.3, to: 11.1, shot: "You: fire magic, shooting up" },
-  { name: "G2", from: 11.1, to: 14.1, shot: "Rival: ice ranged, shooting" },
-  { name: "G3", from: 14.1, to: 18.4, shot: "Earth magic on ice ranged: -59" },
-  { name: "G4", from: 18.4, to: 21.5, shot: "Fire melee on ice ranged: -115" },
-  { name: "G5", from: 21.5, to: 25.5, shot: "Rival becomes water magic: -115 on you" },
-  { name: "G6", from: 25.5, to: 26.75, shot: "You become nature ranged" },
-  { name: "G7", from: 26.75, to: 27.9, shot: "Rival becomes lava melee" },
-  { name: "G8", from: 27.9, to: 32.05, shot: "The Living Wire, last part" },
 ];

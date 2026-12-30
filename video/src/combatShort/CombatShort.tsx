@@ -1,13 +1,15 @@
-import { AbsoluteFill, Audio, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { drawMoving, drawStill } from "../../../packages/client/src/titleScene";
 import { GameCanvas } from "../GameCanvas";
 import { GameTitle, useTitleFont } from "../GameTitle";
 import { bigText, pop, type Ctx } from "./draw";
+import { drawDuel } from "./duel";
 import { drawFusion } from "./fusion";
 import { drawOverlay } from "./overlay";
-import { AT, CLIPS, SHORT_SECONDS, VOICE_FILE, type Clip } from "./timing";
+import { AT, SHORT_SECONDS, VOICE_FILE } from "./timing";
+import { drawWireFight } from "./wireFight";
 
-/** A short about the combat styles and the elements together. Without recordings it shows what still has to be recorded. */
+/** A short about the combat styles and the elements together. Everything in it is drawn in code, with the shapes of the game. */
 
 /** The title screen of the game, that comes closer. */
 function drawCastle(ctx: Ctx, w: number, h: number, ms: number): void {
@@ -41,20 +43,6 @@ function EndCard() {
   );
 }
 
-function Recording({ clip }: { clip: Clip }) {
-  const { fps } = useVideoConfig();
-  if (clip.file) {
-    // The middle of a wide recording fills the upright picture.
-    return <OffthreadVideo src={staticFile(clip.file)} trimBefore={Math.round((clip.start ?? 0) * fps)} volume={0.35} style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
-  }
-  return (
-    <AbsoluteFill style={{ background: "#27402c", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: "Arial", color: "#b9d0bb" }}>
-      <div style={{ fontSize: 150, fontWeight: 700 }}>{clip.name}</div>
-      <div style={{ fontSize: 44, width: 800 }}>{clip.shot}</div>
-    </AbsoluteFill>
-  );
-}
-
 export function CombatShort() {
   useTitleFont();
   const { fps } = useVideoConfig();
@@ -63,9 +51,8 @@ export function CombatShort() {
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Audio src={staticFile(VOICE_FILE)} />
       <Sequence durationInFrames={frames(AT.gameplay)}><GameCanvas draw={drawFusion} /></Sequence>
-      {CLIPS.map((clip) => (
-        <Sequence key={clip.name} from={frames(clip.from)} durationInFrames={frames(clip.to) - frames(clip.from)}><Recording clip={clip} /></Sequence>
-      ))}
+      <GameCanvas draw={drawDuel} />
+      <GameCanvas draw={drawWireFight} />
       <GameCanvas draw={drawOverlay} />
       <Sequence from={frames(AT.end)}><EndCard /></Sequence>
     </AbsoluteFill>

@@ -1,21 +1,16 @@
-import { ELEMENT_COLORS, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, styleDamageMultiplier } from "@prymoris/shared";
-import { BAD, bigText, fadeAfter, glow, GOOD, HEAVY, pop, ramp, shake, sparks, token, type Ctx } from "./draw";
+import { ELEMENT_COLORS, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS } from "@prymoris/shared";
+import { BAD, bigText, fadeAfter, glow, GOOD, HEAVY, pop, ramp, shake, token, type Ctx } from "./draw";
+import { damageOf } from "./rules";
 import { AT, BOSS_WEAKNESSES, RIVAL, YOU, type Fighter } from "./timing";
 
-/** What lies over the recordings: who fights with what, the damage, and the weaknesses of the boss. */
+/** What lies over the fights: who fights with what, the damage, and the weaknesses of the boss. */
 
-/** The attack of everybody in the arena with balanced levels (see Arena settings in docs/DESIGN.md). */
-const ATTACK = 59;
 const MIDDLE_X = 540;
-/** The rival stands above you in the recordings, so its banner is at the top. Below 1540 are the texts of YouTube. */
+/** The rival stands above you in the fight, so its banner is at the top. Below 1540 are the texts of YouTube. */
 const RIVAL_Y = 290;
 const YOU_Y = 1400;
 
 const latest = (list: readonly Fighter[], t: number) => list.findLast((f) => f.at <= t);
-
-function damageOf(attacker: Fighter, target: Fighter): number {
-  return Math.round(ATTACK * elementDamageMultiplier(attacker.element!, target.element!) * styleDamageMultiplier(attacker.style, target.style));
-}
 
 /** Who somebody fights as: the token with its name, that pops with every switch. */
 function banner(ctx: Ctx, who: string, fighter: Fighter, y: number, t: number): void {
@@ -44,12 +39,12 @@ function banner(ctx: Ctx, who: string, fighter: Fighter, y: number, t: number): 
   ctx.restore();
 }
 
-/** A hit that is counted, big in the middle. */
-function damage(ctx: Ctx, amount: number, y: number, at: number, until: number, t: number, size: number, color: string): void {
+/** The damage that the voice tells, big beside who is hit. */
+function damage(ctx: Ctx, amount: number, x: number, y: number, at: number, until: number, t: number, size: number, color: string): void {
   if (t < at || t > until) return;
   ctx.save();
   ctx.globalAlpha = 1 - ramp(t, until - 0.15, until);
-  bigText(ctx, String(amount), MIDDLE_X, y, size, color, 1.9 - 0.9 * pop(t, at, 16));
+  bigText(ctx, String(Math.round(amount)), x, y, size, color, 1.4 - 0.4 * pop(t, at, 16));
   ctx.restore();
 }
 
@@ -67,12 +62,18 @@ function boss(ctx: Ctx, t: number): void {
 export function drawOverlay(ctx: Ctx, w: number, h: number, ms: number): void {
   const t = ms / 1000;
   if (t < AT.gameplay || t >= AT.end) return;
-  if (t >= AT.boss) return boss(ctx, t);
+  if (t >= AT.boss) {
+    boss(ctx, t);
+    // The last blow of the fight turns into the arena of the boss.
+    ctx.fillStyle = `rgba(255, 248, 220, ${fadeAfter(t, AT.boss, 0.25)})`;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
 
   // You are being beaten: the edges of the picture turn red with every hit.
   if (t > AT.melting - 0.7 && t < 25.5) {
     const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.18, w / 2, h / 2, h * 0.55);
-    g.addColorStop(0, "transparent");
+    g.addColorStop(0, "#c0101000");
     g.addColorStop(1, "#c01010");
     ctx.save();
     ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 14);
@@ -92,16 +93,15 @@ export function drawOverlay(ctx: Ctx, w: number, h: number, ms: number): void {
 
   if (t < 16.1) {
     ctx.globalAlpha = 1 - ramp(t, 15.95, 16.1);
-    bigText(ctx, "PERFECT", MIDDLE_X, 560, 120, "#ffe08a", pop(t, 14.9));
-    bigText(ctx, "COUNTER", MIDDLE_X, 690, 120, "#ffe08a", pop(t, 15.25));
+    bigText(ctx, "PERFECT", MIDDLE_X, 860, 120, "#ffe08a", pop(t, 14.9));
+    bigText(ctx, "COUNTER", MIDDLE_X, 990, 120, "#ffe08a", pop(t, 15.25));
     ctx.globalAlpha = 1;
   }
-  damage(ctx, damageOf(latest(YOU, AT.wrongHit)!, latest(RIVAL, AT.wrongHit)!), 620, AT.wrongHit, 18.35, t, 190, "#c9ccd6");
-  sparks(ctx, t, AT.rightHit, MIDDLE_X, 620, 60, 700, ["#ff7043", "#ffe08a", "#ffffff"]);
-  damage(ctx, damageOf(latest(YOU, AT.rightHit)!, latest(RIVAL, AT.rightHit)!), 620, AT.rightHit, 21.5, t, 300, GOOD);
+  damage(ctx, damageOf(latest(YOU, AT.wrongHit)!, latest(RIVAL, AT.wrongHit)!), 810, 540, AT.wrongHit, 18.35, t, 170, "#c9ccd6");
+  damage(ctx, damageOf(latest(YOU, AT.rightHit)!, latest(RIVAL, AT.rightHit)!), 775, 520, AT.rightHit, 21.5, t, 230, GOOD);
   if (t > AT.stamp && t < 21.5) {
     ctx.save();
-    ctx.translate(MIDDLE_X, 860);
+    ctx.translate(MIDDLE_X + 40, 790);
     ctx.rotate(-0.07);
     bigText(ctx, `x${(STRONG_DAMAGE_MULTIPLIER * STYLE_BONUS).toFixed(2)} DAMAGE`, 0, 0, 92, "#ffe08a", 2.2 - 1.2 * pop(t, AT.stamp, 16));
     ctx.restore();
