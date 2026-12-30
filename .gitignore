@@ -6,3 +6,5 @@ data
 exports
 # Rendered videos and stills, only for on this computer
 video/out
+# Voice-overs and recordings for the videos, only for on this computer
+video/public
