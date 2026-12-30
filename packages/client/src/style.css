@@ -2330,22 +2330,35 @@ button.trade-item:hover {
   text-decoration: underline;
 }
 
-/* Ten tables: the tabs wrap onto a second line. */
+/* Many tables: the tabs wrap onto a second line. */
 #admin .tabs {
   flex-wrap: wrap;
 }
 
 #admin .tabs button {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   font-size: 17px;
 }
 
-#admin tbody tr {
+#admin-averages h3 {
+  margin: 10px 0 2px;
+}
+
+#admin-averages td {
+  white-space: nowrap;
+}
+
+#admin-averages small {
+  color: #a8946a;
+  font-size: 13px;
+}
+
+#admin-rows tbody tr {
   cursor: pointer;
 }
 
-#admin tbody tr:hover,
-#admin tbody tr:focus-visible {
+#admin-rows tbody tr:hover,
+#admin-rows tbody tr:focus-visible {
   background: rgba(240, 207, 122, 0.14);
   outline: none;
 }
@@ -2405,6 +2418,7 @@ button.trade-item:hover {
   display: block;
   padding-top: 7px;
   color: #cdbd98;
+  white-space: pre-line;
 }
 
 #admin-fields small {

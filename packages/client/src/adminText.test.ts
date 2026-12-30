@@ -13,6 +13,11 @@ describe("admin window texts", () => {
     expect(["0", "59999", "3900000", "360000000"].map((ms) => cellText(ms, "duration"))).toEqual(["0h 0m", "0h 0m", "1h 5m", "100h 0m"]);
   });
 
+  it("shows a short duration in minutes and seconds, and a number with commas", () => {
+    expect(["0", "59999", "125000", ""].map((ms) => cellText(ms, "short"))).toEqual(["0m 0s", "1m 0s", "2m 5s", ""]);
+    expect(["123456", ""].map((n) => cellText(n, "number"))).toEqual(["123,456", ""]);
+  });
+
   it("tells which rows a page shows", () => {
     expect(pageText(0, 0)).toBe("No rows");
     expect(pageText(0, 3)).toBe("1–3 of 3");
@@ -29,6 +34,7 @@ describe("admin window texts", () => {
   it("sorts on a column: a new one ascending (times newest first), the same one the other way", () => {
     expect(nextSort(undefined, 2)).toEqual({ column: 2, desc: false });
     expect(nextSort(undefined, 4, "time")).toEqual({ column: 4, desc: true });
+    expect(nextSort(undefined, 4, "number")).toEqual({ column: 4, desc: true });
     expect(nextSort({ column: 2, desc: false }, 2)).toEqual({ column: 2, desc: true });
     expect(nextSort({ column: 2, desc: true }, 2)).toEqual({ column: 2, desc: false });
     expect(nextSort({ column: 2, desc: true }, 0)).toEqual({ column: 0, desc: false });

@@ -21,11 +21,12 @@ export const ADMIN_TABLES = [
   "friend_messages",
   "friend_reads",
   "chat_lines",
+  "crew_sessions",
 ] as const;
 export type AdminTable = (typeof ADMIN_TABLES)[number];
 
 /** Tables that can only be looked at and deleted from: what is in them is kept up by the game itself. */
-export const ADMIN_VIEW_ONLY: readonly AdminTable[] = ["board_deleted_versions", "friend_reads"];
+export const ADMIN_VIEW_ONLY: readonly AdminTable[] = ["board_deleted_versions", "friend_reads", "crew_sessions"];
 
 /** The longest version of the patch notes. */
 export const ADMIN_VERSION_MAX = 20;
@@ -44,9 +45,9 @@ export const YES_NO = ["no", "yes"] as const;
 
 /**
  * How a value is filled in. Every value is a text: "flags" are names with a comma between them,
- * "time" is in ms since 1970, "duration" in ms, "pin" is never sent to the client.
+ * "time" is in ms since 1970, "duration" (hours) and "short" (minutes) in ms, "pin" is never sent to the client.
  */
-export type AdminFieldKind = "text" | "area" | "json" | "number" | "choice" | "flags" | "pin" | "time" | "duration";
+export type AdminFieldKind = "text" | "area" | "json" | "number" | "choice" | "flags" | "pin" | "time" | "duration" | "short";
 
 export interface AdminField {
   name: string;
@@ -150,10 +151,38 @@ export const ADMIN_FIELDS: Record<AdminTable, readonly AdminField[]> = {
       note: 'E.g. {"kind":"system","text":"..."} or {"kind":"player","senderId":"...","name":"Alice","element":"fire","text":"..."}. The game shows changes after a restart of the server.',
     }),
   ],
+  crew_sessions: [
+    readOnly("id", "Id"),
+    readOnly("job", "Job"),
+    readOnly("started_at", "Began", "time"),
+    readOnly("duration_ms", "Took", "short"),
+    readOnly("players", "Players"),
+    readOnly("helpers", "Helpers of the server"),
+    readOnly("average_tempo", "Average tempo"),
+    readOnly("top_tempo", "Highest tempo"),
+    readOnly("good", "Went well"),
+    readOnly("bad", "Went wrong"),
+  ],
 };
 
+export interface AdminColumn {
+  label: string;
+  kind?: "time" | "duration" | "short" | "number";
+}
+
+/** The columns of the averages per crew job, above the list of crew_sessions. */
+export const ADMIN_CREW_AVERAGES: readonly AdminColumn[] = [
+  { label: "Job" },
+  { label: "Sessions" },
+  { label: "Different players" },
+  { label: "Average time", kind: "short" },
+  { label: "XP per hour", kind: "number" },
+  { label: "Best XP per hour", kind: "number" },
+  { label: "Average tempo" },
+];
+
 /** The columns of the list of every table. */
-export const ADMIN_LIST: Record<AdminTable, readonly { label: string; kind?: "time" | "duration" }[]> = {
+export const ADMIN_LIST: Record<AdminTable, readonly AdminColumn[]> = {
   characters: [{ label: "Name" }, { label: "Kind" }, { label: "Level" }, { label: "Coins" }, { label: "Map" }, { label: "In the game" }, { label: "Total play time", kind: "duration" }, { label: "Last saved", kind: "time" }],
   board_items: [{ label: "Id" }, { label: "Tab" }, { label: "Author" }, { label: "Title" }, { label: "Created", kind: "time" }],
   board_votes: [{ label: "Post id" }, { label: "Voter" }, { label: "Vote" }, { label: "Counts for" }],
@@ -164,6 +193,17 @@ export const ADMIN_LIST: Record<AdminTable, readonly { label: string; kind?: "ti
   friend_messages: [{ label: "Id" }, { label: "Sender" }, { label: "Receiver" }, { label: "Text" }, { label: "Created", kind: "time" }],
   friend_reads: [{ label: "Reader" }, { label: "Friend" }, { label: "Last read message id" }],
   chat_lines: [{ label: "Id" }, { label: "Kind" }, { label: "Name" }, { label: "Text" }],
+  crew_sessions: [
+    { label: "Began", kind: "time" },
+    { label: "Job" },
+    { label: "Players" },
+    { label: "Took", kind: "short" },
+    { label: "XP per hour", kind: "number" },
+    { label: "Tempo" },
+    { label: "Well" },
+    { label: "Wrong" },
+    { label: "Helpers" },
+  ],
 };
 
 /** The order of a list: by this column of ADMIN_LIST, ascending or descending. Without it: the last saved or newest first. */
@@ -189,8 +229,8 @@ export type AdminReply =
   /** First the own PIN. */
   | { type: "adminLocked" }
   | { type: "adminUnlocked" }
-  /** A page of a table: `cells` are the columns of ADMIN_LIST. `total`: how many rows there are. */
-  | { type: "adminRows"; table: AdminTable; search: string; page: number; sort?: AdminSort; total: number; rows: { key: string; cells: string[] }[] }
+  /** A page of a table: `cells` are the columns of ADMIN_LIST. `total`: how many rows there are. `averages`: only of crew_sessions, see ADMIN_CREW_AVERAGES. */
+  | { type: "adminRows"; table: AdminTable; search: string; page: number; sort?: AdminSort; total: number; rows: { key: string; cells: string[] }[]; averages?: string[][] }
   | { type: "adminRow"; table: AdminTable; key: string | null; values: AdminValues }
   | { type: "adminSaved"; table: AdminTable; key: string }
   | { type: "adminDeleted"; table: AdminTable }

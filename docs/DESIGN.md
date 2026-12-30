@@ -2903,15 +2903,20 @@ The attack on the village:
 ## Admin
 - A window for the developers (DEV_ACCOUNTS) to look at and change everything that is kept: every table of the database
   (the characters; the posts, votes and comments of the boards and the versions of deleted patch notes; the friend
-  requests, friendships, messages and what was read of them; the chat lines). Only in the game, also on the real server.
+  requests, friendships, messages and what was read of them; the chat lines; how the crew jobs went). Only in the game, also on the real server.
   The server checks every request.
 - First the PIN of the own account again, once per connection; wrong PINs count like wrong PINs when logging in.
 - A tab per table. The list shows 25 rows per page, the last saved or newest first, with a search field. A click on the
-  head of a column sorts the list on it (over all pages, also with a search): first ascending (times and durations:
-  the newest or longest first), a second click the other way; an arrow shows it. Numbers sort as numbers, names and
+  head of a column sorts the list on it (over all pages, also with a search): first ascending (times, durations and XP per hour:
+  the newest, longest or most first), a second click the other way; an arrow shows it. Numbers sort as numbers, names and
   texts without regard to capitals. Another tab starts in the usual order again. A click on a row
   opens its form: change it (only what was changed is sent), or delete it (a second click makes sure). "New row" makes
   one. A value that is not right is refused with what is wrong, and nothing of the change is saved.
+- Crew jobs: a row per session (when it began, the job, who played, how long it took, the XP per hour of a player, the average tempo,
+  what went well and wrong, and helpers of the server); its form shows the XP and time of every player. The search finds jobs and players.
+  Above it the average per job: sessions, different players, time, XP per hour, the best XP per hour of a player that was there for at
+  least a minute, and tempo. Longer sessions count for more, and sessions with a helper do not count. It can only be looked at and deleted
+  (with its players, e.g. after a test); a session is there once it ended.
 - Characters: the name, a new PIN (the PIN itself is never shown, nor its hash or the secret of a guest), coins, health
   (empty: full), the active element, the XP per element, the unlocked spells, the map and the place (empty: the player
   spawn; another map without a place: its player spawn), teleporting unlocked, the teleport scroll bought, and the

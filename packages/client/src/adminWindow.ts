@@ -1,4 +1,5 @@
 import {
+  ADMIN_CREW_AVERAGES,
   ADMIN_FIELDS,
   ADMIN_LIST,
   ADMIN_SEARCH_MAX,
@@ -36,6 +37,7 @@ export class AdminWindow {
   private pin = this.root.querySelector<HTMLInputElement>("#admin-pin")!;
   private search = this.root.querySelector<HTMLInputElement>("#admin-search")!;
   private rows = this.root.querySelector<HTMLElement>("#admin-rows")!;
+  private averages = this.root.querySelector<HTMLElement>("#admin-averages")!;
   private pages = this.root.querySelector<HTMLElement>("#admin-pages")!;
   private form = this.views.row as HTMLFormElement;
   private fields = this.root.querySelector<HTMLElement>("#admin-fields")!;
@@ -112,6 +114,7 @@ export class AdminWindow {
     this.unlocked = false;
     this.pin.value = "";
     this.rows.replaceChildren();
+    this.averages.replaceChildren();
     this.fields.replaceChildren();
     this.show("unlock");
   }
@@ -177,6 +180,7 @@ export class AdminWindow {
     if (fromStart) {
       this.page = 0;
       this.rows.replaceChildren();
+      this.averages.replaceChildren();
     }
     this.show("list");
     this.askList();
@@ -191,7 +195,7 @@ export class AdminWindow {
     this.askList();
   }
 
-  private drawList({ rows, total }: Extract<AdminReply, { type: "adminRows" }>): void {
+  private drawList({ rows, total, averages }: Extract<AdminReply, { type: "adminRows" }>): void {
     const columns = ADMIN_LIST[this.table];
     const head = element(
       "tr",
@@ -212,11 +216,24 @@ export class AdminWindow {
       return tr;
     });
     this.rows.replaceChildren(element("table", "", element("thead", "", head), element("tbody", "", ...body)));
+    this.averages.replaceChildren(...(averages ? this.averagesTable(averages) : []));
     this.pages.replaceChildren(
       ...(this.page > 0 ? [button("help-link", "‹ Previous", () => this.turnPage(-1))] : []),
       element("span", "", pageText(this.page, total)),
       ...(hasNextPage(this.page, total) ? [button("help-link", "Next ›", () => this.turnPage(1))] : []),
     );
+  }
+
+  /** The averages per crew job, above the sessions. */
+  private averagesTable(averages: string[][]): HTMLElement[] {
+    const head = element("tr", "", ...ADMIN_CREW_AVERAGES.map((c) => element("th", "", c.label)));
+    const body = averages.map((cells) => element("tr", "", ...cells.map((cell, i) => element("td", "", cellText(cell, ADMIN_CREW_AVERAGES[i]?.kind)))));
+    return [
+      element("h3", "", "Average per job"),
+      element("table", "", element("thead", "", head), element("tbody", "", ...body)),
+      element("small", "", "Per player, of all sessions without a helper of the server. Longer sessions count for more. Best: a player that was there for at least a minute."),
+      element("h3", "", "Sessions"),
+    ];
   }
 
   /** A click on the head of a column: sort on it, or the other way; from the first page. */

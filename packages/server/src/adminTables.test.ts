@@ -3,12 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import { ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, BOARD_TEXT_MAX, NEWS_TEXT_MAX, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@prymoris/shared";
+import { ADMIN_CREW_AVERAGES, ADMIN_LIST, ADMIN_PAGE_SIZE, ADMIN_TABLES, ADMIN_VIEW_ONLY, BOARD_TEXT_MAX, NEWS_TEXT_MAX, FRIEND_MESSAGE_MAX, FRELYORD_MAP, emptyExplored, explore, exploredToText, type AdminTable } from "@prymoris/shared";
 import { AdminError } from "./adminError";
 import { AdminTables } from "./adminTables";
 import { Board } from "./board";
 import { SqliteCharacterStore } from "./characterStore";
 import { SqliteChatStore } from "./chatStore";
+import { CrewStore } from "./crew/crewStore";
 import { Friends } from "./friends";
 import { parseProgress, type SavedProgress } from "./progress";
 
@@ -29,13 +30,14 @@ function setup() {
   const board = new Board(path, ["Dev"], now);
   const friends = new Friends(path, now);
   const chat = new SqliteChatStore(path);
+  const crew = new CrewStore(path);
   const renamed: [string, string][] = [];
   const onRenamed = (name: string, newName: string) => renamed.push([name, newName]);
   const tables = new AdminTables(path, { devAccounts: new Set(["Dev"]), fallbackElement: () => "fire", validPlace: () => true, isPlaying: () => false, onRenamed, now });
   const db = new DatabaseSync(path);
-  open.push(store, board, friends, chat, tables, db);
+  open.push(store, board, friends, chat, crew, tables, db);
   for (const name of ["Alice", "Bob", "Cy"]) store.create(name, "hash", progress());
-  return { store, board, friends, chat, tables, db, renamed };
+  return { store, board, friends, chat, crew, tables, db, renamed };
 }
 
 const progress = (changes: Partial<SavedProgress> = {}): SavedProgress => ({ ...parseProgress("{}", "fire"), ...changes });
@@ -45,12 +47,59 @@ describe("the admin tables", () => {
   it("have every table of the database", () => {
     const { db } = setup();
     const inDatabase = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[]).map((t) => t.name);
-    expect([...inDatabase].sort()).toEqual([...ADMIN_TABLES].sort());
+    // The players of a crew job are shown with its session.
+    expect(inDatabase.filter((t) => t !== "crew_session_players").sort()).toEqual([...ADMIN_TABLES].sort());
   });
 
   it("list every table, also when it is empty", () => {
     const { tables } = setup();
     for (const table of ADMIN_TABLES) expect(() => tables.list(table, "", 0)).not.toThrow();
+  });
+});
+
+describe("the admin tables: crew jobs", () => {
+  const session = { startedAt: 1000, durationMs: 120_000, helpers: 0, averageTempo: 4, topTempo: 6, good: 5, bad: 2 };
+  function withSessions() {
+    const all = setup();
+    all.crew.add({ ...session, job: "whip", players: [{ name: "Alice", xp: 4000, durationMs: 120_000 }, { name: "Bob", xp: 1000, durationMs: 30_000 }] });
+    all.crew.add({ ...session, job: "net", startedAt: 2000, players: [{ name: "Cy", xp: 1000, durationMs: 120_000 }] });
+    all.crew.add({ ...session, job: "whip", startedAt: 3000, durationMs: 360_000, averageTempo: 8, players: [{ name: "Alice", xp: 24_000, durationMs: 360_000 }] });
+    all.crew.add({ ...session, job: "whip", startedAt: 4000, helpers: 1, players: [{ name: "Bob", xp: 90_000, durationMs: 120_000 }] });
+    return all;
+  }
+
+  it("show who played which job, the newest first, and are found by job and by player", () => {
+    const { tables } = withSessions();
+    const { total, rows } = tables.list("crew_sessions", "", 0);
+    expect([total, rows.map((r) => r.key)]).toEqual([4, ["4", "3", "2", "1"]]);
+    expect(rows[3].cells).toEqual(["1000", "The Whip", "Alice, Bob", "120000", "120000", "4.0", "5", "2", "0"]);
+    expect(tables.list("crew_sessions", "long net", 0).rows.map((r) => r.key)).toEqual(["2"]);
+    expect(tables.list("crew_sessions", "alice", 0).rows.map((r) => r.key)).toEqual(["3", "1"]);
+    expect(tables.open("crew_sessions", "1")).toMatchObject({ job: "The Whip", players: "Alice: 4,000 XP in 120 s (120,000 per hour)\nBob: 1,000 XP in 30 s (120,000 per hour)", top_tempo: "6" });
+  });
+
+  it("sort on every column", () => {
+    const { tables } = withSessions();
+    ADMIN_LIST.crew_sessions.forEach((_, column) => expect(tables.list("crew_sessions", "", 0, { column, desc: true }).rows).toHaveLength(4));
+    expect(tables.list("crew_sessions", "", 0, { column: 4, desc: true }).rows.map((r) => r.key)).toEqual(["4", "3", "1", "2"]);
+  });
+
+  it("tell the average per job by time, without the sessions with a helper", () => {
+    const { tables } = withSessions();
+    const averages = tables.list("crew_sessions", "", 0).averages!;
+    for (const row of averages) expect(row).toHaveLength(ADMIN_CREW_AVERAGES.length);
+    // 29,000 XP in 510 s; the best is Alice in the long one; the tempo (4 * 2 + 8 * 6) / 8.
+    expect(averages.find(([job]) => job === "The Whip")).toEqual(["The Whip", "2", "2", "240000", "204706", "240000", "7.0"]);
+    expect(averages.find(([job]) => job === "Tusker")).toEqual(["Tusker", "0", "", "", "", "", ""]);
+    expect(tables.list("characters", "", 0).averages).toBeUndefined();
+  });
+
+  it("can only be looked at and deleted, with their players", () => {
+    const { tables, crew, db } = withSessions();
+    refused(() => tables.save("crew_sessions", "1", { good: "9" }));
+    tables.delete("crew_sessions", "1");
+    expect(crew.all()).toHaveLength(3);
+    expect(db.prepare("SELECT count(*) AS n FROM crew_session_players WHERE session_id = 1").get()).toEqual({ n: 0 });
   });
 });
 

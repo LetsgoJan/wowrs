@@ -29,6 +29,7 @@ describe("admin messages", () => {
       { type: "adminList", table: "characters", search: "", page: 0, sort: { column: 0 } },
       // Tables that can only be looked at and deleted from.
       { type: "adminSave", table: "friend_reads", key: null, values: {} },
+      { type: "adminSave", table: "crew_sessions", key: "1", values: {} },
       { type: "adminSave", table: "board_deleted_versions", key: "0.0.1", values: {} },
     ]) {
       expect(parseAdminRequest(msg)).toBeNull();

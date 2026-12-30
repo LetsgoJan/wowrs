@@ -52,6 +52,7 @@ import {
 import { openDatabase, rowId, transaction } from "./database";
 import { parseProgress, serializeProgress, type SavedProgress } from "./progress";
 import { parseQuests } from "./quests";
+import { CREW_LIST, CrewTables } from "./adminCrew";
 import { AdminError } from "./adminError";
 import { SOCIAL_LISTS, SocialTables, isSocialTable } from "./adminSocial";
 
@@ -122,29 +123,32 @@ const LISTS: Record<AdminTable, { columns: string; search: string[]; order: stri
   board_items: { columns: "*", search: ["id", "author", "title", "text"], order: "id DESC", sorts: ["id", "tab", "author", "title", "created_at"] },
   board_votes: { columns: "*", search: ["item_id", "voter"], order: "item_id DESC, voter", sorts: ["item_id", "voter", "vote", "weight"] },
   board_comments: { columns: "*", search: ["id", "item_id", "author", "text"], order: "id DESC", sorts: ["id", "item_id", "author", "text", "created_at"] },
+  crew_sessions: CREW_LIST,
   ...(Object.fromEntries(Object.entries(SOCIAL_LISTS).map(([table, list]) => [table, { columns: "*", ...list }])) as Record<keyof typeof SOCIAL_LISTS, { columns: string; search: string[]; order: string; sorts: string[] }>),
 };
 
 /**
  * Looks at and changes the rows of the database for the admin window (see Admin in docs/DESIGN.md).
  * Checks every value; who may ask, and the players that are in the game now, are up to AdminDesk.
- * The tables are made by SqliteCharacterStore and Board, so those come first.
+ * The tables are made by SqliteCharacterStore, Board and the other stores, so those come first.
  */
 export class AdminTables {
   private db: DatabaseSync;
   private options: AdminOptions;
   private now: () => number;
   private social: SocialTables;
+  private crew: CrewTables;
 
   constructor(path: string, options: AdminOptions) {
     this.db = openDatabase(path);
     this.options = options;
     this.now = options.now ?? Date.now;
     this.social = new SocialTables(this.db, this.now);
+    this.crew = new CrewTables(this.db);
   }
 
   /** A page of a table, in the order of `sort` (or the last saved or newest first), with ties in that order too. */
-  list(table: AdminTable, search: string, page: number, sort?: AdminSort): { total: number; rows: { key: string; cells: string[] }[] } {
+  list(table: AdminTable, search: string, page: number, sort?: AdminSort): { total: number; rows: { key: string; cells: string[] }[]; averages?: string[][] } {
     const { columns, search: searched, order, sorts } = LISTS[table];
     const where = search ? `WHERE ${searched.map((c) => `instr(lower(${c}), lower(?)) > 0`).join(" OR ")}` : "";
     const values = search ? searched.map(() => search) : [];
@@ -162,7 +166,11 @@ export class AdminTables {
         .all(...values, ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE)
         .map((row) => this.listRow(table, row));
     }
-    return { total, rows: rows.map(({ key, cells }) => ({ key, cells: cells.map((c) => shorten(String(c), ADMIN_CELL_MAX)) })) };
+    return {
+      total,
+      rows: rows.map(({ key, cells }) => ({ key, cells: cells.map((c) => shorten(String(c), ADMIN_CELL_MAX)) })),
+      ...(table === "crew_sessions" ? { averages: this.crew.averages() } : {}),
+    };
   }
 
   /** The values of one row, or null when it is not there (any more). */
@@ -189,6 +197,8 @@ export class AdminTables {
         return asValues(this.vote(key));
       case "board_comments":
         return asValues(this.comment(key));
+      case "crew_sessions":
+        return this.crew.open(key);
       default:
         return this.social.open(table, key);
     }
@@ -207,6 +217,8 @@ export class AdminTables {
       }
       case "board_comments":
         return { item_id: "", author: admin, text: "" };
+      case "crew_sessions":
+        return {};
       default:
         return this.social.blank(table, admin);
     }
@@ -224,6 +236,8 @@ export class AdminTables {
           return this.saveVote(key, values);
         case "board_comments":
           return this.saveComment(key, values);
+        case "crew_sessions":
+          throw new AdminError("This table can only be looked at and deleted from.");
         default:
           return { key: this.social.save(table, key, values), items: [] };
       }
@@ -262,6 +276,9 @@ export class AdminTables {
           this.db.prepare("DELETE FROM board_comments WHERE id = ?").run(row.id);
           return [row.item_id];
         }
+        case "crew_sessions":
+          this.crew.delete(key);
+          return [];
         default:
           this.social.delete(table, key);
           return [];
@@ -293,6 +310,8 @@ export class AdminTables {
         const row = raw as CommentRow;
         return { key: String(row.id), cells: [row.id, row.item_id, row.author, row.text, row.created_at] };
       }
+      case "crew_sessions":
+        return this.crew.listRow(raw);
       default:
         if (!isSocialTable(table)) throw new Error(`No list for ${table}`);
         return this.social.listRow(table, raw);
