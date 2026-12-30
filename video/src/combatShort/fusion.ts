@@ -1,5 +1,5 @@
 import { COMBAT_STYLES, ELEMENT_COLORS, ELEMENTS, elementCircle } from "@prymoris/shared";
-import { bigText, clamp01, elements, fadeAfter, glow, GOLD, mix, pop, ramp, shake, shockRing, sparks, token, triangle, type Ctx } from "./draw";
+import { bigText, clamp01, elements, fadeAfter, glow, GOLD, mix, pop, ramp, shake, shockRing, sparks, token, triangle, type Ctx } from "../shorts/draw";
 import { AT } from "./timing";
 
 /** The first part: the combat triangle and the circle of the elements become one, and 21 ways to fight come out of it. */

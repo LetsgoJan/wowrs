@@ -1,7 +1,7 @@
 import { GameCanvas } from "../GameCanvas";
 import { drawSymbolStone } from "../../../packages/client/src/altars";
-import { bigText, glow, random, type Ctx, type Point } from "./draw";
-import { drawFighter, type Look } from "./fighters";
+import { bigText, glow, random, type Ctx, type Point } from "../shorts/draw";
+import { drawFighter, type Look } from "../shorts/fighters";
 
 /** The thumbnail of the short: a fire mage against an ice ranger, from very close by. Everything that counts is in the middle 4:5. */
 

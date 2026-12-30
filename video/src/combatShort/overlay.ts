@@ -1,5 +1,5 @@
 import { ELEMENT_COLORS, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS } from "@prymoris/shared";
-import { BAD, bigText, fadeAfter, glow, GOOD, HEAVY, pop, ramp, shake, token, type Ctx } from "./draw";
+import { BAD, bigText, fadeAfter, glow, GOOD, HEAVY, pop, ramp, shake, token, type Ctx } from "../shorts/draw";
 import { damageOf } from "./rules";
 import { AT, BOSS_WEAKNESSES, RIVAL, YOU, type Fighter } from "./timing";
 

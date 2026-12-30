@@ -1,7 +1,7 @@
 import { ARENA_MIDDLE, WIRE_POSTS, gapWidth, type BallState, type BossScene, type Mark, type Wire, type WireBody } from "@prymoris/shared";
 import { SoloPicture } from "../../../packages/client/src/solo/soloView";
-import { fadeAfter, glow, ramp, type Ctx, type Point } from "./draw";
-import { drawChange, drawFighter, drawLoss, drawShots, flying, onPath, shotAt, shotThatHits, splash, type Look, type Path, type Shot } from "./fighters";
+import { fadeAfter, glow, ramp, type Ctx, type Point } from "../shorts/draw";
+import { drawChange, drawFighter, drawLoss, drawShots, flying, onPath, shotAt, shotThatHits, splash, type Look, type Path, type Shot } from "../shorts/fighters";
 import { AT, BOSS_WEAKNESSES } from "./timing";
 
 /** The last part of The Living Wire, with its three bodies at once, drawn by the game and moved by a script. */

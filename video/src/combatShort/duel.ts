@@ -1,7 +1,7 @@
 import type { Element } from "@prymoris/shared";
-import { drawArena } from "./arena";
-import { fadeAfter, ramp, type Ctx, type Point } from "./draw";
-import { drawChange, drawFighter, drawHealth, drawLoss, drawShots, onPath, shotAt, shotThatHits, splash, type Look, type Path, type Shot, type Swing } from "./fighters";
+import { drawArena } from "../shorts/arena";
+import { fadeAfter, ramp, type Ctx, type Point } from "../shorts/draw";
+import { drawChange, drawFighter, drawHealth, drawLoss, drawShots, onPath, shotAt, shotThatHits, splash, type Look, type Path, type Shot, type Swing } from "../shorts/fighters";
 import { damageOf } from "./rules";
 import { AT, RIVAL, YOU, type Fighter } from "./timing";
 

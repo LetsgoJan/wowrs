@@ -52,14 +52,17 @@ is ggml-small.en.bin from ggerganov/whisper.cpp on Hugging Face). If it is gone,
   buttons and cannot be zoomed in on.
 - Draw something new only when the game has nothing for it (a title, two diagrams that merge) or when it is too coarse from close by.
 - Numbers like damage are about what the game shows. What makes the story clearer or the picture stronger may be invented or exaggerated.
-- video/src/combatShort/ is the example: timing.ts (the times of the voice-over), arena.ts, fighters.ts and duel.ts (a scripted fight),
-  wireFight.ts (a boss), overlay.ts (text on top), Thumbnail.tsx. Reuse its parts; move what a second short needs out of that folder.
+- video/src/shorts/ has what every short can use: draw.ts (texts, light, sparks), fighters.ts (players and shots), arena.ts, EndCard.tsx. Move what a second short needs there.
+- The examples: video/src/combatShort/ (duel.ts: a scripted fight; wireFight.ts: a boss) and video/src/hourShort/ (hall.ts: a boss in its arena;
+  flight.ts: shots that hang still or fly back; captions.ts: the words of the voice, big, to read along). Each has timing.ts: the times of the voice-over.
+- Sounds and music: `node tools/soundtrack.mjs <folder> <out.wav>` mixes the voice with what sound.ts of the short tells, with the sounds of the game. Check with
+  voiceTakes that every word is still heard.
 - Every short is a composition of 1080x1920 at 60 fps in Root.tsx, drawn only from the time, so every render is the same.
 - Zoom in far: figures must be readable on a phone. Fighters above each other, not side by side. Keep the bottom fifth and the right
   edge free of anything important: the buttons of Shorts are there.
 
 ## 5. Check and render
-- `node tools/stills.mjs <Composition> <seconds> <seconds> ...` puts moments next to each other in out/stills/<Composition>.png. Look at every scene
+- `node tools/stills.mjs <Composition> <seconds> <seconds> ...` puts moments next to each other in out/stills/<Composition>.png (up to about 20 at once). Look at every scene
   and every switch: overlapping text, figures that are hard to see, grey glows, things that fall off the screen. Improve until it is right.
 - `npm run typecheck`, then `npx remotion render src/index.ts <Composition> out/<short>.mp4 --concurrency=6 --log=error`, in the background.
 - Check the size, the length and that there is sound. Send the video, say that you saw stills but no motion and heard nothing, and what the

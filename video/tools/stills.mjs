@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { VIDEO } from "./audio.mjs";
@@ -9,35 +8,17 @@ import { VIDEO } from "./audio.mjs";
 
 const require = createRequire(import.meta.url);
 const { bundle } = require("@remotion/bundler");
-const { selectComposition, renderStill, openBrowser } = require("@remotion/renderer");
+const { selectComposition, renderStill } = require("@remotion/renderer");
+const FPS = 60;
 
 const [id, ...moments] = process.argv.slice(2);
 if (!id || moments.length === 0) throw new Error("Usage: node tools/stills.mjs <composition> <seconds> ...");
-const folder = path.join(VIDEO, "out", "stills", id);
-rmSync(folder, { recursive: true, force: true });
-mkdirSync(folder, { recursive: true });
+const output = path.join(VIDEO, "out", "stills", `${id}.png`);
+mkdirSync(path.dirname(output), { recursive: true });
 
 const serveUrl = await bundle({ entryPoint: path.join(VIDEO, "src", "index.ts") });
-const browser = await openBrowser("chrome");
-const composition = await selectComposition({ serveUrl, id, puppeteerInstance: browser });
-let next = 0;
-async function drawRest() {
-  while (next < moments.length) {
-    const n = next++;
-    await renderStill({
-      composition,
-      serveUrl,
-      puppeteerInstance: browser,
-      frame: Math.round(Number(moments[n]) * composition.fps),
-      scale: 360 / composition.width,
-      output: path.join(folder, `${String(n).padStart(2, "0")}.png`),
-    });
-  }
-}
-await Promise.all([drawRest(), drawRest(), drawRest()]);
-await browser.close({ silent: true });
-execFileSync("powershell.exe", [
-  "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(VIDEO, "tools", "contactSheet.ps1"), "-Folder", folder, "-Out", `${folder}.png`,
-]);
-console.log(`${folder}.png`);
+const inputProps = { id, frames: moments.map((m) => Math.round(Number(m) * FPS)) };
+const composition = await selectComposition({ serveUrl, id: "Sheet", inputProps });
+await renderStill({ composition, serveUrl, inputProps, output, timeoutInMilliseconds: 120_000 });
+console.log(output);
 process.exit(0);
