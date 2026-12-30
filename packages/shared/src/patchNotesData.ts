@@ -224,5 +224,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-30",
     "title": "Seven new jobs to do together",
     "text": "Crew jobs\n- There are seven new jobs for two to four players, one for every element. You find their names on the map.\n- Go to the place with the right element active and press E to wait for others. When there are at least two of you, press E again to begin.\n- They are hard, and playing well pays: the better your crew works together, the faster it goes and the more XP you all get.\n- Mistakes slow your crew down, but you cannot die there. When you leave, you keep the XP you earned.\n\nThe jobs\n- The Long Net (water): catch the right fish with one net that you hold together.\n- Tusker (nature): lure a charging boar through dead trees, and save each other in time.\n- Two Waves (earth): split the rock with two blasts that meet exactly on the ore.\n- Two Hammers (lava): strike the notes in time. What the first smith hits, the next one has to play.\n- The Backburn (fire): burn a dry field as fast as you can, but not the huts.\n- The Whip (ice): swing each other around on a rope to saw blocks out of the ice.\n- Lantern Keepers (air): keep lanterns in the air while the wind keeps turning.\n\nThe world\n- There are two new places to find: The Firebreak in The Great Plain and The Black Pond in Frostpeak. They also count for the progression board.\n- You can now walk into the tunnel of the abandoned mine."
+  },
+  {
+    "version": "0.0.42",
+    "date": "2026-12-30",
+    "title": "See how everybody fights",
+    "text": "Fighting\n- Every player now holds a weapon that shows how they fight: a sword for melee, a bow for ranged and a staff for magic.\n- You see the element in the weapon too: in the glow of the sword, the tip of the arrow and the orb of the staff.\n- Players now look in the direction they shoot.\n\nProgression board\n- There are new goals for the solo bosses, for the jobs you do together and for the special items of bosses.\n- Some of the new goals ask for a crew that works really well together. Everybody in the crew gets them.\n\nWiki\n- The wiki now names all solo bosses, and tells which special item each boss can leave."
   }
 ];
