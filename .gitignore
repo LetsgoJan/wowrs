@@ -8,3 +8,5 @@ exports
 video/out
 # Voice-overs and recordings for the videos, only for on this computer
 video/public
+# The speech recognition for the voice-overs (see .claude/skills/promo-short), only for on this computer
+video/.cache

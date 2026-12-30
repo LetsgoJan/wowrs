@@ -68,6 +68,10 @@ TypeScript everywhere. Monorepo with npm workspaces.
 4. client/jobViews/<job>.ts + test: draw the minigame; call it from client/jobViews/index.ts.
 5. docs/DESIGN.md: the rules, and the job's row in the Jobs table.
 
+## Promotion
+Shorts and other promotion of the game follow the skill promo-short (.claude/skills/promo-short/SKILL.md), not the rules for building the game.
+Its code is in video/ and never changes the game: if a video needs something from packages/, import it. Ask before changing the game for a video.
+
 ## Architecture rules
 - The server is in charge: the client only sends input, the server decides the state.
 - Game rules and constants live in shared or server, never in the client.
