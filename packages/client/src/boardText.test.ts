@@ -58,8 +58,8 @@ describe("the texts of the news board", () => {
 });
 
 describe("the texts of a boss board", () => {
-  it("name the boss, but not what comes out of the Bone Pit", () => {
-    expect([boardTitle("hermit"), boardTitle("bones"), boardTitle("dev")]).toEqual(["The Tide Hermit: feedback", "The Bone Pit: feedback", "Dev board"]);
+  it("name the boss", () => {
+    expect([boardTitle("hermit"), boardTitle("bones"), boardTitle("dev")]).toEqual(["The Tide Hermit: feedback", "The Wrong Skeleton: feedback", "Dev board"]);
     expect([listName("boss:hour"), listName("implemented:hour")]).toEqual(["Feedback", "Implemented"]);
   });
 

@@ -63,7 +63,7 @@ describe("the details", () => {
   it("say how far it is", () => {
     expect(progressText(node("1,000", "Slayer").node)).toBe("140 / 1,000");
     expect(progressText(node("Dragon", "Bosses").node)).toBe("Not begun");
-    expect(progressText(node("Bosses", "Bosses").node)).toBe("0 of 3 done");
+    expect(progressText(node("Bosses", "Bosses").node)).toBe("0 of 8 done");
     expect(progressText(node("???", "Relics").node)).toBe("A secret");
   });
 });

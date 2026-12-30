@@ -1,4 +1,5 @@
 import {
+  BOSS_DROPS,
   DEEP_CRAWLER,
   DROWNED_SAILOR,
   HOMECOMING_SPOTS,
@@ -15,7 +16,7 @@ import {
   type Element,
 } from "@prymoris/shared";
 import type { Ball } from "./ball";
-import { BOSS_DROPS, dropBossItem } from "./bossDrops";
+import { dropBossItem } from "./bossDrops";
 import { touching } from "./combat";
 import { STEP } from "./fortyPacesState";
 import type { Battle } from "./battle";

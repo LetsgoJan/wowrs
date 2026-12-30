@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOSS_ITEMS, CREW_JOBS, SKELETON_COUNTERS, SKELETON_NAMES, SOLO_BOSSES, SOLO_BOSS_COUNTERS, SOLO_BOSS_NAMES, crewFeat, parseCounts,
   BOARD_LANDS, BOARD_PLACES, COINS_EARNED, ELEMENTS, FFA_STREAK, KILLABLE_NPCS, BOSSES, NO_MATCHES, PROGRESSION_BRANCHES, RANKINGS, TALISMAN_ITEMS, TILE_SIZE,
   allStyles, bestiaryOf, doneGoals, boardPlacesAt, emptyStyleXp, itemFeat, killCounter, parseFeats, perElement, placeFeat, placeNameAt, progressionCount, progressionTree, rankFeat, xpForLevel,
   type ProgressionFacts, type ProgressionNode,
@@ -51,13 +52,13 @@ describe("the progression board", () => {
     const feats = Object.fromEntries([
       ...[...BOARD_LANDS, ...BOARD_PLACES.map((p) => p.name)].map(placeFeat), ...RANKINGS.map((r) => rankFeat(r.id)),
       ...ELEMENTS.flatMap((e) => ["Helmet", "Armour", "Leggings", "Gloves", "Boots"].map((p) => `item:${e}${p}`)),
-      ...[...TALISMAN_ITEMS, "giantsRing" as const].map(itemFeat),
+      ...[...TALISMAN_ITEMS, ...BOSS_ITEMS, "giantsRing" as const].map(itemFeat),
       ...["easy", "normal", "hard", "Mountain Goat", "Harpy", "Snow Leopard", "Storm Spirit", "Mountain Troll", "Stone Golem"].map((n) => `bounty:${n}`),
     ].map((id) => [id, 1]));
     const jobs = ["fishing", "woodcutting", "mining", "smelting", "cooking", "iceSawing", "brewing"] as const;
     const all = progressionTree(facts({
-      styleXp: allStyles(perElement(xpForLevel(99))), feats: { ...feats, "ffa:wins": 100, "ffa:streak": 5, beatDev: 1 },
-      counts: { kills: 1e6, bounties: 100, [COINS_EARNED]: 1e6, ...Object.fromEntries(KILLABLE_NPCS.map((n) => [killCounter(n), 100])), ...Object.fromEntries(jobs.map((j) => [`job:${j}`, 1000])) },
+      styleXp: allStyles(perElement(xpForLevel(99))), feats: { ...feats, "ffa:wins": 100, "ffa:streak": 5, beatDev: 1, ...Object.fromEntries(CREW_JOBS.map((j) => [crewFeat(j), 8])) },
+      counts: { kills: 1e6, bounties: 100, [COINS_EARNED]: 1e6, ...Object.fromEntries([...KILLABLE_NPCS.map(killCounter), ...SOLO_BOSS_COUNTERS, ...SKELETON_COUNTERS].map((id) => [id, 100])), ...Object.fromEntries(jobs.map((j) => [`job:${j}`, 1000])) },
       tutorial: Object.fromEntries(jobs.map((j) => [j, { made: 5, handedIn: 5 }])), quest: "done", spells: ELEMENTS, teleport: true, bankSlots: 140,
       arena: { rating: 1700, wins: 100, losses: 0, draws: 0 }, matches: { duels: 50, duelWins: 50, stake: 10_000, streak: 10, underdog: 1, beatDev: 0, bestRating: 1700 },
     }));
@@ -81,6 +82,23 @@ describe("the progression board", () => {
     expect(all.kids.map((k) => k.now)).toEqual([1, 1, 1]);
     expect(all.kids.map((k) => k.kids[0].now)).toEqual([4, 3, 2]);
     expect(bounties.kids.map((k) => `${k.name} ${k.state}, ${k.kids[0].name} ${k.kids[0].state}`)).toEqual(["Top 100 done, 2× done", "Top 10 done, 2× done", "#1 done, 2× open"]);
+  });
+
+  it("has all bosses, also those to fight alone, and every skeleton of the Bone Pit", () => {
+    const bosses = sub(facts({ counts: { [killCounter(SOLO_BOSS_NAMES.bones)]: 2, [killCounter("The Crawler")]: 2 } }), "Bosses").kids;
+    expect(bosses.map((b) => b.name)).toEqual([...BOSSES, ...SOLO_BOSSES.map((b) => SOLO_BOSS_NAMES[b])]);
+    const skeleton = bosses.find((b) => b.name === SOLO_BOSS_NAMES.bones)!;
+    expect([skeleton.state, skeleton.kids.map((k) => k.now), skeleton.kids[0].npcs]).toEqual(["done", [1], SKELETON_NAMES.map((name) => ({ name, kills: name === "The Crawler" ? 2 : 0 }))]);
+    expect(parseCounts({ [killCounter("The Crawler")]: 2 })).toEqual({ [killCounter("The Crawler")]: 2 });
+    expect(sub(facts(), "Boss Items").kids).toHaveLength(BOSS_ITEMS.length);
+  });
+
+  it("has every crew job, and goes by the highest tempo", () => {
+    const f = facts({ feats: parseFeats({ [crewFeat("net")]: 6, [crewFeat("whip")]: 2, "crew:nothing": 3 }) });
+    expect(sub(f, "Crew Jobs").kids.filter((n) => n.state === "done").map((n) => n.name)).toEqual(["The Long Net", "The Whip"]);
+    const tempo = (name: string) => states(chain(sub(f, "Crew Tempo").kids.find((n) => n.name === name)!).slice(1));
+    expect(tempo("The Long Net")).toEqual(["4 done", "6 done", "8 open"]);
+    expect(tempo("The Whip")).toEqual(["4 busy", "6 locked", "8 locked"]);
   });
 
   it("does not tell what a secret is until it is found", () => {

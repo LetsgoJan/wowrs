@@ -25,10 +25,10 @@ export const BOARD_HINT = "Press {action} to read the dev board";
 export const NEWS_BOARD_PLACE = { x: tileCenter(1460), y: tileCenter(602), radius: 20 };
 export const NEWS_BOARD_HINT = "Press {action} to read the news board";
 
-/** What the feedback on each boss board is about. The Bone Pit does not tell what comes out of it. */
+/** What the feedback on each boss board is about. */
 export const BOSS_BOARD_NAMES: Record<BossBoard, string> = {
   hermit: SOLO_BOSS_NAMES.hermit,
-  bones: "The Bone Pit",
+  bones: SOLO_BOSS_NAMES.bones,
   wire: SOLO_BOSS_NAMES.wire,
   hour: SOLO_BOSS_NAMES.hour,
   dragon: "The Dragon",

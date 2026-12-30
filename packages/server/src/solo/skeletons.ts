@@ -1,4 +1,4 @@
-import { BONE_KINDS, type Bone, type BoneKind } from "@prymoris/shared";
+import { BONE_KINDS, SKELETON_NAMES, type Bone, type BoneKind } from "@prymoris/shared";
 
 /**
  * The secrets of the Bone Pit (see Solo bosses in docs/DESIGN.md): which creatures leave which bone, and which bones fit
@@ -37,14 +37,15 @@ export interface Skeleton {
   bones: readonly [BoneKind, BoneKind, BoneKind, BoneKind];
 }
 
-/** The skeletons that can be built. */
-export const SKELETONS: readonly Skeleton[] = [
-  { name: "The Battering Ram", bones: ["ram", "hooves", "hooves", "club"] },
-  { name: "The Rag Dragon", bones: ["jaw", "wings", "spring", "thorn"] },
-  { name: "The Old King", bones: ["crown", "arms", "hooves", "club"] },
-  { name: "The Crawler", bones: ["jaw", "claws", "many", "worm"] },
-  { name: "The Winter Bird", bones: ["beak", "wings", "spring", "thorn"] },
+/** The skeletons that can be built. Their names are no secret, their bones are. */
+const RECIPES: readonly Skeleton["bones"][] = [
+  ["ram", "hooves", "hooves", "club"],
+  ["jaw", "wings", "spring", "thorn"],
+  ["crown", "arms", "hooves", "club"],
+  ["jaw", "claws", "many", "worm"],
+  ["beak", "wings", "spring", "thorn"],
 ];
+export const SKELETONS: readonly Skeleton[] = SKELETON_NAMES.map((name, i) => ({ name, bones: RECIPES[i] }));
 
 /** The skeleton that these bones make, in any order, with the levels of its bones from head to tail. Null: they do not fit together. */
 export function skeletonOf(bones: readonly Bone[]): { skeleton: number; levels: number[] } | null {

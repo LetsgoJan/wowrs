@@ -5,7 +5,7 @@ import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { TIDE_WARDEN } from "./fortyPaces";
 import { JOB_IDS, type JobId } from "./jobs";
 import { NPC_TYPES } from "./npcs";
-import { SOLO_BOSSES, SOLO_BOSS_NAMES, type SoloBoss } from "./solo/arenas";
+import { SOLO_BOSSES, SKELETON_NAMES, SOLO_BOSS_NAMES } from "./solo/arenas";
 
 /**
  * The rankings of the leaderboard (see Leaderboard in docs/DESIGN.md). Some are counted while playing (the counters,
@@ -67,16 +67,10 @@ export const KILLABLE_NPCS: readonly string[] = [...new Set([...NPC_TYPES.map((t
 
 /** How often each solo boss was beaten; it counts when the fight is won (see SoloFight). */
 export const SOLO_BOSS_COUNTERS: readonly string[] = SOLO_BOSSES.map((boss) => killCounter(SOLO_BOSS_NAMES[boss]));
+/** How often each skeleton of the Bone Pit was beaten, for the progression board; every one also counts for The Wrong Skeleton. */
+export const SKELETON_COUNTERS: readonly string[] = SKELETON_NAMES.map(killCounter);
 /** The counters of all bosses, for BOSS_KILLS. */
 export const BOSS_COUNTERS: readonly string[] = [...BOSSES.map(killCounter), ...SOLO_BOSS_COUNTERS];
-
-/** The titles of the solo bosses. Two are not named: the game does not tell what comes out of the Bone Pit, nor what is hidden in the ice cave. */
-const SOLO_TITLES: Record<SoloBoss, string> = {
-  hermit: SOLO_BOSS_NAMES.hermit,
-  wire: SOLO_BOSS_NAMES.wire,
-  bones: "The Bone Pit",
-  hour: "A hidden boss",
-};
 
 /** All rankings that are shown, in the order of the list in the window. */
 export const RANKINGS: readonly RankingInfo[] = [
@@ -87,7 +81,7 @@ export const RANKINGS: readonly RankingInfo[] = [
   { id: KILLS, group: "Overall", title: "All kills" },
   { id: BOSS_KILLS, group: "Bosses", title: "All bosses" },
   ...BOSSES.map((name): RankingInfo => ({ id: killCounter(name), group: "Bosses", title: plural(name) })),
-  ...SOLO_BOSSES.map((boss): RankingInfo => ({ id: killCounter(SOLO_BOSS_NAMES[boss]), group: "Bosses", title: SOLO_TITLES[boss] })),
+  ...SOLO_BOSSES.map((boss): RankingInfo => ({ id: killCounter(SOLO_BOSS_NAMES[boss]), group: "Bosses", title: SOLO_BOSS_NAMES[boss] })),
   { id: BOUNTIES_DONE, group: "Bounties", title: "Total bounties" },
   ...BOUNTY_DIFFICULTIES.map((d): RankingInfo => ({ id: bountyCounter(d), group: "Bounties", title: `${d.charAt(0).toUpperCase()}${d.slice(1)} bounties` })),
   ...JOB_IDS.map((job): RankingInfo => ({ id: jobCounter(job), group: "Jobs", title: JOB_TITLES[job] })),
@@ -123,7 +117,7 @@ export function count(counts: Counts, id: string, amount = 1): void {
 /** Reads saved counters: only whole numbers above 0, of counters that exist. */
 export function parseCounts(raw: unknown): Counts {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
-  const counters = new Set([KILLS, DEATHS, COINS_EARNED, BOUNTIES_DONE, ...BOUNTY_DIFFICULTIES.map(bountyCounter), ...KILLABLE_NPCS.map(killCounter), ...SOLO_BOSS_COUNTERS, ...JOB_IDS.map(jobCounter)]);
+  const counters = new Set([KILLS, DEATHS, COINS_EARNED, BOUNTIES_DONE, ...BOUNTY_DIFFICULTIES.map(bountyCounter), ...KILLABLE_NPCS.map(killCounter), ...SOLO_BOSS_COUNTERS, ...SKELETON_COUNTERS, ...JOB_IDS.map(jobCounter)]);
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>).filter(
       ([id, n]) => counters.has(id) && typeof n === "number" && Number.isInteger(n) && n > 0,

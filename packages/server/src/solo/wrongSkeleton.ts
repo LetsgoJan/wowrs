@@ -18,7 +18,6 @@ import {
   type Element,
 } from "@prymoris/shared";
 import type { Ball, SoloChoice } from "../ball";
-import { SKELETON_DROPS } from "../bossDrops";
 import type { QuestWorld } from "../quests";
 import { Script, type Step } from "./script";
 import { SKELETONS } from "./skeletons";
@@ -143,9 +142,6 @@ export class WrongSkeleton extends SoloFight {
     else if (this.part === 2 && this.broken === 4) this.lastSkull();
   }
 
-  protected get drop() {
-    return SKELETON_DROPS[this.skeleton];
-  }
   protected get loserName() {
     return SKELETONS[this.skeleton].name;
   }

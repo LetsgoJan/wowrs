@@ -1,4 +1,4 @@
-import { REGEN_DELAY_MS, SOLO_BOSSES, SOLO_BOSS_NAMES, killCounter } from "@prymoris/shared";
+import { REGEN_DELAY_MS, SOLO_BOSSES, SKELETON_COUNTERS, SOLO_BOSS_NAMES, killCounter } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import type { SoloChoice } from "../ball";
 import { SoloArena, wakeWire } from "./testSolo";
@@ -69,5 +69,6 @@ it("counts every solo boss once for the leaderboard when it is beaten, under its
     (solo.battle as unknown as { win(text: string): void }).win("Won.");
     solo.run(500);
     expect([boss, solo.won, beaten()]).toEqual([boss, true, 1]);
+    if (boss === "bones") expect(SKELETON_COUNTERS.map((id) => solo.player!.counts?.[id] ?? 0).sort()).toEqual([0, 0, 0, 0, 1]);
   }
 });

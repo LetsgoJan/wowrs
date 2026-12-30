@@ -130,6 +130,108 @@ const PICTURES = {
     for (const y of [-0.75, 0.75]) s.poly([-0.78, y - 0.14, 0.78, y - 0.14, 0.78, y + 0.14, -0.78, y + 0.14], "#d8c084");
   },
   skull: (s) => skull(s),
+  /** A crab that wears a boat. */
+  hermit: (s) => {
+    for (const side of [-1, 1]) {
+      s.line([side * 0.3, -0.25, side * 0.68, -0.5], 0.16, "#d9623b");
+      s.circle(side * 0.7, -0.62, 0.24, "#e8794f");
+    }
+    s.poly([0, -0.6, 0.5, -0.1, 0.45, 0.65, 0, 0.95, -0.45, 0.65, -0.5, -0.1], WD);
+    s.line([0, -0.5, 0, 0.88], 0.1, PA);
+  },
+  /** Lightning between two posts. */
+  wire: (s) => {
+    for (const x of [-0.8, 0.8]) block(s, x - 0.12, -0.8, 0.24, 1.6, SD);
+    s.poly([0.12, -0.85, -0.42, 0.1, -0.06, 0.1, -0.16, 0.85, 0.42, -0.16, 0.06, -0.16], "#ffe066");
+  },
+  /** Two bones across each other. */
+  bones: (s) => {
+    for (const side of [-1, 1]) {
+      for (const [x, y] of [[-0.62, -0.78], [-0.8, -0.58], [0.62, 0.78], [0.8, 0.58]]) s.circle(side * x, y, 0.2, "#f1ead9");
+      s.line([side * -0.62, -0.6, side * 0.62, 0.6], 0.24, "#f1ead9");
+    }
+  },
+  /** Five skulls. */
+  fiveBones: (s) => {
+    for (const [x, y] of [[-0.55, -0.5], [0.55, -0.5], [-0.55, 0.5], [0.55, 0.5], [0, 0]]) skull(s, x, y, 0.5);
+  },
+  /** A clock of ice. */
+  hour: (s) => {
+    s.circle(0, 0, 0.95, GD);
+    s.circle(0, 0, 0.76, "#d5f1fb");
+    for (let i = 0; i < 12; i++) s.circle(Math.cos((i * Math.PI) / 6) * 0.62, Math.sin((i * Math.PI) / 6) * 0.62, 0.05, "#37474f");
+    s.line([0, 0, 0, -0.5], 0.1, "#37474f");
+    s.line([0, 0, -0.28, -0.2], 0.1, "#37474f");
+    s.circle(0, 0, 0.1, G);
+  },
+  /** Three little men together. */
+  crew: (s) => {
+    s.circle(0, 0, 0.95, PA);
+    man(s, -0.42, 0.2, "#1e63d6", 0.85);
+    man(s, 0.42, 0.2, "#43a047", 0.85);
+    man(s, 0, -0.38, "#e53935", 0.85);
+  },
+  tempo: (s) => {
+    s.poly([-0.95, 0.5, -0.8, -0.2, -0.4, -0.65, 0, -0.78, 0.4, -0.65, 0.8, -0.2, 0.95, 0.5], ST);
+    s.poly([0.35, -0.62, 0.78, -0.2, 0.92, 0.45, 0.5, 0.45, 0.42, 0.05, 0.16, -0.22], RED);
+    s.line([0, 0.4, 0.45, -0.3], 0.12, "#221a14");
+    s.circle(0, 0.4, 0.16, G);
+  },
+  net: (s) => {
+    s.circle(0, 0, 0.95, W);
+    for (const d of [-0.4, 0, 0.4]) {
+      s.line([d - 0.4, -0.55, d + 0.4, 0.55], 0.06, PA);
+      s.line([d + 0.4, -0.55, d - 0.4, 0.55], 0.06, PA);
+    }
+    s.ellipse(0, 0, 0.36, 0.18, "#f4a259");
+    s.poly([0.3, 0, 0.58, -0.18, 0.58, 0.18], "#f4a259");
+  },
+  /** The head of a boar, from the front. */
+  tusker: (s) => {
+    for (const side of [-1, 1]) s.poly([side * 0.35, -0.55, side * 0.8, -0.9, side * 0.72, -0.25], "#5b4030");
+    s.circle(0, -0.05, 0.72, "#7a5640");
+    s.ellipse(0, 0.35, 0.36, 0.26, "#c08d78");
+    for (const side of [-1, 1]) {
+      s.circle(side * 0.13, 0.35, 0.07, "#221a14");
+      s.circle(side * 0.3, -0.2, 0.09, "#221a14");
+      s.poly([side * 0.34, 0.5, side * 0.72, 0.1, side * 0.56, 0.62], "#f6f0dc");
+    }
+  },
+  /** Two waves that meet on the ore. */
+  waves: (s) => {
+    s.circle(0, 0, 0.95, SD);
+    for (const side of [-1, 1]) {
+      for (const r of [0.35, 0.65]) s.line(Array.from({ length: 7 }, (_, i) => { const a = -0.9 + i * 0.3; return [side * (Math.cos(a) * r - 0.75), Math.sin(a) * r]; }).flat(), 0.09, "#f3ead0");
+    }
+    s.poly([0, -0.6, 0.14, 0, 0, 0.6, -0.14, 0], G);
+  },
+  hammers: (s) => {
+    s.poly([-0.75, 0.2, 0.75, 0.2, 0.45, 0.5, 0.3, 0.9, -0.3, 0.9, -0.45, 0.5], "#6f7b82");
+    for (const side of [-1, 1]) {
+      s.line([side * 0.85, -0.1, side * 0.3, -0.5], 0.13, WD);
+      s.poly([side * 0.42, -0.85, side * 0.62, -0.6, side * 0.22, -0.2, side * 0.02, -0.45], "#b8c0c4");
+    }
+  },
+  backburn: (s) => {
+    s.poly([0, -0.95, 0.35, -0.35, 0.6, -0.5, 0.78, 0.3, 0.4, 0.85, -0.4, 0.85, -0.78, 0.3, -0.5, -0.25, -0.25, -0.1], "#e64a19");
+    s.poly([0.05, -0.25, 0.4, 0.35, 0.2, 0.8, -0.25, 0.8, -0.4, 0.35], "#ffb347");
+  },
+  /** Two on a rope on the ice. */
+  whip: (s) => {
+    s.circle(0, 0, 0.95, "#c9ecf8");
+    s.line([-0.5, 0.45, -0.1, 0.2, 0.15, -0.2, 0.5, -0.45], 0.1, "#b08a4e");
+    man(s, -0.5, 0.45, "#1e63d6", 0.8, -0.8);
+    man(s, 0.5, -0.45, "#e53935", 0.8, 2.3);
+  },
+  lantern: (s) => {
+    s.poly([-0.5, -0.75, 0.5, -0.75, 0.72, 0.1, 0.4, 0.65, -0.4, 0.65, -0.72, 0.1], "#f4a03a");
+    s.poly([-0.18, -0.75, 0.18, -0.75, 0.25, 0.1, 0.15, 0.65, -0.15, 0.65, -0.25, 0.1], "#ffd98a");
+    block(s, -0.4, 0.65, 0.8, 0.18, WD);
+  },
+  trophy: (s) => {
+    shield(s, WD);
+    skull(s, 0, -0.1, 0.75);
+  },
   target: (s) => {
     [["#e8dcc0", 0.95], [RED, 0.75], ["#e8dcc0", 0.52], [RED, 0.3]].forEach(([c, r]) => s.circle(0, 0, r as number, c as string));
     s.line([0, 0, 0.85, -0.85], 0.1, WD);

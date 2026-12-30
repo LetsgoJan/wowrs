@@ -1,12 +1,14 @@
 import { LEAGUES, PLACEMENT_MATCHES, isPlaced, rankedMatches, type ArenaRecord } from "./arenaMatches";
 import { ARMOUR_PIECES, armourItem } from "./armour";
 import { BANK_MAX_SLOTS } from "./bank";
+import { BOSS_DROPS } from "./bossItems";
 import { BOSSES } from "./bosses";
 import { BOUNTY_DIFFICULTIES } from "./bounties";
 import { COMBAT_STYLES, styleLevels, styleTotalLevel, type StyleXp } from "./combatStyles";
+import { CREW_INFO, CREW_JOBS, MAX_CREW, MIN_CREW, type CrewJobId } from "./crew/jobs";
 import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { ELEMENTS, type Element } from "./elements";
-import { BEAT_DEV, BOARD_BOUNTIES, BOARD_LANDS, BOARD_PLACES, FFA_STREAK, FFA_WINS, bountyFeat, itemFeat, placeFeat, rankFeat, type Feats, type MatchFeats } from "./feats";
+import { BEAT_DEV, BOARD_BOUNTIES, BOARD_LANDS, BOARD_PLACES, FFA_STREAK, FFA_WINS, bountyFeat, crewFeat, itemFeat, placeFeat, rankFeat, type Feats, type MatchFeats } from "./feats";
 import { ITEMS, type PlainItem } from "./inventory";
 import { JOB_NPCS } from "./jobStations";
 import { JOB_IDS, type JobId } from "./jobs";
@@ -14,6 +16,7 @@ import { MAX_LEVEL } from "./levels";
 import { NPC_TYPES } from "./npcs";
 import { BOUNTIES_DONE, COINS_EARNED, KILLABLE_NPCS, KILLS, RANKINGS, jobCounter, killCounter, plural, type Counts, type RankingGroup } from "./rankings";
 import { TALISMAN_ITEMS } from "./shop";
+import { SKELETON_NAMES, SOLO_BOSSES, SOLO_BOSS_NAMES } from "./solo/arenas";
 import { TUTORIAL_GOAL, type TutorialState } from "./tutorial";
 
 /**
@@ -125,7 +128,15 @@ const JOB_BOARD: Record<JobId, { item: PlainItem; does: string }> = {
   iceSawing: { item: "iceBlock", does: "Saw {n} ice blocks" },
   brewing: { item: "barrelOfAle", does: "Brew {n} barrels of ale" },
 };
-const bossIcon = (boss: string) => (boss === ELDERGROVE_ANCIENT ? "pic:ancient" : `npc:${boss}`);
+const soloOf = (boss: string) => SOLO_BOSSES.find((b) => SOLO_BOSS_NAMES[b] === boss);
+const bossIcon = (boss: string) => (boss === ELDERGROVE_ANCIENT ? "pic:ancient" : soloOf(boss) ? `pic:${soloOf(boss)}` : `npc:${boss}`);
+/** The bosses of the world, then those to fight alone. */
+const ALL_BOSSES: readonly string[] = [...BOSSES, ...SOLO_BOSSES.map((b) => SOLO_BOSS_NAMES[b])];
+/** "the Dragon", "The Tide Hermit". */
+const the = (boss: string) => (boss.startsWith("The ") ? boss : `the ${boss}`);
+const CREW_ICONS: Record<CrewJobId, string> = { net: "net", tusker: "tusker", waves: "waves", hammers: "hammers", backburn: "backburn", whip: "whip", lanterns: "lantern" };
+/** The tempos that the board asks for. A crew begins at 3, and who plays carelessly hardly gets higher; the maximum is 10. */
+const CREW_TEMPOS = [4, 6, 8] as const;
 
 /** The kinds of NPCs of an element for the Bestiary: all but the bosses and the Giant, who is there to be befriended, not defeated. */
 export function bestiaryOf(element: Element): readonly string[] {
@@ -169,10 +180,15 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }:
     ...BOUNTY_DIFFICULTIES.map((d) => goal(`${cap(d)} bounty`, "pic:target", `Finish ${d === "easy" ? "an" : "a"} ${d} bounty.`, hunted(d), 1)),
     ...BOARD_BOUNTIES.map((npc) => goal(npc, `npc:${npc}`, `Finish a bounty on ${plural(npc)}.`, hunted(npc), 1)),
   ];
-  const bosses = BOSSES.map((boss) => goal(boss, bossIcon(boss), `Defeat the ${boss}.`, did(kills(boss) > 0), 1));
+  // Which bones a skeleton is made of is a secret; which skeletons there are is not.
+  const skeletons = SKELETON_NAMES.map((name) => ({ name, kills: kills(name) }));
+  const allFive = goal("All five skeletons", "pic:fiveBones", "Build every skeleton at the Bone Pit once, and defeat it. Which bones they take is for you to find out.", skeletons.filter((s) => s.kills > 0).length, skeletons.length, { npcs: skeletons });
+  const bosses = ALL_BOSSES.map((boss) => goal(boss, bossIcon(boss), `Defeat ${the(boss)}.`, did(kills(boss) > 0), 1, {}, soloOf(boss) === "bones" ? [allFive] : []));
+  const crews = CREW_JOBS.map((job) => goal(CREW_INFO[job].name, `pic:${CREW_ICONS[job]}`, `Do good work in ${CREW_INFO[job].name}, a job of ${CREW_INFO[job].element} for ${MIN_CREW} to ${MAX_CREW} players.`, did((feats[crewFeat(job)] ?? 0) > 0), 1));
   const questState = quest === "done" ? "done" : quest === "started" ? "busy" : "open";
   return [
     group("sub", "Town Life", "pic:town", "The people of Driftmoor who can teach you a job.", town),
+    group("sub", "Crew Jobs", "pic:crew", "The jobs that you do together with other players.", crews),
     group("sub", "Quests", "pic:scroll", "The stories of the world.", [{ ...goal("Forty Paces", "item:gullLetter", "Finish the quest Forty Paces in Driftmoor Coast.", did(quest === "done"), 1), state: questState }]),
     group("sub", "Lands", "pic:map", "The lands around the town. A land is explored when you found every place in it.", lands),
     goal("Frelyord", "pic:portal", "Unlock teleporting to Frelyord with a teleport scroll of the Wizard.", did(teleport), 1, { kind: "sub" }, altars),
@@ -182,7 +198,7 @@ function explorer({ counts, feats, tutorial, quest, spells, teleport, unknown }:
   ];
 }
 
-function disciple({ styleXp, counts }: ProgressionFacts): ProgressionNode[] {
+function disciple({ styleXp, counts, feats }: ProgressionFacts): ProgressionNode[] {
   const levels = styleLevels(styleXp);
   const all = COMBAT_STYLES.flatMap((s) => ELEMENTS.map((e) => levels[s][e]));
   const at99 = all.filter((l) => l >= MAX_LEVEL).length;
@@ -199,9 +215,11 @@ function disciple({ styleXp, counts }: ProgressionFacts): ProgressionNode[] {
   while (last.kids.length > 0) last = last.kids[0];
   last.kids = steps(at99, [3, 7, 21], (n) => (n === all.length ? `Reach level ${MAX_LEVEL} in everything.` : `Reach level ${MAX_LEVEL} in ${n} of your ${all.length} levels.`), { name: (n) => `${n} × ${MAX_LEVEL}`, after: 1 });
   const base = COMBAT_STYLES.map((s) => group("group", "", `style:${s}`, `Your lowest ${s} level.`, steps(Math.min(...ELEMENTS.map((e) => levels[s][e])), [10, 25, 50, 75, MAX_LEVEL], (n) => `Reach level ${n} with ${s} in all seven elements.`, { after: 1 })));
-  const bosses = BOSSES.map((boss) => group("group", boss, bossIcon(boss), `How often you defeated the ${boss}.`, steps(counts[killCounter(boss)] ?? 0, [10, 50, 100], (n) => `Defeat the ${boss} ${n} times.`)));
+  const crews = CREW_JOBS.map((job) => group("group", CREW_INFO[job].name, `pic:${CREW_ICONS[job]}`, `The highest tempo of your crew in ${CREW_INFO[job].name}.`, steps(feats[crewFeat(job)] ?? 0, CREW_TEMPOS, (n) => `Reach tempo ${n} in ${CREW_INFO[job].name} with your crew.`)));
+  const bosses = ALL_BOSSES.map((boss) => group("group", boss, bossIcon(boss), `How often you defeated ${the(boss)}.`, steps(counts[killCounter(boss)] ?? 0, [10, 50, 100], (n) => `Defeat ${the(boss)} ${n} times.`)));
   return [
     group("sub", "Labour", "pic:hammer", "Work at the seven jobs.", jobs),
+    group("sub", "Crew Tempo", "pic:tempo", "How well your crews work together: the better they do, the higher the tempo.", crews),
     group("sub", "Total Level", "pic:bars", `All your ${all.length} levels together.`, steps(total, [100, 250, 500, 1000, 1500, all.length * MAX_LEVEL], (n) => `Reach a total level of ${num(n)}.`, { after: all.length })),
     group("sub", "Elements", "pic:elements", "Your level in every element and combat style.", elements),
     group("sub", "Highest Level", "pic:peak", "Your highest level.", highest),
@@ -246,10 +264,12 @@ function collector({ counts, feats, bankSlots, unknown }: ProgressionFacts): Pro
   const had = (item: PlainItem) => did((feats[itemFeat(item)] ?? 0) > 0);
   const armour = ELEMENTS.map((e) => goal(`${cap(e)} set`, `item:${e}Armour`, `Have all ${ARMOUR_PIECES.length} pieces of ${e} armour, not all at the same time.`, ARMOUR_PIECES.filter(({ piece }) => had(armourItem(e, piece))).length, ARMOUR_PIECES.length));
   const relic = (item: PlainItem, secret = false) => goal(ITEMS[item].name, `item:${item}`, `Have a ${ITEMS[item].name}.`, had(item), 1, { secret, unknown: unknown?.includes(itemFeat(item)) });
+  const bossItems = Object.entries(BOSS_DROPS).map(([boss, { item }]) => goal(ITEMS[item].name, `item:${item}`, `Have the ${ITEMS[item].name}. ${cap(the(boss))} can leave it.`, had(item), 1));
   return [
     group("sub", "High Scores", "pic:cup", "Your best places ever on the leaderboard.", highScores(feats)),
     group("sub", "Armoury", "pic:helmet", "The elemental armour that monsters drop.", armour),
     group("sub", "Relics", "item:natureTalisman", "The rarest things in the world.", [...TALISMAN_ITEMS.map((item) => relic(item)), relic("giantsRing", true)]),
+    group("sub", "Boss Items", "pic:trophy", "The special items that bosses leave.", bossItems),
     group("sub", "Fortune", "pic:coins", "Your coins and your bank.", [
       group("group", "Coins earned", "pic:coins", "The coins you earned.", steps(counts[COINS_EARNED] ?? 0, [1000, 10_000, 100_000, 1_000_000], (n) => `Earn ${num(n)} coins.`)),
       goal("Bank account", "pic:bank", "Open an account at the Banker.", did(bankSlots > 0), 1, {}, [goal("Every bank slot", "pic:chest", `Buy all ${BANK_MAX_SLOTS} slots of the bank.`, bankSlots, BANK_MAX_SLOTS, { locked: bankSlots === 0 })]),

@@ -44,8 +44,8 @@ describe("work objects", () => {
     }
   });
 
-  it("names the smithy, kitchen, brewery, bank, General Store, barracks, dev board, news board, boss boards and the roads of the signposts, the areas of the woodcutter, the quarry and the frozen lake, the crew jobs, and the places of the solo bosses that are no secret", () => {
+  it("names the smithy, kitchen, brewery, bank, General Store, barracks, dev board, news board, boss boards and the roads of the signposts, the areas of the woodcutter, the quarry and the frozen lake, the crew jobs, and the places of the solo bosses", () => {
     const texts = mapPlaceLabels(TOWN_MAP).map((l) => l.text).sort();
-    expect(texts).toEqual([...CREW_JOBS.map((job) => CREW_INFO[job].name), "Bank", "Barracks", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", ...Array(6).fill("Feedback"), "Frozen lake", "General Store", "Kitchen", "News board", "Quarry", "Smithy", "Stonecrown", "The Bone Pit", "The Living Wire (90)", "The Tide Hermit (50)", "Woodcutter"].sort());
+    expect(texts).toEqual([...CREW_JOBS.map((job) => CREW_INFO[job].name), "Bank", "Barracks", "Brewery", "Dev board", "Driftmoor Coast", "Eldergrove", ...Array(6).fill("Feedback"), "Frozen lake", "General Store", "Kitchen", "News board", "Quarry", "Smithy", "Stonecrown", "The Bone Pit", "The Living Wire (90)", "The Stopped Hour (100)", "The Tide Hermit (50)", "Woodcutter"].sort());
   });
 });

@@ -21,6 +21,9 @@ export const SOLO_BOSS_NAMES: Record<SoloBoss, string> = {
   hour: "The Stopped Hour",
 };
 
+/** What can be built at the Bone Pit, in the order of SKELETONS in the server: everybody may know these, but not out of which bones. */
+export const SKELETON_NAMES = ["The Battering Ram", "The Rag Dragon", "The Old King", "The Crawler", "The Winter Bird"] as const;
+
 /** The names of the balls that solo bosses are made of. */
 export const SOLO_BODIES: ReadonlySet<string> = new Set([...Object.values(SOLO_BOSS_NAMES), "Empty House", "Wire Ball", "Wire Spear", "Wire Plasma", "Wire Post", "Bone"]);
 

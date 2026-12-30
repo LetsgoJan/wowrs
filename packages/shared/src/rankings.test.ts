@@ -13,9 +13,8 @@ describe("the rankings", () => {
       [killCounter(ELDERGROVE_ANCIENT), "Eldergrove Ancients"],
       [killCounter(SOLO_BOSS_NAMES.hermit), "The Tide Hermit"],
       [killCounter(SOLO_BOSS_NAMES.wire), "The Living Wire"],
-      // The game does not tell these two names.
-      [killCounter(SOLO_BOSS_NAMES.bones), "The Bone Pit"],
-      [killCounter(SOLO_BOSS_NAMES.hour), "A hidden boss"],
+      [killCounter(SOLO_BOSS_NAMES.bones), "The Wrong Skeleton"],
+      [killCounter(SOLO_BOSS_NAMES.hour), "The Stopped Hour"],
     ]);
     expect(RANKINGS.filter((r) => r.group === "Bounties").map((r) => [r.id, r.title])).toEqual([
       [BOUNTIES_DONE, "Total bounties"],

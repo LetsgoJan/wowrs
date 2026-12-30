@@ -3,9 +3,9 @@ import { ELDERGROVE_ANCIENT } from "./eldergroveBoss";
 import { wears, type Equipment } from "./equipment";
 import { TIDE_WARDEN } from "./fortyPaces";
 import type { ItemType, PlainItem } from "./inventory";
-import { SOLO_BOSS_NAMES } from "./solo/arenas";
+import { SKELETON_NAMES, SOLO_BOSS_NAMES } from "./solo/arenas";
 
-/** The special items that bosses leave (see Boss items in docs/DESIGN.md): what they do while they are worn. Which boss leaves what is in the server. */
+/** The special items that bosses leave (see Boss items in docs/DESIGN.md): what they do while they are worn, and which boss leaves what. */
 
 export const BOSS_ITEMS = [
   "tomeOfFire",
@@ -63,17 +63,16 @@ export interface BossDrop {
   chance: number;
 }
 
-/**
- * What bosses leave, by name, that everybody may know. What the skeletons of the Bone Pit and the hidden Stopped Hour
- * leave is only in the server: players find that out themselves.
- */
-export const KNOWN_BOSS_DROPS = {
+/** What bosses leave, by name. The skeletons of the Bone Pit cost four bones, so they leave it more often. */
+export const BOSS_DROPS: Readonly<Record<string, BossDrop>> = {
   Dragon: { item: "tomeOfFire", chance: 1 / 200 },
   [TIDE_WARDEN]: { item: "wardensShield", chance: 1 / 80 },
   [ELDERGROVE_ANCIENT]: { item: "heartwoodBow", chance: 1 / 5 },
   [SOLO_BOSS_NAMES.hermit]: { item: "borrowedShell", chance: 1 / 25 },
   [SOLO_BOSS_NAMES.wire]: { item: "stormcallerStaff", chance: 1 / 25 },
-} as const satisfies Record<string, BossDrop>;
+  [SOLO_BOSS_NAMES.hour]: { item: "timeStopper", chance: 1 / 25 },
+  ...Object.fromEntries((["ramheadMaul", "ragCoat", "hollowCrown", "crawlerBoots", "winterFeather"] as const).map((item, i) => [SKELETON_NAMES[i], { item, chance: 1 / 3 }])),
+};
 
 export function isBossItem(item: ItemType): item is BossItem {
   return (BOSS_ITEMS as readonly ItemType[]).includes(item);

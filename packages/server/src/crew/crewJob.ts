@@ -1,4 +1,4 @@
-import { CREW_INFO, CREW_MAPS, CREW_RULES_MS, MAX_TEMPO, MIN_TEMPO, worldSize, type CrewJobId, type CrewPoint, type SceneOf } from "@prymoris/shared";
+import { crewFeat, CREW_INFO, CREW_MAPS, CREW_RULES_MS, MAX_TEMPO, MIN_TEMPO, worldSize, type CrewJobId, type CrewPoint, type SceneOf } from "@prymoris/shared";
 import { addXp, type Ball } from "../ball";
 import type { Quest, QuestWorld } from "../quests";
 
@@ -115,6 +115,7 @@ export abstract class CrewJob<J extends CrewJobId = CrewJobId> implements Quest 
     const xp = Math.round((points * XP_PER_POINT[this.kind] * this.tempo) / NORMAL_TEMPO);
     if (xp <= 0) return 0;
     this.xp += xp;
+    this.noteTempo();
     for (const p of this.crew) {
       const got = this.gotBy(p);
       const part = this.limit(p.name, xp);
@@ -134,6 +135,16 @@ export abstract class CrewJob<J extends CrewJobId = CrewJobId> implements Quest 
 
   protected raise(steps: number): void {
     this.tempo = between(this.tempo + steps, MIN_TEMPO, MAX_TEMPO);
+    if (steps > 0 && this.xp > 0) this.noteTempo();
+  }
+
+  /** Everybody that is there reached this tempo with its crew, for the progression board. */
+  private noteTempo(): void {
+    const feat = crewFeat(this.kind);
+    for (const p of this.crew) {
+      const feats = (p.feats ??= {});
+      feats[feat] = Math.max(feats[feat] ?? 0, Math.floor(this.tempo));
+    }
   }
 
   protected tell(text: string, good = true): void {

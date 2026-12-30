@@ -5,6 +5,7 @@ import {
   type BossDrop,
   elementDamageMultiplier,
   insideArena,
+  BOSS_DROPS,
   killCounter,
   perElement,
   styleDamageMultiplier,
@@ -20,7 +21,7 @@ import {
   type Sting,
 } from "@prymoris/shared";
 import type { Ball, WardedHit } from "../ball";
-import { BOSS_DROPS, dropBossItem } from "../bossDrops";
+import { dropBossItem } from "../bossDrops";
 import type { Battle } from "../battle";
 import { armourMultiplier } from "../combat";
 import type { QuestWorld } from "../quests";
@@ -146,7 +147,7 @@ export abstract class SoloFight implements Battle {
 
   /** What the boss can leave, and its name in the message about it. */
   protected get drop(): BossDrop | undefined {
-    return BOSS_DROPS[this.name];
+    return BOSS_DROPS[this.loserName];
   }
   protected get loserName(): string {
     return this.name;
@@ -163,6 +164,8 @@ export abstract class SoloFight implements Battle {
     if (player) {
       player.footing = 1;
       count((player.counts ??= {}), killCounter(this.name));
+      // A skeleton counts under its own name too.
+      if (this.loserName !== this.name) count(player.counts, killCounter(this.loserName));
     }
     this.world.tell(this.playerId, { type: "questNews", text });
     if (player) dropBossItem(this.world, this.loserName, this.drop, [player]);

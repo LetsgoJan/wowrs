@@ -1,4 +1,4 @@
-import { PROGRESSION_BRANCHES, progressionCount, progressionTree, type Element, type ProgressionNode, type ProgressionState, type ServerMessage } from "@prymoris/shared";
+import { SKELETON_NAMES, PROGRESSION_BRANCHES, progressionCount, progressionTree, type Element, type ProgressionNode, type ProgressionState, type ServerMessage } from "@prymoris/shared";
 import { button, element } from "./dom";
 import { BRANCH_COLORS, BoardDrawing, colorOf, type BoardView } from "./progressionDrawing";
 import { drawProgressionIcon } from "./progressionIcons";
@@ -251,7 +251,7 @@ export class ProgressionWindow {
 function npcList(npcs: readonly { name: string; kills: number }[], own: Element): HTMLElement {
   const list = element("ul", "progression-npcs");
   for (const { name, kills } of npcs) {
-    list.append(element("li", kills > 0 ? "defeated" : "", iconCanvas(`npc:${name}`, 30, own), element("span", "", name), element("small", "", kills > 0 ? `✓ ${kills.toLocaleString("en-US")}` : "Not yet")));
+    list.append(element("li", kills > 0 ? "defeated" : "", iconCanvas((SKELETON_NAMES as readonly string[]).includes(name) ? "pic:bones" : `npc:${name}`, 30, own), element("span", "", name), element("small", "", kills > 0 ? `✓ ${kills.toLocaleString("en-US")}` : "Not yet")));
   }
   return list;
 }

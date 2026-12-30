@@ -861,7 +861,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   | The Living Wire | an iron rod on the rock near Thunder Peak | hold E for 3 seconds |
   | The Stopped Hour | the dark ice cave under the glacier of Frostpeak | hold E for 3 seconds |
 
-- The Stopped Hour is hidden: its name only shows to who stands in front of the cave. Before it snowflakes hang still in the air, the edge of a bronze ring shows under the ice,
+- Before the cave of The Stopped Hour snowflakes hang still in the air, the edge of a bronze ring shows under the ice,
   and from far away something ticks, until somebody comes close.
 - Won: 3 seconds later the player is back where it began, and can begin again at once. Dead: as always, to the town. Who leaves the game has lost, but is not dead, and
   is back where the fight began.
@@ -893,7 +893,8 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 - Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. In the water a player walks at 70% speed.
 
 **The Wrong Skeleton** is built by the player, out of the bones of creatures.
-- What bones there are, which creatures leave them and what can be built with them is a secret, that players find out and share with each other. The game never tells it: not in a window,
+- The recipes are a secret, that players find out and share with each other: what bones there are, which creatures leave them and which bones make which skeleton. The names of the five skeletons and what they
+  leave are no secret. The game never tells a recipe: not in a window,
   a hint, the news or the patch notes. The two lists are only in the server (solo/skeletons.ts), not in the client.
 - Every normal creature has one kind of bone (13 kinds; the Giant, the creatures of quests and those of the Eldergrove Ancient have none). It leaves that bone 1 in 50 times, with its own level, to a random one of the
   players that fought it.
@@ -903,7 +904,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   "Put them together" tries it, and the order does not matter. If they do not fit, nothing happens and the player keeps them. If they fit, the bones are gone, whether the player wins or not.
 - Only five skeletons can be built, each out of four bones: a head, a front, a back and a tail.
 
-  | Skeleton (secret) | Bones | How hard |
+  | Skeleton | Bones (secret) | How hard |
   |---|---|---|
   | The Battering Ram | ram skull, sturdy legs (2), club | easy |
   | The Rag Dragon | long jaw, bone wings, spring legs, thorns | normal |
@@ -1837,8 +1838,8 @@ combat style. Armour does nothing yet and is not shown.
     It fits in the window without scrolling on a laptop screen.
   - Wiki: a list of topics. A click on one shows exactly how that works, with tables (all
     elements, jobs, altars, equipment and creatures); a link goes back to the list, another one to the next topic. The numbers come
-    from the game rules. It does not give away the solutions of a quest, nor what is a secret: the pets, the bones and the hidden bosses. Of the
-    solo bosses it only names The Tide Hermit and The Living Wire.
+    from the game rules. It does not give away the solutions of a quest, nor what is a secret: the pets, and the recipes of the skeletons at the Bone Pit. It names
+    all solo bosses, the five skeletons and what they leave.
     The topic Equipment shows all talismans with the chance of one per bounty, and elemental armour with its drop rates, but leaves out the Giant's Ring.
 
 ### Tutorial tasks
@@ -2135,7 +2136,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   | Winter Feather | amulet | The Winter Bird | 1 in 3 | ranged hits make a creature 20% slower for 2 seconds; not a boss, and it does not add up |
 
 - One of the players who fought the boss gets it, chosen at random, in the same way as elemental armour. The skeletons leave it more often, because they cost four bones.
-- What the skeletons and The Stopped Hour leave is a secret: not in the help, the news or the patch notes. The help says that other bosses may have something too.
+- What every boss leaves is in the wiki, also of the skeletons and The Stopped Hour.
 - With balanced levels in the arena they do nothing, like talismans.
 - The times until an item works again go on when it is taken off or the player dies, and are saved.
 - Tome of Fire: what still burns is not lost with a new hit, and the 4 seconds begin again. It gives XP like the hits. It goes out when the fight is over (the creature reset, or the player is gone or in the town).
@@ -2755,13 +2756,13 @@ The attack on the village:
   Feedback, where everybody with an account posts, and Implemented, for the posts of this board that are in the game now.
   Each board has its own posts; none of them show on the dev board. The title of the window is "The Tide Hermit: feedback".
 - It is a dark wooden board with a skull between two notes (radius 14), that blocks movement, with "Feedback" above it. Only the hint names
-  the boss ("Press E to read the feedback on The Stopped Hour"), so what is hidden stays hidden until somebody stands in front of it. They are not on the world map.
+  the boss ("Press E to read the feedback on The Stopped Hour"). They are not on the world map.
 - Where they stand:
 
   | Board | Where |
   |---|---|
   | The Tide Hermit | on the sand, south-west of the upside-down boat |
-  | The Bone Pit | west of the pit; it does not name The Wrong Skeleton |
+  | The Wrong Skeleton | west of the pit |
   | The Living Wire | south-east of the iron rod |
   | The Stopped Hour | on the ice, west of the cave |
   | The Dragon | south of the way into its nest, further away than it notices players |
@@ -2799,8 +2800,7 @@ The attack on the village:
   - Bosses: All bosses (the kills of every boss together, also those from before this group came), then one for
     every boss: "Dragons", and "Tide Wardens": how often the player beat the Tide Warden (see Forty Paces), also when it
     was summoned, and "Eldergrove Ancients". Boss kills also count in All kills. Then how often each solo boss was beaten (see Solo bosses): "The Tide Hermit",
-    "The Living Wire", "The Bone Pit" (The Wrong Skeleton: the game does not tell what comes out of the pit) and
-    "A hidden boss" (The Stopped Hour, whose name is only known at its cave).
+    "The Living Wire", "The Wrong Skeleton" (all five skeletons together) and "The Stopped Hour".
   - Bounties: Total bounties, Easy bounties, Normal bounties and Hard bounties: those the Captain paid for.
   - Jobs: Fish caught, Logs chopped, Ore mined, Bars smelted, Meat cooked, Ice blocks sawn and Ale brewed: the
     successful attempts.
@@ -2852,9 +2852,9 @@ The attack on the village:
       Guardian, Forgotten Graves, Goblin Village, Boar Wallow, Scorched Grove, The Treehouses, Castaway Island, Broken Galleon and a secret (the
       overgrown statues).
     - Delta Marsh: Stilt Village, Sunken Temple, Crocodile Bank and Kraken's Deep.
-    - The Great Plain: Lone Oak, Sleeping Stones, Nomad Camp, Net Mender, Treasure Island and Dragon Bones.
+    - The Great Plain: The Firebreak, Lone Oak, Sleeping Stones, Nomad Camp, Net Mender, Treasure Island and Dragon Bones.
     - Stonecrown: The Ruin, Mountain Lake, Abandoned Mine, The Pass Gate, Hall of the Mountain King and Thunder Peak.
-    - Frostpeak: The Glacier, The Fortress, The City Gate, Crystal Cave, Mammoth Graveyard, The Giant's Throne, Hot Spring and Archers' Lookout.
+    - Frostpeak: The Black Pond, The Glacier, The Fortress, The City Gate, Crystal Cave, Mammoth Graveyard, The Giant's Throne, Hot Spring and Archers' Lookout.
     - Fire Lands: Obsidian Spires, Geyser Field, Old Forge, Phoenix' Nest, Burnt Village and a secret (the dragon's nest).
     - Lava Lands: Titans' Arena, Sleeping Colossus and a secret (the obsidian altar).
     Who found The Swamp, that is gone, has set foot in the Delta Marsh.
@@ -2864,19 +2864,24 @@ The attack on the village:
     often each was defeated or "Not yet".
   - The Hunt: the first bounty, the first easy, normal and hard one, and a bounty of each of six kinds of the mountains (Mountain Goat, Harpy, Snow Leopard,
     Storm Spirit, Mountain Troll and Stone Golem).
-  - Bosses: the Dragon, the Tide Warden and the Eldergrove Ancient.
+  - Crew Jobs: good work in each of the seven crew jobs (see Crew jobs).
+  - Bosses: the Dragon, the Tide Warden, the Eldergrove Ancient and the four solo bosses, each once. After The Wrong Skeleton: all five skeletons; choosing it
+    lists them, with how often each was defeated (counted since this goal came). Which bones they take is not told.
 - Disciple (get better):
   - Labour: each job done 100, 500 and 1,000 times.
+  - Crew Tempo: tempo 4, 6 and 8 with a crew in every crew job. It rewards playing well, not playing often: a crew begins at 3, and careless crews hardly get higher.
+    Everybody who is there when the crew reaches it gets it.
   - Total Level: 100, 250, 500, 1,000, 1,500 and 2,079 (everything at 99).
   - Elements: level 25, 50, 75 and 99 in every element with every combat style.
   - Highest Level: 25, 50, 75, 90 and 99, then level 99 in 3, 7 and all 21 levels.
   - Base Level: the lowest level of the seven elements, per combat style: 10, 25, 50, 75 and 99.
-  - Slayer: 100, 1,000 and 10,000 kills, 10, 50 and 100 bounties, and each boss 10, 50 and 100 times.
+  - Slayer: 100, 1,000 and 10,000 kills, 10, 50 and 100 bounties, and each boss 10, 50 and 100 times, also the solo bosses (all skeletons together).
 - Collector (have it all):
   - High Scores: how many rankings of the leaderboard the player was in the top 100, the top 10 and the first of; for all rankings
     together (1, 5, 10 and 25 times a top 100; 1, 3, 5 and 10 times a top 10 and a first place) and per group (1, 3 and 5
     times; Bounties, which has four rankings: 1, 2 and 4 times; Other, which has three: 1, 2 and 3 times). The best place ever counts: it stays when the player drops again.
   - Armoury: per element all five pieces of armour. Relics: the talisman of every element, and a secret (the Giant's Ring).
+    Boss Items: the special item of every boss (see Boss items).
     An item counts once the player had it, however it got it (also from a trade), and stays when it is gone.
   - Fortune: 1,000, 10,000, 100,000 and 1,000,000 coins earned (see Leaderboard); a bank account, and all its 140 slots.
 - Gladiator (fight players in the arena):
@@ -2889,7 +2894,7 @@ The attack on the village:
     a higher rating, and Beat the Dev: defeat StressLess, in any mode of the arena.
 - The server keeps what it needs and saves it with the character. What was kept before the board came counts too: levels, kills, jobs, coins, spells, the
   bank, the matches in the arena, and items the player still has. Places, kinds of bounties, places on the leaderboard and free
-  for alls count from then on. The places on the leaderboard are looked at every 30 seconds while the player is in the game, and when it opens
+  for alls count from then on. The tempo of crew jobs and the kinds of skeletons count since they are on the board. The places on the leaderboard are looked at every 30 seconds while the player is in the game, and when it opens
   the board. Developers are not on the leaderboard, so they have no High Scores.
 - Reaching a goal: whoever reaches a goal of the board gets a popup at the top of the screen, for every goal, with a sound: "Goal reached!", its picture and name, and what had to be done,
   in the color of its branch. It shows for 5 seconds, over the windows, and clicks go through it. At most two show at the same time; the others follow. The server

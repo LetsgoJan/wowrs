@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle, MAPS, npcStyle } from "@prymoris/shared";
+import { BONES, COMBAT_STYLES, ELEMENTS, ITEM_TYPES, NPC_TYPES, STRONG_DAMAGE_MULTIPLIER, STYLE_BONUS, elementDamageMultiplier, equipmentSlotOf, styleDamageMultiplier, elementCircle, MAPS, npcStyle } from "@prymoris/shared";
 import { isAncientBoss } from "./ancientBoss";
 import { CREATURE_PLACES, HELP_TOPICS, SUMMARY_PLACES, direction, specials, styleCircle } from "./helpText";
 import { npcDrawing } from "./npcSprites";
@@ -41,9 +41,9 @@ describe("the topics", () => {
     expect(topic("Spells and altars")).toMatch(/"Earth"},"West"/);
   });
 
-  it("show all equipment with its drop rate, except the secrets: the Giant's Ring and what the hidden bosses leave", () => {
+  it("show all equipment with its drop rate, except a secret: the Giant's Ring", () => {
     const equipment = topic("Equipment");
-    const SECRET: readonly string[] = ["giantsRing", "timeStopper", "ramheadMaul", "ragCoat", "hollowCrown", "crawlerBoots", "winterFeather"];
+    const SECRET: readonly string[] = ["giantsRing"];
     for (const item of SECRET) expect(JSON.stringify(HELP_TOPICS), item).not.toContain(item);
     for (const item of ITEM_TYPES.filter((i) => equipmentSlotOf(i) && !SECRET.includes(i))) expect(equipment, item).toContain(`{"item":"${item}"}`);
     expect(equipment).not.toMatch(/giantsRing|Giant's Ring/);
@@ -76,9 +76,10 @@ describe("the topics", () => {
     for (const t of NPC_TYPES) expect(creatures, t.name).toMatch(new RegExp(`"text":"${t.name}"},{"icon":{"element":"\\w+"},"text":"[^"]+"},{"icon":{"style":"${npcStyle(t)}"}`));
   });
 
-  it("keep the secrets: the pets, the bones and the hidden bosses", () => {
-    expect(JSON.stringify(HELP_TOPICS)).not.toMatch(/\bpets?\b|Bone Pit|Wrong Skeleton|Stopped Hour|bone bank/i);
-    expect(topic("Bosses to fight alone")).toMatch(/The Tide Hermit.*The Living Wire/);
+  it("keep the secrets: the pets, and which bones there are at the Bone Pit", () => {
+    expect(JSON.stringify(HELP_TOPICS)).not.toMatch(/\bpets?\b/i);
+    for (const { name } of Object.values(BONES)) if (name !== "Claws" && name !== "Club") expect(topic("Bosses to fight alone")).not.toContain(name);
+    expect(topic("Bosses to fight alone")).toMatch(/The Tide Hermit.*The Wrong Skeleton.*The Living Wire.*The Stopped Hour.*The Battering Ram/);
   });
 
   it("name directions as on the screen, where down is south", () => {

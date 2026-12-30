@@ -1,20 +1,8 @@
-import { ITEMS, KNOWN_BOSS_DROPS, SOLO_BOSS_NAMES, addItem, addToBank, emptyInventory, type BossDrop, type PlainItem } from "@prymoris/shared";
+import { BOSS_DROPS, ITEMS, addItem, addToBank, emptyInventory, type BossDrop, type PlainItem } from "@prymoris/shared";
 import type { Ball } from "./ball";
 import type { Quest, QuestWorld } from "./quests";
 
-/**
- * The special items that bosses leave (see Boss items in docs/DESIGN.md). What the skeletons of the Bone Pit leave is
- * a secret, like their bones: this is only in the server.
- */
-
-/** What the bosses leave, by name; the skeletons have SKELETON_DROPS. */
-export const BOSS_DROPS: Readonly<Record<string, BossDrop>> = {
-  ...KNOWN_BOSS_DROPS,
-  [SOLO_BOSS_NAMES.hour]: { item: "timeStopper", chance: 1 / 25 },
-};
-
-/** What the skeletons leave, in the order of SKELETONS. They cost four bones, so they leave it more often. */
-export const SKELETON_DROPS: readonly BossDrop[] = (["ramheadMaul", "ragCoat", "hollowCrown", "crawlerBoots", "winterFeather"] as const).map((item) => ({ item, chance: 1 / 3 }));
+/** The special items that bosses leave (see Boss items in docs/DESIGN.md). */
 
 type DropWorld = Pick<QuestWorld, "random" | "tell">;
 

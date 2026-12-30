@@ -1,6 +1,8 @@
 import { ARMOUR_ITEMS } from "./armour";
+import { BOSS_ITEMS } from "./bossItems";
 import { BOUNTY_DIFFICULTIES } from "./bounties";
 import { TILE_SIZE } from "./constants";
+import { CREW_JOBS, type CrewJobId } from "./crew/jobs";
 import { GROVE } from "./eldergroveBoss";
 import { ITEM_TYPES, type ItemType } from "./inventory";
 import type { MapId } from "./maps";
@@ -30,8 +32,11 @@ export const bountyFeat = (bounty: string): string => `bounty:${bounty}`;
 export const rankFeat = (ranking: string): string => `rank:${ranking}`;
 export const RANK_KEPT = 100;
 
-/** The items that the board is about: the elemental armour, the talismans and the Giant's Ring. */
-export const COLLECTED_ITEMS: readonly ItemType[] = ITEM_TYPES.filter((i) => ARMOUR_ITEMS.some((a) => a === i) || i in TALISMANS || i === "giantsRing");
+/** The highest tempo (whole steps) that a crew it was in reached in a crew job; it is there from the first good work on. */
+export const crewFeat = (job: CrewJobId): string => `crew:${job}`;
+
+/** The items that the board is about: the elemental armour, the talismans, the boss items and the Giant's Ring. */
+export const COLLECTED_ITEMS: readonly ItemType[] = ITEM_TYPES.filter((i) => ARMOUR_ITEMS.some((a) => a === i) || i in TALISMANS || BOSS_ITEMS.some((b) => b === i) || i === "giantsRing");
 
 /** The lands around the town, each a zone. */
 export const BOARD_LANDS = [
@@ -145,6 +150,7 @@ const FEAT_IDS: ReadonlySet<string> = new Set([
   ...COLLECTED_ITEMS.map(itemFeat),
   ...[...BOUNTY_DIFFICULTIES, ...BOARD_BOUNTIES].map(bountyFeat),
   ...KEPT_RANKINGS.map((r) => rankFeat(r.id)),
+  ...CREW_JOBS.map(crewFeat),
 ]);
 
 /** Reads saved feats: only whole numbers above 0, of feats that exist. */

@@ -3,7 +3,7 @@ import type { Element } from "../elements";
 
 /**
  * The bones of the Wrong Skeleton (see Solo bosses in docs/DESIGN.md). A bone never lies in the inventory or the bank: it goes
- * to the bone bank at the Bone Pit. Which creatures leave which bone and what can be built are secrets for the players to
+ * to the bone bank at the Bone Pit. Which creatures leave which bone and which bones fit together are secrets for the players to
  * find out: they are only in the server (solo/skeletons.ts), so never put them here or in the client.
  */
 

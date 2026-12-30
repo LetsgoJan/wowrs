@@ -7,7 +7,6 @@ import {
   placeNameAt,
   JOB_LEAVE_RANGE,
   SOLO_PLACES,
-  secretLabelNear,
   parseServerMessage,
   StateReceiver,
   type ClientMessage,
@@ -817,9 +816,6 @@ function actionHints(me: BallState, balls: readonly BallState[]): ActionHint[] {
   if (session.askedToTrade !== null) hints.push({ text: hintText(`Press {trade} to trade with ${session.askedToTrade}`) });
   // The worn letters of an old stone: the first line goes on top.
   const inscription = inscriptionNear(session.drawnMap!, me.x, me.y);
-  // The name of what is hidden shows only to who stands in front of it.
-  const secret = secretLabelNear(session.drawnMap!, me.x, me.y);
-  if (secret) hints.push({ text: secret });
   for (const text of [...(inscription ?? [])].reverse()) hints.push({ text });
   return hints;
 }

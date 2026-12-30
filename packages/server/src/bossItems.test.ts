@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { SHOOTING_SLOW_PERCENT, STOPPER, TICK_MS, emptyInventory, type Element, type Equipment, type NpcType } from "@prymoris/shared";
+import { BOSS_DROPS, SHOOTING_SLOW_PERCENT, STOPPER, TICK_MS, emptyInventory, type Element, type Equipment, type NpcType } from "@prymoris/shared";
 import type { Ball } from "./ball";
-import { BOSS_DROPS, SKELETON_DROPS, dropBossItem } from "./bossDrops";
+import { dropBossItem } from "./bossDrops";
 import { SKELETONS } from "./solo/skeletons";
 import { SoloArena } from "./solo/testSolo";
 import { parseProgress, serializeProgress } from "./progress";
@@ -331,9 +331,9 @@ describe("what bosses leave", () => {
   });
 
   it("every boss leaves something else", () => {
-    const items = [...Object.values(BOSS_DROPS), ...SKELETON_DROPS].map((d) => d.item);
+    const items = Object.values(BOSS_DROPS).map((d) => d.item);
     expect(new Set(items).size).toBe(11);
-    expect(SKELETON_DROPS).toHaveLength(SKELETONS.length);
+    for (const { name } of SKELETONS) expect(BOSS_DROPS[name], name).toBeDefined();
   });
 
   it("a solo boss leaves its item when it is beaten, and every skeleton its own", () => {
