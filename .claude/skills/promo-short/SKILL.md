@@ -13,7 +13,8 @@ Chat in Dutch; the script, the text in the video and the code are in English.
 - What is said does not have to be 100% how the game works in detail. Simplifying, exaggerating and leaving out conditions (a chance, an
   exception, which part of a fight) is fine. Do not correct the user's script on such details, and do not make a line longer or flatter for them.
 - The limit: what the short shows off must really be in the game (the boss, the trick, the item).
-- In a script of the user, correct the English and keep their words, rhythm and emphasis.
+- In a script of the user, correct the English, and do propose improvements: lines that run better when spoken, or that appeal more to viewers.
+  Never propose a change because it would be "more true". Show each one next to the user's own line, so they can choose.
 
 ## 1. Rough plan and hook
 - One promise per short, not one theme. Test: can you sum it up without "and also"? Two themes only when together they are that one promise.
