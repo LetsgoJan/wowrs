@@ -1,6 +1,6 @@
 import { ARENA_MIDDLE, BREAKER_LOW, BREAKER_SPEED, tideLevel, waterline, type BallState, type HermitHouse } from "@prymoris/shared";
 import { GROUND, SKETCH, floorEdge, lay, stand, type SoloArt } from "./art";
-import { TAU, arc, at, burst, c, dice, disc, faint, glow, line, mix, oval, rough, shape } from "./brush";
+import { TAU, arc, at, burst, dice, disc, glow, line, mix, oval, rough, shape } from "./brush";
 
 /** The Tide Hermit and its beach (see Solo bosses in docs/DESIGN.md). */
 
@@ -199,13 +199,5 @@ function drawEmpty(ball: BallState, kind: HermitHouse): void {
   at(ball.x, ball.y, LIES[kind], 0.95, () => {
     oval(6, 9, 58, 48, 0, "#0005");
     HOUSES[kind]();
-  });
-  if (ball.health >= ball.maxHealth) return;
-  const w = 60;
-  faint(0.9, () => {
-    c.fillStyle = "#d32f2f";
-    c.fillRect(ball.x - w / 2, ball.y + 54, w, 5);
-    c.fillStyle = "#43a047";
-    c.fillRect(ball.x - w / 2, ball.y + 54, (w * ball.health) / ball.maxHealth, 5);
   });
 }

@@ -1,4 +1,4 @@
-import { SCREEN_FADE_MS, SOLO_PLACES, STARTER_MAP, tideLevel, waterline } from "@prymoris/shared";
+import { SCREEN_FADE_MS, SOLO_PLACES, STARTER_MAP, TIDE_MOVES_MS, tideLevel, waterline } from "@prymoris/shared";
 import { describe, expect, it } from "vitest";
 import { Bot, SoloArena, bestAgainst, gameAt, hermitPlan } from "./testSolo";
 import { CLAWS_FACTOR, CRAB_HEALTH, HOUSE_HEALTH, NAKED_FACTOR, TIDE_EVERY_MS, TIDE_HIGH_MS } from "./tideHermit";
@@ -80,12 +80,35 @@ describe("the Tide Hermit", () => {
     expect(["cannon", "conch"]).toContain(solo.scene.hermit!.wears);
   });
 
+  it("cannot have a house broken that it does not wear", () => {
+    const solo = inFight();
+    const empty = () => solo.bodies.filter((b) => solo.scene.hermit!.empty[b.id]);
+    const hitAll = () => {
+      for (const b of empty()) solo.world.damage(b.id, HOUSE_HEALTH);
+    };
+    expect(empty()).toHaveLength(3);
+    hitAll();
+    expect(empty().map((b) => [b.health, b.ward!.untouchable])).toEqual(Array(3).fill([HOUSE_HEALTH, true]));
+    // Also while it is naked, until it is in the next one.
+    solo.world.damage(house(solo).id, HOUSE_HEALTH);
+    hitAll();
+    expect(empty()).toHaveLength(3);
+    solo.watch(14_000);
+    expect(empty()).toHaveLength(2);
+    solo.world.damage(house(solo).id, 100);
+    expect(house(solo).health).toBe(HOUSE_HEALTH - 100);
+  });
+
   it("cannot die before all its houses are broken", () => {
     const solo = inFight();
     solo.world.damage(house(solo).id, HOUSE_HEALTH);
     crab(solo).health = CRAB_HEALTH * 0.1;
     expect(factor(solo, crab(solo), 0)).toBe(0);
-    for (const b of solo.bodies) if (b.name === "Empty House") solo.world.damage(b.id, HOUSE_HEALTH);
+    for (let i = 0; i < 3; i++) {
+      for (let ms = 0; ms < 20_000 && !solo.scene.hermit!.wears; ms += 50) solo.watch(50);
+      solo.world.damage(house(solo).id, HOUSE_HEALTH);
+    }
+    expect(solo.bodies).toHaveLength(1);
     expect(factor(solo, crab(solo), 0)).toBeGreaterThan(1);
   });
 
@@ -102,6 +125,30 @@ describe("the Tide Hermit", () => {
     expect(at(-30)).toBe(1);
     solo.watch(TIDE_HIGH_MS);
     expect(solo.scene.hermit!.tide.high).toBe(false);
+  });
+
+  it("pushes the player up the beach when the sea comes up, also who walks against it, and lets go when it is up", () => {
+    const solo = inFight();
+    const player = () => solo.player!;
+    const water = () => waterline(player().x, tideLevel(solo.scene.hermit!.tide, solo.world.time));
+    const walkDown = () => solo.fight("lava", "melee", null, { x: 0, y: 1 });
+    solo.watch(TIDE_EVERY_MS - TIDE_HIGH_MS - 100, walkDown);
+    const low = player().y;
+    expect(solo.scene.hermit!.tide.high).toBe(false);
+    let most = 0;
+    let before = low;
+    solo.watch(TIDE_MOVES_MS, () => {
+      walkDown();
+      most = Math.max(most, before - player().y);
+      before = player().y;
+    });
+    expect(low - player().y).toBeGreaterThan(150);
+    expect(player().y).toBeLessThanOrEqual(water());
+    expect(most).toBeLessThan(20); // carried, not thrown
+    // The sea is up: now it can be walked into.
+    solo.watch(1500, walkDown);
+    expect(player().y).toBeGreaterThan(water() + 30);
+    expect(player().footing).toBeLessThan(1);
   });
 
   it("can be won at its own level by who dodges and brought potions, and not by who stands still", () => {

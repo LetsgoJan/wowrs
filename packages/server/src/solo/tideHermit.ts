@@ -1,4 +1,4 @@
-import { BREAKER_LOW, BREAKER_SPEED, HERMIT_HOUSES, HERMIT_HOUSE_IDS, tideLevel, waterline, type BossBar, type BossScene, type HermitHouse, type Tide } from "@prymoris/shared";
+import { BREAKER_LOW, BREAKER_SPEED, HERMIT_HOUSES, HERMIT_HOUSE_IDS, TIDE_MOVES_MS, insideArena, tideLevel, waterline, type BossBar, type BossScene, type HermitHouse, type Tide } from "@prymoris/shared";
 import type { Ball } from "../ball";
 import { Script, type Step } from "./script";
 import { SoloFight, angleTo, distance, spot, turnTo, type Point } from "./soloFight";
@@ -24,6 +24,8 @@ export const TIDE_EVERY_MS = 40_000;
 export const TIDE_HIGH_MS = 15_000;
 /** How fast a player walks in the water. */
 export const WATER_FOOTING = 0.7;
+/** The sea that comes up pushes a player ahead of it at most this fast (units per second): faster than the sea itself and than anybody walks. */
+const TIDE_PUSH = 320;
 const TURN = 1.7;
 const POWDER_RANGE = 110;
 
@@ -52,8 +54,9 @@ export class TideHermit extends SoloFight {
   prepare(): void {
     for (const kind of HERMIT_HOUSE_IDS) {
       const { element, style, radius } = HERMIT_HOUSES[kind];
+      // Nothing hurts a house that it does not wear: attacks go through it.
       const house = this.body("Empty House", PLACES[kind], radius, element, style, HERMIT_LEVEL, HOUSE_HEALTH);
-      house.ward = { factor: (hit) => (this.worn === kind && this.fromFront(hit.from) ? CLAWS_FACTOR * this.bonus(hit, house) : undefined) };
+      house.ward = { untouchable: this.worn !== kind, factor: (hit) => (this.worn === kind && this.fromFront(hit.from) ? CLAWS_FACTOR * this.bonus(hit, house) : undefined) };
       this.houses.set(kind, house);
     }
     this.crab = this.body(this.name, PLACES.hull, 38, "water", "ranged", HERMIT_LEVEL, CRAB_HEALTH);
@@ -74,11 +77,9 @@ export class TideHermit extends SoloFight {
       this.win("The Tide Hermit lies still. The sea takes back what it wore.");
       return;
     }
-    const kind = [...this.houses].find(([, ball]) => ball.id === npc.id)?.[0];
-    if (!kind) return;
-    this.houses.delete(kind);
+    if (!this.worn || this.houses.get(this.worn)?.id !== npc.id) return;
+    this.houses.delete(this.worn);
     this.broken++;
-    if (kind !== this.worn) return;
     this.worn = null;
     this.guards = this.stuck = false;
     this.marks = [];
@@ -109,7 +110,16 @@ export class TideHermit extends SoloFight {
     const always = this.worn === "whale" || this.houses.size === 0;
     const high = always || this.tideMs % TIDE_EVERY_MS >= TIDE_EVERY_MS - TIDE_HIGH_MS;
     if (high !== this.tide.high) this.tide = { high, from: this.now };
-    player.footing = player.y > waterline(player.x, tideLevel(this.tide, this.now)) ? WATER_FOOTING : 1;
+    const water = waterline(player.x, tideLevel(this.tide, this.now));
+    if (high && this.now - this.tide.from < TIDE_MOVES_MS) this.pushAshore(player, water, dtMs);
+    player.footing = player.y > water ? WATER_FOOTING : 1;
+  }
+
+  /** The sea that comes up takes the player along, up the beach: nobody stays behind in the water. */
+  private pushAshore(player: Ball, water: number, dtMs: number): void {
+    const wet = player.y + player.radius - water;
+    if (wet <= 0) return;
+    Object.assign(player, insideArena(this.boss, player.x, player.y - Math.min(wet, (TIDE_PUSH * dtMs) / 1000), player.radius));
   }
 
   /** Who stays close to the cannon gets the powder. */
@@ -254,10 +264,9 @@ export class TideHermit extends SoloFight {
     const others = [...this.houses].filter(([kind]) => kind !== "whale");
     const [next] = (others.length > 0 ? others : [...this.houses]).sort(([, a], [, b]) => distance(a, this.crab) - distance(b, this.crab));
     yield this.walk(this.crab, () => next[1], 200, 4, 2500);
-    if (!this.houses.has(next[0])) return; // it broke on the way: it goes on without
     yield 500;
-    if (!this.houses.has(next[0])) return;
     this.worn = next[0];
+    delete next[1].ward!.untouchable;
     this.guards = true;
     this.crab.ward!.untouchable = true;
     this.powderMs = 1500;

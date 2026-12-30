@@ -889,8 +889,9 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 | nothing | nature, melee | digs, comes up below the player, and pinches |
 
 - With its claws up it takes half the damage from the front: walk around it. Without a house it takes twice the damage, runs to the next house, and cannot lose its last 12%
-  while there still is one. The pause between two attacks is shorter with every broken house. Empty houses can be broken before it is in them.
-- Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. In the water a player walks at 70% speed.
+  while there still is one. The pause between two attacks is shorter with every broken house. Nothing hurts a house that it does not wear: attacks go through it.
+- Every 40 seconds the tide comes up for 15 seconds, and with the whale skull it stays. While the sea comes up (2.5 seconds) it pushes the player
+  ahead of it, up the beach, also who walks against it. Once it is up the player can walk into the water, at 70% speed.
 
 **The Wrong Skeleton** is built by the player, out of the bones of creatures.
 - The recipes are a secret, that players find out and share with each other: what bones there are, which creatures leave them and which bones make which skeleton. The names of the five skeletons and what they
