@@ -236,5 +236,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-30",
     "title": "A cape for The Stopped Hour",
     "text": "- The Stopped Hour, the clock boss, now wears a cape in the color of its element: light blue for ice, dark blue for water.\n- When it changes its element, the new color runs over the cape and a ring in that color goes out from it. So you see at once which element works best against it."
+  },
+  {
+    "version": "0.0.44",
+    "date": "2026-12-30",
+    "title": "The sea pushes back",
+    "text": "The Tide Hermit\n- You can no longer walk into the sea in this fight. When the sea comes up, it pushes you up the beach.\n- You can only damage the house that the crab is wearing. Your attacks fly through the empty ones.\n\nThe game\n- Are you still in the game on another tab or device? Just log in: your character moves over, and the other one stops.\n- The chat now shows the time of every message."
   }
 ];
