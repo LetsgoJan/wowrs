@@ -27,7 +27,7 @@ class CrewRun {
     this.job = job;
     for (const id of helperIds) {
       this.world.addPlayer(id, `Helper ${id.slice(-1)}`, { progress: { styleXp: allStyles(perElement(xpForLevel(10))), unlockedSpells: [CREW_INFO[kind].element], element: CREW_INFO[kind].element, mapId: "town", position: null, health: null, coins: 0, inventory: emptyInventory(), teleportUnlocked: false, scrollBought: false } });
-      this.helpers.push(new Helper(id, this.world, job, createBot(job, id)));
+      this.helpers.push(new Helper(id, this.world, job, createBot(job, id, "good", random)));
     }
   }
 

@@ -82,7 +82,8 @@ describe("crews", () => {
     game.crews.limit.take("Player a", CREW_XP_PER_HOUR);
     game.crews.join("a", "lanterns", true);
     const before = game.worldOf("a")!.player("a")!.elementXp.air;
-    run(90_000);
+    // Only the helper plays, so it can take a while until a lantern pays.
+    for (let ms = 0; ms < 300_000 && !game.crews.jobOf("a")?.xp; ms += 1000) run(1000);
     expect(game.crews.jobOf("a")!.xp).toBeGreaterThan(0);
     expect(game.worldOf("a")!.player("a")!.elementXp.air).toBe(before);
   });
