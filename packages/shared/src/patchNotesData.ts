@@ -230,5 +230,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-30",
     "title": "See how everybody fights",
     "text": "Fighting\n- Every player now holds a weapon that shows how they fight: a sword for melee, a bow for ranged and a staff for magic.\n- You see the element in the weapon too: in the glow of the sword, the tip of the arrow and the orb of the staff.\n- Players now look in the direction they shoot.\n\nProgression board\n- There are new goals for the solo bosses, for the jobs you do together and for the special items of bosses.\n- Some of the new goals ask for a crew that works really well together. Everybody in the crew gets them.\n\nWiki\n- The wiki now names all solo bosses, and tells which special item each boss can leave."
+  },
+  {
+    "version": "0.0.43",
+    "date": "2026-12-30",
+    "title": "A cape for The Stopped Hour",
+    "text": "- The Stopped Hour, the clock boss, now wears a cape in the color of its element: light blue for ice, dark blue for water.\n- When it changes its element, the new color runs over the cape and a ring in that color goes out from it. So you see at once which element works best against it."
   }
 ];
