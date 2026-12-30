@@ -938,6 +938,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
 **The Stopped Hour** (54,000 health: three parts of 16,000 and a last one of 6,000) is a duel, made for ranged and magic. It is ice: with its pendulum weak to fire and magic, with its splinters to fire and ranged. As water it is weak to nature.
 - Every 15 seconds it stops the time, for 3 to 6 seconds: everything that flies hangs still, but the player and the boss go on. Then all of it flies at once. A hand on the floor points to where the boss
   will stand then, in the color of its element then.
+- Its cape has the color of the element it is now. When that changes, the new color runs over the cape and a ring in that color goes out from it. Its echo has no cape.
 - Every hit within a second makes the next 5% stronger, up to 100%. Its swing takes the waiting shots of the player out of the air. A ball of magic takes the splinters on its way with it.
 - Part 2: it changes between ice and water with every stop; an echo does everything it did again, 3 seconds later; it turns the time back, so that all shots of the last 3 seconds fly home (they can hit it from behind,
   and do a tenth of their damage to the player); as water it thaws the floor around it (200 damage per second).

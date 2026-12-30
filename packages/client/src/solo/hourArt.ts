@@ -11,8 +11,41 @@ const ICE_LINE = "#2f5469";
 const LIT: Record<Element, string> = { fire: "#ff6b5e", lava: "#d0302a", earth: "#c08a4e", nature: "#66d36b", ice: "#a5e4ff", water: "#5b95ff", air: "#d5dadd" };
 const BRONZE_BITS = ["#d9a63a", "#e3f3fc", "#6f8ba0"];
 
-/** He himself: a clockwork of bronze under a cloak of ice, with a pendulum. `s`: his own time. */
-function clockman(x: number, y: number, s: number, faces: number, pendulum: number, water: boolean): void {
+/** The cape shows what element he is: when that changes, `next` runs over it from his neck to the hem, `u` from 0 to 1. */
+interface Cape {
+  now: Element;
+  next: Element;
+  u: number;
+}
+const DYE_S = 0.7;
+let worn: { element: Element; before: Element; since: number; last: number } | null = null;
+function capeNow(element: Element, s: number): Cape {
+  // Nothing was drawn for a while: this is another fight, not a change.
+  if (!worn || s < worn.last || s - worn.last > 1) worn = { element, before: element, since: s - DYE_S, last: s };
+  if (worn.element !== element) worn = { element, before: worn.element, since: s, last: s };
+  worn.last = s;
+  return { now: worn.before, next: element, u: clamp((s - worn.since) / DYE_S) };
+}
+
+/** The cape on his back, with a hem that waves; he looks to the right. */
+function drawCape({ now, next, u }: Cape, s: number): void {
+  const hem = Array.from({ length: 13 }, (_, i) => {
+    const k = i / 6 - 1;
+    return [-92 + k * k * 22 + Math.sin(s * 3 + i * 1.3) * 4 + (i % 2) * 7, k * 56 + Math.sin(s * 2 + i) * 2] as const;
+  });
+  const edge = [[8, -30], [-34, -48], ...hem, [-34, 48], [8, 30]] as const;
+  shape(edge, ELEMENT_COLORS[now]);
+  c.save();
+  c.clip();
+  if (u >= 1) disc(0, 0, 130, ELEMENT_COLORS[next]);
+  else if (u > 0) disc(0, 0, 125 * ease(u), ELEMENT_COLORS[next], "#fff", 7);
+  for (const i of [2, 4, 6, 8, 10]) line([[-14, (i - 6) * 5], hem[i]], "#0000002e", 5);
+  c.restore();
+  shape(edge, null, "#10202b", 3);
+}
+
+/** He himself: a clockwork of bronze under a cloak of ice, with a pendulum. `s`: his own time. His echo has no cape. */
+function clockman(x: number, y: number, s: number, faces: number, pendulum: number, water: boolean, cape: Cape | null): void {
   oval(x + 8, y + 12, 44, 40, 0, "#0004");
   at(x, y, faces, 1, () => {
     at(0, 0, s * 0.7, 1, () => {
@@ -20,6 +53,7 @@ function clockman(x: number, y: number, s: number, faces: number, pendulum: numb
       disc(0, 0, 45, "#d9a63a", DARK, 2.6);
       disc(0, 0, 34, "#6f8ba0", DARK, 2.4);
     });
+    if (cape) drawCape(cape, s);
     oval(0, 0, 21, 36, 0, water ? "#a9cdf2" : "#e3f3fc", ICE_LINE, 2.6);
     for (const k of [-1, 1]) disc(17, k * 31, 7, water ? "#7fb2ea" : "#bfe3f5", ICE_LINE, 2);
     at(18, 31, pendulum, 1, () => {
@@ -172,7 +206,7 @@ export const hourArt: SoloArt = {
     if (!echo) return;
     const to = next.hour?.echo ?? echo;
     const [x, y] = [mix(echo.x, to.x, k), mix(echo.y, to.y, k)];
-    faint(0.42, () => clockman(x, y, s - 3, mixAngle(echo.faces, to.faces, k), Math.sin(s * 3) * 0.7, false));
+    faint(0.42, () => clockman(x, y, s - 3, mixAngle(echo.faces, to.faces, k), Math.sin(s * 3) * 0.7, false, null));
     disc(x, y, 58, null, "#90caf9aa", 2);
   },
 
@@ -188,7 +222,10 @@ export const hourArt: SoloArt = {
     if (landed) pendulum = mix(1.3, -1.6, ease((time - landed.at) / 200));
     if (scene.marks.some((m) => m.look === "throw")) pendulum = 0;
     if (stop) glow(ball.x, ball.y, 90, "#8ff0ff77");
-    clockman(ball.x, ball.y, mine, faces, pendulum, ball.element === "water");
+    const cape = capeNow(ball.element, s);
+    // A ring in the new color, so that nobody misses the change.
+    if (cape.u < 1) faint(1 - cape.u, () => disc(ball.x, ball.y, 60 + 90 * ease(cape.u), null, ELEMENT_COLORS[cape.next], 10));
+    clockman(ball.x, ball.y, mine, faces, pendulum, ball.element === "water", cape);
   },
 
   over(frame) {
