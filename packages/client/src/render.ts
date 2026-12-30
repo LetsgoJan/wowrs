@@ -50,10 +50,11 @@ import { drawSpeechBubble } from "./speechBubbles";
 import { PetFollower } from "./petMotion";
 import { drawPet } from "./petSprites";
 import { drawActionHints, gapAboveBall, type ActionHint } from "./actionHint";
-import { drawProjectiles, type VisibleProjectile } from "./projectiles";
+import { drawProjectiles, type VisibleProjectile, type VisibleShooter } from "./projectiles";
 import { drawSticks, type VisibleStick } from "./sticks";
 import { drawAuraUnder, drawEffectsOver, drawLifeSteal } from "./statusEffects";
 import { drawSwing, type VisibleSwing } from "./swings";
+import { heldWeapon } from "./weapons";
 
 /** A frozen ball gets a light blue ring this far outside its edge. */
 const FROZEN_RING_COLOR = "#9be7ff";
@@ -120,7 +121,7 @@ export interface OwnOverlay {
   forge?: ForgeView | null;
   /** The elemental spells and the recall spell do not show: the player does not have them yet (its first steps). */
   noSpells?: boolean;
-  /** There is nobody to fight: no combat styles (a crew job). */
+  /** There is nobody to fight: no combat styles, and no weapons (a crew job). */
   noStyles?: boolean;
   /** The edges that the player cannot leave (of a private battle, or of the starting zone), or null. */
   wall?: Bounds | null;
@@ -132,6 +133,8 @@ export interface OwnOverlay {
   sticks?: readonly VisibleStick[];
   /** The projectiles of ranged and magic flying now. */
   projectiles?: readonly VisibleProjectile[];
+  /** The players that shoot now, by ball id. */
+  shooters?: ReadonlyMap<string, VisibleShooter>;
   /** The swings of melee going on now, by ball id. */
   swings?: ReadonlyMap<string, VisibleSwing>;
   /** Where the animation of a spell unlocked at an altar is, or null when it has none. */
@@ -220,12 +223,16 @@ export function render(
   for (const p of balls) {
     const swing = own.swings?.get(p.id);
     const tracked = facing.update(p.id, p.x, p.y);
-    // Who swings looks where it swings. The own character faces the way its keys point, so a correction from the
+    const shooter = own.shooters?.get(p.id);
+    // Who swings or shoots looks where it does that. The own character faces the way its keys point, so a correction from the
     // server that moves it back a little does not turn it around.
-    const angle = swing && !swing.swing.round ? swing.swing.angle : p.id === myId && myFacing !== null ? myFacing : tracked;
+    const angle = swing && !swing.swing.round ? swing.swing.angle : shooter ? shooter.angle : p.id === myId && myFacing !== null ? myFacing : tracked;
     const { x, y } = p;
     drawAuraUnder(ctx, p, timeMs);
-    if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0);
+    // Players hold the weapon of their combat style, but not while they work.
+    const armed = !p.isNpc && !own.noStyles && !(p.id === myId && job);
+    const held = armed ? heldWeapon(p.style, p.element, { swinging: !!swing, shot: shooter?.progress }) : null;
+    if (!p.isNpc) drawFigure(ctx, x, y, angle, ELEMENT_COLORS[p.element], PLAYER_OUTLINE, p.recall ?? 0, held);
     else if (solo?.body(ctx, p)) continue;
     else if (p.name === ANCIENT_TREE) drawAncientTree(ctx, p.x, p.y, p.radius);
     else if (isAncientBoss(p)) drawAncientBoss(ctx, p, balls, timeMs);

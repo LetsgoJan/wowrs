@@ -899,6 +899,7 @@ function frame() {
             : null,
         solo: crew ? new CrewPicture(crew, balls, session.myId, shownTime) : scene ? new SoloPicture(scene, balls, me ?? null, shownTime) : null,
         projectiles: flying,
+        shooters: effects.projectiles.shooters(shownTime),
         sticks: touch.visible(),
         swings: effects.swings.visible(now, shownTime, session.myId),
         potionCooldown: effects.potionCooldown.visible(now),

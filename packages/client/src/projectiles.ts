@@ -15,6 +15,15 @@ export interface VisibleProjectile {
   element: ProjectileShot["element"];
 }
 
+/** Who shoots is seen shooting until its next shot is due and this much longer (ms), so that it does not turn away in between. */
+export const SHOOTING_MARGIN_MS = 100;
+
+/** A player that just shot: the way it shot, and how far it is to its next shot (0: right after a shot, 1: it can shoot again). */
+export interface VisibleShooter {
+  angle: number;
+  progress: number;
+}
+
 /**
  * The projectiles of ranged and magic as the client knows them: the server only sends when one was shot and when it hit
  * a ball; the client works out where it is in between. Rendering only.
@@ -47,6 +56,16 @@ export class ProjectileView {
       out.push({ ...projectilePosition(s, t), dx: s.dx, dy: s.dy, from: { x: s.x, y: s.y }, style: s.style, element: s.element });
     }
     return out;
+  }
+
+  /** The players that shoot at server time `t`, by id: each by its last shot. */
+  shooters(t: number): Map<string, VisibleShooter> {
+    const last = new Map<string, ProjectileShot>();
+    for (const s of this.shots.values()) {
+      if (s.by === undefined || s.firedAt > t || t - s.firedAt >= PROJECTILES[s.style].intervalMs + SHOOTING_MARGIN_MS) continue;
+      if (s.firedAt >= (last.get(s.by)?.firedAt ?? -Infinity)) last.set(s.by, s);
+    }
+    return new Map([...last].map(([id, s]) => [id, { angle: Math.atan2(s.dy, s.dx), progress: Math.min(1, (t - s.firedAt) / PROJECTILES[s.style].intervalMs) }]));
   }
 
   clear(): void {

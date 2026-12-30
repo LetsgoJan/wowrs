@@ -69,7 +69,7 @@ export class Projectiles {
     const x = shooter.x + dx * shooter.radius;
     const y = shooter.y + dy * shooter.radius;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, Math.max(0, range - shooter.radius), radius);
-    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach };
+    const shot: ProjectileShot = { id: this.nextId++, style, element: shooter.element, x, y, dx, dy, firedAt: time, reach, ...(shooter.isNpc ? {} : { by: shooter.id }) };
     const projectile = { shot, shooterId: shooter.id, byNpc: shooter.isNpc, from: { x: shooter.x, y: shooter.y }, damage };
     this.flying.push(projectile);
     this.shots.push(shot);
@@ -83,7 +83,8 @@ export class Projectiles {
     const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
     const { x, y } = from;
     const reach = projectileReach(map, obstacles, x, y, dx, dy, length + to.radius, PROJECTILES[before.shot.style].radius);
-    const shot: ProjectileShot = { ...before.shot, id: this.nextId++, x, y, dx, dy, firedAt: time, reach };
+    const { style, element } = before.shot;
+    const shot: ProjectileShot = { id: this.nextId++, style, element, x, y, dx, dy, firedAt: time, reach };
     this.flying.push({ ...before, shot, damage, jumpedFrom: from.id });
     this.shots.push(shot);
   }

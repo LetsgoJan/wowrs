@@ -1,4 +1,5 @@
 import { ELEMENT_COLORS, MELEE_ANGLE, type BallState, type MeleeSwing } from "@prymoris/shared";
+import { drawGlow } from "./weapons";
 
 /** How long a swing is drawn (ms). */
 export const SWING_SHOWN_MS = 220;
@@ -39,7 +40,7 @@ export class SwingView {
 
 /**
  * Draws a swing around the ball that makes it (where that is now): the fan that it hits lights up in the color of its
- * element behind a blade that sweeps through it. Players swing a sword, NPCs only leave the sweep. Expects world coordinates.
+ * element behind a blade that sweeps through it. Players swing the sword they hold (see weapons.ts), NPCs only leave the sweep. Expects world coordinates.
  */
 export function drawSwing(ctx: CanvasRenderingContext2D, ball: Pick<BallState, "x" | "y" | "radius" | "isNpc">, { swing, progress }: VisibleSwing): void {
   const width = swing.round ? Math.PI * 2 : MELEE_ANGLE;
@@ -63,13 +64,14 @@ export function drawSwing(ctx: CanvasRenderingContext2D, ball: Pick<BallState, "
   ctx.lineWidth = 3;
   ctx.strokeStyle = "#fff";
   ctx.stroke();
-  if (!ball.isNpc) drawSword(ctx, blade, ball.radius, swing.range);
+  if (!ball.isNpc) drawSword(ctx, blade, ball.radius, swing.range, color);
   ctx.restore();
 }
 
-/** A sword from the edge of the ball to the end of the swing: a blade, a guard and a grip. */
-function drawSword(ctx: CanvasRenderingContext2D, angle: number, near: number, far: number): void {
+/** A sword from the edge of the ball to the end of the swing: a blade in a glow of `color`, a guard and a grip. */
+function drawSword(ctx: CanvasRenderingContext2D, angle: number, near: number, far: number, color: string): void {
   ctx.rotate(angle);
+  drawGlow(ctx, near + 6, far - 3, 0, color);
   ctx.lineCap = "round";
   const line = (x1: number, y1: number, x2: number, y2: number, width: number, color: string) => {
     ctx.beginPath();

@@ -69,6 +69,16 @@ describe("World: shooting with ranged and magic", () => {
     expect(world.takeProjectileEvents().projectiles).toEqual([]);
   });
 
+  it("tells who shot a projectile only for a player, and not when it jumps on", () => {
+    const map = mapFromRows(["gggggggggP"]);
+    const projectiles = new Projectiles();
+    const [player, npc, other] = [testPlayer("p", 0, 0), testGoblin("n", 40, 0), testGoblin("m", 80, 0)];
+    const shot = projectiles.fire(player, "magic", 40, 0, 0, 1, map, [])!;
+    projectiles.fire(npc, "magic", 0, 0, 0, 1, map, []);
+    projectiles.jump(shot, npc, other, 100, 1, map, []);
+    expect(projectiles.takeEvents().projectiles.map((s) => s.by)).toEqual(["p", undefined, undefined]);
+  });
+
   it("hits an NPC that walks through the line of fire just when the projectile comes by, not where it is after the tick", () => {
     // The projectile (700 a second) gets to the NPC in the middle of a tick, in which the NPC walks sideways.
     const hits = (fromY: number, toY: number) => {

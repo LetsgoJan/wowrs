@@ -66,6 +66,13 @@ export function handPositions(angle: number): { x: number; y: number }[] {
   return [-1, 1].map((s) => ({ x: forward * cos - s * side * sin, y: forward * sin + s * side * cos }));
 }
 
+/** What a figure has in its hands: where the hands are for a figure in the origin that faces right, and how it is drawn there. */
+export interface Held {
+  hands: readonly (readonly [x: number, y: number])[];
+  /** `white` (0 to 1): how far it is on its way to white. */
+  draw(ctx: CanvasRenderingContext2D, white: number): void;
+}
+
 /** The color `t` (0 to 1) of the way from `from` to `to`; both written as #rrggbb. */
 export function mixColors(from: string, to: string, t: number): string {
   const channel = (color: string, i: number) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
@@ -74,7 +81,7 @@ export function mixColors(from: string, to: string, t: number): string {
 
 /**
  * Draws the figure at (x, y) facing `angle`, with shoulders in `color` and the given outline (both
- * #rrggbb), `white` (0 to 1) of the way to completely white.
+ * #rrggbb), `white` (0 to 1) of the way to completely white, and what it holds.
  */
 export function drawFigure(
   ctx: CanvasRenderingContext2D,
@@ -84,19 +91,33 @@ export function drawFigure(
   color: string,
   outline: string,
   white = 0,
+  held: Held | null = null,
 ): void {
   const skin = mixColors(SKIN_COLOR, WHITE, white);
-  ctx.save();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = mixColors(outline, WHITE_OUTLINE, white);
-
-  ctx.fillStyle = skin;
-  for (const h of handPositions(angle)) {
+  const edge = mixColors(outline, WHITE_OUTLINE, white);
+  const drawHand = (hx: number, hy: number) => {
     ctx.beginPath();
-    ctx.arc(x + h.x, y + h.y, HAND_RADIUS, 0, Math.PI * 2);
+    ctx.arc(hx, hy, HAND_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = skin;
     ctx.fill();
     ctx.stroke();
+  };
+  ctx.save();
+  if (held) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    held.draw(ctx, white);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = edge;
+    for (const [hx, hy] of held.hands) drawHand(hx, hy);
+    ctx.restore();
   }
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = edge;
+  if (!held) for (const h of handPositions(angle)) drawHand(x + h.x, y + h.y);
 
   ctx.beginPath();
   // The ellipse lies across the facing direction: its long axis is sideways.

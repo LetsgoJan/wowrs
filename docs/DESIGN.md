@@ -961,6 +961,12 @@ This is the order of the circle of +50% damage (see Combat), from earth on: each
 - A player is drawn as a very simple figure seen from above, made of simple shapes: shoulders
   (an ellipse as wide as the ball) in the color of its element, a skin-colored (#f1c27d) head in
   the middle and two small hands in front of the shoulders, with a black outline.
+- A player holds the weapon of its combat style, so everybody sees how it fights: with melee a steel sword in a glow in the
+  color of its element, with ranged a bow, and with magic a staff with an orb in the color of its element. The bow has an arrow on
+  its string only while the player shoots; the arrowhead has the color of the element. The orb lights up at every shot. The weapon shows the
+  style, not the item that is worn, and is only to look at: only the ball can be hit. Players in a crew job have no weapon in their
+  hands, and a player does not see its own while it does a job.
+- Who swings or shoots looks in the direction of the attack.
 - An NPC is drawn as what it is, seen from above, with a few simple shapes in natural colors and a
   grey outline, about as big as its ball (tails, necks and tusks may stick out a little). Its
   element shows in the color of its name label (see UI). Goblin: a small green man with pointed

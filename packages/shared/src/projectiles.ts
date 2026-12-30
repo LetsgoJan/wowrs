@@ -24,6 +24,8 @@ export interface ProjectileShot {
   firedAt: number;
   /** How far it flies when it hits no ball: its range, or less when a wall is in the way. */
   reach: number;
+  /** Only when a player shot it: who (it is seen shooting). Not for a jump to a second enemy. */
+  by?: string;
 }
 
 /** A projectile that hit a ball at server time `time` (ms) and is gone from then on. */
