@@ -242,5 +242,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-30",
     "title": "The sea pushes back",
     "text": "The Tide Hermit\n- You can no longer walk into the sea in this fight. When the sea comes up, it pushes you up the beach.\n- You can only damage the house that the crab is wearing. Your attacks fly through the empty ones.\n\nThe game\n- Are you still in the game on another tab or device? Just log in: your character moves over, and the other one stops.\n- The chat now shows the time of every message."
+  },
+  {
+    "version": "0.0.45",
+    "date": "2026-12-31",
+    "title": "An easier first boss",
+    "text": "The Wizard you fight at the start of the game hits less hard, so new players have more time to learn how to dodge him."
   }
 ];
