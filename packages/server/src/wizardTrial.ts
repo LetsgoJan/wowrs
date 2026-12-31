@@ -27,7 +27,7 @@ export const TRIAL_WIZARD: CalledNpcType = {
   name: WIZARD_NAME,
   radius: NEWCOMER_WIZARD_PLACE.radius,
   element: TRIAL_ELEMENT,
-  stats: { maxHealth: 500, regenPercent: 0, armour: 0, attack: 5, elementXp: perElement(0), level: 10 },
+  stats: { maxHealth: 500, regenPercent: 0, armour: 0, attack: 3, elementXp: perElement(0), level: 10 },
   speed: 150,
   // The whole clearing: there is no running away from him.
   aggroRange: 3000,

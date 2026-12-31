@@ -1315,10 +1315,10 @@ Combat styles of the NPCs (see Combat styles); a baby has the style of the grown
 - The battle is private, in a copy of the starting zone that nothing can leave, with only the player and the Wizard. It goes there and
   back with a black screen, as in Forty Paces.
   - The player begins 350 units north of the Wizard, further than anyone can shoot; it is put there while the screen is black.
-  - The Wizard is level 10 in fire, with 500 max health, 5 attack, speed 150, no armour and no health regeneration. He chases the player through the whole clearing.
+  - The Wizard is level 10 in fire, with 500 max health, 3 attack, speed 150, no armour and no health regeneration. He chases the player through the whole clearing.
   - Every 6 seconds he goes on to the next combat style: melee, ranged, magic, and again.
   - Damage to him gives 3 times the usual XP.
-  - A new character that only attacks, without dodging, loses in every element and combat style. It can win with ranged or magic: walking
+  - A new character (always earth) that only attacks, without dodging, loses in every combat style. It can win with ranged or magic: walking
     sideways while he shoots, so his projectiles miss, and running from him while he fights in melee, with a shot now and then (tests play this out with earth, the element every new character has).
   - Lost (the player dies): below "You died." shows "You died to the tutorial boss! Level up a bit by fighting other mobs or just play better!"
     and the combat triangle again, with its picture. It starts again on the newcomer spawn and can try again as often as it wants.

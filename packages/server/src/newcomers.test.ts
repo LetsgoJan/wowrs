@@ -309,8 +309,8 @@ describe("the battle with the Wizard", () => {
     });
   }
 
-  it("is lost by who only attacks, whatever its element and style", () => {
-    const list = ELEMENTS.flatMap((element) => COMBAT_STYLES.map((style) => ({ element, style, way: "attack" as const })));
+  it("is lost by a new character that only attacks, in every style", () => {
+    const list = COMBAT_STYLES.map((style) => ({ element: STARTER_ELEMENT, style, way: "attack" as const }));
     const won = fights(list);
     expect(list.filter((_, i) => won[i])).toEqual([]);
   });
