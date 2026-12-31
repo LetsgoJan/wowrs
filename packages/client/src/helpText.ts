@@ -358,7 +358,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       `Every element has its own XP and level in each combat style (melee, ranged and magic), from 1 to ${MAX_LEVEL}: ${START_TOTAL_LEVEL} levels in all. Each point of damage you deal is 1 XP for your active element in your active combat style. Jobs give XP too.`,
       `Attack: ${PLAYER_BASE_ATTACK} + ${ACTIVE_STYLE_WEIGHT * 100}% of the level of your active element in your active combat style + ${OTHER_STYLE_WEIGHT * 100}% of each of its two other styles. A new player has ${playerAttack(1)}.`,
       `Health: ${PLAYER_BASE_HEALTH} + ${PLAYER_HEALTH_PER_LEVEL} for every ${HEALTH_LEVELS_PER_STEP} levels of all ${START_TOTAL_LEVEL} together. A new player has ${playerMaxHealth(START_TOTAL_LEVEL)}.`,
-      `Look for different creatures: every time you defeat the same one again you get ${REPEAT_XP_STEP_PERCENT}% less XP from it, down to nothing. After ${REPEAT_XP_MS / 60_000} minutes without it you get full XP again, or at once with a kill that counts for your bounty. Bosses and most baby creatures always give full XP.`,
+      `Look for different creatures: every time you defeat the same one again you get ${REPEAT_XP_STEP_PERCENT}% less XP from it, and that much less chance of armour and other loot, down to nothing. After ${REPEAT_XP_MS / 60_000} minutes without it you get everything again, or at once with a kill that counts for your bounty. Bosses and most baby creatures always give full XP and loot.`,
       "So one high element hits hard, but you need them all for a lot of health. And the creatures you meet have different elements.",
       "The level of an element is the best of its three combat styles. When this help speaks of an average level, it is the average of your seven elements.",
       {
@@ -471,7 +471,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
         },
       },
       { heading: "Armour drop rates" },
-      `A creature drops armour of its own element. The higher its level, the more often: ${percent(1 / ARMOUR_DROP_LEVELS)} for each level. Which of the ${ARMOUR_PIECES.length} pieces it is, is random, so one certain piece is ${ARMOUR_PIECES.length} times as rare. The Dragon drops armour of the element it has when it dies.`,
+      `A creature drops armour of its own element. The higher its level, the more often: ${percent(1 / ARMOUR_DROP_LEVELS)} for each level. Which of the ${ARMOUR_PIECES.length} pieces it is, is random, so one certain piece is ${ARMOUR_PIECES.length} times as rare. The Dragon drops armour of the element it has when it dies. If you defeat the same creature again and again, the chance gets as much smaller as the XP (see Levels and XP).`,
       { table: { head: ["Creature", "Level", "Armour", "Drop rate"], rows: armourDropRows() } },
     ],
   },

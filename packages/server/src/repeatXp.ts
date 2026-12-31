@@ -1,6 +1,7 @@
 import { REPEAT_XP_MS, REPEAT_XP_STEP_PERCENT } from "@prymoris/shared";
+import type { Ball } from "./ball";
 
-/** Why a player gets less XP from an NPC: it killed one on its spawn, or one reset after a fight with it. */
+/** Why a player gets less XP and loot from an NPC: it killed one on its spawn, or one reset after a fight with it. */
 export type RepeatReason = "killed" | "reset";
 
 /** A spawn a player gets less XP from: why (the last time), what percentage it still gets, and how long still (ms). */
@@ -62,9 +63,18 @@ export class RepeatXp {
   }
 }
 
-/** What a player is told when it starts fighting an NPC it gets less XP from. */
+/**
+ * Does this player, who was chosen to get a piece of loot of a defeated NPC, really get it? Repeat XP makes the chance of
+ * loot as much smaller as the XP. Per player: who still gets full XP keeps its whole chance, and does not get the lost loot of others.
+ */
+export function keepsLoot(random: () => number, npc: Ball, winner: Ball): boolean {
+  const factor = npc.xpFighters?.get(winner.id)?.factor ?? 1;
+  return factor >= 1 || random() < factor;
+}
+
+/** What a player is told when it starts fighting an NPC it gets less XP and loot from. */
 export function repeatXpNotice(npcName: string, { reason, percent, msLeft }: RepeatXpEntry): string {
   const minutes = Math.ceil(msLeft / 60_000);
   const what = reason === "killed" ? `You killed this ${npcName} recently` : `This ${npcName} reset after a fight with you recently`;
-  return `${what}: you get ${percent > 0 ? `only ${percent}%` : "no"} XP from it for ${minutes} more minute${minutes === 1 ? "" : "s"}.`;
+  return `${what}: you get ${percent > 0 ? `only ${percent}% of the XP and the chance of loot` : "no XP and no loot"} from it for ${minutes} more minute${minutes === 1 ? "" : "s"}.`;
 }

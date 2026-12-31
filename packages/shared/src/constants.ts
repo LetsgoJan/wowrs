@@ -36,7 +36,7 @@ export const DEFAULT_NPC_LEASH_RANGE = 300;
 
 /**
  * Repeat XP: every time a player killed the NPC of a spawn, or it reset after a fight with the player, that spawn gives
- * this many percent less XP, down to nothing. REPEAT_XP_MS after the last time it gives full XP again (see Experience
+ * this many percent less XP and chance of loot, down to nothing. REPEAT_XP_MS after the last time it gives full XP again (see Experience
  * and levels in docs/DESIGN.md).
  */
 export const REPEAT_XP_STEP_PERCENT = 10;

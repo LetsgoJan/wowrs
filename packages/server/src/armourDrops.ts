@@ -2,6 +2,7 @@ import { ARMOUR_PIECES, ITEMS, NPC_TYPES, armourDropCount, armourItem } from "@p
 import { giveDrop } from "./bossDrops";
 import type { Ball } from "./ball";
 import type { Quest, QuestAction, QuestWorld } from "./quests";
+import { keepsLoot } from "./repeatXp";
 
 /** The NPCs that drop armour: those that respawn, not those of quests. */
 const DROPPING_NPCS: ReadonlySet<string> = new Set(NPC_TYPES.map((t) => t.name));
@@ -9,7 +10,7 @@ const DROPPING_NPCS: ReadonlySet<string> = new Set(NPC_TYPES.map((t) => t.name))
 /**
  * Elemental armour (see Equipment in docs/DESIGN.md): a defeated NPC drops pieces of the armour of its own element,
  * more often the higher its level (see armourDropCount). Every piece is a random one of the five, for
- * a random one of the players who fought it.
+ * a random one of the players who fought it; less often for who gets less XP from it (see keepsLoot).
  */
 export class ArmourDrops implements Quest {
   constructor(private world: QuestWorld) {}
@@ -27,6 +28,7 @@ export class ArmourDrops implements Quest {
       const { piece } = ARMOUR_PIECES[this.pick(ARMOUR_PIECES.length)];
       const item = armourItem(npc.element, piece);
       const winner = players[this.pick(players.length)];
+      if (!keepsLoot(this.world.random, npc, winner)) continue;
       const name = piece === "Helmet" ? `${/^[AEIOU]/.test(ITEMS[item].name) ? "an" : "a"} ${ITEMS[item].name}` : ITEMS[item].name;
       giveDrop(this.world, winner, npc.name, item, name);
     }

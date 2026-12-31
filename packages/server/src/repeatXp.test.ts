@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { REPEAT_XP_MS } from "@prymoris/shared";
-import { RepeatXp, repeatXpNotice } from "./repeatXp";
+import type { Ball } from "./ball";
+import { RepeatXp, keepsLoot, repeatXpNotice } from "./repeatXp";
 
 function clock() {
   const c = { ms: 0, now: () => c.ms };
@@ -63,13 +64,28 @@ describe("RepeatXp", () => {
   });
 });
 
+describe("loot with repeat XP", () => {
+  const winner = { id: "a" } as Ball;
+  const npc = (factor?: number) => ({ xpFighters: new Map(factor === undefined ? [] : [["a", { name: "Alice", factor }]]) }) as unknown as Ball;
+
+  it("is kept with the same percentage as the XP", () => {
+    expect([0.8999, 0.9].map((r) => keepsLoot(() => r, npc(0.9), winner))).toEqual([true, false]);
+    expect([0.0999, 0.1].map((r) => keepsLoot(() => r, npc(0.1), winner))).toEqual([true, false]);
+    expect(keepsLoot(() => 0, npc(0), winner)).toBe(false);
+  });
+
+  it("is always kept with full XP", () => {
+    expect([npc(1), npc(), {} as Ball].map((n) => keepsLoot(() => 0.9999, n, winner))).toEqual([true, true, true]);
+  });
+});
+
 describe("the repeat XP notice", () => {
   it("says why, and how many minutes are left (rounded up)", () => {
     expect(repeatXpNotice("Goblin", { reason: "killed", percent: 90, msLeft: 2 * 60_000 + 1 })).toBe(
-      "You killed this Goblin recently: you get only 90% XP from it for 3 more minutes.",
+      "You killed this Goblin recently: you get only 90% of the XP and the chance of loot from it for 3 more minutes.",
     );
     expect(repeatXpNotice("Wolf", { reason: "reset", percent: 0, msLeft: 30_000 })).toBe(
-      "This Wolf reset after a fight with you recently: you get no XP from it for 1 more minute.",
+      "This Wolf reset after a fight with you recently: you get no XP and no loot from it for 1 more minute.",
     );
   });
 });

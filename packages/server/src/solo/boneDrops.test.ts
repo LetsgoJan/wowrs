@@ -33,6 +33,14 @@ describe("bones that creatures leave", () => {
     expect(player.bones).toBeUndefined();
   });
 
+  it("are not left for a player that gets no XP from the creature any more", () => {
+    const { quest, told } = drops(() => 0);
+    const player = { id: "a" } as Ball;
+    quest.defeated({ ...npc("Wolf", 27), xpFighters: new Map([["a", { name: "Alice", factor: 0 }]]) }, [player]);
+    expect(player.bones).toBeUndefined();
+    expect(told).toEqual([]);
+  });
+
   it("come from every creature that comes back, but the Giant, one kind each", () => {
     const names = BONE_KINDS.flatMap((kind) => BONE_FROM[kind]);
     expect(new Set(names).size).toBe(names.length);

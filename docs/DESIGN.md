@@ -898,7 +898,7 @@ The Driftmoor Coast, Eldergrove, the Delta Marsh, the Great Plain, the Fire Land
   leave are no secret. The game never tells a recipe: not in a window,
   a hint, the news or the patch notes. The two lists are only in the server (solo/skeletons.ts), not in the client.
 - Every normal creature has one kind of bone (13 kinds; the Giant, the creatures of quests and those of the Eldergrove Ancient have none). It leaves that bone 1 in 50 times, with its own level, to a random one of the
-  players that fought it.
+  players that fought it (less often with repeat XP, see Experience and levels).
 - The bone bank: bones take no room in the inventory or the bank. They go straight to the bone bank of the player, that has no limit and is saved. It is in the window of the Bone Pit, that only
   shows the kinds that the player has. A message tells which creature left a bone, what bone it is and its level.
 - The window has four empty places. A click on a bone lays it in one, a click on a place takes it back. With four bones it shows how strong a skeleton of them would be, but not whether they fit.
@@ -1527,9 +1527,11 @@ combat style. Armour does nothing yet and is not shown.
   is its spawn: the NPC that respawns there counts too, an NPC of the same type on another spawn does not. It
   ends 2 minutes after the last kill or reset there: then the player gets full XP again, and it starts anew. How much XP a player gets is decided at its
   first damage to the NPC since the NPC last reset, and then the player is told, for example "You killed this Goblin
-  recently: you get only 90% XP from it for 1 more minute." or "... you get no XP from it ...". Only XP gets less: kills, drops and quests are not.
+  recently: you get only 90% of the XP and the chance of loot from it for 1 more minute." or "... you get no XP and no loot from it ...".
+  The chance of loot (elemental armour and bones) gets less by the same percentage: first the player who gets the loot is chosen, as always, and then it only gets it with its own
+  percentage; otherwise the loot is lost, and does not go to another player. So nobody gets more by fighting together. Kills, bounties and quests (also the Giant's Ring) do not get less.
   NPCs that do not respawn (of quests), bosses (see NPCs) and the baby NPCs around the starter town (not the Baby Giant) always
-  give full XP. A kill that counts for its bounty (see
+  give full XP and loot. A kill that counts for its bounty (see
   Bounties) ends it at once for all NPCs, for that player. It is kept per character (also when it leaves and comes
   back), but not when the server restarts.
 - A level up raises max health and/or attack (see Stats). When max health goes up, current health
@@ -2116,7 +2118,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
   When such an NPC is defeated it drops on average (its level) / 500 pieces: a level 5 NPC 1 in 100 times,
   level 50 1 in 10 times, level 500 always one; above level 500 that many pieces for sure, and a chance of one more for
   the rest (level 750: one, and half of the times two). Every piece is a random one of the five, for one of the players
-  who fought the NPC (dealt it damage and are still on the map), chosen at random, who is told so ("The Goblin dropped
+  who fought the NPC (dealt it damage and are still on the map), chosen at random (less often with repeat XP, see Experience and levels), who is told so ("The Goblin dropped
   Earth Boots."). It goes into the inventory, or into the bank when that is full; without room in either it is lost, and
   the player is told so.
 - An item only does something while it is worn, not in the inventory or the bank. A worn item takes no inventory slot.
@@ -2219,7 +2221,7 @@ Hold I to inspect. Inspect mode is meant to be extended with more features later
 - A kill counts for every player that fought the NPC, like for the leaderboard. After the last one: "Your bounty is done!
   Collect your coins from the Captain in the barracks."
 - Every kill that counts gives extra XP at once: 50% of the health of the NPC, in the active element and combat style.
-- Every kill that counts also ends the lower XP of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
+- Every kill that counts also ends the lower XP and chance of loot of repeat XP (see Experience and levels) for that player, for all NPCs on all maps: also for
   the one it just killed, and from then on for one it is still fighting. A kill that does not count (another kind, one that already
   counted, or after the last) does not.
 - The reward is for example 650 coins for Mountain Goats (normal), and 8100 for Krakens (hard).

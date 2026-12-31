@@ -4,7 +4,7 @@ import type { Ball } from "./ball";
 import { CHEESE_MS } from "./npcBehaviour";
 import { RepeatXp } from "./repeatXp";
 import { GOBLIN } from "./testBalls";
-import { CENTER, attack, worldWithEarthPlayer } from "./testWorld";
+import { CENTER, attack, testWorld, worldWithEarthPlayer } from "./testWorld";
 import type { World } from "./world";
 
 const TOUCH = BALL_RADIUS + GOBLIN.radius; // player against Goblin
@@ -28,8 +28,7 @@ const gained = (world: World, ms: number) => {
 };
 
 /** An earth player "a" in the center, with a repeat XP clock the test controls. */
-function setup() {
-  const world = worldWithEarthPlayer();
+function setup(world = worldWithEarthPlayer()) {
   attack(world, CENTER + TOUCH);
   const clock = { ms: 0 };
   world.repeatXp = new RepeatXp(() => clock.ms);
@@ -47,7 +46,7 @@ describe("World: repeat XP", () => {
     moveTo(world, CENTER);
     expect(notices(world)).toEqual([]);
     expect(gained(world, 10_000)).toBeCloseTo(GOBLIN.stats.maxHealth * 0.9);
-    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 90% XP from it for 2 more minutes."]);
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get only 90% of the XP and the chance of loot from it for 2 more minutes."]);
     // That kill started the 2 minutes over; after them, full XP again.
     clock.ms += REPEAT_XP_MS;
     moveTo(world, CENTER - 1000);
@@ -64,7 +63,24 @@ describe("World: repeat XP", () => {
     for (let i = 0; i < 10; i++) world.repeatXp.mark(balls(world).get("a")!.name, spawn, "killed");
     expect(gained(world, 10_000)).toBe(0);
     expect(balls(world).get("a")!.counts!["kill:Goblin"]).toBe(1);
-    expect(notices(world)).toEqual(["You killed this Goblin recently: you get no XP from it for 2 more minutes."]);
+    expect(notices(world)).toEqual(["You killed this Goblin recently: you get no XP and no loot from it for 2 more minutes."]);
+  });
+
+  it("the NPC of a spawn the player killed 10 times leaves it no loot any more", () => {
+    const loot = (kills: number) => {
+      const fresh = testWorld(() => 0); // always a drop
+      fresh.addPlayer("a", "Alice");
+      const { world } = setup(fresh);
+      const id = world.spawnNpcAt(GOBLIN, CENTER + TOUCH, CENTER);
+      const spawn = (world as unknown as { npcs: { spawnKey(id: string): string } }).npcs.spawnKey(id);
+      for (let i = 0; i < kills; i++) world.repeatXp.mark(balls(world).get("a")!.name, spawn, "killed");
+      ticks(world, 10_000);
+      const { inventory, bones, counts } = balls(world).get("a")!;
+      expect(counts!["kill:Goblin"]).toBe(1);
+      return [(inventory ?? []).filter(Boolean).length, Object.keys(bones ?? {}).length];
+    };
+    expect(loot(0)).toEqual([1, 1]);
+    expect(loot(10)).toEqual([0, 0]);
   });
 
   it("an NPC that is home again after a fight forgets who fought it: only who kills it later gets the kill", () => {
@@ -95,7 +111,7 @@ describe("World: repeat XP", () => {
     // It deals no damage and does not move: it evades, and is home (and whole) right away.
     ticks(world, CHEESE_MS);
     expect(gained(world, 1000)).toBeCloseTo(full * 0.9);
-    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 90% XP from it for 2 more minutes."]);
+    expect(notices(world)).toEqual(["This Goblin reset after a fight with you recently: you get only 90% of the XP and the chance of loot from it for 2 more minutes."]);
   });
 
   it("after it ran home without dying (leash), the player that fought it gets 10% less XP from it; another player full XP", () => {

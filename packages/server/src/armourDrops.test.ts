@@ -7,12 +7,13 @@ import type { QuestWorld } from "./quests";
 import { testGoblin, testPlayer } from "./testBalls";
 
 /** An NPC of this kind, element and level is defeated, with these random numbers one after the other; what everybody was told. */
-function defeat(randoms: number[], players: Ball[], { name = "Goblin", element = "earth", level = 50 }: { name?: string; element?: "earth" | "water"; level?: number } = {}) {
+function defeat(randoms: number[], players: Ball[], { name = "Goblin", element = "earth", level = 50, factors = {} }: { name?: string; element?: "earth" | "water"; level?: number; factors?: Record<string, number> } = {}) {
   const told: { id: string; event: JobEvent }[] = [];
   const world = { random: () => randoms.shift() ?? 0, tell: (id: string, event: JobEvent) => told.push({ id, event }) } as unknown as QuestWorld;
   const npc = testGoblin("n", 0, 0, element);
   npc.name = name;
   npc.level = level;
+  npc.xpFighters = new Map(Object.entries(factors).map(([id, factor]) => [id, { name: id, factor }]));
   new ArmourDrops(world).defeated(npc, players);
   return told;
 }
@@ -49,6 +50,15 @@ describe("armour drops", () => {
     const players = [fighter("a"), fighter("b"), fighter("c"), fighter("d")];
     for (let i = 0; i < 40; i++) defeat([0, 0, (i + 0.5) / 40], players);
     expect(players.map((p) => armour(p).length)).toEqual([10, 10, 10, 10]);
+  });
+
+  it("are lost more often for a fighter with repeat XP, and do not go to another one", () => {
+    const players = [fighter("a"), fighter("b")];
+    const factors = { a: 0.4, b: 1 };
+    expect(defeat([0, 0, 0, 0.4], players, { factors })).toEqual([]); // a is chosen, but does not get it
+    expect(defeat([0, 0, 0, 0.3999], players, { factors })).toHaveLength(1);
+    expect(defeat([0, 0, 0.5, 0.9999], players, { factors })).toHaveLength(1); // b still has its whole chance
+    expect(players.map((p) => armour(p).length)).toEqual([1, 1]);
   });
 
   it("go into the bank when the inventory is full; without room they are lost", () => {
