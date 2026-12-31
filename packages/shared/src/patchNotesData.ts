@@ -254,5 +254,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-31",
     "title": "Less loot from the same creature",
     "text": "- Every time you defeat the same creature again, you get less XP from it. Now the chance of loot gets smaller by just as much, down to nothing.\n- Leave it alone for 2 minutes, or defeat a creature that counts for your bounty, and you get everything again.\n- Bosses and most baby creatures always give full XP and loot."
+  },
+  {
+    "version": "0.0.47",
+    "date": "2026-12-31",
+    "title": "Turn off the goal popups",
+    "text": "- Do the \"Goal reached!\" popups get in your way? You can now turn them off, together with their sound. Open the settings and choose the new tab Game.\n- Your goals still count on the progression board."
   }
 ];
