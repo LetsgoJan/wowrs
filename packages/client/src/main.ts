@@ -234,7 +234,7 @@ const leaderboard = new LeaderboardWindow((message) => send(message), (name) => 
 // The progression board: the own one from the menu, that of others from the friends, the leaderboard and a click on a player.
 let boardOf: string | null = null;
 const progression = new ProgressionWindow((name) => send(name === null ? { type: "progressionAsk" } : { type: "progressionAsk", name }));
-const goalPopups = new GoalPopups();
+const goalPopups = new GoalPopups(() => localStorage);
 function viewProgression(name: string): void {
   boardOf = name === session.me()?.name ? null : name;
   menu.open("progression");

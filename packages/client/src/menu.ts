@@ -12,7 +12,7 @@ import { touchMode } from "./touchMode";
  */
 
 type WindowName = "settings" | "help" | "leaderboard" | "map" | "admin" | "friends" | "pets" | "bounties" | "progression" | "chatSettings";
-type TabName = "sound" | "keys" | "account" | "debug";
+type TabName = "sound" | "game" | "keys" | "account" | "debug";
 
 /** The debug features, each with the action of the key that does the same (if there is one). */
 export const DEBUG_BUTTONS: readonly { text: string; key?: KeyAction; message: ClientMessage }[] = [

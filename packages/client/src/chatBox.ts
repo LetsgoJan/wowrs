@@ -1,5 +1,6 @@
 import { CHAT_HISTORY, ELEMENT_COLORS, chatNewsKind, type ChatLine, type ChatNewsKind } from "@prymoris/shared";
 import { spellButtonsLeft } from "./elementBar";
+import { loadChoice, saveChoice, type ChoiceStorage } from "./rememberedChoice";
 
 /**
  * The chat box (see Interface in docs/DESIGN.md): bottom left, the last lines of the global chat with the newest at the
@@ -21,8 +22,6 @@ const COLLAPSED_KEY = "prymoris-chat-collapsed";
 /** Where the browser remembers whether the chat shows each kind of news. */
 const NEWS_KEYS: Record<ChatNewsKind, string> = { player: "prymoris-chat-players-join", guest: "prymoris-chat-guests-join", death: "prymoris-chat-deaths" };
 
-type ChatStorage = Pick<Storage, "getItem" | "setItem">;
-
 /** The state of the chat box: the last lines, whether it is collapsed (remembered in the browser), and the messages that came in since then. */
 export class ChatBox {
   collapsed: boolean;
@@ -30,13 +29,13 @@ export class ChatBox {
   unread = 0;
   /** The chat settings: whether each kind of news shows (remembered in the browser). */
   private news: Record<ChatNewsKind, boolean>;
-  private storage: () => ChatStorage;
+  private storage: () => ChoiceStorage;
   private kept: ChatLine[] = [];
 
-  constructor(storage: () => ChatStorage) {
+  constructor(storage: () => ChoiceStorage) {
     this.storage = storage;
-    this.collapsed = load(storage, COLLAPSED_KEY, false);
-    const shown = (kind: ChatNewsKind) => load(storage, NEWS_KEYS[kind], true);
+    this.collapsed = loadChoice(storage, COLLAPSED_KEY, false);
+    const shown = (kind: ChatNewsKind) => loadChoice(storage, NEWS_KEYS[kind], true);
     this.news = { player: shown("player"), guest: shown("guest"), death: shown("death") };
   }
 
@@ -57,7 +56,7 @@ export class ChatBox {
 
   setNews(kind: ChatNewsKind, show: boolean): void {
     this.news[kind] = show;
-    save(this.storage, NEWS_KEYS[kind], show);
+    saveChoice(this.storage, NEWS_KEYS[kind], show);
   }
 
   /** The lines sent when joining: they are not new. */
@@ -80,30 +79,13 @@ export class ChatBox {
     if (this.collapsed === collapsed) return;
     this.collapsed = collapsed;
     this.unread = 0;
-    save(this.storage, COLLAPSED_KEY, collapsed);
+    saveChoice(this.storage, COLLAPSED_KEY, collapsed);
   }
 
   private push(line: ChatLine): number {
     this.kept.push(line);
     const gone = Math.max(0, this.kept.length - CHAT_HISTORY);
     return this.kept.splice(0, gone).filter((old) => this.shows(old)).length;
-  }
-}
-
-function load(storage: () => ChatStorage, key: string, fallback: boolean): boolean {
-  try {
-    const saved = storage().getItem(key);
-    return saved === null ? fallback : saved === "yes";
-  } catch {
-    return fallback; // the browser blocks storage
-  }
-}
-
-function save(storage: () => ChatStorage, key: string, value: boolean): void {
-  try {
-    storage().setItem(key, value ? "yes" : "no");
-  } catch {
-    // The browser blocks storage: it only lasts as long as this visit.
   }
 }
 

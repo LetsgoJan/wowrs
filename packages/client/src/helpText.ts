@@ -617,7 +617,7 @@ export const HELP_TOPICS: readonly WrittenTopic[] = [
       { heading: "The leaderboard" },
       "It has rankings for your total level, the XP of every element, bosses, bounties, jobs and more. Below each one you see your own place.",
       { heading: "The progression board" },
-      "It shows everything there is to do in the game, and how far you are. Click a goal to read what to do for it. It gives no rewards. Some goals are a secret until you find them.",
+      "It shows everything there is to do in the game, and how far you are. Click a goal to read what to do for it. It gives no rewards. You can turn off the popups for reached goals in the settings, under Game. Some goals are a secret until you find them.",
       { heading: "The bounties window" },
       "It shows your bounty, how far you are, where those creatures live and what you get for it.",
     ],

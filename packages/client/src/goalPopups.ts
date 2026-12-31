@@ -2,11 +2,14 @@ import type { DoneGoal } from "@prymoris/shared";
 import { element } from "./dom";
 import { BRANCH_COLORS } from "./progressionDrawing";
 import { iconCanvas } from "./progressionWindow";
+import { loadChoice, saveChoice, type ChoiceStorage } from "./rememberedChoice";
 
 /** How long the popup of a goal shows (ms); its animation in style.css takes as long. */
 export const GOAL_POPUP_MS = 5000;
 /** More at the same time would cover the game: the others wait for their turn. */
 export const GOAL_POPUPS_AT_ONCE = 2;
+/** Where the browser remembers whether they show. */
+const SHOWN_KEY = "prymoris-goal-popups";
 
 /** Which goals show now: a few at a time, each as long, in the order they were reached. */
 export class GoalQueue {
@@ -34,6 +37,28 @@ export class GoalPopups {
   private root = document.querySelector<HTMLElement>("#goal-popups")!;
   private queue = new GoalQueue();
   private popups = new Map<DoneGoal, HTMLElement>();
+  private storage: () => ChoiceStorage;
+  /** Whether they show: a check mark in the settings. */
+  on: boolean;
+
+  constructor(storage: () => ChoiceStorage) {
+    this.storage = storage;
+    this.on = loadChoice(storage, SHOWN_KEY, true);
+    const input = document.querySelector<HTMLInputElement>("#goal-popups-on")!;
+    input.checked = this.on;
+    input.addEventListener("change", () => {
+      this.turn(input.checked);
+      // Clicked with the mouse: the keyboard goes back to the game.
+      if (!input.matches(":focus-visible")) input.blur();
+    });
+  }
+
+  /** Off: those that show or wait go too. */
+  private turn(on: boolean): void {
+    this.on = on;
+    saveChoice(this.storage, SHOWN_KEY, on);
+    if (!on) this.clear();
+  }
 
   add(goals: readonly DoneGoal[]): void {
     this.queue.add(goals);

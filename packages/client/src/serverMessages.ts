@@ -75,7 +75,7 @@ export interface GameParts {
   friends: Pick<FriendsWindow, "receive">;
   leaderboard: Pick<LeaderboardWindow, "receive">;
   progression: Pick<ProgressionWindow, "receive">;
-  goalPopups: Pick<GoalPopups, "add">;
+  goalPopups: Pick<GoalPopups, "add" | "on">;
   worldMap: Pick<WorldMapWindow, "showPlayers">;
   pets: Pick<PetsWindow, "update">;
   bounties: Pick<BountiesWindow, "update">;
@@ -226,6 +226,7 @@ export function receiveMessage(msg: Exclude<ReceivedMessage, AccountMessage>, ga
       game.leaderboard.receive(msg);
       return;
     case "goalsDone":
+      if (!game.goalPopups.on) return; // turned off in the settings
       game.goalPopups.add(msg.goals);
       sounds.add({ sound: "chime" });
       return;

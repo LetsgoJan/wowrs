@@ -356,11 +356,16 @@
       <h2>Settings</h2>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="sound" aria-selected="true">Sound</button>
+        <button type="button" role="tab" data-tab="game" aria-selected="false">Game</button>
         <button type="button" role="tab" data-tab="keys" aria-selected="false">Keys</button>
         <button type="button" role="tab" data-tab="account" aria-selected="false">Account</button>
         <button type="button" role="tab" data-tab="debug" aria-selected="false" hidden>Debug</button>
       </div>
       <div class="tab-panel" data-panel="sound" id="volumes"></div>
+
+      <div class="tab-panel" data-panel="game" hidden>
+        <label class="check"><input type="checkbox" id="goal-popups-on" /> Show a popup when you reach a goal of the progression board</label>
+      </div>
 
       <div class="tab-panel" data-panel="keys" id="keys" hidden></div>
 

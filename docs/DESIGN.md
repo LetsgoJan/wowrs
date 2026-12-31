@@ -1828,10 +1828,12 @@ combat style. Armour does nothing yet and is not shown.
 - Each of them opens a window in the middle of the screen; clicking its button again, the cross or
   Escape closes it. One window at a time. The game goes on behind it and keeps the keyboard, except
   while a slider is used.
-- Settings has four tabs:
+- Settings has five tabs:
   - Sound: a slider from 0% to 100% for the volume of the music and the sound effects
     (see Audio). They work right away, start at 40% (music) and 60% (sound effects) and are remembered by the browser (not by the
     account). Letting go of the sound effects slider plays a sound to hear how loud it is.
+  - Game: a check mark to show a popup when the player reaches a goal of the progression board (see Progression). It is on at first, and the
+    browser remembers it (not the account). Turned off, the sound of the popup is gone too; the goals still count on the board.
   - Keys: every action with its key (see Controls). Click a key and press the new one; Escape or a click elsewhere cancels. If another
     action had that key, the two swap, so every action always has a key and no key does two things. A button sets all keys back.
     The keys of the debug features are only shown where the Debug tab is. The browser remembers the keys (not the account).
@@ -2911,6 +2913,7 @@ The attack on the village:
 - Reaching a goal: whoever reaches a goal of the board gets a popup at the top of the screen, for every goal, with a sound: "Goal reached!", its picture and name, and what had to be done,
   in the color of its branch. It shows for 5 seconds, over the windows, and clicks go through it. At most two show at the same time; the others follow. The server
   looks every second. What was done before the player came into the game gives no popup, and a goal that is lost and reached again gives only one per visit.
+  The player can turn the popups off in the settings (see Menu).
 - Pets are not on the board: they are a secret.
 - The boards are public: every player can look at the board of every character, guests and developers too, also when it is not in the
   game (then as it was saved). A button with the medal of the menu opens it: next to every name on the leaderboard, next to the

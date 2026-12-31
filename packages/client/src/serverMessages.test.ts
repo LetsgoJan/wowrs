@@ -53,7 +53,7 @@ function setup() {
     friends: { receive: spy() },
     leaderboard: { receive: spy() },
     progression: { receive: spy() },
-    goalPopups: { add: spy() },
+    goalPopups: { add: spy(), on: true },
     worldMap: { showPlayers: spy() },
     pets: { update: spy() },
     bounties: { update: spy() },
@@ -200,6 +200,13 @@ describe("receiveMessage", () => {
     t.receive({ type: "goalsDone", goals });
     expect(t.windows.goalPopups.add).toHaveBeenCalledWith(goals);
     expect(t.played).toEqual(["chime"]);
+  });
+
+  it("shows and plays nothing for reached goals when that is turned off in the settings", () => {
+    t.windows.goalPopups.on = false;
+    t.receive({ type: "goalsDone", goals: [{ id: "x", branch: "Explorer", title: "Dragon", text: "Defeat the Dragon.", icon: "npc:Dragon" }] });
+    expect(t.windows.goalPopups.add).not.toHaveBeenCalled();
+    expect(t.played).toEqual([]);
   });
 
   it("starts the adventure when the talk that gave the spells is over, not when joining without first steps", () => {
