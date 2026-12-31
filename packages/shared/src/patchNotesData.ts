@@ -248,5 +248,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-31",
     "title": "An easier first boss",
     "text": "The Wizard you fight at the start of the game hits less hard, so new players have more time to learn how to dodge him."
+  },
+  {
+    "version": "0.0.46",
+    "date": "2026-12-31",
+    "title": "Less loot from the same creature",
+    "text": "- Every time you defeat the same creature again, you get less XP from it. Now the chance of loot gets smaller by just as much, down to nothing.\n- Leave it alone for 2 minutes, or defeat a creature that counts for your bounty, and you get everything again.\n- Bosses and most baby creatures always give full XP and loot."
   }
 ];
