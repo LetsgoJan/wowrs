@@ -1,4 +1,4 @@
-import { mapLandmarks, type GameMap } from "@prymoris/shared";
+import { mapLandmarks, type GameMap, type Landmark } from "@prymoris/shared";
 import { drawOnce } from "./scenery";
 import { drawMoving } from "./scenery/moving";
 import { LANDMARK_DRAWINGS } from "./scenery/town";
@@ -10,14 +10,12 @@ const SIGNPOST_ANGLE: Record<string, number> = {
   Eldergrove: Math.PI,
 };
 
-/** Draws the landmarks of this map (see Starter town in docs/DESIGN.md), in world coordinates. */
-export function drawLandmarks(ctx: CanvasRenderingContext2D, map: GameMap): void {
-  for (const l of mapLandmarks(map)) {
-    const drawing = LANDMARK_DRAWINGS[l.type];
-    // A stall is drawn with its front (+y) to where it faces.
-    const angle = l.type === "signpost" ? (SIGNPOST_ANGLE[l.label ?? ""] ?? 0) : l.type === "marketStall" ? (l.facing ?? Math.PI / 2) - Math.PI / 2 : 0;
-    drawOnce(ctx, l, drawing, { x: l.x, y: l.y, angle, scale: l.radius / drawing.radius, look: l.look ?? 0 });
-  }
+/** Draws a landmark (see Starter town in docs/DESIGN.md), in world coordinates. */
+export function drawLandmark(ctx: CanvasRenderingContext2D, l: Landmark): void {
+  const drawing = LANDMARK_DRAWINGS[l.type];
+  // A stall is drawn with its front (+y) to where it faces.
+  const angle = l.type === "signpost" ? (SIGNPOST_ANGLE[l.label ?? ""] ?? 0) : l.type === "marketStall" ? (l.facing ?? Math.PI / 2) - Math.PI / 2 : 0;
+  drawOnce(ctx, l, drawing, { x: l.x, y: l.y, angle, scale: l.radius / drawing.radius, look: l.look ?? 0 });
 }
 
 /** What moves on the landmarks: the light of the lighthouse and the fire. The water of the fountain is drawn by drawFountainWater. */

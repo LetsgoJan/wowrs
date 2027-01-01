@@ -338,8 +338,11 @@ export function ancientTreeAt(map: GameMap, cellX: number, cellY: number): (Wood
 /** How far a tree reaches from its middle at most, with its shadow and roots. */
 const REACH = Math.ceil(ANCIENT_SIZES[ANCIENT_SIZES.length - 1] * 1.4) + 6;
 
-/** Draws the trees of the woods on a chunk whose top-left corner is at world (originX, originY). */
-export function drawWoods(map: GameMap, chunk: ChunkPixels, originX: number, originY: number): void {
+/**
+ * Draws the trees of the woods on a chunk whose top-left corner is at world (originX, originY). `crownsOnly`: without what lies on the
+ * ground under them.
+ */
+export function drawWoods(map: GameMap, chunk: ChunkPixels, originX: number, originY: number, crownsOnly = false): void {
   const found = new Set<Terrain | null>();
   const [left, right] = [originX - REACH, originX + chunk.width + REACH].map((v) => Math.floor(v / TILE_SIZE));
   const [top, bottom] = [originY - REACH, originY + chunk.height + REACH].map((v) => Math.floor(v / TILE_SIZE));
@@ -364,12 +367,12 @@ export function drawWoods(map: GameMap, chunk: ChunkPixels, originX: number, ori
     const { cell, make, below } = KINDS[wood];
     const trees = all(cell, (cx, cy) => woodTreeAt(map, wood, cx, cy)).sort(byHeight);
     const look = (t: WoodTree) => WOODS.indexOf(wood) * LOOKS + t.look;
-    if (below) for (const t of trees) stamp(`below ${wood},${t.look}`, look(t), below).drawOn(chunk, originX, originY, t.x, t.y);
+    if (below && !crownsOnly) for (const t of trees) stamp(`below ${wood},${t.look}`, look(t), below).drawOn(chunk, originX, originY, t.x, t.y);
     for (const t of trees) {
       if (ancient.some((a) => Math.hypot(a.x - t.x, a.y - t.y) < ANCIENT_SIZES[a.size] * 0.6)) continue; // hidden below its crown
       stamp(`${wood},${t.look}`, look(t), make).drawOn(chunk, originX, originY, t.x, t.y);
     }
-    for (const t of ancient) stamp(`roots,${name(t)}`, seed(t), (r) => ancientRoots(ANCIENT_SIZES[t.size], r)).drawOn(chunk, originX, originY, t.x, t.y);
+    if (!crownsOnly) for (const t of ancient) stamp(`roots,${name(t)}`, seed(t), (r) => ancientRoots(ANCIENT_SIZES[t.size], r)).drawOn(chunk, originX, originY, t.x, t.y);
     for (const t of ancient) stamp(`crown,${name(t)}`, seed(t), (r) => ancientCrown(ANCIENT_SIZES[t.size], r)).drawOn(chunk, originX, originY, t.x, t.y);
   }
 }

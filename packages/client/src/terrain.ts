@@ -27,12 +27,9 @@ import { WOOD_COLORS, drawWoods, woodPainter } from "./woodTexture";
 import { FLAGSTONE_COLOR, FURROW_COLOR, MASONRY_COLOR, drawMasonry, flagstonePainter, masonryPainter, ploughedPainter } from "./masonryTexture";
 import { stonePainter } from "./stoneTexture";
 import { ICE_COLOR, frozenLakePainter } from "./iceTexture";
-import { drawPlaceLabels, drawWorkObject, workObjectLook } from "./workObjectSprites";
-import { drawStation } from "./stationSprites";
-import { drawBoard } from "./boardSprite";
+import { drawPlaceLabels } from "./workObjectSprites";
 import { drawFishingGear } from "./fishingGear";
-import { drawLandmarks } from "./landmarkSprites";
-import { drawScenery } from "./scenery";
+import { drawStanding } from "./standing";
 import { drawFurniture } from "./furnitureSprites";
 import { doorPainter, housePainter } from "./houseRoofs";
 import { drawTownDetails, gatePainter, pierPainter, shipPainter, woodenWallPainter } from "./townTexture";
@@ -70,10 +67,6 @@ import {
   TILE_SIZE,
   terrainAt,
   tileCenter,
-  mapWorkObjects,
-  mapStations,
-  type Station,
-  type WorkObject,
   type GameMap,
   type Terrain,
   type WorkState,
@@ -352,7 +345,7 @@ function renderChunk(map: GameMap, cx: number, cy: number): HTMLCanvasElement {
 }
 
 /**
- * Draws the visible terrain, the masts of the ships, the altars and
+ * Draws the visible terrain, everything that stands on it, the altars and
  * the fire spitters, in world coordinates.
  */
 export function drawTerrain(
@@ -405,12 +398,8 @@ export function drawTerrain(
   drawTownDetails(ctx, map);
 
   drawFurniture(ctx, map);
-  for (const o of workObjectsOf(map)) drawWorkObject(ctx, o, workObjectLook(o, work));
-  for (const s of stationsOf(map)) drawStation(ctx, s);
-  drawBoard(ctx, map);
   drawFishingGear(ctx, map, camX, camY, width, height);
-  drawScenery(ctx, map, camX, camY, width, height);
-  drawLandmarks(ctx, map);
+  drawStanding(ctx, map, camX, camY, width, height, work);
   for (const m of map.markers) {
     const x = tileCenter(m.tileX);
     const y = tileCenter(m.tileY);
@@ -428,26 +417,4 @@ export function drawTerrain(
     }
   }
   drawPlaceLabels(ctx, map);
-}
-
-const stationCache = new WeakMap<GameMap, Station[]>();
-
-function stationsOf(map: GameMap): Station[] {
-  let stations = stationCache.get(map);
-  if (!stations) {
-    stations = mapStations(map);
-    stationCache.set(map, stations);
-  }
-  return stations;
-}
-
-const workObjectCache = new WeakMap<GameMap, WorkObject[]>();
-
-function workObjectsOf(map: GameMap): WorkObject[] {
-  let objects = workObjectCache.get(map);
-  if (!objects) {
-    objects = mapWorkObjects(map);
-    workObjectCache.set(map, objects);
-  }
-  return objects;
 }

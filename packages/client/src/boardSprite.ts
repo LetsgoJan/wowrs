@@ -1,4 +1,4 @@
-import { isBossBoard, mapBoards, type BoardKind, type GameMap } from "@prymoris/shared";
+import { isBossBoard, type BoardKind } from "@prymoris/shared";
 import { canvasShapes, type Shapes } from "./npcSprites";
 
 /** The dev board in the starter town: a wooden board on two posts, with notes pinned on it. In units of its radius. */
@@ -42,11 +42,6 @@ export function bossBoardDrawing(s: Shapes): void {
 }
 
 const drawingOf = (kind: BoardKind) => (isBossBoard(kind) ? bossBoardDrawing : kind === "news" ? newsBoardDrawing : boardDrawing);
-
-/** Draws the boards on this map, in world coordinates. */
-export function drawBoard(ctx: CanvasRenderingContext2D, map: GameMap): void {
-  for (const board of mapBoards(map)) drawOneBoard(ctx, board.kind, board);
-}
 
 /** Draws one board, in world coordinates. */
 export function drawOneBoard(ctx: CanvasRenderingContext2D, kind: BoardKind, { x, y, radius }: { x: number; y: number; radius: number }): void {

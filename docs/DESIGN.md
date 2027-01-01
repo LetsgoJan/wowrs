@@ -549,6 +549,9 @@
   are drawn in packages/client/src/scenery/. They are only scenery: nothing can be done with them, only an old stone with letters can be read (see Eldergrove).
   - Big and high objects block, with circles that follow their shape (see Collisions). Flat and small things (flowers, bones, rugs, webs, planks) do not.
   - They never stand where a creature or a person appears, and never close anything off: whatever could be reached without them can be reached with them.
+  - Objects may hang a bit over each other, which gives depth, but always the higher one over the lower one: what lies on the ground, then what is low, what is as high as
+    a person, what has a roof, trees, and towers. A tree hangs over a hut or a pile of logs, never the other way around. This goes for everything that stands on a map: also the
+    objects of the jobs (a felled tree is a low stump), the boards and the landmarks. The trees of a forest hang over what stands at its edge, and nothing stands on a roof.
   - Nothing of it blocks around the ancient tree and on Frelyord. In the fishing village stands none of it: it has its own boats, racks and nets.
   - All of it is drawn from straight above: a flag is a narrow strip, a rack shows what lies over it, a gravestone is a thin bar.
   - It is made of the same materials as the land: water, ice, lava, mud, rock and masonry look like those tiles. Water that belongs to a place is real water of the map.
