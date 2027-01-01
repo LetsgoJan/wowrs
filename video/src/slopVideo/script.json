@@ -35,7 +35,8 @@
     { "id": "work5", "text": "But don't get me wrong, it was still a month of hard work. The project has over 700 commits, and each one is basically a change." },
     { "id": "work6", "text": "Some big changes take a few of them, but it's safe to say I've gone through that cycle of checking and improving more than a hundred times." },
     { "id": "work7", "text": "I even changed this little bag five times in twenty-three minutes." },
-    { "id": "work8", "text": "And sometimes a whole part of the game just didn't work, so I had to throw it out and start again. Like this pirate quest. Ten steps, a whole story, and three days later it was gone.", "pause": 1 }
+    { "id": "work8", "text": "And sometimes a whole part of the game just didn't work. Like this pirate quest." },
+    { "id": "work9", "text": "I kept trying to improve it, until I decided that I just didn't like it. It was fundamentally wrong. So I threw the entire thing out, and started from scratch.", "pause": 1 }
   ] },
   { "part": "Is it fun?", "lines": [
     { "id": "fun1", "text": "And then there's one thing I really don't think AI is ready for, and that's designing a game that's actually fun to play." },

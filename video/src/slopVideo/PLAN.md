@@ -21,7 +21,7 @@ so it moves along when the real voice-over is recorded.
 | 0:17 | hook4 | The stamp AI SLOP lands on the old wreck; on "stop" the title stands next to it. Hold for a second | new |
 | 0:20 | rep1 | The screen fills with first versions of our own, faster and faster, each with the stamp | old maps, old roofs, old figures |
 | 0:27 | rep2 | All of them drop away except one house: the very first roof, a brown rectangle | townTexture.ts at 3448cd4 |
-| 0:33 | rep3 | "Look at it": a magnifying glass. "What's wrong": a red circle. "Improve it": the roof changes. Every "again" is a real next version | townTexture.ts and houseRoofs.ts at 3448cd4, 13f5f71, c192fef and 801bfef, the roofs of now |
+| 0:33 | rep3 | On "work out what's wrong" a red circle. Every "again" is a real next version of the same roofs, and on "actually good" the town of now | roof pictures of 13f5f71, c192fef, 801bfef and now |
 | 0:42 | way1 | An empty code editor, and a line of eight years that fills | new |
 | 0:46 | way2 | One method, with a check mark behind every line. Then the window grows to a whole class and the check marks cannot keep up | code of the game |
 | 0:54 | way3 | One line turns red, a pointer taps it, it is replaced by a good one | new |
@@ -37,12 +37,13 @@ so it moves along when the real voice-over is recorded.
 | 1:59 | town8 | Zoom out from the town to the whole world: the map grows through its versions, from 100 tiles wide to 1960 | 10 versions of town.png |
 | 2:03 | work1 | Three blocks: plan, build, check. "Build" shrinks to almost nothing, "check" grows | new |
 | 2:11 | work2 | Twelve months, of which eleven are torn off. On "not actually done" the last one gets more pages | new |
-| 2:23 | work3 | The chat of the game: the question at 17:05, the answer at 17:11. The name of the player is not shown | the chat of the game, redrawn |
+| 2:23 | work3 | The chat of the game: the question of Akra at 17:05 (who said that the name may be shown), the answer at 17:11 | the chat of the game, redrawn |
 | 2:33 | work4 | The clock spins from 17:11 to 17:28: "actually I've already added it" | same |
-| 2:36 | work5 | The real commit messages roll by, with a counter to over 700 | git log |
-| 2:44 | work6 | The roll slows down at one subject: the same house, ship and tree keep improving, with a counter of rounds | as rep3 |
+| 2:36 | work5 | "A month of hard work", then every version of the map in a fast time-lapse, with the real commit messages and a counter to 724 next to it | 64 versions of town.png, and 5 sketches |
+| 2:44 | work6 | The time-lapse goes on to the map of now; on "more than a hundred" the words CHECK, IMPROVE, 100+ TIMES | same |
 | 2:51 | work7 | The bag icon, five versions in a row, with the real times 19:12, 19:14, 19:17, 19:28 and 19:35 | 9ae6aff to 136d29d |
-| 2:54 | work8 | The quest log with ten steps of The Drowned Bell, Dec 13. On "gone" it is torn up: Dec 16 | quest at 725fbcc |
+| 2:54 | work8 | The quest log with the ten steps of The Drowned Bell, Dec 13 | quest at 725fbcc |
+| 2:59 | work9 | Steps are crossed out and written over, then FUNDAMENTALLY WRONG, and on "threw" the whole log flies off the screen. On "from scratch" an empty one: Forty Paces, Dec 16 | ee09c03 |
 | 3:07 | fun1 | A fight in the game, in full swing | game now |
 | 3:12 | fun2 | A boss; then a player that grows stronger. On "number go up" a big number counts up next to a player that hits the same dummy, and nods off | game now |
 | 3:23 | fun3 | Split screen: on the left the Wizard wins at once, on the right a player beats him without moving | game now |
@@ -65,7 +66,7 @@ If the maker is filmed: way5, art1, jobs2 and jobs3 are the places for it, becau
 
 | Subject | What happened | Used in |
 |---|---|---|
-| The map of the town | 64 versions of the image, from 100x100 to 1960x1250 tiles | town2 to town8 |
+| The map of the town | 64 versions of the image, from 100x100 to 1960x1250 tiles. Of the big map, five sketches are in git before version 43: docs/sketches/map-update.svg at ac347c1, 8e19b51, e65db6c, 2959b0c and 96c143c | town2 to town8, work5, work6 |
 | The shipwreck | Built anew on Dec 27, and again the same day | hook1 to hook3 |
 | The figures | A ball (Nov 19), a little man (Dec 9), with weapons in hand (Dec 30) | art2, art3 |
 | The roofs | Four versions on Dec 12, at 12:49, 13:10, 14:11 and 14:23 | rep3 |
@@ -77,8 +78,10 @@ If the maker is filmed: way5, art1, jobs2 and jobs3 are the places for it, becau
 | Fire spitters | 15, then 9, then 6.3 bullets per second, within 10 minutes | spare, good for "fun" |
 | The big map | Put back to the old one and restored two minutes later: an old server was running | spare, a good joke |
 
-## Order of work
-1. The hook (0:00 to 0:20), finished with sound: it decides the style.
-2. The town (1:16 to 2:03), the heart of the video.
-3. The old versions of the game and the art (3:39 to 4:13).
-4. The rest, then the real voice-over, music and sounds.
+## The first version
+The whole video is the composition SlopVideo: start.ts (hook1 to way5), town.ts, work.ts and rest.ts (fun1 to end4), with look.ts for what comes back.
+It is rough on purpose: it shows the plan. The times come from times.json, a copy of what draftVoice.mjs writes next to the voice: copy it again after
+every new voice. The pictures are in public/slop, which is not in git: old versions of the game drawn with their own code, the maps and sketches from git,
+and boss.mp4, 14 seconds of a recording of the maker (names of other players are in it: ask them, or draw the fight).
+
+Still to do: the real voice-over, music and sounds, and the details of every scene.
