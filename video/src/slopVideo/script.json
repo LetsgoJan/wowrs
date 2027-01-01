@@ -1,0 +1,63 @@
+[
+  { "part": "Hook", "lines": [
+    { "id": "hook1", "text": "This is what AI made when I asked for a shipwreck, and it looks ridiculous. I mean, look at the part where it broke." },
+    { "id": "hook2", "text": "So I told it to try something else: build a whole boat first, and then actually break it." },
+    { "id": "hook3", "text": "And now it looks so much better! It's the same AI, I just didn't settle for the first version." },
+    { "id": "hook4", "text": "Because it's only AI slop if you stop.", "pause": 1.2 }
+  ] },
+  { "part": "The bad reputation", "lines": [
+    { "id": "rep1", "text": "AI has a really bad reputation right now, and honestly, I get it. The internet is being flooded with garbage." },
+    { "id": "rep2", "text": "But I believe AI can actually make cool stuff, as long as you don't just take the first thing it gives you." },
+    { "id": "rep3", "text": "You have to look at it, work out what's wrong, improve it, and then do that again, and again, and again, until you end up with something that's actually good.", "pause": 1 }
+  ] },
+  { "part": "How I got here", "lines": [
+    { "id": "way1", "text": "I've been a software developer for eight years, and I got into this step by step." },
+    { "id": "way2", "text": "At first I let AI write one simple method, and I checked every line. Then it got better, so I let it write a whole class." },
+    { "id": "way3", "text": "Sure, it made mistakes, but when I pointed them out, it could actually fix them." },
+    { "id": "way4", "text": "And now, for the first time, I'm letting it build a complete game, and I barely look at the code anymore." },
+    { "id": "way5", "text": "I'm really curious how far I can take this. Maybe at some point I'll run into a problem that AI just can't solve. But if that happens, I can always dive in and fix it myself.", "pause": 1 }
+  ] },
+  { "part": "You didn't build anything", "lines": [
+    { "id": "town1", "text": "\"Actually, you didn't build anything, AI did it for you.\"" },
+    { "id": "town2", "text": "Yup, that's right! And this is what it came up with when I asked for a small coastal town with a town square in the middle. I guess it took the word \"square\" very seriously." },
+    { "id": "town3", "text": "So yes, this is AI slop. But it's only slop if you stop." },
+    { "id": "town4", "text": "So I told it to turn the square into a circle, give the houses some more interesting shapes, and let the wall curve naturally around the town." },
+    { "id": "town5", "text": "Then I asked for paths to the houses, and gates where the roads leave the town." },
+    { "id": "town6", "text": "After that, the forest had to look more natural, the roads were too straight, and now the town square was a bit too perfect a circle." },
+    { "id": "town7", "text": "And slowly but surely, the design was actually starting to make sense. And this is what that same town looks like today." },
+    { "id": "town8", "text": "Oh, and the world around it grew a little too.", "pause": 1.5 }
+  ] },
+  { "part": "Faster, but hard work", "lines": [
+    { "id": "work1", "text": "So my job has changed. I used to make a plan and then build it. Now I make a plan, let AI build it, and then check if it's any good." },
+    { "id": "work2", "text": "And that's so much faster. A game like this would have taken me a year, and now I'm done in a month. Well, I'm not actually done, because I love expanding and improving it, but you get what I mean." },
+    { "id": "work3", "text": "Here's an example. A player asked me in chat if you could turn off the pop-ups you get for an advancement. I said I could maybe add that, but I wasn't sure how many people would care." },
+    { "id": "work4", "text": "Seventeen minutes later, it was in the game." },
+    { "id": "work5", "text": "But don't get me wrong, it was still a month of hard work. The project has over 700 commits, and each one is basically a change." },
+    { "id": "work6", "text": "Some big changes take a few of them, but it's safe to say I've gone through that cycle of checking and improving more than a hundred times." },
+    { "id": "work7", "text": "I even changed this little bag five times in twenty-three minutes." },
+    { "id": "work8", "text": "And sometimes a whole part of the game just didn't work, so I had to throw it out and start again. Like this pirate quest. Ten steps, a whole story, and three days later it was gone.", "pause": 1 }
+  ] },
+  { "part": "Is it fun?", "lines": [
+    { "id": "fun1", "text": "And then there's one thing I really don't think AI is ready for, and that's designing a game that's actually fun to play." },
+    { "id": "fun2", "text": "What makes you wanna kill the boss? What makes you wanna get stronger? And when you do, do you actually feel stronger? Trust me, it's not as easy as \"number go up\"!" },
+    { "id": "fun3", "text": "Just take the tutorial boss. If he's too hard, new players quit, and if he's too easy, you can beat him without learning the basics." },
+    { "id": "fun4", "text": "I've made him stronger and weaker five times now. AI can change that number in seconds, but it can't feel when it's right.", "pause": 1 }
+  ] },
+  { "part": "Art", "lines": [
+    { "id": "art1", "text": "Now for the hard part: art. I'm a programmer, not an artist, and I'm sure this game would look a lot better if I had hired one. But this is a hobby project, so that was never going to happen." },
+    { "id": "art2", "text": "My plan was to make the game fun, not pretty. I was just gonna use basic shapes, and I expected it to end up looking like diep.io. And on day one, it did.", "say": "My plan was to make the game fun, not pretty. I was just gonna use basic shapes, and I expected it to end up looking like deep dot I O. And on day one, it did." },
+    { "id": "art3", "text": "But it turns out AI can make some pretty cool stuff with those simple shapes. Everything you see is drawn in code, there are no generated images." },
+    { "id": "art4", "text": "Would a real artist have done it better? Absolutely.", "pause": 1 }
+  ] },
+  { "part": "Jobs", "lines": [
+    { "id": "jobs1", "text": "So for this project, AI didn't steal anyone's job. Except maybe my own, since it writes all the code." },
+    { "id": "jobs2", "text": "But I know that AI is going to take people's jobs, and it's probably already happening. It can make things so fast that it's really hard to compete with." },
+    { "id": "jobs3", "text": "And that isn't fair at all, especially once you realize it was trained on the work of those same people. I don't have a solution for that. But AI is here, and it's here to stay.", "pause": 1.2 }
+  ] },
+  { "part": "End", "lines": [
+    { "id": "end1", "text": "So I'm not trying to defend AI, because there are some real issues with it. I'm just saying you can also use it to make something that's actually good." },
+    { "id": "end2", "text": "It's only AI slop if you stop at version 1.", "pause": 1 },
+    { "id": "end3", "text": "And I'm not stopping any time soon. So give Prymoris a try, tell me which parts are still slop, and I'll keep improving it until you love playing it.", "say": "And I'm not stopping any time soon. So give Primoris a try, tell me which parts are still slop, and I'll keep improving it until you love playing it." },
+    { "id": "end4", "text": "It's free, it runs in your browser at prymoris.fly.dev, and you can play as a guest, so you don't even need an account.", "say": "It's free, it runs in your browser at primoris dot fly dot dev, and you can play as a guest, so you don't even need an account.", "pause": 2 }
+  ] }
+]
