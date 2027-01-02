@@ -1,9 +1,9 @@
 import { DRAWINGS } from "../../../packages/client/src/scenery/drawings";
 import { Pen } from "../../../packages/client/src/scenery/pen";
-import { drawFigure, PLAYER_OUTLINE } from "../../../packages/client/src/figure";
 import { clamp01, mix, pop, ramp, random, type Ctx } from "../shorts/draw";
-import { bump, circled, editor, fill, scene, slogan, stamp, tag, words, type Scene } from "./look";
-import { cover, mapName, picture } from "./pictures";
+import { bump, circled, editor, fill, MONO, panel, scene, slogan, stamp, tag, words, type Scene } from "./look";
+import { cover, picture, RUBBISH } from "./pictures";
+import { ANTON, big, desk, MARKER, TOWN_WAYS, walk } from "./props";
 import { line, said } from "./times";
 
 /** The hook, the bad reputation and the way here. */
@@ -19,19 +19,69 @@ function ship(ctx: Ctx, type: "wreckBow" | "wreckStern", x: number, y: number, t
   DRAWINGS[type].draw(pen, 0);
   ctx.restore();
 }
-/** The ribs of the old wreck, where it broke. */
+/** Where the old wreck broke, in its picture. */
 const BREAK = { x: 0.47, y: 0.5 };
 
-const TILES = [
-  "roof-1.jpg", "before-broken-galleon.jpg", mapName(1), "game-2.jpg", "before-driftmoor-square.jpg", "frelyord-01.png", mapName(6), "roof-2.jpg", "town-1.jpg",
-  "before-fortress.jpg", mapName(11), "p-wreck-old.jpg", "before-windmill-farm.jpg", mapName(13), "roof-2.jpg", "game-2.jpg",
-];
-const LAST_TILE = 14;
-const COLUMNS = 4;
+/** The rubbish of the internet, and among it one house of our own: what is left when the rest falls away. */
+const COLUMNS = 5;
+const ROWS = 4;
+const LAST_TILE = 12;
+const TILES = [...RUBBISH.slice(0, LAST_TILE), "roof-2.jpg", ...RUBBISH.slice(LAST_TILE, COLUMNS * ROWS - 1)];
+
+/** Sand to put something on. */
+function sand(ctx: Ctx, w: number, h: number): void {
+  fill(ctx, w, h, "#e2cb92");
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = random(i) < 0.5 ? "rgba(140, 104, 52, 0.25)" : "rgba(255, 248, 220, 0.5)";
+    ctx.fillRect(random(i + 0.3) * w, random(i + 0.6) * h, 4, 4);
+  }
+}
+/** The edge where a half of the old wreck broke: of every row of pixels the last one that is ship. */
+const edges = new Map<string, readonly (readonly [number, number])[]>();
+function edgeOf(name: string, side: 1 | -1): readonly (readonly [number, number])[] {
+  const known = edges.get(name);
+  if (known) return known;
+  const image = picture(name);
+  const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, image.width, image.height);
+  const edge: [number, number][] = [];
+  for (let y = 0; y < image.height; y += 5) {
+    for (let i = 0; i < image.width; i++) {
+      const x = side > 0 ? image.width - 1 - i : i;
+      if (data[(y * image.width + x) * 4 + 3] < 235) continue;
+      edge.push([x - image.width / 2, y - image.height / 2]);
+      break;
+    }
+  }
+  edges.set(name, edge);
+  return edge;
+}
+/** The two old halves, `gap` pixels from each other (less than 0: into each other), with red light along their edges. */
+function oldHalves(ctx: Ctx, w: number, h: number, t: number, gap: number, light: number): void {
+  for (const [name, side] of [["half-stern.png", 1], ["half-bow.png", -1]] as const) {
+    const edge = edgeOf(name, side);
+    const tip = Math.max(...edge.map(([x]) => x * side));
+    ctx.save();
+    ctx.translate(w / 2 - side * (tip + gap / 2), h / 2 - 20);
+    ctx.drawImage(picture(name), -650, -650);
+    ctx.globalAlpha *= light * (0.75 + 0.25 * Math.sin(t * 14));
+    ctx.strokeStyle = "#ff2f3c";
+    ctx.shadowColor = "#ff2f3c";
+    ctx.shadowBlur = 34;
+    ctx.lineWidth = 11;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const [x, y] of edge) ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
 
 function tiles(ctx: Ctx, w: number, h: number, t: number): void {
   const [begin, falls] = [line("rep1").from, line("rep2").from + 1.4];
-  const [tw, th] = [w / COLUMNS, h / 4];
+  const [tw, th] = [w / COLUMNS, h / ROWS];
   const grow = ramp(t, falls + 0.9, falls + 2.1);
   TILES.forEach((name, i) => {
     const at = begin + 0.3 + 5.2 * (1 - (1 - i / TILES.length) ** 1.7);
@@ -44,7 +94,7 @@ function tiles(ctx: Ctx, w: number, h: number, t: number): void {
     ctx.save();
     if (keep) {
       ctx.translate(mix(x, 0, grow), mix(y, 0, grow));
-      ctx.scale(mix(1, COLUMNS, grow), mix(1, 4, grow));
+      ctx.scale(mix(1, COLUMNS, grow), mix(1, ROWS, grow));
     } else {
       ctx.translate(x + tw / 2, y + th / 2);
       ctx.rotate((fall / h) * (random(i + 9) - 0.5));
@@ -61,28 +111,28 @@ function tiles(ctx: Ctx, w: number, h: number, t: number): void {
   });
 }
 
-/** A walking player, as it is drawn in the game. */
-export function walker(ctx: Ctx, x: number, y: number, size: number, angle: number, color = "#4caf50"): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  drawFigure(ctx, 0, 0, angle, color, PLAYER_OUTLINE, 0, null);
-  ctx.restore();
-}
 
 export const START: Scene[] = [
   scene("hook1", (ctx, w, h, t) => {
-    const near = ramp(t, said("hook1", "I mean"), said("hook1", "where it broke") + 0.2);
-    cover(ctx, w, h, "p-wreck-old.jpg", 1.08 + 0.012 * t + near * 1.5, mix(0.5, BREAK.x, near), mix(0.5, BREAK.y, near));
-    tag(ctx, "Version 1 of the new wrecks · Dec 27");
-    circled(ctx, t, said("hook1", "where it broke"), w / 2, h / 2, 430, 300);
+    const broke = said("hook1", "look at") + 0.15;
+    if (t < broke) {
+      const near = ramp(t, said("hook1", "I mean") - 0.3, broke + 0.1);
+      cover(ctx, w, h, "p-wreck-old.jpg", 1.08 + 0.012 * t + near * 1.1, mix(0.5, BREAK.x, near), mix(0.5, BREAK.y, near));
+      return tag(ctx, "Version 1 of the new wrecks · Dec 27");
+    }
+    // Do the halves fit? They do not.
+    sand(ctx, w, h);
+    const hits = broke + 0.75;
+    bump(ctx, t, hits, 18);
+    oldHalves(ctx, w, h, t, mix(330, -70, ramp(t, broke + 0.2, hits) ** 2), ramp(t, broke, broke + 0.25));
+    ctx.save();
+    ctx.translate(w / 2, 150);
+    ctx.rotate(-0.04);
+    words(ctx, "these do NOT fit", 0, 0, 105 * pop(t, hits + 0.05), "#d3212d", { align: "center", font: `"${MARKER}"`, weight: 400 });
+    ctx.restore();
   }),
   scene("hook2", (ctx, w, h, t) => {
-    fill(ctx, w, h, "#e2cb92");
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = random(i) < 0.5 ? "rgba(140, 104, 52, 0.25)" : "rgba(255, 248, 220, 0.5)";
-      ctx.fillRect(random(i + 0.3) * w, random(i + 0.6) * h, 4, 4);
-    }
+    sand(ctx, w, h);
     const builds = ramp(t, line("hook2").from + 0.9, said("hook2", "and then"));
     const breaks = said("hook2", "break it") - 0.1;
     bump(ctx, t, breaks, 30);
@@ -136,24 +186,12 @@ export const START: Scene[] = [
     circled(ctx, t, wrong, w * 0.3, h * 0.55, 470, 400, steps[0]);
   }),
   scene("way1", (ctx, w, h, t) => {
-    fill(ctx, w, h);
-    const from = line("way1").from;
-    const v = ramp(t, from + 0.4, from + 2.6);
-    words(ctx, "Software developer", w / 2, h * 0.34, 70, "#dfe4f2", { align: "center", weight: 800 });
-    ctx.fillStyle = "#2c3244";
-    ctx.fillRect(w * 0.14, h * 0.5, w * 0.72, 16);
-    ctx.fillStyle = "#e8c467";
-    ctx.fillRect(w * 0.14, h * 0.5, w * 0.72 * v, 16);
-    for (let year = 1; year <= 8; year++) {
-      if (v * 8 < year - 0.05) continue;
-      const x = w * (0.14 + (0.72 * year) / 8);
-      ctx.beginPath();
-      ctx.arc(x, h * 0.5 + 8, 24, 0, Math.PI * 2);
-      ctx.fill();
-      words(ctx, String(year), x, h * 0.5 + 74, 46, "#ffe9b0", { align: "center", weight: 800 });
-      ctx.fillStyle = "#e8c467";
-    }
-    words(ctx, "years", w / 2, h * 0.69, 50, "#aeb8d4", { align: "center" });
+    const { from, to } = line("way1");
+    desk(ctx, w, h, t, { mugs: 8 * ramp(t, from + 0.3, from + 2.4) + 0.01, typing: 0.8 });
+    const near = said("way1", "eight");
+    ctx.font = `400 90px "${ANTON}"`;
+    words(ctx, "8 YEARS", 270, 880, 110 * pop(t, near), "#ffe08a", { font: `"${ANTON}"`, weight: 400, align: "center" });
+    fill(ctx, w, h, "#14161d", ramp(t, to - 0.1, to + 0.4));
   }),
   scene("way2", (ctx, w, h, t) => {
     fill(ctx, w, h);
@@ -172,10 +210,10 @@ export const START: Scene[] = [
     if (!good) circled(ctx, t, said("way3", "pointed"), 620, 312, 520, 52);
   }),
   scene("way4", (ctx, w, h, t) => {
-    const away = ramp(t, said("way4", "barely") - 0.3, said("way4", "barely") + 0.9);
-    cover(ctx, w, h, "town-now.jpg", 1.1);
+    const away = ramp(t, said("way4", "barely") - 0.9, said("way4", "barely") + 0.3);
     const s = t - line("way4").from;
-    for (const [i, x] of [700, 1010, 1230].entries()) walker(ctx, x + 50 * Math.sin(s * 0.9 + i * 2), 560 + 90 * Math.cos(s * 0.7 + i), 2.2, s * 0.9 + i * 2, ["#4caf50", "#e53935", "#1e62d8"][i]);
+    cover(ctx, w, h, "town-now.jpg");
+    for (const [i, way] of TOWN_WAYS.entries()) walk(ctx, way, 150 + i * 90 + s * 105, 1.7, ["#4caf50", "#e53935", "#1e62d8"][i]);
     fill(ctx, w, h, "#14161d", 1 - away);
     ctx.save();
     ctx.translate(mix(0, w * 0.5, away), mix(0, h * 0.98, away));
@@ -184,27 +222,45 @@ export const START: Scene[] = [
     ctx.restore();
   }),
   scene("way5", (ctx, w, h, t) => {
-    const s = t - line("way5").from;
-    const dive = said("way5", "dive in") - 0.3;
-    const wall = said("way5", "maybe");
-    ctx.save();
-    cover(ctx, w, h, "p-statues.jpg", 1.5, 0.35 + Math.min(s, 6) * 0.03, 0.6);
-    const x = w * 0.5;
-    const fog = ctx.createRadialGradient(x, h / 2, 90, x, h / 2, 560 - 170 * ramp(t, wall, wall + 2));
-    fog.addColorStop(0, "rgba(12, 14, 22, 0)");
-    fog.addColorStop(1, "rgba(12, 14, 22, 0.97)");
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, 0, w, h);
-    walker(ctx, x, h / 2, 4, 0.1 * Math.sin(s * 3));
-    words(ctx, "?", x + 300, h / 2, 260 * pop(t, wall), "#ffe08a", { align: "center", weight: 900 });
-    ctx.restore();
-    const back = pop(t, dive, 15);
-    if (back > 0) {
+    // AI says three times that it is fixed, and it is not. Then the programmer has had enough.
+    const from = line("way5").from;
+    const dive = said("way5", "dive in") - 0.35;
+    const good = said("way5", "fix it") + 0.15;
+    const tries = [from + 1.5, said("way5", "maybe") + 0.7, said("way5", "a problem") + 0.5];
+    const angry = ramp(t, tries[1], dive) * (t > good ? 1 - ramp(t, good, good + 0.4) : 1);
+    fill(ctx, w, h);
+    const own = ramp(t, dive, dive + 0.5);
+    if (own < 1) {
       ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(back, back);
-      const good = t > said("way5", "fix it");
-      editor(ctx, { x: -825, y: -480, w: 1650, h: 880, lines: 25, checked: 0, wrong: good ? "good" : "red", title: "world.ts" });
+      ctx.translate(-w * own, 0);
+      editor(ctx, { x: 50, y: 60, w: 1040, h: 560, lines: 13, checked: 0, wrong: "red", title: "damage.ts" });
+      const failed = tries.filter((at) => t > at + 0.55).length;
+      panel(ctx, 50, 650, 1040, 250, "#0d0f15", "#3b4258");
+      words(ctx, "> npm test", 85, 700, 34, "#aeb8d4", { font: MONO });
+      for (let i = 0; i <= failed && t > from + 0.5; i++) words(ctx, `✗ 1 test failed${i ? " ".repeat(i) + "(again)" : ""}`, 85, 746 + i * 40, 32, "#ff6a6a", { font: MONO, weight: 700 });
+      panel(ctx, 1130, 60, 740, 840, "#262b3a", "#4a5270", 24);
+      words(ctx, "AI", 1175, 115, 46, "#9fd0ff", { weight: 800 });
+      tries.forEach((at, i) => {
+        const v = pop(t, at, 15);
+        if (v <= 0) return;
+        ctx.save();
+        ctx.translate(1175, 230 + i * 205);
+        ctx.scale(v, v);
+        panel(ctx, 0, -60, 650, 120, "#35507a", "#6f9fdc", 28);
+        words(ctx, ["Fixed it!", "Sorry! NOW it's fixed!", "100% fixed this time!"][i], 32, 2, 46, "#ffffff", { weight: 700 });
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+    if (own > 0) {
+      ctx.save();
+      ctx.translate(w * (1 - own), 0);
+      desk(ctx, w, h, t, { mugs: 8, typing: t > good ? 0 : 1.7, angry, screen: (c, sw, sh) => {
+        c.fillStyle = t > good ? "#1d5b35" : "#6b1f2a";
+        c.fillRect(0, 0, sw, sh);
+        words(c, t > good ? "✓" : "✗", sw / 2, sh / 2 + 2, 62, t > good ? "#7dffa8" : "#ff8a8a", { align: "center", weight: 900 });
+      } });
+      if (angry > 0.3) big(ctx, "#@%!", w * 0.5 + 330 + Math.sin(t * 50) * 7, h * 0.87, 120 * angry, "#ff5a4a");
       ctx.restore();
     }
   }),

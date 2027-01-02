@@ -5,7 +5,7 @@ import { SHORT_SECONDS } from "./combatShort/timing";
 import { HourShort } from "./hourShort/HourShort";
 import { Thumbnail as HourThumbnail } from "./hourShort/Thumbnail";
 import { SHORT_SECONDS as HOUR_SECONDS } from "./hourShort/timing";
-import { SlopVideo } from "./slopVideo/SlopVideo";
+import { SlopBored, SlopVideo } from "./slopVideo/SlopVideo";
 import { VIDEO_SECONDS as SLOP_SECONDS } from "./slopVideo/times";
 import { Sheet, sheetSize, type SheetProps, type Shown } from "./Sheet";
 import { TITLE_SECONDS, TitleIntro } from "./TitleIntro";
@@ -24,6 +24,7 @@ const VIDEOS: Record<string, Video> = {
   CombatShort: { component: CombatShort, props: {}, seconds: SHORT_SECONDS, ...PORTRAIT },
   HourShort: { component: HourShort, props: {}, seconds: HOUR_SECONDS, ...PORTRAIT },
   SlopVideo: { component: SlopVideo, props: {}, seconds: SLOP_SECONDS, ...LANDSCAPE },
+  SlopBored: { component: SlopBored, props: {}, seconds: 6, ...LANDSCAPE },
 };
 
 const SheetOf = ({ id, frames }: SheetProps) => <Sheet shown={VIDEOS[id]} frames={frames} />;

@@ -157,154 +157,154 @@
     "id": "work3",
     "part": "Faster, but hard work",
     "from": 143.24,
-    "to": 152.94,
-    "text": "Here's an example. A player asked me in chat if you could turn off the pop-ups you get for an advancement. I said I could maybe add that, but I wasn't sure how many people would care."
+    "to": 150.34,
+    "text": "Here's an example. A player asked me in chat if you could turn off the pop-ups you get for an advancement. I said I could add that."
   },
   {
     "id": "work4",
     "part": "Faster, but hard work",
-    "from": 153.29,
-    "to": 155.59,
+    "from": 150.69,
+    "to": 152.99,
     "text": "Seventeen minutes later, it was in the game."
   },
   {
     "id": "work5",
     "part": "Faster, but hard work",
-    "from": 155.94,
-    "to": 163.76,
+    "from": 153.34,
+    "to": 161.16,
     "text": "But don't get me wrong, it was still a month of hard work. The project has over 700 commits, and each one is basically a change."
   },
   {
     "id": "work6",
     "part": "Faster, but hard work",
-    "from": 164.11,
-    "to": 170.45,
+    "from": 161.51,
+    "to": 167.85,
     "text": "Some big changes take a few of them, but it's safe to say I've gone through that cycle of checking and improving more than a hundred times."
   },
   {
     "id": "work7",
     "part": "Faster, but hard work",
-    "from": 170.8,
-    "to": 174.03,
+    "from": 168.2,
+    "to": 171.43,
     "text": "I even changed this little bag five times in twenty-three minutes."
   },
   {
     "id": "work8",
     "part": "Faster, but hard work",
-    "from": 174.38,
-    "to": 178.79,
+    "from": 171.78,
+    "to": 176.19,
     "text": "And sometimes a whole part of the game just didn't work. Like this pirate quest."
   },
   {
     "id": "work9",
     "part": "Faster, but hard work",
-    "from": 179.14,
-    "to": 188.74,
+    "from": 176.54,
+    "to": 186.14,
     "text": "I kept trying to improve it, until I decided that I just didn't like it. It was fundamentally wrong. So I threw the entire thing out, and started from scratch."
   },
   {
     "id": "fun1",
     "part": "Is it fun?",
-    "from": 189.74,
-    "to": 195.2,
+    "from": 187.14,
+    "to": 192.6,
     "text": "And then there's one thing I really don't think AI is ready for, and that's designing a game that's actually fun to play."
   },
   {
     "id": "fun2",
     "part": "Is it fun?",
-    "from": 195.55,
-    "to": 205.68,
+    "from": 192.95,
+    "to": 203.08,
     "text": "What makes you wanna kill the boss? What makes you wanna get stronger? And when you do, do you actually feel stronger? Trust me, it's not as easy as \"number go up\"!"
   },
   {
     "id": "fun3",
     "part": "Is it fun?",
-    "from": 206.03,
-    "to": 213.89,
+    "from": 203.43,
+    "to": 211.29,
     "text": "Just take the tutorial boss. If he's too hard, new players quit, and if he's too easy, you can beat him without learning the basics."
   },
   {
     "id": "fun4",
     "part": "Is it fun?",
-    "from": 214.24,
-    "to": 220.77,
+    "from": 211.64,
+    "to": 218.18,
     "text": "I've made him stronger and weaker five times now. AI can change that number in seconds, but it can't feel when it's right."
   },
   {
     "id": "art1",
     "part": "Art",
-    "from": 221.77,
-    "to": 233.31,
+    "from": 219.18,
+    "to": 230.71,
     "text": "Now for the hard part: art. I'm a programmer, not an artist, and I'm sure this game would look a lot better if I had hired one. But this is a hobby project, so that was never going to happen."
   },
   {
     "id": "art2",
     "part": "Art",
-    "from": 233.66,
-    "to": 243.76,
+    "from": 231.06,
+    "to": 241.16,
     "text": "My plan was to make the game fun, not pretty. I was just gonna use basic shapes, and I expected it to end up looking like diep.io. And on day one, it did."
   },
   {
     "id": "art3",
     "part": "Art",
-    "from": 244.11,
-    "to": 251.66,
+    "from": 241.51,
+    "to": 249.06,
     "text": "But it turns out AI can make some pretty cool stuff with those simple shapes. Everything you see is drawn in code, there are no generated images."
   },
   {
     "id": "art4",
     "part": "Art",
-    "from": 252.01,
-    "to": 254.93,
+    "from": 249.41,
+    "to": 252.33,
     "text": "Would a real artist have done it better? Absolutely."
   },
   {
     "id": "jobs1",
     "part": "Jobs",
-    "from": 255.93,
-    "to": 262.34,
+    "from": 253.33,
+    "to": 259.74,
     "text": "So for this project, AI didn't steal anyone's job. Except maybe my own, since it writes all the code."
   },
   {
     "id": "jobs2",
     "part": "Jobs",
-    "from": 262.69,
-    "to": 270.41,
+    "from": 260.09,
+    "to": 267.81,
     "text": "But I know that AI is going to take people's jobs, and it's probably already happening. It can make things so fast that it's really hard to compete with."
   },
   {
     "id": "jobs3",
     "part": "Jobs",
-    "from": 270.76,
-    "to": 280.67,
+    "from": 268.16,
+    "to": 278.07,
     "text": "And that isn't fair at all, especially once you realize it was trained on the work of those same people. I don't have a solution for that. But AI is here, and it's here to stay."
   },
   {
     "id": "end1",
     "part": "End",
-    "from": 281.87,
-    "to": 289.44,
+    "from": 279.27,
+    "to": 286.84,
     "text": "So I'm not trying to defend AI, because there are some real issues with it. I'm just saying you can also use it to make something that's actually good."
   },
   {
     "id": "end2",
     "part": "End",
-    "from": 289.79,
-    "to": 292.1,
+    "from": 287.19,
+    "to": 289.5,
     "text": "It's only AI slop if you stop at version 1."
   },
   {
     "id": "end3",
     "part": "End",
-    "from": 293.1,
-    "to": 301.37,
+    "from": 290.5,
+    "to": 298.77,
     "text": "And I'm not stopping any time soon. So give Prymoris a try, tell me which parts are still slop, and I'll keep improving it until you love playing it."
   },
   {
     "id": "end4",
     "part": "End",
-    "from": 301.72,
-    "to": 308.69,
+    "from": 299.12,
+    "to": 306.09,
     "text": "It's free, it runs in your browser at prymoris.fly.dev, and you can play as a guest, so you don't even need an account."
   }
 ]

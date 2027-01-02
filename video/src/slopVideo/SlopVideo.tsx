@@ -1,10 +1,10 @@
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { GameCanvas, type DrawFrame } from "../GameCanvas";
 import { useTitleFont } from "../GameTitle";
-import { REST } from "./rest";
+import { boredOfIt, REST } from "./rest";
 import { START } from "./start";
 import { usePictures } from "./pictures";
-import { line, SUBTITLES, VOICE_FILE } from "./times";
+import { SUBTITLES, VOICE_FILE } from "./times";
 import { TOWN } from "./town";
 import { WORK } from "./work";
 
@@ -33,16 +33,17 @@ const drawSubtitle: DrawFrame = (ctx, w, h, ms) => {
 export function SlopVideo() {
   useTitleFont();
   const ready = usePictures();
-  const { fps } = useVideoConfig();
-  const boss = line("fun2");
   return (
     <AbsoluteFill style={{ backgroundColor: "#14161d" }}>
       <Audio src={staticFile(VOICE_FILE)} />
-      <Sequence from={Math.round(boss.from * fps)} durationInFrames={Math.round((boss.to - boss.from) * fps)}>
-        <OffthreadVideo src={staticFile("slop/boss.mp4")} muted style={{ width: "100%", height: "100%" }} />
-      </Sequence>
       {ready && <GameCanvas draw={drawScene} />}
       {ready && <GameCanvas draw={drawSubtitle} />}
     </AbsoluteFill>
   );
+}
+
+/** The other idea for "a game that's actually fun to play" (fun1), to compare: a player that is bored. */
+export function SlopBored() {
+  const ready = usePictures();
+  return <AbsoluteFill>{ready && <GameCanvas draw={(ctx, w, h, ms) => boredOfIt(ctx, w, h, ms / 1000)} />}</AbsoluteFill>;
 }

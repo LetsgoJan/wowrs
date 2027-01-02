@@ -1,4 +1,5 @@
-import { bigText, clamp01, HEAVY, mix, pop, ramp, shake, type Ctx } from "../shorts/draw";
+import { clamp01, mix, pop, ramp, shake, type Ctx } from "../shorts/draw";
+import { ANTON, big } from "./props";
 import { said } from "./times";
 
 /** What comes back in the whole video: the stamp, the labels with a date, texts and the code editor. */
@@ -61,7 +62,7 @@ export function stamp(ctx: Ctx, t: number, at: number, x: number, y: number, siz
   ctx.translate(x, y);
   ctx.rotate(turn);
   ctx.scale(mix(2.6, 1, down), mix(2.6, 1, down));
-  ctx.font = `900 ${size}px ${HEAVY}`;
+  ctx.font = `400 ${size * 1.12}px "${ANTON}"`;
   const half = ctx.measureText("AI SLOP").width / 2 + size * 0.3;
   ctx.fillStyle = "rgba(255, 244, 236, 0.88)";
   ctx.strokeStyle = "#d3212d";
@@ -92,7 +93,7 @@ export function circled(ctx: Ctx, t: number, at: number, x: number, y: number, r
 }
 /** Lines of big words that pop up at their own moment. */
 export function slogan(ctx: Ctx, t: number, w: number, rows: readonly { text: string; at: number; y: number; size: number; color?: string }[]): void {
-  for (const { text, at, y, size, color = "#ffffff" } of rows) bigText(ctx, text, w / 2, y, size, color, pop(t, at));
+  for (const { text, at, y, size, color = "#ffffff" } of rows) big(ctx, text, w / 2, y, size, color, pop(t, at));
 }
 
 /** Code of the game, for the editor. */

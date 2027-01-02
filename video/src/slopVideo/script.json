@@ -30,7 +30,7 @@
   { "part": "Faster, but hard work", "lines": [
     { "id": "work1", "text": "So my job has changed. I used to make a plan and then build it. Now I make a plan, let AI build it, and then check if it's any good." },
     { "id": "work2", "text": "And that's so much faster. A game like this would have taken me a year, and now I'm done in a month. Well, I'm not actually done, because I love expanding and improving it, but you get what I mean." },
-    { "id": "work3", "text": "Here's an example. A player asked me in chat if you could turn off the pop-ups you get for an advancement. I said I could maybe add that, but I wasn't sure how many people would care." },
+    { "id": "work3", "text": "Here's an example. A player asked me in chat if you could turn off the pop-ups you get for an advancement. I said I could add that." },
     { "id": "work4", "text": "Seventeen minutes later, it was in the game." },
     { "id": "work5", "text": "But don't get me wrong, it was still a month of hard work. The project has over 700 commits, and each one is basically a change." },
     { "id": "work6", "text": "Some big changes take a few of them, but it's safe to say I've gone through that cycle of checking and improving more than a hundred times." },

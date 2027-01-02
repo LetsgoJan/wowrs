@@ -5,6 +5,7 @@ import type { Ctx } from "../shorts/draw";
 /** The old and new pictures of the game in public/slop (see PLAN.md for where each comes from). */
 
 export const MAP_COUNT = 64;
+const FONTS = [["Anton", "Anton.ttf"], ["Permanent Marker", "PermanentMarker.ttf"]] as const;
 const two = (n: number) => String(n).padStart(2, "0");
 export const mapName = (n: number) => `map-${two(n)}.png`;
 /** Every version of the map in order; the sketches of the big map came before version 43. */
@@ -13,12 +14,18 @@ export const MAP_STEPS: readonly { file: string; version?: number }[] = [
   ...Array.from({ length: 5 }, (_, i) => ({ file: `sketch-${i + 1}.png` })),
   ...Array.from({ length: MAP_COUNT - 42 }, (_, i) => ({ file: mapName(i + 43), version: i + 43 })),
 ];
+/** What AI makes when nobody looks at it: thumbnails and pictures from Wikimedia Commons, all in the public domain (see PLAN.md). */
+export const RUBBISH = [
+  "cat-1.png", "veteran.png", "cat-2.png", "cat-3.png", "dragon.jpg", "cat-5.png", "fruit.png", "cat-4.png", "cat-9.png", "cat-12.png",
+  "rhino.png", "cat-7.png", "caveman.png", "cat-10.png", "cat-11.png", "twocat.png", "cat-6.png", "goat.jpg", "cat-14.png", "peacock.jpg", "hand.png", "dog.jpg",
+].map((name) => `ai-${name}`);
+export const TOWNS = ["v1", "v2", "v3", "v3b", "v3c", "v18", "v19", "v42", "v64"].map((name) => `town-${name}.jpg`);
 export const PLACES = ["nest", "crystal", "pirates", "titans", "village", "windmill"] as const;
 const FILES = [
   ...MAP_STEPS.map((m) => m.file), "frelyord-01.png", "frelyord-10.png",
   ...[1, 2, 3, 4, 5].map((n) => `roof-${n}.jpg`), "game-2.jpg", "game-3.jpg", "town-1.jpg", "town-now.jpg", "square-now.jpg",
   "p-wreck.jpg", "p-wreck-old.jpg", "p-statues.jpg", ...PLACES.map((p) => `p-${p}.jpg`),
-  ...["broken-galleon", "driftmoor-square", "fortress", "windmill-farm"].map((n) => `before-${n}.jpg`),
+  ...RUBBISH, ...TOWNS, "half-bow.png", "half-stern.png", "diep-01.png", "diep-03.png", "diep-22.png",
 ];
 
 const loaded = new Map<string, HTMLImageElement>();
@@ -31,12 +38,15 @@ export function usePictures(): boolean {
   const [ready, setReady] = useState(loaded.size === FILES.length);
   const [handle] = useState(() => delayRender("The pictures of the video"));
   useEffect(() => {
-    void Promise.all(FILES.map(async (name) => {
+    const fonts = FONTS.map(async ([family, file]) => {
+      document.fonts.add(await new FontFace(family, `url(${staticFile(`fonts/${file}`)})`).load());
+    });
+    void Promise.all([...fonts, ...FILES.map(async (name) => {
       const image = new Image();
       image.src = staticFile(`slop/${name}`);
       await image.decode();
       loaded.set(name, image);
-    })).then(() => {
+    })]).then(() => {
       setReady(true);
       continueRender(handle);
     });

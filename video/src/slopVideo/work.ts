@@ -1,28 +1,78 @@
 import { BAG_OUTLINE, drawViewIcon } from "../../../packages/client/src/panelIcons";
 import { bigText, clamp01, mix, pop, ramp, type Ctx } from "../shorts/draw";
 import { MAP_DAYS, MESSAGES } from "./history";
-import { fill, INK, MONO, panel, PAPER, scene, slogan, tag, words, type Scene } from "./look";
-import { cover, MAP_STEPS, wholeMap } from "./pictures";
+import { circled, fill, INK, MONO, panel, PAPER, scene, slogan, tag, words, type Scene } from "./look";
+import { cover, MAP_STEPS, picture, wholeMap } from "./pictures";
+import { ANTON, MARKER } from "./props";
 import { line, said } from "./times";
 
 /** Faster, but hard work: the calendar, the chat, every version of the map, the bag and the quest that was thrown out. */
 
-function block(ctx: Ctx, text: string, x: number, width: number, color: string, alpha: number): void {
-  if (alpha <= 0 || width < 4) return;
+/** One house, in the pictures of its roofs: where it stands in them. */
+const HOUSE = { x: 165, y: 185, w: 820, h: 895 };
+const house = (ctx: Ctx, version: number, x: number, y: number, w: number, h: number) =>
+  ctx.drawImage(picture(`roof-${version}.jpg`), HOUSE.x, HOUSE.y, HOUSE.w, HOUSE.h, x, y, w, h);
+/** The plan of the house on blue paper, as far as it is drawn. */
+function plan(ctx: Ctx, x: number, y: number, w: number, h: number, done: number): void {
+  ctx.fillStyle = "#1f4e8c";
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.lineWidth = 2;
+  for (let i = 1; i < 14; i++) {
+    ctx.strokeRect(x, y, (w * i) / 14, h);
+    ctx.strokeRect(x, y, w, (h * i) / 14);
+  }
   ctx.save();
-  ctx.globalAlpha = alpha;
-  panel(ctx, x, 0, width, 170, color, "rgba(255, 255, 255, 0.35)");
-  ctx.beginPath();
-  ctx.rect(x, 0, width, 170);
-  ctx.clip();
-  words(ctx, text, x + width / 2, 88, 54, "#ffffff", { align: "center", weight: 800 });
+  ctx.translate(x, y);
+  ctx.scale(w / HOUSE.w, h / HOUSE.h);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 11;
+  ctx.setLineDash([3600 * done, 9000]);
+  ctx.stroke(new Path2D("M25 25H780V490H400V880H25ZM25 490H400M215 220V880M215 220H780"));
   ctx.restore();
+}
+/** The same house twice: built by hand, tile by tile, and with AI, from bad to good. */
+function twoWays(ctx: Ctx, w: number, h: number, t: number): void {
+  fill(ctx, w, h);
+  const [used, build, now, ai, check, to] = [said("work1", "I used to"), said("work1", "then build it"), said("work1", "now I make"), said("work1", "let AI"), said("work1", "check if"), line("work1").to];
+  const [hw, hh, top] = [690, 700, 175];
+  const title = (text: string, x: number, at: number, color: string) => words(ctx, text, x, 95, 88 * pop(t, at, 15), color, { align: "center", font: `"${ANTON}"`, weight: 400 });
+  title("BEFORE", 480, used, "#aeb8d4");
+  title("NOW", 1440, now, "#ffe08a");
+  const [left, right] = [480 - hw / 2, 1440 - hw / 2];
+  ctx.save();
+  if (t >= used) plan(ctx, left, top, hw, hh, ramp(t, used + 0.1, build - 0.1));
+  // By hand: one piece after the other, until the very end of the line.
+  const [columns, rows] = [14, 14];
+  const laid = clamp01((t - build) / (to - build)) * columns * rows;
+  for (let i = 0; i < laid; i++) {
+    const [c, r] = [i % columns, rows - 1 - Math.floor(i / columns)];
+    const [sw, sh] = [HOUSE.w / columns, HOUSE.h / rows];
+    const fresh = clamp01(laid - i);
+    ctx.globalAlpha = fresh;
+    ctx.drawImage(picture("roof-4.jpg"), HOUSE.x + c * sw, HOUSE.y + r * sh, sw, sh, left + (c * hw) / columns, top + (r * hh) / rows - (1 - fresh) * 40, hw / columns + 0.5, hh / rows + 0.5);
+  }
+  ctx.restore();
+  if (t < now) return;
+  // With AI: the first version is there at once, but it is not good yet.
+  plan(ctx, right, top, hw, hh, ramp(t, now + 0.05, ai - 0.15));
+  const second = (check + ai) / 2 + 0.35;
+  const third = check + 0.75;
+  const version = t >= third ? 4 : t >= second ? 3 : t >= ai + 0.15 ? 2 : 0;
+  if (version) house(ctx, version, right, top, hw, hh);
+  for (const at of [ai + 0.15, second, third]) if (t >= at && t < at + 0.25) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * (1 - (t - at) / 0.25)})`;
+    ctx.fillRect(right, top, hw, hh);
+  }
+  circled(ctx, t, ai + 0.45, right + hw * 0.5, top + hh * 0.3, 270, 170, second);
+  circled(ctx, t, second + 0.3, right + hw * 0.28, top + hh * 0.72, 190, 190, third);
+  for (const [x, at] of [[1440, third + 0.3], [480, to]] as const) words(ctx, "✓", x + 270, top + 90, 170 * pop(t, at), "#5fe08a", { align: "center", weight: 900 });
 }
 
 /** The chat of the game, as in the screenshots. */
 const CHAT = [
   { at: said("work3", "A player asked"), time: "17:05", name: "Akra", color: "#4f7dff", rows: ["anyway to turn off the pop ups", "when you get an advancement?"] },
-  { at: said("work3", "I said"), time: "17:11", name: "StressLess", color: "#ff4b4b", rows: ["I guess I can add that... but im not", "sure how much people care"] },
+  { at: said("work3", "I said"), time: "17:11", name: "StressLess", color: "#ff4b4b", rows: ["I guess I can add that..."] },
   { at: said("work4", "it was in"), time: "17:28", name: "StressLess", color: "#ff4b4b", rows: ["acutally I've already added it to the", "game, its a small change anyways"] },
 ];
 function chat(ctx: Ctx, w: number, h: number, t: number): void {
@@ -151,7 +201,7 @@ function questLog(ctx: Ctx, t: number): void {
     ctx.moveTo(-360, y + 4);
     ctx.lineTo(-360 + 560 * ramp(t, at, at + 0.2), y - 4);
     ctx.stroke();
-    words(ctx, ["new story", "less jokes", "again?", "harder", "pirates!"][i % 5], 225, y, 34, "#d3212d", { font: '"Segoe Print", cursive' });
+    words(ctx, ["new story", "less jokes", "again?", "harder", "pirates!"][i % 5], 225, y, 34, "#d3212d", { font: `"${MARKER}"`, weight: 400 });
   });
 }
 function quest(ctx: Ctx, w: number, h: number, t: number): void {
@@ -183,25 +233,7 @@ function quest(ctx: Ctx, w: number, h: number, t: number): void {
 }
 
 export const WORK: Scene[] = [
-  scene("work1", (ctx, w, h, t) => {
-    fill(ctx, w, h);
-    const [used, now] = [said("work1", "I used to"), said("work1", "now I make")];
-    words(ctx, "Before", 160, 210, 50, "#aeb8d4");
-    ctx.save();
-    ctx.translate(160, 260);
-    block(ctx, "Plan", 0, 300, "#3f6fb5", ramp(t, used, used + 0.3));
-    block(ctx, "Build", 315, 1285 * ramp(t, said("work1", "then build"), said("work1", "then build") + 0.9), "#b5683f", 1);
-    ctx.restore();
-    if (t < now) return;
-    words(ctx, "Now", 160, 540, 50, "#ffe9b0");
-    ctx.save();
-    ctx.translate(160, 590);
-    const [build, check] = [said("work1", "let AI"), said("work1", "check if")];
-    block(ctx, "Plan", 0, 300, "#3f6fb5", ramp(t, now, now + 0.3));
-    block(ctx, "AI", 315, 110 * ramp(t, build, build + 0.2), "#b5683f", 1);
-    block(ctx, "Check: is it any good?", 440, 700 * ramp(t, check, check + 0.7), "#3f9a5a", 1);
-    ctx.restore();
-  }),
+  scene("work1", twoWays),
   scene("work2", (ctx, w, h, t) => {
     fill(ctx, w, h);
     const [year, month, more] = [said("work2", "would have"), said("work2", "done in a month"), said("work2", "not actually")];
