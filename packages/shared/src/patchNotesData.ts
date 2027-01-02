@@ -260,5 +260,11 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     "date": "2026-12-31",
     "title": "Turn off the goal popups",
     "text": "- Do the \"Goal reached!\" popups get in your way? You can now turn them off, together with their sound. Open the settings and choose the new tab Game.\n- Your goals still count on the progression board."
+  },
+  {
+    "version": "0.0.48",
+    "date": "2027-01-02",
+    "title": "Trees hang over the huts",
+    "text": "- Trees now always hang over huts, piles of logs and other lower things, never the other way around. The world has more depth.\n- The trees of a forest also hang over what stands at its edge.\n- Some objects moved a little, because they stood on a roof or right through each other."
   }
 ];
